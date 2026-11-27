@@ -64,6 +64,9 @@ import {
   usePotEditarTaxonomia,
   useTaxonomiaPaginaOverlay
 } from '../taxonomia/useTaxonomiaPaginaOverlay.js';
+import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
+import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
+import { useCoreContent } from '../../app/contexts/CoreContentContext';
 
 /* Les etiquetes públiques localitzades declaren la seua llengua; les altres
    hereten la del contingut. Traduir una píndola no traduïx el cos. */
@@ -146,6 +149,7 @@ export function CosDeLaPagina({ html, children = null }) {
    la fitxa, que arriba com a children, no queda davall del text llarg. */
 export default function TextSection({ page: original, pageKey, accioPrincipal = null, abansIntro = null, peuDePagina = null, etiquetaPeuDePagina = null, onConnect = null, objecte = null, etiquetaFinal = null, amagaCos = false, publicadorsRegistrats = null, children = null }) {
   const { t, language = 'ca' } = useUIActions();
+  const { towns = [] } = useCoreContent();
   const copublicacio = useContext(CopublicacioDePaginaContext);
   const esPaginaDelContext = copublicacio?.pageKey === pageKey && copublicacio !== null;
   const { publicadorsRegistrats: publicadorsDelPort } = usePublicadorsBarraRecurs(
@@ -231,11 +235,26 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
      el copy (la lliure, amb el lang del contingut) i conserva davant les píndoles que no són taxonomia
      (la pastilla de llançament de /versions). Les de reserva (sense page.labels) no s'hi conserven: amb
      overlay, com abans, no es pinten. */
-  const etiquetesBase = Array.isArray(page.labels) ? propsDeText.labels.map(label => typeof label === 'string' ? { text:label, lang:contentLanguage } : { ...label, lang:label?.lang||contentLanguage }) : propsDeText.labels;
+  const etiquetesCrudes = Array.isArray(page.labels) ? propsDeText.labels.map(label => typeof label === 'string' ? { text:label, lang:contentLanguage } : { ...label, lang:label?.lang||contentLanguage }) : propsDeText.labels;
+  const etiquetesBase = Array.isArray(page.labels)
+    ? projectaLabelsV27(etiquetesCrudes, { clauPagina: pageKey || null, idioma: language })
+    : etiquetesCrudes;
   const etiquetesDeLOverlay = overlayTaxonomia
     ? projectaOverlayAPaginaDeSistema(overlayTaxonomia, Array.isArray(page.labels) ? etiquetesBase : [], language, contentLanguage)
     : null;
   const etiquetes = etiquetesDeLOverlay?.length ? etiquetesDeLOverlay : etiquetesBase;
+  const esPaginaTerritorial = Boolean(
+    !enContext && pageKey && (
+      Array.isArray(page.labels)
+      || page.isSystem
+      || page.geografia
+      || page.paratges
+      || overlayTaxonomia?.geografia
+    )
+  );
+  const elementsTerritori = esPaginaTerritorial
+    ? elementsTerritorialsDe({ id: pageKey, isSystem: true, geografia: page.geografia, paratges: page.paratges }, towns, overlayTaxonomia?.geografia || null)
+    : [];
   /* K19 (Gauntlet cl27_3) · El panell parteix de la taxonomia que la capçalera mostra de veres (la de
      l'overlay o la del copy), no d'una llista buida: desar no n'esborra cap categoria ni cap etiqueta.
      Les píndoles de reserva (la clau i «Pàgina») són de la interfície, no taxonomia: no hi compten.
@@ -249,6 +268,7 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
     <UniversalPage
       {...propsDeText}
       labels={etiquetaExtra ? [...etiquetes, etiquetaExtra] : etiquetes}
+      {...(elementsTerritori.length > 0 ? { territori: elementsTerritori } : null)}
       showLogos={true}
       chrome={page.chrome || 'full'}
       topBarData={{

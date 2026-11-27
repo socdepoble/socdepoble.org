@@ -20,6 +20,7 @@ import { categoriesSistemaDePagina, clauDePaginaPublica, etiquetesDePaginaPublic
 import { targetaQueDinem } from '../text/pageContent.catalegsV1226.js';
 import { autorDe } from '../../config/navigation.js';
 import { esAliesDelProjecte } from '../notes/pertinencaDeLActor.js';
+import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 
 /**
  * Les pàgines del sistema (SYSTEM_PAGES) que el Mur barreja amb les
@@ -64,7 +65,7 @@ export function esTargetaDelMur(clau) {
    biblioteques i «Què dinem?» (Mur + Catàlegs) són FORA Sistema i no entren a la pestanya «Sóc de Poble» del /mur
    (esDeLaPestanyaSistema). `isSystem` continua dient de qui és la peça: una pàgina de Sóc de Poble, que signa
    l'entitat al nivell 1 de la Llei d'Autoria de Dos Nivells (P0-115) i que el Bloc llig com a pàgina (PublicacioDetall,
-   publicacioEditable, masDeLUsuari); la card de «Què dinem?» la signa l'associació (nivell 2) i no és de Sóc de Poble. */
+   publicacioEditable, masDeLUsuari); la card de «Què dinem?» publica l’entitat registrada (IDEA-398) i conserva els drets del llibre al copyright. */
 export function targetesDeSistema(pageCopy, { quanFalta, nativa = esAppNativa(), language = 'ca' } = {}) {
   const paginesPatrimoni = PAGINES_PATRIMONI_MUR.filter((item) => Boolean(pageCopy?.[item.mare ?? item.key]));
   return [...SYSTEM_PAGES.filter((item) => esPaginaVisible(item.key, { nativa }) && esTargetaDelMur(item.key)), ...paginesPatrimoni].map((item) => {
@@ -83,7 +84,9 @@ export function targetesDeSistema(pageCopy, { quanFalta, nativa = esAppNativa(),
     const deSocDePoble = !item.mare;
     return {
       ...data,
-      labels: etiquetesDePaginaPublica(item.key, data.labels, language),
+      labels: item.key === 'que-dinem'
+        ? projectaLabelsV27(etiquetesDePaginaPublica(item.key, data.labels, language), { clauPagina: item.key, idioma: language })
+        : etiquetesDePaginaPublica(item.key, data.labels, language),
       /* T51 · La data del copy és la de CREACIÓ de la pàgina (com a
          TextSection): un dia serialitzat, que la regla pinta com el dia sol.
          No és el dia d'un acte (`date`), que dataDElement llegiria com a data

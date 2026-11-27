@@ -7,6 +7,16 @@ description: ESTAT DE LA SESSIÓ
 
 <!-- SDP:ESTAT_ACTUAL -->
 
+## ESTAT_ACTUAL · 2026-11-27T21:47:00.733084+00:00 · Codex GPT-6 · torn_93605181-a9a2-49cd-bda6-a9ebfdf749b9 · INT5 r27-fusio abans de bateria final
+
+- INT-5a integrat en el commit atomic real `3313a2250d5ea6c969c3058fc9719a583ad4a670`: Claude CAS95, Gemini8 ortogonal immediat i K1 sense omissions noves. INT-5b integrat en `99d9286bd24bf0074bff758456a702cdc7afed45`: 22 fotos rescatades de 9 especies.
+- INT-5c: 35 rutes de codi aplicades i focals locals comprovats al rebut del carril; pendents del commit C atomic amb este relleu, SKILLS_SEAL i transaccio durable. El HEAD final C encara no es coneix ni s anticipa.
+- Herbari: 117 estudis, 114 amb fotos i 288 fotos; #018, #106 i #108 continuen amb fotos buides. Banc de Llavors: 34 estudis, 128 entrades i 112 fotos despres de les dues retirades justificades; quarantena preservada. Estos recomptes es comproven al disc abans del registre.
+- IDEA-400 autoritzada: la fitxa oficial de la IAIA preval sobre una fila remota que no siga tipus ia. IDEA-390 continua reservada i no implementada. Frontissa i privacitat preservades.
+- INT-5d PENDENT: bateria global, doble mesura WP, comparador d omissions, informe actualitzat i futur `../../../_investigacio_ia_de_poble/261126_onada_v1227_nocturna/codex/integracio_r27_fusio/CHECKPOINT_INT5_FINAL_R27.json` (ruta des del worktree). Este registre no acredita passes futurs, no emet checkpoint ni crea senyal Ready. INT-4 es conserva intacte com a predecessor historic. Evidencia nova: `../../../_investigacio_ia_de_poble/261126_onada_v1227_nocturna/codex/integracio_r27_fusio/int5_final_r27/`.
+- Publicacio no aprovada: cablejat i esmenes de contingut no equivalen a revisio humana exhaustiva ni NotebookLM. ZERO push, deploy, SQL remot i edicio de socdepoble.org/src/. L informe canonic `../../../socdepoble.org/_wiki_de_poble/04_escriptori/261127_1525_auditoria_codex_integracio_r27_fusio_v1_2_27.md` s actualitzara amb els resultats reals d INT5d quan existisquen.
+
+
 ## ESTAT_ACTUAL · 2026-11-27T17:00:18.255182+00:00 · Codex GPT-6 · torn_4520cf39-1ffc-45d5-be04-faf6a90810d0 · Integracio r27-fusio v1.2.27
 
 - INT-1, els cinc kits d'INT-2 i el cablejat/poliment d'INT-3 integrats en commits atomics verificats. Tall de codi abans del relleu: `98ce758e49bee0c7b4c3cd4c5e55083a8ff0a282`.

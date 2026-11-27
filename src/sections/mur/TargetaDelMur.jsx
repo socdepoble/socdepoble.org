@@ -71,6 +71,8 @@ import { CLASSE_DE_LA_TARGETA, DistintiuAlertaMunicipal } from './AlertaMunicipa
 import { ambitDe, esFitxaDAmbit, etiquetesDAmbit, resumDeFitxa, rutaDAmbit } from '../../utils/publicacioUniversal.js';
 import { localitzaCategoriesMares } from '../../data/taxonomia/taxonomiaCanonica.js';
 import { labelsSistema } from '../../data/taxonomia/taxonomiaPublicacio.js';
+import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
+import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
 import { localitzaPindolesDeSistema } from './pindolesDeSistema.js';
 import { Alerta } from '../../components/PedraSeca/molecules/Alerta.jsx';
 import { ofereixTraduir, planTraduccioPublicacio, propia } from '../../components/universal/traduccio/planTraduccioPublicacio.js';
@@ -107,7 +109,9 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
      C26-2 #9 (IDEA-365, 21:40, regla 3; 21:58, punt 1) · I les píndoles de Categoria de Sistema d'un element
      que les declara (categoriesSistema), amb labelsSistema: el text de la interfície i la ruta canònica, les
      mateixes que la seua UniversalPage (elementDeSeccio.js). Ho hereta l'acte (EventCard). */
-  const etiquetesLocals = localitzaPindolesDeSistema(localitzaCategoriesMares(original.labels, language), original.categoriesSistema, language);
+  const clauSistemaV27 = original?.isSystem ? original.id : (original?.id === 'que-dinem' ? 'que-dinem' : null);
+  const etiquetesBase = localitzaPindolesDeSistema(localitzaCategoriesMares(original.labels, language), original.categoriesSistema, language);
+  const etiquetesLocals = projectaLabelsV27(etiquetesBase, { clauPagina: clauSistemaV27, idioma: language });
   const ambEtiquetes = etiquetesLocals === original.labels ? original : { ...original, labels: etiquetesLocals };
   /* R51 (P0-46 / IDEA-177; R51V-03) · Una publicació que porta translation_mode
      es pinta segons el pla del contracte (planTraduccioPublicacio.js): la
@@ -312,6 +316,11 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
      sempre per a la resta. */
   const rutaDeSempre = getSectionItemPath(item.type === 'event' ? 'events' : ((item.type === 'market' || item.type === 'product') ? 'mercat' : (item.type === 'poble' ? 'pobles' : 'mur')), item.id);
 
+  const esProducteLlegatSenseTerritori = (item.type === 'product' || item.type === 'market') && !item.geografia && !item.paratges;
+  const territoriCard = (objecte?.tipus === 'persona' || esProducteLlegatSenseTerritori)
+    ? undefined
+    : elementsTerritorialsDe(item, towns);
+
   return (
     <UniversalCard
       className={alerta ? CLASSE_DE_LA_TARGETA[alerta.to] : undefined}
@@ -389,6 +398,7 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
          R32.36 lot 03): «15,00 €» en els dos llocs. Qualsevol altra publicació, el preu tal com ve. */
       price={seccio === 'mercat' ? preuInicialDelProducte(item) : item.price}
       labels={etiquetes}
+      territori={territoriCard}
       /* Auditoria 261007 (B) · Defensa en profunditat: només una ruta de l'app
          (esRutaInterna). Un mainHref de fora en un payload escrit per PostgREST
          navegava la pestanya de l'amfitrió; les pàgines de sistema

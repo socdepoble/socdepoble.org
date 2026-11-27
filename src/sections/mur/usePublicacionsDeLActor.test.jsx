@@ -288,9 +288,9 @@ describe('Grup E · les pàgines del sistema al Mur de l’actor', () => {
     mocks.ui = { externalConfig: { dataMode: 'remote' } };
     const remot = renderHook(() => usePublicacionsDeLActor('mur')).result.current.elements;
     for (const elements of [llavor, remot]) {
-      expect(ids(elements)).toEqual(expect.arrayContaining([...CLAUS, 'mur:nou', 'mur:sub-de-nota', 'mur:vell', 'mur:sense-data']));
+      expect(ids(elements)).toEqual(expect.arrayContaining([...CLAUS, 'mur:que-dinem', 'mur:nou', 'mur:sub-de-nota', 'mur:vell', 'mur:sense-data']));
       expect(ids(elements)).not.toContain('mur:anatomia-rural');
-      expect(elements).toHaveLength(CLAUS.length + 4);
+      expect(elements).toHaveLength(CLAUS.length + 5);
       const moments = elements.map(({ item, esdeveniment }) => ({ moment: momentDeLaTargeta(item, esdeveniment) }));
       moments.slice(1).forEach((moment, posicio) => expect(perMomentDescendent(moments[posicio], moment)).toBeLessThanOrEqual(0));
     }
@@ -352,7 +352,8 @@ describe('Grup E · les pàgines del sistema al Mur de l’actor', () => {
     mocks.mur = { status: 'ready', error: null, refresh: vi.fn(), sortedFeedPosts: [], sortedMarketItems: [], sortedEvents: [] };
     const llest = renderHook(() => usePublicacionsDeLActor('mur')).result.current.elements;
     expect(ids(llest)).toEqual(expect.arrayContaining(CLAUS));
-    expect(llest).toHaveLength(21);
+    expect(llest).toHaveLength(22); // IDEA-398 · també el llibre que publica Sóc de Poble.
+    expect(ids(llest)).toContain('mur:que-dinem');
     expect(ids(llest)).not.toContain('mur:anatomia-rural');
   });
 

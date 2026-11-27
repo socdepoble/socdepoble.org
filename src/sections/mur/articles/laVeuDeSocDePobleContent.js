@@ -334,19 +334,17 @@ export const LA_VEU_DE_SOC_DE_POBLE_POST = Object.freeze({
   town: 'La Torre de les Maçanes',
   town_name: 'La Torre de les Maçanes',
   poble_id: 'la-torre-de-les-macanes',
-  categoria_tematica_id: 'patrimoni-cultura',
-  category: '🎭 Cultura, Música i Llengua',
-  /* C26-2 #11 · Triatge 1–49 d'IDEA-369: #30 «Patrimoni» ix (redundant amb la mare) i #34 «Projecte Sóc de Poble»
-     és l'entitat @Sóc de Poble, que ja signa la boina taronja, no cap etiqueta.
-     C26-2 #9 (IDEA-365, regla 3 del 21:40) · Les pastilles de sistema es deriven de categoriesSistema amb
-     labelsSistema (taxonomiaPublicacio.js): text i ruta canònics, mai escrits a mà. */
-  tags: ['Cims per la llengua', 'Node 0'],
+  categoria_tematica_id: 'tecnologia-lliure',
+  category: '💻 TIC',
+  geografia: Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']) }),
+  /* IDEA-392 + IDEA-393 (v1.2.27 · G27-7) · Escala de 4 nivells: Sistema · Mur · 💻 TIC · Documentació · Identitat. */
+  tags: ['Documentació', 'Identitat'],
   categoriesSistema: SISTEMA_I_MUR_VEU,
   labels: [
     ...labelsSistema(SISTEMA_I_MUR_VEU, 'ca'),
-    { text: '🎭 Cultura, Música i Llengua', className: 'sdp-badge-category' },
-    { text: 'Cims per la llengua', className: 'sdp-badge-tag' },
-    { text: 'Node 0', className: 'sdp-badge-tag' },
+    { text: '💻 TIC', className: 'sdp-badge-category', href: '/categoria/tic' },
+    { text: 'Documentació', className: 'sdp-badge-tag-system', href: '/etiqueta/documentacio' },
+    { text: 'Identitat', className: 'sdp-badge-tag', href: '/etiqueta/identitat' },
   ],
   copyright: 'Text, joc dialectal i refranyer sonor: Sóc de Poble (CC BY-SA 4.0) · Mostres de síntesi: Matxa-TTS v2 (Projecte AINA / BSC)',
 });

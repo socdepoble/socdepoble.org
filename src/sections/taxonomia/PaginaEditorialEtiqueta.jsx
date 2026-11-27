@@ -28,6 +28,7 @@ import {
   resolPaginaEditorialTaxonomia,
   slugTaxonomia
 } from '../../data/taxonomia/taxonomiaCanonica.js';
+import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
 import { textosTaxonomiaV26 } from '../../data/taxonomia/i18nTaxonomiaV26.js';
 import { useFullDiferit } from '../../config/fullDiferit.js';
@@ -152,10 +153,15 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
      /categoria/catalegs llista les biblioteques i «Què dinem?». */
   const tots = useMemo(
     () => [
-      ...(feedPosts || []),
+      ...(feedPosts || []).map((item) => (Array.isArray(item?.labels)
+        ? { ...item, labels: projectaLabelsV27(item.labels, { clauPagina: item.isSystem ? item.id : null, idioma: language }) }
+        : item)),
       ...(events || []),
       ...(marketItems || []),
-      ...(pageCopy ? targetesDeSistema(pageCopy, { language }) : [])
+      ...(pageCopy ? targetesDeSistema(pageCopy, { language }).map((card) => ({
+        ...card,
+        labels: projectaLabelsV27(card.labels, { clauPagina: card.id, idioma: language })
+      })) : [])
     ],
     [feedPosts, events, marketItems, pageCopy, language]
   );

@@ -99,7 +99,8 @@ const ANONIM = Object.freeze({ esSuperadmin: false, nivell: 'anonim' });
 const AAL1 = Object.freeze({ esSuperadmin: true, nivell: 'aal1' });
 const AAL2 = Object.freeze({ esSuperadmin: true, nivell: 'aal2', currentUser: { id: 'admin-1' } });
 const BOTO = 'Editar taxonomia';
-const BASE_PROJECTE = ['Sistema', 'Mur', '💻 Tecnologia i Disseny', 'Projectes'];
+/* IDEA-392 + IDEA-393 (G27-7) · Projecció visible de 4 capes amb 💻 TIC + Documentació + Identitat|Màquina. */
+const BASE_PROJECTE = ['Sistema', 'Mur', '💻 TIC', 'Documentació', 'Identitat'];
 
 afterEach(() => {
   cleanup();
@@ -318,8 +319,8 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
     await screen.findByTestId('panell-edicio-taxonomia');
     expect(screen.getByRole('checkbox', { name: 'Sistema' }).checked).toBe(true);
     expect(screen.getByRole('checkbox', { name: 'Mur' }).checked).toBe(true);
-    expect(screen.getByRole('checkbox', { name: '💻 Tecnologia i Disseny' }).checked).toBe(true);
-    expect(screen.getByRole('checkbox', { name: 'Projectes' }).checked).toBe(true);
+    expect(screen.getByRole('checkbox', { name: '💻 TIC' }).checked).toBe(true);
+    expect(screen.getByRole('checkbox', { name: 'Documentació' }).checked).toBe(true);
     expect(screen.getByRole('checkbox', { name: 'Calendari' }).checked).toBe(false);
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Calendari' }));
@@ -327,7 +328,7 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
 
     await screen.findByText(/Taxonomia desada en este navegador/i);
     await waitFor(() => {
-      expect(pindolesCapcalera(container)).toEqual(['Sistema', 'Mur', 'Calendari', '💻 Tecnologia i Disseny', 'Projectes']);
+      expect(pindolesCapcalera(container)).toEqual(['Sistema', 'Mur', 'Calendari', '💻 TIC', 'Documentació', 'Identitat']);
     });
   });
 
@@ -369,7 +370,7 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
   /* Reesmena del revisor (S1) · La pastilla de llançament de /versions (sdp-badge-system, PAGE_COPY) no és
      taxonomia: el panell no la classifica i la projecció de l'overlay la conserva davant. */
   const VERSIO = PAGE_COPY.versions.labels[0].text;
-  const BASE_VERSIONS = [VERSIO, 'Sistema', 'Mur', '💻 Tecnologia i Disseny', 'Documentació'];
+  const BASE_VERSIONS = [VERSIO, 'Sistema', 'Mur', '💻 TIC', 'Documentació', 'Màquina'];
 
   test('K19 · /versions: desar la taxonomia (degradació local) conserva la pastilla de llançament davant de la projecció', async () => {
     expect(VERSIO).toMatch(/^v\d/);
@@ -384,9 +385,9 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
     fireEvent.click(screen.getByRole('button', { name: 'Desar taxonomia' }));
     await screen.findByText(/Taxonomia desada en este navegador/i);
 
-    await waitFor(() => expect(pindolesCapcalera(container)).toEqual([VERSIO, 'Sistema', 'Mur', 'Calendari', '💻 Tecnologia i Disseny', 'Documentació']));
+    await waitFor(() => expect(pindolesCapcalera(container)).toEqual([VERSIO, 'Sistema', 'Mur', 'Calendari', '💻 TIC', 'Documentació', 'Màquina']));
     const [, payload] = mockActualitzaTaxonomiaPagina.mock.calls[0];
-    expect(payload).toMatchObject({ categoriesSistema: ['Sistema', 'Mur', 'Calendari'], categoriesTematiques: ['💻 Tecnologia i Disseny'], etiquetes: ['Documentació'] });
+    expect(payload).toMatchObject({ categoriesSistema: ['Sistema', 'Mur', 'Calendari'], categoriesTematiques: ['💻 Tecnologia i Disseny'], etiquetes: ['Documentació', 'Màquina'] });
   });
 
   test('K19 · /versions amb una taxonomia publicada: cap visitant no perd la pastilla de llançament', async () => {
@@ -395,7 +396,7 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
       etiquetes: ['Documentació'], geografia: {}, mencions: [], versio: 2
     });
     const { container } = render(embolcall(<TextSection page={PAGE_COPY.versions} pageKey="versions" />, ANONIM, { ruta: '/versions' }));
-    await waitFor(() => expect(pindolesCapcalera(container)).toEqual([VERSIO, 'Sistema', 'Mapa', '💻 Tecnologia i Disseny', 'Documentació']));
+    await waitFor(() => expect(pindolesCapcalera(container)).toEqual([VERSIO, 'Sistema', 'Mapa', '💻 TIC', 'Documentació']));
   });
 
   /* Reesmena del revisor (S6) · La capçalera projectada parla la llengua de la interfície com la del copy
@@ -408,7 +409,7 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
       mockActualitzaTaxonomiaPagina.mockRejectedValue(Object.assign(new Error('Sense servidor'), { code: 'no-disponible' }));
       const { container } = render(embolcall(<TextSection page={PAGE_COPY.projecte} pageKey="projecte" />, AAL2, { llengua }));
       const abans = pindolesAmbLlengua(container);
-      if (llengua === 'es') expect(abans).toEqual([['Sistema', null], ['Muro', null], ['💻 Tecnología y Diseño', null], ['Proyectos', null]]);
+      if (llengua === 'es') expect(abans).toEqual([['Sistema', null], ['Muro', null], ['💻 TIC', null], ['Documentación', null], ['Identidad', null]]);
 
       fireEvent.click(await screen.findByRole('button', { name: tx.taxonomiaV26EditorBotoObrir }));
       await screen.findByTestId('panell-edicio-taxonomia');
@@ -419,19 +420,17 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
       expect(getVal(CLAU_LOCAL, null)?.['page/projecte']).toBeTruthy();
       expect(pindolesAmbLlengua(container)).toEqual(abans);
       const [, payload] = mockActualitzaTaxonomiaPagina.mock.calls[0];
-      expect(payload).toMatchObject({ categoriesSistema: ['Sistema', 'Mur'], categoriesTematiques: ['💻 Tecnologia i Disseny'], etiquetes: ['Projectes'] });
+      expect(payload).toMatchObject({ categoriesSistema: ['Sistema', 'Mur'], categoriesTematiques: ['💻 Tecnologia i Disseny'], etiquetes: ['Documentació', 'Identitat'] });
     }
   );
 
-  test('5 llengües · es: /constitucio, amb una etiqueta canònica que no és comuna («Associacionisme»), es desa amb el nom valencià i la capçalera no canvia', async () => {
+  test('5 llengües · es: /constitucio es desa amb els noms canònics valencians i la capçalera no canvia', async () => {
     const tx = textosTaxonomiaV26('es');
-    const deClasse = (classe) => PAGE_COPY.constitucio.labels.filter((l) => l.className === classe).map((l) => l.text);
-    expect(deClasse('sdp-badge-tag')).toContain('Associacionisme');
     mockLligTaxonomiaPagina.mockResolvedValue(null);
     mockActualitzaTaxonomiaPagina.mockRejectedValue(Object.assign(new Error('Sense servidor'), { code: 'no-disponible' }));
     const { container } = render(embolcall(<TextSection page={PAGE_COPY.constitucio} pageKey="constitucio" />, AAL2, { ruta: '/constitucio', llengua: 'es' }));
     const abans = pindolesAmbLlengua(container);
-    expect(abans.map(([text]) => text)).toContain('Asociacionismo');
+    expect(abans.map(([text]) => text)).toEqual(['Sistema', 'Muro', '💻 TIC', 'Documentación', 'Identidad']);
 
     fireEvent.click(await screen.findByRole('button', { name: tx.taxonomiaV26EditorBotoObrir }));
     await screen.findByTestId('panell-edicio-taxonomia');
@@ -440,8 +439,8 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
     await esperaTrossos();
 
     const [, payload] = mockActualitzaTaxonomiaPagina.mock.calls[0];
-    expect(payload.categoriesTematiques).toEqual(deClasse('sdp-badge-category'));
-    expect(payload.etiquetes).toEqual(deClasse('sdp-badge-tag'));
+    expect(payload.categoriesTematiques).toEqual(['💻 Tecnologia i Disseny']);
+    expect(payload.etiquetes).toEqual(['Documentació', 'Identitat']);
     expect(pindolesAmbLlengua(container)).toEqual(abans);
   });
 
@@ -457,7 +456,7 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
       });
       const { container } = render(embolcall(<TextSection page={PAGE_COPY[clau]} pageKey={clau} />, ANONIM, { ruta: `/${clau}`, llengua: 'es' }));
       await waitFor(() => expect(pindolesAmbLlengua(container)).toEqual([
-        ['Sistema', null], ['Muro', null], ['Calendario', null], ['💻 Tecnología y Diseño', null], ['Temàtica lliure', langLliure],
+        ['Sistema', null], ['Muro', null], ['Calendario', null], ['💻 TIC', null], ['Temàtica lliure', langLliure],
         ['Proyectos', null], ['Asociacionismo', null], ['Etiqueta lliure', langLliure]
       ]));
     }
@@ -472,7 +471,7 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
 
     mockLligTaxonomiaPagina.mockResolvedValue({
       idPagina: 'page/disseny', categoriesSistema: ['Sistema', 'Mur', 'Calendari'], categoriesTematiques: ['💻 Tecnologia i Disseny'],
-      etiquetes: ['Disseny', 'Documentació'], geografia: {}, mencions: [], versio: 2
+      etiquetes: ['Documentació', 'Màquina'], geografia: {}, mencions: [], versio: 2
     });
     const { container } = render(embolcall(<DesignSection />, ANONIM, { ruta: '/disseny', llengua: 'es' }));
     await waitFor(() => expect(pindolesAmbLlengua(container)).toEqual([...base.slice(0, 2), ['Calendario', null], ...base.slice(2)]));
@@ -482,7 +481,7 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
     mockLligTaxonomiaPagina.mockResolvedValue(null);
     mockActualitzaTaxonomiaPagina.mockRejectedValue(Object.assign(new Error('Sense servidor'), { code: 'no-disponible' }));
     const pagina = <TextSection page={PAGE_COPY.projecte} pageKey="projecte" />;
-    const ambCalendari = ['Sistema', 'Mur', 'Calendari', '💻 Tecnologia i Disseny', 'Projectes'];
+    const ambCalendari = ['Sistema', 'Mur', 'Calendari', '💻 TIC', 'Documentació', 'Identitat'];
 
     const { container, rerender, unmount } = render(embolcall(pagina, AAL2));
     fireEvent.click(await screen.findByRole('button', { name: BOTO }));
@@ -521,9 +520,12 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
     });
     mockLligTaxonomiaPagina.mockResolvedValue(null);
 
-    for (const clau of ['projecte', 'legal', 'anima']) {
+    for (const [clau, base] of [
+      ['projecte', ['Sistema', 'Mur', '💻 TIC', 'Documentació', 'Identitat']],
+      ['legal', ['Sistema', 'Mur', '💻 TIC', 'Documentació', 'Identitat']],
+      ['anima', ['Sistema', '💻 TIC', 'Documentació', 'Identitat']]
+    ]) {
       const page = PAGE_COPY[clau];
-      const base = (page.labels || []).map((l) => (typeof l === 'string' ? l : l.text));
       const { container, unmount } = render(embolcall(<TextSection page={page} pageKey={clau} />, AAL2, { ruta: `/${clau}` }));
       await esperaTrossos();
       expect(pindolesCapcalera(container), clau).toEqual(base);
@@ -534,7 +536,7 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
 
 /* Reesmena del revisor · /disseny: el control diferit només per a AAL2, la reserva de sistema i labelsActuals. En fred
    el tros diferit pot tardar més d'1 s: findByRole amb un temps ampli. */
-const BASE_DISSENY = ['Sistema', 'Mur', '💻 Tecnologia i Disseny', 'Disseny', 'Documentació'];
+const BASE_DISSENY = ['Sistema', 'Mur', '💻 TIC', 'Documentació', 'Màquina'];
 describe('IDEA-387 · /disseny: edició de taxonomia de la portada', () => {
   test('AAL2: un sol «Editar taxonomia», i el panell parteix exactament de les píndoles de la portada', async () => {
     mockLligTaxonomiaPagina.mockResolvedValue(null);
@@ -548,18 +550,18 @@ describe('IDEA-387 · /disseny: edició de taxonomia de la portada', () => {
     await screen.findByTestId('panell-edicio-taxonomia', {}, { timeout: 10000 });
     const marcades = screen.getAllByRole('checkbox').filter((casella) => casella.checked)
       .map((casella) => casella.closest('label')?.textContent?.trim());
-    expect(marcades).toEqual(BASE_DISSENY);
+    expect(marcades).toEqual(['Sistema', 'Mur', '💻 TIC', 'Documentació']);
     expect(mockLligTaxonomiaPagina).toHaveBeenCalledWith('page/disseny', null);
   }, 20000);
 
-  test.each([['anònim', ANONIM], ['AAL1', AAL1]])('%s: cap control i les píndoles idèntiques a les del copy', async (_nom, sessio) => {
+  test.each([['anònim', ANONIM], ['AAL1', AAL1]])('%s: cap control i les píndoles projectades d’IDEA-392/393', async (_nom, sessio) => {
     const { container } = render(embolcall(<DesignSection />, sessio, { ruta: '/disseny' }));
     await esperaTrossos();
     await esperaTrossos();
     expect(screen.queryByRole('button', { name: BOTO })).toBeNull();
     expect(screen.queryByTestId('panell-edicio-taxonomia')).toBeNull();
-    expect(pindolesCapcalera(container)).toEqual(textsDelCopy(PAGE_COPY.disseny));
-    expect(textsDelCopy(PAGE_COPY.disseny)).toEqual(BASE_DISSENY);
+    expect(pindolesCapcalera(container)).toEqual(BASE_DISSENY);
+    expect(textsDelCopy(PAGE_COPY.disseny)).toEqual(['Sistema', 'Mur', '💻 Tecnologia i Disseny', 'Disseny', 'Documentació']);
   });
 });
 

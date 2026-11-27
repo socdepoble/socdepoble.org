@@ -14,6 +14,16 @@ import { slugDelPoble } from '../../sections/pobles/nomsDelPoble.js';
 
 export const RUTA_XARXA_DE_POBLES = '/pobles';
 
+/* IDEA-394 (v1.2.27 · G27-7) · Regla «Xarxa de Pobles» per a pàgines de Sistema i
+   Biblioteques multipoble (Xarxa de Pobles + comarques reals contingudes). */
+export const GEOGRAFIA_DEFECTE_PAGINES_SISTEMA = Object.freeze({
+  receptes: Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), comarques: Object.freeze(['El Comtat']) }),
+  herbari: Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), comarques: Object.freeze(["L'Alacantí"]) }),
+  'arbres-monumentals': Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), comarques: Object.freeze(["L'Alacantí"]) }),
+  'banc-de-llavors': Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), comarques: Object.freeze(["L'Alacantí"]) }),
+  'rutes-de-poble': Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), comarques: Object.freeze(["L'Alacantí"]) })
+});
+
 export function rutaDeComarca(nomOSlug) {
   const slug = slugDelPoble(nomOSlug);
   return slug ? `/comarca/${encodeURIComponent(slug)}` : null;
@@ -78,7 +88,13 @@ export function resolComarcaPerSlug(slugCru, towns = []) {
  * Xarxa → Demarcació → Comarques → Pobles → Paratges.
  */
 export function elementsTerritorialsDe(item, towns = [], overlayGeografia = null) {
-  const geo = overlayGeografia && typeof overlayGeografia === 'object' ? overlayGeografia : item?.geografia || null;
+  const clauSistema = typeof item?.id === 'string' ? item.id : null;
+  const geoDefecte = clauSistema && Object.hasOwn(GEOGRAFIA_DEFECTE_PAGINES_SISTEMA, clauSistema)
+    ? GEOGRAFIA_DEFECTE_PAGINES_SISTEMA[clauSistema]
+    : null;
+  const geo = overlayGeografia && typeof overlayGeografia === 'object'
+    ? overlayGeografia
+    : (item?.geografia || geoDefecte || null);
   const entrades = [];
   const vistos = new Set();
   const afig = (clau, text, href, nivell) => {
@@ -140,7 +156,13 @@ export function elementsTerritorialsDe(item, towns = [], overlayGeografia = null
   }
 
   const teTerritori = Boolean(dem || nomsComarques.length > 0 || poblesResolts.length > 0 || (Array.isArray(item.paratges) && item.paratges.length > 0));
-  if (!teTerritori) return [];
+  if (!teTerritori) {
+    if (item.isSystem === true || item._wikiMur === true) {
+      afig('xarxa-de-pobles', 'Xarxa de Pobles', RUTA_XARXA_DE_POBLES, 'xarxa');
+      return entrades;
+    }
+    return [];
+  }
 
   const demResolta = dem || (poblesResolts[0]?.provincia ? trobaDemarcacio(poblesResolts[0].provincia) : null);
   if (demResolta) afig(demResolta.id, demResolta.etiqueta, rutaTerritorial(demResolta.id), 'demarcacio');

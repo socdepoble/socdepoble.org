@@ -9,20 +9,24 @@
    queda per als consumidors diferits: PaginaEditorialEtiqueta,
    PanellEdicioTaxonomia i ModalAfigCataleg. */
 @layer components {
-  /* IDEA-360 · Bloc geogràfic en text pla clicable centrat (mida paràgraf,
-     zero pastilles/píndoles), situat davall de les píndoles i damunt del copyright. */
+  /* IDEA-360 + IDEA-394 (v1.2.27 · G27-7) · Bloc geogràfic en text pla clicable
+     centrat (tinta principal --sdp-text-titol, 19,42:1 clar / 17,91:1 fosc),
+     separat de les píndoles i del copyright blau amb una línia fina divisòria. */
   .sp-card-territori {
     position: relative;
     z-index: 2;
     margin: var(--sdp-space-3) 0 0;
+    padding: var(--sdp-space-2) 0;
+    border-top: 1px solid var(--sdp-vora);
+    border-bottom: 1px solid var(--sdp-vora);
     text-align: center;
     font-size: var(--sdp-text-cos);
     line-height: 1.55;
-    color: var(--sdp-text-suau);
+    color: var(--sdp-text-titol);
   }
 
   .sp-card-territori__enllac {
-    color: var(--sdp-accio-text);
+    color: var(--sdp-text-titol);
     text-decoration: none;
     font-weight: 500;
   }

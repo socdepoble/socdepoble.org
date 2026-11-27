@@ -19,6 +19,8 @@ for (const [desti, claus] of [
   ['/categoria/catalegs', 'catalegs catalogos catalogues katalogoak'],
   ['/categoria/video', 'video'],
   ['/categoria/pdf', 'pdf'],
+  ['/categoria/tic', 'tic ict ikt tecnologia-i-disseny tecnologia-lliure tecnologia-y-diseno technology-and-design teknologia-eta-diseinua tecnoloxia-e-deseno'],
+  ['/categoria/natura-i-patrimoni', 'natura-i-patrimoni naturaleza-y-patrimonio nature-and-heritage natura-eta-ondarea natureza-e-patrimonio natura-excursions'],
   ['/disseny', 'disseny diseno design diseinua deseno'],
   ['/pobles', 'pobles poble'],
   ['/xat', 'xat'],

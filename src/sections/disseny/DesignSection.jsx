@@ -10,6 +10,9 @@ import { UniversalWorkspace } from '../../components/universal/workspace/Univers
 import { COPYRIGHT_SDP, dataHoraDeBarra, pindolesUniques } from '../../components/universal/editorial.js';
 import { BarreraDelTrosAccessori, lazyRoute } from '../../apps/plataforma/lazyRoute.js';
 import { projectaOverlayAPaginaDeSistema, useEstatUITaxonomia, usePotEditarTaxonomia, useTaxonomiaPaginaOverlay } from '../taxonomia/useTaxonomiaPaginaOverlay.js';
+import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
+import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
+import { BlocTerritoriTargeta } from '../../components/PedraSeca/organismes/BlocTerritoriTargeta.jsx';
 import { CATALOG_DETAIL_LOADERS } from './cataleg/detailRegistry';
 import { ETIQUETES_MARC_ESPECIMEN, localitzaItemCataleg, normalitzaLlenguaDisseny } from './cataleg/i18nControlsBarra.js';
 import { CATALOG_CATEGORIES, CATALOG_ITEMS } from './cataleg/manifest';
@@ -106,7 +109,7 @@ function seoDelDetall(item, pageCopy, language = 'ca') {
 }
 
 function CatalogDetail({ item }) {
-  const { pageCopy } = useCoreContent();
+  const { pageCopy, towns = [] } = useCoreContent();
   const language = useLlenguaOpcional();
   const tPortada = useTraductorOpcional();
   const externalConfig = useEstatUITaxonomia()?.externalConfig ?? null;
@@ -123,8 +126,10 @@ function CatalogDetail({ item }) {
     // esta portada no pinta cap revisió (copyDeLaPortada no crida
     // revisaPaginaSistema), i la barra no pot dir una modificació que no es veu.
     const data = dataHoraDeBarra({ creat: page.date });
-    // Reesmena del revisor · La projecció de la portada parla la llengua de la interfície, com el copy.
-    const labelsDisseny = projectaOverlayAPaginaDeSistema(overlayDisseny, page.labels, language, page.contentLanguage || 'ca');
+    // Reesmena del revisor + IDEA-392/393/394 (G27-7) · Projecció de les 4 capes + Xarxa de Pobles.
+    const labelsBaseDisseny = projectaLabelsV27(page.labels, { clauPagina: 'disseny', idioma: language });
+    const labelsDisseny = projectaOverlayAPaginaDeSistema(overlayDisseny, labelsBaseDisseny, language, page.contentLanguage || 'ca');
+    const territoriDisseny = elementsTerritorialsDe({ id: 'disseny', isSystem: true }, towns, overlayDisseny?.geografia || null);
     return (
       <UniversalPage
         chrome="context"
@@ -138,6 +143,7 @@ function CatalogDetail({ item }) {
         heroFetchPriority="high"
         showLogos={true}
         labels={labelsDisseny}
+        territori={territoriDisseny.length > 0 ? <BlocTerritoriTargeta elements={territoriDisseny} idioma={language} /> : null}
         copyright={COPYRIGHT_SDP}
         llenguaDelContingut={page.contentLanguage || 'ca'}
         peuDePagina={<PeuEditorialIdioma />}
@@ -157,7 +163,7 @@ function CatalogDetail({ item }) {
               <ControlEdicioTaxonomia
                 idPagina="page/disseny"
                 categoriesSistemaInicials={['Sistema']}
-                labelsActuals={overlayDisseny ? labelsDisseny : (Array.isArray(page.labels) ? page.labels : [])}
+                labelsActuals={overlayDisseny ? labelsDisseny : labelsBaseDisseny}
               />
             </Suspense>
           </BarreraDelTrosAccessori>

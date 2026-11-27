@@ -16,6 +16,7 @@ import { useUIActions } from '../../app/contexts/UIContext';
 import { PillToggle, Carregant, Boto, Alerta } from '../../components/PedraSeca/index.js';
 import { PortaDePagina } from '../../components/PedraSeca/organismes/PortesTargeta.jsx';
 import { dataDElement } from '../../components/universal/editorial.js';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 /* Ordre del Mestre, 261001 · la targeta, les pàgines del sistema i l'ordre
    viuen fora (TargetaDelMur, targetesMur.js) perquè la pàgina /calendari pinte
    les MATEIXES targetes amb la MATEIXA data.
@@ -384,6 +385,7 @@ export default function MurSection() {
         className={CLASSE_PAGINA_MUR}
         layout="contained"
         objecte={paginaMur}
+        {...dataUltimaPublicacio(allItems)}
         traduccio={totsPublics(allItems)}
         accioPrincipal={<PortaDePagina porta={portaPublicar} />}
       >

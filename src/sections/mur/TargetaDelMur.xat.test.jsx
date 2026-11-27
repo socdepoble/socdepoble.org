@@ -113,16 +113,15 @@ describe('Onada 10 · les targetes de la Consola i del Cervell: etiquetes i cap 
     const { container } = pinta(item);
     const article = container.querySelector('article');
     const etiquetes = [...article.querySelectorAll('.sp-card-body ul.sp-card-labels > li')];
-    expect(etiquetes.map((etiqueta) => etiqueta.textContent)).toEqual(PAGE_COPY[clau].labels.map((etiqueta) => etiqueta.text));
-    /* P0-40/IDEA-167 (ordre directa del Mestre, 261107 05:23) · «utilitzar
-       sempre Sistema + la nova categoria mare i etiqueta canònica»: la insígnia
-       Sistema és ara la de PAGE_COPY (una sola), no la píndola de reserva.
-       v1.2.26 · IDEA-365 (Llibre Mestre, línia 3804) · La targeta es mostra al /mur: Mur darrere de Sistema. */
+    /* v1.2.27 · IDEA-392 + IDEA-393 (G27-7) · Projecció de 4 nivells WCAG AAA:
+       Sistema · Mur · 💻 TIC · Documentació (sdp-badge-tag-system) · Màquina (sdp-badge-tag),
+       conservant intactes els labels congelats de PAGE_COPY (Frontissa 30/30). */
+    expect(etiquetes.map((etiqueta) => etiqueta.textContent)).toEqual(['Sistema', 'Mur', '💻 TIC', 'Documentació', 'Màquina']);
     expect(etiquetes).toHaveLength(5);
     expect(etiquetes[0].classList.contains('sdp-badge-system')).toBe(true);
     expect(etiquetes[1].classList.contains('sdp-badge-system')).toBe(true);
     expect(etiquetes[2].classList.contains('sdp-badge-category')).toBe(true);
-    expect(etiquetes[3].classList.contains('sdp-badge-tag')).toBe(true);
+    expect(etiquetes[3].classList.contains('sdp-badge-tag-system')).toBe(true);
     expect(etiquetes[4].classList.contains('sdp-badge-tag')).toBe(true);
     // Les Categories de Sistema, «Sistema» i «Mur», una sola vegada cadascuna, i cap botó gran.
     expect([...article.querySelectorAll('.sdp-badge-system')].map((n) => n.textContent)).toEqual(['Sistema', 'Mur']);
@@ -199,8 +198,14 @@ describe('Onada 10 · les tres targetes que ixen del Panell viuen al Mur, sencer
       expect(tags).toContain('Disseny');
       expect(tags).not.toContain('Pedra Seca');
     }
-    expect(etiquetes.map((li) => [li.textContent, li.className]))
-      .toEqual(copy.labels.map((etiqueta) => [etiqueta.text, `sp-card-label ${etiqueta.className}`]));
+    /* v1.2.27 · IDEA-392 + IDEA-393 (G27-7) · Projecció visible de 4 nivells per a consola, cervell i disseny. */
+    expect(etiquetes.map((li) => [li.textContent, li.className])).toEqual([
+      ['Sistema', 'sp-card-label sdp-badge-system'],
+      ['Mur', 'sp-card-label sdp-badge-system'],
+      ['💻 TIC', 'sp-card-label sdp-badge-category'],
+      ['Documentació', 'sp-card-label sdp-badge-tag-system'],
+      ['Màquina', 'sp-card-label sdp-badge-tag']
+    ]);
     expect(article.querySelector('.sp-card-accio')).toBeNull();
     /* El copyright cap a «Drets d'autor» i el peu sencer, amb Connectar. */
     const drets = article.querySelector('.sp-card-copyright__enllac');

@@ -20,6 +20,7 @@ import { BarraTaronja } from './barres/BarraTaronja.jsx';
 import { TEXTOS_BARRA, TEXTOS_INDEX } from './barres/textosBarres.js';
 import { BotoModeracio } from '../PedraSeca/organismes/Moderacio.jsx';
 import { SquareBadge } from '../PedraSeca/organismes/SquareBadge.jsx';
+import { BlocTerritoriTargeta } from '../PedraSeca/organismes/BlocTerritoriTargeta.jsx';
 import { rutaDePindola } from '../PedraSeca/organismes/rutaDePindola.js';
 import { AvisTraduccio, CosTraduit } from './traduccio/TraduccioPagina.jsx';
 import { LlenguaDelContingut } from './traduccio/llenguaDelContingut.js';
@@ -1307,7 +1308,9 @@ export function PageFrame({
             </ul>
           )}
           {accioPrincipal && !accioPrincipalDalt ? <div className="page-title-accio">{accioPrincipal}</div> : null}
-          {territori}
+          {Array.isArray(territori)
+            ? (territori.length > 0 ? <BlocTerritoriTargeta elements={territori} idioma={traduccio?.llenguaInterficie || 'ca'} /> : null)
+            : territori}
           {/* Ordre del Mestre (261007) · En LECTURA el copyright, siga quin
               siga el text, és SEMPRE un enllaç a la pàgina «Drets d'autor»
               (RUTA_DRETS_AUTOR), amb el LinkComponent de les etiquetes: el

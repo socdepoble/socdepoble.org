@@ -23,6 +23,7 @@ import {
 import { rutaDePindola } from '../../components/PedraSeca/organismes/rutaDePindola.js';
 import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
 import { capturaIdPagina, capturaTaxonomiaPagina } from '../../data/taxonomia/taxonomiaPagina.js';
+import { esCategoriaTic, esEtiquetaDeSistemaV27, localitzaUsuariV27, NOM_TIC_5L, nomUsuariCanonicV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 
 /* IDEA-387 · D4 (Gauntlet cl27_3) · Dues caus: la de la taxonomia PUBLICADA
    (la del servidor, o la que el panell hi acaba de desar), que veu tothom, i la
@@ -190,9 +191,12 @@ export function classeTaxonomicaDePindola(label) {
   return classe.includes('sdp-badge-tag') || !classe ? 'etiqueta' : null;
 }
 
-const temaCanonic = (text) => CATEGORIES_CANONIQUES.find((cat) => Object.values(cat.labels).includes(text)) ?? null;
+const temaCanonic = (text) => CATEGORIES_CANONIQUES.find((cat) => Object.values(cat.labels).includes(text))
+  ?? (esCategoriaTic(text) ? CATEGORIES_CANONIQUES.find((cat) => cat.id === 'tecnologia-lliure') : null)
+  ?? null;
 const etiquetaCanonica = (text) => ETIQUETES_COMUNES.find((et) => et.nom === text || Object.values(et.labels).includes(text))?.nom
   ?? NOMS_ETIQUETES_CANONIQUES_49.find((nom) => IDIOMES_TAXONOMIA.some((llengua) => nomEtiquetaCanonica(nom, llengua) === text))
+  ?? nomUsuariCanonicV27(text)
   ?? null;
 
 /** El valor canònic (el del payload, en valencià) d'una píndola de la classe `classe` que la capçalera mostra
@@ -215,11 +219,19 @@ function projecta(overlay, labelsBase, idioma, pagina) {
   const sistema = labelsSistema(overlay.categoriesSistema || [], idioma).map((label) => ambLang(label, langCanonic));
   const tematiques = (overlay.categoriesTematiques || []).map((text) => {
     const label = { text, className: 'sdp-badge-category', href: rutaDePindola({ text, className: 'sdp-badge-category' }) };
-    const cat = pagina ? CATEGORIES_CANONIQUES.find((c) => c.labels.ca === text) : null;
+    const cat = pagina ? CATEGORIES_CANONIQUES.find((c) => c.labels.ca === text || (c.id === 'tecnologia-lliure' && esCategoriaTic(text))) : null;
+    if (cat?.id === 'tecnologia-lliure') {
+      return ambLang({ ...label, text: NOM_TIC_5L[llengua] ?? NOM_TIC_5L.ca, href: '/categoria/tic' }, langCanonic);
+    }
     return cat ? ambLang({ ...label, text: cat.labels[llengua] ?? text }, langCanonic) : ambLang(label, langLliure);
   });
   const etiquetes = (overlay.etiquetes || []).map((text) => {
-    const label = { text, className: 'sdp-badge-tag', href: rutaDePindola({ text, className: 'sdp-badge-tag' }) };
+    const usuariCanonic = nomUsuariCanonicV27(text);
+    const className = !usuariCanonic && esEtiquetaDeSistemaV27(text) ? 'sdp-badge-tag-system' : 'sdp-badge-tag';
+    const label = { text, className, href: rutaDePindola({ text, className }) };
+    if (pagina && usuariCanonic) {
+      return ambLang({ ...label, text: localitzaUsuariV27(usuariCanonic, llengua) ?? usuariCanonic }, langCanonic);
+    }
     const canonica = pagina && etiquetaCanonica(text) === text;
     return canonica ? ambLang({ ...label, text: nomEtiquetaCanonica(text, llengua) }, langCanonic) : ambLang(label, langLliure);
   });

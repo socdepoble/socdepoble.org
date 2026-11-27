@@ -267,18 +267,16 @@ export const COPIES_SEGURETAT_SOC_DE_POBLE_POST = Object.freeze({
   town_name: 'La Torre de les Maçanes',
   poble_id: 'la-torre-de-les-macanes',
   categoria_tematica_id: 'tecnologia-lliure',
-  category: '💻 Tecnologia i Disseny',
-  /* C26-2 #11 · Triatge 1–49 d'IDEA-369: #34 «Projecte Sóc de Poble» és l'entitat @Sóc de Poble, que ja signa la
-     boina taronja, no cap etiqueta.
-     C26-2 #9 (IDEA-365, regla 3 del 21:40) · Les pastilles de sistema es deriven de categoriesSistema amb
-     labelsSistema (taxonomiaPublicacio.js): text i ruta canònics, mai escrits a mà. */
-  tags: ['Documentació', 'Node 0'],
+  category: '💻 TIC',
+  geografia: Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']) }),
+  /* IDEA-392 + IDEA-393 (v1.2.27 · G27-7) · Escala de 4 nivells: Sistema · Mur · 💻 TIC · Documentació · Màquina. */
+  tags: ['Documentació', 'Màquina'],
   categoriesSistema: SISTEMA_I_MUR_FARCELL,
   labels: [
     ...labelsSistema(SISTEMA_I_MUR_FARCELL, 'ca'),
-    { text: '💻 Tecnologia i Disseny', className: 'sdp-badge-category' },
-    { text: 'Documentació', className: 'sdp-badge-tag' },
-    { text: 'Node 0', className: 'sdp-badge-tag' },
+    { text: '💻 TIC', className: 'sdp-badge-category', href: '/categoria/tic' },
+    { text: 'Documentació', className: 'sdp-badge-tag-system', href: '/etiqueta/documentacio' },
+    { text: 'Màquina', className: 'sdp-badge-tag', href: '/etiqueta/maquina' },
   ],
   copyright: 'Text i simulador didàctic: Sóc de Poble (CC BY-SA 4.0)',
 });

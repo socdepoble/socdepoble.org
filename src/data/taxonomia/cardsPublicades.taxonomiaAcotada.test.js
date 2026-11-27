@@ -108,14 +108,13 @@ describe('P0-40 / IDEA-167 (Kit R88) · Recategorització de totes les Cards pub
     }
   });
 
-  test('4. Noves tecnologies aplicades a la cultura rural (Pou de Neu 3D) fa servir categoria mare i etiquetes SKOS canòniques', () => {
+  test('4. Noves tecnologies aplicades a la cultura rural (Pou de Neu 3D) fa servir categoria mare i etiquetes SKOS canòniques (IDEA-393: zero Patrimoni redundant, Pou de neu a paratges)', () => {
     expect(NOVES_TECNOLOGIES_CULTURA_RURAL_POST.category).toBe('🌿 Natura i Patrimoni');
-    expect(NOVES_TECNOLOGIES_CULTURA_RURAL_POST.tags).toEqual(['Patrimoni', 'Pou de neu', 'Pedra Seca']);
+    expect(NOVES_TECNOLOGIES_CULTURA_RURAL_POST.tags).toEqual(['Pedra Seca']);
+    expect(NOVES_TECNOLOGIES_CULTURA_RURAL_POST.paratges).toEqual(['Pou de neu']);
     expect(NOVES_TECNOLOGIES_CULTURA_RURAL_POST.labels.map((l) => l.text)).toEqual([
       'Mur',
       '🌿 Natura i Patrimoni',
-      'Patrimoni',
-      'Pou de neu',
       'Pedra Seca',
     ]);
     for (const antiga of ETIQUETES_ANTIGUES_EXTIRPADES) {

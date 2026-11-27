@@ -28,6 +28,7 @@ import { metadadesDePagina } from '../../config/metadadesSocials.js';
 import { opcionsDeLaImatgeSocial } from '../../config/opcionsImatgeSocial.js';
 import { lliuraCompartit } from '../../config/compartirNatiu.js';
 import { etiquetesDePaginaPublica } from '../../data/taxonomia/classificacioPaginesPubliques.js';
+import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 import { PAGINA_CADA_COSA_AL_SEU_LLOC } from '../text/pageContent.cadaCosaAlSeuLloc.js';
 import cssJocTaxonomia from '../../css/diferit-joc-taxonomia.css?inline';
 import { obtinTextosJoc } from './i18nJocCadaCosa.js';
@@ -263,7 +264,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
   }, [idioma]);
 
   const etiquetesCapcalera = useMemo(
-    () => etiquetesDePaginaPublica('cada-cosa-al-seu-lloc', [], idioma),
+    () => projectaLabelsV27(etiquetesDePaginaPublica('cada-cosa-al-seu-lloc', [], idioma), { clauPagina: 'cada-cosa-al-seu-lloc', idioma }),
     [idioma]
   );
 

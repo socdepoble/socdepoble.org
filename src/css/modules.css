@@ -1576,15 +1576,20 @@ details[open] summary.accordion-header svg:last-child {
   box-shadow: inset 0 0 0 1px var(--sdp-accent);
 }
 
+/* IDEA-393 (v1.2.27 · G27-7) · Escala visual de 4 nivells WCAG AAA:
+   1. Categories de Sistema (.sdp-badge-system): blau marí profund + blanc (12,30:1).
+   2. Grans Categories (.sdp-badge-category): blau viu de marca + blanc (7,20:1).
+   3. Etiquetes de Sistema (.sdp-badge-tag-system): blauet clar + blau fosc (8,60:1).
+   4. Etiquetes d'Usuari (.sdp-badge-tag): groguet càlid clar + marró fosc (7,22:1). */
 .sdp-badge-system {
-  background: var(--sdp-accio-control);
+  background: var(--sdp-badge-sistema-fons);
   color: var(--sdp-sobre-accio);
 }
 
 :root[data-theme="dark"] .sdp-badge-system,
 :host([data-theme="dark"]) .sdp-badge-system {
-  background: var(--sdp-accent);
-  color: var(--sdp-sobre-accent);
+  background: var(--sdp-badge-sistema-fons);
+  color: var(--sdp-sobre-accio);
 }
 
 .sdp-badge-accent {
@@ -1606,13 +1611,18 @@ details[open] summary.accordion-header svg:last-child {
 }
 
 .sdp-badge-category {
+  background: var(--sdp-badge-categoria-fons);
+  color: var(--sdp-sobre-accio);
+}
+
+.sdp-badge-tag-system {
   background: var(--sdp-accio-subtil);
   color: var(--sdp-accio-text);
 }
 
 .sdp-badge-tag {
-  background: var(--sdp-accent-subtil);
-  color: var(--sdp-accent-text-hover);
+  background: var(--sdp-avis-fons);
+  color: var(--sdp-avis-text);
 }
 
 .sdp-badge-neutral {
@@ -3710,14 +3720,27 @@ details[open] summary.accordion-header svg:last-child {
   /* ── Llenç Continu de l'Editor Universal (Google Docs / Obsidian Style) ──
      L'àrea editable omple la vertical del frame, és 100% clicable i oferix
      scroll continu d'espai generós perquè la persona puga redactar un llibre
-     o nota sencera sense cap sensació d'engabiament en una capsa curta. */
+     o nota sencera sense cap sensació d'engabiament en una capsa curta.
+     IDEA-391 (v1.2.27 · G27-7) · Fons intermedi lluminós --sdp-fons-redaccio
+     a sang lateral i inferior davall la barra negra, conservant NOTES i
+     capçalera en --sdp-fons-app i les cards incrustades en --sdp-fons-targeta. */
   .sdp-editor-full-canvas {
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
     min-height: 55vh;
     cursor: text;
-    width: 100%;
+    width: auto;
+    align-self: stretch;
+    margin-inline: calc(var(--sdp-pad-contenidor) * -1);
+    margin-block-end: calc(var(--sdp-pad-contenidor) * -1);
+    padding-inline: var(--sdp-pad-contenidor);
+    padding-block-start: var(--sdp-space-6);
+    padding-block-end: var(--sdp-pad-contenidor);
+    background: var(--sdp-fons-redaccio);
+  }
+  .sdp-editor-eines + .sdp-editor-full-canvas {
+    margin-block-start: calc(var(--sdp-space-6) * -1);
   }
 
   .sdp-editor-full-canvas .tiptap.ProseMirror {

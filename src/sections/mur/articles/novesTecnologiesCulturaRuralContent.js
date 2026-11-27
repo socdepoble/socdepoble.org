@@ -303,15 +303,15 @@ export const NOVES_TECNOLOGIES_CULTURA_RURAL_POST = {
   poble_id: 'la-torre-de-les-macanes',
   categoria_tematica_id: 'natura-excursions',
   category: '🌿 Natura i Patrimoni',
-  tags: ['Patrimoni', 'Pou de neu', 'Pedra Seca'],
+  /* IDEA-393 + IDEA-394 (v1.2.27 · G27-7) · Zero redundància «Patrimoni» (ja va dins de 🌿 Natura i Patrimoni)
+     i «Pou de neu» a la capa geogràfica (`paratges`), no com a etiqueta. */
+  tags: ['Pedra Seca'],
+  paratges: ['Pou de neu'],
   categoriesSistema: ["Mur"],
   labels: [
-    { text: 'Mur', className: 'sdp-badge-system' },
-
-    { text: '🌿 Natura i Patrimoni', className: 'sdp-badge-category' },
-    { text: 'Patrimoni', className: 'sdp-badge-tag' },
-    { text: 'Pou de neu', className: 'sdp-badge-tag' },
-    { text: 'Pedra Seca', className: 'sdp-badge-tag' }
+    { text: 'Mur', className: 'sdp-badge-system', href: '/mur' },
+    { text: '🌿 Natura i Patrimoni', className: 'sdp-badge-category', href: '/categoria/natura-i-patrimoni' },
+    { text: 'Pedra Seca', className: 'sdp-badge-tag-system', href: '/etiqueta/pedra-seca' }
   ],
   copyright: 'Text i visor: Sóc de Poble · Fotografies: Javi (2023) i Associació El Rentonar (2020) · Plànols: Josep Mª Segura Martí (1987) · Dades: les fonts citades a la publicació'
 };

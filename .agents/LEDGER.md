@@ -1496,4 +1496,9 @@ Carril 1 de l'Onada R30: lots 12-14 de Codex, chat_title_suggestion, PF-03, PF-0
 INT-1..INT-3 integrats i verificats per blocs; INT-4 i el seu segell es consulten al CHECKPOINT_INT_R27.json del carril d'evidencia. Tall de codi `98ce758e49bee0c7b4c3cd4c5e55083a8ff0a282`. Informe canonic 261127_1525_auditoria_codex_integracio_r27_fusio_v1_2_27. Sense publicacio ni SQL remot; Frontissa30/30 i IDEA-390 reservada. CDP no equival a aprovacio de publicacio: les P1 noves de Claude CL-R3 es traslladen a contingut/Mestre i INT-5, amb evidencia al carril. Els intents fallits i les correccions Gauntlet queden conservats en evidencia, sense falsificar consum de leases.
 
 
-<!-- HASH: 0093d941bf3c94aa1aef2ed05ac057cd6bb4ed5c5818636653d7d91029791a5e -->
+## 2026-11-27T21:47:00.733084+00:00 · Codex · Relleu INT5 abans de bateria final · torn_93605181-a9a2-49cd-bda6-a9ebfdf749b9
+
+INT-5a commit real `3313a2250d5ea6c969c3058fc9719a583ad4a670` i INT-5b commit real `99d9286bd24bf0074bff758456a702cdc7afed45`, atomics amb hooks i leases consumides. Codi INT-5c aplicat i focals locals comprovats; el commit C amb esta governanca encara no s ha creat. S afig historia sense substituir entrades anteriors. IDEA-400 autoritzada; IDEA-390 reservada; Frontissa i privacitat preservades. INT-5d i CHECKPOINT_INT5_FINAL_R27.json PENDENTS: cap resultat global, mesura WP, HEAD final, Ready ni publicacio s atribueix abans d existir. INT-4 roman immutable com a predecessor. Sense push, deploy, SQL remot ni edicio de l arbre viu. Intents fallits i correccions Gauntlet preservats al carril; cap consum de lease inventat.
+
+
+<!-- HASH: f64103891bd71f76b1c3b3e4941eb16dddbdd973eb375e8a54395a61c18fa9a1 -->

@@ -38,7 +38,7 @@ import { DRETS_QUE_DINEM } from '../text/pageContent.dretsPatrimoni.js';
 import { OBRA_QUE_DINEM } from '../../data/patrimoni/queDinem.js';
 import { PORTADA_LLIBRE_QUE_DINEM } from '../patrimoni/ReceptesWorkspaceSection.jsx';
 import { SYSTEM_PAGES } from '../../config/systemPages.js';
-import { resolvePageSlugPath } from '../../config/navigation.js';
+import { resolvePageSlugPath, RUTA_PERFIL_PROJECTE } from '../../config/navigation.js';
 import { IDIOMES_TAXONOMIA, nomEstructural } from '../../data/taxonomia/taxonomiaCanonica.js';
 import { categoriesSistemaDePagina } from '../../data/taxonomia/classificacioPaginesPubliques.js';
 import { ENTITAT_PILOT_ID, ENTITAT_PILOT_SLUG, aliesDeLActor } from '../../data/identitatsSeed.js';
@@ -115,10 +115,10 @@ describe('C26-2 #5 · biblioteques i «Què dinem?» FORA Sistema', () => {
 
   /* P0-115 (Llei d'Autoria de Dos Nivells) i IDEA-368 («Publicacions pròpies»: el que signa l'entitat) · Les 5
      biblioteques les signa Sóc de Poble i continuen al Mur de l'entitat; el llibre «Què dinem?» el signa l'associació. */
-  test('el Mur de l’entitat Sóc de Poble: les seues pàgines i biblioteques, no el llibre de l’associació', () => {
+  test('IDEA-398 · el Mur de Sóc de Poble inclou el llibre que publica, amb drets de l’associació', () => {
     const cards = targetesDeSistema(PAGE_COPY, { nativa: false });
     for (const alies of [aliesDeLActor({ tipus: 'entitat', id: ENTITAT_PILOT_ID, slug: ENTITAT_PILOT_SLUG }, { dataMode: 'seed' }), aliesDeLActor({ tipus: 'entitat', id: 'uuid-org', slug: ENTITAT_PILOT_SLUG })]) {
-      expect(cards.filter((card) => pertanyALActor(card, alies)).map((card) => card.id)).toEqual(cards.filter((card) => card.id !== 'que-dinem').map((card) => card.id));
+      expect(cards.filter((card) => pertanyALActor(card, alies)).map((card) => card.id)).toEqual(cards.map((card) => card.id));
     }
   });
 });
@@ -130,13 +130,17 @@ describe('C26-2 #4 · la card de «Què dinem?»', () => {
     expect(OBRA_TARGETA_QUE_DINEM).toMatchObject({ titol: OBRA_QUE_DINEM.titol, associacio: OBRA_QUE_DINEM.associacio, lloc: OBRA_QUE_DINEM.lloc, any: OBRA_QUE_DINEM.any, portada: PORTADA_LLIBRE_QUE_DINEM });
     expect(card()).toMatchObject({
       title: OBRA_QUE_DINEM.titol,
-      author_name: OBRA_QUE_DINEM.associacio,
+      author_name: 'Sóc de Poble',
+      author_org_id: ENTITAT_PILOT_ID,
+      author_avatar: DEFAULT_AUTHOR.avatarUrl,
       author_location: OBRA_QUE_DINEM.lloc,
       copyright: DRETS_QUE_DINEM,
       image: PORTADA_LLIBRE_QUE_DINEM,
       mainHref: '/page/receptes/que-dinem',
       created_at: PAGE_COPY.receptes.date,
-      isSystem: false
+      isSystem: false,
+      categoriesSistema: ['Mur', 'Catàlegs', 'PDF'],
+      geografia: { comarques: ['El Comtat'], pobles: ['Muro'] }
     });
     expect(card().subtitle).toContain(String(OBRA_QUE_DINEM.any));
     expect(card().lead).toContain(OBRA_QUE_DINEM.associacio);
@@ -144,7 +148,9 @@ describe('C26-2 #4 · la card de «Què dinem?»', () => {
   });
 
   test.each(IDIOMES_TAXONOMIA)('%s · Mur + Catàlegs + PDF i textos propis en la llengua', (language) => {
-    expect(textos(card(language).labels)).toEqual(['Mur', 'Catàlegs', 'PDF'].map((nom) => nomEstructural(nom, language)));
+    const capa = { ca: ['🌿 Natura i Patrimoni', 'Menjar i Beure', 'Receptes'], es: ['🌿 Naturaleza y Patrimonio', 'Comida y Bebida', 'Recetas'], en: ['🌿 Nature and Heritage', 'Food and Drink', 'Recipes'], eu: ['🌿 Natura eta Ondarea', 'Janaria eta Edaria', 'Errezetak'], gl: ['🌿 Natureza e Patrimonio', 'Comida e Bebida', 'Receitas'] };
+    expect(textos(card(language).labels)).toEqual([...['Mur', 'Catàlegs', 'PDF'].map((nom) => nomEstructural(nom, language)), ...capa[language]]);
+    expect(card(language).labels.filter((l) => l.className === 'sdp-badge-tag')).toEqual([]);
     if (language !== 'ca') {
       const traduccio = card().translations[language];
       expect(traduccio).toMatchObject({ title: OBRA_QUE_DINEM.titol, contentLanguage: language });
@@ -152,16 +158,19 @@ describe('C26-2 #4 · la card de «Què dinem?»', () => {
     }
   });
 
-  /* C26-2 #4 · P1 confirmat (Gauntlet c13) · La card pintada: la signa l'associació (P0-115, Llei d'Autoria de
-     Dos Nivells), sense el logotip de Sóc de Poble a l'avatar (la silueta), i és la pàgina del seu lector:
+  /* IDEA-398 · Ordre explícita nova: la publicació porta la identitat registrada de Sóc de Poble,
+     i la llicència i autoria del llibre es conserven al copyright. La card és la pàgina del lector:
      Connectar porta /page/receptes/que-dinem com a pàgina, no una publicació /mur/que-dinem que no existix. */
-  test('la card pintada: silueta en lloc del logotip, i Connectar porta la pàgina del lector', () => {
+  test('IDEA-398 · boina de l’entitat registrada, territori del llibre i Connectar al lector', () => {
     const { container } = render(<TargetaDelMur item={card()} />);
     const article = container.querySelector('article.sp-card');
-    expect(within(article).getByText(OBRA_QUE_DINEM.associacio)).toBeTruthy();
-    expect(article.querySelector('.sp-card-avatar--fallback')).toBeTruthy();
-    expect(article.querySelector('img.sp-card-avatar')).toBeNull();
-    expect([...article.querySelectorAll('img')].map((img) => img.getAttribute('src'))).not.toContain(DEFAULT_AUTHOR.avatarUrl);
+    expect(article.querySelector('.sp-card-header').textContent).toContain('Sóc de Poble');
+    expect(article.querySelector(`.sp-card-header a[href="${RUTA_PERFIL_PROJECTE}"]`)).not.toBeNull();
+    expect(article.querySelector('img.sp-card-avatar').getAttribute('src')).toBe(DEFAULT_AUTHOR.avatarUrl);
+    expect(article.querySelector('.sp-card-territori').textContent).toContain('El Comtat');
+    expect(article.querySelector('.sp-card-territori').textContent).toContain('Muro');
+    expect(article.textContent).toContain(DRETS_QUE_DINEM);
+    expect(esDeLaPestanyaSistema(card())).toBe(false);
     expect(article.querySelector('a.sp-card-link-overlay').getAttribute('href')).toBe('/page/receptes/que-dinem');
     fireEvent.click(within(article).getByRole('button', { name: `Connectar amb ${OBRA_QUE_DINEM.titol}` }));
     const desti = new URL(mocks.navigate.mock.calls.at(-1)[0], 'https://poble.invalid');

@@ -44,10 +44,14 @@ test('L’Ànima de la IAIA (/ia): les props exactes de la UniversalPage i el co
     heroFetchPriority: 'high',
     heroAlt: 'Il·lustració de la IAIA',
     showLogos: true,
-    /* Gauntlet 261030 (cicle 3, tc3-lang-ca-sobre-interficie-traduida) · Les
-       etiquetes de PAGE_COPY declaren que són en valencià (PageFrame en posa
-       el lang només amb una altra interfície): el mateix text i classe. */
-    labels: pagina.labels.map((etiqueta) => ({ ...etiqueta, lang: 'ca' })),
+    /* v1.2.27 · IDEA-392 + IDEA-393 + IDEA-394 (G27-7) · Projecció de 4 nivells + Xarxa de Pobles per defecte. */
+    labels: [
+      { text: 'Sistema', className: 'sdp-badge-system', lang: 'ca' },
+      { text: '💻 TIC', className: 'sdp-badge-category', href: '/categoria/tic', lang: 'ca' },
+      { text: 'Documentació', className: 'sdp-badge-tag-system', href: '/etiqueta/documentacio', lang: 'ca' },
+      { text: 'Identitat', className: 'sdp-badge-tag', href: '/etiqueta/identitat', lang: 'ca' }
+    ],
+    territori: [{ id: 'xarxa:xarxa-de-pobles', text: 'Xarxa de Pobles', href: '/pobles', nivell: 'xarxa' }],
     copyright: COPYRIGHT_SDP,
     ...dataHoraDeBarra({ creat: '2026-08-11T00:00:00.000Z' }),
     chrome: 'full',
@@ -170,14 +174,15 @@ test('261007 · El Xat: les props de la seua UniversalPage', () => {
     heroFetchPriority: 'high',
     heroAlt: pagina.imageAlt,
     showLogos: true,
-    // Cicle 3 (tc3-lang-ca-sobre-interficie-traduida): les de PAGE_COPY declaren el valencià.
-    // v1.2.26 · IDEA-365 (Llibre Mestre, línia 3804) · El Xat es mostra al /mur: Mur darrere de Sistema.
+    // v1.2.27 · IDEA-392 + IDEA-393 + IDEA-394 (G27-7) · Projecció de 4 nivells + Xarxa de Pobles.
     labels: [
       { text: 'Sistema', className: 'sdp-badge-system', lang: 'ca' },
       { text: 'Mur', className: 'sdp-badge-system', lang: 'ca' },
-      { text: '🤝 Món Rural', className: 'sdp-badge-category', lang: 'ca' },
-      { text: 'Associacionisme', className: 'sdp-badge-tag', lang: 'ca' }
+      { text: '💻 TIC', className: 'sdp-badge-category', href: '/categoria/tic', lang: 'ca' },
+      { text: 'Documentació', className: 'sdp-badge-tag-system', href: '/etiqueta/documentacio', lang: 'ca' },
+      { text: 'Màquina', className: 'sdp-badge-tag', href: '/etiqueta/maquina', lang: 'ca' }
     ],
+    territori: [{ id: 'xarxa:xarxa-de-pobles', text: 'Xarxa de Pobles', href: '/pobles', nivell: 'xarxa' }],
     copyright: COPYRIGHT_SDP,
     ...dataHoraDeBarra({ creat: '2026-10-27T01:30:00+01:00' }),
     chrome: 'full',

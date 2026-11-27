@@ -88,11 +88,6 @@ export function perfilFundacionalDelPaquet(clau) {
   };
 }
 
-/* Una fitxa d'organització del servidor: l'únic tipus que un slug pot portar
-   (el tria qui la crea, i el CHECK de la taula admet la forma d'un UUID o
-   'iaia-maria'). */
-const esOrganitzacio = (perfil) => perfil?.tipus === 'entitat' || perfil?.tipus === 'grup';
-
 /**
  * La fitxa que es pinta per a una clau (id o slug), donada la resposta del
  * servidor (un DTO de loadPerfilPublic o null). És la regla del hook
@@ -101,7 +96,7 @@ const esOrganitzacio = (perfil) => perfil?.tipus === 'entitat' || perfil?.tipus 
  *     no viu a cap taula: si el servidor no dona res, la del paquet, pel seu id
  *     o pel seu slug declarat.
  *   · P0-SEO-UNIVERSAL (P2, segrest de targeta) · Si per a una clau d'IA del
- *     paquet el servidor torna una ORGANITZACIÓ (una empresa que ha pres el
+ *     paquet el servidor torna qualsevol tipus que no siga IA (també una persona que ha pres el
  *     slug 'iaia-maria', o un slug amb la forma de l'id de la IAIA), mana el
  *     paquet: la fitxa i la targeta de la IAIA no són de qui registre eixe
  *     slug. Una fitxa remota que sí que és una IA (una sessió la pot rebre)
@@ -114,7 +109,7 @@ const esOrganitzacio = (perfil) => perfil?.tipus === 'entitat' || perfil?.tipus 
 export function ambReservaDelPaquet(clau, perfilDelServidor = null) {
   let perfil = perfilDelServidor || null;
   const ia = perfilDeLaIADelPaquet(agentIASeed(clau));
-  if (ia && (!perfil || esOrganitzacio(perfil))) perfil = ia;
+  if (ia && (!perfil || perfil.tipus !== 'ia')) perfil = ia;
   const delPaquet = perfilFundacionalDelPaquet(clau);
   if (delPaquet && (!perfil || (delPaquet.tipus === 'persona' && perfil.tipus !== 'persona'))) perfil = delPaquet;
   /* D-R24.2-3 · La fila autoritzada conserva UUID, camps buits explícits,

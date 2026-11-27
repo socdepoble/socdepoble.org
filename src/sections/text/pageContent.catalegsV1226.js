@@ -1,6 +1,7 @@
 /** Dades editorials diferides; el llibre conserva la ruta del lector existent. */
 import { DRETS_QUE_DINEM } from './pageContent.dretsPatrimoni.js';
 import { rutaCataleg } from '../../data/patrimoni/catalegsMultipoble.js';
+import { ENTITAT_PILOT_ID, entitatSeed } from '../../data/identitatsSeed.js';
 
 /* IDEA-366 (22:26) · /page/herbari és la Biblioteca Multipoble d'Herbaris; l'Herbari de La Torre (117 plantes del
    terme de La Torre de les Maçanes) n'és el primer llibre. L'entradeta conserva la xifra, el topònim i el nom del llibre en cada llengua, els de les traduccions anteriors (Herbario de La Torre, La Torre Herbarium, La Torreko herbarioa). */
@@ -38,6 +39,8 @@ export const OBRA_TARGETA_QUE_DINEM = Object.freeze({
  ruta: '/page/receptes/que-dinem'
 });
 const QD = OBRA_TARGETA_QUE_DINEM;
+/* IDEA-398 · Publica l’entitat real; autoria i llicència del llibre continuen al copyright. */
+const PUBLICADOR_QUE_DINEM = entitatSeed(ENTITAT_PILOT_ID);
 const TEXTOS_QUE_DINEM = {
  ca:[`Receptari tradicional de Muro (${QD.any})`,`El llibre de receptes de l’${QD.associacio} (${QD.lloc}, ${QD.any}), amb la seua presentació, la llicència i el PDF original.`,`Portada del llibre «${QD.titol}» de l’${QD.associacio} (${QD.lloc}, ${QD.any})`],
  es:[`Recetario tradicional de Muro (${QD.any})`,`El libro de recetas de la ${QD.associacio} (${QD.lloc}, ${QD.any}), con su presentación, la licencia y el PDF original.`,`Portada del libro «${QD.titol}» de la ${QD.associacio} (${QD.lloc}, ${QD.any})`],
@@ -57,8 +60,11 @@ export function targetaQueDinem(mare) {
   image: QD.portada,
   imageWidth: 1200,
   imageHeight: 675,
-  author_name: QD.associacio,
+  author_org_id: PUBLICADOR_QUE_DINEM.id,
+  author_name: PUBLICADOR_QUE_DINEM.name,
+  author_avatar: PUBLICADOR_QUE_DINEM.logo_url,
   author_location: QD.lloc,
+  geografia: { comarques: ['El Comtat'], pobles: ['Muro'] },
   copyright: DRETS_QUE_DINEM,
   href: QD.ruta,
   labels: [],

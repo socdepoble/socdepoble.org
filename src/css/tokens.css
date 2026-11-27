@@ -129,7 +129,17 @@
 
   /* Fons */
   --sdp-fons-app:        var(--sdp-pedra-150);
+  /* IDEA-391 (v1.2.27 · G27-7) · Fons intermedi lluminós per al llenç de redacció davall
+     la barra negra (.sdp-editor-full-canvas): entre --sdp-fons-app (#f3f0ec) i
+     --sdp-fons-targeta (#ffffff), amb contrast AAA >= 7,70:1 per a tots els textos. */
+  --sdp-fons-redaccio:   var(--sdp-pedra-100);
   --sdp-fons-targeta:    var(--sdp-blanc-pur);
+  /* IDEA-393 (v1.2.27 · G27-7) · Escala visual de 4 capes per a píndoles (WCAG AAA):
+     Nivell 1 Sistema (secondary-800 #003663, 12,30:1 amb blanc) i Nivell 2 Grans
+     Categories (secondary-600 #00599d, 7,20:1 amb blanc). Nivells 3 i 4 usen
+     --sdp-accio-subtil/--sdp-accio-text (8,60:1) i --sdp-avis-fons/--sdp-avis-text (7,22:1). */
+  --sdp-badge-sistema-fons:   var(--sdp-secondary-800);
+  --sdp-badge-categoria-fons: var(--sdp-secondary-600);
   /* IDEA-155 · Pou de la Neu 3D: paper i ombres del dibuix, derivats del cos i del fons de la targeta. */
   --sdp-pou-paper: var(--sdp-fons-targeta);
   --sdp-pou-shade-0: color-mix(in srgb, var(--sdp-text-cos) 34%, var(--sdp-fons-targeta));
@@ -707,7 +717,11 @@
   --sdp-cataleg-filet: inset 0 0 0 3px var(--sdp-blanc-pur), inset 0 0 0 4px color-mix(in srgb, var(--sdp-negre-pur) 92%, transparent);
 
   --sdp-fons-app:        var(--sdp-pedra-900);
+  /* IDEA-391 (v1.2.27 · G27-7) · Graó intermedi en tema fosc (AAA >= 8,97:1). */
+  --sdp-fons-redaccio:   var(--sdp-pedra-850);
   --sdp-fons-targeta:    var(--sdp-pedra-850);
+  --sdp-badge-sistema-fons:   var(--sdp-secondary-800);
+  --sdp-badge-categoria-fons: var(--sdp-secondary-600);
   /* Verificació final R10 (P1-c): el paper del visor d'anatomia també en fosc. */
   --sdp-fons-lectura:    var(--sdp-pedra-850);
   /* IDEA-155 · Pou de la Neu 3D: paper i ombres del dibuix, derivats del cos i del fons de la targeta. */
@@ -868,7 +882,10 @@
 :root[data-contrast="bancal"], :host([data-contrast="bancal"]),
 :root[data-contrast="bancal"] .sdp-root, :host([data-contrast="bancal"]) .sdp-root {
   --sdp-fons-app:              var(--sdp-pedra-100);
+  --sdp-fons-redaccio:         var(--sdp-blanc-pur);
   --sdp-fons-targeta:          var(--sdp-blanc-pur);
+  --sdp-badge-sistema-fons:    var(--sdp-secondary-900);
+  --sdp-badge-categoria-fons:  var(--sdp-secondary-700);
   --sdp-fons-elevat:           var(--sdp-blanc-pur);
   --sdp-fons-superficie:       var(--sdp-blanc-pur);
   --sdp-fons-subtil:           var(--sdp-pedra-150);
@@ -896,7 +913,10 @@
 :root[data-theme="dark"][data-contrast="bancal"], :host([data-theme="dark"][data-contrast="bancal"]),
 :root[data-theme="dark"][data-contrast="bancal"] .sdp-root, :host([data-theme="dark"][data-contrast="bancal"]) .sdp-root {
   --sdp-fons-app:              var(--sdp-negre-pur);
+  --sdp-fons-redaccio:         var(--sdp-pedra-900);
   --sdp-fons-targeta:          var(--sdp-pedra-900);
+  --sdp-badge-sistema-fons:    var(--sdp-secondary-900);
+  --sdp-badge-categoria-fons:  var(--sdp-secondary-700);
   --sdp-fons-elevat:           var(--sdp-pedra-850);
   --sdp-fons-superficie:       var(--sdp-pedra-900);
   --sdp-fons-subtil:           var(--sdp-pedra-800);

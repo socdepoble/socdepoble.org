@@ -29,9 +29,15 @@ export function preparaCapitolsWiki(items, extreuEditorial) {
       created_at: text(item.date ?? a.date), updated_at: text(item.updated ?? a.updated), publish_date: text(item.updated ?? a.updated),
       ...(sistemaNervios ? {
         categoriesSistema: Object.freeze(['Sistema', 'Mur']),
+        categoria_tematica_id: 'tecnologia-lliure',
+        category: '💻 TIC',
+        geografia: Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']) }),
         labels: Object.freeze([
           Object.freeze({ text: 'Sistema', className: 'sdp-badge-system', href: '/categoria/sistema' }),
-          Object.freeze({ text: 'Mur', className: 'sdp-badge-system', href: '/mur' })
+          Object.freeze({ text: 'Mur', className: 'sdp-badge-system', href: '/mur' }),
+          Object.freeze({ text: '💻 TIC', className: 'sdp-badge-category', href: '/categoria/tic' }),
+          Object.freeze({ text: 'Documentació', className: 'sdp-badge-tag-system', href: '/etiqueta/documentacio' }),
+          Object.freeze({ text: 'Màquina', className: 'sdp-badge-tag', href: '/etiqueta/maquina' })
         ])
       } : {}),
       tags: Object.freeze((Array.isArray(item.tags) ? item.tags : []).filter(v => typeof v === 'string')),

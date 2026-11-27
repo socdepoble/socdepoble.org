@@ -14,6 +14,7 @@ import {
   ETIQUETES_COMUNES,
   SISTEMA_CATEGORIES_12
 } from '../../data/taxonomia/taxonomiaCanonica.js';
+import { NOM_TIC_5L } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 import { capturaTaxonomiaPagina } from '../../data/taxonomia/taxonomiaPagina.js';
 import { textosTaxonomiaV26 } from '../../data/taxonomia/i18nTaxonomiaV26.js';
 import { useFullDiferit } from '../../config/fullDiferit.js';
@@ -243,6 +244,9 @@ export default function PanellEdicioTaxonomia({
           <div className="sdp-taxonomia-editor__caselles">
             {CATEGORIES_CANONIQUES.map((cat) => {
               const nomCa = cat.labels.ca;
+              const etiquetaVisible = cat.id === 'tecnologia-lliure'
+                ? (NOM_TIC_5L[idioma] ?? NOM_TIC_5L.ca)
+                : (cat.labels[idioma] ?? nomCa);
               return (
                 <label key={cat.id} className="sdp-taxonomia-editor__casella">
                   <input
@@ -250,7 +254,7 @@ export default function PanellEdicioTaxonomia({
                     checked={categoriesTematiques.includes(nomCa)}
                     onChange={() => commuta(categoriesTematiques, nomCa, setCategoriesTematiques)}
                   />
-                  <span>{cat.labels[idioma] ?? nomCa}</span>
+                  <span>{etiquetaVisible}</span>
                 </label>
               );
             })}

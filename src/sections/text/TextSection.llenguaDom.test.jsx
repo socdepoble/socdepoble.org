@@ -66,10 +66,15 @@ test('/page/consola amb la interfície en anglés: el botó del final no és val
   expect(langDe(baix)).toBeNull();
   // El de dalt (capçalera) també.
   expect(langDe(document.querySelector('header.page-title .page-title-accio > a'))).toBeNull();
-  // Les etiquetes de PAGE_COPY i l'alt de la portada són de la pàgina.
+  // Les etiquetes projectades (IDEA-392/393) mantenen el lang="ca" quan la interfície és en anglés (WCAG 3.1.2).
   const etiquetes = [...document.querySelectorAll('header.page-title .page-title-labels > li')];
-  expect(etiquetes.map((li) => [li.textContent, li.getAttribute('lang')]))
-    .toEqual(PAGE_COPY.consola.labels.map((etiqueta) => [etiqueta.text, 'ca']));
+  expect(etiquetes.map((li) => [li.textContent, li.getAttribute('lang')])).toEqual([
+    ['Sistema', 'ca'],
+    ['Mur', 'ca'],
+    ['💻 TIC', 'ca'],
+    ['Documentació', 'ca'],
+    ['Màquina', 'ca']
+  ]);
   expect(langDe(document.querySelector('.hero-image img'))).toBe('ca');
 });
 
@@ -96,14 +101,13 @@ test('«Legal i privacitat» (cos amb targetes) amb la interfície en anglés: e
   expect(langDe(container.querySelector('.peu-de-prova button'))).toBeNull();
 });
 
-/* v1.2.26 · IDEA-365 (Llibre Mestre, línia 3804) · El Xat es mostra al /mur: la Categoria de Sistema Mur, en la llengua
-   de la interfície, darrere de Sistema. */
+/* v1.2.27 · IDEA-392 + IDEA-393 (G27-7) · El Xat es projecta a 4 capes en 5 llengües (💻 TIC / Documentació / Màquina). */
 test.each([
-  ['ca', ['Sistema', 'Mur', '🤝 Món Rural', 'Associacionisme']],
-  ['es', ['Sistema', 'Muro', '🤝 Mundo Rural', 'Asociacionismo']],
-  ['en', ['System', 'Wall', '🤝 Rural Communities', 'Community associations']],
-  ['eu', ['Sistema', 'Horma', '🤝 Landa Mundua', 'Elkartegintza']],
-  ['gl', ['Sistema', 'Muro', '🤝 Mundo Rural', 'Asociacionismo']]
+  ['ca', ['Sistema', 'Mur', '💻 TIC', 'Documentació', 'Màquina']],
+  ['es', ['Sistema', 'Muro', '💻 TIC', 'Documentación', 'Máquina']],
+  ['en', ['System', 'Wall', '💻 ICT', 'Documentation', 'Machine']],
+  ['eu', ['Sistema', 'Horma', '💻 IKT', 'Dokumentazioa', 'Makina']],
+  ['gl', ['Sistema', 'Muro', '💻 TIC', 'Documentación', 'Máquina']]
 ])('R41 · píndoles públiques en %s, cos valencià i cap traducció fictícia', (language, labels) => {
   estat.ui = { externalConfig: {}, language, llenguaDelText: language };
   // Com CoreContent/API: clon amb etiquetes antigues, sense identitat WeakMap.

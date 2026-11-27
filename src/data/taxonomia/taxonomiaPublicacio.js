@@ -93,6 +93,7 @@ const filesComunes = [
  ['Llibres','Libros','Books','Liburuak','Libros'],
  ['Macroplantes','Macroplantas','Industrial energy plants','Energia makroplantak','Macroplantas'],
  ['Memfotisme','Memfotismo','Memfotism','Memfotismoa','Memfotismo'],
+ ['Menjar i Beure','Comida y Bebida','Food and Drink','Janaria eta Edaria','Comida e Bebida'],
  ['Música','Música','Music','Musika','Música'],
  ['Node 0','Nodo 0','Node 0','0 nodoa','Nodo 0'],
  ['Pedra Seca','Piedra Seca','Dry Stone','Harri Lehorra','Pedra Seca'],
@@ -175,6 +176,7 @@ const editorialsEtiquetes = [
  ['Lectures que podem compartir','Llibres i publicacions que ens ajuden a conéixer el territori.'],
  ['El territori davant grans instal·lacions','Informació i iniciatives sobre macroplantes energètiques i els seus impactes.'],
  ['Memòria i mirada pròpia','Publicacions vinculades al Memfotisme.'],
+ ['Sabors i taula del poble','Cuina tradicional, productes de proximitat, receptaris i cultura gastronòmica dels pobles.'],
  ['Sons que ens ajunten','Música, grups i experiències sonores dels pobles.'],
  ['La infraestructura local del projecte','Coneixement i experiències del Node 0 de Sóc de Poble.'],
  ['Patrimoni construït pedra a pedra','Oficis, construccions i formació de pedra seca rural.'],
@@ -185,8 +187,36 @@ const editorialsEtiquetes = [
  ['Camins per conéixer el territori','Itineraris i excursions dels pobles, amb la seua informació i els seus tracks.'],
  ['La cuina que compartim','Receptes i receptaris que preserven sabers i sabors dels pobles.']
 ];
+/* IDEA-392 + IDEA-393 (v1.2.27 · G27-7) · Pàgines editorials de les 2 Grans Categories de Sóc de Poble
+   (/categoria/tic amb àlies tecnologia-i-disseny / tecnologia-lliure, i /categoria/natura-i-patrimoni). */
+export const CATEGORIES_TEMATIQUES_EDITORIALS = immutable([
+  immutable({
+    tipus: 'categoria',
+    slug: 'tic',
+    h1: '💻 TIC',
+    h2: 'Tecnologies de la Informació i la Comunicació',
+    entradeta: 'Tecnologia, Disseny, Codi Obert i Intel·ligència Artificial al servei dels pobles, l’accessibilitat i la sobirania digital.',
+    alies: immutable(['Tecnologia i Disseny', 'Tecnologia Lliure', 'tecnologia-i-disseny', 'tecnologia-lliure', 'ICT', 'IKT', 'Tecnología y Diseño', 'Technology and Design', 'Teknologia eta Diseinua', 'Tecnoloxía e Deseño']),
+    rutaDedicada: '/categoria/tic'
+  }),
+  immutable({
+    tipus: 'categoria',
+    slug: 'natura-i-patrimoni',
+    h1: '🌿 Natura i Patrimoni',
+    h2: 'Territori viu, cultura rural i saviesa compartida',
+    entradeta: 'Flora, herbaris, llavors, arbres singulars, rutes, pedra seca, receptaris tradicionals i patrimoni viu dels nostres pobles.',
+    alies: immutable(['Natura i Patrimoni', 'natura-excursions', 'Naturaleza y Patrimonio', 'Nature and Heritage', 'Natura eta Ondarea', 'Natureza e Patrimonio']),
+    rutaDedicada: '/categoria/natura-i-patrimoni'
+  })
+]);
+const indexTematiquesEditorials = new Map();
+for (const cat of CATEGORIES_TEMATIQUES_EDITORIALS) {
+  for (const nom of [cat.slug, cat.h1, ...cat.alies]) indexTematiquesEditorials.set(slugTaxonomia(nom), cat);
+}
+
 export const PAGINES_EDITORIALS_TAXONOMIA = immutable([
  ...SISTEMA_CATEGORIES_12.map((c, index) => immutable({ tipus: 'categoria', slug: c.slug, h1: c.nom, h2: editorialsSistema[index][0], entradeta: editorialsSistema[index][1], alies: immutable(c.id === 'calendari' ? ['Agenda','Esdeveniments'] : []), rutaDedicada: c.rutaDedicada })),
+ ...CATEGORIES_TEMATIQUES_EDITORIALS,
  ...ETIQUETES_COMUNES.map((e, index) => immutable({ tipus: 'etiqueta', slug: e.slug, h1: e.nom, h2: editorialsEtiquetes[index][0], entradeta: editorialsEtiquetes[index][1], alies: immutable(Object.keys(TESAURUS_ALIES_ETIQUETES).filter(nom => TESAURUS_ALIES_ETIQUETES[nom] === e.nom)), rutaDedicada: e.rutaDedicada }))
 ]);
 /** Esquema CMS: es poden editar H1/H2/entradeta sense canviar el motor. */
@@ -196,8 +226,9 @@ export function resolPaginaEditorialTaxonomia(slug, edicions = {}) {
   if (parts.length > 2 || parts.some(part => !part) || (parts.length === 2 && !['categoria','etiqueta'].includes(parts[0]))) return null;
   const nom = parts.at(-1), tipus = parts.length === 2 ? parts[0] : null;
   const c = tipus !== 'etiqueta' ? resolCategoriaSistema(nom) : null;
-  const e = tipus !== 'categoria' ? resolEtiquetaComuna(nom) : null;
-  const pagina = PAGINES_EDITORIALS_TAXONOMIA.find(p => p.tipus === (c ? 'categoria' : 'etiqueta') && p.slug === (c?.slug ?? e?.slug));
+  const t = !c && tipus !== 'etiqueta' ? (indexTematiquesEditorials.get(slugTaxonomia(nom)) ?? null) : null;
+  const e = !c && !t && tipus !== 'categoria' ? resolEtiquetaComuna(nom) : null;
+  const pagina = t || PAGINES_EDITORIALS_TAXONOMIA.find(p => p.tipus === (c ? 'categoria' : 'etiqueta') && p.slug === (c?.slug ?? e?.slug));
   if (!pagina) return null;
   const canvi = edicions && typeof edicions === 'object' && Object.hasOwn(edicions, pagina.slug) ? edicions[pagina.slug] : null;
   const resultat = { ...pagina, alies: [...pagina.alies] };
