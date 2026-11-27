@@ -12565,38 +12565,6 @@ details[open] summary.accordion-header svg:last-child {
   .sdp-mapa-vertical-visor {
     margin-bottom: var(--sdp-space-6);
   }
-  .sdp-lamines-node0 {
-    margin-block: var(--sdp-space-5);
-    padding: var(--sdp-space-4);
-    background: var(--sdp-fons-subtil);
-    border: 1px solid var(--sdp-vora);
-    border-radius: var(--sdp-radi-m);
-  }
-  .sdp-lamines-node0__graella {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    gap: var(--sdp-space-3);
-    margin-block: var(--sdp-space-3);
-  }
-  .sdp-lamines-node0__figura {
-    margin: 0;
-    background: var(--sdp-fons-targeta);
-    border: 1px solid var(--sdp-vora);
-    border-radius: var(--sdp-radi-s);
-    overflow: hidden;
-  }
-  .sdp-lamines-node0__imatge {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-  }
-  .sdp-lamines-node0__peu {
-    padding: var(--sdp-space-2) var(--sdp-space-3);
-    font-size: var(--sdp-text-small);
-    color: var(--sdp-text-suau);
-  }
 }
 /* ═══ FI DEL BLOC catalegWorkspace ═══ */
 

@@ -60,9 +60,12 @@ test('query: frontera exacta 8192 bytes i 64 segments; host params vàlids prese
     const r=run(input(specs[3],seo,{reader:'query',query})); assert.equal(r.result,true,query.length); assert.ok(r.unslash_parser>0);
   }
 });
-test('query: excés de bytes/segments rebutjat abans d’unslash i sense prendre SEO a l’amfitrió',options,()=>{
-  for(const query of ['sdp=/mur&pad='+'x'.repeat(8193-13),'sdp=/mur'+'&host=ok'.repeat(64)]) {
-    const r=run(input(specs[3],seo,{reader:'query',query})); assert.equal(r.result,false); assert.equal(r.unslash_parser,0); assert.deepEqual(r.stats.filters,[]); assert.equal(r.host_title,'Títol de l’amfitrió'); assert.equal(r.stats.opens,0);
+/* v1.2.27 · CL27-3b (kit C27-4 de Codex, Plugin Check net) · L'excés de bytes es rebutja abans de cap unslash (offset 8192,
+   O(1)); l'excés de segments es rebutja després d'un sol wp_unslash acotat a 8192 bytes i abans de dividir res. Cap dels
+   dos casos pren SEO a l'amfitrió ni obri cap fitxer. */
+test('query: excés de bytes rebutjat abans d’unslash i excés de segments abans de dividir, sense prendre SEO a l’amfitrió',options,()=>{
+  for(const [query,unslash] of [['sdp=/mur&pad='+'x'.repeat(8193-13),0],['sdp=/mur'+'&host=ok'.repeat(64),1]]) {
+    const r=run(input(specs[3],seo,{reader:'query',query})); assert.equal(r.result,false); assert.equal(r.unslash_parser,unslash); assert.deepEqual(r.stats.filters,[]); assert.equal(r.host_title,'Títol de l’amfitrió'); assert.equal(r.stats.opens,0);
   }
 });
 test('query: duplicats, arrays, noms codificats/NUL continuen sense projecció',options,()=>{
