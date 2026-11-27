@@ -66,7 +66,12 @@ test('la Porta sobre l’arbre de veres és verda, i diu les exemptes, les pende
      cobertes, ni exemptes ni pendents. Cada pàgina del catàleg, una entrada indexable amb la seua adreça. */
   const cobertaDe = Object.fromEntries(resultat.cobertes.map(c => [c.ruta, c.camins]));
   assert.equal(cobertaDe['/categoria/:slug'], PAGINES_EDITORIALS_TAXONOMIA.filter(p => p.tipus === 'categoria').length);
-  assert.equal(cobertaDe['/categoria/:slug'], 12);
+  // IDEA-392/393 · Les dotze de Sistema originals i exactament les dues Grans Categories aprovades.
+  assert.equal(cobertaDe['/categoria/:slug'], 14);
+  const slugsDeCategoria = PAGINES_EDITORIALS_TAXONOMIA.filter(p => p.tipus === 'categoria').map(p => p.slug);
+  assert.deepEqual(slugsDeCategoria.slice(0, 12), ['sistema', 'mur', 'mercat', 'calendari', 'mapa', 'transport',
+    'animalets', 'treball', 'habitatge', 'catalegs', 'video', 'pdf']);
+  assert.deepEqual(slugsDeCategoria.slice(12), ['tic', 'natura-i-patrimoni']);
   assert.equal(cobertaDe['/etiqueta/:slug'], PAGINES_EDITORIALS_TAXONOMIA.filter(p => p.tipus === 'etiqueta').length);
   assert.ok(cobertaDe['/comarca/:slug'] >= 1, '/comarca/:slug: cap comarca de la llavor');
   for (const {tipus, slug} of PAGINES_EDITORIALS_TAXONOMIA) {
