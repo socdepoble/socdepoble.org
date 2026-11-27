@@ -14,7 +14,7 @@ const text = (clau, reserva) => Object.freeze([`perfil.portabilitat.${clau}`, re
 export const TEXTOS_PORTABILITAT = Object.freeze({
   titol: text('titol', 'Portabilitat federada'),
   explica: text('explica', 'Comprova els perfils del Fedivers i prepara el fitxer de trasllat.'),
-  abast: text('abast', 'La comprovació usa els documents que aportes. No consulta els servidors ni comunica cap trasllat.'),
+  abast: text('abast', 'La comprovació empra els documents que aportes. No consulta els servidors ni comunica cap trasllat.'),
   origen: text('origen', 'Perfil federat d’origen (JSON)'),
   desti: text('desti', 'Perfil federat de destinació (JSON)'),
   ajudaActors: text('ajudaActors', 'Aporta els documents ActivityPub dels dos perfils. Han de declarar-se mútuament a alsoKnownAs i l’origen ha d’apuntar a la destinació amb movedTo.'),
@@ -29,7 +29,7 @@ export const TEXTOS_PORTABILITAT = Object.freeze({
   verificaPaquet: text('verificaPaquet', 'Comprovar un paquet municipal signat'),
   paquet: text('paquet', 'Paquet municipal (JSON)'),
   clau: text('clau', 'Clau pública d’origen (JWK)'),
-  ajudaClau: text('ajudaClau', 'Usa una clau pública obtinguda d’una font de confiança. No pegues cap clau privada ni confies en una clau només perquè vinga dins del paquet.'),
+  ajudaClau: text('ajudaClau', 'Empra una clau pública obtinguda d’una font de confiança. No pegues cap clau privada ni confies en una clau només perquè vinga dins del paquet.'),
   botoPaquet: text('botoPaquet', 'Comprovar la signatura del paquet'),
   paquetValid: text('paquetValid', 'La signatura i els resums del paquet són correctes per a la clau pública aportada. Les dades no s’han importat a cap servidor.'),
   paquetInvalid: text('paquetInvalid', 'El paquet no supera la comprovació. Revisa el fitxer original i la clau pública de confiança.'),

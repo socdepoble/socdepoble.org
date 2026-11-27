@@ -105,7 +105,7 @@ export const ACCEPT_FOTO = TIPUS_FOTO.join(',');
 /** El que es diu ABANS de triar la foto (sota el botó). */
 export const AJUDA_FOTO = 'PNG, JPEG o WebP, fins a 10 MB.';
 /** La línia d'ajuda de davall del títol, com a la finestra de Claude. */
-export const AJUDA_RETALL = 'Arrossega o usa les fletxes per a reposicionar. Usa el lliscador o la roda per a fer zoom.';
+export const AJUDA_RETALL = 'Arrossega o empra les fletxes per a reposicionar. Empra el lliscador o la roda per a fer zoom.';
 /** P0-80 · La mateixa, quan la foto es guarda sencera: el que queda fora del marc també es publica. */
 export const AJUDA_RETALL_SENCERA = `${AJUDA_RETALL} La foto es guarda sencera: el marc només tria el que es veu, i el que queda fora també es publica.`;
 

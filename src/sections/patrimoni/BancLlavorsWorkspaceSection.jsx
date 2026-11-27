@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useFullDiferit } from '../../config/fullDiferit.js';
+import cssWorkspaceLlibres from '../../css/diferit-workspace-llibres.css?inline';
 import CatalegWorkspace from '../../components/universal/CatalegWorkspace.jsx';
 import { UniversalPage } from '../../components/universal/UniversalPage';
 import { COPYRIGHT_SDP } from '../../components/universal/editorial.js';
@@ -180,7 +182,9 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
   ));
   const [tabFocusId, setTabFocusId] = useState(llibreActiu);
   const [varietatPendent, setVarietatPendent] = useState(null);
+  const arrelRef = useRef(null);
   const tablistRef = useRef(null);
+  useFullDiferit(arrelRef, 'workspace-llibres', cssWorkspaceLlibres);
 
   useEffect(() => {
     setTabFocusId(llibreActiu);
@@ -228,7 +232,7 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
   }, [cataleg, txBib.laminaBotanicaNode0, llibresLlavors]);
 
   return (
-    <div className="sdp-workspace-llibres">
+    <div ref={arrelRef} className="sdp-workspace-llibres">
       <div
         ref={tablistRef}
         className="sdp-workspace-llibres__barra"

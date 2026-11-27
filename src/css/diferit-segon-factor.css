@@ -1,0 +1,108 @@
+/* Onada Nocturna v1.2.27 (G27-7 · IDEA-388) · Guia pas a pas humanitzada del
+   Segon factor (2FA / TOTP) a SegonFactor.jsx.
+   Full diferit carregat amb useFullDiferit (+0 B al nucli WP).
+   Només tokens semàntics Capa 2 (--sdp-*), reixeta de 4 px i WCAG AAA (>= 7:1, >= 44x44 px). */
+
+@layer components {
+  .sdp-segon-factor__intro {
+    padding: var(--sdp-space-3) var(--sdp-space-4);
+    border: 1px solid var(--sdp-vora);
+    border-radius: var(--sdp-radi-m);
+    background: var(--sdp-fons-subtil);
+    color: var(--sdp-text-cos);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-2);
+  }
+
+  .sdp-segon-factor__intro-titol {
+    margin: 0;
+    font-size: var(--sdp-text-base);
+    font-weight: 700;
+    color: var(--sdp-text-titol);
+  }
+
+  .sdp-segon-factor__intro-text {
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  .sdp-segon-factor__passos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-4);
+  }
+
+  .sdp-segon-factor__pas {
+    padding: var(--sdp-space-4);
+    border: 1px solid var(--sdp-vora);
+    border-radius: var(--sdp-radi-m);
+    background: var(--sdp-fons-targeta);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-3);
+  }
+
+  .sdp-segon-factor__pas-titol {
+    margin: 0;
+    font-size: var(--sdp-text-base);
+    font-weight: 700;
+    color: var(--sdp-text-titol);
+  }
+
+  .sdp-segon-factor__pas-text {
+    margin: 0;
+    color: var(--sdp-text-cos);
+    line-height: 1.55;
+  }
+
+  .sdp-segon-factor__apps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sdp-space-2);
+  }
+
+  .sdp-segon-factor__app-enllac {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: max(var(--sdp-touch), 44px);
+    padding: var(--sdp-space-2) var(--sdp-space-3);
+    border: 1px solid var(--sdp-vora-control);
+    border-radius: var(--sdp-radi-pastilla);
+    background: var(--sdp-fons-subtil);
+    color: var(--sdp-accio-text);
+    font-size: var(--sdp-text-small);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    touch-action: manipulation;
+  }
+
+  .sdp-segon-factor__app-enllac:hover {
+    border-color: var(--sdp-accio-control);
+    background: var(--sdp-fons-targeta);
+  }
+
+  .sdp-segon-factor__app-enllac:focus-visible {
+    outline: var(--sdp-focus-gruix) solid var(--sdp-focus);
+    outline-offset: var(--sdp-focus-separacio);
+  }
+
+  .sdp-segon-factor__clau-bloc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sdp-space-3);
+  }
+
+  .sdp-segon-factor__copia-boto {
+    min-inline-size: max(var(--sdp-touch), 44px);
+    min-block-size: max(var(--sdp-touch), 44px);
+  }
+}

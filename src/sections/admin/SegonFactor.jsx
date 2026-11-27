@@ -8,41 +8,39 @@
  * aal2 (migració 2610061448): sense el segon factor confirmat en ESTA sessió
  * el servidor rebutja tot el que faça el Tauler.
  *
- * Es pinta a dos llocs amb el mateix codi: la columna del mig del Tauler quan
- * la sessió és aal1 (AdminSection.jsx) i «El compte» del Perfil (DetallAjust,
- * acció 'segon-factor'). Només parla amb el port (capacitat 'segonFactor',
- * contracte.js) i només peces de Pedra Seca.
- *
- * Estats (per este ordre):
- *   · sense la capacitat → ho diu, cap crida;
- *   · carregant la llista de factors; error de la llista, amb reintent;
- *   · inscripció en marxa → el QR, la clau a mà, el camp del codi i «Confirma»;
- *   · cap factor verificat → explicació i «Activa el segon factor»;
- *   · factor verificat i sessió aal1 → el codi i «Confirma amb l'autenticador»;
- *   · factor verificat i sessió aal2 → «Segon factor actiu» i «Retira el segon
- *     factor», darrere d'una confirmació (DialegConfirmacio destructiu).
- *
- * Els errors arriben del port amb un `code` de CODI_SEGON_FACTOR i la vista
- * pinta la frase de MISSATGE_SEGON_FACTOR; cap text del proveïdor
- * d'autenticació arriba a la pantalla. Honestedat: este client no té codis
- * de recuperació, i es diu.
+ * Onada Nocturna v1.2.27 (G27-7 · IDEA-388 + esmenes R3 G275-F01/F02/F03):
+ * - Guia pas a pas humanitzada en 5 llengües (ca, es, en, eu, gl) incloent
+ *   tots els cossos d'error per codi i indisponibilitat (G275-F02).
+ * - Estat sensible (secret/QR, estat de còpia, errors i factors) lligat a la
+ *   identitat activa i generació en el mateix render (G275-F03) i invalidació
+ *   de respostes tardanes de porta-retalls en cancel·lar o reinscriure (G275-F01).
  */
 import { useEffect, useRef, useState } from 'react';
-import { ShieldCheck, ShieldOff } from 'lucide-react';
+import { Check, Copy, ShieldCheck, ShieldOff } from 'lucide-react';
 import { useSession } from '../../app/contexts/SessionContext.jsx';
+import { useFullDiferit } from '../../config/fullDiferit.js';
+import cssSegonFactor from '../../css/diferit-segon-factor.css?inline';
 import { Alerta, Boto, Camp, CampText, Carregant, DialegConfirmacio, EstatBuit, Insignia } from '../../components/PedraSeca/index.js';
 import { useTraductorOpcional } from '../../components/PedraSeca/hooks/useTraductorOpcional.js';
 import { textosAdminA11y } from './i18nAdminA11y.js';
+import { APPS_SEGON_FACTOR, esCancelSegonFactor as esCancel, textDErrorSegonFactorTraduit, textosSegonFactor } from './i18nSegonFactor.js';
 import { dataHoraDeBarra } from '../../components/universal/editorial.js';
 import { inscriuFactor, llistaFactors, reptaFactor, retiraFactor, teCapacitat, verificaFactor } from '../../data/backendPort.js';
-import { CODI_SEGON_FACTOR, MISSATGE_SEGON_FACTOR } from '../../data/errorsBackend.js';
-import { MIDA_QR, NOM_FACTOR, TEXT_PISTA, TEXT_RECUPERACIO, XIFRES_CODI, nomesXifres, textDErrorSegonFactor } from './segonFactorModel.js';
+import { CODI_SEGON_FACTOR } from '../../data/errorsBackend.js';
+import { MIDA_QR, NOM_FACTOR, XIFRES_CODI, nomesXifres } from './segonFactorModel.js';
 
-const esCancel = (error) => error?.name === 'AbortError';
+function clauIdentitatDeSessio(sessio) {
+  const uid = sessio?.currentUser?.id
+    ?? sessio?.usuari?.id
+    ?? sessio?.user?.id
+    ?? sessio?.userId
+    ?? sessio?.personaId
+    ?? sessio?.currentUser?.email
+    ?? '';
+  const gen = sessio?.generacio ?? '';
+  return `${uid}|${gen}`;
+}
 
-/* El port, si en sap ('segonFactor'); sense la capacitat, o amb un mock parcial
-   del port a les proves, null i cap crida. El mateix blindatge que els membres
-   d'una organització (PerfilContext.membresDelPort). */
 function portDeSegonFactor() {
   try {
     if (!teCapacitat('segonFactor')) return null;
@@ -55,138 +53,242 @@ function portDeSegonFactor() {
 }
 
 export function SegonFactor() {
-  const { nivell = null } = useSession();
-  const txAdmin = textosAdminA11y({ t: useTraductorOpcional() });
+  const sessio = useSession();
+  const { nivell = null } = sessio || {};
+  const clauPersona = clauIdentitatDeSessio(sessio);
+  const traductor = useTraductorOpcional();
+  const txAdmin = textosAdminA11y({ t: traductor });
+  const tx = textosSegonFactor({ t: traductor });
+  const arrelRef = useRef(null);
+  useFullDiferit(arrelRef, 'segon-factor', cssSegonFactor);
+
   const [port] = useState(portDeSegonFactor);
-  const [factors, setFactors] = useState({ fase: 'carregant', llista: [], error: null });
+  const [factors, setFactors] = useState(() => ({ persona: clauPersona, fase: 'carregant', llista: [], error: null }));
   const [versio, setVersio] = useState(0);
-  /* La inscripció en marxa: { id, qr, secret, uri } d'inscriuFactor. */
+  /* La inscripció en marxa, vinculada a persona i generació: { persona, gen, dades: { id, qr, secret, uri } }. */
   const [inscripcio, setInscripcio] = useState(null);
   const [codi, setCodi] = useState('');
   const [ocupat, setOcupat] = useState(null);
   const [missatge, setMissatge] = useState(null);
+  const [copiaEstat, setCopiaEstat] = useState(null);
   const [confirmaRetirada, setConfirmaRetirada] = useState(false);
 
-  /* Guarda de doble enviament (síncrona) i de desmuntatge (una resposta
-     tardana no escriu en un component mort). */
+  /* Guardes síncrones de doble enviament, desmuntatge, canvi d'identitat i
+     generació d'inscripció (G275-F01 / G275-F03). */
   const ocupatRef = useRef(false);
   const viu = useRef(true);
-  useEffect(() => { viu.current = true; return () => { viu.current = false; }; }, []);
+  const personaRef = useRef(clauPersona);
+  const genOperacioRef = useRef(0);
+  const genInscripcioRef = useRef(0);
 
-  /* La llista de factors: en muntar-se i després de cada canvi (versio). */
+  /* En el MATEIX render en què canvia la persona (A -> B sense desmuntar),
+     invalidem síncronament qualsevol promesa pendent d'A (inscriu, copia, llista). */
+  if (personaRef.current !== clauPersona) {
+    personaRef.current = clauPersona;
+    genOperacioRef.current += 1;
+    genInscripcioRef.current += 1;
+    ocupatRef.current = false;
+  }
+
+  useEffect(() => {
+    viu.current = true;
+    return () => {
+      viu.current = false;
+      genOperacioRef.current += 1;
+      genInscripcioRef.current += 1;
+    };
+  }, []);
+
+  /* Neteja reactiva de tots els estats en canviar de persona. */
+  useEffect(() => {
+    setInscripcio(null);
+    setCodi('');
+    setOcupat(null);
+    setMissatge(null);
+    setCopiaEstat(null);
+    setConfirmaRetirada(false);
+  }, [clauPersona]);
+
+  /* La llista de factors: en muntar-se, en canviar de persona i després de cada canvi (versio). */
   useEffect(() => {
     if (!port) return undefined;
     let viva = true;
-    setFactors({ fase: 'carregant', llista: [], error: null });
+    const personaInici = clauPersona;
+    setFactors({ persona: personaInici, fase: 'carregant', llista: [], error: null });
     Promise.resolve()
       .then(() => port.llista())
       .then((llista) => {
-        if (viva) setFactors({ fase: 'llest', llista: Array.isArray(llista) ? llista : [], error: null });
+        if (viva && personaRef.current === personaInici) {
+          setFactors({ persona: personaInici, fase: 'llest', llista: Array.isArray(llista) ? llista : [], error: null });
+        }
       })
       .catch((error) => {
-        if (viva && !esCancel(error)) setFactors({ fase: 'error', llista: [], error: textDErrorSegonFactor(error) });
+        if (viva && personaRef.current === personaInici && !esCancel(error)) {
+          setFactors({ persona: personaInici, fase: 'error', llista: [], error });
+        }
       });
     return () => { viva = false; };
-  }, [port, versio]);
+  }, [port, versio, clauPersona]);
+
+  /* Projeccions segures en el MATEIX render: cap secret, missatge ni còpia d'A
+     es pinta mai sobre la sessió B ni sobre una inscripció nova. */
+  const factorsActius = factors.persona === clauPersona
+    ? factors
+    : { persona: clauPersona, fase: 'carregant', llista: [], error: null };
+  const inscripcioActiva = inscripcio && inscripcio.persona === clauPersona && inscripcio.gen === genInscripcioRef.current
+    ? inscripcio.dades
+    : null;
+  const missatgeActiu = missatge && missatge.persona === clauPersona ? missatge : null;
+  const copiaEstatActiu = copiaEstat
+    && copiaEstat.persona === clauPersona
+    && copiaEstat.gen === genInscripcioRef.current
+    ? copiaEstat
+    : null;
+  const ocupatActiu = ocupat && ocupat.persona === clauPersona ? ocupat.clau : null;
 
   const recarrega = () => setVersio((v) => v + 1);
-  const verificats = factors.llista.filter((factor) => factor.estat === 'verificat');
-  const pendents = factors.llista.filter((factor) => factor.estat !== 'verificat');
+  const verificats = factorsActius.llista.filter((factor) => factor.estat === 'verificat');
+  const pendents = factorsActius.llista.filter((factor) => factor.estat !== 'verificat');
   const actiu = verificats.length > 0;
 
-  /* Una operació a la vegada: la guarda, el «Treballant…» i el missatge. */
+  /* Una operació a la vegada, acotada a la persona i generació vigents. */
   async function opera(clau, feina) {
     if (ocupatRef.current) return;
+    const personaInici = personaRef.current;
+    const torn = ++genOperacioRef.current;
     ocupatRef.current = true;
-    setOcupat(clau);
+    setOcupat({ persona: personaInici, clau });
     setMissatge(null);
     try {
-      const exit = await feina();
-      if (viu.current && exit) setMissatge({ tipus: 'exit', text: exit });
+      const exit = await feina({ personaInici, torn });
+      if (viu.current && personaRef.current === personaInici && genOperacioRef.current === torn && exit) {
+        setMissatge({ persona: personaInici, tipus: 'exit', text: exit });
+      }
     } catch (error) {
-      if (viu.current && !esCancel(error)) setMissatge({ tipus: 'error', text: textDErrorSegonFactor(error) });
+      if (viu.current && personaRef.current === personaInici && genOperacioRef.current === torn && !esCancel(error)) {
+        setMissatge({ persona: personaInici, tipus: 'error', error });
+      }
     } finally {
-      ocupatRef.current = false;
-      if (viu.current) setOcupat(null);
+      if (personaRef.current === personaInici && genOperacioRef.current === torn) {
+        ocupatRef.current = false;
+        if (viu.current) setOcupat(null);
+      }
     }
   }
 
-  /* Una inscripció deixada a mitges una altra vegada queda al servidor com a
-     factor pendent amb el mateix nom, i la nova xocaria amb ell (nom repetit):
-     es retiren abans, sense fer soroll si no es pot (l'error de veres, si n'hi
-     ha, el dirà la inscripció). */
-  const activa = () => opera('activa', async () => {
+  const activa = () => opera('activa', async ({ personaInici, torn }) => {
     for (const pendent of pendents) {
-      await Promise.resolve().then(() => port.retira(pendent.id)).catch(() => null);
+      if (!viu.current || personaRef.current !== personaInici || genOperacioRef.current !== torn) return null;
+      await Promise.resolve().then(() => {
+        if (!viu.current || personaRef.current !== personaInici || genOperacioRef.current !== torn) return null;
+        return port.retira(pendent.id);
+      }).catch(() => null);
     }
+    if (!viu.current || personaRef.current !== personaInici || genOperacioRef.current !== torn) return null;
     const nova = await port.inscriu(NOM_FACTOR);
-    if (viu.current) {
-      setInscripcio(nova);
+    if (viu.current && personaRef.current === personaInici && genOperacioRef.current === torn) {
+      const novaGen = ++genInscripcioRef.current;
+      setInscripcio({ persona: personaInici, gen: novaGen, dades: nova });
       setCodi('');
+      setCopiaEstat(null);
     }
     return null;
   });
 
-  /* Cancel·lar la inscripció: el factor pendent es retira del servidor si es
-     pot; si no, la pròxima «Activa» ho farà. */
   const cancellaInscripcio = () => {
-    const pendent = inscripcio;
+    const pendent = inscripcioActiva;
+    const personaInici = personaRef.current;
+    const torn = genOperacioRef.current;
+    const gen = ++genInscripcioRef.current;
     setInscripcio(null);
     setCodi('');
     setMissatge(null);
-    if (pendent?.id) Promise.resolve().then(() => port.retira(pendent.id)).catch(() => null);
+    setCopiaEstat(null);
+    if (pendent?.id) Promise.resolve().then(() => {
+      if (!viu.current || personaRef.current !== personaInici || genOperacioRef.current !== torn || genInscripcioRef.current !== gen) return null;
+      return port.retira(pendent.id);
+    }).catch(() => null);
   };
 
-  /* El codi del repte: de la inscripció en marxa, o del factor ja verificat
-     (la sessió aal1 que l'ha de confirmar). repta + verifica; verifica desa la
-     sessió nova (aal2) i avisa: `nivell` canvia des del context. */
+  /* Copiar la clau secreta vinculada a la generació d'inscripció i persona (G275-F01). */
+  async function copiaClauSecreta() {
+    if (!inscripcioActiva?.secret) return;
+    const personaInici = personaRef.current;
+    const genInici = genInscripcioRef.current;
+    const secretACopiar = inscripcioActiva.secret;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(secretACopiar);
+        if (viu.current && personaRef.current === personaInici && genInscripcioRef.current === genInici) {
+          setCopiaEstat({ persona: personaInici, gen: genInici, tipus: 'exit' });
+        }
+        return;
+      }
+      throw new Error('clipboard_unavailable');
+    } catch {
+      if (viu.current && personaRef.current === personaInici && genInscripcioRef.current === genInici) {
+        setCopiaEstat({ persona: personaInici, gen: genInici, tipus: 'error' });
+      }
+    }
+  }
+
   function confirma(event) {
     event.preventDefault();
-    const factorId = inscripcio?.id ?? verificats[0]?.id ?? null;
+    const factorId = inscripcioActiva?.id ?? verificats[0]?.id ?? null;
     const net = nomesXifres(codi);
     if (net.length !== XIFRES_CODI) {
-      setMissatge({ tipus: 'error', text: `Escriu les ${XIFRES_CODI} xifres que mostra l’aplicació d’autenticació.` });
+      setMissatge({ persona: clauPersona, tipus: 'error', text: tx.errorXifres(XIFRES_CODI) });
       return undefined;
     }
     if (!factorId) return undefined;
-    return opera('confirma', async () => {
+    return opera('confirma', async ({ personaInici, torn }) => {
       const { repteId } = await port.repta(factorId);
+      if (!viu.current || personaRef.current !== personaInici || genOperacioRef.current !== torn) return null;
       await port.verifica({ factorId, repteId, codi: net });
-      if (!viu.current) return null;
+      if (!viu.current || personaRef.current !== personaInici || genOperacioRef.current !== torn) return null;
+      genInscripcioRef.current += 1;
       setInscripcio(null);
       setCodi('');
+      setCopiaEstat(null);
       recarrega();
-      return 'Segon factor confirmat: esta sessió ja pot administrar.';
+      return tx.exitConfirmat;
     });
   }
 
-  /* La confirmació es tanca abans d'esperar el servidor: el missatge naix fora
-     del <dialog> modal (amb ell obert quedaria inert i el lector no l'anunciaria). */
   const retira = () => {
     setConfirmaRetirada(false);
-    return opera('retira', async () => {
-      for (const factor of verificats) await port.retira(factor.id);
-      if (!viu.current) return null;
+    return opera('retira', async ({ personaInici, torn }) => {
+      for (const factor of verificats) {
+        if (!viu.current || personaRef.current !== personaInici || genOperacioRef.current !== torn) return null;
+        await port.retira(factor.id);
+      }
+      if (!viu.current || personaRef.current !== personaInici || genOperacioRef.current !== torn) return null;
       recarrega();
-      return 'Segon factor retirat. Per a tornar a administrar caldrà activar-ne un altre.';
+      return tx.exitRetirat;
     });
   };
 
-  const blocMissatge = missatge ? (
-    <p className={missatge.tipus === 'exit' ? 'sdp-text-exit' : 'sdp-camp__error'} role={missatge.tipus === 'exit' ? 'status' : 'alert'}>
-      {missatge.text}
+  const nomApp = (id) => (id === 'iphone' ? tx.appIphone : id === 'google' ? tx.appGoogle : tx.appAegis);
+
+  const textMissatge = missatgeActiu
+    ? (missatgeActiu.error ? textDErrorSegonFactorTraduit(missatgeActiu.error, tx) : missatgeActiu.text)
+    : null;
+
+  const blocMissatge = missatgeActiu && textMissatge ? (
+    <p className={missatgeActiu.tipus === 'exit' ? 'sdp-text-exit' : 'sdp-camp__error'} role={missatgeActiu.tipus === 'exit' ? 'status' : 'alert'}>
+      {textMissatge}
     </p>
   ) : null;
 
   const formulariCodi = (etiquetaBoto) => (
     <form className="sdp-segon-factor__formulari" onSubmit={confirma} noValidate>
-      <Camp etiqueta="Codi de l’aplicació d’autenticació" ajuda={`${XIFRES_CODI} xifres; l’aplicació en mostra un de nou cada 30 segons.`}>
+      <Camp etiqueta={tx.etiquetaCodi} ajuda={tx.ajudaCodi}>
         <CampText className="sdp-segon-factor__codi" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*"
-          maxLength={XIFRES_CODI} value={codi} onChange={(e) => setCodi(nomesXifres(e.target.value))} disabled={Boolean(ocupat)} />
+          maxLength={XIFRES_CODI} value={codi} onChange={(e) => setCodi(nomesXifres(e.target.value))} disabled={Boolean(ocupatActiu)} />
       </Camp>
       <div className="sdp-alerta__accions">
-        <Boto varietat="primari" tipus="submit" disabled={Boolean(ocupat)} carregant={ocupat === 'confirma'}>{etiquetaBoto}</Boto>
-        {inscripcio ? <Boto varietat="fantasma" onClick={cancellaInscripcio} disabled={Boolean(ocupat)}>Cancel·la</Boto> : null}
+        <Boto varietat="primari" tipus="submit" disabled={Boolean(ocupatActiu)} carregant={ocupatActiu === 'confirma'}>{etiquetaBoto}</Boto>
+        {inscripcioActiva ? <Boto varietat="fantasma" onClick={cancellaInscripcio} disabled={Boolean(ocupatActiu)}>{tx.botoCancella}</Boto> : null}
       </div>
     </form>
   );
@@ -194,64 +296,123 @@ export function SegonFactor() {
   let contingut;
   if (!port) {
     contingut = (
-      <Alerta to="info" viva={false} titol="Segon factor no disponible">
-        {MISSATGE_SEGON_FACTOR[CODI_SEGON_FACTOR.NO_DISPONIBLE]}
+      <Alerta to="info" viva={false} titol={tx.titolNoDisponible}>
+        {tx.errors[CODI_SEGON_FACTOR.NO_DISPONIBLE]}
       </Alerta>
     );
-  } else if (factors.fase === 'carregant') {
-    contingut = <Carregant etiqueta="Comprovant el segon factor…" />;
-  } else if (factors.fase === 'error') {
+  } else if (factorsActius.fase === 'carregant') {
+    contingut = <Carregant etiqueta={tx.carregant} />;
+  } else if (factorsActius.fase === 'error') {
     contingut = (
-      <Alerta to="error" titol="No s’ha pogut comprovar el segon factor" accions={<Boto onClick={recarrega}>Torna-ho a provar</Boto>}>
-        {factors.error}
+      <Alerta to="error" titol={tx.titolErrorLlista} accions={<Boto onClick={recarrega}>{tx.botoReintenta}</Boto>}>
+        {textDErrorSegonFactorTraduit(factorsActius.error, tx)}
       </Alerta>
     );
-  } else if (inscripcio) {
+  } else if (inscripcioActiva) {
     contingut = (
       <div className="sdp-segon-factor__inscripcio">
-        <p>{`Escaneja este codi QR amb l’aplicació d’autenticació i escriu davall el codi de ${XIFRES_CODI} xifres que et mostra.`}</p>
-        <div className="sdp-segon-factor__qr">
-          {inscripcio.qr
-            ? <img src={inscripcio.qr} alt={txAdmin.codiQrAlt} width={MIDA_QR} height={MIDA_QR} />
-            : <p className="sdp-camp__ajuda">El servidor no ha tornat cap codi QR: escriu la clau a mà.</p>}
+        <div className="sdp-segon-factor__intro">
+          <p className="sdp-segon-factor__intro-titol">{tx.guiaTitol}</p>
+          <p className="sdp-segon-factor__intro-text">{tx.queEsText}</p>
         </div>
-        <p className="sdp-camp__ajuda">{TEXT_PISTA}</p>
-        <p>Si no pots escanejar-lo, escriu esta clau a mà: <code className="sdp-segon-factor__secret">{inscripcio.secret}</code></p>
-        {formulariCodi('Confirma')}
+        <ol role="list" className="sdp-segon-factor__passos">
+          <li className="sdp-segon-factor__pas">
+            <h3 className="sdp-segon-factor__pas-titol">{tx.pas1Titol}</h3>
+            <p className="sdp-segon-factor__pas-text">{tx.pas1Text}</p>
+            <ul role="list" className="sdp-segon-factor__apps">
+              {APPS_SEGON_FACTOR.map((app) => (
+                <li key={app.id}>
+                  <a
+                    className="sdp-segon-factor__app-enllac"
+                    href={app.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {nomApp(app.id)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="sdp-camp__ajuda">{tx.textPista}</p>
+          </li>
+
+          <li className="sdp-segon-factor__pas">
+            <h3 className="sdp-segon-factor__pas-titol">{tx.pas2Titol}</h3>
+            <p className="sdp-segon-factor__pas-text">{tx.pas2Text}</p>
+            <div className="sdp-segon-factor__qr">
+              {inscripcioActiva.qr
+                ? <img src={inscripcioActiva.qr} alt={txAdmin.codiQrAlt} width={MIDA_QR} height={MIDA_QR} />
+                : <p className="sdp-camp__ajuda">{tx.senseQr}</p>}
+            </div>
+            <div className="sdp-segon-factor__clau-bloc">
+              <code className="sdp-segon-factor__secret">{inscripcioActiva.secret}</code>
+              <Boto
+                varietat="secundari"
+                className="sdp-segon-factor__copia-boto"
+                onClick={copiaClauSecreta}
+                disabled={Boolean(ocupatActiu)}
+              >
+                {copiaEstatActiu?.tipus === 'exit'
+                  ? <Check size={18} aria-hidden="true" focusable="false" />
+                  : <Copy size={18} aria-hidden="true" focusable="false" />}
+                {tx.copiaClau}
+              </Boto>
+            </div>
+            {copiaEstatActiu ? (
+              <p
+                className={copiaEstatActiu.tipus === 'exit' ? 'sdp-text-exit' : 'sdp-camp__error'}
+                role={copiaEstatActiu.tipus === 'exit' ? 'status' : 'alert'}
+              >
+                {copiaEstatActiu.tipus === 'exit' ? tx.clauCopiada : tx.clauNoCopiada}
+              </p>
+            ) : null}
+          </li>
+
+          <li className="sdp-segon-factor__pas">
+            <h3 className="sdp-segon-factor__pas-titol">{tx.pas3Titol}</h3>
+            <p className="sdp-segon-factor__pas-text">{tx.pas3Text}</p>
+            {formulariCodi(tx.botoConfirma)}
+            <p className="sdp-camp__ajuda">{tx.textRecuperacio}</p>
+          </li>
+        </ol>
       </div>
     );
   } else if (!actiu) {
     contingut = (
-      <EstatBuit icona={ShieldOff} titol="Sense segon factor"
-        accio={<Boto varietat="primari" onClick={activa} disabled={Boolean(ocupat)} carregant={ocupat === 'activa'}>Activa el segon factor</Boto>}>
-        <p>{`El servidor només deixa administrar amb un segon factor confirmat: una aplicació d’autenticació al mòbil que dona un codi de ${XIFRES_CODI} xifres.`}</p>
-        <p>{TEXT_RECUPERACIO}</p>
-      </EstatBuit>
+      <div>
+        <div className="sdp-segon-factor__intro">
+          <p className="sdp-segon-factor__intro-titol">{tx.queEsTitol}</p>
+          <p className="sdp-segon-factor__intro-text">{tx.queEsText}</p>
+        </div>
+        <EstatBuit icona={ShieldOff} titol={tx.titolSenseFactor}
+          accio={<Boto varietat="primari" onClick={activa} disabled={Boolean(ocupatActiu)} carregant={ocupatActiu === 'activa'}>{tx.botoActiva}</Boto>}>
+          <p>{tx.explicacioSenseFactor(XIFRES_CODI)}</p>
+          <p>{tx.textRecuperacio}</p>
+        </EstatBuit>
+      </div>
     );
   } else if (nivell !== 'aal2') {
     contingut = (
       <div className="sdp-segon-factor__confirmacio">
-        <Alerta to="avis" viva={false} titol="Confirma el segon factor en esta sessió">
-          {`Ja tens l’autenticador «${verificats[0].nom || NOM_FACTOR}». Escriu el codi que mostra ara per a poder administrar des d’esta sessió.`}
+        <Alerta to="avis" viva={false} titol={tx.titolConfirmaSessio}>
+          {tx.textConfirmaSessio(verificats[0].nom || NOM_FACTOR)}
         </Alerta>
-        {formulariCodi('Confirma amb l’autenticador')}
+        {formulariCodi(tx.botoConfirmaSessio)}
       </div>
     );
   } else {
     const factor = verificats[0];
-    /* `creat` és additiu al contracte Factor (encara no el porta el port, D0):
-       si arriba, la data; si no, res inventat. */
     const { date } = dataHoraDeBarra({ creat: factor.creat });
     contingut = (
       <div className="sdp-segon-factor__actiu">
         <p>
-          <Insignia to="exit"><ShieldCheck size={16} aria-hidden="true" focusable="false" />Segon factor actiu</Insignia>
+          <Insignia to="exit"><ShieldCheck size={16} aria-hidden="true" focusable="false" />{tx.badgeActiu}</Insignia>
         </p>
-        <p>{`${factor.nom || NOM_FACTOR}${date ? `, actiu des del ${date}` : ''}. Esta sessió ja pot administrar.`}</p>
-        <p className="sdp-camp__ajuda">{TEXT_RECUPERACIO}</p>
+        <p>{tx.textActiu(factor.nom || NOM_FACTOR, date)}</p>
+        <p className="sdp-camp__ajuda">{tx.textRecuperacio}</p>
         <div className="sdp-alerta__accions">
-          <Boto varietat="perill" onClick={() => setConfirmaRetirada(true)} disabled={Boolean(ocupat)} carregant={ocupat === 'retira'}>
-            Retira el segon factor
+          <Boto varietat="perill" onClick={() => setConfirmaRetirada(true)} disabled={Boolean(ocupatActiu)} carregant={ocupatActiu === 'retira'}>
+            {tx.botoRetira}
           </Boto>
         </div>
       </div>
@@ -259,16 +420,16 @@ export function SegonFactor() {
   }
 
   return (
-    <section className="sdp-segon-factor" aria-label={txAdmin.segonFactorAria}>
+    <section ref={arrelRef} className="sdp-segon-factor" aria-label={txAdmin.segonFactorAria}>
       {blocMissatge}
       {contingut}
       <DialegConfirmacio
-        obert={confirmaRetirada}
+        obert={factors.persona === clauPersona && confirmaRetirada}
         onTanca={() => setConfirmaRetirada(false)}
         onConfirma={retira}
-        titol="Retirar el segon factor?"
-        descripcio="Sense ell, esta sessió i les següents no podran administrar fins que n’actives un altre. Si ja no tens l’autenticador, retira’l ara que encara pots."
-        etiquetaConfirma="Retira"
+        titol={tx.dialegRetiraTitol}
+        descripcio={tx.dialegRetiraDesc}
+        etiquetaConfirma={tx.dialegRetiraBoto}
         destructiu
       />
     </section>

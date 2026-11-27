@@ -1,0 +1,32 @@
+/* Onada Nocturna v1.2.27 (G27-7 · Escombrada visual CDP) · Contenció de
+   .app-grid-page (position: absolute; inset: 0) dins .sdp-workspace-llibres__cos
+   a /page/banc-de-llavors: evita que les columnes d'AppGridShell tapen la barra
+   de pestanyes dels 3 llibres (.sdp-workspace-llibres__barra) en mòbil (375 px)
+   i escriptori (1440 px).
+   Full diferit carregat amb useFullDiferit (+0 B a pesDelNucli). */
+
+@layer components {
+  .sdp-workspace-llibres {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sdp-workspace-llibres__barra {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .sdp-workspace-llibres__cos {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+}

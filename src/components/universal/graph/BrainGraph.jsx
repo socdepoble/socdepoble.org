@@ -14,7 +14,7 @@ function useEstatInterficieGraf() {
 }
 
 export const TEXTOS_TECLAT_GRAF = Object.freeze({
-  ajuda: Object.freeze(['graf.teclat.ajuda', 'Amb el focus al graf, usa les fletxes per desplaçar la vista. Els botons permeten apropar, allunyar, centrar i pausar. Tab continua al control següent.'])
+  ajuda: Object.freeze(['graf.teclat.ajuda', 'Amb el focus al graf, empra les fletxes per desplaçar la vista. Els botons permeten apropar, allunyar, centrar i pausar. Tab continua al control següent.'])
 });
 
 const NODE_RADIUS = {
