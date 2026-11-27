@@ -6,7 +6,7 @@
    Full diferit carregat amb useFullDiferit (+0 B a pesDelNucli). */
 
 @layer components {
-  .sdp-workspace-llibres {
+  .sdp-workspace-llibres--conte-columnes {
     position: absolute;
     inset: 0;
     display: flex;

@@ -1,6 +1,6 @@
 {
   "esquema": "sdp.tellado.cataleg-dinamic.v1",
-  "base": "898fb36ad + R32.13 adaptat S2 · v1.2.24 F5A: 13 represes revisades, la 32 retirada (F4D/P08-04: fitxerDeDataUrl ja no fa fetch(dataUrl), descodifica el base64 sense xarxa) i la 38 nova (QuadreEstatCanalsVersions) · v1.2.26 R2-8: 07, 08 i 09 represes (auth.js, #9 P2 sense canvi de xarxa) i la 40 nova (LectorSkillWiki, G26-3)",
+  "base": "898fb36ad + R32.13 adaptat S2 · v1.2.24 F5A: 13 represes revisades, la 32 retirada (F4D/P08-04: fitxerDeDataUrl ja no fa fetch(dataUrl), descodifica el base64 sense xarxa) i la 38 nova (QuadreEstatCanalsVersions) · v1.2.26 R2-8: 07, 08 i 09 represes (auth.js, #9 P2 sense canvi de xarxa) i la 40 nova (LectorSkillWiki, G26-3) · v1.2.27 INT-3: la 41 nova documenta el carregador JSON públic de Llavors; 40 signatures totals, destinacions runtime encara desconegudes",
   "signatures": [
     {
       "id": "TELLADO-R3214-01",
@@ -753,6 +753,33 @@
       "limit": "Lectura GET, a demanda, del Markdown públic /md/skills/<nom>.md del contracte C26-4: esUrlSkillSegura (useSkillsPubliques.js) només admet un camí relatiu /md/skills/[a-z0-9._-]+.md sense '..', barres inverses ni espais, i resolveAsset el penja de la base del paquet (la de l'amfitrió en WordPress; la política de mitjans externs només toca assets/). Sense galetes ni credencials (credentials 'omit'), sense redirecció (redirect 'error'), sense cos i amb Accept com a única capçalera; la resposta es llig com a text i passa per sanitizeHtml abans d'entrar a l'arbre. No hi ha sostre de bytes ni temps límit propi (només l'abort en desmuntar). Esta regla no executa esUrlSkillSegura ni resolveAsset i no certifica el destí.",
       "certificaDesti": false,
       "revisio": "v1.2.26 · G26-3 (Claude, corrector R2-8 de la segona ronda del Lot C1-3) · Signatura nova: el Lector diferit de skills de la Wiki de Poble (D4 Opció B, Gemini G26-3), carregat amb lazyRoute des de WikiDePobleSection (fora del nucli WP), baixa el fitxer que tria la persona. Revisada al codi: camí acotat a /md/skills/ i revalidat al Lector, cap capçalera d'autenticació, cap dada privada ni cos de petició, cap xarxa fora de la base del paquet; R2-8 hi afig credentials 'omit' i redirect 'error' (firebase.json i vercel.json no redirigixen /md/). Obligacions cobertes a WikiDePobleV1226.test.jsx (opcions de la crida i cap petició per a una URL fora de /md/skills/)."
+    },
+    {
+      "id": "TELLADO-R3214-41",
+      "categoria": "lectura-json-public-paquet-cami-acotat",
+      "fontRevisada": "src/sections/patrimoni/useEstudiUniversitariLlavors.js",
+      "sha256": "7cee0959ebe77911f717494abcc378e1b7bb57c937faf52a70ab7494fe62ed92",
+      "linia": 93,
+      "tipus": "DESTI_XARXA_DINAMIC",
+      "regla": "fetch",
+      "embornal": "const resposta = await fetch(url, { credentials: 'omit' });",
+      "requisits": [
+        "import { resolveAsset } from '../../config/assetResolver.js';",
+        "const CODI = /^L0(?:0[1-9]|[12]\\d|3[0-4])$/;",
+        "if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(id)) return Promise.resolve(null);",
+        "const indexUrl = resolveAsset('/data/llavorsUniversitari/index.json');",
+        "const clau = `${indexUrl}|${id}`;",
+        "if (!indexValid(dades)) throw new Error('index-no-valid');",
+        "if (!index || !Object.hasOwn(index.entrades, id)) return null;",
+        "if (!CODI.test(codi) || !descriptor || !descriptor.entrades_cobertes?.includes(id)) return null;",
+        "const url = indexUrl.replace(/index\\.json$/, `${codi}.json`);",
+        "if (!fitxaValida(dades, codi, descriptor)) throw new Error('estudi-no-valid');",
+        "if (!resposta.ok) throw new Error('dades-no-disponibles');",
+        "return resposta.json();"
+      ],
+      "limit": "Lectura GET implícita, sense cos ni capçalera d’autenticació i amb credentials 'omit', de l’índex públic /data/llavorsUniversitari/index.json i de L001..L034.json. L’id de varietat queda acotat, l’índex exigix 34 espècies/128 entrades, la pertinença al descriptor es comprova i la URL de la fitxa deriva de la mateixa base capturada amb l’índex; l’estudi i les fotos es validen abans de retornar dades. resolveAsset conserva una base del paquet configurable per l’amfitrió: esta revisió no resol la URL ni certifica el destí. El fetch seguix redireccions per defecte i no té cota pròpia de bytes, timeout o abort; el senyal viu del hook només impedix actualitzar estat desmuntat. El catàleg literal queda disponible quan les dades fallen. No certifica zero exfiltració ni revisió botànica humana.",
+      "certificaDesti": false,
+      "revisio": "v1.2.27 · INT-3 / Gauntlet final · Signatura nova del carregador diferit universitari del Banc de Llavors. Revisió íntegra del SHA indicat: índex i fitxes JSON públics del paquet, camí derivat del codi L001..L034 i comprovacions estructurals de les 34 espècies/128 varietats. Es registra el nou desconegut sense llevar-lo del total, resoldre la destinació runtime ni ampliar cap excepció del perímetre. Les proves positives i mutants d’obligacions exigixen els mateixos bytes i codi actiu; la ruta només conserva procedència."
     }
   ]
 }

@@ -239,7 +239,7 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
   }, [cataleg, txBib.laminaBotanicaNode0, llibresLlavors]);
 
   return (
-    <div ref={arrelRef} className="sdp-workspace-llibres">
+    <div ref={arrelRef} className="sdp-workspace-llibres sdp-workspace-llibres--conte-columnes">
       <div
         ref={tablistRef}
         className="sdp-workspace-llibres__barra"

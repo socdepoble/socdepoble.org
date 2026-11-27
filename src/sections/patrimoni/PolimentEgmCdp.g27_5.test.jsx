@@ -21,7 +21,7 @@ const cssSegonFactor = fs.readFileSync(
 describe('Kit G27-5 · Poliment visual CDP i auditoria EGM', () => {
   test('diferit-workspace-llibres.css conté .app-grid-page dins __cos sense tapar __barra', () => {
     expect(cssWorkspaceLlibres).toContain('@layer components');
-    expect(cssWorkspaceLlibres).toMatch(/\.sdp-workspace-llibres\s*\{[\s\S]*position:\s*absolute;[\s\S]*inset:\s*0;/);
+    expect(cssWorkspaceLlibres).toMatch(/\.sdp-workspace-llibres--conte-columnes\s*\{[\s\S]*position:\s*absolute;[\s\S]*inset:\s*0;/);
     expect(cssWorkspaceLlibres).toMatch(/\.sdp-workspace-llibres__cos\s*\{[\s\S]*position:\s*relative;[\s\S]*flex:\s*1 1 0;/);
     expect(cssWorkspaceLlibres).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(/);
   });
