@@ -166,11 +166,9 @@ function emfasiLineal(text, marca, amplaria, etiqueta, html) {
   let copiat = 0;
   let i = 0;
   while (i < text.length) {
-    if (text[i] !== marca) {
-      i += 1;
-      continue;
-    }
-    const iniciTira = i;
+    const iniciTira = text.indexOf(marca, i);
+    if (iniciTira === -1) break;
+    i = iniciTira;
     while (text[i] === marca) i += 1;
     const llarg = i - iniciTira;
     /* Negreta i ratllat poden començar en les dos últimes marques d'una

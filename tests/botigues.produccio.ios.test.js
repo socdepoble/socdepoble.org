@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { spawnSync } from 'node:child_process';
 
 const EQUIP = 'ABCDEFGHIJ';
 const m = vi.hoisted(() => ({ root: '', fora: '', valors: {}, crides: [], ajuda: '', pujats: [], pre: null, codiPujada: 0, bolcat: null }));
@@ -101,7 +102,7 @@ const PLATAFORMA = Object.getOwnPropertyDescriptor(process, 'platform');
 beforeEach(() => {
   Object.defineProperty(process, 'platform', { ...PLATAFORMA, value: 'darwin' });
   m.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-b9-ios-')));
-  m.fora = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-b9-ios-builds-')));
+  m.fora = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "sdp-b9-ios builds 'fixture' -")));
   m.valors = { SDP_BUILDS_DIR: m.fora, SDP_APPLE_TEAM_ID: EQUIP, SDP_ASC_KEY_PATH: path.join(m.fora, 'fixture.p8'), SDP_ASC_KEY_ID: 'EXEMPLE', SDP_ASC_ISSUER_ID: 'exemple' };
   m.ajuda = [...OPCIONS_ALTOOL, ...OPCIONS_XCODEBUILD].join(' ');
   Object.assign(m, { crides: [], pujats: [], pre: null, codiPujada: 0, bolcat: null });
@@ -303,7 +304,14 @@ describe('el canal de producció', () => {
     const text = eixida.join('');
     expect(text).not.toMatch(/Primer --canal produccio --compila/);
     expect(text).toMatch(/no cal --compila/);
-    expect(text).toContain(`shasum -a 256 <SDP_BUILDS_DIR>/sdp-ios-1.0.0-${BUILD}/export/App.ipa | cut -c1-12`);
+    /* El pla mostra una ordre de shell: ha de conservar també espais i apòstrofs.
+       Executem només el hash local del JSON de prova, mai eines de publicació. */
+    const ordre = text.match(/«(shasum -a 256 [^»]+)»/)?.[1];
+    expect(ordre).toBeTruthy();
+    expect(ordre).toContain('<SDP_BUILDS_DIR>');
+    const executada = spawnSync('/bin/sh', ['-c', ordre.replace('<SDP_BUILDS_DIR>', m.fora.replaceAll("'", "'\\''"))], { encoding: 'utf8' });
+    expect(executada.status, executada.stderr).toBe(0);
+    expect(executada.stdout.trim()).toBe(sha256(fs.readFileSync(ipa)).slice(0, 12));
     expect(text).toContain(`--canal produccio --confirma=produccio:1.0.0+${BUILD}@<12 primers del sha256>`);
     expect(text).toMatch(/comerciant de la DSA/);
     expect(text, 'cap ruta del fitxer d’entorn').not.toContain(m.fora);

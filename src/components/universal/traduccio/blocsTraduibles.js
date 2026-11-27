@@ -213,8 +213,7 @@ function arbreDe(element, arrel) {
 export function hrefSegur(href) {
   if (typeof href !== 'string') return null;
   const adreca = href.trim();
-  const controlOEspai = (car) => car.codePointAt(0) < 0x21 || car.codePointAt(0) === 0x7f || /\s/.test(car);
-  if (!adreca || Array.from(adreca).some(controlOEspai)) return null;
+  if (!adreca || /[\u0000-\u0020\u007f\s]/.test(adreca)) return null;
   if (/^\/(?![/\\])/.test(adreca) || adreca.startsWith('#') || adreca.startsWith('?')) return adreca;
   try {
     const url = new URL(adreca);

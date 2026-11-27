@@ -168,7 +168,13 @@ function substitucions(valors, arrel) {
       formes.push(path.isAbsolute(desplegat) ? path.resolve(desplegat) : desplegat);
       if (arrel) formes.push(path.resolve(arrel, desplegat));
     }
-    for (const forma of new Set(formes)) llista.push({ cerca: forma, arreu, posa: `<${nom}>` });
+    for (const forma of new Set(formes)) {
+      if (forma.length < 4) continue;
+      llista.push({ cerca: forma, arreu, posa: `<${nom}>` });
+      // mostraOrdre escapa els apòstrofs abans de filtrar l'eixida.
+      const shell = forma.replace(/'/g, '\'\\\'\'');
+      if (shell !== forma) llista.push({ cerca: shell, arreu, posa: `<${nom}>` });
+    }
     if (nom === 'SDP_ASC_KEY_ID' && valor.length >= 4) llista.push({ cerca: `AuthKey_${valor}`, arreu: true, posa: `AuthKey_<${nom}>` });
   }
   return llista.filter(({ cerca }) => cerca.length >= 4).sort((a, b) => b.cerca.length - a.cerca.length);

@@ -195,6 +195,15 @@ test('peces: enllaços (href de l’original, només segurs), negretes, cursives
   expect(sense).toEqual([{ etiqueta: 'p', text: 'Res de marques' }]);
 });
 
+test('hrefSegur rebutja els mateixos controls i espais a qualsevol posició interior', () => {
+  const codis = [...Array.from({ length: 33 }, (_, i) => i), 0x7f, 0xa0, 0x1680,
+    ...Array.from({ length: 11 }, (_, i) => 0x2000 + i), 0x2028, 0x2029, 0x202f, 0x205f, 0x3000, 0xfeff];
+  for (const codi of codis) {
+    expect(hrefSegur(`/a${String.fromCodePoint(codi)}b`), `U+${codi.toString(16)}`).toBeNull();
+  }
+  for (const adreca of ['/aé𐐀b', '/a\u0085b', '/a\u200bb']) expect(hrefSegur(adreca)).toBe(adreca);
+});
+
 test('hrefSegur: camins de l’app, consultes, fragments i https; mai javascript:, //host, /\\host, http: ni control', () => {
   for (const bo of ['/mur', '/page/consola?x=1#a', '?item=2', '#seccio', 'https://gentdelatorre.net', 'https://nlnet.nl/fediversity/']) {
     expect(hrefSegur(bo)).toBe(bo);

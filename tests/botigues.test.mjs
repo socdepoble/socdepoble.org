@@ -35,6 +35,23 @@ import * as versioClient from '../scripts/botigues/versio-client.mjs';
 const ARREL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SENSE_REPOSITORI = !fs.existsSync(path.join(ARREL, '.git')) && 'còpia sense .git: esta prova mira l\'arbre real del repositori';
 
+test('botigues: shell conserva espais i apòstrofs sense exposar valors escapats', () => {
+  for (const valor of ["/fora/builds amb espais", "/fora/l'apostrof", "x$(printf CANARI) ' y", "A'B"]) {
+    const ordre = e.mostraOrdre('printf', ['%s', valor]);
+    const resultat = spawnSync('/bin/sh', ['-c', ordre], { encoding: 'utf8' });
+    assert.equal(resultat.status, 0, resultat.stderr);
+    assert.equal(resultat.stdout, valor);
+    const mostrat = e.mostraOrdre('shasum', ['-a', '256', `${valor}/App.ipa`], { SDP_BUILDS_DIR: valor });
+    if (valor.length >= 4) {
+      assert.ok(mostrat.includes('<SDP_BUILDS_DIR>'), mostrat);
+      assert.ok(!mostrat.includes(valor), mostrat);
+      assert.equal(e.emmascara(valor, { SDP_BUILDS_DIR: valor }), '<SDP_BUILDS_DIR>');
+    } else {
+      assert.ok(!mostrat.includes('<SDP_BUILDS_DIR>'), 'es conserva el contracte de valors curts');
+    }
+  }
+});
+
 test('botigues: peces pures (fitxer d\'entorn, prohibides, màscares, empremtes, opcions, arguments)', () => {
   const { valors, errors } = e.analitzaEntorn('# comentari\nexport SDP_APP_ID=org.socdepoble.app\nSDP_ASC_KEY_ID="ABC123DEFG" # nota\nSDP_X=\'a b\'\nSDP_Y=valor # inline\nSDP_APP_ID=valorduplicat\nmal\nSDP_Z="valorobert\n\n');
   assert.deepEqual(valors, { SDP_APP_ID: 'org.socdepoble.app', SDP_ASC_KEY_ID: 'ABC123DEFG', SDP_X: 'a b', SDP_Y: 'valor' });

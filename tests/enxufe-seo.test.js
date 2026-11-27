@@ -160,14 +160,23 @@ describe('seo.php · esborrany inert de l’OpenGraph de la ruta', () => {
     expect(CODI).not.toMatch(/add_rewrite_|flush_rewrite_rules|rewrite_rules|query_vars|get_query_var|add_rewrite_tag|parse_request/);
     // Del servidor només es mira la consulta crua, per a comptar el paràmetre (correcció S3): mai el camí ni l'amfitrió.
     expect(CODI).not.toMatch(/REQUEST_URI|PATH_INFO|HTTP_HOST|\$wp->|\$wp_query/);
-    expect(CODI.match(/\$_SERVER/g)).toHaveLength(4); // La quarta lectura és només la guarda crua d'offset.
+    // Inventari tancat: presència/tipus, offset, dos lectures validadores del
+    // bucle i l'entrada del sanejament. Cap capçalera ni camí d'amfitrió nou.
+    expect(CODI.match(/\$_SERVER/g)).toHaveLength(6);
+    expect([...CODI.matchAll(/\$_SERVER\[([^\]]+)\]/g)].map((m) => m[1]))
+      .toEqual(Array(6).fill("'QUERY_STRING'"));
     const unic = senseComentaris(cosDe('socdepoble_enxufe_seo_parametre_unic'));
     const sostreCru = unic.indexOf("isset( $_SERVER['QUERY_STRING'][8192] )");
     const descapa = unic.indexOf('wp_unslash(');
-    const separadors = unic.indexOf("substr_count( $consulta, '&' ) >= 64");
+    const recorregut = unic.indexOf("for ( $i = 0; isset( $_SERVER['QUERY_STRING'][ $i ] ); ++$i )");
+    const comparacio = unic.indexOf("'&' === $_SERVER['QUERY_STRING'][ $i ]");
+    const separadors = unic.indexOf('if ( $separadors >= 64 )');
     expect(sostreCru).toBeGreaterThanOrEqual(0);
-    expect(descapa).toBeGreaterThan(sostreCru);
-    expect(separadors).toBeGreaterThan(descapa);
+    expect(recorregut).toBeGreaterThan(sostreCru);
+    expect(comparacio).toBeGreaterThan(recorregut);
+    expect(separadors).toBeGreaterThan(comparacio);
+    expect(unic.slice(separadors, descapa)).toMatch(/if \( \$separadors >= 64 \) \{\s*return false;/);
+    expect(descapa).toBeGreaterThan(separadors);
     expect(unic.indexOf('explode(')).toBeGreaterThan(separadors);
     // Correcció S1 · L'abast és la pàgina singular que porta l'App, i l'og:url no té reserva a l'arrel del lloc.
     const pagina = senseComentaris(cosDe('socdepoble_enxufe_seo_pagina_amb_app'));

@@ -11,16 +11,16 @@ const normalizeText = (value) =>
    poble sense imatge pintava una imatge trencada. Ho vigila la prova de
    frescor d'assetResolver.test.js. */
 const TOWN_FALLBACK_IMAGES = [
-  '/assets/uploads/brain/hero_panoramic_landscape_1774710654078.png',
-  '/assets/uploads/brain/hero_panoramic_rural_view_1774720664221.png',
-  '/assets/uploads/brain/art_trellat_farmer_1774708525806.png',
-  '/assets/uploads/brain/nano_mercat_llaurador_1774197050578.png',
-  '/assets/uploads/brain/aplec_danses_1774952191348.png',
-  '/assets/uploads/brain/nano_mel_font_roja_1774216345755.png',
-  '/assets/uploads/brain/art_trellat_v2_1774708257858.png',
-  '/assets/uploads/brain/hero_serrella_comic_1774709602282.png',
-  '/assets/uploads/brain/nano_oli_oliva_1774198089084.png'
-];
+  'hero_panoramic_landscape_1774710654078',
+  'hero_panoramic_rural_view_1774720664221',
+  'art_trellat_farmer_1774708525806',
+  'nano_mercat_llaurador_1774197050578',
+  'aplec_danses_1774952191348',
+  'nano_mel_font_roja_1774216345755',
+  'art_trellat_v2_1774708257858',
+  'hero_serrella_comic_1774709602282',
+  'nano_oli_oliva_1774198089084'
+].map((nom) => `/assets/uploads/brain/${nom}.png`);
 
 /* Gauntlet 261017 (I34) · La llavor, en NFC: 'Penàguila' escrit amb l'accent
    compost o descompost tria la mateixa reserva. Un text ASCII no canvia. */

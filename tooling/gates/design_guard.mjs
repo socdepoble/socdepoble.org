@@ -111,10 +111,15 @@ function nomJsx(nom) {
 }
 
 /** { divs, estructura } dels elements JSX d'un AST. */
-function sopaJsx(ast) {
+function sopaJsx(ast, estils, file) {
   let divs = 0;
   let estructura = 0;
   walkAst(ast, (node) => {
+    if (node.type === 'JSXAttribute' && node.name?.name === 'style' && !isSafeCromStyle(node, file)) {
+      estils.push({ severity: 'critical', rule: 'inline-style', file,
+        line: node.loc ? node.loc.start.line : 1, token: 'style=',
+        message: 'Estils en línia prohibits. Fes servir el CSS del sistema (Pedra Seca).' });
+    }
     if (node.type !== 'JSXOpeningElement') return;
     const nom = nomJsx(node.name);
     if (nom === 'div') divs += 1;
@@ -304,13 +309,16 @@ function scanDesign(text, file, vocab = null) {
 
   const esJs = file.endsWith('.jsx') || file.endsWith('.js');
   let ast = null;
-  if (esJs) {
+  if (esJs && text.includes('<')) {
     try { ast = parse(text, { sourceType: 'module', plugins: ['jsx'] }); } catch { ast = null; }
   }
 
+  // Una sola visita a l'AST conserva les dos regles, també els estils de fixtures.
+  // Sense «<» no pot haver-hi JSX; les regles de text continuen examinant tot el fitxer.
+  const estils = [];
+  const sopa = ast ? sopaJsx(ast, estils, file) : sopaText(text);
   // REGLA DIV-SOUP (calibratge D-2): vegeu ESTRUCTURA_NATIVA i EMBOLCALLS_SEMANTICS.
   if (!ES_PROVA.test(file)) {
-    const sopa = ast ? sopaJsx(ast) : sopaText(text);
     if (esSopaDeDivs(sopa)) {
       findings.push({
         severity: 'warning', rule: 'div-soup', file, line: 1, token: 'div-soup',
@@ -321,26 +329,7 @@ function scanDesign(text, file, vocab = null) {
     }
   }
 
-  // REGLA: AST per bloquejar style={{...}}
-  if (esJs) {
-    try {
-      if (!ast) throw new Error('sense AST');
-      walkAst(ast, (node) => {
-        if (node.type === 'JSXAttribute' && node.name && node.name.name === 'style' && !isSafeCromStyle(node, file)) {
-          findings.push({
-            severity: 'critical',
-            rule: 'inline-style',
-            file,
-            line: node.loc ? node.loc.start.line : 1,
-            token: 'style=',
-            message: 'Estils en línia prohibits. Fes servir el CSS del sistema (Pedra Seca).'
-          });
-        }
-      });
-    } catch {
-      // Ignore parse errors, let the linter or builder catch them
-    }
-  }
+  findings.push(...estils);
 
   return findings;
 }
@@ -360,10 +349,14 @@ export async function run(options = {}) {
   const vocab = options.vocab || await carregaVocabulari(files);
   const findings = [];
 
-  for (const abs of files) {
-    const rel = relative(root, abs);
-    const text = await readFile(abs, 'utf8').catch(() => '');
-    findings.push(...scanDesign(text, rel, vocab));
+  // Lectura acotada, amb l'ordre original: evita milers de torns d'I/O en sèrie
+  // sense excloure fitxers ni mantindre una memòria cau que puga quedar ranciosa.
+  for (let inici = 0; inici < files.length; inici += 16) {
+    const lot = files.slice(inici, inici + 16);
+    const texts = await Promise.all(lot.map(abs => readFile(abs, 'utf8').catch(() => '')));
+    for (let i = 0; i < lot.length; i += 1) {
+      findings.push(...scanDesign(texts[i], relative(root, lot[i]), vocab));
+    }
   }
 
   const critical = findings.filter(f => f.severity === 'critical').length;

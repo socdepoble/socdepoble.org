@@ -5,7 +5,7 @@
    conversa sense xifrar, el retall de sempre, sense avís. Amb la bandera apagada,
    Conversa.e2eeApagat.produccio.test.js fixa que res d'açò entra al paquet. jsdom no
    té showModal: es fa com el navegador. Dades sintètiques. */
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import '../../../../tests/helpers/diccionaris.js';
 import { createTranslator } from '../../../config/i18n.js';
@@ -67,8 +67,12 @@ async function triaIEnvia() {
 }
 const AVIS = 'La nota es guardarà al servidor sense xifratge d’extrem a extrem.';
 const avis = () => screen.queryByText(AVIS);
-// L'avís és un tros lazy: la primera vegada arriba després de la Suspense.
-const esperaDialeg = async () => (await screen.findByText(AVIS)).closest('dialog');
+// El text lazy precedix l'efecte que obri el mateix diàleg amb showModal().
+const esperaDialeg = async () => {
+  const dialeg = (await screen.findByText(AVIS)).closest('dialog');
+  await waitFor(() => expect(dialeg.hasAttribute('open')).toBe(true));
+  return dialeg;
+};
 
 test('conversa xifrada: «Enviar al Bloc de Notes» obri l’avís i no envia res; «Guardar» envia la tria', async () => {
   const onEnviaAlBloc = pinta();

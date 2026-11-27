@@ -20,7 +20,7 @@ export const CLASSE_ENLLAC_IMATGE = 'sdp-image-link';
 const PROTOCOLS_AFEGITS = new Set(['http:', 'mailto:']);
 const REL_PERMESOS = new Set(['noopener', 'noreferrer', 'nofollow', 'ugc', 'external']);
 const REL_PESTANYA_NOVA = ['noopener', 'noreferrer'];
-const esControlOEspai = (car) => car.codePointAt(0) < 0x21 || car.codePointAt(0) === 0x7f || /\s/.test(car);
+const CONTROL_O_ESPAI = /[\u0000-\u0020\u007f\s]/;
 
 /** L'href d'una imatge si és segur de pintar; si no, null. */
 export function hrefDeImatge(valor) {
@@ -32,8 +32,7 @@ export function hrefDeImatge(valor) {
     const segur = hrefSegur(valor);
     if (segur) return segur;
   }
-  if (!adreca) return null;
-  for (const car of adreca) if (esControlOEspai(car)) return null;
+  if (!adreca || CONTROL_O_ESPAI.test(adreca)) return null;
   try {
     const url = new URL(adreca);
     return PROTOCOLS_AFEGITS.has(url.protocol) && !url.username && !url.password ? adreca : null;

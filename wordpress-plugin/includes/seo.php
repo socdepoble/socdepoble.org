@@ -148,6 +148,16 @@ function socdepoble_enxufe_seo_parametre_unic() {
 	if ( isset( $_SERVER['QUERY_STRING'][8192] ) ) {
 		return false;
 	}
+	// Valida els separadors crus abans de descapar: cada byte es llig una vegada.
+	$separadors = 0;
+	for ( $i = 0; isset( $_SERVER['QUERY_STRING'][ $i ] ); ++$i ) {
+		if ( '&' === $_SERVER['QUERY_STRING'][ $i ] ) {
+			++$separadors;
+			if ( $separadors >= 64 ) {
+				return false;
+			}
+		}
+	}
 	// Una consulta amb controls no té projecció SEO. La validació conserva els
 	// percentatges, blancs i bytes no ASCII: no normalitza cap nom ni valor.
 	$consulta = filter_var(
@@ -155,9 +165,8 @@ function socdepoble_enxufe_seo_parametre_unic() {
 		FILTER_VALIDATE_REGEXP,
 		array( 'options' => array( 'regexp' => '/\A[^\x00-\x1f\x7f]*\z/D' ) )
 	);
-	// wp_unslash no crea ni elimina «&»: el recompte continua sent el cru.
 	// Cap treball posterior supera 8192 bytes i mai no es dividixen 64 separadors.
-	if ( false === $consulta || substr_count( $consulta, '&' ) >= 64 ) {
+	if ( false === $consulta ) {
 		return false;
 	}
 	$exactes  = 0;
