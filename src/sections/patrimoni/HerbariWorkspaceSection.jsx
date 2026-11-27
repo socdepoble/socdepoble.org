@@ -10,6 +10,7 @@ import { useRouter } from '../../app/contexts/RouterContext.jsx';
 import { resolRutaCataleg } from '../../data/patrimoni/catalegsMultipoble.js';
 import TextSection from '../text/TextSection';
 import FitxaHerbari from './FitxaHerbari.jsx';
+import { useEstudiUniversitariHerbari } from './useEstudiUniversitariHerbari.js';
 import PortadaLlibreColumna2 from './PortadaLlibreColumna2.jsx';
 import { useLaminesBotaniquesNode0 } from './useLaminesBotaniquesNode0.js';
 import { textosHerbari } from './textosHerbari.js';
@@ -47,6 +48,12 @@ function PaginaPresentacioHerbari({ item, onClose, children }) {
       {children}
     </UniversalPage>
   );
+}
+
+/* CL27-3 (v1.2.27) · La fitxa amb el seu estudi universitari i les fotos verificades, quan n'hi ha. */
+function FitxaHerbariAmbEstudi({ especie, textos, llengua }) {
+  const dades = useEstudiUniversitariHerbari(especie?.id);
+  return <FitxaHerbari especie={especie} textos={textos} llengua={llengua} estudi={dades?.estudi || null} fotos={dades?.fotos || null} />;
 }
 
 function PaginaFitxaHerbari({ item, textos, onClose, children }) {
@@ -98,7 +105,7 @@ export default function HerbariWorkspaceSection({
 
   const fitxa = (item) => (item ? (
     <section className="sdp-cataleg-workspace__fitxa" aria-label={item.title}>
-      <FitxaHerbari key={item.id} especie={item.dades} textos={textos} llengua={language} />
+      <FitxaHerbariAmbEstudi key={item.id} especie={item.dades} textos={textos} llengua={language} />
     </section>
   ) : (
     <p>{textos.documental}</p>
