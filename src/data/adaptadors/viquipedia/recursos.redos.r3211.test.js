@@ -52,8 +52,9 @@ describe('R32.11 · text Commons lineal i contracte conservat', () => {
     for (let i = 0; i < 20; i += 1) textDeHtml('<b>text</b>');
     const inici = performance.now();
     const output = textDeHtml(input);
+    const durada = performance.now() - inici;
     expect(typeof output).toBe('string');
-    expect(performance.now() - inici).toBeLessThan(25);
+    expect(durada).toBeLessThan(25);
   });
 
   test('traductor real de la captura conserva autoria, llicència i tipus sense mutar el payload', () => {
@@ -78,9 +79,10 @@ describe('R32.11 · text Commons lineal i contracte conservat', () => {
     const abans = JSON.stringify(payload);
     const inici = performance.now();
     const result = RECURSOS.fitxers.traductor(payload);
+    const durada = performance.now() - inici;
     expect(result.length).toBeGreaterThan(0);
     expect(result.every(f => f.autor === autor)).toBe(true);
-    expect(performance.now() - inici).toBeLessThan(25);
+    expect(durada).toBeLessThan(25);
     expect(JSON.stringify(payload)).toBe(abans);
   });
 });
