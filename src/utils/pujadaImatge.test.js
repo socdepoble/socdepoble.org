@@ -11,11 +11,12 @@ import {
   bytesDeDataUrl, esAvisDeLaFoto, fitxerDeDataUrl, fotoDinsDelPressupost, garantixWebp, tipusReal,
 } from './pujadaImatge.js';
 import {
-  APP0_JFIF, IMATGE, SOI, TIPUS, concatena, dataOriginal, gpsTorre, jpegAmbExif, tiff,
+  APP0_JFIF, IMATGE, SOI, TIPUS, concatena, dataOriginal, gpsTorre, jpegAmbExif, jpegDeCanvasWebKit, tiff,
 } from '../../tests/helpers/jpegProva.js';
 import {
   ETIQUETA_CONSERVA_CAMERA, ETIQUETA_CONSERVA_EXIF, ambExifDeLoriginal, exifPublicable, extreuTiff, preparaTiff,
 } from '../components/universal/enquadrament/exifIncrustat.js';
+import { llegixExif } from '../components/universal/enquadrament/exif.js';
 
 /* Gauntlet 261016 (Bloc 1, Llei del Quadrat) · La font única de les mides i
    el fitxer que ix de la compressió, amb el tipus REAL. jsdom no codifica:
@@ -646,5 +647,51 @@ describe('garantixWebp · cap JPEG ni PNG nou a Storage', () => {
   test('un error del codificador (imatge trencada) no es menja: qui puja el veu', async () => {
     dobles.compressImage.mockRejectedValue(new Error('No s’ha pogut llegir la imatge'));
     await expect(garantixWebp(new File([JPEG], 'x.jpg', { type: 'image/jpeg' }))).rejects.toThrow('No s’ha pogut llegir la imatge');
+  });
+});
+
+/* K21-CL-R5.1-01 · WebKit (Safari 16+ i l'app iOS) no codifica WebP al canvas, i el seu JPEG ja porta un APP1
+   «Exif» d'ImageIO i un APP13 «Photoshop 3.0» (la capçalera real, jpegDeCanvasWebKit). El compressImage simulat fa
+   el que fa el de veres amb la tria: ambExifDeLoriginal damunt d'eixe JPEG. Abans, la capçalera hi pujava neta en
+   silenci (incrustaEnJpeg no incrusta en un JPEG que ja porta EXIF). */
+describe('K21-CL-R5.1-01 · WebKit: el JPEG del canvas ja porta l’APP1 d’ImageIO', () => {
+  const triada = () => new File([jpegAmbExif({ exif: dataOriginal('2017:05:14 10:22:33', '+02:00'), gps: gpsTorre() })], 'arbre.jpg', { type: 'image/jpeg' });
+  const marques = (bytes, text) => Buffer.from(bytes).indexOf(Buffer.from(text, 'latin1'));
+  /* `ignoraExif` fa de canvas que no ha pogut rebre el bloc: el JPEG d'ImageIO tal qual. */
+  const codificadorWebKit = ({ ignoraExif = false } = {}) => async (_fitxer, { format, conservaExif, original, precisio }) => {
+    if (format !== 'image/jpeg') return urlDe('image/png', PNG);
+    const canvas = urlDe('image/jpeg', jpegDeCanvasWebKit());
+    return conservaExif && !ignoraExif ? ambExifDeLoriginal(canvas, original, { precisio }) : canvas;
+  };
+
+  test('una capçalera amb la ubicació i la data triades: el fitxer les porta, amb un sol APP1 i sense l’APP13 d’ImageIO', async () => {
+    senseFetch();
+    dobles.compressImage.mockImplementation(codificadorWebKit());
+    const original = triada();
+    const { fitxer } = await fotoDinsDelPressupost(foto(), { mida: 1200, nom: 'heroImage', conservaExif: true, original });
+    expect(fitxer.type).toBe('image/jpeg');
+    const bytes = await bytesDe(fitxer);
+    expect([...extreuTiff(bytes)]).toEqual([...(await exifPublicable(original)).tiff]);
+    expect(llegixExif(bytes)).toMatchObject({ gps: { lat: 38.5919, lng: -0.4184 }, dataCaptura: '2017-05-14T10:22:33+02:00' });
+    const primer = marques(bytes, 'Exif\0\0');
+    expect(primer).toBeGreaterThan(0);
+    expect(Buffer.from(bytes).indexOf(Buffer.from('Exif\0\0', 'latin1'), primer + 1)).toBe(-1);
+    expect(marques(bytes, 'Photoshop 3.0')).toBe(-1);
+  });
+
+  test('si el bloc triat no hi ha entrat i hi queda l’EXIF del codificador: ERROR_EXIF_NO_CONSERVABLE, mai la foto neta en silenci', async () => {
+    senseFetch();
+    dobles.compressImage.mockImplementation(codificadorWebKit({ ignoraExif: true }));
+    await expect(fotoDinsDelPressupost(foto(), { mida: 1200, nom: 'heroImage', conservaExif: true, original: triada() }))
+      .rejects.toThrow(ERROR_EXIF_NO_CONSERVABLE);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('«Amaga el lloc» (conservaExif false): la mateixa foto puja sense cap GPS', async () => {
+    senseFetch();
+    dobles.compressImage.mockImplementation(codificadorWebKit());
+    const { fitxer } = await fotoDinsDelPressupost(foto(), { mida: 1200, nom: 'heroImage', conservaExif: false, original: triada() });
+    expect(fitxer.type).toBe('image/jpeg');
+    expect(llegixExif(await bytesDe(fitxer)).gps).toBeNull();
   });
 });

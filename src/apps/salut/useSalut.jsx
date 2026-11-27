@@ -120,18 +120,23 @@ export function ProveidorSalut({ magatzem: propi, rellotge = RELLOTGE, nouId = N
       return { clau: 'apagats', valor: apagat ? [...altres, id] : altres };
     })),
     /**
-     * La còpia de tot, en text JSON; anota quan s'ha fet. Fer la còpia només
-     * llig: si la marca no es pot desar (una pestanya que només mira,
-     * NOMES_LECTURA), la còpia es torna igual i el recordatori continua.
+     * La còpia de tot, en text JSON. Fer la còpia només llig.
+     * K6-CL-R1.1-01 · Ja no l'anota: la marca és de marcaCopia(), quan el
+     * fitxer ja ha arribat a la persona (dins de l'app nativa pot no arribar).
      */
     async copia() {
-      const text = JSON.stringify(creaCopia(await carregaTot(magatzem), { ara: rellotge() }), null, 2);
+      return JSON.stringify(creaCopia(await carregaTot(magatzem), { ara: rellotge() }), null, 2);
+    },
+    /**
+     * Anota quan s'ha fet la còpia. Si la marca no es pot desar (una pestanya
+     * que només mira, NOMES_LECTURA), no és cap error i el recordatori continua.
+     */
+    async marcaCopia() {
       try {
         await escriu(() => desaMeta(magatzem, 'ultimaCopia', rellotge().toISOString()));
       } catch {
         /* Sense marca: la còpia val més que la data de l'última. */
       }
-      return text;
     },
     /** Importa dades ja llegides (copia.js · llegixCopia). Torna l'informe. */
     importa: (entrant, modeImportacio) => escriu(() => importaCopia(magatzem, entrant, modeImportacio)),

@@ -14,7 +14,7 @@
  *   1. Un mkdtemp dins de --scratch (mai res fora d'ell, de --chrome-tmp ni de
  *      --informe). Sense --dist, un `vite build` amb
  *      vite.consola-zero.config.mjs i VITE_* sintètiques (mode
- *      llavor, backend http://localhost:9, un port que Chrome no obri mai),
+ *      llavor, backend https://localhost:9, un port que Chrome no obri mai),
  *      més el prerender
  *      social sense remot (SDP_SOCIAL_SENSE_REMOT=1). Totes les variables
  *      viatgen dins del spawn; cap no es prefixa a la línia d'ordres.
@@ -66,8 +66,11 @@ const PREFIX = '[consola-zero]';
 const CHROME_PER_DEFECTE = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 /* El backend del build apunta a un port que Chrome no obri mai (9, «unsafe port»): cap connexió,
    ni local. Un backend sintètic que respon la sonda de /registre la passa a mode remot
-   (OnboardingSection: comprovaServidor ok → enterRemoteMode) i llavors tot són 503: D-consola-5. */
-export const BACKEND_MORT = 'http://localhost:9';
+   (OnboardingSection: comprovaServidor ok → enterRemoteMode) i llavors tot són 503: D-consola-5.
+   v1.2.27 · K23-ARB-CSP-01 · En https: la CSP de producció (connect-src 'self' data: https: wss:,
+   sense localhost des de C27-6) deixa eixir la sonda i Chrome la talla pel port (ERR_UNSAFE_PORT,
+   l'exempció documentada); en http: era una violació CSP que l'exempció no cobrix. */
+export const BACKEND_MORT = 'https://localhost:9';
 const BLOQUEJADES = ['*://*.supabase.co/*', '*://*.supabase.in/*', '*://*.supabase.co:*/*'];
 const ESCENARIS = Object.freeze(['rutes', 'interna', 'skew']);
 

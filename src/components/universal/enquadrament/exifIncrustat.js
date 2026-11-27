@@ -1130,6 +1130,14 @@ function aBase64(bytes) {
 /**
  * El data URL del canvas (WebP o JPEG en base64) amb el bloc TIFF dins, o
  * null. Només canvien els bytes: la capçalera «data:…;base64,» és la mateixa.
+ *
+ * K21-CL-R5.1-01 · El JPEG del canvas de WebKit (Safari 16+ i l'app iOS) ja
+ * porta un APP1 «Exif» propi d'ImageIO (ColorSpace, PixelXDimension i
+ * PixelYDimension) i un APP13 «Photoshop 3.0», i incrustaEnJpeg no incrusta en
+ * un JPEG que ja porta EXIF: l'EXIF triat no hi entrava mai. Com fa blobCanonic
+ * al xat (adjuntLocal.js), primer es lleven les metadades del codificador
+ * (netejaMetadades, sense tocar cap píxel) i el bloc va damunt dels bytes nets.
+ * Uns bytes que el netejador no entén no es toquen.
  */
 export function incrustaEnDataUrl(dataUrl, tiff) {
   if (typeof dataUrl !== 'string') return null;
@@ -1138,9 +1146,28 @@ export function incrustaEnDataUrl(dataUrl, tiff) {
   const bytes = deBase64(dataUrl.slice(coma + 1));
   if (!bytes) return null;
   const format = formatImatge(bytes);
-  const amb = format === FORMAT_WEBP ? incrustaEnWebp(bytes, tiff)
-    : (format === FORMAT_JPEG ? incrustaEnJpeg(bytes, tiff) : null);
+  if (format !== FORMAT_WEBP && format !== FORMAT_JPEG) return null;
+  const net = netejaMetadades(bytes)?.bytes ?? bytes;
+  const amb = (format === FORMAT_WEBP ? incrustaEnWebp : incrustaEnJpeg)(net, tiff);
   return amb ? dataUrl.slice(0, coma + 1) + aBase64(amb) : null;
+}
+
+/**
+ * K21-CL-R5.1-01 · El data URL porta un EXIF que no és `bloc`: el del
+ * codificador (l'APP1 d'ImageIO de WebKit) hi ha quedat i el triat no hi ha
+ * entrat. Qui ha triat conservar-lo rep l'avís (fotoDinsDelPressupost i
+ * comprimixDelCos), no una foto sense el que ha triat. Mai llança.
+ */
+export function portaUnAltreExif(dataUrl, bloc) {
+  try {
+    const coma = typeof dataUrl === 'string' ? dataUrl.indexOf(',') : -1;
+    const triat = aBytes(bloc);
+    if (coma < 0 || !triat) return false;
+    const porta = extreuTiff(deBase64(dataUrl.slice(coma + 1)));
+    return Boolean(porta) && !(porta.length === triat.length && porta.every((b, i) => b === triat[i]));
+  } catch {
+    return false;
+  }
 }
 
 /* ─── La foto original (File o Blob) ──────────────────────────────────── */

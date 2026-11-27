@@ -16,7 +16,7 @@ import { ProgresEntrevista, PreguntaEntrevista } from './vistes/Entrevista.jsx';
 import { FitxaPersona, Inspector, LlistaAhnentafel } from './vistes/Arbre.jsx';
 import { Colaterals, EditorPersona, LlistaPersones } from './vistes/Persones.jsx';
 import { FitxaArxiu, GeneradorPrompt, LlistaArxius, LlistaPlantilles } from './vistes/Arxius.jsx';
-import { AvisGenealogia, Exporta, Importa, MenuIntercanvi } from './vistes/Intercanvi.jsx';
+import { AvisGenealogia, CopiaSeguretat, Exporta, Importa, MenuIntercanvi } from './vistes/Intercanvi.jsx';
 
 const E = PanellArbres;
 
@@ -36,5 +36,6 @@ export const RUTES_GENEALOGIA = Object.freeze([
   { path: 'prompts/:plantilla', params: { plantilla: esPlantilla }, Esquerra: E, Mig: LlistaPlantilles, Detall: GeneradorPrompt, estret: 'detall' },
   { path: 'intercanvi', Esquerra: E, Mig: MenuIntercanvi, Detall: Exporta },
   { path: 'intercanvi/importa', Esquerra: E, Mig: MenuIntercanvi, Detall: Importa, estret: 'detall' },
+  { path: 'intercanvi/copia', Esquerra: E, Mig: MenuIntercanvi, Detall: CopiaSeguretat, estret: 'detall' },
   { path: 'avis', Esquerra: E, Mig: MenuIntercanvi, Detall: AvisGenealogia, estret: 'detall' }
 ]);

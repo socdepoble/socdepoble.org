@@ -117,7 +117,10 @@ export const SUBSTITUCIONS_NATIVES = Object.freeze([
   Object.freeze({ que: 'mobile-web-app-capable', cerca: '<meta name="mobile-web-app-capable" content="yes" />', posa: null }),
   Object.freeze({ que: 'apple-mobile-web-app-capable', cerca: '<meta name="apple-mobile-web-app-capable" content="yes" />', posa: null }),
   Object.freeze({ que: 'apple-mobile-web-app-title', cerca: '<meta name="apple-mobile-web-app-title" content="Sóc de Poble" />', posa: null }),
-  Object.freeze({ que: 'apple-mobile-web-app-status-bar-style', cerca: '<meta name="apple-mobile-web-app-status-bar-style" content="black" />', posa: null })
+  Object.freeze({ que: 'apple-mobile-web-app-status-bar-style', cerca: '<meta name="apple-mobile-web-app-status-bar-style" content="black" />', posa: null }),
+  /* K24-ARB-NAT-02 · ssr-body.css és de PROPIS_DEL_LLOC (no viatja) i només dona forma al cos que
+     el pre-renderitzat del web posa dins de #root; l'index natiu no en porta cap. */
+  Object.freeze({ que: 'el full del cos pre-renderitzat', cerca: '<link rel="stylesheet" href="/ssr-body.css" />', posa: null })
 ]);
 
 /** On comença `text` dins d'`html`; llança si no hi és o si hi és més d'una vegada. */

@@ -133,7 +133,8 @@ const compilatAl = (js) => Math.max(...js.map((f) => fs.statSync(f).mtimeMs));
 
 test('index.html real: cada text que el build natiu substituïx hi és, i una sola vegada', () => {
   // 9 des del 261004: el lloc ja porta les fonts de casa i no hi ha Google Fonts a substituir.
-  assert.equal(SUBSTITUCIONS_NATIVES.length, 9);
+  // 10 des de K24-ARB-NAT-02: el full del cos pre-renderitzat (ssr-body.css) tampoc no hi va.
+  assert.equal(SUBSTITUCIONS_NATIVES.length, 10);
   assert.ok(SUBSTITUCIONS_NATIVES.every(({ cerca }) => !cerca.includes('fonts.g')), 'cap substitució de Google Fonts');
   assert.ok(Object.isFrozen(SUBSTITUCIONS_NATIVES) && SUBSTITUCIONS_NATIVES.every(Object.isFrozen));
   for (const { que, cerca, fins } of SUBSTITUCIONS_NATIVES) {
@@ -176,7 +177,7 @@ test('transformaIndexNatiu sobre l\'index.html real: entrada nativa, CSP del §4
   assert.equal(html.split('<link rel="stylesheet" href="/fonts/noto-sans.css" />').length, 2);
 
   // La resta queda intacta, també les fonts de casa i el seu preload: només es
-  // lleven 9 línies i en canvien 2 (entrada i CSP).
+  // lleven 10 línies i en canvien 2 (entrada i CSP).
   for (const intacte of ['<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />',
     '<meta name="theme-color" content="#fff4ef" />', '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
     '<link rel="icon" type="image/png" sizes="192x192" href="/icona-app-192.png" />', '<title>Sóc de Poble</title>', '<div id="root"></div>',
@@ -186,7 +187,7 @@ test('transformaIndexNatiu sobre l\'index.html real: entrada nativa, CSP del §4
   const abans = new Set(INDEX.split('\n'));
   const noves = html.split('\n').filter((linia) => !abans.has(linia));
   assert.equal(noves.length, 2, noves.join('\n'));
-  assert.equal(INDEX.split('\n').length - html.split('\n').length, 9);
+  assert.equal(INDEX.split('\n').length - html.split('\n').length, 10);
 });
 
 test('si index.html canvia, transformaIndexNatiu llança: res de substitucions a cegues', () => {
@@ -554,6 +555,23 @@ test('els recursos de public/ que viatgen a l\'app: els del connector, sense wor
     const quedenFora = fs.readdirSync(fonts).filter((nom) => !nom.startsWith('.')).map((nom) => `fonts/${nom}`).filter((rel) => !rels.includes(rel));
     assert.deepEqual(quedenFora, [], 'cada fitxer de public/fonts hi va');
   }
+});
+
+/* K24-ARB-NAT-02 · Vite deixa intacte un href de public/ i, sense copyPublicDir, l'únic que en
+   copia és recursosPublicsDelPlugin: un full d'estil de public/ que l'index natiu enllaça i que no
+   viatja és una petició fallida a cada arrencada d'iOS i d'Android. Amb les regles reals de
+   l'emissor natiu (PROPIS_DEL_LLOC, els exclosos i la política de mitjans). */
+test('cada full d\'estil de public/ que enllaça l\'index natiu viatja al paquet natiu', (t) => {
+  if (!fs.existsSync(PUBLIC)) { t.skip('sense public/ en este arbre'); return; }
+  const html = transformaIndexNatiu(INDEX, { origenBackend: ORIGEN });
+  const fulls = [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)].map(([etiqueta]) => /\bhref="([^"]*)"/.exec(etiqueta)?.[1] ?? etiqueta);
+  assert.ok(fulls.includes(FONTS_LOCALS), 'les fonts de casa: la prova no mira una llista buida');
+  const politica = politicaDeMitjansNativaDelReceptari(politicaDeMitjans('autonom', { directori: PUBLIC }));
+  const substituits = new Set(politica.bessones);
+  const viatgen = new Set(recursosDelPlugin(PUBLIC).filter((rel) => !RECURSOS_QUE_L_APP_NO_LLIG.includes(rel)
+    && !RECURSOS_NOMES_DEL_HEAD.includes(rel) && !substituits.has(rel) && !politica.externs.some((prefix) => rel.startsWith(prefix))));
+  const dePublic = fulls.filter((href) => href.startsWith('/') && fs.existsSync(path.join(PUBLIC, href)));
+  assert.deepEqual(dePublic.filter((href) => !viatgen.has(href.slice(1))), [], 'enllaçats per l\'index natiu però fora del paquet');
 });
 
 /* ─────────────────── La política de mitjans de l'app ───────────────────

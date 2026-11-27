@@ -21,18 +21,26 @@ export const ESQUEMA_COPIA = 'sdp.genealogia.copia.v1';
 
 /**
  * Crea el text JSON de la còpia.
+ *
+ * K17-CL-R5.2-01 · `copiaSencera: true` és la còpia de seguretat del panell
+ * (l'única manera de recuperar l'arbre): no passa per preparaIntercanvi, ho
+ * porta tot (persones vives, notes, fonts, llocs, oficis, cases, malnoms i
+ * l'entrevista) i ho diu amb `copiaSencera: true`. Sense eixa opció, la còpia
+ * per a compartir continua anonimitzada com sempre.
  * @returns {{ text: string, ocultes: number }}
  */
-export function creaCopiaJson(complet, { incloureVius = false, anyActual, ara } = {}) {
+export function creaCopiaJson(complet, { incloureVius = false, copiaSencera = false, anyActual, ara } = {}) {
   if (!complet || !Array.isArray(complet.persones) || !Array.isArray(complet.relacions)) throw new TypeError('complet');
-  const inclou = incloureVius === true;
-  const { complet: filtrat, ocultes } = preparaIntercanvi(complet, { incloureVius: inclou, anyActual });
+  const sencera = copiaSencera === true;
+  const inclou = sencera || incloureVius === true;
+  const { complet: filtrat, ocultes } = sencera ? { complet, ocultes: 0 } : preparaIntercanvi(complet, { incloureVius: inclou, anyActual });
   const instant = esInstantIso(ara) ? ara : '1970-01-01T00:00:00.000Z';
   const segur = ocultes ? remapaCopiaRedactada(filtrat, instant) : filtrat;
   const copia = {
     schema: ESQUEMA_COPIA,
     creada: typeof ara === 'string' ? ara : null,
     incloureVius: inclou,
+    ...(sencera ? { copiaSencera: true } : {}),
     arbre: segur.arbre,
     persones: segur.persones,
     relacions: segur.relacions,

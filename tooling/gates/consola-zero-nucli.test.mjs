@@ -15,6 +15,9 @@ import {
   classificaEsdeveniment, classificaFallada, classificaResposta, codiDEixida, comprovaRutes, esFugaAProduccio,
   esPeticioPermesa, esTrobadaDeTros, reclassificaLogDeXarxa, reescripturaDe, resolDeHosting, resumeix, rutesDeLApp, textDeArguments, tipusMime
 } from './consola-zero-nucli.mjs';
+import { BACKEND_MORT } from './consola-zero.mjs';
+import { BACKEND_MORT as BACKEND_MORT_G71 } from '../anatomia/gauntlet-71-rutes-cdp.mjs';
+import { validatePublicCredentials } from '../../src/config/publicCredentials.js';
 
 const ARREL = fileURLToPath(new URL('../..', import.meta.url));
 const HOSTING = JSON.parse(fs.readFileSync(path.join(ARREL, 'firebase.json'), 'utf8')).hosting;
@@ -30,6 +33,41 @@ test('Hosting: globs amb negació i regex RE2 (?i:…) com superstatic', () => {
   assert.equal(casaReglaHosting({ regex: '^/assets/[^/]+-[A-Za-z0-9_-]{8}\\.(js|mjs|css|woff2?)$' }, '/assets/system/x-AbCdEf12.js'), false);
   assert.equal(casaReglaHosting({ regex: '^/a/(?i:acct)$' }, '/a/ACCT'), true);
   assert.equal(casaReglaHosting({}, '/x'), false);
+});
+
+/* v1.2.27 · K23-ARB-CSP-01 · La CSP de producció (C27-6) ja no admet http://localhost a connect-src.
+   Si l'origen del backend mort no hi cap, la sonda /auth/v1/health de la llavor és una violació CSP
+   (log security de nivell error) que l'exempció documentada no cobrix, i Consola Zero i el Gauntlet 71
+   tornen roig. Fonts que entén: 'self' (l'origen servit), un esquema («https:»; http: també admet
+   https: i ws:, wss:) i un origen exacte. Qualsevol altra no admet res (falla tancada). */
+function connectSrcAdmet(csp, url, origenServit) {
+  const directives = Object.fromEntries(csp.split(';').map((d) => d.trim().split(/\s+/)).filter((d) => d[0]).map(([nom, ...fonts]) => [nom.toLowerCase(), fonts]));
+  const u = new URL(url);
+  return (directives['connect-src'] ?? directives['default-src'] ?? []).some((font) => {
+    if (font === "'self'") return u.origin === origenServit;
+    if (/^[a-z][a-z0-9+.-]*:$/i.test(font)) {
+      const e = font.toLowerCase();
+      return u.protocol === e || (e === 'http:' && u.protocol === 'https:') || (e === 'ws:' && u.protocol === 'wss:');
+    }
+    try { return new URL(font).origin === u.origin; } catch { return false; }
+  });
+}
+
+test('CSP: connect-src de firebase.json admet l’origen del backend mort de Consola Zero i del Gauntlet 71 (K23-ARB-CSP-01)', () => {
+  const csp = capcaleresEfectives(HOSTING, '/registre')['content-security-policy'].valor;
+  // El comparador mateix: rebutja el que la directiva no nomena i admet el que sí.
+  assert.equal(connectSrcAdmet("connect-src 'self' data: https: wss:", 'http://localhost:9/auth/v1/health', ORIGEN), false);
+  assert.equal(connectSrcAdmet("connect-src 'self' data: https: wss:", 'https://localhost:9/auth/v1/health', ORIGEN), true);
+  assert.equal(connectSrcAdmet("connect-src 'self'", `${ORIGEN}/assets/x.js`, ORIGEN), true);
+  assert.equal(connectSrcAdmet("default-src 'self'; connect-src http://localhost:9", 'http://localhost:9/auth/v1/health', ORIGEN), true);
+  assert.equal(connectSrcAdmet("default-src https:", 'https://localhost:9/x', ORIGEN), true);
+  for (const [qui, backend] of [['consola-zero.mjs', BACKEND_MORT], ['gauntlet-71-rutes-cdp.mjs', BACKEND_MORT_G71]]) {
+    assert.ok(connectSrcAdmet(csp, `${backend}/auth/v1/health`, ORIGEN), `${qui}: connect-src de firebase.json no admet ${backend}`);
+    // Continua sent el port 9 («unsafe port» de Chrome) de localhost: cap connexió, ni local.
+    assert.deepEqual([new URL(backend).hostname, new URL(backend).port], ['localhost', '9'], qui);
+    // El build l'ha d'acceptar com a VITE_SUPABASE_URL (vite.config.js crida validatePublicCredentials).
+    assert.doesNotThrow(() => validatePublicCredentials(backend, 'sb_publishable_consola_zero'), qui);
+  }
 });
 
 test('Hosting: capçaleres efectives (l’última que casa mana) i la reescriptura de l’SPA', () => {
@@ -123,15 +161,15 @@ test('Peticions: les permeses, la fuga a Supabase, el backend sintètic, les ext
   assert.equal(esFugaAProduccio('https://abcdefgh.supabase.co/rest/v1/agents'), true);
   assert.equal(esFugaAProduccio('wss://abcdefgh.supabase.co/realtime/v1'), true);
   assert.equal(esFugaAProduccio('https://supabase.com.example.org/x'), false);
-  const opcions = { origen: ORIGEN, backend: 'http://localhost:9' };
+  const opcions = { origen: ORIGEN, backend: 'https://localhost:9' };
   assert.equal(classificaFallada({ url: 'https://abcdefgh.supabase.co/rest/v1/x', error: 'net::ERR_PROXY_CONNECTION_FAILED' }, opcions).categoria, 'fuga');
-  assert.equal(classificaFallada({ url: 'http://localhost:9/rest/v1/x', error: 'net::ERR_CONNECTION_REFUSED' }, opcions).categoria, 'backend-sintetic');
+  assert.equal(classificaFallada({ url: 'https://localhost:9/rest/v1/x', error: 'net::ERR_CONNECTION_REFUSED' }, opcions).categoria, 'backend-sintetic');
   // Una de fora: l'arnés la talla, però en producció arribaria; s'anota sense fallar.
   assert.deepEqual(['categoria', 'falla', 'observacio'].map((k) => classificaFallada({ url: 'https://fonts.example/x.woff2', error: 'net::ERR_NAME_NOT_RESOLVED' }, opcions)[k]), ['externa', false, true]);
   const log = { categoria: 'log:network', nivell: 'error', text: 'Failed to load resource: net::ERR_PROXY_CONNECTION_FAILED', falla: true };
   assert.equal(reclassificaLogDeXarxa(log, `${ORIGEN}/assets/x.js`, opcions), log);
   assert.equal(reclassificaLogDeXarxa(log, 'https://abcdefgh.supabase.co/rest/v1/x', opcions).categoria, 'fuga');
-  assert.equal(reclassificaLogDeXarxa(log, 'http://localhost:9/auth/v1/user', opcions).categoria, 'backend-sintetic');
+  assert.equal(reclassificaLogDeXarxa(log, 'https://localhost:9/auth/v1/user', opcions).categoria, 'backend-sintetic');
   assert.deepEqual([reclassificaLogDeXarxa(log, 'https://img.example/a.jpg', opcions).categoria, reclassificaLogDeXarxa(log, 'https://img.example/a.jpg', opcions).falla], ['externa', false]);
   assert.equal(reclassificaLogDeXarxa({ ...log, categoria: 'consola' }, 'https://img.example/a.jpg', opcions).categoria, 'consola');
   assert.equal(reclassificaLogDeXarxa(log, null, opcions), log);
@@ -172,9 +210,9 @@ test('Rutes: consola-zero.rutes.json cobrix cada patró sense paràmetres de src
 
 test('Excepcions: només la categoria i el camí exactes deixen de fallar; la llista de rutes.json és la sonda documentada i res més', () => {
   const exempcions = [{ categoria: 'backend-sintetic', cami: '/auth/v1/health', motiu: 'sonda documentada' }];
-  const sonda = { categoria: 'backend-sintetic', nivell: 'error', text: 'net::ERR_UNSAFE_PORT /auth/v1/health', url: 'http://localhost:9/auth/v1/health', falla: true };
+  const sonda = { categoria: 'backend-sintetic', nivell: 'error', text: 'net::ERR_UNSAFE_PORT /auth/v1/health', url: 'https://localhost:9/auth/v1/health', falla: true };
   assert.deepEqual(aplicaExempcions(sonda, exempcions), { ...sonda, falla: false, observacio: true, exempcio: 'sonda documentada' });
-  for (const altra of [{ ...sonda, url: 'http://localhost:9/auth/v1/user' }, { ...sonda, categoria: 'xarxa' }, { ...sonda, url: 'http://localhost:9/auth/v1/health/x' }, { ...sonda, url: null }]) {
+  for (const altra of [{ ...sonda, url: 'https://localhost:9/auth/v1/user' }, { ...sonda, categoria: 'xarxa' }, { ...sonda, url: 'https://localhost:9/auth/v1/health/x' }, { ...sonda, url: null }]) {
     assert.equal(aplicaExempcions(altra, exempcions), altra);
   }
   assert.equal(aplicaExempcions(undefined, exempcions), undefined);

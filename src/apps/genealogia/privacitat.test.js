@@ -176,7 +176,9 @@ describe('res ix d’este dispositiu', () => {
   test('obrir finestres, copiar i fer fitxers: només on ho fa la persona', () => {
     const sortides = [
       { que: 'window.open', patro: /\bwindow\.open\s*\(/, permesos: [] },
-      { que: 'Web Share', patro: /\.(?:share|canShare)\s*\(/, permesos: [] },
+      /* K6-CL-R1.1-01 · Només gedcom/descarrega.js: dins de l'app nativa, el clic blob: no desa res i
+         el fitxer que la persona ha revisat es lliura pel menú de compartir del sistema. */
+      { que: 'Web Share', patro: /\.(?:share|canShare)\s*\(/, permesos: [`${APP}/gedcom/descarrega.js`] },
       { que: 'adreces de fitxer', patro: /createObjectURL/, permesos: [`${APP}/gedcom/descarrega.js`] },
       { que: 'porta-retalls', patro: /clipboard\??\.\s*writeText\s*\(/, permesos: [`${APP}/vistes/comunes.jsx`] },
       { que: 'location', patro: /\blocation\.(?:href\s*=[^=]|assign\s*\(|replace\s*\()/, permesos: [] },
@@ -190,6 +192,9 @@ describe('res ix d’este dispositiu', () => {
     // La llista blanca no és decorativa.
     expect(llig(`${APP}/gedcom/descarrega.js`)).toMatch(/URL\.createObjectURL\(/);
     expect(llig(`${APP}/vistes/comunes.jsx`)).toMatch(/clipboard\.writeText\(/);
+    /* I el menú de compartir de descarrega.js és només el de l'app nativa (el pont de Capacitor). */
+    expect(llig(`${APP}/gedcom/descarrega.js`)).toMatch(/navigator\.share\(/);
+    expect(llig(`${APP}/gedcom/descarrega.js`)).toMatch(/if \(dinsDeLApp\(\)\) return compartixText\(/);
   });
 
   test('els enllaços externs s’obrin sense passar l’origen (noopener noreferrer)', () => {

@@ -213,6 +213,52 @@ function marcaQuarantena(registre, nous, desats) {
   return next;
 }
 
+/* K5b-CLR15-01 · Un camp és el mateix si ho és el seu clon estructurat
+   (IndexedDB): els textos per ===, la resta (etiquetes, fitxa) per JSON. */
+const mateixValor = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const versioDe = (registre, camp) => registre._fieldVersions?.[camp];
+
+/** K5b-CLR15-01 · CAS camp a camp entre el registre del disc i el que esta
+ * pestanya sap que hi va deixar (`coneixia`) quan la clau va passar a memòria.
+ * Només es toca un camp que el disc conserva exactament (valor i versió) tal com
+ * el va deixar: pren l'estat de la memòria, o s'esborra si la memòria ja no el té
+ * (confirmat pel servidor, oblidat). Un camp que ha canviat per un altre camí
+ * (una altra pestanya) no es toca, i la base només avança si el disc encara té la
+ * de `coneixia`. Torna el registre per a mutateDraft (null: sense registre) i el
+ * que esta pestanya sabrà, després, que hi ha deixat. */
+function reconciliaAmbElDisc(disc, coneixia, memoria) {
+  if (!Object.keys(disc).length) return { registre: null, coneix: {} };
+  const registre = { ...disc, _fieldVersions: { ...disc._fieldVersions } };
+  const coneix = { _fieldVersions: {} };
+  const marca = quarantenaDe(disc);
+  const marcaMemoria = quarantenaDe(memoria);
+  for (const camp of Object.keys(disc)) {
+    if (camp.startsWith('_') || !Object.hasOwn(coneixia, camp)) continue;
+    if (versioDe(disc, camp) !== versioDe(coneixia, camp) || !mateixValor(disc[camp], coneixia[camp])) continue;
+    delete registre[camp];
+    delete registre._fieldVersions[camp];
+    marca.delete(camp);
+    if (!Object.hasOwn(memoria, camp)) continue;
+    registre[camp] = coneix[camp] = memoria[camp];
+    if (versioDe(memoria, camp) != null) registre._fieldVersions[camp] = coneix._fieldVersions[camp] = versioDe(memoria, camp);
+    if (marcaMemoria.has(camp)) marca.add(camp);
+  }
+  for (const camp of [...marca]) if (!Object.hasOwn(registre, camp)) marca.delete(camp);
+  if (marca.size) registre._quarantena = [...marca];
+  else delete registre._quarantena;
+  if (disc._baseRevision === coneixia._baseRevision && memoria._baseRevision != null) {
+    registre._baseRevision = Math.max(disc._baseRevision ?? 0, memoria._baseRevision);
+  }
+  coneix._baseRevision = registre._baseRevision;
+  // El comptador del disc no torna arrere: una tecla d'una altra pestanya no repetirà cap versió d'esta.
+  registre._operationVersion = Math.max(disc._operationVersion || 0, memoria._operationVersion || 0);
+  // Oblidada o retirada en memòria: sense cap camp, ni propi ni aliè, el registre se'n va.
+  if (!Object.keys(memoria).length && !Object.keys(registre).some(camp => !camp.startsWith('_'))) {
+    return { registre: null, coneix: {} };
+  }
+  return { registre, coneix };
+}
+
 /** Classifica una fallada de desat de Notes amb la peça pura del nucli. Un 404
  * és una nota que ja no hi és (o sense accés): reintentar-la no servix de res.
  * T47 · Una columna absent que arriba ací no és cap de les opcionals: eixes les
@@ -243,6 +289,8 @@ export class GlobalSaveManager {
     this.llegeix = llegeix;
     /* T47 · Claus que el disc no ha pogut guardar: viuen ací, en esta pestanya (escriu). */
     this.memoria = new Map();
+    /* K5b-CLR15-01 · Per a cada clau en memòria, el que esta pestanya sap que ha deixat al disc (reconciliaDisc). */
+    this.discsCongelats = new Map();
     this.delay = delay;
     this.maxInactiveRevisions = Math.max(0, Math.floor(maxInactiveRevisions) || 0);
     this.retroces = retroces;
@@ -300,10 +348,12 @@ export class GlobalSaveManager {
    * (IndexedDB bloquejat: Firefox 100–114 en privat, quota) passa a un registre
    * en memòria amb la mateixa forma (_operationVersion, _fieldVersions,
    * _baseRevision): el CAS i l'enviament continuen, i la ploma diu que el text
-   * només es guarda en esta pestanya. La clau ja no torna al disc fins a
+   * només es guarda en esta pestanya. La memòria mana sobre la clau fins a
    * recarregar: mai dos registres vius de la mateixa nota.
    * Gauntlet cl27 (4) · Si el disc cau a mitja sessió, la memòria parteix del
-   * registre que ja hi era (si es pot llegir): cap camp pendent es perd. */
+   * registre que ja hi era (si es pot llegir): cap camp pendent es perd.
+   * K5b-CLR15-01 · I eixa còpia del disc ja no s'hi queda congelada: si el disc
+   * torna, la reconcilia el CAS de fons de reconciliaDisc. */
   async escriu(key, transform) {
     if (!this.memoria.has(key)) {
       try {
@@ -313,12 +363,51 @@ export class GlobalSaveManager {
         let disc;
         try { disc = (await this.llegeix(clau => clau === key))?.[0]?.[1]; } catch { /* disc il·legible */ }
         this.memoria.set(key, disc || {});
+        this.discsCongelats.set(key, { registre: { ...disc } });
         this.avisa(key);
       }
     }
     const result = transform(this.memoria.get(key) || {});
     this.memoria.set(key, result ?? {});
+    this.reconciliaDisc(key);
     return result;
+  }
+
+  /** K5b-CLR15-01 · El disc d'una clau en memòria pot tornar (WebKit en tornar
+   * de segon pla, la quota que s'allibera) amb la còpia que esta pestanya hi va
+   * deixar: en recarregar, el text vell ressuscitaria com a conflicte fals (D01).
+   * Després de cada escriptura en memòria, de millor esforç i sense que ningú
+   * l'espere (un disc que penja no penja el desat), s'hi aplica el CAS de
+   * reconciliaAmbElDisc dins de la transacció de mutateDraft, que és la que
+   * compartixen les pestanyes. Una sola alhora per clau; si falla, es reintenta
+   * amb el retrocés i, acabat, amb l'escriptura següent. Quan al disc ja no queda
+   * cap camp d'esta pestanya, no fa res: la clau continua en memòria. */
+  reconciliaDisc(key, intent = 0) {
+    const congelat = this.discsCongelats.get(key);
+    if (!congelat || !this.memoria.has(key)) return;
+    if (congelat.enCurs) { congelat.altra = true; return; }
+    if (!Object.keys(draftFields(congelat.registre)).length) return;
+    clearTimeout(congelat.timer);
+    congelat.enCurs = true;
+    congelat.altra = false;
+    let coneix = null;
+    Promise.resolve()
+      .then(() => this.persist(key, disc => {
+        if (this.discsCongelats.get(key) !== congelat || !this.memoria.has(key)) return Object.keys(disc).length ? disc : null;
+        const resultat = reconciliaAmbElDisc(disc, congelat.registre, this.memoria.get(key));
+        coneix = resultat.coneix;
+        return resultat.registre;
+      }))
+      .then(() => { if (coneix) congelat.registre = coneix; intent = -1; }, () => {})
+      .finally(() => {
+        congelat.enCurs = false;
+        if (this.discsCongelats.get(key) !== congelat) return;
+        if (congelat.altra) this.reconciliaDisc(key);
+        else if (intent >= 0 && intent < this.retroces.length) {
+          congelat.timer = setTimeout(() => this.reconciliaDisc(key, intent + 1), this.retroces[intent]);
+        }
+      })
+      .catch(() => {});
   }
 
   /** Els esborranys amb camps que només són en esta pestanya, per id de nota. */
@@ -757,6 +846,8 @@ export class GlobalSaveManager {
       this.knownRevisions.delete(key);
       this.revisionsAlMur.delete(key);
       this.memoria.delete(key);
+      clearTimeout(this.discsCongelats.get(key)?.timer);
+      this.discsCongelats.delete(key);
       this.oblidaEstat(key);
     }
     let delDisc = [];

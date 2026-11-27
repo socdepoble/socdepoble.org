@@ -72,6 +72,9 @@ describe('la ruta tapada', () => {
     ['/perfil/agent-sintetic-1?x=1'], ['/pobles/sella/xat'], ['/?q=nom-sintetic'], ['/notes/n1#seccio'],
     ['/javillinares'], ['/socdepoble/'], ['/rentonar?x=1']
   ])('tapaRuta(%j) és la de la telemetria', (ruta) => {
+    /* K12-CL-R2.3-06 · Un mòdul acabat d'avaluar compta com a encastat fins
+       que RouteTelemetria declara: cada cas parteix del mateix reinici. */
+    _reiniciaTelemetria();
     try {
       const intent = registraEsdeveniment('sonda-de-paritat', null, { ruta, cfg: { actiu: false } });
       expect(intent.motiu).toBe('sense-configurar');

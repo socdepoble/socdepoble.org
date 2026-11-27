@@ -160,7 +160,12 @@ export function cicleAvisosPush({ avisos, motiu, memoria, visible = () => global
     async sincronitza(crida = {}) {
       const m = motiuActual();
       if (m) return { estat: m };
-      if (crida.actiu !== true || memoria.llegeix() !== propietari(crida.ambit)) return desactiva({ retira: crida.retira });
+      /* K3-CLR13-03 · El primer gest només desa l'opt-in quan acaba: mentre espera el permís,
+         una sincronització del mateix compte s'afegix al gest viu en lloc de desfer-lo.
+         Amb actiu false o un altre compte, continua la baixa. */
+      const ambit = propietari(crida.ambit);
+      if (crida.actiu === true && ambit && enCurs && !enCurs.cancellat && enCurs.ambit === ambit) return enCurs.promesa;
+      if (crida.actiu !== true || memoria.llegeix() !== ambit) return desactiva({ retira: crida.retira });
       return arrenca(crida, false);
     },
     async neteja() { /* Sense CAS natiu, la neteja global només es fa en desactiva. */ },

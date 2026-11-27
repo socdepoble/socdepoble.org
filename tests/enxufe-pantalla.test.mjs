@@ -32,6 +32,9 @@ const CSS_CLASSIC = '.socdepoble-enxufe-pantalla{margin:0;padding:0}'
 /* La caixa de qualsevol inserció (marcatge.php): el visor sencer, amb un
    mínim de 32rem que mai passa del visor (Bloc 3.10, pla 261016_1530). */
 const CSS_CAIXA = '.socdepoble-enxufe{display:block;height:100vh;height:100dvh;min-height:min(32rem,100vh);min-height:min(32rem,100dvh)}';
+/* K9-CL-R2.3-02a · La pàgina de pantalla completa és del connector: l'arrel torna
+   al 100 % perquè un html{font-size:62.5%} del tema no encongisca els rem de l'App. */
+const GUARDA_ARREL = 'html:root{font-size:100%}';
 
 function cercaPhp() {
   if (process.env.PHP_BIN) return process.env.PHP_BIN;
@@ -144,6 +147,17 @@ test('pantalla completa clàssica: el CSS compartit és, caràcter a caràcter, 
   const resultat = executa(t, { plantilla: FULLSCREEN, render: true });
   assert.equal(resultat.estils.filter((css) => css === CSS_CLASSIC).length, 1);
   assert.ok(!resultat.estils.join('').includes('wp-site-blocks'), 'la regla del canvas és només per als temes de blocs');
+});
+
+test('pantalla completa: la guarda de l’arrel arriba a les dues plantilles, abans de la pell, i mai a una pàgina que no l’ha triada', OPCIONS, t => {
+  const classica = executa(t, { plantilla: FULLSCREEN, render: true });
+  assert.equal(classica.estils.filter((css) => css === GUARDA_ARREL).length, 1, 'plantilla PHP');
+  assert.ok(classica.estils.indexOf(GUARDA_ARREL) < classica.estils.indexOf(CSS_CLASSIC), 'abans de la resta de la pell');
+  assert.ok(classica.html.includes(GUARDA_ARREL), 'isca a la capçalera');
+  const blocs = executa(t, { plantilla: FULLSCREEN, entrada: CANVAS, plantilla_actual: `twentytwentyfive//${FULLSCREEN}` });
+  assert.equal(blocs.estils.filter((css) => css === GUARDA_ARREL).length, 1, 'plantilla de blocs');
+  const altra = executa(t, { plantilla: 'page', entrada: CANVAS, plantilla_actual: `twentytwentyfive//${FULLSCREEN}` });
+  assert.ok(!altra.estils.includes(GUARDA_ARREL), 'l’arrel d’una pàgina del tema és del tema');
 });
 
 test('pantalla completa amb tema de blocs: respecta template-canvas si la plantilla resolta és la nostra', OPCIONS, t => {

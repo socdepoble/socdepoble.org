@@ -514,7 +514,12 @@ export function creaAvisosPushNatius({ nucli = nucliPerDefecte(), desa = null, t
     async preparaCanal() {
       const push = connectorDe(nucli);
       const textos = (typeof canal === 'function' ? canal() : canal) || {};
-      if (push && plataformaDe(nucli) === 'android') await push.createChannel({ id: 'xat', name: textos.nom || 'Missatges del xat', description: textos.descripcio || 'Avisos dels missatges nous de Sóc de Poble', importance: 4, visibility: 0, vibration: true, lights: true });
+      try {
+        if (push && plataformaDe(nucli) === 'android') await push.createChannel({ id: 'xat', name: textos.nom || 'Missatges del xat', description: textos.descripcio || 'Avisos dels missatges nous de Sóc de Poble', importance: 4, visibility: 0, vibration: true, lights: true });
+      } catch (e) {
+        // K2-CLR13-01-02 · Android 7.0/7.1 (API 24-25) no té canals: UNAVAILABLE no tomba l'activació.
+        if (e?.code !== 'UNAVAILABLE') throw e;
+      }
     },
     async neteja() {
       const push = connectorDe(nucli);

@@ -3,7 +3,7 @@ import { compressImage } from './imageUtils.js';
 import { llegixExif, teExif } from '../components/universal/enquadrament/exif.js';
 import { extreuTiff, precisioDeGps, preparaTiff } from '../components/universal/enquadrament/exifIncrustat.js';
 import {
-  APP0_JFIF, IMATGE, SOI, app1Exif, concatena, dataOriginal, gpsTorre, jpegAmbExif, orientacio,
+  APP0_JFIF, IMATGE, SOI, app1Exif, concatena, dataOriginal, gpsTorre, jpegAmbExif, jpegDeCanvasWebKit, orientacio,
 } from '../../tests/helpers/jpegProva.js';
 import { navegadorAplicaOrientacio, transformacioOrientacio } from '../components/universal/enquadrament/orientacio.js';
 import { creaOrdres } from '../components/universal/richText/extensions/index.js';
@@ -250,6 +250,22 @@ describe('Bloc 1.2 · conservaExif: la tria de sèrie conserva l’EXIF publicab
     expect(String.fromCharCode(...bytes.subarray(12, 16))).toBe('VP8X');
     expect(bytes[20] & 0x08).toBe(0x08);
     esperaAmbExif(bytes);
+  });
+
+  /* K21-CL-R5.1-01 · El JPEG del canvas de WebKit (Safari 16+ i l'app iOS) ja porta un APP1 «Exif» d'ImageIO i un
+     APP13 «Photoshop 3.0». Abans, amb la casella marcada, la capçalera hi eixia neta en silenci. */
+  test('K21-CL-R5.1-01 · el JPEG del canvas de WebKit: amb conservaExif, el bloc publicable en un sol APP1 i sense res d’ImageIO; l’opt-out, sense GPS', async () => {
+    const canvas = jpegDeCanvasWebKit();
+    HTMLCanvasElement.prototype.toDataURL.mockImplementation(() => `data:image/jpeg;base64,${aBase64(canvas)}`);
+    const { tipus, bytes } = deDataUrl(await compressImage(fotoGps(), { maxSize: 1200, format: 'image/jpeg', quality: 0.8, conservaExif: true }));
+    expect(tipus).toBe('image/jpeg');
+    esperaAmbExif(bytes);
+    const marca = (text, des = 0) => Buffer.from(bytes).indexOf(Buffer.from(text, 'latin1'), des);
+    expect(marca('Exif\0\0', marca('Exif\0\0') + 1)).toBe(-1);
+    expect(marca('Photoshop 3.0')).toBe(-1);
+    const optOut = deDataUrl(await compressImage(fotoGps(), { maxSize: 1200, format: 'image/jpeg', quality: 0.8, conservaExif: false })).bytes;
+    expect([...optOut]).toEqual([...canvas]);
+    expect(llegixExif(optOut).gps).toBeNull();
   });
 
   test('el retall del diàleg no porta EXIF: es llig de `original`, la foto triada', async () => {

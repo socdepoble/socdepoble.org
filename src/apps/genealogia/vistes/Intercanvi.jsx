@@ -3,6 +3,8 @@
  *
  *   MenuIntercanvi  (mig)    Exporta, Importa i Avís
  *   Exporta         (detall) GEDCOM 7.0, GEDCOM 5.5.1 o còpia JSON: «Prepara, no publica»
+ *   CopiaSeguretat  (detall) la còpia sencera del panell «Còpia de seguretat» (K17-CL-R5.2-01):
+ *                   JSON amb tot, també les persones vives i l'entrevista; l'única que anota la còpia
  *   Importa         (detall) un .ged o un .json (còpia o llavor privada), detectat pel contingut,
  *                   amb el límit de mida abans de llegir-lo. La càrrega d'un clic és a PanellArbres.
  *   AvisGenealogia  (detall) privacitat i què fa l'app; s'accepta la primera vegada
@@ -49,7 +51,7 @@ export function MenuIntercanvi() {
   );
 }
 
-export function Exporta() {
+export function Exporta({ copiaSencera = false }) {
   const g = useGenealogia();
   const tx = useT();
   const idioma = useIdioma();
@@ -68,8 +70,8 @@ export function Exporta() {
   const prepara = () => {
     const ara = new Date().toISOString();
     try {
-      if (format === 'json') {
-        const { text, ocultes } = creaCopiaJson(g.complet, { incloureVius, anyActual: g.anyActual, ara });
+      if (copiaSencera || format === 'json') {
+        const { text, ocultes } = creaCopiaJson(g.complet, { incloureVius, copiaSencera, anyActual: g.anyActual, ara });
         setPreparat({ origen: g.complet, text, ocultes, nom: nomFitxer('json', { ara }), tipus: TIPUS_JSON });
       } else {
         const { text, ocultes } = escriuGedcom(g.complet, {
@@ -88,11 +90,14 @@ export function Exporta() {
     descarregantRef.current = true;
     setDescarregant(true);
     try {
-      if (!descarregaText(preparat.text, preparat.nom, preparat.tipus)) {
+      /* K6-CL-R1.1-01 · L'èxit i la marca, només si el fitxer ha arribat a la persona (a l'app nativa pot no arribar). */
+      if (!(await descarregaText(preparat.text, preparat.nom, preparat.tipus))) {
         setMissatge({ to: 'avis', text: tx('exporta.noDescarrega') });
         return;
       }
       setMissatge({ to: 'exit', text: tx('exporta.descarregat') });
+      /* K17-CL-R5.2-01 · Un fitxer per a compartir (anonimitzat) no recupera l'arbre: no és cap còpia de seguretat. */
+      if (!copiaSencera) return;
       try {
         await g.marcaCopia();
       } catch {
@@ -105,14 +110,17 @@ export function Exporta() {
   };
 
   return (
-    <MarcGenealogia titol={tx('intercanvi.exporta')}>
+    <MarcGenealogia titol={tx(copiaSencera ? 'panell.copia.titol' : 'intercanvi.exporta')}>
       <Pila gap={4}>
         <Alerta to="info" viva={false} titol={tx('exporta.preparaNoPublica.titol')}>{tx('exporta.preparaNoPublica')}</Alerta>
+        {copiaSencera ? <Alerta to="avis" viva={false}>{tx('copia.privada')}</Alerta> : null}
         {g.complet ? (
           <>
-            <GrupOpcions llegenda={tx('exporta.format')} valor={format} onCanvi={canviaFormat}
-              opcions={FORMATS.map((valor) => ({ valor, etiqueta: tx(`format.${valor}`) }))} />
-            <CasellaVius marcada={incloureVius} onCanvi={canviaVius} />
+            {copiaSencera ? null : <>
+              <GrupOpcions llegenda={tx('exporta.format')} valor={format} onCanvi={canviaFormat}
+                opcions={FORMATS.map((valor) => ({ valor, etiqueta: tx(`format.${valor}`) }))} />
+              <CasellaVius marcada={incloureVius} onCanvi={canviaVius} />
+            </>}
             <Accions><Boto varietat={preparat ? 'secundari' : 'primari'} onClick={prepara}>{tx('exporta.prepara')}</Boto></Accions>
           </>
         ) : <p>{tx('exporta.senseArbre')}</p>}
@@ -133,6 +141,11 @@ export function Exporta() {
       </Pila>
     </MarcGenealogia>
   );
+}
+
+/* K17-CL-R5.2-01 · La ruta intercanvi/copia: la mateixa vista, sempre sencera. */
+export function CopiaSeguretat() {
+  return <Exporta copiaSencera />;
 }
 
 export function Importa() {

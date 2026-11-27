@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from '../app/contexts/RouterContext';
 import { useUIState } from '../app/contexts/UIContext';
-import { declaraEncastada, registraVisita } from '../data/telemetria.js';
 
 /*
  * Compta una visita per canvi de ruta (telemetria poca-solta, ../data/telemetria.js).
@@ -21,12 +20,22 @@ import { declaraEncastada, registraVisita } from '../data/telemetria.js';
  * La ruta es passa crua: el contracte decidix si és repetida abans de tapar-la
  * (/notes/n1 i /notes/n2 són dues visites) i envia només /notes/*. Sense ruta
  * (router fora de la seua base) no hi ha visita nostra que comptar.
+ *
+ * K12-CL-R2.3-06 · Este component no pinta res: el contracte (≈2,8 KB) es
+ * carrega amb import() dins de l'efecte i no viatja al tros d'arrencada. Totes
+ * les crides s'encadenen a la mateixa promesa, i per això arriben en l'ordre
+ * dels efectes. Si la càrrega falla, es torna a provar al pròxim canvi de ruta.
+ * Mentre no arriba la declaració, el contracte ja compta com a encastada
+ * (telemetria.js, el valor segur): cap Connectar no l'avança.
  */
 function esAmaDelDocument(externalConfig) {
   if (typeof window === 'undefined') return false;
   if (externalConfig?.manageDocumentHead !== true || window.__SDP_EMBEDDED__) return false;
   return window.self === window.top;
 }
+
+let carrega = null;
+const telemetria = () => (carrega ??= import('../data/telemetria.js').catch((error) => { carrega = null; throw error; }));
 
 export function RouteTelemetria() {
   const { pathname } = useLocation();
@@ -35,10 +44,10 @@ export function RouteTelemetria() {
 
   useEffect(() => {
     // Mai trenca la navegació: telemetria.js ja no llança, però la ruta és sagrada.
-    try {
+    telemetria().then(({ declaraEncastada, registraVisita }) => {
       declaraEncastada(!propia);
       if (propia && pathname) registraVisita(pathname);
-    } catch { /* sense comptar, la ruta continua */ }
+    }).catch(() => { /* sense comptar, la ruta continua */ });
   }, [pathname, propia]);
 
   return null;

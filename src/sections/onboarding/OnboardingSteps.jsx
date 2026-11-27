@@ -116,6 +116,8 @@ export function RegistrationStep({ isBusy, bloquejat = false, error, codiError =
   const [estatRecuperacio, setEstatRecuperacio] = useState(ESTAT_RECUPERACIO_INICIAL);
   const enviant = useRef(false);
   const correuRef = useRef(null);
+  const formRef = useRef(null);
+  const [intentsFallits, setIntentsFallits] = useState(0);
   const tornaDeRecuperacio = useRef(false);
   const desactivat = Boolean(isBusy || bloquejat);
 
@@ -125,6 +127,12 @@ export function RegistrationStep({ isBusy, bloquejat = false, error, codiError =
     tornaDeRecuperacio.current = false;
     correuRef.current?.focus();
   }, [mode]);
+  /* K19-CL-R6.2-04 (v1.2.27) · Si la validació falla, el focus va al primer camp
+     invàlid, ja pintat amb aria-invalid: allí el lector llig l'error, que el camp
+     enllaça amb aria-describedby. Abans es quedava al botó d'enviar, en silenci. */
+  useEffect(() => {
+    if (intentsFallits) formRef.current?.querySelector('[aria-invalid="true"]')?.focus();
+  }, [intentsFallits]);
   /* Ajust en pintar (no en un efecte): el formulari no es pinta mai en el mode vell. */
   if (modeRebut !== modeInicial) {
     setModeRebut(modeInicial);
@@ -166,7 +174,7 @@ export function RegistrationStep({ isBusy, bloquejat = false, error, codiError =
         nextErrors.rgpd = t('section.login.registre.errorRgpd', 'Has d’acceptar la política de privacitat per continuar.');
       }
       setErrors(nextErrors);
-      if (Object.keys(nextErrors).length) return;
+      if (Object.keys(nextErrors).length) { setIntentsFallits((n) => n + 1); return; }
       enviant.current = true;
       try {
         await onRegister({ ...fields, password: pwdNfc, confirmPassword: confirmNfc, username, poble: pobleTriat });
@@ -180,7 +188,7 @@ export function RegistrationStep({ isBusy, bloquejat = false, error, codiError =
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = t('section.login.registre.errorCorreu', 'Escriu un correu electrònic vàlid.');
       if (!fields.password || pwdNfc === null) nextErrors.password = t('section.login.registre.errorContrasenya', 'Contrasenya obligatòria');
       setErrors(nextErrors);
-      if (Object.keys(nextErrors).length) return;
+      if (Object.keys(nextErrors).length) { setIntentsFallits((n) => n + 1); return; }
       enviant.current = true;
       /* Onada v1.2.10 · Un compte creat abans amb un accent escrit en dues peces (NFD) guarda la contrasenya
          tal com es va escriure: si la forma NFC no casa, l'entrada torna a provar una sola vegada amb la crua. */
@@ -263,6 +271,7 @@ export function RegistrationStep({ isBusy, bloquejat = false, error, codiError =
      l'explicació diuen el mode triat. En Entrar, l'explicació avisa del cas
      que fa caure més entrades: un compte nascut amb Google no té contrasenya. */
   const entrant = mode === 'login';
+  const toDeLAvis = toDeLErrorDEntrada(codiError);
   return (
     <UniversalCard
       variant="onboarding"
@@ -299,9 +308,16 @@ export function RegistrationStep({ isBusy, bloquejat = false, error, codiError =
             </>
           )}
 
-          {error ? <Alerta to={toDeLErrorDEntrada(codiError)} accions={accionsDeLAvis}>{error}</Alerta> : null}
+          {/* K19-CL-R6.2-05 (v1.2.27) · Una regió viva que naix ja amb el text no
+              s'anuncia. L'error (role="alert") s'anuncia en aparéixer i va a banda;
+              l'avís (role="status") entra dins d'una regió educada sempre muntada.
+              Buida, és un div sense caixa ni marges: no ocupa espai. */}
+          {error && toDeLAvis === 'error' ? <Alerta to="error" accions={accionsDeLAvis}>{error}</Alerta> : null}
+          <div aria-live="polite">
+            {error && toDeLAvis !== 'error' ? <Alerta to={toDeLAvis} accions={accionsDeLAvis}>{error}</Alerta> : null}
+          </div>
 
-          <form className="onboarding-form" onSubmit={submit} noValidate>
+          <form ref={formRef} className="onboarding-form" onSubmit={submit} noValidate>
             {mode === 'register' && (
               <div className={errors.name ? 'sdp-camp ' : 'sdp-camp'}>
                 <label id="reg-name-label" className="sdp-camp__etiqueta" htmlFor="reg-name">{t('section.login.placeholder.name', 'Nom i cognoms')}</label>

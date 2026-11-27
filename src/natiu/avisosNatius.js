@@ -53,7 +53,10 @@ export function creaAvisosNatius({ plataforma, canal = {}, carregaConnector = ca
       visibility: VISIBILITAT_PRIVADA,
       vibration: true,
       lights: true
-    })).catch((e) => { canalCreat = null; throw e; });
+    /* K2-CLR13-01-02 · Android 7.0/7.1 (API 24-25) no té canals: el connector
+       rebutja amb code 'UNAVAILABLE'. Es dona per resolt i es memoritza (el
+       pont no es torna a cridar); qualsevol altre error es torna a provar. */
+    })).catch((e) => { if (e?.code === 'UNAVAILABLE') return; canalCreat = null; throw e; });
     return canalCreat;
   };
   return {

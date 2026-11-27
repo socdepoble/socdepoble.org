@@ -18,7 +18,7 @@ import SdpImageNodeView from './SdpImageNodeView.jsx';
 import { ERROR_EXIF_NO_CONSERVABLE } from '../../enquadrament/exifIncrustat.js';
 import { llegixExif } from '../../enquadrament/exif.js';
 import {
-  APP0_JFIF, IMATGE, SOI, TIPUS, concatena, dataOriginal, gpsTorre, jpegAmbExif,
+  APP0_JFIF, IMATGE, SOI, TIPUS, concatena, dataOriginal, gpsTorre, jpegAmbExif, jpegDeCanvasWebKit,
 } from '../../../../../tests/helpers/jpegProva.js';
 
 const CURT = 'data:image/webp;base64,AAAA';
@@ -296,5 +296,54 @@ describe('P1-64 · revisió adversarial · l’enganxat i el registre de les fot
     const amb = render(createElement(SdpImageNodeView, { node: { attrs: { ...atributs, lat: '38.592', lng: '-0.418', precisio: '100m', captura: '2017-05-14T10:22:33' } } }));
     const ambImg = amb.container.querySelector('img');
     expect(['data-lat', 'data-lng', 'data-precisio', 'data-captura'].map((a) => ambImg.getAttribute(a))).toEqual(['38.592', '-0.418', '100m', '2017-05-14T10:22:33']);
+  });
+});
+
+/* K21-CL-R5.1-01 · WebKit (Safari 16+ i l'app iOS): el canvas no fa WebP (torna PNG) i el seu JPEG ja porta un APP1
+   «Exif» d'ImageIO i un APP13 «Photoshop 3.0» (la capçalera real, jpegDeCanvasWebKit). Al cos del Perfil, abans, tota
+   foto amb data o lloc conservada fallava (incrustaEnJpeg no incrusta en un JPEG que ja porta EXIF); al cos de les
+   Notes, un canvas que torna l'EXIF del codificador sense el bloc triat s'inseria net en silenci. */
+describe('K21-CL-R5.1-01 · WebKit: el JPEG del canvas ja porta l’APP1 d’ImageIO', () => {
+  const CANVAS_WEBKIT = `data:image/jpeg;base64,${btoa(String.fromCharCode(...jpegDeCanvasWebKit()))}`;
+  const deDataUrl = (url) => Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0));
+  const marca = (bytes, text, des = 0) => Buffer.from(bytes).indexOf(Buffer.from(text, 'latin1'), des);
+  const webkit = async (_f, { format }) => (format === 'image/jpeg' ? CANVAS_WEBKIT : PNG);
+
+  test('cos del Perfil (exifTriatEnPujar), conservada: el GPS arrodonit i la data, amb un sol APP1 i sense l’APP13 d’ImageIO', async () => {
+    dobles.compressImage.mockImplementation(webkit);
+    triaRa(fotoGps());
+    const onToast = vi.fn();
+    const { editor, cadena } = editorFals();
+    await ordreImatge({ onToast, exifTriatEnPujar: true, demanaExif: async () => ({ conserva: true, precisio: '100m' }) }).executa({ editor, range: RANG });
+    expect(onToast).not.toHaveBeenCalled();
+    expect(dobles.compressImage.mock.calls.map(([, o]) => o.format)).toEqual(['image/webp', 'image/jpeg']);
+    const { src, ...atributs } = cadena.setImage.mock.calls[0][0];
+    const bytes = deDataUrl(src);
+    expect(llegixExif(bytes)).toMatchObject({ gps: { lat: 38.592, lng: -0.418 }, dataCaptura: '2017-05-14T10:22:33' });
+    const primer = marca(bytes, 'Exif\0\0');
+    expect(primer).toBeGreaterThan(0);
+    expect(marca(bytes, 'Exif\0\0', primer + 1)).toBe(-1);
+    expect(marca(bytes, 'Photoshop 3.0')).toBe(-1);
+    expect(atributs).toEqual({ alt: 'font.jpg', lat: '38.592', lng: '-0.418', precisio: '100m', captura: '2017-05-14T10:22:33' });
+  });
+
+  test('cos del Perfil amb «Amaga el lloc» (conserva false): la foto puja sense cap GPS', async () => {
+    dobles.compressImage.mockImplementation(webkit);
+    triaRa(fotoGps());
+    const { editor, cadena } = editorFals();
+    await ordreImatge({ exifTriatEnPujar: true, demanaExif: async () => ({ conserva: false, precisio: 'exacta' }) }).executa({ editor, range: RANG });
+    const { src, ...atributs } = cadena.setImage.mock.calls[0][0];
+    expect(llegixExif(deDataUrl(src)).gps).toBeNull();
+    expect(atributs).toEqual({ alt: 'font.jpg' });
+  });
+
+  test('cos de les Notes: un JPEG amb l’EXIF del codificador i sense el bloc triat dona l’avís i no inserix res (mai neta en silenci)', async () => {
+    dobles.compressImage.mockImplementation(webkit);
+    triaRa(fotoGps());
+    const onToast = vi.fn();
+    const { editor, cadena } = editorFals();
+    await ordreImatge({ onToast, demanaExif: async () => ({ conserva: true, precisio: 'exacta' }) }).executa({ editor, range: RANG });
+    expect(onToast).toHaveBeenCalledWith(ERROR_EXIF_NO_CONSERVABLE, 'error');
+    expect(cadena.setImage).not.toHaveBeenCalled();
   });
 });

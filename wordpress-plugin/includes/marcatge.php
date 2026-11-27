@@ -184,6 +184,22 @@ function socdepoble_enxufe_registra_actius() {
 add_action( 'init', 'socdepoble_enxufe_registra_actius' );
 
 /**
+ * K10-CL-R2.3-03 · Encua NOMÉS l'estil de la caixa a la capçalera, i NOMÉS
+ * a la pàgina que porta l'App. En un tema clàssic (Divi, Astra, Twenty
+ * Twenty) the_content s'executa després de wp_head(): l'encuament del render
+ * arribava tard, WordPress imprimia l'estil al peu (print_late_styles) i la
+ * caixa no es reservava al primer pintat. El detector és el de seo.php; el
+ * render el torna a encuar (idempotent) i continua cobrint l'App d'un giny o
+ * de la plantilla del tema, que el detector no veu.
+ */
+function socdepoble_enxufe_encua_estil_capcalera() {
+	if ( function_exists( 'socdepoble_enxufe_seo_pagina_amb_app' ) && socdepoble_enxufe_seo_pagina_amb_app() ) {
+		wp_enqueue_style( SOCDEPOBLE_ENXUFE_HANDLE );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'socdepoble_enxufe_encua_estil_capcalera' );
+
+/**
  * Escriu `window.SocDePobleConfig` UNA vegada per pàgina, just abans del
  * bundle. Object.freeze impedix que un altre script en mude les claus; el
  * global sencer encara es pot reassignar, i per això el nucli el tracta com a
@@ -239,6 +255,170 @@ function socdepoble_enxufe_integritat( $etiqueta, $handle, $src ) {
 	return (string) preg_replace( '/<script(?=[^>]*\ssrc=)/', '<script' . $atribut, $etiqueta, 1 );
 }
 add_filter( 'script_loader_tag', 'socdepoble_enxufe_integritat', 10, 3 );
+
+/*
+ * K8-CL-R2.3-01 · Fora dels optimitzadors de JavaScript. El carregador del
+ * paquet trossejat calcula la carpeta dels seus mòduls a partir del seu src
+ * (new URL('./', script.src), src/config/carregadorDelPaquet.js): si un
+ * connector de rendiment el combina amb altres scripts o en servix una còpia
+ * minificada amb un altre nom des de la seua memòria cau, dist/trossos/ ja no
+ * es troba i l'App no arrenca. La declaració en línia (SocDePobleConfig) va
+ * just abans del bundle i tampoc no es combina. Els noms dels filtres són els
+ * de la font pública de cada connector (261127); sense el connector, ningú no
+ * els aplica i no fan res.
+ *
+ * K8b-CL-R2.3-01 · I les seues dependències. La variant del directori de
+ * WordPress.org és monolítica i depén de 'react', 'react-dom' i
+ * 'react-jsx-runtime' del nucli. Els quatre connectors deixen al seu lloc les
+ * etiquetes excloses i injecten el combinat just abans de </body>: si React
+ * s'hi combina i el bundle no, el bundle s'executa abans que React i l'App no
+ * arrenca. Per això també queden fora, en el seu ordre, totes les dependències
+ * registrades del handle (recursivament), calculades quan el connector aplica
+ * el filtre (en l'eixida de la pàgina, després d'init). La variant trossejada
+ * no en té cap.
+ */
+
+/**
+ * Les dependències registrades del bundle, recursivament.
+ *
+ * @return array Handle => src registrat ('' si és un àlies sense fitxer).
+ */
+function socdepoble_enxufe_dependencies() {
+	$registrats = wp_scripts()->registered;
+	$trobades   = array();
+	$pendents   = array( SOCDEPOBLE_ENXUFE_HANDLE );
+	while ( $pendents ) {
+		$handle = array_shift( $pendents );
+		foreach ( isset( $registrats[ $handle ] ) ? (array) $registrats[ $handle ]->deps : array() as $dep ) {
+			if ( is_string( $dep ) && SOCDEPOBLE_ENXUFE_HANDLE !== $dep && ! isset( $trobades[ $dep ] ) ) {
+				$trobades[ $dep ] = isset( $registrats[ $dep ] ) && is_string( $registrats[ $dep ]->src ) ? $registrats[ $dep ]->src : '';
+				$pendents[]       = $dep;
+			}
+		}
+	}
+	return $trobades;
+}
+
+/**
+ * El camí d'un URL tal com WordPress l'imprimix a l'etiqueta (esc_url_raw
+ * canvia els espais per %20), sense consulta.
+ *
+ * @param string $url URL, absolut o relatiu a l'arrel del lloc.
+ * @return string Buit si no en té.
+ */
+function socdepoble_enxufe_cami( $url ) {
+	$cami = '' !== $url ? wp_parse_url( esc_url_raw( $url ), PHP_URL_PATH ) : '';
+	return is_string( $cami ) ? $cami : '';
+}
+
+/**
+ * El camí del fitxer de cada dependència que en té.
+ *
+ * @return array
+ */
+function socdepoble_enxufe_camins_dependencies() {
+	return array_values( array_filter( array_map( 'socdepoble_enxufe_cami', socdepoble_enxufe_dependencies() ) ) );
+}
+
+/**
+ * SiteGround Speed Optimizer: handles fora de la minificació i de la
+ * combinació, el del bundle i els de les seues dependències.
+ *
+ * @param mixed $handles Handles exclosos.
+ * @return array
+ */
+function socdepoble_enxufe_exclou_handle( $handles ) {
+	$handles   = (array) $handles;
+	$handles[] = SOCDEPOBLE_ENXUFE_HANDLE;
+	return array_merge( $handles, array_keys( socdepoble_enxufe_dependencies() ) );
+}
+add_filter( 'sgo_js_minify_exclude', 'socdepoble_enxufe_exclou_handle' );
+add_filter( 'sgo_javascript_combine_exclude', 'socdepoble_enxufe_exclou_handle' );
+
+/**
+ * SiteGround Speed Optimizer, WP Rocket i LiteSpeed Cache: el contingut en
+ * línia que no es combina (strpos sobre el codi de l'script).
+ *
+ * @param mixed $continguts Fragments exclosos.
+ * @return array
+ */
+function socdepoble_enxufe_exclou_declaracio( $continguts ) {
+	$continguts   = (array) $continguts;
+	$continguts[] = 'SocDePobleConfig';
+	return $continguts;
+}
+add_filter( 'sgo_javascript_combine_excluded_inline_content', 'socdepoble_enxufe_exclou_declaracio' );
+add_filter( 'rocket_excluded_inline_js_content', 'socdepoble_enxufe_exclou_declaracio' );
+add_filter( 'litespeed_optimize_js_excludes', 'socdepoble_enxufe_exclou_declaracio' );
+
+/**
+ * Autoptimize: la cadena d'exclusions separades per comes o, si un altre
+ * filtre l'ha feta array, les seues claus (autoptimizeScripts::read()). Hi
+ * van el nom del bundle, la declaració i el nom de fitxer de cada dependència.
+ *
+ * @param mixed $exclou Exclusions.
+ * @return string|array
+ */
+function socdepoble_enxufe_exclou_autoptimize( $exclou ) {
+	$noms = array_merge(
+		array( basename( SOCDEPOBLE_ENXUFE_BUNDLE ), 'SocDePobleConfig' ),
+		array_map( 'basename', socdepoble_enxufe_camins_dependencies() )
+	);
+	if ( is_array( $exclou ) ) {
+		foreach ( $noms as $nom ) {
+			$exclou[ $nom ] = '';
+		}
+		return $exclou;
+	}
+	return (string) $exclou . ', ' . implode( ', ', $noms );
+}
+add_filter( 'autoptimize_filter_js_exclude', 'socdepoble_enxufe_exclou_autoptimize' );
+
+/**
+ * Autoptimize (que, per defecte, minifica a part els exclosos i els servix
+ * des de la seua memòria cau) i LiteSpeed Cache: el nom del bundle.
+ *
+ * @param mixed $fitxers Fitxers exclosos (Autoptimize hi passa false).
+ * @return array
+ */
+function socdepoble_enxufe_exclou_bundle( $fitxers ) {
+	$fitxers   = false === $fitxers ? array() : (array) $fitxers;
+	$fitxers[] = basename( SOCDEPOBLE_ENXUFE_BUNDLE );
+	return $fitxers;
+}
+add_filter( 'autoptimize_filter_js_consider_minified', 'socdepoble_enxufe_exclou_bundle' );
+add_filter( 'litespeed_optimize_js_excludes', 'socdepoble_enxufe_exclou_bundle' );
+
+/**
+ * LiteSpeed Cache: el camí de cada dependència (strpos sobre el src; una
+ * sola llista per a minificar i per a combinar).
+ *
+ * @param mixed $fitxers Fitxers exclosos.
+ * @return array
+ */
+function socdepoble_enxufe_exclou_dependencies( $fitxers ) {
+	return array_merge( (array) $fitxers, socdepoble_enxufe_camins_dependencies() );
+}
+add_filter( 'litespeed_optimize_js_excludes', 'socdepoble_enxufe_exclou_dependencies' );
+
+/**
+ * WP Rocket: el camí de dist/ (el bundle i els trossos) i el de cada
+ * dependència, que compara com a patró de regex amb el camí de l'URL de cada
+ * script. preg_quote sense delimitador: WP Rocket ja escapa '#', que no pot
+ * aparéixer en el camí d'un URL.
+ *
+ * @param mixed $fitxers Patrons exclosos.
+ * @return array
+ */
+function socdepoble_enxufe_exclou_rocket( $fitxers ) {
+	$fitxers = (array) $fitxers;
+	$camins  = array_merge( array( socdepoble_enxufe_cami( plugins_url( 'dist/', SOCDEPOBLE_ENXUFE_FITXER ) ) ), socdepoble_enxufe_camins_dependencies() );
+	foreach ( array_filter( $camins ) as $cami ) {
+		$fitxers[] = preg_quote( $cami );
+	}
+	return $fitxers;
+}
+add_filter( 'rocket_exclude_js', 'socdepoble_enxufe_exclou_rocket' );
 
 /**
  * L'etiqueta <soc-de-poble> amb els atributs del contracte i, a dins,
@@ -581,8 +761,16 @@ add_action( 'init', 'socdepoble_enxufe_registra_plantilla_blocs' );
  * CSS mínim, sense colors ni variables: el fons i la pell de l'App viuen dins
  * del seu shadow root, i l'amfitrió no depén de tokens que no controla. S'ha
  * de cridar abans de wp_head() perquè isca a la capçalera.
+ *
+ * ARREL (K9-CL-R2.3-02a). La tipografia de l'App va en rem, i rem es resol
+ * contra l'arrel del document amfitrió (:host{all:initial} no hi arriba): un
+ * tema amb html{font-size:62.5%} baixaria el sòl de 14 px a 8,75 px. Esta
+ * pàgina és del connector, i l'arrel torna al 100 % (la mida triada per la
+ * persona) amb html:root, (0,1,1), per damunt d'un :root{} o html{} del tema.
+ * Les insercions dins d'un tema no la reben: allí l'arrel és del tema.
  */
 function socdepoble_enxufe_estils_pantalla() {
+	wp_add_inline_style( SOCDEPOBLE_ENXUFE_HANDLE, 'html:root{font-size:100%}' );
 	wp_add_inline_style(
 		SOCDEPOBLE_ENXUFE_HANDLE,
 		'.socdepoble-enxufe-pantalla{margin:0;padding:0}'

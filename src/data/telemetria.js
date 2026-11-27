@@ -25,7 +25,7 @@ import { CLAUS_FUNDACIONALS } from './identitatsSeed.js';
  *     amfitrió que no declare `manageDocumentHead: true`, iframe o
  *     `__SDP_EMBEDDED__`) no envia res al nostre comptador: allí mana la
  *     política de privacitat de l'amfitrió. RouteTelemetria ho declara amb
- *     `declaraEncastada()`.
+ *     `declaraEncastada()` i, fins que ho declara, compta com a encastada.
  *   - Mai s'envia la query ni el hash (poden portar títols: `?item_id=`), ni
  *     el que va després del primer tram de la ruta (`/notes/<id>` ix com a
  *     `/notes/*`), ni el títol de la pestanya (una fitxa de detall hi posa el
@@ -61,7 +61,11 @@ const WEBSITE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const registre = [];
 let darreraRuta = null;
 let referentEnviat = false;
-let encastadaDeclarada = false;
+/* K12-CL-R2.3-06 · null: encara ningú no ha declarat on viu l'app.
+   RouteTelemetria ho declara des d'un import(), ja fora del tros d'arrencada,
+   i fins que arriba val el valor segur (encastada): cap Connectar d'un
+   amfitrió no pot avançar la declaració ni arribar al nostre comptador. */
+let encastadaDeclarada = null;
 
 function origenSegur(valor) {
   if (typeof valor !== 'string' || !valor.trim()) return '';
@@ -141,7 +145,7 @@ export function declaraEncastada(valor) {
 }
 
 function encastada() {
-  if (encastadaDeclarada || window.__SDP_EMBEDDED__) return true;
+  if (encastadaDeclarada !== false || window.__SDP_EMBEDDED__) return true;
   try { return window.self !== window.top; } catch { return true; }
 }
 
@@ -289,7 +293,9 @@ export function darrersEnviaments() {
   return registre.map((intent) => ({ ...intent }));
 }
 
-/** Només per a proves: torna el mòdul a l'estat d'arrencada. */
+/** Només per a proves: torna el mòdul a l'estat d'arrencada, amb la pàgina ja
+ *  declarada pròpia (com la deixa RouteTelemetria a socdepoble.org). L'estat
+ *  d'abans de cap declaració (el valor segur) es prova amb un mòdul nou. */
 export function _reiniciaTelemetria() {
   registre.length = 0;
   darreraRuta = null;

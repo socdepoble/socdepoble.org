@@ -164,8 +164,11 @@ export function CopiaIEsborrat() {
     setCopiant(true);
     try {
       const text = await salut.copia();
-      if (descarregaFitxer({ nom: nomCopia(salut.avui), tipus: 'application/json', dades: text })) informa('exit', tx.copiaDescarregada);
-      else informa('avis', tx.navegadorNoDescarrega);
+      /* K6-CL-R1.1-01 · L'èxit i la marca de l'última còpia, només si el fitxer ha arribat a la persona. */
+      if (await descarregaFitxer({ nom: nomCopia(salut.avui), tipus: 'application/json', dades: text })) {
+        informa('exit', tx.copiaDescarregada);
+        await salut.marcaCopia();
+      } else informa('avis', tx.navegadorNoDescarrega);
     } catch (error) {
       informa('error', textErrorSalut(error, idioma));
     } finally {

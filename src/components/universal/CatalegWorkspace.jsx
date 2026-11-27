@@ -78,6 +78,14 @@ function elementDeLaLlista(arrel, id) {
   return [...arrel.querySelectorAll('[data-element]')].find(node => node.getAttribute('data-element') === String(id)
     && node.matches('button, a[href]')) ?? null;
 }
+/* K18-CL-R6.2-03 · La regla de focusLliure del Xat i del Lector: el focus és lliure per a la fila si és al body o
+   al main#main-content que la conté, el destí d'App en canviar de ruta. Dins d'una ombra, null pot ser un camp de
+   l'amfitrió: no es toca. */
+function focusLliureDeLaFila(fila) {
+  const actiu = fila.getRootNode().activeElement;
+  if (!actiu) return false;
+  return actiu === fila.ownerDocument.body || (actiu.id === 'main-content' && actiu.contains(fila));
+}
 
 function resolSeleccioDeSlug(itemSlug, categories, items) {
   if (!itemSlug) return null;
@@ -490,6 +498,11 @@ function GestorDeLaFitxa({ peticio, atesa }) {
       if (peticio.focus && titol && enfocable(titol)) {
         if (!titol.hasAttribute('tabindex')) titol.setAttribute('tabindex', '-1');
         titol.focus({ preventScroll: true });
+      } else if (!peticio.focus && peticio.tipus === 'obri') {
+        /* K18-CL-R6.2-03 · Un recorregut de fletxes amb la ruta sincronitzada canvia el camí i App s'endú el focus a
+           <main> després dels efectes del fill: este doble fotograma el torna a la fila activa, si ningú l'ha mogut. */
+        const fila = elementDeLaLlista(arrel.closest('.sdp-workspace--universal') ?? arrel.ownerDocument, peticio.id);
+        if (enfocable(fila) && focusLliureDeLaFila(fila)) fila.focus({ preventScroll: true });
       }
     };
     const tanca = () => {

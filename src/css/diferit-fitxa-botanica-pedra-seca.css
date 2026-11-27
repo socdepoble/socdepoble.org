@@ -121,6 +121,14 @@
     }
   }
 
+  /* K20-R61-01-02 · La pista és una parada de tabulació i l'escenari retalla el
+     que sobix (overflow: hidden): l'anell de teclat, per dins, com el de
+     .sdp-carrusel__pista. Només l'estat :focus-visible; cap altre píxel. */
+  .sdp-galeria-botanica__pista:focus-visible {
+    outline: var(--sdp-focus-gruix) solid var(--sdp-focus);
+    outline-offset: calc(-1 * var(--sdp-focus-gruix));
+  }
+
   .sdp-galeria-botanica__diapositiva {
     flex: 0 0 100%;
     inline-size: 100%;
@@ -245,9 +253,13 @@
     touch-action: manipulation;
   }
 
-  .sdp-galeria-botanica__boto-nav:hover:not(:disabled) {
-    background: var(--sdp-fons-subtil);
-    border-color: var(--sdp-vora-forta);
+  /* K15-IPAD-02 · Fase B: el hover només amb ratolí; al tàctil no es queda
+     enganxat després del toc. Mateixa posició i especificitat. */
+  @media (hover: hover) and (pointer: fine) {
+    .sdp-galeria-botanica__boto-nav:hover:not(:disabled) {
+      background: var(--sdp-fons-subtil);
+      border-color: var(--sdp-vora-forta);
+    }
   }
 
   .sdp-galeria-botanica__boto-nav:focus-visible {
@@ -514,9 +526,12 @@
     touch-action: manipulation;
   }
 
-  .sdp-portada-columna2__boto:hover {
-    background: var(--sdp-accent-subtil);
-    border-color: var(--sdp-accent-control);
+  /* K15-IPAD-02 · Fase B: el hover només amb ratolí (mateixa posició). */
+  @media (hover: hover) and (pointer: fine) {
+    .sdp-portada-columna2__boto:hover {
+      background: var(--sdp-accent-subtil);
+      border-color: var(--sdp-accent-control);
+    }
   }
 
   .sdp-portada-columna2__boto[aria-current='page'] {

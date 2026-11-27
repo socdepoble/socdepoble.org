@@ -106,6 +106,32 @@ describe('avisa', () => {
     expect(ln.createChannel).toHaveBeenCalledTimes(2);
     expect(ln.schedule).toHaveBeenCalledTimes(1);
   });
+
+  /* K2-CLR13-01-02 · Android 7.0/7.1 (API 24-25, minSdk 24) no té canals: el
+     connector 8.3.1 hi respon amb call.unavailable() i el pont rebutja amb
+     code 'UNAVAILABLE'. No és una fallada: l'avís ha d'eixir igual, i el pont
+     no s'ha de tornar a cridar a cada avís. */
+  test('K2-CLR13-01-02 · sense canals (Android 7, UNAVAILABLE): l’avís ix igual i el canal no es torna a demanar', async () => {
+    const { ln, carregaConnector } = connectorFals();
+    ln.createChannel.mockImplementation(() => Promise.reject(Object.assign(new Error('not available'), { code: 'UNAVAILABLE' })));
+    const avisos = creaAvisosNatius({ plataforma: 'android', carregaConnector });
+    await expect(avisos.avisa(AVIS)).resolves.toBeUndefined();
+    expect(ln.schedule).toHaveBeenCalledTimes(1);
+    await avisos.avisa({ ...AVIS, id: 8 });
+    expect(ln.schedule).toHaveBeenCalledTimes(2);
+    expect(ln.createChannel).toHaveBeenCalledTimes(1);
+  });
+
+  test('K2-CLR13-01-02 · un altre codi d’error del canal es continua propagant i es torna a provar', async () => {
+    const { ln, carregaConnector } = connectorFals();
+    ln.createChannel.mockRejectedValueOnce(Object.assign(new Error('canal'), { code: 'X' }));
+    const avisos = creaAvisosNatius({ plataforma: 'android', carregaConnector });
+    await expect(avisos.avisa(AVIS)).rejects.toMatchObject({ code: 'X' });
+    expect(ln.schedule).not.toHaveBeenCalled();
+    await avisos.avisa(AVIS);
+    expect(ln.createChannel).toHaveBeenCalledTimes(2);
+    expect(ln.schedule).toHaveBeenCalledTimes(1);
+  });
 });
 
 /* Gauntlet 261026_1615 (Codex C1615-09) · avisa() espera el canal abans del

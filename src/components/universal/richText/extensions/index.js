@@ -6,7 +6,7 @@ import { fitxerDeDataUrl, tipusReal } from '../../../../utils/pujadaImatge.js';
 import { validaFitxerImatge } from '../../../../hooks/useHeroImageHandler.js';
 import {
   ajustaPrecisioGps, errorExifNoConservable, esNoConservable, exifCapEnFormat, exifPublicable, incrustaEnDataUrl,
-  preparaTiffTriat, teUbicacioOData,
+  portaUnAltreExif, preparaTiffTriat, teUbicacioOData,
 } from '../../enquadrament/exifIncrustat.js';
 import { PRECISIONS, PRECISIO_PER_DEFECTE_PUBLICACIO, geolocalitzacio } from '../../enquadrament/geolocalitzacio.js';
 import { FORMAT_JPEG, FORMAT_WEBP, netejaFontImatge } from '../../enquadrament/netejaMetadades.js';
@@ -272,6 +272,8 @@ async function comprimixDelCos(original, tria, triatEnPujar = false) {
   let dataUrl = await compressImage(original, ambExif);
   if (tipusReal(dataUrl) !== FORMAT_WEBP) dataUrl = await compressImage(original, { ...ambExif, format: FORMAT_JPEG });
   if (!exifCapEnFormat(tria.exif, tipusReal(dataUrl))) throw new Error(errorExifNoConservable(tria.exif));
+  /* K21-CL-R5.1-01 · Hi ha quedat l'EXIF del codificador (l'APP1 d'ImageIO de WebKit) i no el triat: l'avís. */
+  if (portaUnAltreExif(dataUrl, ajustaPrecisioGps(tria.exif.tiff, tria.precisio))) throw new Error(errorExifNoConservable(tria.exif));
   return dataUrl;
 }
 

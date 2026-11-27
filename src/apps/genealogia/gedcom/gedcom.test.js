@@ -437,7 +437,7 @@ describe('descarrega', () => {
     expect(TIPUS_JSON).toContain('application/json');
   });
 
-  it('crea una adreça blob local, la clica i la revoca', () => {
+  it('crea una adreça blob local, la clica i la revoca', async () => {
     vi.useFakeTimers();
     const crea = vi.fn(() => 'blob:local');
     const revoca = vi.fn();
@@ -446,12 +446,14 @@ describe('descarrega', () => {
     URL.revokeObjectURL = revoca;
     const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     try {
-      expect(descarregaText('0 HEAD\n0 TRLR\n', 'arbre.ged', TIPUS_GED)).toBe(true);
+      /* K6-CL-R1.1-01 · Promet el lliurament; a la web, el clic és el de sempre, dins del mateix gest. */
+      const lliurat = descarregaText('0 HEAD\n0 TRLR\n', 'arbre.ged', TIPUS_GED);
       expect(crea).toHaveBeenCalledTimes(1);
       expect(clic).toHaveBeenCalledTimes(1);
+      await expect(lliurat).resolves.toBe(true);
       vi.advanceTimersByTime(1000);
       expect(revoca).toHaveBeenCalledWith('blob:local');
-      expect(descarregaText({}, 'x.ged')).toBe(false);
+      await expect(descarregaText({}, 'x.ged')).resolves.toBe(false);
     } finally {
       URL.createObjectURL = original.crea;
       URL.revokeObjectURL = original.revoca;

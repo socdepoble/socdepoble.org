@@ -174,8 +174,18 @@ describe('anotaFilsBloquejats i senseDirectesBloquejats', () => {
     expect(b).toMatchObject({ ultimText: '', ultimAmagat: true, searchText: 'colla' });
   });
 
-  test('no toca un fil amb subjecte, amb entitat o un directe amb una entitat, ni el meu últim missatge', () => {
-    const fils = [deLaPagina, ambEntitat, directeAmbEntitat, { ...directe, ultimAutorId: 'jo' }];
+  /* MOD-UGC-03 · Un grup de pàgina o el «General» d'una comunitat (subjecte
+     sense org_id) només porta missatges signats per persones. */
+  test('MOD-UGC-03 · amaga la vista prèvia d’un grup de pàgina o del «General» (subjecte sense entitat)', () => {
+    const general = { ...grup, id: 'f7', name: 'General', comunitatId: 'c1', subjecte: { tipus: 'poble', id: 'la-torre' } };
+    const [a, b] = anotaFilsBloquejats([deLaPagina, general], pepa);
+    expect(a).toMatchObject({ ultimText: '', ultimAmagat: true, searchText: 'colla' });
+    expect(b).toMatchObject({ ultimText: '', ultimAmagat: true, searchText: 'general' });
+  });
+
+  test('no toca un fil amb subjecte d’una entitat, amb entitat o un directe amb una entitat, ni el meu últim missatge', () => {
+    const deLaPaginaAmbEntitat = { ...deLaPagina, id: 'f6', entitatId: FORN };
+    const fils = [deLaPaginaAmbEntitat, ambEntitat, directeAmbEntitat, { ...directe, ultimAutorId: 'jo' }];
     expect(anotaFilsBloquejats(fils, pepa)).toBe(fils);
     expect(anotaFilsBloquejats([directe], () => false)).toEqual([directe]);
   });

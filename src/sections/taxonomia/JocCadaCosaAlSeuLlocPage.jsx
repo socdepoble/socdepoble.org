@@ -34,6 +34,7 @@ import { obtinTextosJoc } from './i18nJocCadaCosa.js';
 import {
   TRONCS_MONS_2,
   LLAVOR_RAPIDA_JOC,
+  MAX_IMPORTATS_TOTALS,
   creaEstatInicialJoc,
   hidrataCorpusCompletEnEstat,
   desaEstatJoc,
@@ -397,16 +398,27 @@ export default function JocCadaCosaAlSeuLlocPage() {
     }
   };
 
+  // K4-CL22-02 · L'avís diu quantes peces han entrat, quantes s'han quedat fora pel sostre únic
+  // i, si el navegador no ha pogut desar, ho diu en lloc de prometre un desat que no hi és.
+  const avisDeImportacio = (res, desat) => {
+    const base = res.foraPelSostre > 0
+      ? tx.missatgeImportatSostre(res.importats, res.foraPelSostre, MAX_IMPORTATS_TOTALS)
+      : tx.missatgeImportatOk(res.importats);
+    return desat ? base : `${base} ${tx.missatgeDesatFallit}`;
+  };
+
   const executaImportacioText = () => {
     const res = importaContingutUniversal(estat, textImportar, {
       autoClassifica: autoClassificarImport,
     });
     if (res.importats > 0) {
-      desaEstatJoc(res.estat, userId);
+      const desat = desaEstatJoc(res.estat, userId);
       setEstat(res.estat);
       setTextImportar('');
       setNomesRevisar(!autoClassificarImport);
-      setAvisFeedback(tx.missatgeImportatOk(res.importats));
+      setAvisFeedback(avisDeImportacio(res, desat));
+    } else if (res.foraPelSostre > 0) {
+      setAvisFeedback(avisDeImportacio(res, true));
     }
   };
 
@@ -419,10 +431,12 @@ export default function JocCadaCosaAlSeuLlocPage() {
         autoClassifica: autoClassificarImport,
       });
       if (res.importats > 0) {
-        desaEstatJoc(res.estat, userId);
+        const desat = desaEstatJoc(res.estat, userId);
         setEstat(res.estat);
         setNomesRevisar(!autoClassificarImport);
-        setAvisFeedback(tx.missatgeImportatOk(res.importats));
+        setAvisFeedback(avisDeImportacio(res, desat));
+      } else if (res.foraPelSostre > 0) {
+        setAvisFeedback(avisDeImportacio(res, true));
       }
     } catch {
       // Silencia lectura cancel·lada
@@ -448,11 +462,15 @@ export default function JocCadaCosaAlSeuLlocPage() {
           autoClassifica: autoClassificarImport,
         });
         if (res.importats > 0) {
-          desaEstatJoc(res.estat, userId);
+          const desat = desaEstatJoc(res.estat, userId);
           setEstat(res.estat);
           setUrlWebImportar('');
           setNomesRevisar(!autoClassificarImport);
-          setAvisFeedback(tx.missatgeImportatOk(res.importats));
+          setAvisFeedback(avisDeImportacio(res, desat));
+          return;
+        }
+        if (res.foraPelSostre > 0) {
+          setAvisFeedback(avisDeImportacio(res, true));
           return;
         }
       } catch {

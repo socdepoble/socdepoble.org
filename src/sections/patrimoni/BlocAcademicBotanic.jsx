@@ -56,7 +56,10 @@ export default function BlocAcademicBotanic({
   const powoHref = urlOficialSegura(tax?.powo_url);
   const segell = estudi.segell_auditoria_ia || estudi.segell_auditoria || null;
   const estatRevisio = segell?.estat_revisio || segell?.estat || 'pendent_revisio_humana';
-  const revisioEnCurs = typeof estatRevisio === 'string' && estatRevisio.includes('pendent_verificacio');
+  // K25-ARB-BOT-01 · Tancat per defecte: la variant verificada només per als dos estats que descriuen els seus textos
+  // (segellEstatRevisio); qualsevol altre, com les revisions parcials de l'Herbari (…_pendent_notebooklm) i del Banc
+  // de Llavors (…_pendent_verificacio…), pinta la variant en revisió.
+  const revisioEnCurs = estatRevisio !== 'revisat_huma' && estatRevisio !== 'pendent_revisio_humana';
   const titolAcademic = revisioEnCurs ? tx.academicTitolPendent : tx.academicTitol;
   const paragsMorfologia = desc
     ? [desc.port_i_habit, desc.fulles, desc.flors_i_floracio, desc.fruit_i_llavor, desc.identificacio_diferencial].filter(Boolean)

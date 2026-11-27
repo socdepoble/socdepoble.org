@@ -34,7 +34,9 @@ import {
 
 const ARREL_DEFECTE = fs.realpathSync(fileURLToPath(new URL('../..', import.meta.url)));
 const CHROME_PER_DEFECTE = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-export const BACKEND_MORT = 'http://localhost:9';
+/* v1.2.27 · K23-ARB-CSP-01 · El mateix backend mort que Consola Zero: https: perquè connect-src de
+   firebase.json l'admeta, i el port 9 perquè Chrome no hi connecte mai. */
+export const BACKEND_MORT = 'https://localhost:9';
 const BLOQUEJADES = ['*://*.supabase.co/*', '*://*.supabase.in/*', '*://*.supabase.co:*/*'];
 
 export const SCENARIOS_PER_ROUTE = Object.freeze([

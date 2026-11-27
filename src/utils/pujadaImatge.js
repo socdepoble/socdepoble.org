@@ -20,7 +20,7 @@ import {
 } from '../components/universal/enquadrament/netejaMetadades.js';
 import {
   ERROR_EXIF_NO_CONSERVABLE, ERROR_EXIF_NO_CONSERVABLE_CAMERA, ETIQUETA_CONSERVA_CAMERA, ETIQUETA_CONSERVA_EXIF,
-  ajustaPrecisioGps, errorExifNoConservable, esNoConservable, exifCapEnFormat, exifPublicable, teUbicacioOData,
+  ajustaPrecisioGps, errorExifNoConservable, esNoConservable, exifCapEnFormat, exifPublicable, portaUnAltreExif, teUbicacioOData,
 } from '../components/universal/enquadrament/exifIncrustat.js';
 
 /* Gauntlet 261016 (Codex, 02:26) · Els avisos de quan l'EXIF no es pot
@@ -239,7 +239,9 @@ export async function fotoDinsDelPressupost(file, {
     : null;
   const llegit = exif ? await exifPublicable(exif.original) : null;
   if (esNoConservable(llegit)) throw new Error(errorExifNoConservable(llegit));
-  if (llegit?.tiff && !ajustaPrecisioGps(llegit.tiff, precisio)) throw new Error(errorExifNoConservable(llegit));
+  // K21-CL-R5.1-01 · El bloc que ha d'anar dins de la foto: el de compressImage (ambExifDeLoriginal), ja arrodonit.
+  const blocTriat = llegit?.tiff ? ajustaPrecisioGps(llegit.tiff, precisio) : null;
+  if (llegit?.tiff && !blocTriat) throw new Error(errorExifNoConservable(llegit));
   let format = FORMAT_WEBP;
   // El pes més lleuger que s'ha vist (el de la qualitat més baixa): diu si l'EXIF és el que no hi cap.
   let menor = Number.POSITIVE_INFINITY;
@@ -251,6 +253,9 @@ export async function fotoDinsDelPressupost(file, {
       dataUrl = await compressImage(file, { maxSize: mida, format, quality: qualitat, ...exif });
     }
     if (llegit?.tiff && !exifCapEnFormat(llegit, tipusReal(dataUrl))) throw new Error(errorExifNoConservable(llegit));
+    /* K21-CL-R5.1-01 · Si hi ha quedat l'EXIF del codificador (l'APP1 d'ImageIO de WebKit) i no el triat, l'avís:
+       mai la foto sense el que s'ha triat en silenci. */
+    if (blocTriat && portaUnAltreExif(dataUrl, blocTriat)) throw new Error(errorExifNoConservable(llegit));
     const fitxer = ambFitxer ? await fitxerDeDataUrl(dataUrl, nom) : null;
     const pes = fitxer ? fitxer.size : bytesDeDataUrl(dataUrl);
     menor = Math.min(menor, pes);

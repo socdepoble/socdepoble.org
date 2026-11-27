@@ -127,12 +127,14 @@ test('head desactivat respecta l’amfitrió i la desactivació restaura baselin
 });
 /* Opt-in: penjar de #root o no dir res no és cap declaració. L'amfitrió que
    no passa manageDocumentHead: true conserva el seu <head> i no se li compta res. */
-test('sense declaració de l’amfitrió ({}) el títol és seu i no es compta cap visita', () => {
+test('sense declaració de l’amfitrió ({}) el títol és seu i no es compta cap visita', async () => {
   state.config = {};
   render(<MemoryRouter><Page /><RouteTelemetria /></MemoryRouter>);
   act(() => navigate('/mercat/a'));
   act(() => navigate('/notes'));
   headDeLAmfitrio();
+  /* K12-CL-R2.3-06 · RouteTelemetria carrega el contracte amb import(): una declaració per efecte (/, /mercat/a, /notes). */
+  await vi.waitFor(() => expect(state.declaraEncastada).toHaveBeenCalledTimes(3));
   expect(state.registraVisita).not.toHaveBeenCalled();
   expect(state.declaraEncastada).toHaveBeenLastCalledWith(true);
 });

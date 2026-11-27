@@ -135,6 +135,41 @@ describe('R54 consentiment i cicle del mateix compte', () => {
     expect(h.memoria.llegeix()).toBe('b');
     expect((await a.estat()).estat).toBe('actiu');
   });
+  /* K3-CLR13-03 · Mentre el primer gest espera el permís, l'opt-in encara no està desat: una
+     sincronització automàtica del mateix compte s'ha d'afegir al gest viu, no desfer-lo. */
+  test('una sincronització del mateix compte durant el primer gest (permís pendent) no cancel·la l’activació', async () => {
+    const h = arnes();
+    let permet;
+    const permis = new Promise(resolve => { permet = resolve; });
+    h.raw.activa.mockImplementationOnce(async ({ desa }) => { await permis; await desa({ testimoni: 'synthetic-token-aaaaaaaaaaaaaaaaaaaaaaaa', plataforma: 'android' }); return { estat: 'actiu' }; });
+    const desaOptIn = vi.spyOn(h.memoria, 'desa');
+    const a = h.make();
+    const gest = a.activa({ ambit: 'a', desa: h.desa, renova: h.desa, retira: h.retira });
+    await vi.waitFor(() => expect(h.raw.activa).toHaveBeenCalledTimes(1));
+    const sync = a.sincronitza({ actiu: true, ambit: 'a', desa: h.desa, retira: h.retira });
+    permet();
+    const [eixida] = await Promise.all([gest, sync]);
+    expect(eixida).toEqual({ estat: 'actiu' });
+    expect(desaOptIn).toHaveBeenCalledWith('a');
+    expect(h.memoria.llegeix()).toBe('a');
+    expect(h.raw.activa).toHaveBeenCalledTimes(1);
+    expect(h.raw.desactiva).not.toHaveBeenCalled();
+  });
+  test('una sincronització amb actiu:false durant el primer gest continua cancel·lant-lo', async () => {
+    const h = arnes();
+    let permet;
+    const permis = new Promise(resolve => { permet = resolve; });
+    h.raw.activa.mockImplementationOnce(async ({ desa }) => { await permis; await desa({ testimoni: 'synthetic-token-aaaaaaaaaaaaaaaaaaaaaaaa', plataforma: 'android' }); return { estat: 'actiu' }; });
+    const a = h.make();
+    const gest = a.activa({ ambit: 'a', desa: h.desa, renova: h.desa, retira: h.retira });
+    await vi.waitFor(() => expect(h.raw.activa).toHaveBeenCalledTimes(1));
+    const sync = a.sincronitza({ actiu: false, ambit: 'a', desa: h.desa, retira: h.retira });
+    permet();
+    const [eixida] = await Promise.all([gest, sync]);
+    expect(eixida).not.toEqual({ estat: 'actiu' });
+    expect(h.memoria.llegeix()).toBe(null);
+    expect((await a.estat()).estat).not.toBe('actiu');
+  });
   test.each(['desactiva', 'oblida'])('%s cancel·la també B en cua darrere d’una activació A pendent, abans de qualsevol permís o registre B', async baixa => {
     const h = arnes();
     let finish;

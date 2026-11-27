@@ -12,6 +12,7 @@ import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import '../../host.js';
 import { XatProvider, useXat } from './XatContext.jsx';
+import FitxaComunitat from './components/FitxaComunitat.jsx';
 import { ModeracioContext } from '../../components/PedraSeca/hooks/moderacioDePoble.js';
 import { IAIA_ID } from '../../data/identitatsSeed.js';
 
@@ -249,6 +250,46 @@ describe('el que has bloquejat, amagat a la font', () => {
     expect(value.totalNoLlegits).toBe(1);
     expect(value.contactesFrequents.map((c) => c.usuari_id)).toContain('joan');
     expect(value.contactesFrequents.map((c) => c.usuari_id)).not.toContain(PEPA);
+  });
+
+  /* MOD-UGC-03 · El «General» d'una comunitat i els grups de pàgina naixen amb
+     subjecte i sense org_id (xat_fil_del_subjecte): només hi signen persones,
+     així que la prèvia de qui has bloquejat s'amaga també a la fitxa de la
+     comunitat i a «Comunitats» (comunitats), no sols a la llista. */
+  const comunitatAmb = (extraGeneral = {}) => [
+    ...filsDelServidor(),
+    { id: 'c-torre', tipus: 'comunitat', titol: 'La Torre', subjecte: { tipus: 'poble', id: 'la-torre' }, altres: [],
+      ultimSeq: 0, llegitFinsSeq: 0, noLlegits: 0, ultimAutorId: null, ultimAl: ara },
+    { id: 'g-general', tipus: 'grup', titol: 'General', comunitatId: 'c-torre', subjecte: { tipus: 'poble', id: 'la-torre' },
+      altres: [], ultimText: 'Insult de la Pepa', ultimSeq: 4, llegitFinsSeq: 3, noLlegits: 1, ultimAutorId: PEPA, ultimAl: ara, ...extraGeneral }
+  ];
+  const fillDeLaComunitat = () => value.comunitats.find((c) => c.fil.id === 'c-torre')?.fills.find((f) => f.id === 'g-general');
+
+  test('MOD-UGC-03 · la prèvia del «General» de qui has bloquejat s’amaga a comunitats i a la fitxa', async () => {
+    mock.loadFils.mockResolvedValue(comunitatAmb());
+    munta({ esPersonaBloquejada: pepaBloquejada, asseguraNormes: async () => true });
+    await waitFor(() => expect(fillDeLaComunitat()).toBeTruthy());
+    expect(fillDeLaComunitat()).toMatchObject({ ultimText: '', ultimAmagat: true, noLlegits: 1, ultimAl: ara });
+    expect(fil('g-general')).toMatchObject({ ultimText: '', ultimAmagat: true });
+    const comunitat = value.comunitats.find((c) => c.fil.id === 'c-torre');
+    expect(comunitat.noLlegits).toBe(1);
+    const vista = render(<FitxaComunitat comunitat={comunitat} onObriFil={() => {}} onAfegirGrup={() => {}} t={(_, alt) => alt} locale="ca-ES" joId="A" />);
+    expect(vista.container.textContent).not.toContain('Insult de la Pepa');
+    expect(vista.getByText('Missatge amagat')).toBeTruthy();
+  });
+
+  test('MOD-UGC-03 · un grup d’entitat continua mostrant la prèvia (no delata qui l’opera); sense bloquejos, res no canvia', async () => {
+    mock.loadFils.mockResolvedValue(comunitatAmb({ entitatId: 'forn', entitatNom: 'El Forn' }));
+    const vista = munta({ esPersonaBloquejada: pepaBloquejada, asseguraNormes: async () => true });
+    await waitFor(() => expect(fillDeLaComunitat()).toBeTruthy());
+    expect(fillDeLaComunitat()).toMatchObject({ ultimText: 'Insult de la Pepa' });
+    expect(fillDeLaComunitat().ultimAmagat).toBeUndefined();
+    vista.unmount();
+    mock.loadFils.mockResolvedValue(comunitatAmb());
+    munta({ esPersonaBloquejada: () => false, asseguraNormes: async () => true });
+    await waitFor(() => expect(fillDeLaComunitat()).toBeTruthy());
+    expect(fillDeLaComunitat()).toMatchObject({ ultimText: 'Insult de la Pepa', noLlegits: 1 });
+    expect(fillDeLaComunitat().ultimAmagat).toBeUndefined();
   });
 
   test('sense cap bloqueig, la llista i el recompte de sempre', async () => {

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
+    <!-- K1-CL12-A1-A3: només on Capacitor desa la foto de la càmera
+         (getExternalFilesDir(Pictures)) i la cache de reserva; mai l'arrel
+         de l'emmagatzematge extern. -->
+    <external-files-path name="my_images" path="Pictures/" />
     <cache-path name="my_cache_images" path="." />
 </paths>

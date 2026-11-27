@@ -6,7 +6,7 @@
  * Mòdul diferit carregat només dins dels trossos de Patrimoni (+0 B al nucli WP).
  * Integració CL27-3: `morfologiaRegioAria` (K11), `rolCarrusel`/`rolDiapositiva`/`zoomVisible` (K16, el text visible
  * del botó encapçala `ampliarImatge`), `toxicitatNivell.advertida` (K7, la font advertix toxicitat sense estudi)
- * i `portadaRecompteCatalegs` (K14).
+ * i `portadaRecompteCatalegs` (K14). K20-R61-01-02: `diapositivesAria`, el nom propi de la pista (role="group").
  */
 
 export const CODIS_LLENGUA_BOTANICA = Object.freeze(['ca', 'es', 'en', 'eu', 'gl']);
@@ -32,6 +32,7 @@ const TEXTOS = Object.freeze({
     morfologiaRegioAria: (nom) => `Estudi morfològic de ${nom}`,
     rolCarrusel: 'carrusel',
     rolDiapositiva: 'diapositiva',
+    diapositivesAria: 'Diapositives',
     diapositivaDe: (i, total) => `Imatge ${i} de ${total}`,
     anunciCanvi: (i, total, etiqueta) => `Mostrant imatge ${i} de ${total}: ${etiqueta}`,
     anterior: 'Imatge anterior',
@@ -102,6 +103,7 @@ const TEXTOS = Object.freeze({
     morfologiaRegioAria: (nom) => `Estudio morfológico de ${nom}`,
     rolCarrusel: 'carrusel',
     rolDiapositiva: 'diapositiva',
+    diapositivesAria: 'Diapositivas',
     diapositivaDe: (i, total) => `Imagen ${i} de ${total}`,
     anunciCanvi: (i, total, etiqueta) => `Mostrando imagen ${i} de ${total}: ${etiqueta}`,
     anterior: 'Imagen anterior',
@@ -172,6 +174,7 @@ const TEXTOS = Object.freeze({
     morfologiaRegioAria: (nom) => `Morphological study of ${nom}`,
     rolCarrusel: 'carousel',
     rolDiapositiva: 'slide',
+    diapositivesAria: 'Slides',
     diapositivaDe: (i, total) => `Image ${i} of ${total}`,
     anunciCanvi: (i, total, etiqueta) => `Showing image ${i} of ${total}: ${etiqueta}`,
     anterior: 'Previous image',
@@ -242,6 +245,7 @@ const TEXTOS = Object.freeze({
     morfologiaRegioAria: (nom) => `${nom} espeziearen azterlan morfologikoa`,
     rolCarrusel: 'karrusela',
     rolDiapositiva: 'diapositiba',
+    diapositivesAria: 'Diapositibak',
     diapositivaDe: (i, total) => `${total}(e)tik ${i}. irudia`,
     anunciCanvi: (i, total, etiqueta) => `${total}(e)tik ${i}. irudia erakusten: ${etiqueta}`,
     anterior: 'Aurreko irudia',
@@ -312,6 +316,7 @@ const TEXTOS = Object.freeze({
     morfologiaRegioAria: (nom) => `Estudo morfolóxico de ${nom}`,
     rolCarrusel: 'carrusel',
     rolDiapositiva: 'diapositiva',
+    diapositivesAria: 'Diapositivas',
     diapositivaDe: (i, total) => `Imaxe ${i} de ${total}`,
     anunciCanvi: (i, total, etiqueta) => `Amosando imaxe ${i} de ${total}: ${etiqueta}`,
     anterior: 'Imaxe anterior',

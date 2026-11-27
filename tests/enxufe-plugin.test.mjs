@@ -446,7 +446,7 @@ const FUNCIONS_WP = {
   wp_head: '1.2', wp_is_secrets_api_available: '7.2', wp_print_inline_script_tag: '5.7', wp_json_encode: '4.1', wp_strip_all_tags: '2.9.0', wp_kses: '1.0', wp_kses_post: '2.9', wp_nonce_field: '2.0.4',
   wp_parse_url: '4.7', // 4.4; amb el paràmetre $component (PHP_URL_HOST), 4.7
   wp_register_ability: '6.9', wp_register_ability_category: '6.9',
-  wp_register_script: '2.1', wp_register_style: '2.6', wp_remote_post: '2.7', wp_remote_retrieve_body: '2.7',
+  wp_register_script: '2.1', wp_register_style: '2.6', wp_scripts: '4.2', wp_remote_post: '2.7', wp_remote_retrieve_body: '2.7',
   wp_remote_retrieve_response_code: '2.7', wp_safe_redirect: '2.3', wp_safe_remote_get: '3.6', wp_salt: '2.5', wp_secrets_memzero: '7.2', wp_secrets_provider_is_writable: '7.2',
   wp_set_script_translations: '5.0', wp_set_secret: '7.2', wp_tempnam: '2.6', wp_unslash: '3.6'
 };
@@ -475,11 +475,16 @@ const GANXOS_WP = {
   upgrader_source_selection: '2.8', wp: '2.1',
   wp_abilities_api_categories_init: { des_de: '6.9', inert: 'abans de la 6.9 ningú no dispara el registre de categories d\'abilities MCP' },
   wp_abilities_api_init: { des_de: '6.9', inert: 'abans de la 6.9 ningú no dispara el registre d\'abilities MCP' },
+  wp_enqueue_scripts: '2.8', // K10-CL-R2.3-03: l'estil de la caixa a la capçalera dels temes clàssics
   wp_head: '1.2',
   wp_preload_resources: { des_de: '6.1', inert: 'abans de la 6.1 ningú no hi demana preloads, i no hi ha res a llevar' }
 };
-// D'altres plugins, cadascun dins de la guarda del seu plugin (seo.php).
-const GANXOS_EXTERNS = new Set(['jetpack_enable_open_graph', 'rank_math/frontend/show_opengraph', 'wpseo_frontend_presenters']);
+// D'altres plugins: els de SEO, cadascun dins de la guarda del seu plugin (seo.php); els dels
+// optimitzadors de JavaScript (marcatge.php, K8-CL-R2.3-01), sense guarda: sense el connector ningú no els aplica.
+const GANXOS_EXTERNS = new Set(['jetpack_enable_open_graph', 'rank_math/frontend/show_opengraph', 'wpseo_frontend_presenters',
+  'sgo_js_minify_exclude', 'sgo_javascript_combine_exclude', 'sgo_javascript_combine_excluded_inline_content',
+  'autoptimize_filter_js_exclude', 'autoptimize_filter_js_consider_minified', 'rocket_exclude_js', 'rocket_excluded_inline_js_content',
+  'litespeed_optimize_js_excludes']);
 // Els globals wp.* de l'editor del bloc (editor.js, sense pas de compilació).
 const EDITOR_WP = {
   'wp.blockEditor.InspectorControls': '5.2', 'wp.blockEditor.useBlockProps': '5.6', 'wp.blocks.registerBlockType': '5.0',
@@ -526,12 +531,12 @@ const PHP_INTERN = new Set([
   'strrpos',
 
   'is_callable', 'extension_loaded', 'opcache_get_status',
-  'array_diff', 'array_filter', 'array_key_exists', 'array_keys', 'array_map', 'array_merge', 'array_slice', 'array_unique', 'array_unshift',
+  'array_diff', 'array_filter', 'array_key_exists', 'array_keys', 'array_map', 'array_merge', 'array_shift', 'array_slice', 'array_unique', 'array_unshift',
   'array_values', 'array_search', 'basename', 'class_exists', 'clearstatcache', 'constant', 'count', 'define', 'defined', 'dirname', 'explode',
   'file_exists', 'file_get_contents', 'filemtime', 'filesize', 'filter_var', 'function_exists', 'get_class', 'getenv', 'gmdate',
   'hash', 'hash_equals', 'hash_file', 'hash_hmac', 'header', 'headers_sent', 'hex2bin', 'html_entity_decode', 'implode', 'in_array', 'intval', 'is_array', 'is_int',
   'is_link', 'is_numeric', 'is_object', 'is_readable', 'is_scalar', 'is_string', 'json_decode', 'ksort', 'ltrim', 'max', 'method_exists', 'min', 'ob_get_clean',
-  'ob_start', 'preg_match', 'preg_match_all', 'preg_replace', 'preg_replace_callback', 'preg_split', 'printf', 'range', 'rawurlencode',
+  'ob_start', 'preg_match', 'preg_match_all', 'preg_quote', 'preg_replace', 'preg_replace_callback', 'preg_split', 'printf', 'range', 'rawurlencode',
   'sodium_crypto_sign_verify_detached', 'sprintf', 'str_ireplace', 'str_replace', 'strip_tags', 'strlen', 'strpos', 'strtolower', 'strtotime', 'strtr', 'substr', 'substr_count', 'time', 'trim',
   'urldecode', 'version_compare'
 ]);
@@ -1185,6 +1190,20 @@ test('readme a «Mostra els detalls», plantilla de blocs i getenv protegit', ()
   assert.ok(cridesGetenv >= 1, 'la variable d\'entorn continua sent el segon origen');
 });
 
+/* K9-CL-R2.3-02a · Tota la tipografia de l'App va en rem (tokens.css: el sòl --sdp-text-meta és
+   0.875rem) i rem es resol contra l'arrel del document amfitrió; :host{all:initial} no hi arriba.
+   Un tema amb html{font-size:62.5%} baixaria el sòl de 14 px a 8,75 px. La pàgina de pantalla
+   completa és del connector: les dues plantilles (PHP i blocs) passen per
+   socdepoble_enxufe_estils_pantalla(), que torna l'arrel al 100 % (la mida triada per la persona)
+   amb html:root, d'especificitat (0,1,1), per damunt d'un :root{} o html{} del tema. Les
+   insercions dins d'un tema no la reben: allí l'arrel és del tema. */
+test('pantalla completa: l’arrel torna al 100 % perquè un html{font-size:62.5%} del tema no encongisca els rem de l’App', () => {
+  const estils = cosDe('includes/marcatge.php', 'socdepoble_enxufe_estils_pantalla');
+  assert.match(estils, /wp_add_inline_style\(\s*SOCDEPOBLE_ENXUFE_HANDLE,\s*'html:root\{font-size:100%\}'\s*\);/, 'guarda de l’arrel a la pell de pantalla completa');
+  assert.ok(estils.indexOf('html:root{font-size:100%}') < estils.indexOf('.socdepoble-enxufe-pantalla{margin:0;padding:0}'), 'la guarda va abans de la resta de la pell');
+  assert.equal(llig('includes/marcatge.php').split('html:root{font-size:100%}').length - 1, 1, 'només a la pantalla completa: cap inserció ordinària toca l’arrel del tema');
+});
+
 /* T5.1 (ordre del Mestre, 261029, captures de gentdelatorre.net) · Sense intèrpret, la forma:
    el Plugin URI és una pàgina navegable; la fila de plugins.php porta «Mostra els detalls» cap a la
    finestra nativa, que per a l'slug del directori s'alimenta del readme.txt local sense cap petició
@@ -1338,6 +1357,26 @@ test('esquelet de càrrega: l’element diu literalment «Carregant el mur...»,
      tres punts eixirien com a &#8230;. */
   assert.match(llig('includes/marcatge.php'), /^add_filter\( 'no_texturize_tags', 'socdepoble_enxufe_sense_texturitzar' \);$/m);
   assert.match(cosDe('includes/marcatge.php', 'socdepoble_enxufe_sense_texturitzar'), /\n\t\$etiquetes\[\] = 'soc-de-poble';\n\treturn \$etiquetes;\n\}/, 'afig l\'element i conserva la llista');
+});
+
+/* K10-CL-R2.3-03 · En un tema clàssic (Divi, Astra, Twenty Twenty) the_content
+   s'executa després de wp_head(): si l'estil de la caixa només s'encua des del
+   render del shortcode, WordPress l'imprimix al peu (print_late_styles) i la
+   caixa de l'App no es reserva al primer pintat. Un ganxo a wp_enqueue_scripts
+   l'encua a la capçalera, NOMÉS l'estil i NOMÉS a la pàgina que porta l'App
+   (el detector de seo.php, protegit amb function_exists). El render el torna a
+   encuar (idempotent), i així continua cobrint l'App d'un giny o del tema. */
+test('K10-CL-R2.3-03 · l’estil de la caixa s’encua a wp_enqueue_scripts, només a la pàgina que porta l’App', () => {
+  const marcatge = llig('includes/marcatge.php');
+  const ganxo = marcatge.match(/^add_action\( 'wp_enqueue_scripts', '(socdepoble_enxufe_\w+)' \);$/m);
+  assert.ok(ganxo, 'cal un add_action( \'wp_enqueue_scripts\', … ) a includes/marcatge.php');
+  const tot = cosDe('includes/marcatge.php', ganxo[1]);
+  const cos = tot.slice(0, tot.indexOf('\n}\n') + 2);
+  assert.match(cos, /\bif \( function_exists\( 'socdepoble_enxufe_seo_pagina_amb_app' \) && socdepoble_enxufe_seo_pagina_amb_app\(\) \) \{\n\t\twp_enqueue_style\( SOCDEPOBLE_ENXUFE_HANDLE \);\n\t\}/, 'encua l\'estil condicionat al detector de seo.php');
+  assert.equal(cos.match(/wp_enqueue_style\(/g).length, 1, 'cap encuament fora de la condició');
+  assert.doesNotMatch(cos, /wp_enqueue_script\(|wp_add_inline_style\(|wp_add_inline_script\(|socdepoble_enxufe_declara_amfitrio\(/, 'NOMÉS l\'estil: el bundle i la declaració continuen eixint del render');
+  assert.match(cosDe('includes/marcatge.php', 'socdepoble_enxufe_marcatge'), /\n\twp_enqueue_style\( SOCDEPOBLE_ENXUFE_HANDLE \);\n\twp_enqueue_script\( SOCDEPOBLE_ENXUFE_HANDLE \);\n/, 'el render manté el seu encuament');
+  assert.match(cosDe('includes/seo.php', 'socdepoble_enxufe_seo_pagina_amb_app'), /has_shortcode\( \$entrada->post_content, 'socdepoble_app' \) \|\| has_block\( 'socdepoble\/app', \$entrada->post_content \)/, 'un sol detector: el de les etiquetes de la ruta');
 });
 
 /* A1 (decisió del Mestre, 261003): el plugin és cec al tenant. No el desa, no

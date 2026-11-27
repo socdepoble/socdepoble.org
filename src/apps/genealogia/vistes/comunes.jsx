@@ -487,9 +487,10 @@ export function PanellArbres() {
         )}
         {g.nomesLectura ? <Alerta to="avis" titol={tx('panell.lectura.titol')}>{tx('panell.lectura.text')}</Alerta> : null}
         <ProteccioFrase />
+        {/* K17-CL-R5.2-01 · Porta a la còpia sencera (intercanvi/copia), no a l'exportació per a compartir. */}
         {g.complet && g.complet.persones.length > 0 ? (
           <Alerta to="info" viva={false} titol={tx('panell.copia.titol')}
-            accions={<EnllacBoto a={ruta('intercanvi')}>{tx('panell.copia.boto')}</EnllacBoto>}>
+            accions={<EnllacBoto a={ruta('intercanvi', 'copia')}>{tx('panell.copia.boto')}</EnllacBoto>}>
             {tx('panell.copia.text')}
           </Alerta>
         ) : null}

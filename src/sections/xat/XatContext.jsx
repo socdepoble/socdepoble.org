@@ -1044,6 +1044,12 @@ export function XatProvider({ children, config }) {
      { op, deNou, promesa }. Qui en demana una altra mentre vola només la
      marca `deNou` i n'espera la mateixa promesa (vegeu carregaMissatges). */
   const lecturesFilRef = useRef(new Map());
+  /* K16-XS27-A · La resincronització G-8 pendent de cada fil: filId → marca
+     (un objecte nou a cada petició). Només l'esborra la lectura que la porta
+     quan torna bé i s'aplica, i només si ningú no l'ha tornada a demanar
+     mentre volava; si falla, la porta la lectura següent del fil, la demane
+     qui la demane (sondeig, canal, reintent). Vegeu carregaMissatges. */
+  const resincPendentRef = useRef(new Map());
   /* Gauntlet 261025_0545 (XC-13, XC-14) · Per fil i dins de l'àmbit: si la
      primera lectura ja ha anat bé (`carregats`) i l'avís NO bloquejant de
      l'última lectura o marca fallida (`avisosFil`), que pinta la conversa i
@@ -1328,6 +1334,7 @@ export function XatProvider({ children, config }) {
       /* Gauntlet 261025_0545 · Ni les lectures i els enviaments encuats, ni
          els fils ja carregats o els seus avisos passen a l'àmbit nou. */
       lecturesFilRef.current.clear();
+      resincPendentRef.current.clear();
       cuesEnviamentRef.current.clear();
       carregatsRef.current = {};
       setCarregats({});
@@ -1523,18 +1530,20 @@ export function XatProvider({ children, config }) {
 
   /* cl27 (G-8) · `resinc` (obrir el fil, renovació, despertar): la primera
      pàgina torna a llegir els 49 seq de davall del cursor, perquè un esborrat
-     remot (UPDATE sense seq nou ni avís) buide el text. La marca va a la
-     lectura (`r`): també la porta qui s'apega a una que ja vola. */
+     remot (UPDATE sense seq nou ni avís) buide el text. La marca va al fil
+     (resincPendentRef): també la porta qui s'apega a una que ja vola.
+     K16-XS27-A · Abans anava a la lectura i es gastava en enviar-la: si la
+     lectura d'obrir o de renovar fallava, ja no la reprenia ningú. */
   const carregaMissatges = useCallback((filId, resinc) => {
     const op = captura();
     if (!filId || !joId || !vigent(op)) return Promise.resolve(false);
+    if (resinc) resincPendentRef.current.set(filId, {});
     const enVol = lecturesFilRef.current.get(filId);
     if (enVol && enVol.op === op) {
       enVol.deNou = true;
-      enVol.r |= resinc;
       return enVol.promesa;
     }
-    const lectura = { op, deNou: false, promesa: null, r: resinc };
+    const lectura = { op, deNou: false, promesa: null };
     lecturesFilRef.current.set(filId, lectura);
     /* Gauntlet 261025_0545 (D5) · llegintFil, si la vista l'ha de saber. */
     publicaLectura(filId);
@@ -1555,8 +1564,16 @@ export function XatProvider({ children, config }) {
         if (!vigent(op)) return { ok: false, plena: false };
         sincronitzaXifrat();
         const opcions = { ...config, signal: op.controller.signal };
-        if (incremental) opcions.despresDeSeq = lectura.r ? (desDe > 49 ? desDe - 49 : 0) : desDe;
-        lectura.r = 0;
+        /* K16-XS27-B · La finestra de resincronització no es menja la pàgina
+           dels nous: el límit la cobreix (com a molt 49) més LIMIT_PAGINA,
+           dins del sostre de l'adaptador (100). Sense resincronització, el
+           límit per defecte de sempre. */
+        const marcaResinc = resincPendentRef.current.get(filId);
+        let limitPagina = LIMIT_PAGINA;
+        if (incremental) {
+          opcions.despresDeSeq = marcaResinc ? (desDe > 49 ? desDe - 49 : 0) : desDe;
+          if (marcaResinc) opcions.limit = limitPagina = LIMIT_PAGINA + desDe - opcions.despresDeSeq;
+        }
         if (esVisitant(visitantsRef.current, filId)) opcions.visitant = true;
         const bruts = await loadMissatges(filId, opcions);
         if (!vigent(op)) return { ok: false, plena: false };
@@ -1596,6 +1613,9 @@ export function XatProvider({ children, config }) {
         }
         /* Gauntlet 261025_0545 (XC-13, XC-14) · El fil ja s'ha llegit bé una
            vegada en este àmbit, i l'avís d'una lectura fallida se'n va. */
+        /* K16-XS27-A · La resincronització que portava ja és feta (una
+           completa també la fa), si no l'han tornada a demanar mentre volava. */
+        if (resincPendentRef.current.get(filId) === marcaResinc) resincPendentRef.current.delete(filId);
         marcaCarregat(filId);
         llevaAvisFil(filId);
         /* Auditoria 261007 (B) · Un sondeig incremental sense res nou no muta
@@ -1625,7 +1645,7 @@ export function XatProvider({ children, config }) {
           setPaginacio((previs) => ({ ...previs, [filId]: { hiHaMes: nous.length >= LIMIT_PAGINA, carregant: false } }));
           if (maxim != null) ultimSeqAvisat.current[filId] = Math.max(ultimSeqAvisat.current[filId] || 0, maxim);
         }
-        return { ok: true, plena: incremental && nous.length >= LIMIT_PAGINA };
+        return { ok: true, plena: incremental && nous.length >= limitPagina };
       } catch (error) {
         if (!vigent(op)) return { ok: false, plena: false };
         /* Gauntlet 261025_0545 (XC-13) · Abans, `avis`: l'error que TAPA la
@@ -2679,8 +2699,8 @@ export function XatProvider({ children, config }) {
   );
   /* Fase D (261020, tasca 2) · La llista que es VEU, amb la vista prèvia
      d'una persona bloquejada amagada. Internament (missatgesDerivats, la
-     cerca de fils per id) es continua llegint filsVisibles; comunitats llig
-     filsAmbPrevia. */
+     cerca de fils per id) es continua llegint filsVisibles; comunitats
+     també llig filsAmbBloquejos (MOD-UGC-03). */
   const filsAmbBloquejos = useMemo(() => anotaFilsBloquejats(filsAmbPrevia, esPersonaBloquejada), [filsAmbPrevia, esPersonaBloquejada]);
 
   /* Decisió 1 del Mestre (261007) · El que es VEU penja de l'àmbit de dades,
@@ -2774,7 +2794,9 @@ export function XatProvider({ children, config }) {
   const totalNoLlegits = useMemo(() => (visible ? sumaNoLlegits(filsComptats) : 0), [visible, filsComptats]);
   /* D-v128-2-PREVIA · Les files de la comunitat amb la vista prèvia corregida (filsAmbPrevia conserva
      ultimAl, ultimSeq i els no llegits: l'ordre i les insígnies no canvien). */
-  const comunitats = useMemo(() => (visible ? agrupaComunitats(filsAmbPrevia) : CAP), [visible, filsAmbPrevia]);
+  /* MOD-UGC-03 · I amb la prèvia de qui has bloquejat amagada (anotaFilsBloquejats només
+     toca noLlegits i ultimAl als directes, que no són fills de cap comunitat). */
+  const comunitats = useMemo(() => (visible ? agrupaComunitats(filsAmbBloquejos) : CAP), [visible, filsAmbBloquejos]);
   const contactesFrequents = useMemo(() => (visible ? calculaContactesFrequents(filsComptats, null, joId) : CAP), [visible, filsComptats, joId]);
   const filAmagat = useCallback((filId) => (dins() ? esFilAmagat(filId) : false), [dins, esFilAmagat]);
   /* Gauntlet 261025_0545 (XC-14) · Contracte amb la vista. Abans, mentre la

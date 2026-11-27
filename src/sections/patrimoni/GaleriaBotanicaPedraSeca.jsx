@@ -141,6 +141,8 @@ export function normalitzaFotosBotaniques({ fotos = null, lamina = null, nom = '
  *   d'aria-hidden.
  * - K11 · Sense fotos, la regió es diu com el títol visible («Estudi morfològic de X»).
  * - K16 · Els rols del carrusel es tradueixen i el text visible del botó d'ampliar encapçala el seu nom accessible.
+ * - K20 · La pista és un grup amb nom propi («Diapositives»); les fletxes no prenen Alt/Ctrl/Cmd i, premudes des
+ *   d'un fill, tornen el focus a la pista perquè no quede dins d'una diapositiva inert.
  */
 export default function GaleriaBotanicaPedraSeca({
   fotos = null,
@@ -257,11 +259,17 @@ export default function GaleriaBotanicaPedraSeca({
               className="sdp-galeria-botanica__pista"
               onScroll={enScrollPista}
               tabIndex={0}
-              aria-label={nomGaleria}
+              role="group"
+              aria-label={tx.diapositivesAria}
               onKeyDown={(e) => {
-                if (imatges.length <= 1) return;
+                /* K20-R61-01-02 · Alt, Ctrl i Cmd amb fletxa són del navegador (Alt+← és «Arrere»). */
+                if (e.altKey || e.ctrlKey || e.metaKey || imatges.length <= 1) return;
                 if (e.key === 'ArrowRight') { e.preventDefault(); vesA(indexSegur + 1); }
                 else if (e.key === 'ArrowLeft') { e.preventDefault(); vesA(indexSegur - 1); }
+                else return;
+                /* Des d'un fill (botó «Amplia», enllaços del peu) el focus quedaria dins de la diapositiva que ara
+                   es torna aria-hidden i inert: torna a la pista, que mai no ho és. */
+                if (e.target !== e.currentTarget) pistaRef.current?.focus({ preventScroll: true });
               }}
             >
               {imatges.map((foto, i) => {
@@ -393,12 +401,13 @@ export default function GaleriaBotanicaPedraSeca({
             aria-labelledby={zoomId}
             closedby="any"
             onClose={() => setZoomObert(false)}
-            onPointerDown={(e) => { pointerDownForaRef.current = esForaDelDialeg(e); }}
-            onPointerUp={(e) => {
-              if (pointerDownForaRef.current && esForaDelDialeg(e)) {
-                setZoomObert(false);
-              }
+            /* K13-IPAD-01 · El vel tanca al click dirigit al mateix <dialog>, com el Dialeg canònic: tancar-lo al
+               pointerup deixava que el mousedown/click compatible del toc caiguera al control de davall. */
+            onPointerDown={(e) => { pointerDownForaRef.current = e.target === dialegRef.current && esForaDelDialeg(e); }}
+            onClick={(e) => {
+              const fora = pointerDownForaRef.current && e.target === dialegRef.current && esForaDelDialeg(e);
               pointerDownForaRef.current = false;
+              if (fora) setZoomObert(false);
             }}
           >
             {fotoActiva && zoomObert ? (

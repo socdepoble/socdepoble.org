@@ -5,6 +5,13 @@
  * no publica»). L'adreça blob: és local i es revoca en acabar; res ix per la
  * xarxa. És l'únic fitxer de l'Arbre Genealògic que crea adreces de fitxer.
  * El nom del fitxer mai porta cap nom de persona, de casa ni de poble.
+ *
+ * K6-CL-R1.1-01 · Dins de l'app nativa (Capacitor) un clic sobre una adreça
+ * blob: no desa res (iOS cancel·la la navegació i Android no la descarrega):
+ * allí el fitxer es lliura pel menú de compartir del sistema, si el pot
+ * compartir, i només és fet quan el menú es resol. Si no es pot o la persona
+ * el tanca, torna false: la vista diu «copia el text» i no anota cap còpia.
+ * A la web, el de sempre.
  */
 
 export const TIPUS_GED = 'text/vnd.familysearch.gedcom;charset=utf-8';
@@ -28,9 +35,37 @@ export function nomFitxer(extensio, { ara } = {}) {
   return dia ? `arbre-genealogic-${dia}.${extensio}` : `arbre-genealogic.${extensio}`;
 }
 
-/** Descarrega `contingut` amb el nom i el tipus donats. Torna true si s'ha pogut. */
-export function descarregaText(contingut, nom, tipus = 'text/plain;charset=utf-8') {
+/* El pont que el WebView injecta (window.Capacitor), com esAppNativa() de
+   src/config/origenPublic.js, que l'Arbre no importa (privacitat.test.js:
+   fora de l'app, només les peces declarades). */
+function dinsDeLApp() {
+  try {
+    return globalThis.window?.Capacitor?.isNativePlatform?.() === true;
+  } catch {
+    return false;
+  }
+}
+
+/* El menú de compartir amb este fitxer, com DetallPrivacitat.jsx (BOT-04):
+   Web Share amb `files` és fora del baseline i es pregunta abans. */
+async function compartixText(contingut, nom, tipus) {
+  if (typeof File !== 'function' || typeof navigator === 'undefined') return false;
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
+  try {
+    const fitxer = new File([contingut], nom, { type: tipus });
+    if (navigator.canShare({ files: [fitxer] }) !== true) return false;
+    await navigator.share({ files: [fitxer] });
+    return true;
+  } catch {
+    /* La persona ha tancat el menú (AbortError) o el sistema l'ha rebutjat: no s'ha lliurat res. */
+    return false;
+  }
+}
+
+/** Descarrega `contingut` amb el nom i el tipus donats. Promet true si el fitxer ha arribat a la persona. */
+export async function descarregaText(contingut, nom, tipus = 'text/plain;charset=utf-8') {
   if (typeof contingut !== 'string' || typeof nom !== 'string' || nom === '') return false;
+  if (dinsDeLApp()) return compartixText(contingut, nom, tipus);
   if (typeof URL?.createObjectURL !== 'function' || typeof document === 'undefined') return false;
   const url = URL.createObjectURL(new Blob([contingut], { type: tipus }));
   const enllac = document.createElement('a');

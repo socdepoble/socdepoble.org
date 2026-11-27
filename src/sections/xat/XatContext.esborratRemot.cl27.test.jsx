@@ -223,3 +223,62 @@ describe('troballa 8 · la resincronització no es perd amb una lectura en vol n
     expect(delFil()).toEqual([{ seq: 1, text: '', esborrat: true }]);
   });
 });
+
+/* K16-XS27-A · La resincronització d'obrir (o de renovar) es gastava abans
+   que la lectura tornara: si eixa lectura fallava, cap crida no la reprenia
+   fins al despertar següent i el text eliminat es quedava a la bombolla.
+   K16-XS27-B · La lectura que resincronitza demanava els 49 seq de davall del
+   cursor amb la pàgina normal (50, com xat_nous amb el límit per defecte de
+   l'adaptador): en portava 49 de vells i 1 de nou, i la resta dels nous
+   esperava una altra volta de xarxa. */
+describe('K16-XS27 · la resincronització fallida es reprén i no es menja la pàgina dels nous', () => {
+  /* Fidel a xat_nous amb el límit que passa l'adaptador (50 per defecte). */
+  const lecturaAmbLimit = async (_, opcions = {}) => (opcions.despresDeSeq != null
+    ? servidor.filter((m) => m.seq > opcions.despresDeSeq).slice(0, opcions.limit ?? 50)
+    : servidor.slice(-(opcions.limit ?? 50))).map((m) => ({ ...m }));
+
+  it('A · la lectura d’obrir falla: la lectura següent del mateix fil torna a resincronitzar', async () => {
+    await obert();
+    eliminaAlServidor(1);
+    act(() => value.obriFil(null));
+    await assenta();
+    mock.loadMissatges.mockRejectedValueOnce(Object.assign(new Error('xarxa feble'), { retriable: true }));
+    const abans = mock.loadMissatges.mock.calls.length;
+    act(() => value.obriFil(FIL));
+    await assenta();
+    expect(despres(abans)).toEqual([0]);
+    expect(delFil()).toEqual([{ seq: 1, text: SECRET, esborrat: false }]);
+    /* El sondeig del fil obert (sense `resinc` propi) porta la pendent. */
+    await pas(5000);
+    expect(despres(abans)).toEqual([0, 0]);
+    expect(delFil()).toEqual([{ seq: 1, text: '', esborrat: true }]);
+    /* Feta la resincronització, el sondeig torna al cursor. */
+    await pas(30000);
+    expect(despres(abans)).toEqual([0, 0, 1]);
+  });
+
+  it('B · amb 5 missatges nous i resincronització, arriben els 5 amb la primera lectura', async () => {
+    servidor = Array.from({ length: 60 }, (_, i) => msg(i + 1));
+    mock.loadMissatges.mockImplementation(lecturaAmbLimit);
+    await obert();
+    act(() => value.obriFil(null));
+    await assenta();
+    for (let s = 61; s <= 65; s += 1) servidor.push(msg(s));
+    const abans = mock.loadMissatges.mock.calls.length;
+    /* Xarxa rural: només la primera volta arriba; qualsevol altra falla. */
+    mock.loadMissatges.mockImplementation(async (f, o) => {
+      if (mock.loadMissatges.mock.calls.length > abans + 1) {
+        throw Object.assign(new Error('xarxa feble'), { retriable: true });
+      }
+      return lecturaAmbLimit(f, o);
+    });
+    act(() => value.obriFil(FIL));
+    await assenta();
+    expect(despres(abans)).toEqual([11]);
+    /* La finestra (12..60) més una pàgina normal, dins del sostre de l'adaptador (100). */
+    const { limit } = mock.loadMissatges.mock.calls[abans][1];
+    expect(limit).toBeGreaterThanOrEqual(49 + 50);
+    expect(limit).toBeLessThanOrEqual(100);
+    expect(delFil().map((m) => m.seq).slice(-6)).toEqual([60, 61, 62, 63, 64, 65]);
+  });
+});

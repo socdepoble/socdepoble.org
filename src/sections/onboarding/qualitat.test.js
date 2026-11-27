@@ -55,7 +55,9 @@ const CENS = Object.freeze([
   'src/sections/onboarding/OnboardingSection.webview.r32_5.test.jsx',
   'src/sections/onboarding/textosEscutWebview.r32_7.test.js',
   /* ENT-01 i ENT-08 (v1.2.25) · Els errors de l'entrada amb Google en 5 llengües. */
-  'src/sections/onboarding/i18nOnboardingExtra.js'
+  'src/sections/onboarding/i18nOnboardingExtra.js',
+  /* K19-CL-R6.2-04/05 (v1.2.27) · El focus al primer camp invàlid i la regió viva dels avisos. */
+  'src/sections/onboarding/OnboardingSteps.focusIRegioViva.test.jsx'
 ]);
 
 describe('el cens', () => {

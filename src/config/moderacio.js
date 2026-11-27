@@ -181,22 +181,27 @@ function personaDelDirecte(fil) {
 }
 
 /* Cert si la vista prèvia del fil és d'una persona bloquejada i es pot
-   amagar sense dir qui opera cap entitat. */
+   amagar sense dir qui opera cap entitat. MOD-UGC-03 · Un grup de pàgina o el
+   «General» d'una comunitat naixen amb subjecte i sense org_id
+   (xat_fil_del_subjecte): xat_participant_vigent exigix com_org_id = org_id,
+   així que hi signen només persones i amagar-ne la prèvia no delata cap
+   operador. Un grup amb subjecte i entitat la conserva. */
 function previaBloquejada(fil, esPersonaBloquejada) {
   if (!fil) return false;
   const persona = personaDelDirecte(fil);
   if (persona) {
     return esPersonaBloquejada(persona) === true && (!fil.ultimAutorId || String(fil.ultimAutorId) === persona);
   }
-  return fil.tipus === 'grup' && !fil.subjecte && !fil.comEntitat && Boolean(fil.ultimAutorId)
+  return fil.tipus === 'grup' && (!fil.subjecte || !fil.entitatId) && !fil.comEntitat && Boolean(fil.ultimAutorId)
     && esPersonaBloquejada(fil.ultimAutorId) === true;
 }
 
 /**
  * La llista de converses amb la vista prèvia amagada (`ultimAmagat: true`,
  * `ultimText` buit, i la cerca només pel nom) on l'últim missatge és d'una
- * persona bloquejada: un directe 1:1 amb ella o un grup sense subjecte ni
- * entitat.
+ * persona bloquejada: un directe 1:1 amb ella, un grup sense subjecte ni
+ * entitat, o un grup amb subjecte i sense entitat (el «General» d'una
+ * comunitat o un grup de pàgina, MOD-UGC-03).
  * Fase D (261020, revisió) · Un directe 1:1 amb una persona bloquejada ja no
  * avisa de res: `noLlegits: 0` (ni pastilla ni negreta, com el total, que no
  * el suma: senseDirectesBloquejats), també si l'últim és de qui mira; i, si

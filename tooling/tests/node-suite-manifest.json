@@ -43,6 +43,7 @@
     "tests/enxufe-backend-offline-first.test.mjs",
     "tests/enxufe-empaqueta.test.mjs",
     "tests/enxufe-pantalla.test.mjs",
+    "tests/enxufe-optimitzadors.test.mjs",
     "tests/enxufe-plugin.test.mjs",
     "tests/enxufe-runtime.test.mjs",
     "tests/enxufe-traduccio.test.mjs",
@@ -687,6 +688,11 @@
     },
     {
       "path": "tests/enxufe-pantalla.test.mjs",
+      "suite": "primary",
+      "reason": "Regressió portable del producte o d’una eina permanent; s’executa a la cadena primària, també quan està roja."
+    },
+    {
+      "path": "tests/enxufe-optimitzadors.test.mjs",
       "suite": "primary",
       "reason": "Regressió portable del producte o d’una eina permanent; s’executa a la cadena primària, també quan està roja."
     },

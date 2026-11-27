@@ -155,7 +155,9 @@ describe('res ix d’este dispositiu', () => {
   test('obrir finestres, compartir i fer fitxers: només on ho fa la persona', () => {
     const sortides = [
       { que: 'window.open', patro: /\bwindow\.open\s*\(/, permesos: [] },
-      { que: 'Web Share', patro: /\.(?:share|canShare)\s*\(/, permesos: [`${SALUT}/vistes/DialegExportacio.jsx`] },
+      /* K6-CL-R1.1-01 · descarrega.js també: dins de l'app nativa, el clic blob: no desa res i el
+         fitxer que la persona ha demanat es lliura pel menú de compartir del sistema. */
+      { que: 'Web Share', patro: /\.(?:share|canShare)\s*\(/, permesos: [`${SALUT}/vistes/DialegExportacio.jsx`, `${SALUT}/vistes/descarrega.js`] },
       { que: 'adreces de fitxer', patro: /createObjectURL/, permesos: [`${SALUT}/vistes/descarrega.js`] },
       { que: 'location', patro: /\blocation\.(?:href\s*=[^=]|assign\s*\(|replace\s*\()/, permesos: [] },
       { que: 'consola', patro: /\bconsole\.\w+\s*\(/, permesos: [] },
@@ -168,6 +170,9 @@ describe('res ix d’este dispositiu', () => {
     // La llista blanca no és decorativa.
     expect(llig(`${SALUT}/vistes/DialegExportacio.jsx`)).toMatch(/navigator\.share\(/);
     expect(llig(`${SALUT}/vistes/descarrega.js`)).toMatch(/URL\.createObjectURL\(/);
+    /* I el menú de compartir de descarrega.js és només el de l'app nativa (el pont de Capacitor). */
+    expect(llig(`${SALUT}/vistes/descarrega.js`)).toMatch(/navigator\.share\(/);
+    expect(llig(`${SALUT}/vistes/descarrega.js`)).toMatch(/if \(dinsDeLApp\(\)\) return compartixFitxer\(/);
   });
 
   test('el 112 és un tel:112 normal', () => {

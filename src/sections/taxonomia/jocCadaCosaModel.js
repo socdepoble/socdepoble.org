@@ -6,6 +6,9 @@ import { getVal, setVal, delVal } from '../../config/storage.js';
 export const CLAU_STORAGE_JOC_BASE = 'joc_cada_cosa_v1';
 const MAX_INPUT_CHARS = 1_500_000;
 const MAX_IMPORTED_ITEMS = 1500;
+/* K4-CL22-02 · Un sol sostre total de peces importades, aplicat en importar: el que entra al
+ * taulell es desa sencer i el que no hi cap es declara, mai es retalla en silenci en desar. */
+export const MAX_IMPORTATS_TOTALS = MAX_IMPORTED_ITEMS;
 
 export const TRONCS_MONS_2 = Object.freeze([
   Object.freeze({
@@ -498,7 +501,9 @@ export function restauraExempleSocDePoble(estat, corpusComplet = LLAVOR_RAPIDA_J
   return { ...rehidratat, modePropiBuit: false };
 }
 
-/** Persisteix el delta compacte de la partida utilitzant la capa canònica src/config/storage.js */
+/** Persisteix el delta compacte de la partida utilitzant la capa canònica src/config/storage.js.
+ *  Torna la marca ISO si ha quedat escrit i null si el navegador no l'ha pogut desar (quota o capa
+ *  bloquejada), perquè la vista ho puga dir (K4-CL22-02). */
 export function desaEstatJoc(estat, userId = null) {
   const assignacions = {};
   const posicionsCartes = {};
@@ -527,11 +532,11 @@ export function desaEstatJoc(estat, userId = null) {
     assignacions,
     tagsCartes,
     posicionsCartes,
-    itemsImportats: estat.items.filter((it) => it.isImported).slice(0, 300),
+    // K4-CL22-02 · Totes les importades: el sostre ja s'ha aplicat en importar.
+    itemsImportats: estat.items.filter((it) => it.isImported),
   };
 
-  setVal(clauStoragePerUsuari(userId), payload);
-  return payload.darrerDesatIso;
+  return setVal(clauStoragePerUsuari(userId), payload) ? payload.darrerDesatIso : null;
 }
 
 export function reiniciaEstatJoc(corpus, userId = null) {
@@ -968,7 +973,9 @@ export function importaContingutUniversal(estat, rawInput, { autoClassifica = fa
             categoryId: assignacions[it.id] || it.categoryId,
             tags: tagsCartes[it.id] || it.tags,
           }));
-        const importatsSnap = Array.isArray(snap.itemsImportats) ? snap.itemsImportats : [];
+        const importatsSnapTots = Array.isArray(snap.itemsImportats) ? snap.itemsImportats : [];
+        // K4-CL22-02 · La instantània substituïx les importades i també respecta el sostre únic.
+        const importatsSnap = importatsSnapTots.slice(0, MAX_IMPORTATS_TOTALS);
         return {
           estat: {
             ...estat,
@@ -978,6 +985,7 @@ export function importaContingutUniversal(estat, rawInput, { autoClassifica = fa
           },
           importats: importatsSnap.length + Object.keys(assignacions).length,
           formatDetectat: 'instantania_propia',
+          foraPelSostre: importatsSnapTots.length - importatsSnap.length,
         };
       }
       return incorporaItemsImportats(estat, resJson.items, resJson.formatDetectat, autoClassifica);
@@ -1002,13 +1010,21 @@ function incorporaItemsImportats(estat, llistaCrua, formatDetectat, autoClassifi
     return { estat, importats: 0, formatDetectat };
   }
 
+  // K4-CL22-02 · Només entren les places lliures del sostre únic; la resta es declara.
+  const jaImportats = estat.items.filter((it) => it.isImported).length;
+  const admesos = llistaCrua.slice(0, Math.max(0, MAX_IMPORTATS_TOTALS - jaImportats));
+  const foraPelSostre = llistaCrua.length - admesos.length;
+  if (admesos.length === 0) {
+    return { estat, importats: 0, formatDetectat, foraPelSostre };
+  }
+
   const titolsExistents = new Map();
   for (const ex of estat.items) {
     titolsExistents.set(plegaText(ex.title), ex);
   }
 
   const classificats = estat.items.filter((it) => it.categoryId !== 'revisar');
-  const nousItems = llistaCrua.map((it, idx) => {
+  const nousItems = admesos.map((it, idx) => {
     const pred = classificaTextDeterminista(it, estat.conceptes, classificats);
     const bessoExistent = titolsExistents.get(plegaText(it.title));
     const poble = detectaPobleDeterminista(`${it.title} ${it.tags?.join(' ') || ''}`);
@@ -1042,6 +1058,7 @@ function incorporaItemsImportats(estat, llistaCrua, formatDetectat, autoClassifi
     },
     importats: nousItems.length,
     formatDetectat,
+    foraPelSostre,
   };
 }
 

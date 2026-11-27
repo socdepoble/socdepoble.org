@@ -52,9 +52,10 @@ export function DialegExportacio({ obert, onTanca, des, dies }) {
   };
   const fitxer = () => exporta({ model, format, des, dies, fullaCsv: model?.fulles?.[1]?.nom || FULLA_CSV });
 
-  const descarrega = () => {
+  const descarrega = async () => {
     if (!model) return;
-    setMissatge(descarregaFitxer(fitxer()) ? tx.fetBuscaDescarregues : tx.navegadorNoDescarrega);
+    /* K6-CL-R1.1-01 · El lliurament és una promesa: dins de l'app nativa pot no arribar. */
+    setMissatge((await descarregaFitxer(fitxer())) ? tx.fetBuscaDescarregues : tx.navegadorNoDescarrega);
   };
 
   const compartix = async () => {

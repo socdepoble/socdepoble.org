@@ -112,6 +112,17 @@ export function jpegAmbExif(opcionsTiff) {
   return concatena(SOI, APP0_JFIF, app1Exif(tiff(opcionsTiff)), IMATGE);
 }
 
+/* K21-CL-R5.1-01 · La capçalera real del JPEG de canvas de WebKit (Safari 16+ i l'app iOS), la mateixa
+   d'adjuntLocal.captures.test.js: SOI, APP0 JFIF (16), APP1 «Exif\0\0MM» d'ImageIO (76: l'IFD0 només porta el
+   punter a l'Exif IFD, amb ColorSpace, PixelXDimension i PixelYDimension) i APP13 «Photoshop 3.0» (56). */
+const CAPCALERA_CANVAS_WEBKIT = Uint8Array.from(('ffd8ffe000104a46494600010100004800480000'
+  + 'ffe1004c4578696600004d4d002a00000008000187690004000000010000001a000000000003a001000300000001'
+  + '00010000a002000400000001000004b0a0030004000000010000038400000000'
+  + 'ffed003850686f746f73686f7020332e30003842494d04040000000000003842494d0425000000000010'
+  + 'd41d8cd98f00b204e9800998ecf8427e').match(/../g), (h) => parseInt(h, 16));
+/** El JPEG que torna el canvas de WebKit: la capçalera real, amb l'APP1 i l'APP13 d'ImageIO, i la imatge. */
+export const jpegDeCanvasWebKit = () => concatena(CAPCALERA_CANVAS_WEBKIT, IMATGE);
+
 /** El GPS del centre de la Torre de les Maçanes (mapConfig.js): 38.5919, -0.4184. */
 export function gpsTorre({ latRef = 'N', lngRef = 'W', lat, lng, alt = [[4567, 10]], altRef = 0 } = {}) {
   return [

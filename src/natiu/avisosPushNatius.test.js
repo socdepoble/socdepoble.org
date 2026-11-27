@@ -649,6 +649,34 @@ describe('B8C-4 · adaptadorPushNatiuPerAlRegistre', () => {
     connector.oients.get(TOC)({ notification: { data: { filId: 'x' } } });
     expect(fn.mock.calls).toEqual([[{}]]);
   });
+
+  /* K2-CLR13-01-02 · Android 7.0/7.1 (API 24-25, minSdk 24) no té canals: el
+     connector 8.1.3 hi respon amb call.unavailable() i el pont rebutja amb
+     code 'UNAVAILABLE'. L'activació ha de continuar fins al permís i el
+     registre; qualsevol altre error del canal continua sent un error. */
+  test('K2-CLR13-01-02 · sense canals (Android 7, UNAVAILABLE): l’activació continua fins al permís i el registre', async () => {
+    const connector = connectorFals();
+    connector.metodes.createChannel.mockImplementation(() => Promise.reject(Object.assign(new Error('not available'), { code: 'UNAVAILABLE' })));
+    const { nucli } = nucliFals({ connector });
+    await expect(creaAvisosPushNatius({ nucli }).preparaCanal()).resolves.toBeUndefined();
+    const desa = vi.fn(async () => {});
+    expect(await adaptadorPushNatiuPerAlRegistre(undefined, { nucli }).activa({ desa, ambit: 'persona-a' })).toEqual({ estat: ESTAT_PUSH_NATIU.ACTIU });
+    expect(connector.metodes.requestPermissions).toHaveBeenCalledTimes(1);
+    expect(connector.metodes.register).toHaveBeenCalledTimes(1);
+    expect(desa.mock.calls).toEqual([[{ plataforma: 'android', adreca: TESTIMONI, caducaMs: null, gest: true }]]);
+  });
+
+  test('K2-CLR13-01-02 · un altre codi d’error del canal es propaga: error, sense preguntar ni registrar', async () => {
+    const connector = connectorFals();
+    connector.metodes.createChannel.mockImplementation(() => Promise.reject(Object.assign(new Error('canal'), { code: 'X' })));
+    const { nucli } = nucliFals({ connector });
+    await expect(creaAvisosPushNatius({ nucli }).preparaCanal()).rejects.toMatchObject({ code: 'X' });
+    const desa = vi.fn(async () => {});
+    expect(await adaptadorPushNatiuPerAlRegistre(undefined, { nucli }).activa({ desa, ambit: 'persona-a' })).toEqual({ estat: ESTAT_PUSH_NATIU.ERROR });
+    expect(connector.metodes.requestPermissions).not.toHaveBeenCalled();
+    expect(connector.metodes.register).not.toHaveBeenCalled();
+    expect(desa).not.toHaveBeenCalled();
+  });
 });
 
 /* B8C-4 · De punta a punta amb el registre neutre de veres: el que veurà la

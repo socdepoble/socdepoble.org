@@ -124,6 +124,27 @@ test('encastada en una pàgina d’un altre no envia res al nostre comptador', (
   expect(registraEsdeveniment('connectar', null, { cfg }).motiu).toBe('amfitrio');
 });
 
+/* K12-CL-R2.3-06 · RouteTelemetria declara des d'un import(), ja fora del tros
+   d'arrencada. Un mòdul acabat d'avaluar (el que carrega useAccions abans que
+   arribe la declaració) compta com a encastat: el valor segur. Cap Connectar
+   d'un amfitrió no avança la declaració ni arriba al nostre comptador; el seu
+   window.umami, si en porta, continua rebent els esdeveniments. */
+test('abans de cap declaració compta com a encastada: cap esdeveniment avança RouteTelemetria', async () => {
+  vi.resetModules();
+  const fresc = await import('./telemetria.js');
+  expect(fresc.registraEsdeveniment('connectar', null, { cfg })).toMatchObject({ enviat: false, motiu: 'encastada' });
+  expect(fresc.registraVisita('/mur', { cfg })).toMatchObject({ enviat: false, motiu: 'encastada' });
+  expect(window.fetch).not.toHaveBeenCalled();
+  fresc.declaraEncastada(true);
+  expect(fresc.registraEsdeveniment('connectar', null, { cfg }).motiu).toBe('encastada');
+  window.umami = { track: vi.fn() };
+  expect(fresc.registraEsdeveniment('connectar', null, { cfg }).motiu).toBe('amfitrio');
+  delete window.umami;
+  fresc.declaraEncastada(false);
+  expect(fresc.registraEsdeveniment('connectar', null, { cfg })).toMatchObject({ enviat: true, motiu: 'umami' });
+  expect(window.fetch).toHaveBeenCalledTimes(1);
+});
+
 test('la secció és el primer segment de la ruta', () => {
   expect(seccioActual('/notes/n1')).toBe('notes');
   expect(seccioActual('/')).toBe('inici');
