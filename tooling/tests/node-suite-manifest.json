@@ -340,7 +340,10 @@
     "tests/tractor-salut-wiki-i-skills.test.mjs",
     "tests/cartograf-som-de-poble.v1226.test.mjs",
     "tests/v1226-taxonomia-pagines-pglite.test.mjs",
-    "tests/wiki-skills-publicacio-v1226.test.mjs"
+    "tests/wiki-skills-publicacio-v1226.test.mjs",
+    "tests/c276-csp-produccio.test.mjs",
+    "tests/c276-seguretat-sql-pglite.test.mjs",
+    "tests/c276-sql34-adversarial.test.mjs"
   ],
   "files": [
     {
@@ -2963,6 +2966,21 @@
       "path": "tests/wiki-skills-publicacio-v1226.test.mjs",
       "suite": "primary",
       "reason": "v1.2.26 C26-4 (D4 B) · projecció pública de la Wiki, de les skills i d'llms.txt, i policia de vocabulari, amb un arbre sintètic temporal; cap lectura ni escriptura de public/ real."
+    },
+    {
+      "path": "tests/c276-csp-produccio.test.mjs",
+      "suite": "primary",
+      "reason": "C27-6: regressió determinista de seguretat de producció i PostgreSQL real local, sense omissions."
+    },
+    {
+      "path": "tests/c276-seguretat-sql-pglite.test.mjs",
+      "suite": "primary",
+      "reason": "C27-6: regressió determinista de seguretat de producció i PostgreSQL real local, sense omissions."
+    },
+    {
+      "path": "tests/c276-sql34-adversarial.test.mjs",
+      "suite": "primary",
+      "reason": "C27-6: regressió determinista de seguretat de producció i PostgreSQL real local, sense omissions."
     }
   ]
 }

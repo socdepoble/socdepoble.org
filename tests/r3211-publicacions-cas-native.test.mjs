@@ -90,16 +90,22 @@ test('R32.11 CAS general · native PostgreSQL independent sessions and transacti
     // qualsevol migració nova sense nomenar torna a fer caure la prova.
     // v1.2.26 · C26-3 · 20261126030500 (taxonomia de pàgines, IDEA-375) tampoc no és aplicada: el catàleg real és el 136
     // més eixes quatre, i el trinquet continua igual de tancat.
-    // v1.2.27 · 20261127010000 (baixa amb adjunt LSSI i fil retirat, cl27_1) tampoc no és aplicada: el catàleg real és el
-    // 136 més eixes cinc, nomenades una a una (llista exacta, sense cap tall de versions).
     const NOVES_V1225 = ['20261125010000', '20261125013000', '20261125020000'];
     const NOVES_V1226 = ['20261126030500'];
-    const NOVES_V1227 = ['20261127010000'];
-    const NOVES = [...NOVES_V1225, ...NOVES_V1226, ...NOVES_V1227];
+    // C27-6 afig una sola font revisada; esta prova històrica continua instal·lant el tall 136.
+    const C276 = ['20261126234500', '20261126234500_c276_capcalera_client_no_verificada.sql', 'ca9e0bbc71fc6c898ffc46b7a40697878a5c5b627e0c97222fa2c5905a5aaca6'];
+    const CL27 = ['20261127010000', '20261127010000_v1227_lssi_baixa_i_fil_retirat.sql', '1adffc39c9c503832344c965ad44adebe3fbbc5fa18ed52f5d5abc8220bd9bb3'];
+    const NOVES = [...NOVES_V1225, ...NOVES_V1226, C276[0], CL27[0]];
     const plaReal = creaPlaMigracions(), hydration = await preparaHidratacio();
-    assert.equal(plaReal.migrations.length, 136 + NOVES.length, 'cataleg141_incomplet');
+    const empremta = rows => sha256([...rows].sort((a, b) => Buffer.compare(Buffer.from(a.version), Buffer.from(b.version)))
+      .map(({ version, file, sha256: hash }) => `${version}\t${file}\t${hash}`).join('\n'));
+    assert.equal(plaReal.migrations.length, 136 + NOVES.length, 'cataleg142_incomplet');
+    assert.equal(empremta(plaReal.migrations), 'b65faa7c065108332c923964d762b06f8ca55a11376acec87fef1a0b55d625c7', 'cataleg142_fonts_drift');
+    assert.deepEqual(plaReal.migrations.filter(row => row.version === C276[0]).map(({ version, file, sha256: hash }) => [version, file, hash]), [C276], 'cataleg142_c276_drift');
+    assert.deepEqual(plaReal.migrations.filter(row => row.version === CL27[0]).map(({ version, file, sha256: hash }) => [version, file, hash]), [CL27], 'cataleg142_cl27_drift');
     for (const version of NOVES) assert.ok(plaReal.migrations.some(row => row.version === version), `cataleg_noves_absent:${version}`);
     const plan = { ...plaReal, migrations: plaReal.migrations.filter(row => !NOVES.includes(row.version)) };
+    assert.equal(empremta(plan.migrations), '28ebf52fee2073de63f15cb203a68deb6b0f0b87e59db34f3dca09f99475d2c3', 'cataleg136_fonts_drift');
     // v1.2.22 · R32.42 afig tres fonts NO aplicades (20261122160000, 20261122160200 i 20261122160300): 129 en total.
     // v1.2.23 · L4-10 i M3-01 (ordre del Mestre 261123) · R32.44 (20261122230000) i R32.46 (20261123010000), també NO
     // aplicades, porten el catàleg a 131; es compten amb les tres R32.42 i les 126 d'abans no canvien.

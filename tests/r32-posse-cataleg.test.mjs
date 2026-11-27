@@ -45,10 +45,11 @@ const rows135=creaPlaMigracions().migrations.filter(row=>comparaVersions(row.ver
 const rows136=creaPlaMigracions().migrations.filter(row=>comparaVersions(row.version,'20261124174000')<=0);
 // v1.2.26 · C26-3 · El 139 es fixa fins a 20261125020000; el complet real passa a 140 amb 20261126030500 (IDEA-375, NO aplicada).
 const rows139=creaPlaMigracions().migrations.filter(row=>comparaVersions(row.version,'20261125020000')<=0);
-// v1.2.27 · El 140 es fixa fins a 20261126030500; el complet real passa a 141 amb 20261127010000 (NO aplicada). El tall
-// es fa amb comparaVersions, com els anteriors: una comparació de cadenes barreja les versions de 10 i de 14 xifres.
+// El 140 continua sent el tall històric de v1.2.26; C27-6 només afig el catàleg local141.
 const rows140=creaPlaMigracions().migrations.filter(row=>comparaVersions(row.version,'20261126030500')<=0);
-const rows141=creaPlaMigracions().migrations;
+const rows142=creaPlaMigracions().migrations;
+const rows141=rows142.filter(row=>row.version!=='20261127010000');
+const rows141Claude=rows142.filter(row=>row.version!=='20261126234500');
 // El 120 del kit R32.5 de Codex: els 119 d'R32.2 més 20261117140000, sense 20261117150000.
 const kitR325=rows121.filter(row=>row.version!=='20261117150000');
 const r32=new Set(['20261116170000','20261116170100','20261116170200']);
@@ -115,9 +116,12 @@ const PIN139='139:319f92aa32c1b9f0db18c097d377b8bf44a6ebcd347dd425369d1b43635ab8
 // v1.2.26 · C26-3 · 140 calculat amb el ledgerHash d'esta prova sobre els bytes finals de 20261126030500, després de les esmenes del
 // Lot C1-3 (frontera canònica del Mur, AAL2 en línia, bloqueig per pàgina i normalització al servidor).
 const PIN140='140:135082b7d28375bc1a78355c011d437594b7c9dd08b10026945a54392d17b6e1';
-// v1.2.27 · 141 calculat amb el ledgerHash d'esta prova sobre els bytes de 20261127010000 (baixa amb adjunt protegit per
-// LSSI i fil retirat, que redefinix private.xat_adjunt_protegit_lssi; NO aplicada).
-const PIN141='141:5b4e4aa28af62a3264f5d8dbc0cc84f1ec021f45899ba558093f028f3622b4ba';
+// C27-6: proposta local exacta, sense afirmar cap migració ni release publicada.
+const PIN141='141:d35337444d705541e0920ab01288fc411ed1c9c9e3826e4b9314b5a1e4affb22';
+const PIN141_CLAUDE='141:5b4e4aa28af62a3264f5d8dbc0cc84f1ec021f45899ba558093f028f3622b4ba';
+const PIN142='142:b65faa7c065108332c923964d762b06f8ca55a11376acec87fef1a0b55d625c7';
+const C276_SOURCE={version:'20261126234500',file:'20261126234500_c276_capcalera_client_no_verificada.sql',sha256:'ca9e0bbc71fc6c898ffc46b7a40697878a5c5b627e0c97222fa2c5905a5aaca6'};
+const HISTORICAL_PINS=[...oldPins,PIN119,PIN120,PIN121,PIN123,PIN124,PIN125,PIN126,PIN129,PIN131,PIN135,PIN136,PIN139,PIN140];
 // El 140 amb els bytes del kit C26-3 d'abans de les esmenes (fuita de la frontera del Mur i AAL1 a Producció): no és canònic.
 const PIN140_KIT_C26_3='140:74b38f29a52d54d6cea8eebe26c71d4a9f0d081c137ce1166fcfdf73c6dfecc2';
 const PIN132_FASE1='132:4453fe0aead2ba990e8aaccd55d30e1872031a3cf52c0d3b7f4c1badc1ebc79f';
@@ -225,7 +229,7 @@ test('v1.2.23 · R32.44 i R32.46 afigen només les seues dues migracions, conser
   ['20261123010000','20261123010000_r3246_quota_owner_id.sql','f704d3995c9f7173c849a8f01e74ebabbe4184d80dbebde9737857dbd5269bc4']
  ]);
  assert.equal(rows131.length,131);assert.equal(`131:${ledgerHash(rows131)}`,PIN131);
- assert.deepEqual(pins,[...oldPins,PIN119,PIN120,PIN121,PIN123,PIN124,PIN125,PIN126,PIN129,PIN131,PIN135,PIN136,PIN139,PIN140,PIN141]);
+ assert.deepEqual(pins.slice(0,HISTORICAL_PINS.length),HISTORICAL_PINS);
  assert.equal(pins.includes(PIN132_FASE1),false);
  assert.equal(pins.includes(PIN131_ABANS_GAUNTLET_R1),false);
  assert.equal(pins.includes(PIN131_GAUNTLET_R1),false);
@@ -260,7 +264,7 @@ test('v1.2.25 · C1, C2 i C16 afigen només les migracions 137, 138 i 139, conse
  ]);
  assert.equal(rows139.length,139);assert.equal(`139:${ledgerHash(rows139)}`,PIN139);
  assert.equal(rows136.length,136);assert.equal(`136:${ledgerHash(rows136)}`,PIN136);
- assert.equal(pins.at(-3),PIN139,'el complet 139 es conserva just abans del 140');
+ assert.equal(pins.slice(0,HISTORICAL_PINS.length).at(-2),PIN139,'el complet 139 es conserva just abans del 140 històric');
  assert.equal(pins.some(pin=>pin.startsWith('137:')||pin.startsWith('138:')),false,'cap 137 ni 138 intermedi');
 });
 
@@ -272,23 +276,54 @@ test('v1.2.26 afig només la 140, conserva el 139 exacte i fixa el complet exact
  ]);
  assert.equal(rows140.length,140);assert.equal(`140:${ledgerHash(rows140)}`,PIN140);
  assert.equal(rows139.length,139);assert.equal(`139:${ledgerHash(rows139)}`,PIN139);
- assert.equal(pins.at(-2),PIN140,'el complet 140 es conserva just abans del 141');
+ assert.equal(pins.slice(0,HISTORICAL_PINS.length).at(-1),PIN140,'el complet 140 és l’últim pin del tall històric');
  assert.equal(pins.includes(PIN140_KIT_C26_3),false,'el 140 del kit, d’abans de les esmenes, no és cap pin');
  for(const abans of['20261125020000','2610061448'])assert.ok(ordre.restriccions.some(r=>r.abans===abans&&r.despres==='20261126030500'),`${abans} abans de 20261126030500`);
 });
 
-test('v1.2.27 afig només la 141, conserva el 140 exacte i fixa el complet exacte 141',()=>{
+test('C27-6 conserva24 pins historics i els dos141 exactes dins la composicio142 de27 pins',()=>{
  const added=rows141.filter(row=>!rows140.some(previous=>previous.version===row.version));
- assert.deepEqual(added.map(({version,file,sha256})=>[version,file,sha256]),[
-  ['20261127010000','20261127010000_v1227_lssi_baixa_i_fil_retirat.sql','1adffc39c9c503832344c965ad44adebe3fbbc5fa18ed52f5d5abc8220bd9bb3']
- ]);
- assert.equal(rows141.length,141);assert.equal(`141:${ledgerHash(rows141)}`,PIN141);
- assert.equal(rows140.length,140);assert.equal(`140:${ledgerHash(rows140)}`,PIN140);
- assert.equal(pins.at(-1),PIN141,'el complet 141 és l’últim pin');
+ assert.deepEqual(added.map(({version,file,sha256})=>({version,file,sha256})),[C276_SOURCE]);
+ assert.equal(rows141.length,141);
+ assert.equal(new Set(rows141.map(row=>row.version)).size,141);
+ assert.equal(`141:${ledgerHash(rows141)}`,PIN141);
+ assert.equal(HISTORICAL_PINS.length,24);
+ assert.deepEqual(pins,[...HISTORICAL_PINS,PIN141_CLAUDE,PIN141,PIN142]);
 });
 
-test('the real installer accepts 114,116,119,120,121,123,124,125,126,129,131,135,136,139,140,141 and rejects exact-count drift, the R32.5 kit 120 and every 117 profile',async()=>{
- for(const entries of[historical,base116,rows,rows120,rows121,rows123,rows124,rows125,rows126,rows129,rows131,rows135,rows136,rows139,rows140,rows141])assert.equal(await verificaEsquemaPosseNodeZero({db:{query:async()=>ready(entries)}}),true);
+test('INT2: conserva141Claude exacte i nomes la composicio142 coneguda',()=>{
+ const source={version:'20261127010000',file:'20261127010000_v1227_lssi_baixa_i_fil_retirat.sql',sha256:'1adffc39c9c503832344c965ad44adebe3fbbc5fa18ed52f5d5abc8220bd9bb3'};
+ assert.deepEqual(rows141Claude.filter(row=>!rows140.some(old=>old.version===row.version)).map(({version,file,sha256})=>({version,file,sha256})),[source]);
+ assert.equal(rows141Claude.length,141);assert.equal(`141:${ledgerHash(rows141Claude)}`,PIN141_CLAUDE);
+ assert.equal(rows142.length,142);assert.equal(`142:${ledgerHash(rows142)}`,PIN142);
+ assert.equal(pins.length,27);assert.equal(new Set(pins).size,27);
+});
+
+function invalid141Ledgers(){
+ const mutate=(field,value)=>rows141.map(row=>row.version===C276_SOURCE.version?{...row,[field]:value}:row);
+ return[
+  mutate('sha256','0'.repeat(64)),
+  mutate('file','20261126234500_unknown.sql'),
+  mutate('version','20261126234501'),
+  [...rows141,{version:'20261126234501',file:'20261126234501_unknown.sql',sha256:'f'.repeat(64)}]
+ ];
+}
+
+test('the real installer accepts preserved ledgers through 140 and exact local 141, and rejects source/count drift, the R32.5 kit 120 and every 117 profile',async()=>{
+ for(const entries of[historical,base116,rows,rows120,rows121,rows123,rows124,rows125,rows126,rows129,rows131,rows135,rows136,rows139,rows140,rows141Claude,rows141,rows142])assert.equal(await verificaEsquemaPosseNodeZero({db:{query:async()=>ready(entries)}}),true);
+ // Ni mateix recompte amb una font canviada, ni142 desconegut, ni intercanvi de compte/hash140/141.
+ for(const state of[...invalid141Ledgers().map(ready),{...ready(rows141),migrations:140},{...ready(rows140),migrations:141},{...ready(rows141),migrations:142}])await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>state}}),/posse_schema_drift/);
+ // INT2: els dos141 i142 requerixen fonts exactes; cap142 o143 desconegut.
+ for(const entries of[rows141Claude,rows142]){
+  for(const version of['20261126234500','20261127010000']){
+   if(!entries.some(row=>row.version===version))continue;
+   for(const field of['version','file','sha256']){
+    const corrupt=entries.map(row=>row.version===version?{...row,[field]:field==='sha256'?'0'.repeat(64):field==='version'?'20990101000000':'20990101000000_unknown.sql'}:row);
+    await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>ready(corrupt)}}),/posse_schema_drift/);
+   }
+  }
+ }
+ for(const state of[{...ready(rows142),migrations:141},{...ready(rows141Claude),migrations:140},{...ready(rows141Claude),migrations:142},ready([...rows142,{version:'20990101000000',file:'20990101000000_unknown.sql',sha256:'f'.repeat(64)}])])await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>state}}),/posse_schema_drift/);
  // v1.2.24 · el 135 exacte; cap 132, 133 ni 134 intermedi (ni el 132 de la Fase 1, el 131 més 20261124030000 sola).
  for(const omet of[['20261124033000'],['20261123233000','20261124033000'],['20261123233000','20261124030000','20261124033000'],['20261123180000','20261123233000','20261124033000']])await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>ready(rows135.filter(row=>!omet.includes(row.version)))}}),/posse_schema_drift/);
  await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>({...ready(rows135),migrations:134})}}),/posse_schema_drift/);
@@ -299,9 +334,6 @@ test('the real installer accepts 114,116,119,120,121,123,124,125,126,129,131,135
  // v1.2.26 · el 140 exacte: ni un byte de 20261126030500, ni el 140 del kit d'abans de les esmenes, ni un recompte desplaçat.
  const corrupt140=structuredClone(rows140);corrupt140.find(row=>row.version==='20261126030500').sha256='0'.repeat(64);
  for(const state of[ready(corrupt140),{...ready(rows140),migrationLedgerSha256:PIN140_KIT_C26_3.split(':')[1]},{...ready(rows140),migrations:139},{...ready(rows139),migrations:140}])await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>state}}),/posse_schema_drift/);
- // v1.2.27 · el 141 exacte: ni un byte de 20261127010000 ni un recompte desplaçat.
- const corrupt141=structuredClone(rows141);corrupt141.find(row=>row.version==='20261127010000').sha256='0'.repeat(64);
- for(const state of[ready(corrupt141),{...ready(rows141),migrations:140},{...ready(rows140),migrations:141}])await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>state}}),/posse_schema_drift/);
  // v1.2.23 · el 131 exacte; un byte, un recompte o un 130 intermedi (només R32.44 o només R32.46) no s'accepten, ni el 129 de la v1.2.22.
  const corrupt131=structuredClone(rows131);corrupt131.find(row=>row.version==='20261123010000').sha256='0'.repeat(64);
  for(const state of[ready(corrupt131),{...ready(rows131),migrations:129},{...ready(rows129),migrations:131},{...ready(rows129),migrationLedgerSha256:PIN129_V1222.split(':')[1]},{...ready(rows131),migrationLedgerSha256:PIN131_ABANS_GAUNTLET_R1.split(':')[1]},{...ready(rows131),migrationLedgerSha256:PIN131_GAUNTLET_R1.split(':')[1]},{...ready(rows129),migrationLedgerSha256:PIN129_ABANS_GAUNTLET_R2.split(':')[1]}])await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>state}}),/posse_schema_drift/);
@@ -333,11 +365,15 @@ test('PostgreSQL evaluates the actual install guard for both preserved and full 
     await db.exec('truncate node0.schema_migrations');
     for(const {version,file,sha256} of entries)await db.query('insert into node0.schema_migrations values($1,$2,$3)',[version,file,sha256]);
   };
-  for(const entries of[historical,base116,rows,rows120,rows121,rows123,rows124,rows125,rows126,rows129,rows131,rows135,rows136,rows139,rows140,rows141]){
+  for(const entries of[historical,base116,rows,rows120,rows121,rows123,rows124,rows125,rows126,rows129,rows131,rows135,rows136,rows139,rows140,rows141Claude,rows141,rows142]){
     await carrega(entries);
     await db.exec(guard);
     assert.equal((await db.query('select count(*)::int n from node0.schema_migrations')).rows[0].n,entries.length);
     await db.query("update node0.schema_migrations set sha256=repeat('0',64) where version=$1",[entries.at(-1).version]);
+    await assert.rejects(db.exec(guard),/posse_install_guard/);
+  }
+  for(const entries of invalid141Ledgers()){
+    await carrega(entries);
     await assert.rejects(db.exec(guard),/posse_install_guard/);
   }
   await carrega(senseR31);

@@ -1,0 +1,1417 @@
+{
+  "schema": "sdp.c276.sql34.v1",
+  "notAnAllowlist": true,
+  "sources": [
+    {
+      "id": 1,
+      "path": "supabase/migrations/2609261500_identitat_perfil_f1.sql",
+      "sha256": "ea027c9612a9fedd4800195fd60994ecc153e9b7afc6e99e5e49e83fae860734",
+      "classes": [
+        "ddl-identificador",
+        "exportacio-using"
+      ],
+      "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat. Recursos i predicats de CASE/llista constants; identitat auth.uid() vinculada amb EXECUTE USING, no amb text.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP; EXECUTE dins de funció: public.exporta_les_meues_dades(). Context, SECURITY DEFINER/INVOKER, search_path, auth i grants consten individualment en executeSites/sourceAclStatements. La cadena pot haver substituït versions històriques; no totes continuen actives.",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/exportacio-federacio-postgres.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "f66e0db667828d2863e0f84abbf9b77c322a5e0c87203e473e13580381b85155",
+          "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat. Recursos i predicats de CASE/llista constants; identitat auth.uid() vinculada amb EXECUTE USING, no amb text."
+        },
+        {
+          "kind": "function",
+          "signature": "public.exporta_les_meues_dades()",
+          "securityDefiner": true,
+          "searchPath": {
+            "present": true,
+            "segur": true
+          },
+          "sourceAuthPredicates": [
+            "v_uid       uuid := (select auth.uid());",
+            "if v_uid is null then",
+            "and ((storage.foldername(o.name))[2] = v_uid::text",
+            "or (cardinality(storage.foldername(o.name)) = 1 and (storage.foldername(o.name))[1] = v_uid::text));",
+            "using v_uid;",
+            "from auth.users u where u.id = v_uid),",
+            "'perfil', (select to_jsonb(p) from public.profiles p where p.id = v_uid),",
+            "from private.baixes b where b.user_id = v_uid),",
+            "where m.user_id = v_uid), '[]'::jsonb),",
+            "'creada_per_mi', o.created_by = v_uid) order by m.created_at)",
+            "where m.user_id = v_uid), '[]'::jsonb),",
+            "from public.organization_claims c where c.user_id = v_uid), '[]'::jsonb),",
+            "from public.user_platform_roles r where r.user_id = v_uid), '[]'::jsonb),",
+            "from public.section_submissions s where s.owner_user_id = v_uid), '[]'::jsonb),",
+            "from public.notes n where n.owner_user_id = v_uid), '[]'::jsonb),",
+            "from public.consentiments c where c.user_id = v_uid), '[]'::jsonb),",
+            "'creada_per_mi', f.creat_per = v_uid) order by f.creat_al)",
+            "where p.usuari_id = v_uid), '[]'::jsonb),",
+            "from public.xat_missatges m where m.usuari_id = v_uid), '[]'::jsonb),",
+            "from public.xat_lectures l where l.usuari_id = v_uid), '[]'::jsonb)),"
+          ],
+          "sourceBodySha256": "85652add395c35bb473db03097da73008e33b0be0254d8564e2a86456a42d2ff",
+          "using": true,
+          "statementSha256": "87e943e0f4e79a985e834fbf86587dac24a22f84d5b591d77041192b19f4ee46",
+          "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat. Recursos i predicats de CASE/llista constants; identitat auth.uid() vinculada amb EXECUTE USING, no amb text."
+        }
+      ],
+      "sourceAclStatements": [
+        "grant update (lema, presentacio_html, hero_url) on table public.profiles to authenticated",
+        "grant select (logo_url, hero_url, presentacio_html) on table public.organizations to anon, authenticated",
+        "grant update (logo_url, hero_url, presentacio_html) on table public.organizations to authenticated",
+        "revoke all on table public.organization_directory from public, anon, authenticated",
+        "grant select on table public.organization_directory to anon, authenticated",
+        "revoke execute on function public.list_my_organizations(uuid) from public, anon",
+        "grant execute on function public.list_my_organizations(uuid) to authenticated",
+        "revoke execute on function public.trg_force_submission_author() from public, anon, authenticated",
+        "revoke execute on function public.pot_signar_com_organitzacio(uuid) from public, anon",
+        "grant execute on function public.pot_signar_com_organitzacio(uuid) to authenticated",
+        "revoke execute on function public.section_submissions_conserva_creacio() from public, anon, authenticated",
+        "revoke all on table public.politiques_privacitat from public, anon, authenticated",
+        "grant select on table public.politiques_privacitat to anon, authenticated",
+        "revoke execute on function private.politiques_immutables() from public, anon, authenticated",
+        "revoke all on table public.consentiments from public, anon, authenticated",
+        "grant select (id, user_id, tipus, versio_politica, accio, origen, text_sha256, creat_al)\n  on table public.consentiments to authenticated",
+        "revoke all on table private.consentiments_bloquejats from public, anon, authenticated",
+        "revoke execute on function private.consentiments_immutables() from public, anon, authenticated",
+        "revoke execute on function private.capcalera_client(text) from public, anon, authenticated",
+        "revoke execute on function private.hash_subjecte(text) from public, anon, authenticated",
+        "revoke execute on function private.versio_vigent() from public, anon, authenticated",
+        "revoke execute on function private.anota_consentiment(uuid, text, text, text, text, text) from public, anon, authenticated",
+        "revoke execute on function public.registra_consentiment(text, text) from public, anon",
+        "grant execute on function public.registra_consentiment(text, text) to authenticated",
+        "revoke execute on function public.revoca_consentiment(text) from public, anon",
+        "grant execute on function public.revoca_consentiment(text) to authenticated",
+        "revoke execute on function public.estat_consentiment() from public, anon",
+        "grant execute on function public.estat_consentiment() to authenticated",
+        "revoke all on table private.incidencies_alta from public, anon, authenticated",
+        "revoke execute on function private.anota_incidencia_alta(uuid, text, text) from public, anon, authenticated",
+        "revoke execute on function private.nom_d_alta(jsonb) from public, anon, authenticated",
+        "revoke execute on function private.url_https_o_null(text) from public, anon, authenticated",
+        "revoke execute on function private.resol_poble_alta(text, boolean) from public, anon, authenticated",
+        "revoke execute on function public.handle_new_user() from public, anon, authenticated",
+        "revoke execute on function public.completa_la_meua_alta(uuid) from public, anon",
+        "grant execute on function public.completa_la_meua_alta(uuid) to authenticated",
+        "revoke all on table private.baixes from public, anon, authenticated",
+        "revoke all on table private.purga_storage_pendent from public, anon, authenticated",
+        "revoke execute on function private.claus_personals_payload(jsonb, text) from public, anon, authenticated",
+        "revoke execute on function public.exporta_les_meues_dades() from public, anon",
+        "grant execute on function public.exporta_les_meues_dades() to authenticated",
+        "revoke execute on function public.estat_baixa() from public, anon",
+        "grant execute on function public.estat_baixa() to authenticated",
+        "revoke execute on function public.demana_baixa(text) from public, anon",
+        "grant execute on function public.demana_baixa(text) to authenticated",
+        "revoke execute on function public.cancela_baixa() from public, anon",
+        "grant execute on function public.cancela_baixa() to authenticated",
+        "revoke execute on function public.membres_del_poble(uuid, text, integer) from public, anon",
+        "grant execute on function public.membres_del_poble(uuid, text, integer) to authenticated",
+        "revoke execute on function private.purga_una_baixa(uuid) from public, anon, authenticated",
+        "revoke execute on function private.purga_baixes_vencudes(integer) from public, anon, authenticated"
+      ]
+    },
+    {
+      "id": 2,
+      "path": "supabase/migrations/2609281500_lema_entradilla_256.sql",
+      "sha256": "661430a1daa9931f67871a0b9659f092bbfe08c0486a23611fa9671eaaf41605",
+      "classes": [
+        "ddl-identificador"
+      ],
+      "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "2e5dff9a62ce8f5f04195cfc00d22dd134bb9a7443333122b9f7efd35a0efe9f",
+          "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "ad4411bddcbcb5cde7f870664f50d8a5b4b3285de6fbfa994019bbe769b15eeb",
+          "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke execute on function public.create_organization(uuid, text, text, text, text, text, uuid) from public",
+        "revoke execute on function public.create_organization(uuid, text, text, text, text, text, uuid) from anon",
+        "grant execute on function public.create_organization(uuid, text, text, text, text, text, uuid) to authenticated"
+      ]
+    },
+    {
+      "id": 3,
+      "path": "supabase/migrations/2610042350_convergencia_perfil_i_create_organization.sql",
+      "sha256": "aceaa78f2a63b6e4732c4ec6c9c427ba38b29dd8b09a59cc15d0514bdfc873d5",
+      "classes": [
+        "ddl-identificador",
+        "signatura-cataleg"
+      ],
+      "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat. Nom format %I i arguments retornats per pg_get_function_identity_arguments; PostgreSQL cita els tipus. Nom/signatura canònics separats.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "7dd9a96c0e75634e1007afa37bce8eb0e81a656308dc6dee851075e16ffce08f",
+          "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat. Nom format %I i arguments retornats per pg_get_function_identity_arguments; PostgreSQL cita els tipus. Nom/signatura canònics separats."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "dac7e23dc7f16ea1f069cb0a38f7d42e91ca849828227bcbb45b8f59d97fe230",
+          "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat. Nom format %I i arguments retornats per pg_get_function_identity_arguments; PostgreSQL cita els tipus. Nom/signatura canònics separats."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 4,
+      "path": "supabase/migrations/2610090100_convergencia_xat_de_pagina.sql",
+      "sha256": "a7382c1358cc613bef22dbf85e7a0844b8bfb7de4122e8b339e1b1f316eedc9b",
+      "classes": [
+        "signatura-cataleg"
+      ],
+      "parameterFlow": "Nom format %I i arguments retornats per pg_get_function_identity_arguments; PostgreSQL cita els tipus. Nom/signatura canònics separats.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "dac7e23dc7f16ea1f069cb0a38f7d42e91ca849828227bcbb45b8f59d97fe230",
+          "parameterFlow": "Nom format %I i arguments retornats per pg_get_function_identity_arguments; PostgreSQL cita els tipus. Nom/signatura canònics separats."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke execute on function public.obri_fil_de_pagina(uuid, text, text, text) from public, anon",
+        "grant execute on function public.obri_fil_de_pagina(uuid, text, text, text) to authenticated"
+      ]
+    },
+    {
+      "id": 5,
+      "path": "supabase/migrations/2610160250_perfil_update_propi.sql",
+      "sha256": "332e98c42365c4bc4fd3d4cd7506683339bbd50020e06717f526649e3b878435",
+      "classes": [
+        "ddl-identificador"
+      ],
+      "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "7dd9a96c0e75634e1007afa37bce8eb0e81a656308dc6dee851075e16ffce08f",
+          "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 6,
+      "path": "supabase/migrations/2610241410_exporta_dades_moderacio.sql",
+      "sha256": "5bcbf818f105910f5bfefccb68b9ba888f3b4b30d40a9d24dcf28e1fba9ac75b",
+      "classes": [
+        "exportacio-using"
+      ],
+      "parameterFlow": "Recursos i predicats de CASE/llista constants; identitat auth.uid() vinculada amb EXECUTE USING, no amb text.",
+      "authority": "EXECUTE dins de funció: public.exporta_les_meues_dades(). Context, SECURITY DEFINER/INVOKER, search_path, auth i grants consten individualment en executeSites/sourceAclStatements. La cadena pot haver substituït versions històriques; no totes continuen actives.",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/exportacio-federacio-postgres.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "function",
+          "signature": "public.exporta_les_meues_dades()",
+          "securityDefiner": true,
+          "searchPath": {
+            "present": true,
+            "segur": true
+          },
+          "sourceAuthPredicates": [
+            "v_uid       uuid := (select auth.uid());",
+            "if v_uid is null then",
+            "and ((storage.foldername(o.name))[2] = v_uid::text",
+            "or (cardinality(storage.foldername(o.name)) = 1 and (storage.foldername(o.name))[1] = v_uid::text));",
+            "using v_uid;",
+            "-- v_uid. De qui t'ha",
+            "from public.denuncies d where d.denunciant = v_uid), '[]'::jsonb),",
+            "from public.denuncies d where d.denunciant is distinct from v_uid",
+            "and ((d.autor_tipus = 'persona' and d.autor_id = v_uid::text)",
+            "or (d.objecte_tipus = 'persona' and d.objecte_id = v_uid::text)",
+            "select s.id::text from public.section_submissions s where s.owner_user_id = v_uid))",
+            "select m.id::text from public.xat_missatges m where m.usuari_id = v_uid))))),",
+            "from public.bloquejos b where b.bloquejador = v_uid), '[]'::jsonb),",
+            "from private.normes_acceptades n where n.usuari_id = v_uid), '[]'::jsonb));",
+            "from public.xat_adjunts a where a.usuari_id = v_uid;",
+            "from public.seguiments s where s.seguidor = v_uid and s.deixat_al is null), '[]'::jsonb),",
+            "'total_seguidors', (select count(*) from public.seguiments s where s.seguit_persona = v_uid and s.deixat_al is null));",
+            "select a.desat_al from private.autoritzacions_apple a where a.user_id = v_uid));",
+            "from auth.users u where u.id = v_uid),",
+            "'perfil', (select to_jsonb(p) from public.profiles p where p.id = v_uid),",
+            "from private.baixes b where b.user_id = v_uid),",
+            "where m.user_id = v_uid), '[]'::jsonb),",
+            "'creada_per_mi', o.created_by = v_uid) order by m.created_at)",
+            "where m.user_id = v_uid), '[]'::jsonb),",
+            "from public.organization_claims c where c.user_id = v_uid), '[]'::jsonb),",
+            "from public.user_platform_roles r where r.user_id = v_uid), '[]'::jsonb),",
+            "from public.section_submissions s where s.owner_user_id = v_uid), '[]'::jsonb),",
+            "from public.notes n where n.owner_user_id = v_uid), '[]'::jsonb),",
+            "from public.consentiments c where c.user_id = v_uid), '[]'::jsonb),",
+            "'creada_per_mi', f.creat_per = v_uid) order by f.creat_al)",
+            "where p.usuari_id = v_uid), '[]'::jsonb),",
+            "'esborrat_per_mi', coalesce(m.esborrat_per = v_uid, false),",
+            "from public.xat_missatges m where m.usuari_id = v_uid), '[]'::jsonb),",
+            "from public.xat_lectures l where l.usuari_id = v_uid), '[]'::jsonb)),"
+          ],
+          "sourceBodySha256": "4a91f4b7f4ad63f6ff3d14ac6552676afd217c4003141bfdd0ff805e922ad7f3",
+          "using": true,
+          "statementSha256": "87e943e0f4e79a985e834fbf86587dac24a22f84d5b591d77041192b19f4ee46",
+          "parameterFlow": "Recursos i predicats de CASE/llista constants; identitat auth.uid() vinculada amb EXECUTE USING, no amb text."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on function public.exporta_les_meues_dades() from public, anon, authenticated, service_role",
+        "grant execute on function public.exporta_les_meues_dades() to authenticated"
+      ]
+    },
+    {
+      "id": 7,
+      "path": "supabase/migrations/2610311900_exporta_dades_filtre_servidor_rgpd.sql",
+      "sha256": "e48b2cab2a93d872c5f663882e35eeaf7ec91a1c9662d27fe2d3c0d3612ce356",
+      "classes": [
+        "exportacio-using-projeccio"
+      ],
+      "parameterFlow": "Taula i propietari de CASE constant; columnes del catàleg verificades i format %I; UUID amb USING. FK al compte i projecció tipada.",
+      "authority": "EXECUTE dins de funció: public.exporta_les_meues_dades(). Context, SECURITY DEFINER/INVOKER, search_path, auth i grants consten individualment en executeSites/sourceAclStatements. La cadena pot haver substituït versions històriques; no totes continuen actives.",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/exportacio-federacio-postgres.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "function",
+          "signature": "public.exporta_les_meues_dades()",
+          "securityDefiner": true,
+          "searchPath": {
+            "present": true,
+            "segur": true
+          },
+          "sourceAuthPredicates": [
+            "v_uid       uuid := (select auth.uid());",
+            "if v_uid is null then",
+            "and ((storage.foldername(o.name))[2] = v_uid::text",
+            "or (cardinality(storage.foldername(o.name)) = 1 and (storage.foldername(o.name))[1] = v_uid::text));",
+            "v_projeccio, v_taula, v_propietat) into v_files using v_uid;",
+            "-- v_uid. De qui t'ha",
+            "from public.denuncies d where d.denunciant = v_uid), '[]'::jsonb),",
+            "from public.denuncies d where d.denunciant is distinct from v_uid",
+            "and ((d.autor_tipus = 'persona' and d.autor_id = v_uid::text)",
+            "or (d.objecte_tipus = 'persona' and d.objecte_id = v_uid::text)",
+            "select s.id::text from public.section_submissions s where s.owner_user_id = v_uid))",
+            "select m.id::text from public.xat_missatges m where m.usuari_id = v_uid))))),",
+            "from public.bloquejos b where b.bloquejador = v_uid), '[]'::jsonb),",
+            "from private.normes_acceptades n where n.usuari_id = v_uid), '[]'::jsonb));",
+            "from public.xat_adjunts a where a.usuari_id = v_uid;",
+            "from public.seguiments s where s.seguidor = v_uid and s.deixat_al is null), '[]'::jsonb),",
+            "'total_seguidors', (select count(*) from public.seguiments s where s.seguit_persona = v_uid and s.deixat_al is null));",
+            "select a.desat_al from private.autoritzacions_apple a where a.user_id = v_uid));",
+            "from auth.users u where u.id = v_uid),",
+            "'perfil', (select to_jsonb(p) from public.profiles p where p.id = v_uid),",
+            "from private.baixes b where b.user_id = v_uid),",
+            "where m.user_id = v_uid), '[]'::jsonb),",
+            "'creada_per_mi', o.created_by = v_uid) order by m.created_at)",
+            "where m.user_id = v_uid), '[]'::jsonb),",
+            "from public.organization_claims c where c.user_id = v_uid), '[]'::jsonb),",
+            "from public.user_platform_roles r where r.user_id = v_uid), '[]'::jsonb),",
+            "from public.section_submissions s where s.owner_user_id = v_uid), '[]'::jsonb),",
+            "from public.notes n where n.owner_user_id = v_uid), '[]'::jsonb),",
+            "from public.consentiments c where c.user_id = v_uid), '[]'::jsonb),",
+            "'creada_per_mi', f.creat_per = v_uid) order by f.creat_al)",
+            "where p.usuari_id = v_uid), '[]'::jsonb),",
+            "'esborrat_per_mi', coalesce(m.esborrat_per = v_uid, false),",
+            "from public.xat_missatges m where m.usuari_id = v_uid), '[]'::jsonb),",
+            "from public.xat_lectures l where l.usuari_id = v_uid), '[]'::jsonb)),"
+          ],
+          "sourceBodySha256": "e1e946841e27ca9b9f955ed574a684102c4abf64ce2f9ef312bfcdbc9a85c647",
+          "using": true,
+          "statementSha256": "150d70609e1c2899e825ca34ae27b54f2b663aebff55001829ca794aaac7ebd6",
+          "parameterFlow": "Taula i propietari de CASE constant; columnes del catàleg verificades i format %I; UUID amb USING. FK al compte i projecció tipada."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on function public.exporta_les_meues_dades() from public, anon, authenticated, service_role",
+        "grant execute on function public.exporta_les_meues_dades() to authenticated"
+      ]
+    },
+    {
+      "id": 8,
+      "path": "supabase/migrations/2611011800_contracte_exportacio_federacio_v1.sql",
+      "sha256": "2dac4d38fc8c2b1258b604cd7a8731f1ba2301e1a4e2b58b598e542e480736b3",
+      "classes": [
+        "exportacio-using-projeccio"
+      ],
+      "parameterFlow": "Taula i propietari de CASE constant; columnes del catàleg verificades i format %I; UUID amb USING. FK al compte i projecció tipada.",
+      "authority": "EXECUTE dins de funció: private.exporta_federacio_v1(uuid). Context, SECURITY DEFINER/INVOKER, search_path, auth i grants consten individualment en executeSites/sourceAclStatements. La cadena pot haver substituït versions històriques; no totes continuen actives.",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/exportacio-federacio-postgres.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "function",
+          "signature": "private.exporta_federacio_v1(uuid)",
+          "securityDefiner": false,
+          "searchPath": {
+            "present": true,
+            "segur": true
+          },
+          "sourceAuthPredicates": [
+            "if p_uid is null or p_uid is distinct from (select auth.uid()) then",
+            "into v_files using p_uid;"
+          ],
+          "sourceBodySha256": "9dd9f5fe64b7748380b4e1d7ba7397e091dc96191ea1262e8c4b37bcc1ae5e7a",
+          "using": true,
+          "statementSha256": "255ce022f08c244127778b192d25d7ae8a1f5c87ed99895c15bec1a397c0771f",
+          "parameterFlow": "Taula i propietari de CASE constant; columnes del catàleg verificades i format %I; UUID amb USING. FK al compte i projecció tipada."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on function private.exporta_federacio_v1(uuid) from public, anon, authenticated, service_role",
+        "revoke all on function public.exporta_les_meues_dades() from public, anon, authenticated, service_role",
+        "grant execute on function public.exporta_les_meues_dades() to authenticated"
+      ]
+    },
+    {
+      "id": 9,
+      "path": "supabase/migrations/2611051930_edicio_publicacions_editorials.sql",
+      "sha256": "412f646519059dd476d3cb84bc684d114550f3ab6d437b5ec8d7c507621945ce",
+      "classes": [
+        "literal-using"
+      ],
+      "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP; EXECUTE dins de funció: public.admin_actualitza_publicacio_editorial(text,text,jsonb,int4,uuid). Context, SECURITY DEFINER/INVOKER, search_path, auth i grants consten individualment en executeSites/sourceAclStatements. La cadena pot haver substituït versions històriques; no totes continuen actives.",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/node0-r12-editorial.test.mjs",
+        "tests/uuid-editorial-authorship-boundary-r19.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "function",
+          "signature": "public.admin_actualitza_publicacio_editorial(text,text,jsonb,int4,uuid)",
+          "securityDefiner": true,
+          "searchPath": {
+            "present": true,
+            "segur": true
+          },
+          "sourceAuthPredicates": [
+            "if not coalesce((select private.es_superadmin()),false) then"
+          ],
+          "sourceBodySha256": "737ccfee7172cd215983f6dae395945f67f8b65055297d7e93bcab88d8402624",
+          "using": true,
+          "statementSha256": "ad1fa96e88b0b852416817fc357f28da0ffe3c228198704963d30c04af8f4c16",
+          "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "1f321f1044d5a7b7ad5de1e57c221ea6f8e88a289eed6697f6f651549b114fc8",
+          "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke execute on function public.admin_actualitza_publicacio_editorial(text,text,jsonb,integer,uuid) from public,anon",
+        "grant execute on function public.admin_actualitza_publicacio_editorial(text,text,jsonb,integer,uuid) to authenticated",
+        "revoke all on public.note_folders from public,anon,authenticated",
+        "grant select on public.note_folders to authenticated",
+        "revoke execute on function public.crea_carpeta_notes(text,uuid) from public,anon",
+        "grant execute on function public.crea_carpeta_notes(text,uuid) to authenticated"
+      ]
+    },
+    {
+      "id": 10,
+      "path": "supabase/migrations/2611080432_xat_lliurament_i_presencia.sql",
+      "sha256": "30bc060baeecb0de0c846a30e061acff132cc23165bd2cf7b4845a57edc90d48",
+      "classes": [
+        "literal-using"
+      ],
+      "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass.",
+      "authority": "EXECUTE dins de funció: private.xat_ritme_es_bot(uuid,uuid). Context, SECURITY DEFINER/INVOKER, search_path, auth i grants consten individualment en executeSites/sourceAclStatements. La cadena pot haver substituït versions històriques; no totes continuen actives.",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/xat-entrega-r24-postgres.test.mjs",
+        "tests/xat-r24-entrega-bots-per-fil-postgres.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "function",
+          "signature": "private.xat_ritme_es_bot(uuid,uuid)",
+          "securityDefiner": true,
+          "searchPath": {
+            "present": true,
+            "segur": true
+          },
+          "sourceAuthPredicates": [
+            "and private.xat_participant_vigent(f.id,p.usuari_id))'"
+          ],
+          "sourceBodySha256": "55ffa71b51d31bce4a2f8a6122eabe4ad3490fab95cc7dc92d8172e2b8e40718",
+          "using": true,
+          "statementSha256": "bf3da5ffbdad4c921489c7298d2f0d2021352850a3ea7a08f1b29931c04a402b",
+          "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on private.xat_presencia from public,anon,authenticated,service_role",
+        "revoke all on function private.xat_ritme_es_bot(uuid,uuid) from public,anon,authenticated,service_role",
+        "revoke all on function private.xat_ritme_autoritza(uuid) from public,anon,authenticated,service_role",
+        "revoke all on function public.xat_marca_rebut(uuid,bigint),public.xat_ritme(uuid),public.xat_presencia(uuid,uuid,bigint,boolean) from public,anon,authenticated,service_role",
+        "grant execute on function public.xat_marca_rebut(uuid,bigint),public.xat_ritme(uuid),public.xat_presencia(uuid,uuid,bigint,boolean) to authenticated"
+      ]
+    },
+    {
+      "id": 11,
+      "path": "supabase/migrations/2611110010_autoria_256_caracters.sql",
+      "sha256": "3171d203785c981120e06bfe6dd15a694bd0e22a4dbd6ad7727cf03054f10e18",
+      "classes": [
+        "ddl-identificador"
+      ],
+      "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "ae25ac8e8552df905fa53887ac2af935508497719b75d9409aa21c6f2911477c",
+          "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 12,
+      "path": "supabase/migrations/2611121430_mur_foraster_projeccio_publica_opcio_a.sql",
+      "sha256": "41a56b2467205746ebdfbd100e1020d8b094a3f4957a985d7dace3c8d1570512",
+      "classes": [
+        "ddl-identificador"
+      ],
+      "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "ce60027f9da6a0f99940cb5a38e7370791971942280a6ea4376dcad2b74b9e6a",
+          "parameterFlow": "Taules/columnes de llista literal o catàleg, interpolades amb format %I; cap valor HTTP concatenat."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on table private.mur_publicacions_revocades from public, anon, authenticated, service_role",
+        "revoke all on function private.mur_public_eligible(jsonb) from public, anon, authenticated, service_role",
+        "revoke all on function private.mur_text_public(text) from public, anon, authenticated, service_role",
+        "revoke select on table public.section_submissions from public, anon",
+        "revoke all on function private.mur_cataleg_public(jsonb) from public, anon, authenticated, service_role",
+        "revoke all on function public.llig_mur_public(uuid,text,integer,timestamptz,uuid) from public, anon, authenticated, service_role",
+        "grant execute on function public.llig_mur_public(uuid,text,integer,timestamptz,uuid) to anon, authenticated",
+        "revoke all on function private.copub_recurs(uuid,text,text) from public, anon, authenticated, service_role",
+        "revoke all on function private.mur_anti_resurreccio() from public, anon, authenticated, service_role",
+        "revoke all on function public.revoca_publicacio_mur(uuid,uuid) from public, anon, authenticated, service_role",
+        "grant execute on function public.revoca_publicacio_mur(uuid,uuid) to authenticated",
+        "revoke all on function private.mur_registra_esborrat() from public, anon, authenticated, service_role",
+        "revoke all on function private.mur_retira_des_de_nota() from public, anon, authenticated, service_role",
+        "revoke all on table private.mur_revocacions_notes from public, anon, authenticated, service_role",
+        "revoke all on function public.revoca_publicacio_de_nota(uuid,uuid,integer) from public, anon, authenticated, service_role",
+        "grant execute on function public.revoca_publicacio_de_nota(uuid,uuid,integer) to authenticated"
+      ]
+    },
+    {
+      "id": 13,
+      "path": "supabase/migrations/2611122200_mur_membres_i_actes_v2.sql",
+      "sha256": "398caea4799f6ddbd2011d0c12eec05dfe7067c0eee5b8a063d7abab3645bb0c",
+      "classes": [
+        "ddl-literal",
+        "expressio-cataleg"
+      ],
+      "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text. CHECK obtinguda amb pg_get_constraintdef d’una relació fixa, dins DO de manteniment; no és paràmetre RPC.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "cc0bdf416da42ea7792a0b5301eba2d02f760c2467835128c4cafd39574b93dd",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text. CHECK obtinguda amb pg_get_constraintdef d’una relació fixa, dins DO de manteniment; no és paràmetre RPC."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "f6e51225a586120e54b8f0c5a5ae7f782871a5908291e0f802d618baf456d870",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text. CHECK obtinguda amb pg_get_constraintdef d’una relació fixa, dins DO de manteniment; no és paràmetre RPC."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "fd4767f271f419d608b11bff98178b7bd10a103b6bd063827095adac78818213",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text. CHECK obtinguda amb pg_get_constraintdef d’una relació fixa, dins DO de manteniment; no és paràmetre RPC."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "251e26139032dd2cb85bbca1460cbe7319931d89354a56f2a4d3abfd6b7de776",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text. CHECK obtinguda amb pg_get_constraintdef d’una relació fixa, dins DO de manteniment; no és paràmetre RPC."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "ad0ec7c1343b329ce56683c0abfac684142a63cdbf3f6ddc9154f598092489a2",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text. CHECK obtinguda amb pg_get_constraintdef d’una relació fixa, dins DO de manteniment; no és paràmetre RPC."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on private.mur_actes_notes from public, anon, authenticated, service_role",
+        "revoke all on private.mur_operacions_notes from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_desvincula_compte() from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_actor_bloqueja(uuid,uuid) from public, anon, authenticated, service_role",
+        "revoke all on function private.mur_lector_ric(uuid) from public, anon, authenticated, service_role",
+        "revoke all on private.mur_bloquejos_opacs from public, anon, authenticated, service_role",
+        "revoke all on function private.mur_bloqueig_opac_orfe() from public, anon, authenticated, service_role",
+        "revoke all on function private.mur_bloqueig_opac(uuid,uuid,uuid) from public, anon, authenticated, service_role",
+        "revoke all on private.mur_denuncies_autoria from public, anon, authenticated, service_role",
+        "revoke all on function private.mur_membre_llegeix(public.section_submissions) from public, anon, authenticated, service_role",
+        "grant execute on function private.mur_membre_llegeix(public.section_submissions) to authenticated",
+        "grant select on public.section_submissions to authenticated",
+        "revoke select on public.section_submissions from public, anon",
+        "revoke all on function private.mur_titol_anon(text,jsonb) from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_payload_membres(jsonb) from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_fila_membre(public.section_submissions) from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_saneja_compartit() from public,anon,authenticated,service_role",
+        "revoke all on function public.llig_mur_membres(uuid,text,integer,timestamptz,uuid,uuid[],boolean) from public,anon,authenticated,service_role",
+        "grant execute on function public.llig_mur_membres(uuid,text,integer,timestamptz,uuid,uuid[],boolean) to authenticated",
+        "revoke all on function private.mur_es_isbn(text) from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_text_public(text) from public, anon, authenticated, service_role",
+        "revoke all on function public.llig_mur_public(uuid,text,integer,timestamptz,uuid,boolean) from public,anon,authenticated,service_role",
+        "grant execute on function public.llig_mur_public(uuid,text,integer,timestamptz,uuid,boolean) to anon,authenticated",
+        "revoke all on function public.denuncia_publicacio_mur(uuid,text,text) from public,anon,authenticated,service_role",
+        "grant execute on function public.denuncia_publicacio_mur(uuid,text,text) to anon,authenticated",
+        "revoke all on function public.bloqueja_publicacio_mur(uuid) from public,anon,authenticated,service_role",
+        "grant execute on function public.bloqueja_publicacio_mur(uuid) to authenticated",
+        "revoke all on function public.revoca_publicacio_mur(uuid,uuid) from public,anon,authenticated,service_role",
+        "grant execute on function public.revoca_publicacio_mur(uuid,uuid) to authenticated",
+        "revoke all on function private.mur_registra_esborrat() from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_cita_objecte(jsonb,text,text) from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_es_copia_publica(text) from public,anon,authenticated,service_role",
+        "revoke all on function private.referencia_storage_ugc(text,text,uuid) from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_encua_media_retirada() from public,anon,authenticated,service_role",
+        "revoke all on function private.guarda_storage_ugc_en_purga() from public, anon, authenticated, service_role",
+        "revoke all on function private.mur_conserva_copies_citades(jsonb,uuid) from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_nota_estat_veridic() from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_retira_des_de_nota() from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_acte_vinculat(uuid) from public,anon,authenticated,service_role",
+        "grant execute on function private.mur_acte_vinculat(uuid) to authenticated",
+        "revoke all on function public.publica_nota_al_mur(uuid,uuid,text,jsonb,integer,uuid) from public,anon,authenticated,service_role",
+        "grant execute on function public.publica_nota_al_mur(uuid,uuid,text,jsonb,integer,uuid) to authenticated",
+        "revoke all on function public.revoca_publicacio_de_nota(uuid,uuid,integer,uuid) from public,anon,authenticated,service_role",
+        "grant execute on function public.revoca_publicacio_de_nota(uuid,uuid,integer,uuid) to authenticated",
+        "revoke all on function public.revoca_publicacio_de_nota(uuid,uuid,integer) from public,anon,authenticated,service_role",
+        "grant execute on function public.revoca_publicacio_de_nota(uuid,uuid,integer) to authenticated",
+        "revoke execute on function private.xat_subjecte(uuid, text, text) from public, anon, authenticated",
+        "revoke all on function private.mur_scrub_subjecte_inactiu() from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_mides_text(text,text,jsonb) from public,anon,authenticated,service_role",
+        "revoke all on function private.mur_limita_mida() from public,anon,authenticated,service_role"
+      ]
+    },
+    {
+      "id": 14,
+      "path": "supabase/migrations/20261114000100_r22_2_reconciliacio_deriva_produccio.sql",
+      "sha256": "73c888fbac0b60caa7aff89bdd0974f854e1903f10455d07113cf92f7feafd76",
+      "classes": [
+        "ddl-literal"
+      ],
+      "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "14df968b759f4772800b14da7203a0a0546897f00041b6009c47a76658773154",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "b891a243b438f5323257819c64a64138ee926a09b115b601fe0d2dc224965851",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke execute on function public.xat_envia(uuid, uuid, text, text, uuid, jsonb) from public, anon",
+        "grant execute on function public.xat_envia(uuid, uuid, text, text, uuid, jsonb) to authenticated",
+        "revoke execute on function public.membres_del_poble(uuid, text, integer) from public, anon",
+        "grant execute on function public.membres_del_poble(uuid, text, integer) to authenticated",
+        "REVOKE EXECUTE ON FUNCTION public.admin_list_organizations() FROM PUBLIC, anon",
+        "GRANT EXECUTE ON FUNCTION public.admin_list_organizations() TO authenticated",
+        "revoke execute on function public.admin_list_users(integer, integer) from public, anon",
+        "grant execute on function public.admin_list_users(integer, integer) to authenticated",
+        "revoke truncate, references, trigger, maintain on all tables in schema public from anon, authenticated",
+        "revoke all on function private.peticio_de_servidor() from public, anon, authenticated, service_role",
+        "revoke all on function private.section_submissions_autoria_org_valida() from public, anon, authenticated, service_role"
+      ]
+    },
+    {
+      "id": 15,
+      "path": "supabase/migrations/20261114000200_r22_3_sostres_de_volum.sql",
+      "sha256": "a5a86b67ffb3bf1416398c99c8534ce7270904f994aac84fdfb6da92f8795fda",
+      "classes": [
+        "ddl-literal"
+      ],
+      "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "8c4ecf1c88f75a65a66a8624ec7bfdff07720d69fe0cd82bc0f04d7585bca35e",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "1765f381e4a623f3889d221d53d1a967f9d37398305d8bea78431a7f66f27ea1",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "2def20fa53f2cf21db9ddd3fad90391b699fc7c0a58b5d9126a239b2b53113b9",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "69f99ae5a51f1950846d0afdc4fb6da2397235ea58b7d661162dc822987761a2",
+          "parameterFlow": "DDL de text literal o nom en llista fixa; no hi ha entrada de client al text."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on function private.notes_limita_volum() from public, anon, authenticated, service_role",
+        "revoke all on function private.fusible_mida_bd() from public, anon, authenticated, service_role",
+        "revoke all on function private.organitzacions_frena_abus() from public, anon, authenticated, service_role",
+        "revoke all on function private.trigger_rate_limit_xat() from public, anon, authenticated, service_role",
+        "revoke all on function private.publicacions_limita_volum() from public, anon, authenticated, service_role"
+      ]
+    },
+    {
+      "id": 16,
+      "path": "supabase/migrations/20261114060000_r24_xat_directe_canonic_i_reconciliacio.sql",
+      "sha256": "9d52d1fc468ba8d89fcb777279865f9da8e27c500268eb561de279491714b4a0",
+      "classes": [
+        "literal-using"
+      ],
+      "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": true,
+          "statementSha256": "88e03f67e2113151edfcaf97e4c63353a376b5a4f8b606fbed67d6be607f7018",
+          "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": true,
+          "statementSha256": "7f39647c4788e7c58bb0b64d192a18c48620b577112a77f3c0a6742d98a134bb",
+          "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": true,
+          "statementSha256": "345ae1b5ba9ab54cd16bfbbd377dcca7f58784e0c861a620334e130adf3d3c1f",
+          "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": true,
+          "statementSha256": "762ac8525bb66a434da2df6cf19e5f752afb1a25fd6a74f9b716957d429577b6",
+          "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": true,
+          "statementSha256": "344931219de37bc6cd14d40ca93eb5793890466a912dc3b29df141886d624842",
+          "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on table private.xat_fils_fusionats, private.xat_fusions_pendents\n  from public, anon, authenticated, service_role",
+        "revoke all on function private.xat_parella_vigent() from public, anon, authenticated, service_role",
+        "revoke execute on function public.crea_fil_directe(uuid, uuid, text) from public, anon",
+        "grant execute on function public.crea_fil_directe(uuid, uuid, text) to authenticated"
+      ]
+    },
+    {
+      "id": 17,
+      "path": "supabase/migrations/20261114061000_r24_xat_rebuts_entrega.sql",
+      "sha256": "ce6e49dd3545bacd830e8f13d7667d71a450b2ee2a0c6b6a2f6e1aef644ab21f",
+      "classes": [
+        "literal-using"
+      ],
+      "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass.",
+      "authority": "EXECUTE dins de funció: private.xat_bots_del_fil(uuid). Context, SECURITY DEFINER/INVOKER, search_path, auth i grants consten individualment en executeSites/sourceAclStatements. La cadena pot haver substituït versions històriques; no totes continuen actives.",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/xat-entrega-r24-postgres.test.mjs",
+        "tests/xat-r24-entrega-bots-per-fil-postgres.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "function",
+          "signature": "private.xat_bots_del_fil(uuid)",
+          "securityDefiner": true,
+          "searchPath": {
+            "present": true,
+            "segur": true
+          },
+          "sourceAuthPredicates": [],
+          "sourceBodySha256": "f5dec0ba52ff4c0ddedf1fdcb8c2f1c5c0f37eff4643cf3c8d44d07f65c3f7d3",
+          "using": true,
+          "statementSha256": "fb9df4fa54e1ff4f710a6e0e1bf2591f0758e6da0378d39f813d2100735ce9da",
+          "parameterFlow": "Text SQL literal qualificat; dades UUID/arrays/JSONB només amb USING. Branca existent via to_regclass."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on function private.xat_bots_del_fil(uuid) from public, anon, authenticated, service_role",
+        "revoke all on function private.xat_cursors_altres(uuid, uuid) from public, anon, authenticated, service_role",
+        "revoke all on function public.xat_fils_meus(uuid) from public, anon",
+        "grant execute on function public.xat_fils_meus(uuid) to authenticated"
+      ]
+    },
+    {
+      "id": 18,
+      "path": "supabase/migrations/20261116170000_r32_fossils_search_path.sql",
+      "sha256": "20c5514fcdf37132236d2911352cc0b784205327e0b9413ea074cd4c2d318e95",
+      "classes": [
+        "ddl-cos-pinat"
+      ],
+      "parameterFlow": "pg_get_functiondef d’una signatura fixa; hash de prosrc/config i ancoratge exacte; substitució sobre DDL retornat pel motor, no text del client.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r32-fossils-i-xat-rebase-pglite.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "c0b1eba7c3c13a7138d8194a4d4128690223dda3f6c45c897ca2c71413edaec2",
+          "parameterFlow": "pg_get_functiondef d’una signatura fixa; hash de prosrc/config i ancoratge exacte; substitució sobre DDL retornat pel motor, no text del client."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on private.r32_fossils_backup from public, anon, authenticated, service_role"
+      ]
+    },
+    {
+      "id": 19,
+      "path": "supabase/migrations/20261116170200_r32_baixa_sessions_atomiques.sql",
+      "sha256": "dbfed00b2463129d901a496fde52c75ac87925a4daa5690fd819e9ad07f8d5e6",
+      "classes": [
+        "ddl-cos-pinat"
+      ],
+      "parameterFlow": "pg_get_functiondef d’una signatura fixa; hash de prosrc/config i ancoratge exacte; substitució sobre DDL retornat pel motor, no text del client.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r32-baixa-sessions-pglite.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "6fa7c4e0136def9a2168e704bd11076556511fe262f6435086289593084225d2",
+          "parameterFlow": "pg_get_functiondef d’una signatura fixa; hash de prosrc/config i ancoratge exacte; substitució sobre DDL retornat pel motor, no text del client."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on private.r32_baixa_sessions_backup from public, anon, authenticated, service_role"
+      ]
+    },
+    {
+      "id": 20,
+      "path": "supabase/migrations/20261122160000_r3242_ajuntament_acreditacio_institucional.sql",
+      "sha256": "1d7145966548be2986c653cf2f1ad2861a7c9cc23812a78c6b3050d741213dca",
+      "classes": [
+        "projeccio-identificador"
+      ],
+      "parameterFlow": "Projecció de columnes de vista extreta del catàleg amb quote_ident; font public.organizations i WHERE literal.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "1f69035d5c4ed4d9202fcb4ad51c16af53dcc63b7363c94d54d5885d1daa5793",
+          "parameterFlow": "Projecció de columnes de vista extreta del catàleg amb quote_ident; font public.organizations i WHERE literal."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on private.ajuntament_municipis_ine from public,anon,authenticated",
+        "grant select(claimed,municipi_ine) on public.organizations to anon,authenticated",
+        "revoke all on private.ajuntament_dominis_oficials,private.ajuntament_acreditacions,private.ajuntament_auditoria from public,anon,authenticated",
+        "revoke execute on function public.registra_domini_ajuntament(uuid,text,text),public.sollicita_acreditacio_ajuntament(uuid,text),public.resol_acreditacio_ajuntament(uuid,boolean,text) from public,anon",
+        "grant execute on function public.registra_domini_ajuntament(uuid,text,text),public.sollicita_acreditacio_ajuntament(uuid,text),public.resol_acreditacio_ajuntament(uuid,boolean,text) to authenticated",
+        "revoke execute on function public.sollicita_reclamacio(uuid, text) from public, anon",
+        "grant execute on function public.sollicita_reclamacio(uuid, text) to authenticated",
+        "revoke execute on function public.resol_reclamacio(uuid, boolean) from public, anon",
+        "grant execute on function public.resol_reclamacio(uuid, boolean) to authenticated",
+        "revoke execute on function public.pot_signar_com_organitzacio(uuid, uuid) from public, anon",
+        "grant execute on function public.pot_signar_com_organitzacio(uuid, uuid) to authenticated"
+      ]
+    },
+    {
+      "id": 21,
+      "path": "supabase/migrations/20261123010000_r3246_quota_owner_id.sql",
+      "sha256": "f704d3995c9f7173c849a8f01e74ebabbe4184d80dbebde9737857dbd5269bc4",
+      "classes": [
+        "ddl-cos-pinat"
+      ],
+      "parameterFlow": "pg_get_functiondef d’una signatura fixa; hash de prosrc/config i ancoratge exacte; substitució sobre DDL retornat pel motor, no text del client.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "f0247ed508432790f65574f61457debefe0229a9cf59feb2888fe81568b73e43",
+          "parameterFlow": "pg_get_functiondef d’una signatura fixa; hash de prosrc/config i ancoratge exacte; substitució sobre DDL retornat pel motor, no text del client."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 22,
+      "path": "supabase/migrations/20261123180000_r3252_indexs_suport_fk_verificats.sql",
+      "sha256": "fb6e55c005c149d753f1fc10bc2f2de33387425f543c97476ab0b615e43a0410",
+      "classes": [
+        "index-identificador-pinat"
+      ],
+      "parameterFlow": "Catàleg d’FK contrastat amb especificació fixada; %I per índex/esquema/taula/atributs i llista d’atributs citats.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r3252-radiografia-pglite.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "f1e9777c92adfbab4a2f642af48a2ad834b364be0fbfd5917e2f2b3b54bf9439",
+          "parameterFlow": "Catàleg d’FK contrastat amb especificació fixada; %I per índex/esquema/taula/atributs i llista d’atributs citats."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 23,
+      "path": "supabase/migrations/20261123233000_r3264_xat_elimina_per_a_tothom_sense_caducitat.sql",
+      "sha256": "1bc848b4f67891d2a9430296ae8ef76ca2feaa5c4d0ad8c268135ca1349ea251",
+      "classes": [
+        "ddl-cos-pinat"
+      ],
+      "parameterFlow": "pg_get_functiondef d’una signatura fixa; hash de prosrc/config i ancoratge exacte; substitució sobre DDL retornat pel motor, no text del client.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r3264-xat-elimina-per-a-tothom-pglite.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "a968e32ea2b3f9a17829dfe8aa62e843df5207f47d7053a0d4aa8486c5a12634",
+          "parameterFlow": "pg_get_functiondef d’una signatura fixa; hash de prosrc/config i ancoratge exacte; substitució sobre DDL retornat pel motor, no text del client."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on function public.xat_elimina_per_a_tothom(uuid,uuid) from public,anon,service_role",
+        "grant execute on function public.xat_elimina_per_a_tothom(uuid,uuid) to authenticated"
+      ]
+    },
+    {
+      "id": 24,
+      "path": "supabase/migrations/20261124030000_v1224_integritat_xat_perfils_i_realtime.sql",
+      "sha256": "9479af8c495c9968a3b35ff4bd5628adc92f4f35fb8e62a2f8bcb2357608c50b",
+      "classes": [
+        "publicacio-identificador"
+      ],
+      "parameterFlow": "Esquemes i taules del catàleg pg_publication_tables; format %I.%I, publicació literal.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "59679d1bc5ab8334a676aa43784a917eccc9ae75963a6acf0d28a13a73746154",
+          "parameterFlow": "Esquemes i taules del catàleg pg_publication_tables; format %I.%I, publicació literal."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on function private.xat_fil_directe_amb_participants() from public, anon, authenticated",
+        "revoke all on function private.xat_fil_directe_buit_fora() from public, anon, authenticated"
+      ]
+    },
+    {
+      "id": 25,
+      "path": "supabase/migrations/20261124033000_r3272_profiles_sense_enumeracio_i_execute_minim.sql",
+      "sha256": "2578292da6597dd294765515e60018131ceabd37cd24691344bae17c62907f8c",
+      "classes": [
+        "politica-literal"
+      ],
+      "parameterFlow": "DDL de política literal amb preflight RLS, cos/config/ACL i col·lisió; cap interpolació de dada.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r3272-higiene-sql-pglite.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "f1894bc9d51c97262724f642faa0f280d55a25e22675c4ad577f2ac7552ff147",
+          "parameterFlow": "DDL de política literal amb preflight RLS, cos/config/ACL i col·lisió; cap interpolació de dada."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 26,
+      "path": "supabase/migrations/20261124174000_r3287_blindatge_xat_elimina_lssi_i_resol_reclamacio.sql",
+      "sha256": "7c787d9509b6bd32da61b52f6f73d5d793314fe18006525a503e95a8ccfa2029",
+      "classes": [
+        "ddl-transformacio-ancora"
+      ],
+      "parameterFlow": "DDL de funcions fixes, substitució vella/nova literal i recompte d’ancoratges; font divergent refusa, no entrada de client.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r3287-blindatges-p0-pglite.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "247402b6f5241aaf47546a8bed5633fd4483fcaf75cc6808c119c9d6f69e6bc8",
+          "parameterFlow": "DDL de funcions fixes, substitució vella/nova literal i recompte d’ancoratges; font divergent refusa, no entrada de client."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 27,
+      "path": "supabase/snippets/r32_10_fossils_acl_enduriment.sql",
+      "sha256": "078416d9457502dcedda50154e72112b95ee2c9d5ca99f377611be703e692913",
+      "classes": [
+        "acl-signatura-pinat"
+      ],
+      "parameterFlow": "Identitat regprocedure del catàleg, backup d’OID/owner/hash/ACL; REVOKE només i postcondició de privilegis efectius.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r32-fossils-i-xat-rebase-pglite.test.mjs",
+        "tests/r3215-definers-postgres.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "a86f3a209d275dbc4f9bb76b84d4c6dd3b27e4d05e472342ab4f4ede38a88679",
+          "parameterFlow": "Identitat regprocedure del catàleg, backup d’OID/owner/hash/ACL; REVOKE només i postcondició de privilegis efectius."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "b9c78535310b9a84c9e86147d84a079888f8de5940f5c7753eeb71bcfb73bfe1",
+          "parameterFlow": "Identitat regprocedure del catàleg, backup d’OID/owner/hash/ACL; REVOKE només i postcondició de privilegis efectius."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on private.r3210_fossils_acl_backup from public,anon,authenticated,service_role"
+      ]
+    },
+    {
+      "id": 28,
+      "path": "supabase/snippets/r32_10_xat_privades_rls_repara.sql",
+      "sha256": "da5be152d1be21c8e1de21ec031c189d6489205e757db5bd3f6f5cf41778aa69",
+      "classes": [
+        "acl-columna-identificador"
+      ],
+      "parameterFlow": "Columna %I i relació regclass de dues taules fixes; preflight d’ACL/polítiques i REVOKE de cada columna, sense concessió.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "8178fc3d812210ce5bebbec85cac803c59aa40ad7baf838285d026aa1a3791b8",
+          "parameterFlow": "Columna %I i relació regclass de dues taules fixes; preflight d’ACL/polítiques i REVOKE de cada columna, sense concessió."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 29,
+      "path": "supabase/snippets/r32_14_super_bundle_produccio_pendent.sql",
+      "sha256": "da29f2a58824076bb4c900566e8752a0b571669c26cec8d616c7c96cb4cba85c",
+      "classes": [
+        "bundle-preflight-pinat"
+      ],
+      "parameterFlow": "Composició de fonts revisades amb empremtes de taules/funcions/ACL, preflight i transacció; dades de catàleg i literals interns.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r3214-bundle-xat-postgres.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "8178fc3d812210ce5bebbec85cac803c59aa40ad7baf838285d026aa1a3791b8",
+          "parameterFlow": "Composició de fonts revisades amb empremtes de taules/funcions/ACL, preflight i transacció; dades de catàleg i literals interns."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "a86f3a209d275dbc4f9bb76b84d4c6dd3b27e4d05e472342ab4f4ede38a88679",
+          "parameterFlow": "Composició de fonts revisades amb empremtes de taules/funcions/ACL, preflight i transacció; dades de catàleg i literals interns."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "b9c78535310b9a84c9e86147d84a079888f8de5940f5c7753eeb71bcfb73bfe1",
+          "parameterFlow": "Composició de fonts revisades amb empremtes de taules/funcions/ACL, preflight i transacció; dades de catàleg i literals interns."
+        }
+      ],
+      "sourceAclStatements": [
+        "revoke all on function private.xat_accio_visible(uuid,uuid) from public,anon",
+        "grant execute on function private.xat_accio_visible(uuid,uuid) to authenticated",
+        "revoke all on table public.xat_reaccions,public.xat_missatges_destacats,\n public.xat_missatges_fixats,public.xat_missatges_amagats from public,anon,authenticated",
+        "revoke all on function private.xat_accio_estat(uuid) from public,anon,authenticated",
+        "revoke all on function public.xat_accions_missatges(uuid,uuid[],boolean,uuid,integer),\n public.xat_alterna_reaccio(uuid,uuid,text,boolean),public.xat_alterna_destacat(uuid,uuid,boolean),\n public.xat_alterna_fixat(uuid,uuid,boolean),public.xat_elimina_per_a_mi(uuid,uuid) from public,anon",
+        "grant execute on function public.xat_accions_missatges(uuid,uuid[],boolean,uuid,integer),\n public.xat_alterna_reaccio(uuid,uuid,text,boolean),public.xat_alterna_destacat(uuid,uuid,boolean),\n public.xat_alterna_fixat(uuid,uuid,boolean),public.xat_elimina_per_a_mi(uuid,uuid) to authenticated",
+        "revoke all on function public.xat_publica_adjunt(uuid,text,uuid,jsonb) from public,anon,service_role",
+        "grant execute on function public.xat_publica_adjunt(uuid,text,uuid,jsonb) to authenticated",
+        "revoke all on table private.xat_push_credencials_v2 from public, anon, authenticated, service_role",
+        "revoke all on function public.xat_push_credencial_v2(text, text) from public, anon, authenticated, service_role",
+        "revoke all on function public.xat_push_desa_credencial_v2(text, text, text, timestamptz) from public, anon, authenticated, service_role",
+        "grant execute on function public.xat_push_credencial_v2(text, text) to service_role",
+        "grant execute on function public.xat_push_desa_credencial_v2(text, text, text, timestamptz) to service_role",
+        "revoke all on private.r3210_fossils_acl_backup from public,anon,authenticated,service_role",
+        "revoke all on private.r3213_crdt_captures from public,anon,authenticated,service_role",
+        "revoke all on private.r3213_crdt_dots from public,anon,authenticated,service_role",
+        "revoke all on function public.confirma_captura_crdt_rural(pg_catalog.uuid,pg_catalog.text,pg_catalog.text,pg_catalog.text,pg_catalog.jsonb) from public,anon,authenticated,service_role",
+        "grant execute on function public.confirma_captura_crdt_rural(pg_catalog.uuid,pg_catalog.text,pg_catalog.text,pg_catalog.text,pg_catalog.jsonb) to authenticated",
+        "revoke all on private.r3213_lssi_flux,private.r3213_lssi_audit,private.r3213_lssi_rebuts from public,anon,authenticated,service_role",
+        "revoke all on function private.r3213_lssi_sync() from public,anon,authenticated,service_role",
+        "revoke select on public.denuncies from public,anon,authenticated",
+        "grant select(id,tenant_id,objecte_tipus,objecte_id,motiu,detall,estat,creat_al,revisada_al) on public.denuncies to authenticated",
+        "revoke execute on function private.denuncies_abans_insercio() from public, anon, authenticated",
+        "revoke all on function public.registra_denuncia_diligent(pg_catalog.uuid,pg_catalog.text,pg_catalog.text,pg_catalog.uuid) from public,anon,authenticated,service_role",
+        "grant execute on function public.registra_denuncia_diligent(pg_catalog.uuid,pg_catalog.text,pg_catalog.text,pg_catalog.uuid) to anon,authenticated",
+        "revoke all on function public.revisa_denuncia_diligent(pg_catalog.uuid,pg_catalog.text,pg_catalog.int4,pg_catalog.text,pg_catalog.text,pg_catalog.uuid) from public,anon,authenticated,service_role",
+        "grant execute on function public.revisa_denuncia_diligent(pg_catalog.uuid,pg_catalog.text,pg_catalog.int4,pg_catalog.text,pg_catalog.text,pg_catalog.uuid) to authenticated",
+        "revoke all on function public.llista_denuncies_diligents(pg_catalog.text,pg_catalog.int4) from public,anon,authenticated,service_role",
+        "grant execute on function public.llista_denuncies_diligents(pg_catalog.text,pg_catalog.int4) to authenticated",
+        "revoke all on function public.xat_fils_meus(uuid) from public, anon",
+        "grant execute on function public.xat_fils_meus(uuid) to authenticated"
+      ]
+    },
+    {
+      "id": 30,
+      "path": "supabase/snippets/r32_15_blinda_definers_heretats_idempotent.sql",
+      "sha256": "922c1b3cd542f41b849164e39e8e0055187f71c5ba797efe4a26991883cfd82c",
+      "classes": [
+        "ddl-capsula-pinat"
+      ],
+      "parameterFlow": "Especificació JSON literal amb DDL i hashes revisats; valida identitat/owner/cos/defaults/ACL/dependències; EXECUTE spec.ddl no accepta JSON de client.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r3215-definers-postgres.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "c30598bcf67cdd49da6c576f9fdfc5ef8c934ab4da88e7c908f9dd5563bf339a",
+          "parameterFlow": "Especificació JSON literal amb DDL i hashes revisats; valida identitat/owner/cos/defaults/ACL/dependències; EXECUTE spec.ddl no accepta JSON de client."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "176c1e57ec1922dce656a7e8b84f0df96763c4f62644747cbd1df671094f3035",
+          "parameterFlow": "Especificació JSON literal amb DDL i hashes revisats; valida identitat/owner/cos/defaults/ACL/dependències; EXECUTE spec.ddl no accepta JSON de client."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "f45f3c2318ef9eb81dbdb62773a643ad775f51ff5aeddc9525bd5bd1343fee16",
+          "parameterFlow": "Especificació JSON literal amb DDL i hashes revisats; valida identitat/owner/cos/defaults/ACL/dependències; EXECUTE spec.ddl no accepta JSON de client."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 31,
+      "path": "supabase/snippets/r32_19_sonda_readonly_files_120_121.sql",
+      "sha256": "4b83dc27255ba9211da22e8ca1204b34a781ccf5f40b3bcd68724f5277d26f95",
+      "classes": [
+        "sonda-literal-readonly"
+      ],
+      "parameterFlow": "SELECT literal sobre recurs fix dins BEGIN READ ONLY, guardat per presència de taula; cap escriptura.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "13f11588037897b9079cb680f0e56f72cc52d47df59bebf69fee2a4188bb55f5",
+          "parameterFlow": "SELECT literal sobre recurs fix dins BEGIN READ ONLY, guardat per presència de taula; cap escriptura."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 32,
+      "path": "supabase/snippets/r32_7_fossils_rollback.sql",
+      "sha256": "e2a7e1ad998d9f08f5d09404724494f57f954cab461fa47301e5f6517dbfe434",
+      "classes": [
+        "rollback-ddl-privat"
+      ],
+      "parameterFlow": "DDL guardat en backup privat sense accés API, identitat/owner/ACL i hash de postimatge comprovats; operació deliberada només del propietari, mai RPC.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r32-fossils-i-xat-rebase-pglite.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "86afb057535e14acccb3b56686c37fe74a2096fafc6d9529ad4559df4feec1de",
+          "parameterFlow": "DDL guardat en backup privat sense accés API, identitat/owner/ACL i hash de postimatge comprovats; operació deliberada només del propietari, mai RPC."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 33,
+      "path": "supabase/snippets/r32_baixa_sessions_rollback.sql",
+      "sha256": "f84fb1833e2c1f679929b7277a0b59011125d3eab5db1a5a0c08da7d4cc2e0d4",
+      "classes": [
+        "rollback-ddl-privat"
+      ],
+      "parameterFlow": "DDL guardat en backup privat sense accés API, identitat/owner/ACL i hash de postimatge comprovats; operació deliberada només del propietari, mai RPC.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/r32-baixa-sessions-pglite.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "86afb057535e14acccb3b56686c37fe74a2096fafc6d9529ad4559df4feec1de",
+          "parameterFlow": "DDL guardat en backup privat sense accés API, identitat/owner/ACL i hash de postimatge comprovats; operació deliberada només del propietari, mai RPC."
+        }
+      ],
+      "sourceAclStatements": []
+    },
+    {
+      "id": 34,
+      "path": "supabase/snippets/v1225_reconcilia_132_135_atomic.sql",
+      "sha256": "a0004e10d9173cb2d7084fb3576858e1247f98298e26e0644911a46442f77fa7",
+      "classes": [
+        "bundle-index-politica-pinat"
+      ],
+      "parameterFlow": "Composició132/135 amb especificació d’índexs/FK fixada i política literal; canvi/deriva desconeguts avorten tota la transacció.",
+      "authority": "DO de manteniment: propietari/operador, no és RPC HTTP",
+      "runtimeTests": [
+        "tests/c276-sql34-adversarial.test.mjs",
+        "tests/v1225-sql-reconciliacio-pglite.test.mjs"
+      ],
+      "verdict": "classificat; cap injecció de dada de client demostrada en el text dinàmic revisat",
+      "limits": "Cobertura per classe i cadena local; no prova permisos de producció ni concurrència multi-connexió. Les branques opcionals absents es documenten en l’evidència.",
+      "executeSites": [
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "f1e9777c92adfbab4a2f642af48a2ad834b364be0fbfd5917e2f2b3b54bf9439",
+          "parameterFlow": "Composició132/135 amb especificació d’índexs/FK fixada i política literal; canvi/deriva desconeguts avorten tota la transacció."
+        },
+        {
+          "kind": "DO",
+          "authority": "propietari/operador amb DDL; no endpoint HTTP",
+          "using": false,
+          "statementSha256": "f1894bc9d51c97262724f642faa0f280d55a25e22675c4ad577f2ac7552ff147",
+          "parameterFlow": "Composició132/135 amb especificació d’índexs/FK fixada i política literal; canvi/deriva desconeguts avorten tota la transacció."
+        }
+      ],
+      "sourceAclStatements": []
+    }
+  ]
+}

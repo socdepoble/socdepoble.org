@@ -103,8 +103,6 @@ describe('P0-19 (D10/D12): Paritat estructural de CSP i capçaleres entre fireba
         'data:',
         'https:',
         'wss:',
-        'ws://localhost:*',
-        'http://localhost:*',
       ],
       'img-src': ["'self'", 'data:', 'blob:', 'https:'],
       'media-src': ["'self'", 'data:', 'blob:', 'https:'],
@@ -119,7 +117,6 @@ describe('P0-19 (D10/D12): Paritat estructural de CSP i capçaleres entre fireba
         'https://*.sollutia.cat',
         'https://sollutia.cat',
         'https://*.sollutia.com',
-        'http://localhost:*',
       ],
     };
 

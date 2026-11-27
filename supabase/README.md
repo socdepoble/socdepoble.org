@@ -1936,6 +1936,10 @@ inversions cronològiques com `A-INVERSIO-ALFABETICA`, inclosa
 
   v1.2.26 · C26-3 de Codex (IDEA-375: taxonomia editable de pàgines i entrades, amb les esmenes del Lot C1-3), **aplicada a Producció** el 26-11-2026 (19:43–19:45 CET; v1.2.26, bytes de c7688f5fb, `261126_1845_rebut_sql_produccio_137_140.json`). Preparada en Kit CAS i provada només en PGlite local (`tests/v1226-taxonomia-pagines-pglite.test.mjs`): va després de la 139. Transaccional (`lock_timeout` de 5 s). Crea `public.page_taxonomy` i `private.page_taxonomy_audit` amb RLS activada, cap política i `revoke all` a `public`, `anon`, `authenticated` i `service_role`, sense tocar el contingut original. Dues RPC `SECURITY DEFINER` amb `search_path` buit: `public.llig_taxonomia_pagina(uuid,text)` (anon i authenticated) i `public.actualitza_taxonomia_pagina(uuid,text,jsonb,integer)` (authenticated). Autoritat: `private.es_superadmin()` de `2609080000` **i**, en línia a les dues RPC, `auth.jwt()->>'aal'='aal2'`, perquè `2610061448` no està aplicada a Producció i el cos de Producció d'`es_superadmin()` no exigix aal2 (deriva R22); un JWT sense `aal` també es denega. Lectura pública: una font d'`app_content` passa `private.taxonomia_font_publica(jsonb)`, que també refusa `moderation_state`, `deleted`, `deleted_at` i `deletedAt`; una entrada de `section_submissions` passa exactament la frontera canònica del Mur de `2611121430` i `2611122200` (`visibility='public'`, `moderation_state='visible'`, `deleted_at is null`, `private.mur_public_eligible(payload)` i cap fila a `private.mur_publicacions_revocades`). L'escriptura normalitza com `capturaTaxonomiaPagina` del client: llargària crua de 200 unitats UTF-16 com a màxim, cap control, espais retallats (U+00A0 inclòs) i duplicats fora; el CAS per versió (`40001`) es serialitza per pàgina amb `pg_advisory_xact_lock` i no bloqueja la fila de `public.towns`. La guarda `SDP-C26-DRIFT` (`55000`) refusa objectes preexistents sense contracte i qualsevol divergència de cos, ACL, columnes o restriccions en reaplicar. Verificació posterior (lectura): `select position('aal2' in pg_get_functiondef(to_regprocedure('public.actualitza_taxonomia_pagina(uuid,text,jsonb,integer)')))>0 and position('mur_public_eligible' in pg_get_functiondef(to_regprocedure('private.taxonomia_pagina_publica(uuid,text)')))>0 as c26_3_taxonomia;`. La columna a `true` només diu que el text hi és; el comportament el prova la PGlite.
 
+- `migrations/20261126234500_c276_capcalera_client_no_verificada.sql`
+  C27-6 · **NO aplicada**; només provada en PostgreSQL 17.5 local (PGlite 0.3.16). Depén de `2610061450` i conserva intactes les dues migracions històriques AAL2/IP. `request.headers` no acredita la procedència del proxy: `private.capcalera_client('ip')` retorna `NULL` i el caller real `private.anota_consentiment` conserva consentiment, subjecte i agent d'usuari acotat, amb `ip_hash` nul. No atribuïx la IP del pool PostgreSQL a la persona, no verifica la configuració del gateway remot i no reemplaça cap control d'autorització. L'agent d'usuari és metadada autodeclarada; només string sense controls, retallat a 300 caràcters. `CREATE OR REPLACE` preserva OID, propietari i ACL; transacció i guardes de cos/configuració. Abans (lectura): `select oid,proowner,proacl,proconfig from pg_proc where oid=to_regprocedure('private.capcalera_client(text)');`. Verificació posterior (lectura): `select private.capcalera_client('ip') is null as ip_no_acreditada;`. Proves reals: `tests/c276-seguretat-sql-pglite.test.mjs` (AAL2, rols, capçaleres hostils, consentiment i reaplicació), `tests/c276-sql34-adversarial.test.mjs` (34 fonts classificades, catàleg i casos hostils); cap SQL remot executat.
+  Si la base té PF03, requerix abans el corrector manual `snippets/c27_6_pf03_quotes_sense_ip_acreditada.sql`; vegeu la recepta C27-6 v2 de la secció R32.13. El corrector requerix PF03 complet i refusa la base sense PF03 amb `55000`, sense mutació; la 141 sola continua sent compatible amb el disparador base. Després d'instal·lar o reinstal·lar PF03 o un bundle històric, cal aplicar el corrector abans de permetre trànsit.
+
 - `migrations/20261127010000_v1227_lssi_baixa_i_fil_retirat.sql`
 
   v1.2.27 · Gauntlet del nucli `cl27_1`, troballes 10 i 11 (carril sql-lssi de Claude), **NO aplicada: l'aplica el Mestre**. Successora de la 137 i la 139, provada només en PGlite local (`tests/v1227-lssi-baixa-i-fil-retirat-postgres.cl27.test.mjs`, sobre el catàleg fins a `20261124174000` més 137 i 139, amb el cos de Producció de `private.purga_una_baixa`, el de `2611110100`, i amb el de R22.4): va després de la 139. Transaccional (`lock_timeout` de 5 s i `statement_timeout` de 60 s) i repetible. No reescriu cap migració anterior: redefinix en el lloc `private.xat_adjunt_protegit_lssi(uuid)` (137) i `private.encua_storage_ugc(uuid)` (`2611110100`). Abans de cap DDL exigix, per a totes dues, el SHA-256 del cos conegut (`650f42f7…` i `22226d79…`, este també el de Producció segons el bolcat del 13-11-2026) o el que deixa esta mateixa migració, `SECURITY DEFINER`, `search_path` buit, propietari i EXECUTE només del propietari; si no, avorta amb `55000` (`SDP-CL27-DRIFT`) sense canviar res, i la postcondició `SDP-CL27-PRESERVE` comprova els cossos nous (`bae47bf6…` i `96217b1e…`). Troballa 10: un adjunt del xat protegit per LSSI ja no entra a la cua de fitxers de la baixa de la seua autora, i una fila encara no reclamada d'un adjunt que ha passat a protegit n'ix. Abans la 139 el descartava de la reclamació i la porta de `private.purga_una_baixa` tornava `false` a cada passada, amb les notes i les publicacions ja esborrades i la cancel·lació tancada (`SDP-BAIXA-041`), sense cap `SDP-BAIXA-043` (i amb un `SDP-BAIXA-044` fals si s'aplica R22.4). No toca `private.purga_una_baixa`. Troballa 11: la branca «missatge del fil d'una publicació retirada» exigix el poble de la publicació i el tipus de subjecte de la seua secció, com la baixa (`2611110100`) i el Mur (`2611122200`); una publicació amb l'UUID d'una entitat o d'un poble ja no fixa, en ser retirada, els adjunts del fil General d'eixa entitat o d'eixe poble. Límits declarats: l'evidència no sobreviu al compte de la seua autora (la baixa n'esborra el missatge en cascada, com el text, i el blob passa a la cua privada del xat, que el purga); conservar-la més enllà demana una retenció pròpia amb termini, decisió pendent del Mestre (vinyeta de la 137). La 137 i la 139 ja no es poden reaplicar damunt d'esta: les seues guardes fixen per SHA-256 el cos anterior de `private.xat_adjunt_protegit_lssi` i refusen el nou (`55000`). Verificació posterior (lectura): `select position('f.tenant_id=s.tenant_id' in p.prosrc) > 0 as cl27_fil_retirat from pg_catalog.pg_proc p where p.oid = to_regprocedure('private.xat_adjunt_protegit_lssi(uuid)');`. La columna a `true` només diu que el text hi és; el comportament el prova la PGlite.
@@ -2200,7 +2204,8 @@ Rebuts de l'«Estat declarat» (`P0-05` / `P2-10`): «bolcat del 13-11-2026» i 
 | 138 | `20261125013000` | `20261125013000_v1225_calendari_agricola_subscripcions.sql` | Aplicada a producció el 26-11-2026 (19:43–19:45 CET) per l'integrador de la v1.2.26 (Claude Opus 5.5), autoritzat pel Mestre, amb els bytes del commit c7688f5fb i SHA-256 comprovada a l'editor; sonda posterior en verd: `public.calendari_agricola_subscripcions` amb RLS i sense SELECT directe per a anon ni authenticated, i les dues RPC presents (`261126_1845_rebut_sql_produccio_137_140.json`) | Subscripcions pròpies als avisos del Calendari Agrícola: taula amb RLS i sense accés directe, dues RPC authenticated amb membre del poble, fil del poble i participació vigents; cap consumidor a la interfície |
 | 139 | `20261125020000` | `20261125020000_v1225_purga_lssi_abans_claim.sql` | Aplicada a producció el 26-11-2026 (19:43–19:45 CET) per l'integrador de la v1.2.26 (Claude Opus 5.5), autoritzat pel Mestre, amb els bytes del commit c7688f5fb i SHA-256 comprovada a l'editor; sonda prèvia en verd (contracte i cos `909093ee…` de `public.purga_fitxers_reclama`) i posterior en verd: el cos successor `2d16822a…` (`261126_1845_rebut_sql_produccio_137_140.json`) | La reclamació de la purga (`public.purga_fitxers_reclama`) descarta els adjunts protegits per LSSI abans de sumar intents, a les dues cues; guardes de contracte i per hash, postcondició de preservació, i el límit declarat d'una protecció posterior al claim |
 | 140 | `20261126030500` | `20261126030500_v1226_taxonomia_pagines.sql` | Aplicada a producció el 26-11-2026 (19:43–19:45 CET) per l'integrador de la v1.2.26 (Claude Opus 5.5), autoritzat pel Mestre, amb els bytes del commit c7688f5fb i SHA-256 comprovada a l'editor; sonda posterior en verd: `public.page_taxonomy`, `private.page_taxonomy_audit` i el contracte C26 amb RLS, `llig_taxonomia_pagina` per a anon i authenticated, `actualitza_taxonomia_pagina` només per a authenticated (AAL2 en línia) i cap SELECT directe; 0 superadmins amb TOTP verificat (`261126_1845_rebut_sql_produccio_137_140.json`) | Taxonomia editable amb CAS serialitzat per pàgina, RLS sense DML directe, superadmin amb AAL2 exigit en línia (no depén de `2610061448`), auditoria privada, normalització com la del client i lectura pública amb la frontera canònica del Mur |
-| 141 | `20261127010000` | `20261127010000_v1227_lssi_baixa_i_fil_retirat.sql` | **NO aplicada: l'aplica el Mestre** (v1.2.27, Gauntlet del nucli `cl27_1`, troballes 10 i 11; provada només en PGlite local) | Un adjunt del xat protegit per LSSI ja no bloqueja per sempre la baixa de la seua autora (`private.encua_storage_ugc`), i la branca del fil d'una publicació retirada exigix el poble i el tipus de subjecte de la secció (`private.xat_adjunt_protegit_lssi`); guardes per hash i postcondició |
+| 141 | `20261126234500` | `20261126234500_c276_capcalera_client_no_verificada.sql` | NO aplicada; prova local PGlite 0.3.16 / PostgreSQL 17.5 | IP no acreditada retorna NULL; consentiment real preservat, UA acotat, OID/owner/ACL intactes, reexecució i entrades hostils provades |
+| 142 | `20261127010000` | `20261127010000_v1227_lssi_baixa_i_fil_retirat.sql` | **NO aplicada: l'aplica el Mestre** (v1.2.27, Gauntlet del nucli `cl27_1`, troballes 10 i 11; provada només en PGlite local) | Un adjunt del xat protegit per LSSI ja no bloqueja per sempre la baixa de la seua autora (`private.encua_storage_ugc`), i la branca del fil d'una publicació retirada exigix el poble i el tipus de subjecte de la secció (`private.xat_adjunt_protegit_lssi`); guardes per hash i postcondició |
 
 | Artefacte complementari | Ruta dins de `supabase/` | Rol operatiu |
 | :--- | :--- | :--- |
@@ -2214,6 +2219,7 @@ Rebuts de l'«Estat declarat» (`P0-05` / `P2-10`): «bolcat del 13-11-2026» i 
 | Snippet manual 7 | `snippets/r32_10_xat_privades_rls_repara.sql` | R32.10: reparació manual idempotent de RLS i ACL de taula/columna de les dues taules internes del xat; conserva dades i accés intern del propietari; polítiques o privilegis heretats no revisats avorten. Preparat i provat localment. **Aplicat a Producció el 19-11-2026 a les 18:02 CET** pel Mestre, dins del Super-Bundle R32.14 (10/10 TRUE, `REBUT_SUPABASE_PRODUCCIO_R32_14_10_DE_10_TRUE.json`) |
 | Snippet manual 8 | `snippets/r32_10_fossils_acl_enduriment.sql` | R32.10: mínim EXECUTE dels 7 definers amb OID, propietari i DDL postimatge verificats; sense concessions noves, comprova herència efectiva i conserva backup d’ACL. Preparat i provat localment. **Aplicat a Producció el 19-11-2026 a les 18:02 CET** pel Mestre, dins del Super-Bundle R32.14 (10/10 TRUE, `REBUT_SUPABASE_PRODUCCIO_R32_14_10_DE_10_TRUE.json`) |
 | Snippet manual R32.13 | `snippets/r32_13_pf03_crdt_ack_i_lssi_denuncies.sql` | **Aplicat a Producció el 19-11-2026 a les 18:02 CET** pel Mestre, dins del Super-Bundle R32.14 (10/10 TRUE, `REBUT_SUPABASE_PRODUCCIO_R32_14_10_DE_10_TRUE.json`); paquet manual fora del catàleg de migracions: ACK causal CRDT durable i denúncies LSSI sobre el flux existent, amb revisió humana CAS. Verificat localment amb PostgreSQL 18.6 (dues sessions READ COMMITTED) i PGlite; cap prova local acredita execució remota |
+| Snippet manual C27-6 v2 | `snippets/c27_6_pf03_quotes_sense_ip_acreditada.sql` | **NO aplicat remotament**; corrector de quotes PF03 provat només en PostgreSQL 18.6 local i PGlite 0.3.16. Requerix PF03 complet: corrector abans de la migració 141 quan PF03 ja existix; una base sense PF03 o parcial es refusa amb `55000`, sense mutació. Després d'instal·lar o reinstal·lar PF03 o un bundle històric, cal aplicar-lo abans de permetre trànsit. No és una migració nova ni altera el rebut històric de R32.13 |
 | Snippet manual v1.2.25 · sonda | `snippets/v1225_sonda_132_135_push_readonly.sql` | C4 de Codex: sonda de només lectura (`BEGIN READ ONLY` … `ROLLBACK`) dels prerequisits de la 132 i la 135 i dels dos ajustos Push (`push_poble_actiu` i `push_xat_actiu`, només `si`, `no` o `unknown`), sense dades personals; **no executada a Producció**. La llig `avaluaSonda132135()` de `tooling/gates/lib/v1225-reconciliacio132135.mjs`: és una diagnosi, no una autorització, i mai acredita Producció (`productionVerified:false`) |
 | Snippet manual v1.2.25 · reconciliació | `snippets/v1225_reconcilia_132_135_atomic.sql` | C4 de Codex: aplica en una sola transacció l'embolcall de la 132 i la 135, amb els SHA-256 dels originals; **no aplicat**. Prerequisits: `2610101900` (crea `public.app_content_historial`, la FK que la guarda de la 132 no hi va trobar) i R22.3 `20261114000200` (el cos de `private.trigger_rate_limit_xat()` que espera la 135), totes dues NO aplicades per decisió del Mestre. Després d'un COMMIT verificat cal reconciliar a mà `supabase_migrations.schema_migrations` per a `20261123180000` i `20261124033000`. Prova local: `tests/v1225-sql-reconciliacio-pglite.test.mjs` |
 
@@ -3525,6 +3531,150 @@ panys abans de commit o rollback. També executa el mateix paquet amb
 PGlite serialitza les seues consultes i no substituïx la prova nativa de
 dues sessions. Estes proves no acrediten Auth/JWT signat, PostgREST,
 desplegament ni aplicació a la base de dades remota.
+
+### C27-6 v2 · Quotes PF03 amb IP no acreditada
+
+`snippets/c27_6_pf03_quotes_sense_ip_acreditada.sql` és un corrector manual
+separat, **provat només en local i no executat remotament en esta onada**.
+La distribució completa C27-6 v2 l'inclou juntament amb la migració 141.
+SHA-256 del fitxer: `ff7c26e2a12fd4110af6d047f25ccc4ea9e11b212795fd6ade922619b4f8eca8`.
+Conserva la migració 141 i els paquets històrics. No modifica el ledger,
+les dades, RLS, OID, propietari, ACL ni el vincle del disparador.
+
+L'ordre depén de l'estat real de la base:
+
+- Amb PF03 ja instal·lat: aplicar el corrector i, després, la migració
+  `20261126234500` (141). Si la 141 ja s'ha aplicat localment, aplicar el
+  corrector després per a reparar les quotes abans de permetre trànsit.
+- Sense PF03 complet: el corrector refusa amb `55000`, sense mutació.
+  La migració 141 sola continua sent compatible amb el disparador base.
+  Després d'instal·lar o reinstal·lar el snippet PF03 o qualsevol bundle
+  històric que el continga, cal aplicar el corrector abans de permetre
+  trànsit. Les fixtures R32.15/R32.19 que carreguen el SQL antic acrediten
+  el seu contracte històric; no substituïxen este pas.
+
+Requerix els set objectes PF03 i el cos anterior o posterior exacte del
+disparador. La reaplicació és idempotent. Un cos desconegut, una instal·lació
+PF03 absent o parcial, o una identitat/configuració/ACL inadequada avorten
+amb `55000`. El DDL de la funció és literal i de nivell superior; els
+controls anteriors i posteriors preserven la identitat del disparador.
+Les capçaleres i la IP del pool PostgreSQL no acrediten la IP d'una persona.
+El compte autenticat conserva 5 denúncies/minut i 20/hora; una IP
+acreditada no nul·la conserva el sostre conjunt de 10/minut. Les anònimes
+amb IP desconeguda compartixen 10/minut i 50/hora, i el sostre global
+anònim és 300/hora. Les anònimes amb IP acreditada conserven 10/hora per
+empremta. Els comptes autenticats no consumixen les galledes anònimes.
+
+Postverificació de només lectura, sense dades personals:
+
+```sql
+SELECT
+  p.prosrc = '
+declare
+  v_jo    pg_catalog.uuid := (select auth.uid());
+  v_ip    pg_catalog.text := private.empremta_ip_moderacio();
+  v_n     pg_catalog.int4;
+  v_maxim pg_catalog.int4;
+  v_total pg_catalog.int4;
+begin
+  new.id := pg_catalog.gen_random_uuid();
+  new.denunciant := v_jo;
+  new.estat := ''pendent'';
+  new.creat_al := now();
+  new.revisada_al := null;
+  new.ip_hash := v_ip;
+  new.detall := nullif(btrim(new.detall), '''');
+
+  perform pg_advisory_xact_lock(hashtextextended(''denuncies:'' || coalesce(v_jo::pg_catalog.text, v_ip, ''anon''), 0));
+  if v_jo is not null and exists(select 1 from public.denuncies d where d.denunciant=v_jo and d.estat=''pendent'' and d.objecte_tipus=new.objecte_tipus and d.objecte_id=new.objecte_id) then return null; end if;
+  -- Tots els camins d''inserció compartixen els mateixos sostres. Una IP
+  -- desconeguda no identifica comptes distints: la galleda NULL és anònima.
+  if v_jo is not null and (select count(*) from public.denuncies d where d.denunciant=v_jo and d.creat_al>pg_catalog.clock_timestamp()-''1 minute''::pg_catalog.interval)>=5 then
+    raise exception using errcode=''42900'',message=''SDP-LSSI-429'';
+  end if;
+  if v_ip is not null then
+    perform pg_advisory_xact_lock(hashtextextended(''sdp:lssi:ip:'' || v_ip,0));
+    if (select count(*) from public.denuncies d where d.ip_hash=v_ip and d.creat_al>pg_catalog.clock_timestamp()-''1 minute''::pg_catalog.interval)>=10 then
+      raise exception using errcode=''42900'',message=''SDP-LSSI-429'';
+    end if;
+  elsif v_jo is null then
+    perform pg_advisory_xact_lock(hashtextextended(''sdp:lssi:ip:shared'',0));
+    if (select count(*) from public.denuncies d where d.denunciant is null and d.ip_hash is null and d.creat_al>pg_catalog.clock_timestamp()-''1 minute''::pg_catalog.interval)>=10 then
+      raise exception using errcode=''42900'',message=''SDP-LSSI-429'';
+    end if;
+  end if;
+  if v_jo is not null then
+    if exists (select 1 from public.denuncies d
+                where d.denunciant = v_jo and d.estat = ''pendent''
+                  and d.objecte_tipus = new.objecte_tipus and d.objecte_id = new.objecte_id) then
+      return null;   -- Ja l''havia denunciada i està pendent: no es repetix (row_count 0).
+    end if;
+    select count(*) into v_n from public.denuncies d
+     where d.denunciant = v_jo and d.creat_al > now() - ''1 hour''::pg_catalog.interval;
+    v_maxim := 20;
+  else
+    -- Fase D (261020, revisió) · El sostre comú de les anònimes, sota un sol
+    -- pany: cap IP nova (ni cap capçalera inventada) no el passa.
+    perform pg_advisory_xact_lock(hashtextextended(''denuncies:anon-global'', 0));
+    select count(*) into v_total from public.denuncies d
+     where d.denunciant is null and d.creat_al > now() - ''1 hour''::pg_catalog.interval;
+    if v_total >= 300 then
+      raise exception ''SDP-MOD-429: ara mateix hi ha massa denúncies anònimes. Entra per a denunciar.'' using errcode = ''42900'';
+    end if;
+    select count(*) into v_n from public.denuncies d
+     where d.denunciant is null and d.ip_hash is not distinct from v_ip
+       and d.creat_al > now() - ''1 hour''::pg_catalog.interval;
+    v_maxim := case when v_ip is null then 50 else 10 end;
+  end if;
+  if v_n >= v_maxim then
+    raise exception ''SDP-MOD-429: has enviat massa denúncies en poc de temps.'' using errcode = ''42900'';
+  end if;
+  return new;
+end;
+' AS quota_pf03_c277,
+  p.prosecdef AND p.provolatile='v' AND
+    p.proconfig=ARRAY['search_path=""']::pg_catalog.text[] AS definer_i_config,
+  p.proowner=(SELECT relowner FROM pg_catalog.pg_class WHERE oid='public.denuncies'::pg_catalog.regclass) AS propietari,
+  p.proacl IS NOT NULL
+    AND pg_catalog.array_length(p.proacl,1) IS NOT NULL
+    AND pg_catalog.array_length(p.proacl,2) IS NULL
+    AND NOT EXISTS(SELECT 1 FROM pg_catalog.unnest(p.proacl) AS a(item)
+      WHERE a.item IS DISTINCT FROM pg_catalog.format('%I=X/%I',pg_catalog.pg_get_userbyid(p.proowner),pg_catalog.pg_get_userbyid(p.proowner))::pg_catalog.aclitem
+        AND a.item IS DISTINCT FROM pg_catalog.format('%I=X*/%I',pg_catalog.pg_get_userbyid(p.proowner),pg_catalog.pg_get_userbyid(p.proowner))::pg_catalog.aclitem
+        AND (a.item::pg_catalog.text ~ '^(?:"(?:[^"]|"")*"|[^"=/]*)=/(?:"(?:[^"]|"")*"|[^"=/]*)$') IS NOT TRUE) AS acl_privada,
+  EXISTS(SELECT 1 FROM pg_catalog.pg_trigger t WHERE t.tgrelid='public.denuncies'::pg_catalog.regclass
+           AND t.tgname='denuncies_abans_insercio' AND t.tgfoid=p.oid AND t.tgtype=7 AND t.tgenabled='O' AND NOT t.tgisinternal) AS trigger_actiu,
+  (SELECT c.prosrc = '
+DECLARE v_h jsonb; v_ua text;
+BEGIN
+  -- No s''admet cap IP autodeclarada, encara que siga sintàcticament vàlida.
+  IF p_que IS DISTINCT FROM ''ua'' THEN RETURN NULL; END IF;
+  BEGIN
+    v_h := nullif(current_setting(''request.headers'', true), '''')::jsonb;
+  EXCEPTION WHEN invalid_text_representation THEN RETURN NULL;
+  END;
+  IF jsonb_typeof(v_h) IS DISTINCT FROM ''object''
+     OR jsonb_typeof(v_h -> ''user-agent'') IS DISTINCT FROM ''string'' THEN
+    RETURN NULL;
+  END IF;
+  v_ua := v_h ->> ''user-agent'';
+  -- Metadada declarada pel client, no identitat ni prova d''autoritat.
+  -- No conservar CR/LF ni altres controls en el registre d''auditoria.
+  IF v_ua ~ ''[[:cntrl:]]'' THEN RETURN NULL; END IF;
+  RETURN nullif(left(btrim(v_ua), 300), '''');
+END;
+' FROM pg_catalog.pg_proc c
+    WHERE c.oid=pg_catalog.to_regprocedure('private.capcalera_client(pg_catalog.text)')) AS helper_141
+FROM pg_catalog.pg_proc p
+WHERE p.oid=pg_catalog.to_regprocedure('private.denuncies_abans_insercio()');
+```
+
+La sonda marca `acl_privada=false` si l'ACL és nul·la, no és un array
+unidimensional no buit o conté elements nuls.
+
+En una base amb PF03, corrector i 141, els sis booleans han de ser certs.
+`helper_141` només ha de ser cert després d'aplicar la 141. No hi ha cap
+rebut nou de Producció ni cap execució remota atribuïda a estes proves.
 
 
 ## R32.14 · Paquet únic (aplicat a producció el 19-11-2026) i vista prèvia privada

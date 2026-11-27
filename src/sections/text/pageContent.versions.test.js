@@ -129,7 +129,9 @@ const NOVES_V1226 = new Set([
 const NOVES_V1227 = new Set([
   '20261127010000_v1227_lssi_baixa_i_fil_retirat.sql'
 ]);
-const posteriorsALaV1224 = (nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom);
+// C27-6: proposta local diferenciada del cataleg141 de Claude; cap release remota.
+const NOVES_C276 = new Set(['20261126234500_c276_capcalera_client_no_verificada.sql']);
+const posteriorsALaV1224 = (nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom) || NOVES_C276.has(nom);
 
 const html = String(localitzaVersions('ca')?.html ?? '');
 const llegix = (ruta) => readFileSync(resolve(process.cwd(), ruta), 'utf8');
@@ -8024,11 +8026,11 @@ describe('v1.2.25 · Costura 2 · NOVES_V1225 nomena exactament les migracions p
 describe('v1.2.26 · Lot C1-3 · NOVES_V1226 nomena exactament les migracions posteriors a la 139', () => {
   test('les posteriors a 20261125020000 són les de NOVES_V1226, sense cap de les llistes d’abans, i el catàleg en suma 140', () => {
     const migracions = migracionsSql();
-    const posteriors = migracions.filter((nom) => versioDeMigracio(nom) > '20261125020000' && !NOVES_V1227.has(nom)).sort();
+    const posteriors = migracions.filter((nom) => versioDeMigracio(nom) > '20261125020000' && !NOVES_V1227.has(nom) && !NOVES_C276.has(nom)).sort();
     expect(posteriors).toEqual([...NOVES_V1226].sort());
     expect([...NOVES_V1226].filter((nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom))).toEqual([]);
     expect(migracions.filter((nom) => !posteriorsALaV1224(nom))).toHaveLength(131);
-    const finsALaV1226 = migracions.filter((nom) => !NOVES_V1227.has(nom));
+    const finsALaV1226 = migracions.filter((nom) => !NOVES_V1227.has(nom) && !NOVES_C276.has(nom));
     expect(finsALaV1226).toHaveLength(131 + NOVES_V1224.size + NOVES_V1225.size + NOVES_V1226.size);
     expect(finsALaV1226).toHaveLength(140);
   });
@@ -8037,10 +8039,21 @@ describe('v1.2.26 · Lot C1-3 · NOVES_V1226 nomena exactament les migracions po
 describe('v1.2.27 · CL27-1 · NOVES_V1227 nomena exactament les migracions posteriors a la 140', () => {
   test('les posteriors a 20261126030500 són les de NOVES_V1227, sense cap de les llistes d’abans, i el catàleg en suma 141', () => {
     const migracions = migracionsSql();
-    const posteriors = migracions.filter((nom) => versioDeMigracio(nom) > '20261126030500').sort();
+    const posteriors = migracions.filter((nom) => versioDeMigracio(nom) > '20261126030500' && !NOVES_C276.has(nom)).sort();
     expect(posteriors).toEqual([...NOVES_V1227].sort());
     expect([...NOVES_V1227].filter((nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom))).toEqual([]);
-    expect(migracions).toHaveLength(131 + NOVES_V1224.size + NOVES_V1225.size + NOVES_V1226.size + NOVES_V1227.size);
-    expect(migracions).toHaveLength(141);
+    expect(migracions.filter((nom) => !NOVES_C276.has(nom))).toHaveLength(131 + NOVES_V1224.size + NOVES_V1225.size + NOVES_V1226.size + NOVES_V1227.size);
+    expect(migracions.filter((nom) => !NOVES_C276.has(nom))).toHaveLength(141);
   });
+});
+
+test('INT2 C27-6 + CL27-1: dues fonts locals exactes formen142, sense absorbir desconegudes', () => {
+  const migracions = migracionsSql();
+  expect(migracions.filter((nom) => versioDeMigracio(nom) > '20261126030500').sort()).toEqual([...NOVES_C276, ...NOVES_V1227].sort());
+  expect([...NOVES_C276]).toEqual(['20261126234500_c276_capcalera_client_no_verificada.sql']);
+  expect([...NOVES_V1227]).toEqual(['20261127010000_v1227_lssi_baixa_i_fil_retirat.sql']);
+  expect(new Set(migracions).size).toBe(142);
+  expect(migracions).toHaveLength(142);
+  expect(migracions.filter((nom) => !posteriorsALaV1224(nom))).toHaveLength(131);
+  expect(posteriorsALaV1224('20990101000000_desconeguda.sql')).toBe(false);
 });

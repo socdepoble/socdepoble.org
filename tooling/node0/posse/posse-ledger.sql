@@ -92,7 +92,10 @@ DO $guard$ BEGIN
 (136,'28ebf52fee2073de63f15cb203a68deb6b0f0b87e59db34f3dca09f99475d2c3'),
 (139,'319f92aa32c1b9f0db18c097d377b8bf44a6ebcd347dd425369d1b43635ab80f'),
 (140,'135082b7d28375bc1a78355c011d437594b7c9dd08b10026945a54392d17b6e1'),
-(141,'5b4e4aa28af62a3264f5d8dbc0cc84f1ec021f45899ba558093f028f3622b4ba')
+(141,'5b4e4aa28af62a3264f5d8dbc0cc84f1ec021f45899ba558093f028f3622b4ba'),
+-- INT2: segon141 exacte de C276 i composicio142, sense autoritat remota.
+(141,'d35337444d705541e0920ab01288fc411ed1c9c9e3826e4b9314b5a1e4affb22'),
+(142,'b65faa7c065108332c923964d762b06f8ca55a11376acec87fef1a0b55d625c7')
 -- POSSE_MIGRATION_PINS_END
  ) expected(migrations,sha256)
  CROSS JOIN(SELECT count(*) migrations,encode(pg_catalog.sha256(convert_to(coalesce(string_agg(version||E'\t'||file||E'\t'||sha256,E'\n' ORDER BY version COLLATE "C"),''),'UTF8')),'hex') sha256 FROM node0.schema_migrations) actual

@@ -9,6 +9,7 @@ import {estatCrdtRuralBuit,canviaCrdtRural,fusionaCrdtRural,preparaSincronitzaci
 import {canonitzaJsonJcs} from '../src/data/federacio/portabilitatFediversity.js';
 import {filaDenunciaDiligent} from '../src/data/moderacio/denunciesDiligents.js';
 const SQL=readFileSync(new URL('../supabase/snippets/r32_13_pf03_crdt_ack_i_lssi_denuncies.sql',import.meta.url),'utf8');
+const QUOTA=readFileSync(new URL('../supabase/snippets/c27_6_pf03_quotes_sense_ip_acreditada.sql',import.meta.url),'utf8');
 const id=n=>`32130000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const A=id(1),B=id(2),ADMIN=id(3),C=id(4),TOWN='ac3bec76-255b-5ca2-8886-28fcceab4267',AUTH='https://replica.example';
 const ACK='select public.confirma_captura_crdt_rural($1,$2,$3,$4,$5) r';
@@ -22,7 +23,7 @@ const params=p=>[TOWN,p.requestId,canonitzaJsonJcs(p.crdt),p.sha256,JSON.stringi
 const ack=r=>({schema:'sdp.rural.remote-ack.v1',...r,autoritat:AUTH});
 async function begin(db,who=A,aal='aal2',ip='192.0.2.11'){
  await db.query('begin isolation level read committed');
- await db.query("select set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claims',$2,true),set_config('request.headers',$3,true)",[who??'',JSON.stringify({sub:who,role:who?'authenticated':'anon',aal}),JSON.stringify({'x-real-ip':ip})]);
+ await db.query("select set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claims',$2,true),set_config('request.headers',$3,true)",[who??'',JSON.stringify({sub:who,role:who?'authenticated':'anon',aal}),JSON.stringify(typeof ip==='object'?ip:{'x-real-ip':ip})]);
  await db.query(`set local role ${who?'authenticated':'anon'}`);
 }
 async function as(db,who,sql,values=[],aal='aal2',ip){
@@ -43,7 +44,7 @@ async function suite(t,db,exec,cluster){
   await db.query('insert into public.town_memberships(town_id,user_id) values($1,$2) on conflict do nothing',[TOWN,who]);
  }
  await db.query("insert into public.user_platform_roles(user_id,role) values($1,'superadmin') on conflict do nothing",[ADMIN]);
- await exec(SQL);t.diagnostic(JSON.stringify({sqlSHA256:createHash('sha256').update(SQL).digest('hex'),native:!!cluster}));
+ await exec(SQL);await exec(QUOTA);await exec(QUOTA);t.diagnostic(JSON.stringify({sqlSHA256:createHash('sha256').update(SQL).digest('hex'),quotaSHA256:createHash('sha256').update(QUOTA).digest('hex'),native:!!cluster}));
  for(let n=0;n<25;n++)await db.query("insert into public.section_submissions(id,tenant_id,owner_user_id,section_id,title,payload,visibility) values($1,$2,$3,'mur','LAB',$4,'public')",[id(100+n),TOWN,A,{content:'Fixture',status:'published',visibility:'public'}]);
  await t.test('PF03 durable exact capture, replay keeps original clock; stale payload conflicts',async()=>{
   const p=preparaSincronitzacioCrdtRural(deleted,'initial'),r=(await as(db,A,ACK,params(p)))[0].r;
@@ -172,16 +173,26 @@ async function suite(t,db,exec,cluster){
    assert.equal((await db.query('select count(*)::int n from private.r3213_lssi_audit where denuncia_id=$1',[r.id])).rows[0].n,2);
   });
  }
- await t.test('author burst quota applies to legacy inserts; trusted IP is hashed',async()=>{
-  // Reset the one other A report only in this isolated clock fixture.
-  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where denunciant=$1",[A]);
-  for(let n=0;n<5;n++)await as(db,A,REPORT,[id(110+n),'altre','Burst fixture',id(400+n)],'aal2','192.0.2.99');
-  await assert.rejects(as(db,A,REPORT,[id(115),'altre','Sixth report',id(410)],'aal2','192.0.2.99'),code('42900'));
-  await assert.rejects(as(db,A,"select public.denuncia_contingut('publicacio','bypass','altre','Bypass')",[],'aal2','192.0.2.99'),code('42900'));
-  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where denunciant=$1",[B]);
-  for(let n=0;n<5;n++)await as(db,B,REPORT,[id(116+n),'altre','Shared IP fixture',id(420+n)],'aal2','192.0.2.99');
-  await assert.rejects(as(db,C,REPORT,[id(121),'altre','IP quota applies to a different author',id(430)],'aal2','192.0.2.99'),code('42900'));
-  const hashes=(await db.query('select distinct ip_hash from public.denuncies where ip_hash is not null')).rows;assert.ok(hashes.length);assert.ok(hashes.every(r=>!r.ip_hash.includes('192.0.2')));
+ await t.test('author quota survives forged headers; unrelated NULL-IP accounts do not share a bucket',async()=>{
+  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where denunciant=any($1::uuid[])",[[A,B,C]]);
+  const forged=n=>({'x-real-ip':'192.0.2.99','cf-connecting-ip':`198.51.100.${n+1}`,'x-forwarded-for':`203.0.113.${n+1}, 192.0.2.99`});
+  for(let n=0;n<5;n++)await as(db,A,REPORT,[id(110+n),'altre','Burst fixture',id(400+n)],'aal2',forged(n));
+  await assert.rejects(as(db,A,REPORT,[id(115),'altre','Sixth report',id(410)],'aal2',forged(90)),code('42900'));
+  await assert.rejects(as(db,A,"select public.denuncia_contingut('publicacio','bypass','altre','Bypass')",[],'aal2',forged(91)),code('42900'));
+  for(let n=0;n<5;n++)await as(db,B,REPORT,[id(116+n),'altre','Independent account fixture',id(420+n)],'aal2',forged(n));
+  await assert.rejects(as(db,B,REPORT,[id(121),'altre','Sixth B',id(431)],'aal2',forged(92)),code('42900'));
+  // Same claimed IP is not a shared authenticated identity. The old NULL-grouping mutant kills this oracle.
+  const independent=()=>as(db,C,REPORT,[id(121),'altre','C remains independent',id(430)],'aal2',forged(0));
+  const good=(await db.query("select pg_get_functiondef('private.denuncies_abans_insercio()'::regprocedure) ddl")).rows[0].ddl;
+  const mutant=good.replace('d.denunciant is null and d.ip_hash is null','d.ip_hash is null');assert.notEqual(mutant,good);
+  // Remove the branch's anonymous-only guard as well: this is the actual historical global NULL bug.
+  const globalNull=mutant.replace('ELSIF v_jo IS NULL THEN','ELSE').replace('elsif v_jo is null then','else');assert.notEqual(globalNull,mutant);
+  try{await db.query(globalNull);await assert.rejects(independent(),code('42900'));}finally{await db.query(good);}
+  assert.equal((await independent())[0].r.estat,'rebuda');
+  for(let n=1;n<5;n++)await as(db,C,"select public.denuncia_contingut('missatge',$1,'altre','C quota')",['c277-c-'+n],'aal2',forged(n));
+  await assert.rejects(as(db,C,"select public.denuncia_contingut('missatge','c277-c-sixth','altre','C quota')",[],'aal2',forged(93)),code('42900'));
+  assert.equal((await db.query('select count(*)::int n from public.denuncies where ip_hash is not null')).rows[0].n,0,'unverified headers never create an IP hash');
+  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where denunciant=any($1::uuid[])",[[A,B,C]]);
  });
  await t.test('account deletion purges authenticated replay receipts, captures and DOTs; anonymous receipt remains',async()=>{
   const user=id(500);
@@ -245,6 +256,80 @@ async function suite(t,db,exec,cluster){
   const rows=(await as(db,ADMIN,"select public.llista_denuncies_diligents('rebuda',100) r"))[0].r;assert.equal(rows.some(r=>r.id===did),false);
   await assert.rejects(as(db,ADMIN,REVIEW,[did,'rebuda',1,'en_revisio','Use the original profile workflow',id(907)]),code('22023'));
   assert.equal((await db.query('select estat from public.denuncies where id=$1',[did])).rows[0].estat,'pendent');
+ });
+
+ const rawReport="select public.denuncia_contingut('missatge',$1,'altre','C277 quota fixture') r";
+ await t.test('known IP branch keeps shared10/min with an explicit operator-only source double, not headers',async()=>{
+  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where denunciant=any($1::uuid[])",[[A,B,C]]);
+  const original=(await db.query("select pg_get_functiondef('private.empremta_ip_moderacio()'::regprocedure) ddl")).rows[0].ddl;
+  // Operator fixture supplies a constant trusted source; production capcalera_client stays untouched/NULL.
+  try{
+   await db.query("create or replace function private.empremta_ip_moderacio() returns text language plpgsql stable security definer set search_path='' as $$ begin return private.hash_subjecte('ip:192.0.2.77'); end; $$");
+   for(let n=0;n<10;n++)await as(db,n<5?A:B,rawReport,['c277-ip-'+n]);
+   await assert.rejects(as(db,C,rawReport,['c277-ip-eleventh']),code('42900'));
+   const hashes=(await db.query("select distinct ip_hash from public.denuncies where objecte_id like 'c277-ip-%'")).rows;
+   assert.equal(hashes.length,1);assert.match(hashes[0].ip_hash,/^[a-f0-9]{64}$/);assert.equal(hashes[0].ip_hash.includes('192.0.2'),false);
+  }finally{await db.query(original);}
+  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where denunciant=any($1::uuid[])",[[A,B,C]]);
+ });
+ await t.test('account hourly20 and anonymous10/min,50/h,300/global remain exact with header rotation',async()=>{
+  const user=id(650);
+  await db.query('insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,$2,now(),$3)',[user,'quota-hour@example.invalid',{full_name:'Quota LAB',tenant_id:TOWN,accepta_rgpd:true}]);
+  await db.query('insert into private.normes_acceptades(usuari_id,versio) values($1,private.versio_normes_vigent())',[user]);
+  for(let n=0;n<20;n++){
+   if(n&&n%5===0)await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where denunciant=$1",[user]);
+   await as(db,user,rawReport,['c277-hour-'+n],'aal2',{'cf-connecting-ip':`198.51.100.${n+1}`});
+  }
+  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where denunciant=$1",[user]);
+  await assert.rejects(as(db,user,rawReport,['c277-hour-21']),code('42900'));
+  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 hours' where denunciant is null");
+  for(let n=0;n<50;n++){
+   if(n&&n%10===0)await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where objecte_id like 'c277-anon-%'");
+   await as(db,null,rawReport,['c277-anon-'+n],'aal2',{'x-real-ip':`203.0.113.${n+1}`,'cf-connecting-ip':`198.51.100.${n+1}`});
+   if(n===9)await assert.rejects(as(db,null,rawReport,['c277-anon-eleven'],'aal2',{'x-forwarded-for':'1.2.3.4'}),code('42900'));
+  }
+  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where objecte_id like 'c277-anon-%'");
+  await assert.rejects(as(db,null,rawReport,['c277-anon-51']),code('42900'));
+  // Seed explicit historical operator rows, then restore the exact trigger before checking the300 boundary.
+  try{
+   await db.query('alter table public.denuncies disable trigger denuncies_abans_insercio');
+   await db.query("insert into public.denuncies(id,objecte_tipus,objecte_id,motiu,estat,creat_al,ip_hash) select gen_random_uuid(),'missatge','c277-history-'||n,'altre','pendent',clock_timestamp()-interval '2 minutes','historical-operator-fixture' from generate_series(1,250) n");
+  }finally{await db.query('alter table public.denuncies enable trigger denuncies_abans_insercio');}
+  assert.equal((await db.query("select tgenabled from pg_trigger where tgname='denuncies_abans_insercio' and tgrelid='public.denuncies'::regclass")).rows[0].tgenabled,'O');
+  assert.equal((await db.query("select count(*)::int n from public.denuncies where denunciant is null and creat_al>clock_timestamp()-interval '1 hour'")).rows[0].n,300);
+  await assert.rejects(as(db,null,rawReport,['c277-anon-global-301']),e=>e.code==='42900'&&/massa denúncies anònimes/.test(e.message));
+ });
+ if(cluster)await t.test('native quota contenders serialize at fifth and eleventh without an overshoot',async()=>{
+  const a=await cluster.connect(),b=await cluster.connect();
+  const pa=(await a.query('select pg_backend_pid() p')).rows[0].p,pb=(await b.query('select pg_backend_pid() p')).rows[0].p;
+  const user=id(651);
+  await db.query('insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,$2,now(),$3)',[user,'quota-race@example.invalid',{full_name:'Race LAB',tenant_id:TOWN,accepta_rgpd:true}]);
+  await db.query('insert into private.normes_acceptades(usuari_id,versio) values($1,private.versio_normes_vigent())',[user]);
+  for(let n=0;n<4;n++)await as(db,user,rawReport,['c277-race-'+n]);
+  await begin(a,user);await begin(b,user);await a.query(rawReport,['c277-race-fifth']);
+  const pending=b.query(rawReport,['c277-race-sixth']).then(x=>({x}),e=>({e}));
+  try{await blocked(db,pa,pb);await a.query('commit');assert.equal((await pending).e?.code,'42900');}finally{await a.query('rollback');await b.query('rollback');}
+  assert.equal((await db.query('select count(*)::int n from public.denuncies where denunciant=$1',[user])).rows[0].n,5);
+  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 hours' where denunciant is null");
+  for(let n=0;n<9;n++)await as(db,null,rawReport,['c277-race-anon-'+n]);
+  await begin(a,null);await begin(b,null);await a.query(rawReport,['c277-race-anon-tenth']);
+  const anonPending=b.query(rawReport,['c277-race-anon-eleventh']).then(x=>({x}),e=>({e}));
+  try{await blocked(db,pa,pb);await a.query('commit');assert.equal((await anonPending).e?.code,'42900');}finally{await a.query('rollback');await b.query('rollback');}
+  assert.equal((await db.query("select count(*)::int n from public.denuncies where objecte_id like 'c277-race-anon-%'")).rows[0].n,10);
+  const rollbackUser=id(652);
+  await db.query('insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,$2,now(),$3)',[rollbackUser,'quota-rollback@example.invalid',{full_name:'Rollback LAB',tenant_id:TOWN,accepta_rgpd:true}]);
+  await db.query('insert into private.normes_acceptades(usuari_id,versio) values($1,private.versio_normes_vigent())',[rollbackUser]);
+  for(let n=0;n<4;n++)await as(db,rollbackUser,rawReport,['c277-rollback-'+n]);
+  await begin(a,rollbackUser);await begin(b,rollbackUser);await a.query(rawReport,['c277-rollback-discarded']);
+  const afterRollback=b.query(rawReport,['c277-rollback-fifth']).then(x=>({x}),e=>({e}));
+  try{await blocked(db,pa,pb);await a.query('rollback');const result=await afterRollback;assert.equal(result.e,undefined);assert.equal(result.x.rows[0].r.rebuda,true);await b.query('commit');}finally{await a.query('rollback');await b.query('rollback');}
+  assert.equal((await db.query('select count(*)::int n from public.denuncies where denunciant=$1',[rollbackUser])).rows[0].n,5);
+  await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 hours' where denunciant is null");
+  for(let n=0;n<9;n++)await as(db,null,rawReport,['c277-rollback-anon-'+n]);
+  await begin(a,null);await begin(b,null);await a.query(rawReport,['c277-rollback-anon-discarded']);
+  const anonAfterRollback=b.query(rawReport,['c277-rollback-anon-tenth']).then(x=>({x}),e=>({e}));
+  try{await blocked(db,pa,pb);await a.query('rollback');const result=await anonAfterRollback;assert.equal(result.e,undefined);assert.equal(result.x.rows[0].r.rebuda,true);await b.query('commit');}finally{await a.query('rollback');await b.query('rollback');}
+  assert.equal((await db.query("select count(*)::int n from public.denuncies where objecte_id like 'c277-rollback-anon-%'")).rows[0].n,10);
  });
 
  await t.test('post-install hostile temp types cannot redirect definer JSONB, timestamp or interval casts; cast mutant is killed',async()=>{
