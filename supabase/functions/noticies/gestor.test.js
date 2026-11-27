@@ -759,14 +759,28 @@ describe('R5-03 · el límit per connexió', () => {
 /* R5-04 · L'empremta: HMAC-SHA-256 amb una clau aleatòria de la instància, no un FNV sense clau. */
 describe('R5-04 · l’empremta de la connexió', () => {
   test('la mateixa clau de xarxa, la mateixa empremta dins d’una instància; una altra instància, una altra; mai la IP', async () => {
-    const una = creaEmpremtador();
-    const altra = creaEmpremtador();
-    const [a1, a2, b] = await Promise.all([una('4:198.51.100.7'), una('4:198.51.100.7'), altra('4:198.51.100.7')]);
+    const { createHmac } = await import('node:crypto');
+    const xarxa = '4:198.51.100.7';
+    const aleatoriUna = vi.fn((n) => new Uint8Array(n).fill(158));
+    const aleatoriAltra = vi.fn((n) => new Uint8Array(n).fill(159));
+    const una = creaEmpremtador({ aleatori: aleatoriUna });
+    const altra = creaEmpremtador({ aleatori: aleatoriAltra });
+    const esperada = (byte, text) => createHmac('sha256', Buffer.alloc(32, byte)).update(text).digest('hex').slice(0, 32);
+    const [a1, a2, b] = await Promise.all([una(xarxa), una(xarxa), altra(xarxa)]);
     expect(a1).toBe(a2);
     expect(a1).toMatch(/^[0-9a-f]{32}$/);
     expect(b).not.toBe(a1);
-    expect(a1).not.toContain('198');
-    expect(await una('4:198.51.100.8')).not.toBe(a1);
+    // Este HMAC valid conte198: una subcadena hexadecimal no revela la IP.
+    expect(a1).toBe('938aafd729a3e19815de3ff83cb57b60');
+    expect(a1).toBe(esperada(158, xarxa));
+    expect(b).toBe(esperada(159, xarxa));
+    expect(a1).not.toContain(xarxa);
+    expect(a1).not.toContain('198.51.100.7');
+    const altraXarxa = await una('4:198.51.100.8');
+    expect(altraXarxa).not.toBe(a1);
+    expect(altraXarxa).toBe(esperada(158, '4:198.51.100.8'));
+    expect(aleatoriUna).toHaveBeenCalledExactlyOnceWith(32);
+    expect(aleatoriAltra).toHaveBeenCalledExactlyOnceWith(32);
   });
 
   test('és l’HMAC-SHA-256 de la clau de xarxa amb la clau aleatòria (32 bytes, demanada una vegada)', async () => {
