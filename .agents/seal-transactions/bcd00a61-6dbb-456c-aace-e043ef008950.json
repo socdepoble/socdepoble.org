@@ -1,0 +1,22 @@
+{
+  "session": "59437e85-815c-4665-813c-b4b044bd578d",
+  "operationId": "relleu-int-r27",
+  "planHash": "1c924939813c06a75f45b17ce4eae0ab503fe870f5e4f149a14e43323579f1b7",
+  "beforeSeal": "f980485ee1992e328f76cee29fcd9c025a0096d6868448839c69911c7531912b",
+  "id": "bcd00a61-6dbb-456c-aace-e043ef008950",
+  "files": [
+    {
+      "path": ".agents/ESTAT.md",
+      "before": "98db1b698a41f90bd73895c61bccae44c663ab6419bf3b7cd5654e65333a834f",
+      "after": "e7cb10a9f070661e532a58c462e61d66bb776c72a7648c85edb5c8a3ee418782"
+    },
+    {
+      "path": ".agents/LEDGER.md",
+      "before": "aa617ff34816272e1b5e866e9cc2e31343017d03902eabc214c69f901657da65",
+      "after": "1f3d59d896c8e75d07f198c0ef0cefd57a0c4d0c86b5c287a7b9d82d689ebcd2"
+    }
+  ],
+  "claim": "59437e85-815c-4665-813c-b4b044bd578d:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}

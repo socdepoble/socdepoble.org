@@ -7,6 +7,16 @@ description: ESTAT DE LA SESSIÓ
 
 <!-- SDP:ESTAT_ACTUAL -->
 
+## ESTAT_ACTUAL · 2026-11-27T17:00:18.255182+00:00 · Codex GPT-6 · torn_4520cf39-1ffc-45d5-be04-faf6a90810d0 · Integracio r27-fusio v1.2.27
+
+- INT-1, els cinc kits d'INT-2 i el cablejat/poliment d'INT-3 integrats en commits atomics verificats. Tall de codi abans del relleu: `98ce758e49bee0c7b4c3cd4c5e55083a8ff0a282`.
+- Herbari117 preservat; Banc de Llavors34 amb128 entrades, JSON publics diferits, fotos candidates i quarantena explicita. La validacio de cablejat no acredita revisio humana exhaustiva ni NotebookLM.
+- Resultats definitius de la bateria INT-4, mesures WP sintetica/real, hashes i HEAD final: `../../../_investigacio_ia_de_poble/261126_onada_v1227_nocturna/codex/integracio_r27_fusio/CHECKPOINT_INT_R27.json` (ruta des d'este worktree).
+- Informe canonic al repositori viu: `../../../socdepoble.org/_wiki_de_poble/04_escriptori/261127_1525_auditoria_codex_integracio_r27_fusio_v1_2_27.md`.
+- Revisio creuada nova: Claude CL-R3 informa P1 de contingut, fotos/atribucio i precaucions no visibles; evidencia a `../../../_investigacio_ia_de_poble/261126_onada_v1227_nocturna/codex/integracio_r27_fusio/claude_cross_audit_handoff.json` del carril. Publicacio no aprovada; correccions editorials/humanes i INT-5 post-checkpoint pendents.
+- Seguiment: verificacio CDP de Gemini i revisio humana posterior. Cap push, deploy, SQL remot, canvi de claus Frontissa ni implementacio d'IDEA-390. L'arbre viu de codi es preserva segons el baseline inicial.
+
+
 ## ESTAT_ACTUAL · 2026-11-16T03:40:00+01:00 · Claude Opus 5.5 · torn_594416f7-12df-4bce-a1a7-95c0dd851d3d · Onada R30 Carril 1 tancada: 1.2.3 (build 8) en viu, iOS a TestFlight i Android signat
 
 - **Objectiu complit:** integració R30 al worktree net `r26-fusio` i a `backup-notes-publish`: commits `cdba61915` i `c11c35806` (hook complet, pujats a `fork`).

@@ -783,6 +783,42 @@ describe('R5-04 · l’empremta de la connexió', () => {
     expect(aleatoriAltra).toHaveBeenCalledExactlyOnceWith(32);
   });
 
+  test('el camí per defecte demana 32 bytes al CSPRNG per instància i reutilitza cada clau', async () => {
+    const { createHmac } = await import('node:crypto');
+    const xarxa = '4:198.51.100.7';
+    const originalAleatori = globalThis.crypto.getRandomValues;
+    const aleatori = vi.spyOn(globalThis.crypto, 'getRandomValues')
+      .mockImplementationOnce((bytes) => bytes.fill(158))
+      .mockImplementationOnce((bytes) => bytes.fill(159));
+    try {
+      const una = creaEmpremtador();
+      const altra = creaEmpremtador();
+      const [a1, a2, b1, b2] = await Promise.all([una(xarxa), una(xarxa), altra(xarxa), altra(xarxa)]);
+      expect(aleatori).toHaveBeenCalledTimes(2);
+      const [clauUna, clauAltra] = aleatori.mock.calls.map(([bytes]) => bytes);
+      expect(clauUna).toBeInstanceOf(Uint8Array);
+      expect(clauAltra).toBeInstanceOf(Uint8Array);
+      expect(clauUna).toHaveLength(32);
+      expect(clauAltra).toHaveLength(32);
+      expect(clauUna).not.toBe(clauAltra);
+      expect(clauUna).not.toEqual(clauAltra);
+      const esperada = (byte, text) => createHmac('sha256', Buffer.alloc(32, byte)).update(text).digest('hex').slice(0, 32);
+      expect(a1).toBe(esperada(158, xarxa));
+      expect(b1).toBe(esperada(159, xarxa));
+      expect(a1).toBe(a2);
+      expect(b1).toBe(b2);
+      expect(a1).not.toBe(b1);
+      expect(a1).toMatch(/^[0-9a-f]{32}$/);
+      expect(b1).toMatch(/^[0-9a-f]{32}$/);
+      expect(await una('4:198.51.100.8')).toBe(esperada(158, '4:198.51.100.8'));
+      expect(await altra('4:198.51.100.8')).toBe(esperada(159, '4:198.51.100.8'));
+      expect(aleatori).toHaveBeenCalledTimes(2);
+    } finally {
+      aleatori.mockRestore();
+    }
+    expect(globalThis.crypto.getRandomValues).toBe(originalAleatori);
+  });
+
   test('és l’HMAC-SHA-256 de la clau de xarxa amb la clau aleatòria (32 bytes, demanada una vegada)', async () => {
     const { createHmac } = await import('node:crypto');
     const aleatori = vi.fn((n) => new Uint8Array(n).fill(7));

@@ -1,0 +1,17 @@
+{
+  "session": "3a7350e4-2fb1-4207-8537-84ac071cf26b",
+  "operationId": "relleu-int-r27-camins",
+  "planHash": "91702c6ec1a054604e0dc2d2df563c2534da16ee67f75d482bd08055d3f9e7f0",
+  "beforeSeal": "df4de614afbe0d6ebf9947ea52688e300dce57323d2d8538c99ec2c6a8b01a5f",
+  "id": "40d355dc-c80a-409b-9938-d739885bce5f",
+  "files": [
+    {
+      "path": ".agents/ESTAT.md",
+      "before": "e7cb10a9f070661e532a58c462e61d66bb776c72a7648c85edb5c8a3ee418782",
+      "after": "13047bb88533c68b38ae31d82385bdad5255478a9d5eb21cdfc0336e160877ec"
+    }
+  ],
+  "claim": "3a7350e4-2fb1-4207-8537-84ac071cf26b:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}

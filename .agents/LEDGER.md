@@ -1491,4 +1491,9 @@ Carril 1 de l'Onada R30: lots 12-14 de Codex, chat_title_suggestion, PF-03, PF-0
 <!-- /SDP:CLAUDE_R30_LEDGER_261116 -->
 
 
-<!-- HASH: f13884db5455f9cb48e957163d7f753dbad76d8cad8be8c1c853cc5ec7a28aa6 -->
+## 2026-11-27T17:00:18.255182+00:00 · Codex · Relleu integrador r27-fusio · torn_4520cf39-1ffc-45d5-be04-faf6a90810d0
+
+INT-1..INT-3 integrats i verificats per blocs; INT-4 i el seu segell es consulten al CHECKPOINT_INT_R27.json del carril d'evidencia. Tall de codi `98ce758e49bee0c7b4c3cd4c5e55083a8ff0a282`. Informe canonic 261127_1525_auditoria_codex_integracio_r27_fusio_v1_2_27. Sense publicacio ni SQL remot; Frontissa30/30 i IDEA-390 reservada. CDP no equival a aprovacio de publicacio: les P1 noves de Claude CL-R3 es traslladen a contingut/Mestre i INT-5, amb evidencia al carril. Els intents fallits i les correccions Gauntlet queden conservats en evidencia, sense falsificar consum de leases.
+
+
+<!-- HASH: 0093d941bf3c94aa1aef2ed05ac057cd6bb4ed5c5818636653d7d91029791a5e -->
