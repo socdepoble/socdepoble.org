@@ -73,7 +73,7 @@ test('la Porta sobre l’arbre de veres és verda, i diu les exemptes, les pende
     assert.equal(base.manifest.routes[`/${tipus}/${slug}`]?.index, true, `/${tipus}/${slug}`);
   }
   assert.deepEqual(resultat.pendents.map(e => e.ruta).sort(), ['/animalets/:itemId', '/calendari/:itemId', '/habitatge/:itemId', '/mapa/:itemId', '/page/:slug/:itemSlug',
-    '/page/avisador', '/page/la-iaia-sabuda', '/page/node-zero', '/page/notes_shared', '/page/tot-el-que-pots-fer', '/receptes/:itemId', '/treball/:itemId', '/vehicle/:itemId']);
+    '/page/avisador', '/page/la-iaia-sabuda', '/page/notes_shared', '/page/tot-el-que-pots-fer', '/receptes/:itemId', '/treball/:itemId', '/vehicle/:itemId']);
   for (const pendent of resultat.pendents) assert.ok(pendent.revisio, pendent.ruta);
   assert.deepEqual(resultat.diferenciaDePrivades, ['accedir', 'admin', 'control-xat', 'crear-compte', 'el-meu-perfil', 'entrar', 'utilitats']);
   for (const exempcio of EXEMPCIONS_SOCIALS) {
@@ -90,7 +90,7 @@ async function aplica(muta) {
   const {router, manifest} = base;
   const dades = {router: copia(router), manifest: copia(manifest), exempcions: EXEMPCIONS_SOCIALS.map(e => ({...e})), instancies: [], redireccionsDePagina: {'/page/dispositius': '/dispositius',
     '/page/guia': '/page/tot-el-que-pots-fer', '/page/iaia-sabuda': '/page/la-iaia-sabuda', '/page/nodrir-la-iaia': '/page/la-iaia-sabuda'}, servidor: ['perfil', 'notes', 'xat'], sintetic: undefined};
-  for (const cami of ['/page/dispositius', '/page/guia', '/page/iaia-sabuda', '/page/nodrir-la-iaia', '/page/la-iaia-sabuda', '/page/node-zero', '/page/notes_shared', '/page/projecte', '/page/tot-el-que-pots-fer']) dades.instancies.push({cami, familia: '/page/:slug'});
+  for (const cami of ['/page/dispositius', '/page/guia', '/page/iaia-sabuda', '/page/nodrir-la-iaia', '/page/la-iaia-sabuda', '/page/notes_shared', '/page/projecte', '/page/tot-el-que-pots-fer']) dades.instancies.push({cami, familia: '/page/:slug'});
   muta(dades);
   const client = new Set(dades.router.privades);
   const indexable = cami => !client.has(String(cami).replace(/^\/+/, '').split(/[/?#]/)[0]);
@@ -283,4 +283,14 @@ test('la porta (CLI) sobre un arbre de prova: roja amb una ruta pública nova se
   const roja = spawnSync(process.execPath, [PORTA, `--arrel=${buit}`], {cwd: projectRoot, encoding: 'utf8'});
   assert.equal(roja.status, 1);
   assert.match(roja.stderr + roja.stdout, /PORTA ROJA/);
+});
+
+test('IDEA-384:117 fitxes Herbari acreditades, altres catàlegs continuen pendents i la declaració sola no dona cobertura',async()=>{
+  assert.deepEqual(base.resultat.parcials,[{ruta:'/page/:slug/:itemSlug',prefix:'/page/herbari/',camins:117,esperades:117}]);
+  const pendent=base.resultat.pendents.find(e=>e.ruta==='/page/:slug/:itemSlug');
+  assert.match(pendent.motiu,/altres catàlegs/);
+  assert.equal(base.manifest.routes['/page/banc-de-llavors/no-implementat'],undefined);
+  assert.ok(!base.resultat.cobertes.some(r=>r.ruta==='/page/:slug/:itemSlug'));
+  roig(await aplica(d=>{for(const key of Object.keys(d.manifest.routes))if(key.startsWith('/page/herbari/'))delete d.manifest.routes[key];}),'S1',/cobertura parcial no acreditada: 0\/117/);
+  roig(await aplica(d=>{const item=structuredClone(d.manifest.routes['/page/herbari/herbari-001-acacia-robinia']);item.canonical='https://socdepoble.org/page/receptes/no-implementat';d.manifest.routes['/page/receptes/no-implementat']=item;}),'S1',/cap altra família queda coberta per declaració/);
 });

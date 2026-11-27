@@ -122,3 +122,77 @@ test('public/md queda fora del corpus de la Porta Frontmatter: és projecció, n
   const text = JSON.stringify(informe);
   assert.equal(text.includes('public/md/'), false, 'cap troballa ni document de public/md al tractor');
 });
+
+// IDEA-384 · La còpia completa comparteix les fronteres de publicació del prerender.
+import {projectaLlmsFull,escriuLlmsFull} from './genera-llms-full.mjs';
+const POLICY_ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+function preparaFull(t) {
+  const root=creaArrel(t,{
+    '_wiki_de_poble/02_saber/draft.md':'---\nvisibility: public\nstatus: esborrany\n---\n# Draft\n\nDRAFT_NO_INDEXABLE',
+    '.agents/skills/public-skill/SKILL.md':'---\nvisibility: public\ndescription: Skill pública\n---\n# Saber públic\n\nFINAL_SKILL_PUBLICA',
+    '.agents/skills/channel-only/SKILL.md':'---\nvisibility: public\ndescription: Canal propi\n---\n# Canal públic\n\nFINAL_SKILL_CANAL_PROPI',
+    '.agents/skills/draft-skill/SKILL.md':'---\nvisibility: public\nstatus: esborrany\n---\n# Draft skill\n\nDRAFT_SKILL_NO_INDEXABLE',
+    '.agents/skills/private-skill/SKILL.md':'---\nvisibility: private\n---\n# SKILL_PRIVADA_NO_EXPORTAR',
+  });
+  const put=(rel,value)=>{const file=path.join(root,rel);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,value);};
+  put('package.json','{"type":"module"}');
+  put('src/sections/text/pageContent.js',`export const PAGE_COPY=${JSON.stringify({projecte:{title:'Projecte públic',lead:'Entradeta de projecte',html:'<h2>Cos del projecte</h2><p>FINAL_PROJECTE_COMPLET</p><script>NO_EXECUTAR</script>'},wikidepoble:{title:'Wiki pública',lead:'Documentació oberta',html:'<p>Presentació completa de la Wiki.</p>'}})};`);
+  put('src/config/systemPages.js',`export const SYSTEM_PAGES=[{key:'projecte',href:'/projecte'},{key:'wikidepoble',href:'/wikidepoble'}];`);
+  put('src/data/wikiManifest.js',`export const wikiManifest=${JSON.stringify({items:['public','privat','draft','esborrany','public-skill_SKILL','private-skill_SKILL'].map(id=>({id,title:id,attributes:{description:`Descripció ${id}`},content:`# ${id}`}))})};`);
+  put('public/assets/system/ui/og-socdepoble-1200x630.png',Buffer.from('imatge: només metadades, cap validació binària en esta projecció'));
+  fs.mkdirSync(path.join(root,'dist'));
+  return {root,put};
+}
+
+test('IDEA-384: llms-full complet, determinista, indexat i sense secrets privats/esborranys/lot veïnal',async t=>{
+  const {root}=preparaFull(t);
+  const publicSnapshot=[{sectionId:'mur',id:'editorial-public',visibility:'public',status:'published',title:'Publicació remota',description:'ENTRADETA_AUTORITZADA',image:null,imageAlt:'',body:'COS_DESCONEGUT_NO_EXPORTAR',payload:{secret:'SECRET_EXTRA_NO_EXPORTAR'}},
+    {sectionId:'mur',id:'veinal-noindex',visibility:'public',status:'published',title:'VEINAL_NO_INDEXABLE',description:'COS_VEINAL_NO_INDEXABLE',image:null,imageAlt:'',origen:'veinal'}];
+  const options={root,policyRoot:POLICY_ROOT,publicSnapshot};
+  const a=await projectaLlmsFull(options),b=await projectaLlmsFull(options);
+  assert.equal(a.text,b.text);assert.deepEqual(a.evidence,b.evidence);
+  for(const allowed of ['## Índex','URL: https://socdepoble.org/projecte','FINAL_PROJECTE_COMPLET','Cos obert','FINAL_SKILL_PUBLICA','FINAL_SKILL_CANAL_PROPI','https://socdepoble.org/md/skills/channel-only.md','ENTRADETA_AUTORITZADA'])assert.ok(a.text.includes(allowed),allowed);
+  for(const denied of ['DRAFT_NO_INDEXABLE','DRAFT_SKILL_NO_INDEXABLE','Cos privat','Cos arxivat','Cos de l’escriptori','SKILL_PRIVADA_NO_EXPORTAR','VEINAL_NO_INDEXABLE','COS_VEINAL_NO_INDEXABLE','COS_DESCONEGUT_NO_EXPORTAR','SECRET_EXTRA_NO_EXPORTAR','autor-secret-77','nota-secreta-88','NO_EXECUTAR','/Users/javi/'])assert.equal(a.text.includes(denied),false,denied);
+  escriuLlmsFull(root,a,{dist:true});
+  assert.equal(fs.readFileSync(path.join(root,'public/llms-full.txt'),'utf8'),a.text);
+  assert.equal(fs.readFileSync(path.join(root,'dist/llms-full.txt'),'utf8'),a.text);
+});
+
+test('IDEA-384: eixides confinades; symlink a llms-full bloqueja abans de tocar public o dist',async t=>{
+  const {root}=preparaFull(t);const a=await projectaLlmsFull({root,policyRoot:POLICY_ROOT});
+  fs.writeFileSync(path.join(root,'public/llms-full.txt'),'PREIMATGE_PUBLICA');
+  fs.writeFileSync(path.join(root,'privat.txt'),'NO_TOCAR');
+  fs.symlinkSync(path.join(root,'privat.txt'),path.join(root,'dist/llms-full.txt'));
+  assert.throws(()=>escriuLlmsFull(root,a,{dist:true}),/no regular/);
+  assert.equal(fs.readFileSync(path.join(root,'public/llms-full.txt'),'utf8'),'PREIMATGE_PUBLICA');
+  assert.equal(fs.readFileSync(path.join(root,'privat.txt'),'utf8'),'NO_TOCAR');
+});
+
+test('IDEA-384: MIME explícit i recursos de domini fora del paquet WordPress',async()=>{
+  const config=JSON.parse(fs.readFileSync(path.join(POLICY_ROOT,'firebase.json'),'utf8'));
+  const rules=config.hosting.headers.filter(rule=>rule.source==='/llms-full.txt');
+  assert.equal(rules.length,1);assert.ok(rules[0].headers.some(h=>h.key==='Content-Type'&&h.value==='text/plain; charset=utf-8'));
+  const {PROPIS_DEL_LLOC}=await import('../../vite.standalone.config.js');
+  for(const file of ['llms-full.txt','ssr-body.css'])assert.ok(PROPIS_DEL_LLOC.arrel.includes(file),file);
+  const index=fs.readFileSync(path.join(POLICY_ROOT,'index.html'),'utf8');assert.match(index,/<link rel="stylesheet" href="\/ssr-body.css"/);
+  const css=fs.readFileSync(path.join(POLICY_ROOT,'public/ssr-body.css'),'utf8');
+  assert.match(css,/overflow-y:\s*auto/);assert.equal((css.match(/\{/g)||[]).length,2);
+  for(const selector of css.matchAll(/([^{}]+)\{/g))assert.match(selector[1],/\[data-sdp-ssr-body\]/);
+});
+
+test('IDEA-384: una credencial sintètica en l’id/canònica no ix a l’índex ni al separador',async t=>{
+  const {root}=preparaFull(t);
+  for(const id of [['sb','secret','ABCDEFGHIJKLMNOPQRSTUVWXYZ123456'].join('_'),['sb','secret','ABCDEFGHIJKLMNOPQRSTUVWXYZ123456'].join('%5f')]) {
+    await assert.rejects(projectaLlmsFull({root,policyRoot:POLICY_ROOT,publicSnapshot:[{sectionId:'mur',id,visibility:'public',status:'published',title:'Títol net',description:'Entradeta neta',image:null,imageAlt:''}]}),/secret/);
+    assert.equal(fs.existsSync(path.join(root,'public/llms-full.txt')),false);
+  }
+});
+
+test('IDEA-384: noms de skill/canòniques i títols codificats passen la porta comuna de secrets',async t=>{
+  for(const [name,title] of [['sk-abcdefghijklmnopqrstuv','Skill pública'],['titol-codificat','&#x73;b_secret_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456']]) {
+    const {root,put}=preparaFull(t);
+    put(`.agents/skills/${name}/SKILL.md`,`---\nvisibility: public\ntitle: "${title}"\ndescription: Text net\n---\n# Cos públic\n\nCap dada privada.`);
+    await assert.rejects(projectaLlmsFull({root,policyRoot:POLICY_ROOT}),/secret/);
+    assert.equal(fs.existsSync(path.join(root,'public/llms-full.txt')),false);
+  }
+});

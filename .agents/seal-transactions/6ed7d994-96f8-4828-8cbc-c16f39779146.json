@@ -1,0 +1,22 @@
+{
+  "session": "11f63169-9ec2-412f-ad94-4029c5a36f4d",
+  "operationId": "v1227-governanca-1795741069886",
+  "planHash": "66c42f8ea0fd66698f9ccea052dd7c62a8c743b697c06e457a4417e1763e987c",
+  "beforeSeal": "b0aa628484c8e0619dcb25094cbc212b760d0ea9c0a7ed99a28d579839353537",
+  "id": "6ed7d994-96f8-4828-8cbc-c16f39779146",
+  "files": [
+    {
+      "path": "tooling/seo/genera-llms.test.mjs",
+      "before": "75119fe0d267e40b04b504c260e5d45a72a015b139dc5f29d2809a6fcb6716e4",
+      "after": "b85e66528b7df18031116b0c12db2a4adfd0ea8b9287fae53ade73cf5b9a51f1"
+    },
+    {
+      "path": "tooling/seo/prerender-social.test.mjs",
+      "before": "f1d5787fe5032fbbcc125f3f0ae79b250498aedcbd28037da27bd0310698f389",
+      "after": "0b22123e3c384814d21db547840fe59dad548d909c1fc4c79476d47e41d0c4e4"
+    }
+  ],
+  "claim": "11f63169-9ec2-412f-ad94-4029c5a36f4d:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}

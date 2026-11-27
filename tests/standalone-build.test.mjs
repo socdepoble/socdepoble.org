@@ -62,8 +62,10 @@ const ES_QUEDEN = [
   '.htaccess',
   'assets/.DS_Store',
   'auth/callback.html',
+  'llms-full.txt',
   'robots.txt',
-  'sitemap.xml'
+  'sitemap.xml',
+  'ssr-body.css'
 ];
 
 function publicDeMostra(extra = []) {
@@ -104,15 +106,19 @@ test('emet tot public/ excepte els ocults, robots.txt, sitemap.xml i auth/ de l\
 test('les exclusions de nom són de l\'arrel; els ocults, de qualsevol fondària', () => {
   const arrel = publicDeMostra([
     'assets/robots.txt',
+    'assets/llms-full.txt',
+    'assets/ssr-body.css',
     'assets/auth/escut.png',
     'docs/sitemap.xml',
+    'docs/llms-full.txt',
+    'docs/ssr-body.css',
     'assets/.ocult/x.png',
     'assets/pages/01_chat/.keep',
     'assets/towns/b/.DS-Store'
   ]);
   try {
     const rels = recursosDelPlugin(arrel);
-    for (const rel of ['assets/robots.txt', 'assets/auth/escut.png', 'docs/sitemap.xml']) assert.ok(rels.includes(rel), rel);
+    for (const rel of ['assets/robots.txt', 'assets/llms-full.txt', 'assets/ssr-body.css', 'assets/auth/escut.png', 'docs/sitemap.xml', 'docs/llms-full.txt', 'docs/ssr-body.css']) assert.ok(rels.includes(rel), rel);
     for (const rel of ['assets/.ocult/x.png', 'assets/pages/01_chat/.keep', 'assets/towns/b/.DS-Store']) assert.ok(!rels.includes(rel), rel);
     assert.ok(rels.every((rel) => !rel.split('/').some((s) => s.startsWith('.'))));
     assert.deepEqual(rels, [...rels].sort(), 'ordre determinista');
@@ -153,8 +159,9 @@ test('la llista d\'exclusions és curta, congelada i no toca els recursos de l\'
   // Ordre del Mestre (261021, prompt 261021_0015, tasca 3) · i les icones de 192 i 512 que només llig eixe manifest.
   // O3-GEMINI-1 (261102) · _headers i _redirects: regles del domini per a Netlify/Cloudflare.
   // P0-CONSOLIDACIO-3-CATEDRES · md/: la còpia Markdown de la Wiki que enllaça llms.txt.
+  // IDEA-384 · Corpus i CSS del prerender del domini; les contraproves de davall preserven els homònims interns de l'app.
   assert.deepEqual([...PROPIS_DEL_LLOC.arrel].sort(), ['_headers', '_redirects', 'auth', 'enxufe', 'icona-app-192.png', 'icona-app-512.png',
-    'llms.txt', 'manifest.webmanifest', 'md', 'robots.txt', 'sitemap.xml', 'sw.js']);
+    'llms-full.txt', 'llms.txt', 'manifest.webmanifest', 'md', 'robots.txt', 'sitemap.xml', 'ssr-body.css', 'sw.js']);
   for (const rel of ['rag-index.json', 'slugIndex.json', 'assets', 'fonts', 'components']) {
     assert.ok(!PROPIS_DEL_LLOC.arrel.includes(rel), rel);
   }
@@ -165,7 +172,9 @@ test('la llista d\'exclusions és curta, congelada i no toca els recursos de l\'
 const ES_CONSERVEN = [
   '.vite/manifest.json',
   'assets/auth/escut.png',
+  'assets/llms-full.txt',
   'assets/robots.txt',
+  'assets/ssr-body.css',
   'assets/towns/a/1.jpg',
   'docs/sitemap.xml',
   'fonts/x.css',
@@ -182,8 +191,10 @@ const RESTES = [
   'assets/.vite/x.json',
   'assets/pages/01_chat/.keep',
   'auth/callback.html',
+  'llms-full.txt',
   'robots.txt',
-  'sitemap.xml'
+  'sitemap.xml',
+  'ssr-body.css'
 ];
 /* El que retiraPropisDelLloc torna: un directori propi es lleva sencer. */
 const RETIRATS = [
@@ -193,8 +204,10 @@ const RETIRATS = [
   'assets/.vite',
   'assets/pages/01_chat/.keep',
   'auth',
+  'llms-full.txt',
   'robots.txt',
-  'sitemap.xml'
+  'sitemap.xml',
+  'ssr-body.css'
 ];
 
 /** Projecte temporal amb wordpress-plugin/dist ple com el deixaria un build anterior. */

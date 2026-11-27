@@ -51,6 +51,7 @@ function fixture(t,{pagina={title:'El Projecte',lead:'Una xarxa de pobles',image
   put('src/sections/text/pageContent.js',`export const PAGE_COPY=${JSON.stringify({projecte:pagina,descarregues:{title:'Descàrregues',lead:'Canals'},notes:{title:'Notes',lead:'privat'},disseny:{title:'Disseny',lead:'privat'},xat:{title:'El Xat',lead:'Parlar'}})};`);
   put('src/config/systemPages.js',`export const SYSTEM_PAGES=[{key:'projecte',href:'/projecte'},{key:'wikidepoble',href:'/wikidepoble'},{key:'notes',href:'/notes'},{key:'disseny',href:'/disseny'},{key:'descarregues',href:'/page/descarregues'}];`);
   put('src/data/wikiManifest.js',`export const wikiManifest=${JSON.stringify({categories:[],items:[{id:'03_llibre_d_or_memoria_episodica',title:'x',attributes:{description:'Memòria'},content:'# El Llibre d’Or\n\n## Memòria contrastada'}]})};`);
+  put('_wiki_de_poble/03_actuar/03_llibre_d_or_memoria_episodica.md', '# El Llibre d’Or\n\n## Memòria contrastada\n\nCos públic complet de la memòria.');
   put('src/config/socialImages.js',fs.readFileSync(path.join(projectRoot,'src/config/socialImages.js'),'utf8'));
   put('src/sections/mercat/marketSeed.js',`export const MOCK_MARKET_ITEMS=[{id:'samarreta-socdepoble',title:'Samarreta',subtitle:'De cotó',images:['/assets/mercat/01-chica-jersey.png']}];`);
   const base=png(1200,630),llibre=png(1200,630),projecte=jpeg(1024,768),samarreta=jpeg(1024,1024);
@@ -248,7 +249,7 @@ test('dades de veres del repositori: /anima, /fedivers, la samarreta i el Llibre
      i el canonical del manifest, i la imatge és un JPEG o PNG del dist de
      300 000 B com a molt (cap targeta genèrica). */
   const {manifest}=await buildSocialManifest({root:projectRoot,origin,estricte:true});
-  const inventari=Object.keys(manifest.routes).filter(ruta=>/^\/(?:page\/(?:publicar_|vehicle_compartit|animalets|treball|habitatge|notes|wikidepoble|herbari|banc-de-llavors|rutes-de-poble|arbres-monumentals)|plugin\/|consola(?:\/|$)|disseny$|wikidepoble$|mur\/(?:manifest-de-poble|noves-tecnologies-aplicades-a-la-cultura-rural)$)/.test(ruta));
+  const inventari=Object.keys(manifest.routes).filter(ruta=>!ruta.startsWith('/page/herbari/')&&/^\/(?:page\/(?:publicar_|vehicle_compartit|animalets|treball|habitatge|notes|wikidepoble|herbari|banc-de-llavors|rutes-de-poble|arbres-monumentals)|plugin\/|consola(?:\/|$)|disseny$|wikidepoble$|mur\/(?:manifest-de-poble|noves-tecnologies-aplicades-a-la-cultura-rural)$)/.test(ruta));
   /* COMMIT R6 (d79a0b530) · /plugin/genealogia (Arbre Genealògic, IDEA-100) és el nové plugin.
      P0-60 / IDEA-191 (bcb067a27) · + les quatre pàgines de patrimoni i les dos publicacions de llavor
      del Mur: el head servit de dist/, no sols el manifest. */
@@ -674,4 +675,76 @@ test('P0-SEO · la CLI: el rebut al directori del --snapshot, SDP_SOCIAL_LOT_VEI
   const confirmat=cli(segon,{...entorn,[VARIABLE_LOT_VEINAL]:rebut.lotVeinal.hash});
   assert.equal(confirmat.status,0,confirmat.stderr);
   assert.ok(!JSON.parse(confirmat.stdout).warnings.some(a=>/lot veïnal/.test(a)));
+});
+
+// IDEA-384 · El cos semàntic és una projecció independent, completa i segura.
+test('IDEA-384: HTML complet i Markdown físic dins d’un únic root, shell/CSP intactes i cap camp privat del snapshot',async t=>{
+  const html='<h2>Document complet</h2>'+Array.from({length:120},(_,i)=>`<p>Paràgraf editorial ${i}.</p>`).join('')+'<p>FINAL_EDITORIAL_384</p><script>globalThis.NO_EXECUTAR=1</script><p onclick="alert(1)" style="color:red">Lectura</p><a href="javascript:alert(1)">Enllaç</a>';
+  const {root,put,dist}=fixture(t,{pagina:{title:'El Projecte',lead:'Una xarxa de pobles',html}});
+  put('_wiki_de_poble/03_actuar/03_llibre_d_or_memoria_episodica.md','---\nvisibility: public\nsecretField: FRONTMATTER_NO_EXPORTAR\n---\n# Memòria física\n\n**Cos complet** verificat.\n\nFINAL_WIKI_384');
+  const snapshot=[{sectionId:'mur',id:'remot-384',visibility:'public',status:'published',title:'Actualitat pública',description:'Entradeta pública',image:null,imageAlt:'',body:'BODY_PRIVAT_NO_EXPORTAR',payload:{secret:'PAYLOAD_PRIVAT_NO_EXPORTAR'}},
+    {sectionId:'mur',id:'secret-384',visibility:'private',status:'published',title:'TITOL_PRIVAT_NO_EXPORTAR',description:'No publicar'}];
+  const shellHash=sha(fs.readFileSync(path.join(dist,'index.html')));
+  const result=await run(root,{publicSnapshot:snapshot});assert.ok(result.hashBodies);
+  const page=llig(dist,'projecte/index.html');
+  assert.equal(page.querySelectorAll('#root').length,1);
+  assert.equal(page.querySelectorAll('#root > main[data-sdp-ssr-body] > article').length,1);
+  assert.match(page.querySelector('article').textContent,/FINAL_EDITORIAL_384/);
+  assert.equal(page.querySelectorAll('article p').length,123);
+  assert.equal(page.querySelector('article script,article style,article [onclick],article [style],article a[href^="javascript:"]'),null);
+  assert.equal(page.querySelector('meta[http-equiv="Content-Security-Policy"]').content,"script-src 'self'");
+  const wiki=llig(dist,'wikidepoble/03_llibre_d_or_memoria_episodica/index.html');
+  assert.match(wiki.querySelector('article').textContent,/FINAL_WIKI_384/);
+  assert.equal(wiki.querySelector('article strong').textContent,'Cos complet');
+  assert.doesNotMatch(wiki.documentElement.outerHTML,/FRONTMATTER_NO_EXPORTAR/);
+  const remote=llig(dist,'mur/remot-384/index.html');
+  assert.match(remote.querySelector('article').textContent,/Entradeta pública/);
+  assert.doesNotMatch(remote.documentElement.outerHTML,/BODY_PRIVAT|PAYLOAD_PRIVAT/);
+  assert.equal(fs.existsSync(path.join(dist,'mur/secret-384/index.html')),false);
+  assert.equal(sha(fs.readFileSync(path.join(dist,'index.html'))),shellHash);
+});
+
+test('IDEA-384: Wiki amb font privada, Escriptori, symlink o estat desconegut no recupera cos del manifest; esborrany preserva noindex',async t=>{
+  const {root,put,dist}=fixture(t);
+  const specs=[['privat',{visibility:'private'}],['unknown',{visibility:'unlisted'}],['draft',{visibility:'public',status:'esborrany'}],['desk',{}],['linked',{}]];
+  for(const [id,attrs] of specs.filter(([id])=>!['desk','linked'].includes(id)))put(`_wiki_de_poble/02_saber/${id}.md`,`---\n${Object.entries(attrs).map(([k,v])=>`${k}: ${v}`).join('\n')}\n---\n# ${id}\n\nCOS_${id}`);
+  put('_wiki_de_poble/04_escriptori/desk.md','# Desk\n\nCOS_ESCRIPTORI');
+  fs.symlinkSync(path.join(root,'_wiki_de_poble/02_saber/privat.md'),path.join(root,'_wiki_de_poble/02_saber/linked.md'));
+  put('src/data/wikiManifest.js',`export const wikiManifest=${JSON.stringify({items:specs.map(([id])=>({id,title:id,attributes:{description:`Resum ${id}`},content:'# COS_MANIFEST_NO_AUTORITZAT'}))})};`);
+  const result=await run(root);
+  for(const id of ['privat','unknown','desk','linked'])assert.equal(result.routesWritten.includes(`/wikidepoble/${id}`),false,id);
+  const draft=llig(dist,'wikidepoble/draft/index.html');
+  assert.match(draft.querySelector('article').textContent,/COS_draft/);
+  assert.equal(draft.querySelector('meta[name="robots"]').content,'noindex, nofollow');
+  assert.equal(draft.querySelector('link[rel="canonical"]'),null);
+});
+
+test('IDEA-384: secret al final del cos >64k i variants codificades bloquegen abans d’escriure rutes',async t=>{
+  const token=['sb','secret','ABCDEFGHIJKLMNOPQRSTUVWXYZ123456'].join('_');
+  for(const content of [
+    '<p>'+('Text públic. '.repeat(6000))+token+'</p>',
+    '<p>&#x73;b_secret_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456</p>',
+    '<a href="https://docs.invalid/?key=&#x73;b_secret_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456">Font</a>',
+    '<a href="https://docs.invalid/?key=sb%5fsecret%5fABCDEFGHIJKLMNOPQRSTUVWXYZ123456">Font</a>',
+    '<p>&#49;92.168.1.42:8123/private</p>',
+  ]) {
+    const {root,dist}=fixture(t,{pagina:{title:'El Projecte',lead:'Una xarxa de pobles',html:content}});
+    const before=fitxers(dist);
+    await assert.rejects(run(root),/secret|infraestructura privada/);
+    assert.deepEqual(fitxers(dist),before,'el preflight és atòmic');
+  }
+});
+
+test('IDEA-384: tots els principals i les117 fitxes tenen cos; l’id055 és Grèvol i mai es publica el kit pendent',async()=>{
+  const a=await buildSocialManifest({root:projectRoot,origin,includeBodies:true});
+  const b=await buildSocialManifest({root:projectRoot,origin,includeBodies:true});
+  assert.deepEqual(a.bodies,b.bodies);assert.equal(a.evidence.hashBodies,b.evidence.hashBodies);
+  for(const route of ['/projecte','/anima','/legal','/versions','/page/fediversity','/page/node-zero'])assert.ok(a.bodies[route].content.length>1000,route);
+  const plants=Object.keys(a.bodies).filter(k=>k.startsWith('/page/herbari/herbari-'));
+  assert.equal(plants.length,117);
+  const route=plants.find(k=>k.includes('herbari-055-'));assert.match(a.bodies[route].content,/Grèvol/);
+  assert.doesNotMatch(JSON.stringify(a.bodies),/bibliografia_apa|revisat_per|autor_ia|herbari_estudis_001_060/);
+  for(const entry of Object.values(a.manifest.routes))assert.equal(Object.hasOwn(entry,'body'),false);
+  assert.match(fs.readFileSync(path.join(projectRoot,'src/main.jsx'),'utf8'),/createRoot\(arrel\)/);
+  assert.doesNotMatch(fs.readFileSync(path.join(projectRoot,'src/main.jsx'),'utf8'),/hydrateRoot/);
 });

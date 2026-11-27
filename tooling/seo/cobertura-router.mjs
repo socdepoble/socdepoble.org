@@ -150,6 +150,11 @@ export function coberturaDelRouter({router, manifest, camins, exempcions = [], i
       }
       case 'pendent':
         if (typeof exempcio.revisio !== 'string' || !exempcio.revisio.trim()) roja('S2', `${on}: 'pendent' exigix una revisió`);
+        if(exempcio.coberturaParcial) {
+          const p=exempcio.coberturaParcial;
+          if(exempcio.ruta!=='/page/:slug/:itemSlug'||!/^\/page\/[a-z0-9-]+\/$/.test(p.prefix||'')||!Number.isSafeInteger(p.instancies)||p.instancies<1)
+            roja('S2',`${on}: cobertura parcial fora del contracte dels catàlegs de patrimoni`);
+        }
         break;
       default:
         roja('S2', `${on}: classe desconeguda (${exempcio.classe})`);
@@ -158,13 +163,20 @@ export function coberturaDelRouter({router, manifest, camins, exempcions = [], i
   for (const exempcio of exemptes.values()) destinsExempts.add(exempcio.ruta);
 
   /* S1 · Cada ruta, coberta o exempta. */
-  const cobertes = [];
+  const cobertes = [],parcials=[];
   for (const ruta of rutes) {
     const camins = servits.get(ruta.patro) || [];
     const exempcio = exemptes.get(ruta.patro) || null;
-    if (camins.length && exempcio) roja('S1', `${ruta.patro}: coberta (${camins[0]}…) i exempta alhora`);
+    const parcial=exempcio?.classe==='pendent'&&exempcio.coberturaParcial;
+    if(parcial) {
+      const acreditades=camins.filter(cami=>cami.startsWith(parcial.prefix));
+      if(acreditades.length!==parcial.instancies||acreditades.length!==camins.length)
+        roja('S1',`${ruta.patro}: cobertura parcial no acreditada: ${acreditades.length}/${parcial.instancies}; cap altra família queda coberta per declaració`);
+      parcials.push({ruta:ruta.patro,prefix:parcial.prefix,camins:acreditades.length,esperades:parcial.instancies});
+    }
+    else if (camins.length && exempcio) roja('S1', `${ruta.patro}: coberta (${camins[0]}…) i exempta alhora`);
     else if (!camins.length && !exempcio) roja('S1', `${ruta.patro}: ni OpenGraph específic ni exempció declarada (${ruta.fitxer}${ruta.component ? `, ${ruta.component}` : ''})`);
-    if (camins.length) cobertes.push({ruta: ruta.patro, camins: camins.length, mostra: camins.slice().sort()[0]});
+    if (camins.length&&!parcial) cobertes.push({ruta: ruta.patro, camins: camins.length, mostra: camins.slice().sort()[0]});
     /* S4 · Una app pública ha de tindre la seua fila (o cobertura). */
     const app = /^\/app\/([a-z0-9-]+)\/\*$/.exec(ruta.patro);
     if (app && !exempcio && !camins.length) roja('S4', `${ruta.patro}: una app sense fila d'exempció`);
@@ -198,8 +210,9 @@ export function coberturaDelRouter({router, manifest, camins, exempcions = [], i
   for (const tram of servidor) if (!client.has(tram)) roja('S3', `«${tram}» és sense indexar al servidor (PRIVATE_ROUTES) i indexable al client (PRIVATE)`);
   const diferenciaDePrivades = [...client].filter(tram => !servidor.has(tram)).sort();
 
-  const llistaExemptes = [...exemptes.values()].map(e => ({ruta: e.ruta, classe: e.classe, motiu: e.motiu, ...(e.desti ? {desti: e.desti} : null), ...(e.revisio ? {revisio: e.revisio} : null)}));
+  const llistaExemptes = [...exemptes.values()].map(e => ({ruta: e.ruta, classe: e.classe, motiu: e.motiu, ...(e.desti ? {desti: e.desti} : null), ...(e.revisio ? {revisio: e.revisio} : null),...(e.coberturaParcial?{coberturaParcial:e.coberturaParcial}:null)}));
   return {
+    parcials,
     cobertes: cobertes.sort((a, b) => a.ruta.localeCompare(b.ruta)),
     exemptes: llistaExemptes.filter(e => e.classe !== 'pendent'),
     pendents: llistaExemptes.filter(e => e.classe === 'pendent'),

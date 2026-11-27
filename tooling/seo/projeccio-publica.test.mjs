@@ -368,14 +368,17 @@ const passosDeBuildSocial=()=>JSON.parse(fs.readFileSync(path.join(projectRoot,'
 const canvia=(pas,valors)=>pas.slice(1).map((arg,i,args)=>(i>0&&Object.hasOwn(valors,args[i-1])?valors[args[i-1]]:arg)).map(arg=>arg.startsWith('tooling/')?path.join(projectRoot,arg):arg);
 /* L'entorn del procés sense cap VITE_* ni l'escapada. */
 const entornNet=()=>Object.fromEntries(Object.entries(process.env).filter(([clau])=>!clau.startsWith('VITE_')&&!clau.startsWith('SDP_SOCIAL_')&&clau!==ESCAPADA));
-test('build:social de package.json: projecció i prerender amb el mateix --snapshot; la fallada atura la cadena',async t=>{
+test('build:social de package.json: projecció, corpus i prerender amb el mateix --snapshot; la fallada atura la cadena',async t=>{
   const passos=passosDeBuildSocial();
-  assert.equal(passos.length,2,passos.join(' && '));
-  const [projeccio,prerender]=passos;
-  assert.deepEqual([projeccio.slice(0,2),prerender.slice(0,2)],[['node','tooling/seo/projeccio-publica.mjs'],['node','tooling/seo/prerender-social.mjs']]);
-  const valor=(pas,clau)=>pas[pas.indexOf(clau)+1];
+  assert.equal(passos.length,3,passos.join(' && '));
+  const [projeccio,corpus,prerender]=passos;
+  assert.deepEqual(passos.map(pas=>pas.slice(0,2)),[['node','tooling/seo/projeccio-publica.mjs'],['node','tooling/seo/genera-llms-full.mjs'],['node','tooling/seo/prerender-social.mjs']]);
+  const valor=(pas,clau)=>pas.includes(clau)?pas[pas.indexOf(clau)+1]:undefined;
   const out=valor(projeccio,'--out');
-  assert.equal(valor(prerender,'--snapshot'),out);assert.equal(valor(projeccio,'--origin'),valor(prerender,'--origin'));
+  assert.equal(valor(corpus,'--snapshot'),out);assert.equal(valor(prerender,'--snapshot'),out);
+  assert.equal(valor(projeccio,'--root'),valor(corpus,'--root'));assert.equal(valor(corpus,'--root'),valor(prerender,'--root'));
+  assert.equal(valor(projeccio,'--origin'),valor(prerender,'--origin'));assert.equal(valor(corpus,'--origin')??origin,valor(projeccio,'--origin'));
+  assert.ok(corpus.includes('--dist')&&corpus.includes('--escriu'));
   assert.ok(out.endsWith('.json')&&!/^(?:\.\/)?(?:dist|public)\//.test(out),out);
   // Les CLI de veres, amb els arguments de package.json i els camins temporals; cap VITE_* del procés.
   const cache=carpeta(t);const fitxer=path.join(cache,'snapshot.json');const dist=await distReal(t);
@@ -384,6 +387,11 @@ test('build:social de package.json: projecció i prerender amb el mateix --snaps
   const primer=executa(projeccio,{'--root':projectRoot,'--out':fitxer},{...entorn,[ESCAPADA]:'1'});
   assert.equal(primer.status,0,primer.stderr);assert.match(primer.stderr,/AVÍS · SDP_SOCIAL_SENSE_REMOT=1/);
   assert.deepEqual(llegixSnapshot(fitxer),[]);
+  // La CLI del corpus escriu només una arrel aïllada: mai public/ ni dist/ del candidat.
+  const llocCorpus=lloc(t);
+  const complet=executa([...corpus,'--policy-root',projectRoot],{'--root':llocCorpus.root,'--snapshot':fitxer},entorn);
+  assert.equal(complet.status,0,complet.stderr);assert.equal(JSON.parse(complet.stdout).valid,true);
+  assert.equal(fs.readFileSync(path.join(llocCorpus.root,'public/llms-full.txt'),'utf8'),fs.readFileSync(path.join(llocCorpus.dist,'llms-full.txt'),'utf8'));
   const segon=executa(prerender,{'--root':projectRoot,'--dist':dist,'--snapshot':fitxer},entorn);
   assert.equal(segon.status,0,segon.stderr);
   const rebut=JSON.parse(segon.stdout);
@@ -393,6 +401,10 @@ test('build:social de package.json: projecció i prerender amb el mateix --snaps
   const falla=executa(projeccio,{'--root':buit,'--out':fitxer},entorn);
   assert.equal(falla.status,1,falla.stdout);assert.equal(JSON.parse(falla.stderr.trim()).valid,false);
   assert.equal(fs.existsSync(fitxer),false);
+  const senseCorpus=lloc(t);senseCorpus.put('public/llms-full.txt','PREIMATGE_CORPUS');senseCorpus.put('dist/llms-full.txt','PREIMATGE_DIST');
+  const corpusSense=executa([...corpus,'--policy-root',projectRoot],{'--root':senseCorpus.root,'--snapshot':fitxer},entorn);
+  assert.equal(corpusSense.status,1);assert.equal(fs.readFileSync(path.join(senseCorpus.root,'public/llms-full.txt'),'utf8'),'PREIMATGE_CORPUS');
+  assert.equal(fs.readFileSync(path.join(senseCorpus.dist,'llms-full.txt'),'utf8'),'PREIMATGE_DIST');
   const sense=executa(prerender,{'--root':projectRoot,'--dist':await distReal(t),'--snapshot':fitxer},entorn);
   assert.equal(sense.status,1);assert.equal(JSON.parse(sense.stderr.trim()).valid,false);
 });
@@ -433,7 +445,7 @@ globalThis.fetch=async (href,opcions={})=>{
   throw new TypeError('fetch fals: no previst '+url.origin+url.pathname);
 };
 `);
-  const [projeccio,prerender]=passosDeBuildSocial();
+  const [projeccio,corpus,prerender]=passosDeBuildSocial();
   const fitxer=path.join(tmp,'snapshot.json');const dist=await distReal(t);
   const env={...entornNet(),VITE_SUPABASE_URL:SUPABASE,VITE_SUPABASE_ANON_KEY:ANON,VITE_TENANT_ID:TENANT,VITE_DATA_MODE:'remote'};
   const executa=(pas,valors)=>spawnSync(process.execPath,['--import',pathToFileURL(mock).href,...canvia(pas,valors)],{encoding:'utf8',env,cwd:tmp});
@@ -442,6 +454,12 @@ globalThis.fetch=async (href,opcions={})=>{
   assert.equal(primer.status,0,primer.stderr);
   assert.match(primer.stderr,/el Mur veïnal \(R21\) està apagat/);
   assert.deepEqual(llegixSnapshot(fitxer).map(e=>[e.id,e.image]),[['aplec-2026',FOTO],['avatar',null],[FORN.id,null]]);
+  const llocCorpus=lloc(t);
+  const complet=executa([...corpus,'--policy-root',projectRoot],{'--root':llocCorpus.root,'--snapshot':fitxer});
+  assert.equal(complet.status,0,complet.stderr);
+  const textCorpus=fs.readFileSync(path.join(llocCorpus.root,'public/llms-full.txt'),'utf8');
+  assert.match(textCorpus,/La festa del poble/);assert.equal(textCorpus.includes('NO_EXPORTAR'),false);
+  assert.equal(textCorpus,fs.readFileSync(path.join(llocCorpus.dist,'llms-full.txt'),'utf8'));
   const segon=executa(prerender,{'--root':projectRoot,'--dist':dist,'--snapshot':fitxer});
   assert.equal(segon.status,0,segon.stderr);
   const rebut=JSON.parse(segon.stdout);

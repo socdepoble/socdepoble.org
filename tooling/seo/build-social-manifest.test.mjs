@@ -504,8 +504,9 @@ test('P0-SEO · arbre de veres sense snapshot: les identitats del paquet, /perfi
     ['/page/el-projecte','/projecte'],['/page/ia','/anima'],['/page/privadesa','/legal'],['/page/projecte-fediversity','/page/fediversity'],['/page/skills','/wikidepoble']])
     assert.equal(manifest.aliases[cami],desti,cami);
   // La safata de curadoria i les eines continuen fora.
-  for(const cami of ['/page/la-iaia-sabuda','/page/iaia-sabuda','/page/nodrir-la-iaia','/page/node-zero','/page/dispositius','/panell','/control','/el-meu-perfil','/app/avisador'])
+  for(const cami of ['/page/la-iaia-sabuda','/page/iaia-sabuda','/page/nodrir-la-iaia','/page/dispositius','/panell','/control','/el-meu-perfil','/app/avisador'])
     assert.equal(manifest.routes[cami]??manifest.aliases[cami],undefined,cami);
+  assert.ok(manifest.routes['/page/node-zero']?.description,'IDEA-384 resol la composició de Node 0');
   // Cada clau del manifest passa el contracte del consumidor; cap ruta sense indexar porta només una marca.
   for(const key of [...Object.keys(manifest.routes),...Object.keys(manifest.aliases)])assert.ok(selectMetadata(manifest,new URL(key,origin)),key);
   for(const [ruta,entrada] of Object.entries(manifest.routes))assert.ok(entrada.index===true||(entrada.index===false&&entrada.compartible===true),ruta);

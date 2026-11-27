@@ -229,7 +229,7 @@ test('P1-23 路 /ap/**: application/activity+json, CORS i Cache-Control curt, l鈥
   expect(hosting.headers.filter((r) => r.headers.some((h) => h.key === 'Content-Type')).map((r) => r.source ?? 'regex:webfinger'))
     .toEqual(['/.well-known/host-meta', 'regex:webfinger', '/.well-known/nodeinfo', '/nodeinfo/2.1.json',
       '/opendata/*.jsonld', '/opendata/*.json', '/opendata/activitystreams.json', '**/*.sha256', '/md/*.md',
-      '/md/skills/*.md', '/md/skills/index.json', '/ap/**']);
+      '/md/skills/*.md', '/md/skills/index.json', '/llms-full.txt', '/ap/**']);
   // Cap redirecci贸 (Onada v1.2.16: ja no n'hi ha cap; les de l'APK s'han retirat) ni cap reescriptura casa amb /ap/:
   // ni els camins que el build publica ni els que no hi s贸n (Firebase hi torna el seu 404).
   for (const cami of [
@@ -247,6 +247,19 @@ test('P1-23 路 /ap/**: application/activity+json, CORS i Cache-Control curt, l鈥
   for (const cami of ['/assets/index-abcdef12.js', '/fonts/x.woff2']) expect(reescritA(cami), cami).toBeUndefined();
   // I cap ruta del router no viu davall de /ap/: Firebase li tornaria 404.
   expect(readFileSync(path.join(process.cwd(), 'src/app/App.jsx'), 'utf8')).not.toMatch(/path="\/?ap(?:\/|")/);
+});
+
+/* IDEA-384 路 El corpus pla t茅 tipus expl铆cit, sense canviar l'煤ltima regla ActivityPub. */
+test('IDEA-384 路 llms-full t茅 text/plain UTF-8 nom茅s en la seua ruta i conserva la CSP', () => {
+  const headersAt = cami => Object.fromEntries(hosting.headers.filter(r => casaRegla(r, cami))
+    .flatMap(r => r.headers.map(h => [h.key, h.value])));
+  const caps = headersAt('/llms-full.txt');
+  expect(caps['Content-Type']).toBe('text/plain; charset=utf-8');
+  expect(caps['X-Content-Type-Options']).toBe('nosniff');
+  expect(caps['Content-Security-Policy']).toContain("script-src 'self';");
+  for (const cami of ['/projecte', '/llms-full.txt.extra', '/carpeta/llms-full.txt'])
+    expect(headersAt(cami)['Content-Type']).toBeUndefined();
+  expect(headersAt('/ap/actors/socdepoble.json')['Content-Type']).toBe('application/activity+json; charset=utf-8');
 });
 
 /* O4-CLAUDE-3 路 Les dades obertes del poble (O3-GEMINI-1, 261102: fitxers a

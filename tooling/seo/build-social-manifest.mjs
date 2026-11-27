@@ -69,6 +69,10 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {textPla} from '../../src/config/metadadesSocials.js';
 import {esElementDePerfil, rutesDePerfils} from './perfils-socials.mjs';
 import {extrauRutes} from './rutes-del-router.mjs';
+import {parseFrontmatter} from '../wiki/lib/frontmatter.mjs';
+import {publicWikiFiles,readPublicWikiFile,publicWikiFlags,publicSkillFiles} from '../wiki/lib/publication-policy.mjs';
+import {projectaSkills} from '../wiki/lib/public-skills.mjs';
+import {textPublic} from './cos-editorial.mjs';
 
 const sha = text => createHash('sha256').update(text).digest('hex');
 export const BASE_IMAGE = '/assets/system/ui/og-socdepoble-1200x630.png';
@@ -116,11 +120,11 @@ export const PAGINES_INFORMATIVES = Object.freeze(['publicar_mur', 'publicar_mer
      l'olleta murera com a og_image (pageContent.patrimoniR14.js). */
   'receptes',
 ]);
-/* P0-SEO-UNIVERSAL (13-11-2026) · /page/node-zero NO entra ací: pageContent.r10.js i
+/* Històric P0-SEO-UNIVERSAL (13-11-2026): /page/node-zero no entrava ací: pageContent.r10.js i
    pageContent.fediversityR20.js en recomponen l'entradeta en execució, i este productor llig el literal
    de pageContent.js (AST, sense executar res): el head servit diria una cosa i el del client una altra
-   (ho caça src/config/coberturaSocial.test.js). És una exempció 'pendent' de la Porta de cobertura
-   (tooling/seo/exempcions-socials.mjs) fins que el productor puga llegir el text final. */
+   (ho caça src/config/coberturaSocial.test.js). IDEA-384 resol la composició amb dades pures
+   explícites i afig la ruta darrere de l'inventari, amb la capçalera final. */
 
 /* P0-60 / IDEA-191 · Les adreces /page/<clau> que navigation.js (resolvePageSlugPath) porta a
    una publicació del Mur: l'àlies servix el mateix <head> que la publicació. Llista tancada. */
@@ -198,6 +202,14 @@ export function plainText(value,limit=300) {
 }
 
 export function normalizedKey(raw,origin) {
+  let decoded=String(raw);
+  for(let i=0;i<4;i++) {
+    if(textPublic(decoded)!==decoded)throw new Error('Ruta social amb infraestructura privada.');
+    let next;try{next=decodeURIComponent(decoded);}catch{break;}
+    if(next===decoded)break;
+    if(i===3)throw new Error('Ruta social amb massa capes de codificació.');
+    decoded=next;
+  }
   const u = new URL(raw,origin);
   if(u.origin !== origin || u.username || u.password || u.hash) throw new Error('Ruta social fora de l’origen o amb fragment.');
   if (u.pathname === '/wikidepoble') {
@@ -211,12 +223,13 @@ export function normalizedKey(raw,origin) {
   return u.pathname;
 }
 
-export async function buildSocialManifest({root,origin,policyRoot=root,publicSnapshot=[],imageOrigins=[],estricte=false,strictSnapshot=false}={}) {
+export async function buildSocialManifest({root,origin,policyRoot=root,publicSnapshot=[],imageOrigins=[],estricte=false,strictSnapshot=false,includeBodies=false}={}) {
   if (!root || !origin) throw new Error('root i origin són obligatoris.');
   root=fs.realpathSync(root);policyRoot=fs.realpathSync(policyRoot);
   const originUrl=new URL(origin);
   if(originUrl.protocol!=='https:'||originUrl.pathname!=='/'||originUrl.search||originUrl.hash||originUrl.username||originUrl.password) throw new Error('origin ha de ser un origen HTTPS net.');
   origin=originUrl.origin;
+  if(textPublic(origin)!==origin)throw new Error('Origen social amb infraestructura privada.');
   const allowedImages = new Set([origin,...imageOrigins.map(o=>{
     const u=new URL(o);if(u.protocol!=='https:'||u.origin!==o) throw new Error('Origen d’imatge invàlid.');return o;
   })]);
@@ -224,7 +237,8 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
     'src/config/rutaSocial.js','src/config/navigation.js','src/sections/wiki-de-poble/seoWiki.js','src/sections/wiki-de-poble/parseMarkdown.js',
     'src/components/universal/editorial.js','src/sections/pobles/nomsDelPoble.js','src/utils/iniciEditorial.js',
     // P0-SEO-UNIVERSAL · Les regles i les dades de les fitxes públiques (les mateixes del client).
-    'src/config/metadadesDePerfil.js','src/sections/profile/perfilsDelPaquet.js','src/data/identitatsSeed.js','src/data/agentsSeed.js'];
+    'src/config/metadadesDePerfil.js','src/sections/profile/perfilsDelPaquet.js','src/data/identitatsSeed.js','src/data/agentsSeed.js',
+    'tooling/seo/cos-editorial.mjs','tooling/wiki/lib/frontmatter.mjs','tooling/wiki/lib/public-skills.mjs'];
   const moduleAt = async rel => import(pathToFileURL(path.join(policyRoot,rel)).href);
   const [{publicMetadata,publicSeoRoute,confinedFile},{CAP_SOCIAL_BASE},{metadadesDePagina,metadadesDeDetall,metadadesDePlugin},{idDeDocumentWiki},{resolvePageSlugPath},
     {atributsPublics,metadadesDeDocumentPublic,metadadesDeDocumentWiki,portadaSocialDeLaWiki}]=await Promise.all(POLITIQUES.slice(0,6).map(moduleAt));
@@ -246,7 +260,7 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
   const hiEs=rel=>{try{fs.lstatSync(path.join(root,rel));return true;}catch{return false;}};
   const {parse}=createRequire(path.join(policyRoot,'package.json'))('@babel/parser');
   const staticModules=new Map(),loading=new Set();
-  function staticModule(rel) {
+  function staticModule(rel,{literalOnly=false}={}) {
     if(staticModules.has(rel))return staticModules.get(rel);
     if(loading.has(rel))throw new Error('Dependència circular de dades estàtiques.');loading.add(rel);
     const file=sourceFile(rel),text=fs.readFileSync(file,'utf8');
@@ -256,7 +270,7 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
       const decl=n.type==='ExportNamedDeclaration'?n.declaration:n;
       if(decl?.type==='VariableDeclaration')for(const d of decl.declarations)if(d.id.type==='Identifier')bindings.set(d.id.name,d.init);
       if(n.type==='ExportDefaultDeclaration'&&n.declaration?.type==='ObjectExpression')bindings.set('default',n.declaration);
-      if(n.type==='ImportDeclaration') {
+      if(n.type==='ImportDeclaration'&&!literalOnly) {
         if(!n.source.value.startsWith('./')||!n.source.value.endsWith('.js'))throw new Error('Import no estàtic en la font de dades.');
         const dep=path.posix.normalize(path.posix.join(path.posix.dirname(rel),n.source.value));
         if(!dep.startsWith('src/sections/text/'))throw new Error('Dependència fora de les dades de text.');
@@ -318,6 +332,9 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
     if(dinamics.length)throw new Error(`Import dinàmic en una font executada: ${rel}.`);
     const especificadors=program.body.filter(n=>['ImportDeclaration','ExportNamedDeclaration','ExportAllDeclaration'].includes(n.type)&&n.source).map(n=>n.source.value);
     for(const espec of especificadors) {
+      // Dependència existent del sanejador compartit que ja importaven les llavors.
+      // Excepció exacta, no resolució de paquets triats pel contingut d'usuari.
+      if(rel==='src/utils/sanitize.js'&&espec==='dompurify')continue;
       if(typeof espec!=='string'||!/^\.\.?\//.test(espec)||!/\.m?js$/.test(espec))throw new Error(`Import no relatiu o sense extensió en una font executada: ${rel} → ${espec}`);
       const dep=path.posix.normalize(path.posix.join(path.posix.dirname(rel),espec));
       if(dep==='..'||dep.startsWith('../')||path.posix.isAbsolute(dep))throw new Error(`Import fora de l’arrel en una font executada: ${rel} → ${espec}`);
@@ -350,6 +367,19 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
     const pagines=(await import(`${pathToFileURL(file).href}?sha=${sha(fs.readFileSync(file))}`))[name];
     if(!pagines||typeof pagines!=='object'||Array.isArray(pagines))throw new Error(`Font de pàgines sense objecte: ${rel}#${name}`);
     Object.assign(PAGE_COPY,pagines);
+  }
+  // IDEA-384 · Mateixa composició que pageContent.js, amb una llista tancada de dades pures.
+  // Mai s'importa pageContent.js ni s'executen mòduls triats per un document o un snapshot.
+  {
+    const dades=async(rel,name)=>{if(!hiEs(rel))return null;const file=fontExecutada(rel);return (await import(`${pathToFileURL(file).href}?sha=${sha(fs.readFileSync(file))}`))[name];};
+    const bloc=await dades('src/sections/text/pageContent.coherenciaR32_10.js','BLOC_PROJECTE_R32_10');
+    if(bloc&&PAGE_COPY.projecte?.html)PAGE_COPY.projecte.html=PAGE_COPY.projecte.html.replace('\n      <h3>Les quatre infografies històriques</h3>',`${bloc.ca}\n      <h3>Les quatre infografies històriques</h3>`);
+    for(const [rel,name] of [['pageContent.coherenciaR32_10.js','BLOC_DISSENY_R32_10'],['pageContent.coherenciaR32_15.js','BLOC_DISSENY_R32_15'],['pageContent.propiAdaptatR16P.js','BLOC_DISSENY_R16P']]) {
+      const value=await dades(`src/sections/text/${rel}`,name);if(value&&PAGE_COPY.disseny?.html)PAGE_COPY.disseny.html+=value.ca;
+    }
+    for(const [rel,name] of [['pageContent.r10.js','aplicaDossierR10'],['pageContent.coherenciaR32_53.js','aplicaCoherenciaR32_53'],['pageContent.targetaMur.js','afigPrimeraTargetaFediversity']]) {
+      const fn=await dades(`src/sections/text/${rel}`,name);if(fn)fn(PAGE_COPY);
+    }
   }
   for(const [rel,name] of TRANSFORMACIONS_DE_PAGINES) {
     if(!hiEs(rel))continue;
@@ -447,13 +477,15 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
   }
   const tradueix=([key,fallback])=>(typeof dictionary[key]==='string'&&dictionary[key].trim()?dictionary[key]:fallback);
   const imageOptions={origen:origin,permesos:[]};
-  const routes=Object.create(null),aliases=Object.create(null),origens=Object.create(null);
+  const routes=Object.create(null),aliases=Object.create(null),origens=Object.create(null),bodies=Object.create(null);
+  const bodyFor=(route,format,content)=>{if(includeBodies)bodies[normalizedKey(route,origin)]={format,content:textPublic(content||'')};};
   const baseImage=()=>{
     const {alt,type,width,height}=CAP_SOCIAL_BASE.image;
     return {url:new URL(BASE_IMAGE,origin).href,alt,width:Number(width),height:Number(height),type};
   };
   function socialImage(value,alt,{own=false,route=''}={}) {
     const input=typeof value==='string'?{url:value}:value||{};
+    if(typeof input.url==='string'&&textPublic(input.url)!==input.url)throw new Error('Imatge social amb infraestructura privada.');
     if(!confinedFile(root,path.join(root,'public',BASE_IMAGE)))throw new Error('Falta la imatge social de reserva.');
     let u=null;
     try {u=input.url?new URL(input.url,origin):null;} catch {u=null;}
@@ -485,6 +517,7 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
     routes[key]={title:titol,description:descripcio,image:socialImage(image,imageAlt||titol,{own,route:key}),type,canonical:new URL(key,origin).href,
       ...(index===false?{index:false,compartible:true}:{index:true}),...(schema?{schema}:null)};
     origens[key]=origen;
+    bodyFor(key,'text','');
   }
   function alias(from,to) {
     from=normalizedKey(from,origin);to=normalizedKey(to,origin);
@@ -500,13 +533,15 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
   const candidates=[...SYSTEM_PAGES.map(d=>({key:d.key,href:d.href,attrs:d})),
     ...textSections.map(s=>({key:s.pageKey,href:s.path,attrs:Object.fromEntries(['visibility','status'].filter(k=>Object.hasOwn(s,k)).map(k=>[k,s[k]]))}))];
   for(const {key,href,attrs} of candidates) {
-    if(key==='wikidepoble'||seen.has(href))continue;seen.add(href);
+    // La safata de curadoria continua darrere de la guarda privada del Router.
+    if(key==='wikidepoble'||key==='la-iaia-sabuda'||seen.has(href))continue;seen.add(href);
     const page=Object.hasOwn(PAGE_COPY,key)?PAGE_COPY[key]:null;
     if(!page||!publicMetadata(page)||!publicSeoRoute(href,attrs))continue;
     /* /page/* són fitxes públiques del sistema; les eines /notes i /xat no entren.
        /consola entra més avall per seoConsola.js (ordre del Mestre, 30-10-2026, prompt 2208, T2.1; SEO-CRIT-06). */
     const meta=metadadesDePagina(page,imageOptions);blocked(href,meta.imatge);
     add(href,{title:meta.title,description:meta.description,image:meta.image,own:true});
+    bodyFor(href,'html',page.html);
     // /page/<clau> porta a la ruta pròpia (navigation.js · resolvePageSlugPath): el mateix head.
     const pageRoute=`/page/${key}`;
     if(pageRoute!==href&&resolvePageSlugPath(key)===href)alias(pageRoute,href);
@@ -518,13 +553,14 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
      (PAGINES_INFORMATIVES), amb la regla de PageDetailSection: una clau amb ruta
      pròpia (resolvePageSlugPath) hi redirigix i no és cap /page/ (inventari
      trencat: porta roja); esPaginaVisible és cert sempre a la web. */
-  for(const key of PAGINES_INFORMATIVES) {
+  for(const key of [...PAGINES_INFORMATIVES,'node-zero']) {
     const route=`/page/${key}`,canonica=resolvePageSlugPath(key);
     if(canonica)throw new Error(`Inventari social: ${route} redirigix a ${canonica}.`);
     const page=Object.hasOwn(PAGE_COPY,key)?PAGE_COPY[key]:null;
     if(!page||Object.hasOwn(routes,route)||!publicMetadata(page)||!publicSeoRoute(route))continue;
     const meta=metadadesDePagina(page,imageOptions);blocked(route,meta.imatge);
     add(route,{title:meta.title,description:meta.description,image:meta.image,own:true});
+    bodyFor(route,'html',page.html);
   }
   // Onada R14 · /receptes, l'adreça curta del receptari «Què dinem?» (App.jsx, una redirecció a /page/receptes,
   // que acaba d'entrar amb l'inventari de dalt).
@@ -566,6 +602,7 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
     blocked('/wikidepoble',portadaSocialDeLaWiki(copyPortada,imageOptions).imatge);
     const portada=metadadesDeDocumentWiki(null,'',wikiItems,{portada:copyPortada,...imageOptions});
     add('/wikidepoble',{title:portada.title,description:portada.description,image:portada.image??null,own:true});
+    bodyFor('/wikidepoble','html',copyPortada?.html);
   }
   for(const [route,,titleKey,descriptionKey] of LLISTES) {
     if(publicSeoRoute(route))add(route,{title:tradueix(titleKey),description:tradueix(descriptionKey),image:null,schema:'CollectionPage'});
@@ -615,7 +652,7 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
   const poblesDeLlavor=[];
   for(const [section,rel,name] of LLAVORS) {
     if(!hiEs(rel))continue;
-    const file=sourceFile(rel);
+    const file=fontExecutada(rel);
     // Les llavors són dades JS del repositori (com les executa el build de Vite).
     const valor=(await import(`${pathToFileURL(file).href}?sha=${sha(fs.readFileSync(file))}`))[name];
     // P0-60 · Una publicació sola (l'article del Mur) compta com una llista d'un element.
@@ -632,6 +669,7 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
       // Un OpenGraph compartible no autoritza indexar una fitxa de poble
       // de plantilla: la mateixa política del manifest SEO i del navegador.
       add(route,{title:meta.title,description:meta.description,image:meta.image,type:TIPUS_DE_LLAVOR[section]||'website',own:true,index:publicSeoRoute(route,item)});
+      if(section==='mur')bodyFor(route,'html',typeof item.content==='string'?item.content:'');
       const key=normalizedKey(route,origin);deLlavor.set(key.toLowerCase(),key);
     }
   }
@@ -681,12 +719,32 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
       }
     }
   }
+  const wikiBodies=new Map();
+  if(includeBodies) {
+    const guarda=(file,raw,skill=false)=>{
+      if(raw===null)return;
+      record(file,fs.readFileSync(file));
+      if(Buffer.byteLength(raw)>MAX_FILE)throw new Error('Font Wiki massa gran.');
+      const parsed=parseFrontmatter(raw);
+      if(parsed.malformed||parsed.errors.length||!publicMetadata(parsed.data))return;
+      const base=skill?`${path.basename(path.dirname(file))}_SKILL`:path.basename(file,'.md');
+      const id=idDeDocumentWiki(base);if(!id)throw new Error('Identitat física Wiki invàlida.');
+      if(wikiBodies.has(id))throw new Error(`Identitat física Wiki duplicada: ${id}`);
+      wikiBodies.set(id,{body:textPublic(parsed.body||''),noindex:publicWikiFlags(parsed.data).noindex===true});
+    };
+    for(const file of publicWikiFiles(root,{extensions:['.md']}))guarda(file,readPublicWikiFile(root,file));
+    const skills=projectaSkills(root);
+    for(const file of publicSkillFiles(root)) {
+      const name=path.basename(path.dirname(file));
+      if(skills.fitxers.has(name))guarda(file,skills.fitxers.get(name),true);
+    }
+  }
   const ids=new Set();
   for(const item of wikiItems) {
     const id=idDeDocumentWiki(item?.id);
     if(!id)throw new Error('Identitat Wiki invàlida al manifest.');
     if(ids.has(id))throw new Error(`Identitat Wiki duplicada: ${id}`);ids.add(id);
-    if(!atributsPublics(item.attributes))continue;
+    if(!atributsPublics(item.attributes)||(includeBodies&&!wikiBodies.has(id)))continue;
     // El mateix head que WikiDetail (seoWiki.js): H1, H2 o descripció, i la imatge de SOCIAL_IMAGES.
     const meta=metadadesDeDocumentPublic(item,{...imageOptions,imatges:SOCIAL_IMAGES});
     const route=`/wikidepoble?${new URLSearchParams({item:id})}`;
@@ -694,7 +752,30 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
     /* v1.2.26 · D4 Opció B · L'esborrany es comparteix (OpenGraph) però no s'indexa: index:false porta
        compartible:true i social-edge.mjs hi emet el meta robots noindex. La mateixa regla que seo-routes.json. */
     add(route,{title:meta.title,description:meta.description,image:meta.image,type:'article',own:true,
-      index:publicSeoRoute(route,item.attributes)&&item.noindex!==true});
+      index:publicSeoRoute(route,item.attributes)&&item.noindex!==true&&(!includeBodies||!wikiBodies.get(id).noindex)});
+    if(includeBodies)bodyFor(route,'markdown',wikiBodies.get(id).body);
+  }
+  // Les fitxes existents: /page/:slug/:itemSlug usa l'id, no el camp slug del cartell.
+  const herbariFont='src/data/patrimoni/herbariLaTorre117.js';
+  if(router?.rutes.some(r=>r.patro==='/page/:slug/:itemSlug')&&hiEs(herbariFont)) {
+    const herbari=staticModule(herbariFont,{literalOnly:true});
+    let node=herbari.node('ESPECIES_HERBARI_LA_TORRE_117');
+    while(node?.type==='CallExpression') {
+      if(node.callee?.object?.name==='Object'&&node.callee.property?.name==='freeze')node=node.arguments[0];
+      else if(node.callee?.property?.name==='map'&&node.callee.object?.type==='ArrayExpression')node=node.callee.object;
+      else throw new Error('Herbari fora del contracte literal.');
+    }
+    const plantes=herbari.literal(node);
+    if(!Array.isArray(plantes))throw new Error('Herbari sense inventari literal.');
+    for(const item of plantes) {
+      if(!ID_DETALL.test(item.id||''))throw new Error('Identificador d’herbari invàlid.');
+      const route=`/page/herbari/${item.id}`;if(!publicSeoRoute(route,item))continue;
+      const title=`${item.nomValencia} · Herbari de La Torre`;
+      const description=`${item.nomCientific}. Transcripció documental; taxonomia pendent de revisió. Els usos tradicionals no són recomanacions de consum.`;
+      add(route,{title,description,image:routes['/page/herbari']?.image,type:'article',own:true});
+      const camps=[['Número',item.ordre],['Nom valencià',item.nomValencia],['Nom castellà',item.nomCastella],['Nom anglés',item.nomAngles],['Nom científic literal',item.nomCientific],['Usos transcrits',Array.isArray(item.usosTranscrits)?item.usosTranscrits.join(', '):Array.isArray(item.usos)?item.usos.join(', '):''],['Zona',item.zonaHerbari],['Font documental',item.font?.document],['Pàgina',item.font?.pagina]];
+      bodyFor(route,'text',camps.filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([k,v])=>`${k}: ${v}`).join('\n\n')+'\n\nNo mengeu cap planta sense consell expert. Esta fitxa conserva la transcripció documental i no incorpora encara els estudis acadèmics pendents de revisió.');
+    }
   }
   if(!Array.isArray(publicSnapshot)||publicSnapshot.length>100000)throw new Error('Snapshot públic invàlid.');
   if(Buffer.byteLength(JSON.stringify(publicSnapshot))>MAX_SNAPSHOT)throw new Error('Snapshot públic massa gran.');
@@ -705,7 +786,7 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
     const route=`/${item.sectionId}/${encodeURIComponent(item.id)}`;
     // QA-H04 · La remota substituïx la llavor del mateix camí, també amb altres majúscules (mai una pàgina, una llista ni la Wiki).
     const plegada=normalizedKey(route,origin).toLowerCase();
-    if(deLlavor.has(plegada)){delete routes[deLlavor.get(plegada)];delete origens[deLlavor.get(plegada)];deLlavor.delete(plegada);}
+    if(deLlavor.has(plegada)){delete routes[deLlavor.get(plegada)];delete origens[deLlavor.get(plegada)];delete bodies[deLlavor.get(plegada)];deLlavor.delete(plegada);}
     /* P0-SEO-UNIVERSAL (P1) · Una publicació del Mur d'origen veïnal (llig_mur_public) es cou en estàtic i
        una revocació no hi arriba fins a la release següent: entra SENSE indexar i amb la targeta genèrica
        (la projecció pública no porta cap imatge). */
@@ -773,6 +854,11 @@ export async function buildSocialManifest({root,origin,policyRoot=root,publicSna
   const evidence={hashSrc:sha(JSON.stringify(inputSources)),hashManifest:sha(JSON.stringify(manifest)),sources:inputSources,
     // P0-SEO-UNIVERSAL · La classe de cada ruta ('paquet', 'editorial' o 'veinal') i el rebut de les fitxes.
     origens:Object.fromEntries(Object.keys(manifest.routes).map(clau=>[clau,origens[clau]||'editorial'])),...(perfils?{perfils}:null)};
+  if(includeBodies) {
+    const hashes=Object.fromEntries(Object.keys(manifest.routes).map(key=>[key,sha(JSON.stringify(bodies[key]))]));
+    evidence.hashBodies=sha(JSON.stringify(hashes));evidence.bodies=hashes;
+    return {manifest,evidence,bodies};
+  }
   return {manifest,evidence};
 }
 

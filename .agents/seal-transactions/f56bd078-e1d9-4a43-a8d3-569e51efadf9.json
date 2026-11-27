@@ -1,0 +1,77 @@
+{
+  "session": "50ad90be-3189-4309-90f5-bf43c6f2054d",
+  "operationId": "v1227-governanca-1795740596572",
+  "planHash": "b7b3abe8556dc2b7110a0caa6fb55cf0196df0cdb8fb424540516cf67d141c73",
+  "beforeSeal": "50133b46ab28452324e6c9b356d16f5d14b7d3496687ab30f5e859bbdf787429",
+  "id": "f56bd078-e1d9-4a43-a8d3-569e51efadf9",
+  "files": [
+    {
+      "path": "package.json",
+      "before": "0a244ba788b516fb9d72d2bc51bc15b47e262c82870b59cd2f78c039ceb9ffd3",
+      "after": "8756f0283f1da03c9922b6ab3c388d76bda8a46ce680e71321b86fa14022be7c"
+    },
+    {
+      "path": "tooling/seo/build-social-manifest.mjs",
+      "before": "55d26037bd5deb5687164c7654e080b080c74da9dff0f6bec5d667366c60a5e1",
+      "after": "6b195ac9fc6d3adc2e3cf213738ad5265743b420cef1c5e626f8e4a48a0ea275"
+    },
+    {
+      "path": "tooling/seo/build-social-manifest.test.mjs",
+      "before": "e54159f520157a9860e093fc50e8e8b5f458b360110ff4348fd233561fa95b81",
+      "after": "707aa048d77f91a78b77ffbf024c19f19961102f3ff2d42eed96bc6bd71b8e51"
+    },
+    {
+      "path": "tooling/seo/cobertura-router.mjs",
+      "before": "f69da82aba70199dbb3fd864e2dad8d1a90084fca514266d0b9a04b605652cea",
+      "after": "1a51dd91b90154489247f86e7283811f64576979ba8bef77c2d4ca7c75af4567"
+    },
+    {
+      "path": "tooling/seo/cobertura-router.test.mjs",
+      "before": "26fd3a66c6cb1dce5b5df2dfa1d6770f0cb66205ce35403c3473a3fe506e2381",
+      "after": "296bae09c16dfb2cce698a6753567ea9880548af82a465ffb1b0911e165f488f"
+    },
+    {
+      "path": "tooling/seo/comprova-reproductibilitat.test.mjs",
+      "before": "c3b9b37bead31f0181e037b626ce3501460e316999402ba5948cc24afc1080dc",
+      "after": "0a506a40d4e79239b399b0895f6fa078f9e24d6636b7208258a7c75dde9308d6"
+    },
+    {
+      "path": "tooling/seo/cos-editorial.mjs",
+      "before": null,
+      "after": "298d4d770c3be0066a0255c8616ebebce570aaa1fc9e284e140cb10cce93db8e"
+    },
+    {
+      "path": "tooling/seo/exempcions-socials.mjs",
+      "before": "5a8b659ad04b2f5ed9d00d2fc7af6974ada607853dda82baa4a48fe609c944ca",
+      "after": "3ec45fce9bda3e621a7f758ee5db1f9f92907fefa6a7eafa2a952d76d7ff4481"
+    },
+    {
+      "path": "tooling/seo/genera-llms-full.mjs",
+      "before": null,
+      "after": "4785e12656759a5040835d0c4b68b50d051f4d912b22994f837db04d686ec931"
+    },
+    {
+      "path": "tooling/seo/genera-llms.test.mjs",
+      "before": "98ff5365b22e4f3a8e6fd4c6091383d0b4c44d2af40b29534d88e87a108ae815",
+      "after": "75119fe0d267e40b04b504c260e5d45a72a015b139dc5f29d2809a6fcb6716e4"
+    },
+    {
+      "path": "tooling/seo/prerender-social.mjs",
+      "before": "d202f39bbbbdc6cadb7c1cd5e16cf998b9a459a60125ef9f76c7459a2ab134d2",
+      "after": "a743a5ce0ed3fce2010fa82bd325f405d4339941e1fc243cb83b4087cefef7d5"
+    },
+    {
+      "path": "tooling/seo/prerender-social.test.mjs",
+      "before": "4c94803c1275da814d9718bebf3a66f233a4a3e1f5660ae60f222a5d100d36a7",
+      "after": "f1d5787fe5032fbbcc125f3f0ae79b250498aedcbd28037da27bd0310698f389"
+    },
+    {
+      "path": "tooling/seo/projeccio-publica.test.mjs",
+      "before": "caefd4321718bcfebd8b4035fe932234e15402529ded4ce9dfd1171bd023c154",
+      "after": "23bd3284ddbe1197acba7e92fc312e424cc3d070b11ab721fd47ae6eed5b6b04"
+    }
+  ],
+  "claim": "50ad90be-3189-4309-90f5-bf43c6f2054d:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}

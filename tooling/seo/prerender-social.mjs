@@ -84,6 +84,7 @@ import {DefecteDeDada, detectaConvertidor, jpegSocial, LIMITS_DE_L_ORIGINAL, sni
 import {prepareShell} from './prepare-social-shell.mjs';
 import {cosFitat, origensDImatge} from './projeccio-publica.mjs';
 import {esSenseIndexar, esServible, renderSocialHead, SOCIAL_SLOT} from './social-edge.mjs';
+import {creaRenderitzadorCos,posaCosAlShell} from './cos-editorial.mjs';
 
 export {sniffImage};
 
@@ -215,7 +216,7 @@ export async function prerenderSocial({root, dist = 'dist', origin, policyRoot =
   const shellDom = new JSDOM(html);
   const recursosDelShell = recursos(shellDom.window.document);
   shellDom.window.close();
-  const {manifest, evidence} = await buildSocialManifest({root, origin, policyRoot, publicSnapshot, imageOrigins, estricte: true, strictSnapshot: strictRemoteImages});
+  const {manifest, evidence, bodies} = await buildSocialManifest({root, origin, policyRoot, publicSnapshot, imageOrigins, estricte: true, strictSnapshot: strictRemoteImages, includeBodies:true});
   const origens = evidence.origens || {};
   const esVeinal = key => origens[key] === 'veinal';
   const warnings = [];
@@ -349,6 +350,10 @@ export async function prerenderSocial({root, dist = 'dist', origin, policyRoot =
      distingix, i el segon fitxer petava amb el dist/ ja a mitges. Ara, abans
      d'escriure res. */
   const plan = new Map();
+  const renderer=creaRenderitzadorCos({policyRoot,JSDOM});
+  const renderedBodies=new Map();
+  try {for(const [key,entry] of Object.entries(manifest.routes))renderedBodies.set(key,renderer.render(entry,bodies[key]));}
+  finally {renderer.close();}
   const plegades = new Map();
   for (const {servit: served, clau: key, formaDeCami, alies} of camisServits(manifest)) {
     const target = rutaEscrivible(distDir, served);
@@ -368,8 +373,10 @@ export async function prerenderSocial({root, dist = 'dist', origin, policyRoot =
     const senseIndexar = esSenseIndexar(entry);
     const head = renderSocialHead(metadata, origin, {marca: ATRIBUT_SSR, canonical: !senseCanonical, ogUrl});
     plan.set(target, {served, key, alies, senseIndexar, ogUrl: senseCanonical ? null : ogUrl || entry.canonical,
-      canonical: senseCanonical || senseIndexar ? null : entry.canonical, html: shell.template.replace(SOCIAL_SLOT, () => head)});
+      canonical: senseCanonical || senseIndexar ? null : entry.canonical, html: posaCosAlShell(shell.template.replace(SOCIAL_SLOT, () => head),renderedBodies.get(key),JSDOM)});
   }
+  // El cos també passa la comprovació abans de qualsevol escriptura.
+  for(const {html} of plan.values())for(const imageOrigin of imageOrigins)if(html.includes(imageOrigin))throw new Error('Un cos editorial conté un origen privat d’imatges.');
   /* Cap directori del camí, tampoc el de la mateixa ruta, no pot ser un enllaç
      simbòlic ni un fitxer: l'escriptura el seguiria fora de dist/ (revisió
      adversarial, 261028: abans, el de la ruta no es mirava). Els que es
@@ -472,12 +479,13 @@ export async function prerenderSocial({root, dist = 'dist', origin, policyRoot =
   if (fitxerRebut) {
     const rebut = {schema: 'sdp.social-rebut.v1', origin, shellSha, manifestHash: evidence.hashManifest,
       camins: escrits.sort((a, b) => a.cami.localeCompare(b.cami)), imatges,
+      hashBodies:evidence.hashBodies,bodyHashes:evidence.bodies,
       perfils: evidence.perfils || null, projeccio: rebutDeProjeccio, recomptes, lotVeinal, avisos: warnings};
     fs.mkdirSync(path.dirname(fitxerRebut), {recursive: true});
     fs.writeFileSync(fitxerRebut, `${JSON.stringify(rebut, null, 2)}\n`);
   }
   return {
-    valid: true, origin, shellSha, manifestHash: evidence.hashManifest,
+    valid: true, origin, shellSha, manifestHash: evidence.hashManifest, hashBodies:evidence.hashBodies,
     routesWritten: [...plan.values()].filter(p => !p.alies).map(p => p.served).sort(),
     aliases: Object.entries(manifest.aliases).map(([from, to]) => ({from, to})),
     dirsFilled: fills.map(relDist).sort(),

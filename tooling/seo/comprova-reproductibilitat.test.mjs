@@ -145,7 +145,11 @@ test('font i recepta: el flake i el comprovador diuen el mateix, i la recepta no
   const deBuild = ordresDelScript('build').map((o) => o[2]).filter((nom) => !['build:wp', 'build:seo', 'build:social'].includes(nom));
   assert.deepEqual(npm, ['prebuild', ...deBuild]);
   // build:social amb l'origen de la instància en lloc de https://socdepoble.org.
-  const social = ordresDelScript('build:social').map((o) => o.map((a) => (a === ORIGEN_PER_DEFECTE ? '{origen}' : a)));
+  const social = ordresDelScript('build:social').map((o) => {
+    const args = o.map((a) => (a === ORIGEN_PER_DEFECTE ? '{origen}' : a));
+    // El corpus de Firebase usa l'origen canònic per defecte; la instància Nix l'ha de declarar també ací.
+    return o[1] === 'tooling/seo/genera-llms-full.mjs' && !o.includes('--origin') ? [...args, '--origin', '{origen}'] : args;
+  });
   const nodeDeLaRecepta = ordres.filter((o) => o[0] === 'node');
   assert.deepEqual(nodeDeLaRecepta.slice(0, social.length), social);
   // L'última: el que només un servidor sap servir (WebFinger per paràmetre i NodeInfo).
