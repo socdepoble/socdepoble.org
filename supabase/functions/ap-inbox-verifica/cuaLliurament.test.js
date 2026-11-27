@@ -4,7 +4,7 @@
    signatura es verifica amb la mateixa biblioteca que fa servir un node receptor) i el buidatge
    amb la cua en memòria, que té la semàntica de les RPC ap_cua_*. Cap xarxa: fetch i el
    resoledor són dobles locals; les claus es generen en temps d'execució. */
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
 import { CUA, classificaLliurament, creaCuaEnMemoria, drenaCua, esperaReintent, importaClauPrivada, lliura, xarxaDe } from './cuaLliurament.js';
 import { verificaSignaturaHttpActivityPub } from '../../../src/data/federacio/inboxActivityPub.js';
@@ -176,11 +176,22 @@ describe('lliura: una fila signada, i res quan no toca', () => {
   });
 
   test('topall: un servidor que no respon, o un DNS que penja, és «temps»; una fallada de xarxa, «xarxa»', async () => {
-    const penja = () => new Promise(() => {});
-    const base = { fila: fila(), claus, origen: ORIGEN, resolDns: publica, ara: () => ARA, subtle, topallMs: 30 };
-    expect(await lliura({ ...base, fetch: penja })).toEqual({ error: 'temps' });
-    expect(await lliura({ ...base, fetch: async () => new Response(null, { status: 202 }), resolDns: penja })).toEqual({ error: 'temps' });
-    expect(await lliura({ ...base, fetch: async () => { throw new TypeError('fetch failed'); } })).toEqual({ error: 'xarxa' });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const penja = () => new Promise(() => {});
+      // La signatura real es verifica en la prova anterior; ací el rellotge
+      // i WebCrypto són dobles locals, sense dependre de la càrrega de CPU.
+      const cryptoImmediata = { digest: async () => new ArrayBuffer(32), sign: async () => new ArrayBuffer(256) };
+      const base = { fila: fila(), claus, origen: ORIGEN, resolDns: publica, ara: () => ARA, subtle: cryptoImmediata, topallMs: 30 };
+      const servidor = lliura({ ...base, fetch: penja });
+      await vi.advanceTimersByTimeAsync(30);
+      expect(await servidor).toEqual({ error: 'temps' });
+      const dns = lliura({ ...base, fetch: async () => new Response(null, { status: 202 }), resolDns: penja });
+      await vi.advanceTimersByTimeAsync(30);
+      expect(await dns).toEqual({ error: 'temps' });
+      expect(await lliura({ ...base, fetch: async () => { throw new TypeError('fetch failed'); } })).toEqual({ error: 'xarxa' });
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
   });
 });
 

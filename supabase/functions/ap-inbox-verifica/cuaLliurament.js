@@ -56,10 +56,15 @@ const fita = (valor, minim, maxim, perDefecte) => {
 
 /* Una promesa que perd la cursa amb el senyal (el patró finsAlTopall de purga-fitxers). */
 export const finsAlTopall = (promesa, senyal) => new Promise((resol, rebutja) => {
-  const talla = () => rebutja(Object.assign(new Error('temps'), { codi: 'temps' }));
+  const neteja = () => senyal.removeEventListener('abort', talla);
+  const talla = () => { neteja(); rebutja(Object.assign(new Error('temps'), { codi: 'temps' })); };
+  // Consumix també el resultat tardà si el senyal ja havia vençut.
+  Promise.resolve(promesa).then(
+    (valor) => { neteja(); resol(valor); },
+    (error) => { neteja(); rebutja(error); }
+  );
   if (senyal.aborted) { talla(); return; }
   senyal.addEventListener('abort', talla, { once: true });
-  Promise.resolve(promesa).then(resol, rebutja).finally(() => senyal.removeEventListener('abort', talla));
 });
 
 /**
@@ -197,7 +202,8 @@ export async function lliura({ fila, claus, origen, fetch, resolDns = null, fetc
     if (xarxa !== 'publica') return { error: 'dns' };
     const cos = JSON.stringify(fila.cos);
     const keyId = `${urlsDeMunicipi(fila.slug, { origen }).actor}#main-key`;
-    const signades = await signaPeticioHttpActivityPub({ url: desti.href, cos, keyId, clauPrivada: clau, ara: ara(), subtle });
+    const signades = await finsAlTopall(signaPeticioHttpActivityPub({ url: desti.href, cos, keyId, clauPrivada: clau, ara: ara(), subtle }), control.signal);
+    if (control.signal.aborted) return { error: 'temps' };
     r = await finsAlTopall(fetchAmbResolucioPublica(desti.href, {
       method: 'POST',
       redirect: 'manual',
