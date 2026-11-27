@@ -761,6 +761,28 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’iOS (ios/)', () => {
     expect(senseComentarisSwift(llig(APP, 'ControladorSdp.swift'))).toMatch(/\bclass ControladorSdp: CAPBridgeViewController\b/);
   });
 
+  test('els retorns de Google arriben al SDK en calent i en connectar l’escena, i el Proxy conserva tots els URL', () => {
+    /* C27-9 · Capgo8.5.12 no escolta capacitorOpenURL. El pin nou podria
+       incorporar eixe observador: cal revisar este pont per no lliurar dos
+       vegades el mateix retorn. La sonda Swift externa exercix estos dos
+       callbacks amb el cos real i SDK/Proxy dobles; no és un login físic. */
+    expect(JSON.parse(llig(ARREL, 'package.json')).dependencies['@capgo/capacitor-social-login']).toBe('8.5.12');
+    const escena = senseComentarisSwift(llig(APP, 'SceneDelegate.swift'));
+    expect(escena).toMatch(/^import GoogleSignIn$/m);
+    const google = cosDe(escena, 'private func passaRetornsGoogle(');
+    expect(google).toContain('for context in URLContexts');
+    expect(google.match(/GIDSignIn\.sharedInstance\.handle\(context\.url\)/g)).toHaveLength(1);
+    expect(google).not.toMatch(/\b(?:print|NSLog)\s*\(/);
+    const connecta = cosDe(escena, 'func scene(_ scene: UIScene, willConnectTo session: UISceneSession');
+    expect(connecta).toContain('passaRetornsGoogle(connectionOptions.urlContexts)');
+    expect(connecta).toContain('SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)');
+    const obri = cosDe(escena, 'func scene(_ scene: UIScene, openURLContexts URLContexts:');
+    expect(obri).toContain('passaRetornsGoogle(URLContexts)');
+    expect(obri).toContain('SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)');
+    const continua = cosDe(escena, 'func scene(_ scene: UIScene, continue userActivity:');
+    expect(continua).toContain('SceneDelegateProxy.shared.scene(scene, continue: userActivity)');
+  });
+
   test('PrivacyInfo.xcprivacy: cap rastreig, deu tipus de dades lligats i per al servei, i UserDefaults amb CA92.1', () => {
     const manifest = llegixPlist(llig(APP, 'PrivacyInfo.xcprivacy'));
     expect(manifest.NSPrivacyTracking).toBe(false);
