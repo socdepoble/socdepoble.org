@@ -15,6 +15,7 @@ import { traductorPatrimoni } from './textosPatrimoni.js';
 import { COPYRIGHT_QUE_DINEM, PaginaDeRecepta } from './ReceptaDetailSection.jsx';
 import { adoptaFullDiferit } from '../../config/fullDiferit.js';
 import { etiquetesDePaginaPublica } from '../../data/taxonomia/classificacioPaginesPubliques.js';
+import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 import cssReceptes from '../../css/diferit-receptes.css?inline';
 
 const adoptaEstilsReceptes = (node) => { if (node) adoptaFullDiferit(node, 'receptes', cssReceptes); };
@@ -29,7 +30,9 @@ export const PORTADA_LLIBRE_QUE_DINEM = '/assets/uploads/patrimoni/portada_que_d
    taxonomia (D3 de l'integrador): text inert, sense /categoria/muro-el-comtat-2019. */
 export function etiquetesDeLaPortadaQueDinem(idioma = 'ca') {
   return [
-    ...etiquetesDePaginaPublica(ID_LLIBRE_QUE_DINEM, [], idioma),
+    ...projectaLabelsV27(etiquetesDePaginaPublica(ID_LLIBRE_QUE_DINEM, [], idioma), {
+      clauPagina: ID_LLIBRE_QUE_DINEM, idioma
+    }),
     { text: `${OBRA_QUE_DINEM.lloc} · ${OBRA_QUE_DINEM.any}`, className: 'sdp-badge-category', inerta: true }
   ];
 }

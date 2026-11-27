@@ -16,7 +16,7 @@ import { publicationSortKey } from '../../utils/publicationDateControl.js';
 import { esAppNativa } from '../../config/origenPublic.js';
 import { esPaginaVisible, SYSTEM_PAGES } from '../../config/systemPages.js';
 import { paginaPerAppNativa } from '../text/perAppNativa.js';
-import { categoriesSistemaDePagina, clauDePaginaPublica, etiquetesDePaginaPublica } from '../../data/taxonomia/classificacioPaginesPubliques.js';
+import { aplicaClassificacioPaginesPubliques, categoriesSistemaDePagina, clauDePaginaPublica, etiquetesDePaginaPublica } from '../../data/taxonomia/classificacioPaginesPubliques.js';
 import { targetaQueDinem } from '../text/pageContent.catalegsV1226.js';
 import { autorDe } from '../../config/navigation.js';
 import { esAliesDelProjecte } from '../notes/pertinencaDeLActor.js';
@@ -82,11 +82,9 @@ export function targetesDeSistema(pageCopy, { quanFalta, nativa = esAppNativa(),
     }
     const deSistema = categoriesSistema.includes('Sistema');
     const deSocDePoble = !item.mare;
-    return {
+    const targeta = {
       ...data,
-      labels: item.key === 'que-dinem'
-        ? projectaLabelsV27(etiquetesDePaginaPublica(item.key, data.labels, language), { clauPagina: item.key, idioma: language })
-        : etiquetesDePaginaPublica(item.key, data.labels, language),
+      labels: etiquetesDePaginaPublica(item.key, data.labels, language),
       /* T51 · La data del copy és la de CREACIÓ de la pàgina (com a
          TextSection): un dia serialitzat, que la regla pinta com el dia sol.
          No és el dia d'un acte (`date`), que dataDElement llegiria com a data
@@ -100,6 +98,14 @@ export function targetesDeSistema(pageCopy, { quanFalta, nativa = esAppNativa(),
       mainHref: item.href,
       type: deSistema ? 'sistema' : (categoriesSistema.includes('Catàlegs') ? 'cataleg' : 'pagina')
     };
+    if (item.key === 'que-dinem') {
+      // Identitat privada registrada: el MAS no ha de confiar en cap marker o mainHref d'un post orgànic.
+      aplicaClassificacioPaginesPubliques({ 'que-dinem': targeta });
+      targeta.labels = projectaLabelsV27(etiquetesDePaginaPublica(item.key, data.labels, language), {
+        clauPagina: item.key, idioma: language
+      });
+    }
+    return targeta;
   }).filter(Boolean);
 }
 

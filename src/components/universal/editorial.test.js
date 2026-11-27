@@ -416,7 +416,12 @@ describe('Disseny Pedra Seca · capçalera editorial', () => {
     const arrel = pinta();
     expect(arrel.querySelectorAll('header.page-title .page-title-logo')).toHaveLength(2);
     expect(arrel.querySelector('header.page-title h1').textContent).toBe(page.title);
-    expect(pindoles(arrel)).toEqual(page.labels.map((label) => [label.text, label.className]));
+    // IDEA-392/393 · La portada projecta quatre capes sense modificar PAGE_COPY.
+    expect(pindoles(arrel)).toEqual([
+      ['Sistema', 'sdp-badge-system'], ['Mur', 'sdp-badge-system'],
+      ['💻 TIC', 'sdp-badge-category'], ['Documentació', 'sdp-badge-tag-system'],
+      ['Màquina', 'sdp-badge-tag']
+    ]);
     expect(arrel.querySelector('.page-title-copyright').textContent).toBe(COPYRIGHT_SDP);
     expect(arrel.querySelector('.page-intro h2').textContent).toBe(llevaPuntFinal(page.subtitle));
     expect(arrel.querySelector('.page-intro p.lead').textContent).toBe(page.lead);

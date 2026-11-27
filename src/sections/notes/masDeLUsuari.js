@@ -28,6 +28,7 @@
  * el Bloc de Sóc de Poble no en mostrava cap.
  */
 import { esRutaInterna, getSectionItemPath } from '../../config/navigation.js';
+import { clauDePaginaPublica } from '../../data/taxonomia/classificacioPaginesPubliques.js';
 import { esAliesDelProjecte, pertanyALActor } from './pertinencaDeLActor.js';
 import { extractPlainText } from '../../utils/contentAdapter.js';
 import { fotoDeLaTargeta } from '../mercat/imatgesDeProducte.js';
@@ -132,6 +133,10 @@ export function publicacioComANota(item, seccio, { locale = 'ca-ES' } = {}) {
    /projecte, /page/xat…), com la seua targeta del Mur; mai a /mur/:id. Només
    una ruta de l'app (esRutaInterna, la mateixa defensa de TargetaDelMur). */
 function rutaDeLaPublicacio(item, seccio) {
+  // IDEA-398 · Només l'objecte local del llibre registrat; cap id, flag ni mainHref forjat dona accés.
+  if (seccio === 'mur' && item.id === 'que-dinem') {
+    return clauDePaginaPublica(item) === 'que-dinem' ? '/page/receptes/que-dinem' : getSectionItemPath(seccio, item.id);
+  }
   if ((item.isSystem || item.isSystemPage) && esRutaInterna(item.mainHref)) return item.mainHref;
   return getSectionItemPath(seccio, item.id);
 }

@@ -26,7 +26,7 @@ import { targetesDeSistema } from '../mur/targetesMur.js';
 import { PAGE_COPY } from '../text/pageContent.js';
 import { OBRA_QUE_DINEM } from '../../data/patrimoni/queDinem.js';
 import { rutaDePindola } from '../../components/PedraSeca/organismes/rutaDePindola.js';
-import { IDIOMES_TAXONOMIA, nomEstructural } from '../../data/taxonomia/taxonomiaCanonica.js';
+import { IDIOMES_TAXONOMIA } from '../../data/taxonomia/taxonomiaCanonica.js';
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
@@ -40,19 +40,33 @@ const pindoles = (arrel) => [...arrel.querySelectorAll('li.sp-card-label')].map(
   li.textContent, li.className.replace(/^sp-card-label\s*/, ''), li.querySelector('a')?.getAttribute('href') ?? null
 ]);
 
+// IDEA-398 · Oracles literals independents del projector, en les cinc llengües de la interfície.
+const TEXTOS_ESPERATS = {
+  ca: ['Mur', 'Catàlegs', 'PDF', '🌿 Natura i Patrimoni', 'Menjar i Beure', 'Receptes'],
+  es: ['Muro', 'Catálogos', 'PDF', '🌿 Naturaleza y Patrimonio', 'Comida y Bebida', 'Recetas'],
+  en: ['Wall', 'Catalogues', 'PDF', '🌿 Nature and Heritage', 'Food and Drink', 'Recipes'],
+  eu: ['Horma', 'Katalogoak', 'PDF', '🌿 Natura eta Ondarea', 'Janaria eta Edaria', 'Errezetak'],
+  gl: ['Muro', 'Catálogos', 'PDF', '🌿 Natureza e Patrimonio', 'Comida e Bebida', 'Receitas']
+};
+const CLASSES_ESPERADES = ['sdp-badge-system', 'sdp-badge-system', 'sdp-badge-system',
+  'sdp-badge-category', 'sdp-badge-tag-system', 'sdp-badge-tag-system'];
+const RUTES_ESPERADES = ['/mur', '/categoria/catalegs', '/categoria/pdf',
+  '/categoria/natura-i-patrimoni', '/etiqueta/menjar-i-beure', '/etiqueta/receptes'];
+
 describe('C26-2 #4 · «Què dinem?»: la card del /mur i la portada del llibre porten les mateixes píndoles', () => {
   test.each(IDIOMES_TAXONOMIA)('%s · Mur + Catàlegs + PDF a les dues, amb les mateixes rutes; la portada, darrere, el lloc i l’any sense enllaç', (idioma) => {
     ui.language = idioma;
     const card = targetesDeSistema(PAGE_COPY, { nativa: false, language: idioma }).find((c) => c.id === 'que-dinem');
     const deLaCard = pindoles(render(<MemoryRouter rutaInicial="/mur"><TargetaDelMur item={card} /></MemoryRouter>).container);
     const deLaPortada = etiquetesDeLaPortadaQueDinem(idioma).map((label) => [label.text, label.className, rutaDePindola(label)]);
-    expect(deLaCard.map(([text]) => text)).toEqual(['Mur', 'Catàlegs', 'PDF'].map((nom) => nomEstructural(nom, idioma)));
-    expect(deLaCard.map(([, , ruta]) => ruta)).toEqual(['/mur', '/categoria/catalegs', '/categoria/pdf']);
+    expect(deLaCard.map(([text]) => text)).toEqual(TEXTOS_ESPERATS[idioma]);
+    expect(deLaCard.map(([, classe]) => classe)).toEqual(CLASSES_ESPERADES);
+    expect(deLaCard.map(([, , ruta]) => ruta)).toEqual(RUTES_ESPERADES);
     expect(deLaPortada.slice(0, -1)).toEqual(deLaCard);
     expect(deLaPortada.at(-1)).toEqual([LLOC_I_ANY, 'sdp-badge-category', null]);
   });
 
-  test('la portada pintada a /page/receptes/que-dinem: les quatre píndoles, i la del lloc i l’any és text', () => {
+  test('la portada pintada a /page/receptes/que-dinem: les sis píndoles i la metadada, i la del lloc i l’any és text', () => {
     const { container } = render(
       <MemoryRouter rutaInicial="/page/receptes/que-dinem"><ReceptesWorkspaceSection page={{}} itemSlug="que-dinem" /></MemoryRouter>
     );
@@ -62,6 +76,9 @@ describe('C26-2 #4 · «Què dinem?»: la card del /mur i la portada del llibre 
       ['Mur', 'sdp-badge-system', '/mur'],
       ['Catàlegs', 'sdp-badge-system', '/categoria/catalegs'],
       ['PDF', 'sdp-badge-system', '/categoria/pdf'],
+      ['🌿 Natura i Patrimoni', 'sdp-badge-category', '/categoria/natura-i-patrimoni'],
+      ['Menjar i Beure', 'sdp-badge-tag-system', '/etiqueta/menjar-i-beure'],
+      ['Receptes', 'sdp-badge-tag-system', '/etiqueta/receptes'],
       [LLOC_I_ANY, 'sdp-badge-category', null]
     ]);
   });

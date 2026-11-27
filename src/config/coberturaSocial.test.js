@@ -157,8 +157,12 @@ describe('client i prerender: el mateix head a les pàgines de taxonomia i de co
     expect([manifest.routes[ruta].index, manifest.routes[ruta].canonical]).toEqual([true, `${ORIGEN_SOCIAL_PER_DEFECTE}${ruta}`]);
   });
 
-  test('les 12 Categories de Sistema i cada etiqueta comuna del catàleg, ni una ruta més', () => {
-    expect(PAGINES_EDITORIALS_TAXONOMIA.filter((p) => p.tipus === 'categoria')).toHaveLength(12);
+  test('les 12 Categories de Sistema, les 2 Grans Categories i cada etiqueta comuna, ni una ruta més', () => {
+    const categories = PAGINES_EDITORIALS_TAXONOMIA.filter((p) => p.tipus === 'categoria');
+    const gransCategories = categories.filter((p) => ['tic', 'natura-i-patrimoni'].includes(p.slug));
+    expect(categories).toHaveLength(14);
+    expect(categories.filter((p) => !['tic', 'natura-i-patrimoni'].includes(p.slug))).toHaveLength(12);
+    expect(gransCategories.map((p) => p.slug)).toEqual(['tic', 'natura-i-patrimoni']);
     expect(Object.keys(manifest.routes).filter((ruta) => /^\/(?:categoria|etiqueta)\//.test(ruta)).sort())
       .toEqual(PAGINES_EDITORIALS_TAXONOMIA.map((p) => `/${p.tipus}/${p.slug}`).sort());
   });

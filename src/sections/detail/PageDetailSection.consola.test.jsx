@@ -120,10 +120,19 @@ describe.each(PAGINES)('Onada 10 · /page/%s', (clau, verb, desti) => {
 
   test('la capçalera pinta Categoria i Etiqueta, les de la targeta del Mur, i la il·lustració de la pàgina', () => {
     visita(clau);
-    const etiquetes = PAGE_COPY[clau].labels;
+    // IDEA-392/393 · Les quatre capes visibles; cap oracle calculat amb el projector del producte.
+    const etiquetes = [
+      { text: 'Sistema', className: 'sdp-badge-system' },
+      { text: 'Mur', className: 'sdp-badge-system' },
+      { text: '💻 TIC', className: 'sdp-badge-category' },
+      { text: 'Documentació', className: 'sdp-badge-tag-system' },
+      { text: 'Màquina', className: 'sdp-badge-tag' }
+    ];
     // P0-40/IDEA-167 (ordre directa del Mestre, 261107 05:23) · Sistema + la categoria mare + les etiquetes canòniques.
     // v1.2.26 · IDEA-365 (Llibre Mestre, línia 3804) · La pàgina es mostra al /mur: Mur darrere de Sistema.
-    expect(etiquetes.map((etiqueta) => etiqueta.className)).toEqual(['sdp-badge-system', 'sdp-badge-system', 'sdp-badge-category', 'sdp-badge-tag', 'sdp-badge-tag']);
+    expect([...capcalera().querySelectorAll(':scope > .page-title-labels > li')]
+      .map((li) => [li.textContent, li.className]))
+      .toEqual(etiquetes.map(({ text, className }) => [text, `sp-card-label ${className}`]));
     expect(etiquetes.slice(0, 2).map((etiqueta) => etiqueta.text)).toEqual(['Sistema', 'Mur']);
     for (const etiqueta of etiquetes) {
       const pindola = [...capcalera().querySelectorAll(`.${etiqueta.className}`)].find((node) => node.textContent === etiqueta.text);

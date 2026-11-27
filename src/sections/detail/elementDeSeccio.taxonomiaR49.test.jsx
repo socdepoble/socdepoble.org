@@ -46,7 +46,14 @@ test('C26-2 · Aplec té Mur+Calendari i etiqueta Aplec; el corpus d’importaci
 
 test('C26-2 · detall de l’Aplec conserva classificació exacta de la Card i una diana de data',()=>{
  const page=paginaDElement(agenda,aplec);
- expect(page.labels).toEqual(aplec.labels);
+ // IDEA-392/393 · Les metadades originals continuen intactes; Aplec és etiqueta comuna de sistema.
+ expect(page.labels).toEqual([
+  {text:'Mur',className:'sdp-badge-system',href:'/mur'},
+  {text:'Calendari',className:'sdp-badge-system',href:'/calendari'},
+  {text:'⚖️ Defensa del Territori, Ecologia i Reivindicació',className:'sdp-badge-category sp-card-label--enllac',href:dateLink},
+  {text:'Aplec',className:'sdp-badge-tag-system'}
+ ]);
+ expect(aplec.labels.find(label=>label.text==='Aplec').className).toBe('sdp-badge-tag');
  expect(page.labels.filter(label=>label.className==='sdp-badge-system').map(label=>label.text)).toEqual(['Mur','Calendari']);
  expect(page.labels.filter(label=>label.href===dateLink)).toHaveLength(1);
  expect(page.labels.filter(label=>label.href&&label.href!==dateLink).map(label=>label.href)).toEqual(['/mur','/calendari']);

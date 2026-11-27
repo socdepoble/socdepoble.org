@@ -138,6 +138,7 @@ const APLEC_I_CURSOS = () => [
 test('l’Aplec i els Cursos conserven categories de sistema i una diana de data igual a Card i detall', () => {
   vi.stubEnv('TZ', 'Europe/Madrid');
   for (const [item, dia, deLesEtiquetes] of APLEC_I_CURSOS()) {
+    const labelsOriginals = structuredClone(item.labels);
     const arrel = document.createElement('div');
     act(() => { render(<EventCard item={item} esdeveniment={acteAEsdeveniment(item)} />, { container: arrel }); });
     const enllacos = [...arrel.querySelectorAll('.sp-card-labels a')].map((a) => a.getAttribute('href'));
@@ -148,7 +149,13 @@ test('l’Aplec i els Cursos conserven categories de sistema i una diana de data
     expect(enllacos.filter(href => href.startsWith('/etiqueta/')), item.id).toEqual(deLesEtiquetes);
     expect(deLesEtiquetes, item.id).toEqual(item.tags.map((tag) => rutaDePindola({ text: tag, className: 'sdp-badge-tag' })));
     const etiquetes = paginaDElement(ACTES, item).labels;
-    expect(etiquetes, item.id).toEqual(item.labels);
+    // IDEA-392/393 · Textos, ordre i dianes originals; només la capa visual dels tags comuns canvia.
+    const classesEsperades = item.id === 'aplec-2023'
+      ? ['sdp-badge-system', 'sdp-badge-system', 'sdp-badge-category sp-card-label--enllac', 'sdp-badge-tag-system']
+      : ['sdp-badge-system', 'sdp-badge-system', 'sdp-badge-system', 'sdp-badge-category sp-card-label--enllac',
+        'sdp-badge-tag-system', 'sdp-badge-tag-system', 'sdp-badge-tag', 'sdp-badge-tag-system'];
+    expect(etiquetes, item.id).toEqual(labelsOriginals.map((label, index) => ({ ...label, className: classesEsperades[index] })));
+    expect(item.labels, item.id).toEqual(labelsOriginals);
     expect(etiquetes.filter(l => l.href === dateLink), item.id).toHaveLength(1);
     expect(etiquetes.filter(l => l.className === 'sdp-badge-system').map(l => l.text)).toEqual(item.categoriesSistema);
     cleanup();

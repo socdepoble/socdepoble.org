@@ -68,6 +68,7 @@ describe('Grup E · les pàgines del sistema al MAS', () => {
      l'article complet del Pou de Neu és l'única targeta del pou.
      R16b · «Què dinem?» (/page/receptes, la pàgina de l'Onada R14) hi entra com a cinquena. */
   const PATRIMONI_AL_MUR = [
+    { key: 'que-dinem', href: '/page/receptes/que-dinem' },
     { key: 'herbari', href: '/page/herbari' },
     { key: 'banc-de-llavors', href: '/page/banc-de-llavors' },
     { key: 'rutes-de-poble', href: '/page/rutes-de-poble' },
@@ -87,12 +88,11 @@ describe('Grup E · les pàgines del sistema al MAS', () => {
      9c1e6e333 · Les catorze de SYSTEM_PAGES i, darrere, les cinc de
      patrimoni: dènou targetes. */
   test('les quinze pàgines del Mur, a «Mur» (f-mur), per a l’entitat pilot en llavor i en remot', () => {
-    /* v1.2.26 · IDEA-367 (Llibre Mestre, 23:06, punt 3) · + la card del llibre «Què dinem?», que signa l'associació
-       (P0-115): és del Mur, però no del MAS de l'entitat pilot (AL_MUR no la porta). */
-    expect(SISTEMA).toHaveLength(SYSTEM_PAGES.length - 1 + PATRIMONI_AL_MUR.length + 1);
+    /* IDEA-398 · Publica Sóc de Poble: el llibre entra al seu MAS, sense ser Sistema ni perdre els drets del llibre. */
+    expect(SISTEMA).toHaveLength(SYSTEM_PAGES.length - 1 + PATRIMONI_AL_MUR.length);
     expect(SISTEMA.filter((item) => !item.isSystem).map((item) => item.id)).toEqual(['que-dinem']);
     expect(SYSTEM_PAGES).toHaveLength(17); // R32.86 · + «Cada cosa al seu lloc»
-    expect(AL_MUR).toHaveLength(21);
+    expect(AL_MUR).toHaveLength(22);
     expect(AL_MUR.map(item => item.key)).not.toContain('la-iaia-sabuda');
     expect(AL_MUR.map(item => item.key)).not.toContain('anatomia-rural');
     for (const alies of [ENTITAT_LLAVOR, ENTITAT_REMOTA]) {
@@ -124,6 +124,23 @@ describe('Grup E · les pàgines del sistema al MAS', () => {
     const items = itemsPublicatsDe({ feedPosts: SISTEMA }, ENTITAT_REMOTA);
     expect(items.map((item) => item.data.ruta)).toEqual(AL_MUR.map((pagina) => pagina.href));
     expect(items.find((item) => item.id === 'publicacio:mur:xat').data).toMatchObject({ seccio: 'mur', ruta: '/page/xat' });
+    const llibre = SISTEMA.find((pagina) => pagina.id === 'que-dinem');
+    expect(llibre.isSystem).toBe(false);
+    expect(publicacioComANota(llibre, 'mur').data.ruta).toBe('/page/receptes/que-dinem');
+    // La ruta no prové de cap camp manipulable: una còpia o un id forjat no hereta el registre privat.
+    expect(publicacioComANota({ ...llibre }, 'mur').data.ruta).toBe('/mur/que-dinem');
+    expect(publicacioComANota({ id: 'que-dinem', type: 'cataleg', mainHref: '/page/receptes/que-dinem' }, 'mur').data.ruta).toBe('/mur/que-dinem');
+    expect(publicacioComANota({ ...llibre, isSystem: true, isSystemPage: true }, 'mur').data.ruta).toBe('/mur/que-dinem');
+    const mainHrefOriginal = llibre.mainHref;
+    try {
+      for (const mainHref of ['/projecte', 'https://fora.example/x']) {
+        llibre.mainHref = mainHref;
+        expect(publicacioComANota(llibre, 'mur').data.ruta).toBe('/page/receptes/que-dinem');
+        expect(publicacioComANota({ ...llibre }, 'mur').data.ruta).toBe('/mur/que-dinem');
+      }
+    } finally {
+      llibre.mainHref = mainHrefOriginal;
+    }
     // Defensa en profunditat (esRutaInterna, com TargetaDelMur): un mainHref de fora no és cap ruta.
     expect(publicacioComANota({ id: 'legal', isSystem: true, mainHref: 'https://fora.example/x' }, 'mur').data.ruta).toBe('/mur/legal');
     // Un element que no és del sistema no porta la seua ruta per mainHref.

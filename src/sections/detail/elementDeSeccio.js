@@ -1,4 +1,6 @@
 import { categoriesSistemaDe, labelsSistema } from '../../data/taxonomia/taxonomiaPublicacio.js';
+import { localitzaCategoriesMares } from '../../data/taxonomia/taxonomiaCanonica.js';
+import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 import { propsDeTargetaDeProducte } from '../mercat/targetaDeProducte.js';
 import { localitzaPindolesDeSistema } from '../mur/pindolesDeSistema.js';
 /**
@@ -253,7 +255,12 @@ function etiquetesDelDetall(section, item, idioma, t) {
   if (Object.hasOwn(item, 'categoriesSistema') && Array.isArray(item.categoriesSistema)
     && item.categoriesSistema.length > 0
     && categoriesSistemaDe(item.categoriesSistema).length === new Set(item.categoriesSistema).size
-    && Array.isArray(item.labels) && item.labels.length > 0) return localitzaPindolesDeSistema(item.labels, item.categoriesSistema, idioma);
+    && Array.isArray(item.labels) && item.labels.length > 0) {
+    // IDEA-365 + IDEA-392/393 · La mateixa seqüència pura que TargetaDelMur, sense mutar l'original.
+    const base = localitzaPindolesDeSistema(localitzaCategoriesMares(item.labels, idioma), item.categoriesSistema, idioma);
+    const clauPagina = item.isSystem ? item.id : (item.id === 'que-dinem' ? 'que-dinem' : null);
+    return projectaLabelsV27(base, { clauPagina, idioma });
+  }
   /* Integrador C1-3 (IDEA-365, línies 3804 i 3827) · Una publicació del Mur que declara les seues
      Categories de Sistema i no porta labels (tota publicació nova: categoriesSistemaPerPublicar sempre
      afig el camp) pinta a la pàgina les MATEIXES píndoles que la seua Card (TargetaDelMur, reserva

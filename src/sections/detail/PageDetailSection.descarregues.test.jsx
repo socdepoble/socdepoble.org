@@ -612,7 +612,13 @@ describe('P1-46 · la pastilla de versió', () => {
   ])('%s: «Versió X» és l’última etiqueta i porta a /versions', (_nom, prepara) => {
     prepara();
     visita('/page/descarregues');
-    expect(etiquetes()).toEqual([...PAGE_COPY.descarregues.labels.map((l) => l.text), `Versió ${VERSIO_SISTEMA}`]);
+    // IDEA-392/393 · Projecció visible; PAGE_COPY conserva la seua empremta Frontissa.
+    expect(etiquetes()).toEqual(['Sistema', 'Mur', '💻 TIC', 'Documentació', 'Màquina', `Versió ${VERSIO_SISTEMA}`]);
+    expect([...fila().querySelectorAll(':scope > li')].map((li) => li.className)).toEqual([
+      'sp-card-label sdp-badge-system', 'sp-card-label sdp-badge-system',
+      'sp-card-label sdp-badge-category', 'sp-card-label sdp-badge-tag-system',
+      'sp-card-label sdp-badge-tag', 'sp-card-label sdp-badge-tag'
+    ]);
     const enllac = screen.getByRole('link', { name: `Versió ${VERSIO_SISTEMA}` });
     expect(enllac.getAttribute('href')).toBe('/versions');
     expect(fila().lastElementChild.contains(enllac)).toBe(true);
