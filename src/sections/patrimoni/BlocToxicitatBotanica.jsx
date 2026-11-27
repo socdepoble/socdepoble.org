@@ -27,7 +27,9 @@ export default function BlocToxicitatBotanica({
 
   const tx = textosFitxaBotanica(llengua);
   const tox = estudi?.seguretat_i_toxicitat || estudi?.toxicitat_i_seguretat || null;
-  const nivellEstudi = typeof tox?.nivell === 'string' ? tox.nivell : null;
+  const nivellOriginal = typeof tox?.nivell === 'string' ? tox.nivell : null;
+  // Els estudis Llavors v3 anomenen «moderada» el mateix avís per òrgan/preparat; no es reclassifica la font.
+  const nivellEstudi = nivellOriginal === 'moderada' ? 'moderada_per_organ' : nivellOriginal;
   const nivellActiu = NIVELLS_ALERTA.has(nivellEstudi)
     ? nivellEstudi
     : (esToxica === true ? 'advertida' : null);

@@ -10,6 +10,7 @@ import { FONTS_BANC_LLAVORS, entradesDelCataleg, llibresDelBancDeLlavors, textDe
 import { presentacioDeLaFont } from '../../data/patrimoni/catalegsMultipoble.js';
 import { useSessioOpcional } from '../../app/contexts/SessionContext.jsx';
 import { useLaminesBotaniquesNode0 } from './useLaminesBotaniquesNode0.js';
+import { useEstudiUniversitariLlavors } from './useEstudiUniversitariLlavors.js';
 import { useRouter } from '../../app/contexts/RouterContext';
 import { useUIActions, useUIStateOpcional } from '../../app/contexts/UIContext';
 import TextSection from '../text/TextSection';
@@ -162,6 +163,12 @@ function PaginaPresentacioLlibreLlavors({ item, tr, language, onClose, children 
       {children}
     </UniversalPage>
   );
+}
+
+/* INT-3 · La font literal continua visible mentre es carrega l’estudi. Cada resposta pertany a la selecció. */
+export function FitxaLlavorsUniversitaria(props) {
+  const dades = useEstudiUniversitariLlavors(props.entrada?.id);
+  return <Fitxa {...props} estudi={dades?.estudi || null} fotos={dades?.fotos || null} />;
 }
 
 export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, children, llibreInicial, itemSlug = null, sincronitzaRuta = false }) {
@@ -322,7 +329,7 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
                   <PaginaVarietatLlavors key={entrada.id} item={item} onClose={onClose}>
                     {pont}
                     <div className="sdp-cataleg-workspace__fitxa">
-                      <Fitxa
+                      <FitxaLlavorsUniversitaria
                         key={entrada.id}
                         entrada={entrada}
                         autoFocus={false}

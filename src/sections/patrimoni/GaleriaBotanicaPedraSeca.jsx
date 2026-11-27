@@ -8,8 +8,9 @@ const ORDRE_VISTES = Object.freeze({
   habit: 0,
   flor_fulla: 1,
   fruit_llavor: 2,
-  lamina: 3,
-  altre: 4,
+  plantula_llavor: 3,
+  lamina: 4,
+  altre: 5,
 });
 
 function urlSegura(valor) {
@@ -46,7 +47,7 @@ function esSvg(valor, mime = '') {
 
 function resolVista(valor) {
   const net = String(valor || '').toLowerCase().trim();
-  if (net === 'habit' || net === 'flor_fulla' || net === 'fruit_llavor' || net === 'lamina') return net;
+  if (net === 'habit' || net === 'flor_fulla' || net === 'fruit_llavor' || net === 'plantula_llavor' || net === 'lamina') return net;
   return 'altre';
 }
 
@@ -71,7 +72,9 @@ export function normalitzaFotosBotaniques({ fotos = null, lamina = null, nom = '
     vistUrls.add(srcPrincipal);
 
     const vista = resolVista(f.verificacio_visio?.vista || f.vista);
-    const etiquetaVista = tx.vistes[vista] || tx.vistes.altre;
+    const etiquetaVista = f.revisio_humana_pendent === true && vista === 'altre'
+      ? tx.fotoCandidata
+      : (vista === 'plantula_llavor' ? tx.vistaPlantulaLlavor : (tx.vistes[vista] || tx.vistes.altre));
     const urlOrigen = urlSegura(f.url_origen || f.url_original);
     const llicenciaUrl = urlSegura(f.llicencia_url);
 
@@ -155,6 +158,7 @@ export default function GaleriaBotanicaPedraSeca({
   useFullDiferit(arrelRef, 'fitxa-botanica-pedra-seca', cssFitxaBotanica);
 
   const tx = textosFitxaBotanica(llengua);
+  const fotosPendents = Array.isArray(fotos) && fotos.some((foto) => foto?.revisio_humana_pendent === true);
   const imatges = useMemo(
     () => normalitzaFotosBotaniques({ fotos, lamina, nom, binomi, tx }),
     [fotos, lamina, nom, binomi, tx]
@@ -222,14 +226,15 @@ export default function GaleriaBotanicaPedraSeca({
     return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
   };
 
-  const titolSeccio = imatges.length ? tx.galeriaTitol : tx.galeriaMorfologia;
+  const titolSeccio = imatges.length ? (fotosPendents ? tx.galeriaCandidatesTitol : tx.galeriaTitol) : tx.galeriaMorfologia;
+  const nomGaleria = fotosPendents ? `${tx.galeriaCandidatesTitol}: ${nom}` : tx.galeriaRegioAria(nom);
 
   return (
     <section
       ref={arrelRef}
       className="sdp-galeria-botanica"
       aria-roledescription={imatges.length > 1 ? tx.rolCarrusel : undefined}
-      aria-label={imatges.length ? tx.galeriaRegioAria(nom) : tx.morfologiaRegioAria(nom)}
+      aria-label={imatges.length ? nomGaleria : tx.morfologiaRegioAria(nom)}
     >
       <div className="sdp-galeria-botanica__cap">
         <Titol className="sdp-galeria-botanica__titol">{titolSeccio}</Titol>
@@ -240,6 +245,10 @@ export default function GaleriaBotanicaPedraSeca({
         ) : null}
       </div>
 
+      {imatges.length > 0 && fotosPendents ? (
+        <p className="sdp-galeria-botanica__morfologia">{tx.galeriaCandidatesNota}</p>
+      ) : null}
+
       {imatges.length > 0 ? (
         <>
           <div className="sdp-galeria-botanica__escenari">
@@ -248,7 +257,7 @@ export default function GaleriaBotanicaPedraSeca({
               className="sdp-galeria-botanica__pista"
               onScroll={enScrollPista}
               tabIndex={0}
-              aria-label={tx.galeriaRegioAria(nom)}
+              aria-label={nomGaleria}
               onKeyDown={(e) => {
                 if (imatges.length <= 1) return;
                 if (e.key === 'ArrowRight') { e.preventDefault(); vesA(indexSegur + 1); }

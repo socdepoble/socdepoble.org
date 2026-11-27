@@ -56,6 +56,8 @@ export default function BlocAcademicBotanic({
   const powoHref = urlOficialSegura(tax?.powo_url);
   const segell = estudi.segell_auditoria_ia || estudi.segell_auditoria || null;
   const estatRevisio = segell?.estat_revisio || segell?.estat || 'pendent_revisio_humana';
+  const revisioEnCurs = typeof estatRevisio === 'string' && estatRevisio.includes('pendent_verificacio');
+  const titolAcademic = revisioEnCurs ? tx.academicTitolPendent : tx.academicTitol;
   const paragsMorfologia = desc
     ? [desc.port_i_habit, desc.fulles, desc.flors_i_floracio, desc.fruit_i_llavor, desc.identificacio_diferencial].filter(Boolean)
     : (estudi?.descripcio_morfologica?.resum_ca ? [estudi.descripcio_morfologica.resum_ca] : []);
@@ -69,9 +71,9 @@ export default function BlocAcademicBotanic({
   if (!teContingut) return null;
 
   return (
-    <section ref={arrelRef} className="sdp-botanica-academic" aria-label={tx.academicTitol}>
+    <section ref={arrelRef} className="sdp-botanica-academic" aria-label={titolAcademic}>
       <>
-          <Titol className="sdp-botanica-academic__subtitol">{tx.academicTitol}</Titol>
+          <Titol className="sdp-botanica-academic__subtitol">{titolAcademic}</Titol>
 
           {tax?.nom_cientific_acceptat ? (
             <div className="sdp-botanica-academic__bloc">
@@ -161,7 +163,7 @@ export default function BlocAcademicBotanic({
 
           {bibliografia.length > 0 ? (
             <div className="sdp-botanica-academic__bloc">
-              <Subtitol className="sdp-botanica-academic__subtitol">{tx.bibliografiaTitol}</Subtitol>
+              <Subtitol className="sdp-botanica-academic__subtitol">{revisioEnCurs ? tx.bibliografiaTitolPendent : tx.bibliografiaTitol}</Subtitol>
               <ul role="list" className="sdp-botanica-academic__llista">
                 {bibliografia.map((ref, i) => {
                   const href = urlOficialSegura(ref.url_oficial || ref.url);
@@ -190,8 +192,8 @@ export default function BlocAcademicBotanic({
       {segell ? (
         <aside className="sdp-botanica-segell" aria-label={tx.segellTitol}>
           <p className="sdp-botanica-segell__titol">{tx.segellTitol}</p>
-          <p className="sdp-botanica-segell__text">{tx.segellMultiIa}</p>
-          <p className="sdp-botanica-segell__estat">{tx.segellEstatRevisio(estatRevisio)}</p>
+          <p className="sdp-botanica-segell__text">{revisioEnCurs ? tx.segellMultiIaPendent : tx.segellMultiIa}</p>
+          <p className="sdp-botanica-segell__estat">{revisioEnCurs ? tx.segellPendentFinal : tx.segellEstatRevisio(estatRevisio)}</p>
         </aside>
       ) : null}
     </section>
