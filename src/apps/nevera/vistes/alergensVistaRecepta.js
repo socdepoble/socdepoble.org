@@ -31,11 +31,18 @@ function normalitzaIdAlergen(id) {
   return String(id || '').trim().toLowerCase().replace(/_/g, '-');
 }
 
+const CLAUS_MATRIU_NUCLI = Object.freeze(['matriuDeRecepta', 'alergensDeRecepta']);
+
+function obtenirExportNucli(nom) {
+  if (!Object.prototype.hasOwnProperty.call(nucli, nom)) return null;
+  return Object.getOwnPropertyDescriptor(nucli, nom)?.value ?? null;
+}
+
 function lligMatriuExterna(recepta) {
   let candidat = null;
   try {
-    const fnMatriu = nucli['matriuDeRecepta'];
-    const fnAlergens = nucli['alergensDeRecepta'];
+    const fnMatriu = obtenirExportNucli(CLAUS_MATRIU_NUCLI[0]);
+    const fnAlergens = obtenirExportNucli(CLAUS_MATRIU_NUCLI[1]);
     candidat = (typeof fnMatriu === 'function' ? fnMatriu(recepta) : null)
       || (typeof fnAlergens === 'function' ? fnAlergens(recepta) : null)
       || recepta?.matriuAlergens

@@ -2140,6 +2140,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
 
   const middleColumn = (
     <aside className="sdp-workspace-column" aria-label={titolVista || titolLlista} ref={columnaRef}>
+      <EncapcalamentMobilXat titol={titolVista || titolLlista} actiu={!activeThread} />
       {vistaNode || capcalera}
       {/* P1-36 (decisió 3 del Mestre, 261028; deroga el desplegable de
           T12/261026_2126) · Amb la lupa oberta, la cerca en píndola davall del
@@ -2390,6 +2391,17 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
    que el focus hi torne quan la cerca es plega.
    Gauntlet 261030 (cicle 3) · Oberta, aria-controls anomena també la fila de
    píndoles (`idPindoles`), que l'Ordre 0 posa dins del desplegament. */
+/* Onada Nocturna v1.2.27 (G27-12) · En mòbil estret sense conversa oberta,
+   la columna dreta no pinta el DocumentDestacatDiferit (H1) ni CapcaleraConversa
+   (role="heading" aria-level={1}). Este encapçalament accessible assegura un sol
+   nivell 1 a /xat en 375 px respectant la Llei del Píxel i design_guard (cap H1
+   fora de header.page-title). En ample/mitjà o amb conversa oberta no es munta. */
+export function EncapcalamentMobilXat({ titol, actiu }) {
+  const { mida } = useAppGrid();
+  if (!actiu || mida !== 'estret' || !titol) return null;
+  return <span className="sdp-sr-only" role="heading" aria-level={1}>{titol}</span>;
+}
+
 function CapcaleraLlista({
   titol, etiquetaNova, onNova, refNova = null,
   etiquetaCerca, cercaOberta = false, idCerca, idPindoles, onLupa, refLupa = null
