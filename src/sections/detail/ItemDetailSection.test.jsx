@@ -233,7 +233,11 @@ test('Onada 5 · amb preloadedItem, el detall es pinta encara que la font carreg
 /* Onada 5 (F4) · La meta description és l'entradilla que pinta la pàgina
    (pagina.lead): la de Viquipèdia d'un poble, no el seu nom (el getSubtitle de
    Pobles ara és el títol, l'H2). Una publicació, la seua entradilla, com
-   abans; sense entradilla ni lead, el subtítol. */
+   abans; sense entradilla ni lead, el subtítol.
+   K1 (Gauntlet cl27_3, IDEA-377 · Card = Pàgina) · Al Mur, sense entradilla
+   ni lead, l'entradeta és la description: la pàgina la pinta com a lead, al
+   mateix lloc que la Card (.sp-card-text), i la meta description és eixa.
+   Sense cap entradeta, el subtítol (el post_subtitle). */
 test('Onada 5 · la meta description és l’entradilla de la pàgina; sense, el subtítol', () => {
   const VIQUIPEDIA = 'Sella és un municipi del País Valencià a la comarca de la Marina Baixa.';
   mocks.sectionId = 'pobles';
@@ -249,8 +253,15 @@ test('Onada 5 · la meta description és l’entradilla de la pàgina; sense, el
   cleanup();
   mocks.item = { id: 'dd', type: 'feed', title: 'Coca de llanda', description: 'Per a berenar.', created_at: '2026-09-01T10:00:00.000Z' };
   render(<ItemDetailSection />);
-  expect(mocks.pagina.lead).toBeFalsy();
+  expect(mocks.pagina.lead).toBe('Per a berenar.');
+  expect(mocks.pagina.subtitle).toBeUndefined();
   expect(mocks.seo).toHaveBeenLastCalledWith(expect.objectContaining({ description: 'Per a berenar.' }));
+  cleanup();
+  mocks.item = { id: 'ee', type: 'feed', title: 'Coca de llanda', post_subtitle: 'Per a sopar.', created_at: '2026-09-01T10:00:00.000Z' };
+  render(<ItemDetailSection />);
+  expect(mocks.pagina.lead).toBeFalsy();
+  expect(mocks.pagina.subtitle).toBe('Per a sopar.');
+  expect(mocks.seo).toHaveBeenLastCalledWith(expect.objectContaining({ description: 'Per a sopar.' }));
 });
 
 /* Onada 0.3 (Gauntlet 261016, M07 i M04; pla 261016_1530: «Eliminar la

@@ -12,7 +12,9 @@ import { useRouter } from '../../app/contexts/RouterContext';
 import { useUIActions, useUIStateOpcional } from '../../app/contexts/UIContext';
 import TextSection from '../text/TextSection';
 import { Fitxa, FitxaDeLaFont } from './BancLlavorsSection.jsx';
+import PortadaLlibreColumna2 from './PortadaLlibreColumna2.jsx';
 import { textosBibliotecaAgricola } from './i18nBibliotecaAgricola.js';
+import { textosFitxaBotanica } from './i18nFitxaBotanica.js';
 import { textosPatrimoniA11y } from './i18nPatrimoniA11y.js';
 import { traductorPatrimoni } from './textosPatrimoni.js';
 
@@ -273,6 +275,33 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
             afegirCataleg={esSuperadmin}
             permetreAfigCataleg
             model={model}
+            avisLlista={({ selection, onObrePortada }) => {
+              const llibreActiuCat = selection?.categoryId && selection.categoryId !== '__all__'
+                ? llibresLlavors.find((l) => l.id === selection.categoryId) || null
+                : null;
+              /* K14 (integració CL27-3) · El recompte de catàlegs i la reserva del títol, en la llengua de la
+                 interfície (i18nFitxaBotanica, diferit). Només el contingut en valencià (el títol del llibre o de la
+                 pàgina i la procedència) porta lang="ca" (rejected[5]). */
+              const titolContingut = llibreActiuCat ? llibreActiuCat.titolCurt : page?.title;
+              const titolPortada = titolContingut || txPat.totsElsCatalegs;
+              const recomptePortada = llibreActiuCat
+                ? entradesDelCataleg(llibreActiuCat.id).length
+                : TOTAL_FITXES_BANC_LLAVORS;
+              const subtitolPortada = llibreActiuCat
+                ? <><span lang="ca">{llibreActiuCat.presentacio?.procedencia || llibreActiuCat.presentacio?.title || llibreActiuCat.titolCurt}</span>{` · ${recomptePortada}`}</>
+                : `${textosFitxaBotanica(language).portadaRecompteCatalegs(FONTS_BANC_LLAVORS.length)} · ${recomptePortada}`;
+              return (
+                <PortadaLlibreColumna2
+                  titol={titolPortada}
+                  llenguaTitol={titolContingut ? 'ca' : undefined}
+                  subtitol={subtitolPortada}
+                  glif="🌱"
+                  activa={selection?.itemId == null}
+                  llengua={language}
+                  onObrePortada={() => onObrePortada(llibreActiuCat ? llibreActiuCat.id : '__all__')}
+                />
+              );
+            }}
             labels={{ categories: txPat.catalegs, items: txPat.varietats, all: txPat.totsElsCatalegs }}
             renderDetail={({ item, selection, onClose, onTriaItem }) => {
               const entrada = item?.entrada;

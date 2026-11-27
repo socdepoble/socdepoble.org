@@ -69,6 +69,28 @@ describe('IDEA-357 · la Card del Mur i la seua UniversalPage diuen la mateixa e
     expect(entradetaDeLaCard(item)).toBe(neta);
   });
 
+  /* K1 (Gauntlet cl27_3, IDEA-377) · Sense `entradilla` ni `lead`, l'entradeta és la `description`: la de tota
+     nota publicada des del Mas (NotesContext · description: resumPublicat) i la de tota la projecció pública
+     anònima (murPublic.js · elementDeMurPublic: només title, description i content). La Card la pinta al cos
+     (.sp-card-text) i la pàgina, al mateix lloc (lead); cap de les dues la repetix com a subtítol. */
+  test.each(ENTRADETES)('%s · sense `entradilla` ni `lead`, la `description` de la publicació', (idioma, crua, neta) => {
+    mocks.idioma = idioma;
+    const item = { id: `descripcio-${idioma}`, type: 'post', title: 'La festa', description: crua, created_at: '2026-11-26T09:00:00Z' };
+    const pagina = paginaDElement(buildMurDetailSectionMeta({ feedPosts: [item], t: mocks.t }), item, { idioma, t: mocks.t });
+    expect(pagina.lead).toBe(neta);
+    expect(entradetaDeLaCard(item)).toBe(neta);
+    expect(pagina.subtitle).toBeUndefined();
+  });
+
+  test('la `description` igual que el `post_subtitle`: entradeta una sola volta; distinta, subtítol i entradeta', () => {
+    const igual = { id: 'igual', type: 'post', title: 'T', post_subtitle: 'Resum', description: 'Resum', created_at: '2026-11-26T09:00:00Z' };
+    const pIgual = paginaDElement(buildMurDetailSectionMeta({ feedPosts: [igual], t: mocks.t }), igual, { idioma: 'ca', t: mocks.t });
+    expect([pIgual.subtitle, pIgual.lead]).toEqual([undefined, 'Resum']);
+    const distinta = { id: 'distinta', type: 'post', title: 'T', post_subtitle: 'Subtítol', description: 'Entradeta', created_at: '2026-11-26T09:00:00Z' };
+    const pDistinta = paginaDElement(buildMurDetailSectionMeta({ feedPosts: [distinta], t: mocks.t }), distinta, { idioma: 'ca', t: mocks.t });
+    expect([pDistinta.subtitle, pDistinta.lead]).toEqual(['Subtítol', 'Entradeta']);
+  });
+
   test.each(['ca', 'es', 'en', 'eu', 'gl'])('%s · el contingut legítim es queda sencer a totes dues', (idioma) => {
     mocks.idioma = idioma;
     for (const legitim of ['Preu < 5 € i > 2 € per quilo', 'Barreja 2*3*4 grams i 5**2 cullerades.', '- 5 graus a la matinada', 'Feta al <poble>']) {

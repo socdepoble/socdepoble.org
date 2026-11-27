@@ -29,6 +29,7 @@ import { useSEO } from '../../hooks/useSEO.js';
 import { useEdicioEnLloc } from '../../hooks/useEdicioEnLloc.js';
 import { objecteDe, rutaConnectarObjecte, tipusDeSeccio } from '../../config/navigation.js';
 import { paginaDElement, trobaElement, useElementDeSeccio, useLogoEntitatDElement } from './elementDeSeccio.js';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { localitzaCategoriesMares } from '../../data/taxonomia/taxonomiaCanonica.js';
 import { revisaElement, versioRevisionsEditorials } from '../../data/revisionsEditorials.js';
 import { ProveidorSincronitzacioTargetes } from './SincronitzacioTargetes.jsx';
@@ -395,13 +396,25 @@ function PaginaDelDetall({ section, sectionId, item, pagina, notes = null, towns
      a la pestanya «Gent de …» les publicacions del poble: totes públiques, o
      res. Fallada tancada; el botó no canvia (PageFrame avisa). */
   const mur = useMur();
+  const publicacionsPobleItems = useMemo(() => (
+    sectionId === 'pobles'
+      ? publicacionsDelPoble(
+        { feedPosts: mur?.feedPosts ?? [], marketItems: mur?.marketItems ?? [], events: mur?.events ?? [] },
+        { id: String(item?.id ?? ''), slug: String(item?.slug ?? ''), title: String(item?.title || item?.name || '') }
+      ).map((publicacio) => publicacio.item)
+      : []
+  ), [sectionId, mur?.feedPosts, mur?.marketItems, mur?.events, item?.id, item?.slug, item?.title, item?.name]);
+  /* IDEA-380 (v1.2.27 · G27-3) · A la UniversalPage d'un poble, la Barra Taronja mostra la data/hora
+     de l'última publicació continguda al poble (o la de la fitxa si és més recent o no hi ha Cards). */
+  const dataFractalPoble = useMemo(() => (
+    sectionId === 'pobles' && publicacionsPobleItems.length > 0
+      ? dataUltimaPublicacio([item, ...publicacionsPobleItems])
+      : null
+  ), [sectionId, item, publicacionsPobleItems]);
   /* R51 (P0-46 / IDEA-177; R51V-03) · I només amb el pla on_the_fly (o sense
      mode declarat): ni 'none', ni la revisada, ni un mode invàlid. */
   const traduible = elementTraduible(sectionId, item) && (sectionId !== 'pobles' || totsPublics(
-    publicacionsDelPoble(
-      { feedPosts: mur?.feedPosts ?? [], marketItems: mur?.marketItems ?? [], events: mur?.events ?? [] },
-      { id: String(item?.id ?? ''), slug: String(item?.slug ?? ''), title: String(item?.title || item?.name || '') }
-    ).map((publicacio) => publicacio.item)
+    publicacionsPobleItems
   )) && ofereixTraduir(plaTraduccio);
 
   const esDetallEsdeveniment = sectionId === 'events' || sectionId === 'calendari';
@@ -420,6 +433,7 @@ function PaginaDelDetall({ section, sectionId, item, pagina, notes = null, towns
       onConnect={() => navigate(rutaConnectarObjecte(objecte))}
       objecte={objecteXat}
       {...pagina}
+      {...(dataFractalPoble?.date ? dataFractalPoble : null)}
       labels={labelsEfectives}
       territori={elementsTerritori.length > 0 ? <BlocTerritoriTargeta elements={elementsTerritori} idioma={language} /> : null}
       {...portadaAmbCarrusel}

@@ -49,7 +49,7 @@ function BlocDesplegable({ clau, titol, elements, obert, onCanvi, textObert, tex
         </span>
         <span className="sr-only">{obert ? textObert : textTancat}</span>
       </summary>
-      <ul className="sdp-rc-llista">
+      <ul role="list" className="sdp-rc-llista">
         {elements.map((item, i) => (
           <li key={`${clau}-${i}`} className="sdp-rc-llista__item">{item}</li>
         ))}

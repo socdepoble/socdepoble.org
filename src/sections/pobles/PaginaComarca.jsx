@@ -15,6 +15,7 @@ import { UniversalPage } from '../../components/universal/UniversalPage.jsx';
 import { MollaPa } from '../../components/PedraSeca/organismes/navegacio.jsx';
 import { UniversalCard } from '../../components/PedraSeca/organismes/UniversalCard.jsx';
 import { COPYRIGHT_SDP, COPYRIGHT_VIQUIPEDIA, encapcalamentDeTargeta } from '../../components/universal/editorial.js';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { rutaTerritorial } from './territoriDelPoble.js';
 import { nomDeLaGent, slugDelPoble } from './nomsDelPoble.js';
 import { resolComarcaPerSlug, RUTA_XARXA_DE_POBLES } from '../../data/taxonomia/taxonomiaGeografica.js';
@@ -93,6 +94,7 @@ export default function PaginaComarca() {
       : []),
     { text: comarca.nom, className: 'sdp-badge-tag', href: `/comarca/${encodeURIComponent(comarca.slug)}` }
   ];
+  const dataFractal = dataUltimaPublicacio([...publicacionsTerritori, ...comarca.pobles]);
 
   return (
     <UniversalPage
@@ -103,6 +105,7 @@ export default function PaginaComarca() {
       labels={labels}
       showLogos={true}
       copyright={COPYRIGHT_SDP}
+      {...dataFractal}
       llenguaDelContingut="ca"
     >
       <div className="content-wrapper">

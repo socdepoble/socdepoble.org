@@ -21,8 +21,6 @@ import { BarreraDelTrosAccessori, lazyRoute } from '../../apps/plataforma/lazyRo
 import { usePublicadorsBarraRecurs } from '../../hooks/usePublicadorsBarraRecurs.js';
 import { CopublicacioDePaginaContext } from './CopublicacioDePaginaContext.js';
 import PeuEditorialIdioma, { etiquetaPeuEditorialIdioma } from '../../components/universal/PeuEditorialIdioma.jsx';
-import ControlEdicioTaxonomia from '../taxonomia/ControlEdicioTaxonomia.jsx';
-import { idPaginaValidTaxonomia } from '../taxonomia/useTaxonomiaPaginaOverlay.js';
 
 const PAGINA_PUBLICAR_MAPA = 'publicar_mapa';
 const PublicarMapaMapaShowcase = lazyRoute(() => import('./PublicarMapaShowcase.jsx').then((m) => ({ default: m.PublicarMapaMapaShowcase })));
@@ -83,12 +81,13 @@ function PaginaPatrimoniCopublicable({ Workspace, slug, itemSlug, page, accioPri
     if (resposta.recursTipus === 'pagina' && resposta.recursId === slug) publicacio.recarrega();
   }
   const context = itemSlug ? null : { pageKey: slug, publicadorsRegistrats: publicacio.publicadorsRegistrats };
-  const idPaginaTaxonomia = idPaginaValidTaxonomia(`page/${slug}`);
+  /* K4 (Gauntlet cl27_3) · L'«Editar taxonomia» de la portada el pinta la TextSection del Workspace (un sol
+     control per a `page/<slug>`, carregat en diferit per a superadmin AAL2), que parteix de les píndoles
+     reals de la portada (Mur + Catàlegs…). Ací no se'n pinta cap altre. */
   return (
     <CopublicacioDePaginaContext.Provider value={context}>
       <Workspace page={page} itemSlug={itemSlug || null} accioPrincipal={accioPrincipal} sincronitzaRuta>
         {!itemSlug ? <ControlCopublicacioDeCataleg recursId={slug} enActualitzar={actualitzaBarra} /> : null}
-        {!itemSlug && idPaginaTaxonomia ? <ControlEdicioTaxonomia idPagina={idPaginaTaxonomia} categoriesSistemaInicials={['Catàlegs']} /> : null}
         {children}
       </Workspace>
     </CopublicacioDePaginaContext.Provider>
@@ -223,8 +222,6 @@ export default function PageDetailSection() {
   const { pages = [], pageCopy = {}, status } = useCoreContent();
   const instalacio = useInstalacioDeLaPagina(slug);
   const tOpcional = useUIActionsOpcional()?.t;
-  const sessio = useSessioOpcional();
-  const potEditarTaxonomia = sessio?.esSuperadmin === true && sessio?.nivell === 'aal2';
 
   const canonica = resolvePageSlugPath(slug);
   if (canonica) return itemSlug ? <NotFoundPage /> : <Navigate to={canonica} replace />;
@@ -279,13 +276,9 @@ export default function PageDetailSection() {
        passa com a funció del traductor: TextSection és qui té el `t`. A
        qualsevol altra pàgina, cap prop: les etiquetes de sempre. */
     const pastilla = slug === PAGINA_DE_LA_PASTILLA ? (t) => pastillaDeVersio(slug, t) : null;
-    const idPaginaTaxonomia = potEditarTaxonomia ? idPaginaValidTaxonomia(`page/${slug}`) : null;
-    const contingutFinal = idPaginaTaxonomia ? (
-      <>
-        {alFinal}
-        <ControlEdicioTaxonomia idPagina={idPaginaTaxonomia} categoriesSistemaInicials={['Sistema']} />
-      </>
-    ) : alFinal;
+    /* IDEA-387 (v1.2.27 · G27-5) · TextSection ja integra ControlEdicioTaxonomia i
+       l'overlay de taxonomia per a totes les pàgines de Sistema (/page/:slug i rutes canòniques). */
+    const contingutFinal = alFinal;
     const peuDescarregues = slug === 'descarregues'
       ? <BarreraDelTrosAccessori><Suspense fallback={null}><GuiaCanalsActualitzacio /></Suspense></BarreraDelTrosAccessori>
       : null;

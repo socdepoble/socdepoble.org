@@ -253,12 +253,13 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
     nom: item.author_name || item.seller || (item._murPublic ? "Autoria no publicada" : "Sóc de Poble"),
     avatar: item.author_avatar || item.avatar_url || (signaPersona || item._murPublic || esPaginaDeCataleg ? null : DEFAULT_AUTHOR.avatarUrl)
   });
-  /* P0-33 / IDEA-150 · IDEA-357 (v1.2.26) · Entradetes i subtítols nets de Markdown cru. */
+  /* P0-33 / IDEA-150 · IDEA-357 (v1.2.26) · IDEA-377 (v1.2.27): Entradeta i subtítol 1:1
+     entre la Card del Mur i la seua UniversalPage (detailSectionMeta / elementDeSeccio). */
   const netMd = (v) => (typeof v === 'string' ? textPlaSenseMarkdown(v) : v);
   const textEntradilla = netMd(item.entradilla || item.lead || item.description);
   const cos = typeof textEntradilla === 'string' ? <p className="sp-card-text">{textEntradilla}</p> : textEntradilla;
-  const subReserva = textPlaSenseMarkdown(item.post_subtitle);
-  const subtitolDeReserva = subReserva && subReserva !== (typeof textEntradilla === 'string' ? textEntradilla : '') ? subReserva : undefined;
+  const subCandidat = textPlaSenseMarkdown(item.post_subtitle || item.subtitle);
+  const subtitolDeReserva = subCandidat && subCandidat !== (typeof textEntradilla === 'string' ? textEntradilla : '') ? subCandidat : undefined;
   /* T3.3 · Una alerta municipal porta el distintiu (text visible i icona
      redundant, sense regió viva) al capdamunt del cos, davall del títol i
      del subtítol (qui salta per encapçalaments el troba en arribar), la
@@ -319,7 +320,7 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
       /* T51 · l'emoticona que la nota porta al payload (icon); la
          targeta només la pinta si és un sol emoji. */
       emoticona={item.icon}
-      subtitle={resum || netMd(item.subtitle) || subtitolDeReserva}
+      subtitle={resum || subtitolDeReserva}
       body={alerta || errorDeTraduccio ? (
         <>
           {alerta ? <DistintiuAlertaMunicipal tipus={alerta.clau} /> : null}

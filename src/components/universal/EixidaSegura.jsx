@@ -29,7 +29,7 @@ function useIdiomaInterficieOpcional() {
 const NOMS_CAMPS = Object.freeze({
   title: 'el nom',
   subtitle: 'el subtítol',
-  lead: 'l’entradilla',
+  lead: 'l’entradeta',
   content: 'la presentació',
   logoImage: 'l’avatar',
   heroImage: 'la capçalera',

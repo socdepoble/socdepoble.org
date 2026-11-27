@@ -109,7 +109,7 @@ describe('contingutExtern amb el traductor', () => {
 
   test('sense traductor, els motius valencians d’abans, lletra per lletra', () => {
     expect(contingutExternDeParams(new URLSearchParams({ url: '' })).errors.url).toBe('Falta l’adreça de la pàgina.');
-    expect(validaContingutExtern({ url: 'https://x.org/a', entradilla: 'a'.repeat(10000) }).errors.entradilla).toMatch(/^L’entradilla passa de \d+ caràcters\.$/);
+    expect(validaContingutExtern({ url: 'https://x.org/a', entradilla: 'a'.repeat(10000) }).errors.entradilla).toMatch(/^L’entradeta passa de \d+ caràcters\.$/);
     expect(validaContingutExtern({ url: 'https://usuari:clau@x.org/a' }).errors.url).toBe('L’adreça porta un usuari o una contrasenya, i no es connecta.');
   });
 });

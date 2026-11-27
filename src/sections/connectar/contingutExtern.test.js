@@ -13,6 +13,7 @@ import {
 import { MAXIM_LEMA } from '../../data/limitsText.js';
 import { normalitzaOrigen } from '../../data/origenNota.js';
 import { sanitizeHtml } from '../../utils/sanitize.js';
+import ca from '../../config/idiomes/ca.js';
 
 const BO = { url: 'https://exemple.org/recepta', titol: 'Coca de llanda', subtitol: 'De la iaia', entradilla: 'Farina, ous i sucre.' };
 
@@ -54,9 +55,23 @@ test('els límits dels textos: l’entradilla el de limitsText; es compten carà
   const massa = validaContingutExtern({ ...BO, entradilla: `${justa}x`, titol: 't'.repeat(LIMITS_EXTERN.titol + 1) });
   expect(massa.ok).toBe(false);
   expect(massa.errors).toEqual({
-    entradilla: `L’entradilla passa de ${MAXIM_LEMA} caràcters.`,
+    entradilla: `L’entradeta passa de ${MAXIM_LEMA} caràcters.`,
     titol: `El títol passa de ${LIMITS_EXTERN.titol} caràcters.`
   });
+});
+
+/* K13/K17 (Gauntlet cl27_3) · Llei del Píxel (P1-22): sense traductor, cada motiu d'un camp de text és,
+   lletra per lletra, el valor valencià de ca.js (cap llista de i18n.p122 cobrix contingutExtern.js). */
+test('sense traductor, els motius dels camps de text són els de ca.js (Llei del Píxel)', () => {
+  const massa = validaContingutExtern({
+    url: BO.url,
+    titol: 't'.repeat(LIMITS_EXTERN.titol + 1),
+    subtitol: 's'.repeat(LIMITS_EXTERN.subtitol + 1),
+    entradilla: 'e'.repeat(LIMITS_EXTERN.entradilla + 1)
+  });
+  for (const camp of ['titol', 'subtitol', 'entradilla']) {
+    expect(massa.errors[camp], camp).toBe(ca[`section.connectar.extern.motiu.${camp}`].replace('{n}', String(LIMITS_EXTERN[camp])));
+  }
 });
 
 test('la query de /connectar: sense url no és cap contingut de fora; amb url, validat (titol o title)', () => {
@@ -145,7 +160,7 @@ test('D10-A · l’entradeta deduïda d’un `text` de més de 256 caràcters es
   // Una `entradilla` explícita és un camp de la persona: la que passa del límit es rebutja amb el motiu, no es talla.
   const explicita = contingutExternDeParams(new URLSearchParams({ text: 'https://x.org/a', entradilla: 'x'.repeat(MAXIM_LEMA + 1) }));
   expect(explicita.ok).toBe(false);
-  expect(explicita.errors).toEqual({ entradilla: `L’entradilla passa de ${MAXIM_LEMA} caràcters.` });
+  expect(explicita.errors).toEqual({ entradilla: `L’entradeta passa de ${MAXIM_LEMA} caràcters.` });
 });
 
 test('D10-A · una candidata rebutjada de 2100 caràcters no entra a l’entradeta ni bloqueja l’adreça vàlida', () => {

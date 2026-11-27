@@ -105,7 +105,8 @@ describe('Gauntlet R32.6 · eixir des del calaix «Amb qui actues?»', () => {
     render(<Barra />);
     const { dialeg } = await obriAvis('Identitat activa: Pepa Soler. Canviar identitat, idioma o eixir', 'Eixir de Sóc de Poble');
     expect(within(dialeg).getByText('Encara hi ha canvis sense desar')).toBeTruthy();
-    expect(within(dialeg).getByText('Tens 2 canvis que el servidor encara no té (a la fitxa: l’entradilla; a Notes: 1 nota). Si ixes ara, s’esborraran d’este dispositiu.')).toBeTruthy();
+    /* K15 (Gauntlet cl27_3, IDEA-377) · El camp lead es diu «l’entradeta», com el seu rètol en valencià. */
+    expect(within(dialeg).getByText('Tens 2 canvis que el servidor encara no té (a la fitxa: l’entradeta; a Notes: 1 nota). Si ixes ara, s’esborraran d’este dispositiu.')).toBeTruthy();
     m.logout.mockRejectedValueOnce(new Error('xarxa'));
     await act(async () => { fireEvent.click(within(dialeg).getByRole('button', { name: 'Eixir igualment' })); });
     expect(within(dialeg).getByText(ERROR_EIXIDA)).toBeTruthy();

@@ -471,3 +471,181 @@ test('nota preparada: enganxar un document sencer la crea una sola vegada, amb e
     content: '<ul><li><p>Dissabte</p></li><li><p>Diumenge</p></li></ul><p></p>',
   });
 });
+
+test('IDEA-377 · «Desfés l’enganxat» restaura sense destruir el cos i els camps anteriors', () => {
+  const { getByRole, queryByRole } = munta();
+  enganxaAlTitol({ html: DOCUMENT });
+  expect(camps().subtitle).toBe('Tres dies de música');
+  const botoDesfes = getByRole('button', { name: "Desfés l'enganxat" });
+  expect(botoDesfes).toBeTruthy();
+  fireEvent.click(botoDesfes);
+  expect(camps()).toEqual({ title: '', subtitle: '', lead: '' });
+  expect(m.editor.getHTML()).toBe('<p></p>');
+  expect(queryByRole('button', { name: "Desfés l'enganxat" })).toBeNull();
+});
+
+/* Onada v1.2.27 · Gauntlet cl27_3 (K2, K12 i K22) · «Desfés l'enganxat» torna
+   la nota a l'estat d'abans de l'enganxat només mentre és el mateix estat de
+   després: cap paraula escrita després no es perd, i Cmd/Ctrl+Z i
+   Cmd/Ctrl+Maj+Z mouen junts el cos i els quatre camps. */
+describe('IDEA-377 · «Desfés l’enganxat» no esborra res escrit després (K2, K12, K22)', () => {
+  const BOTO = { name: "Desfés l'enganxat" };
+  const CAMPS_REPARTITS = {
+    title: 'La festa del poble',
+    subtitle: 'Tres dies de música',
+    lead: 'Enguany al carrer Major, amb parades &amp; sopar per a tothom, i un concert que durarà fins a la matinada del diumenge.',
+  };
+  const COS_REPARTIT = '<ul><li><p>Dissabte</p></li><li><p>Diumenge</p></li></ul><p></p>';
+
+  test('K2 · repartit: escriure al cos i corregir el subtítol retiren l’avís; res no es buida ni es desa en blanc', () => {
+    const { saveRemote, queryByRole, queryByText } = munta();
+    enganxaAlTitol({ html: DOCUMENT });
+    fireEvent.blur(camp('title'));
+    expect(queryByRole('button', BOTO)).not.toBeNull();
+    act(() => { m.editor.commands.insertContentAt(m.editor.state.doc.content.size, '<p>Paràgraf NOU escrit a mà després.</p>'); });
+    act(() => { m.updateLocal('d1', 'subtitle', 'Tres dies de música i ball'); });
+    expect(queryByRole('button', BOTO)).toBeNull();
+    expect(queryByText('Document repartit entre títol, entradeta i cos.')).toBeNull();
+    expect(m.editor.getHTML()).toContain('Paràgraf NOU escrit a mà després.');
+    expect(camps()).toEqual({ ...CAMPS_REPARTITS, subtitle: 'Tres dies de música i ball' });
+    expect(camps_desats(saveRemote).filter(([, , valor]) => valor === '')).toEqual([]);
+  });
+
+  test('K12 · repartit: n’hi ha prou amb tocar un sol camp (l’entradeta) o un sol caràcter del cos', () => {
+    const { queryByRole } = munta();
+    enganxaAlTitol({ html: DOCUMENT });
+    act(() => { m.updateLocal('d1', 'lead', 'Entradeta reescrita a mà'); });
+    expect(queryByRole('button', BOTO)).toBeNull();
+    cleanup();
+    oblidaLlavorsConsumides();
+    const segona = munta();
+    enganxaAlTitol({ html: DOCUMENT });
+    act(() => { m.editor.commands.insertContentAt(1, 'x'); });
+    expect(segona.queryByRole('button', BOTO)).toBeNull();
+    expect(m.editor.getHTML()).not.toBe('<p></p>');
+    expect(camps()).toEqual(CAMPS_REPARTITS);
+  });
+
+  test('K12 · tot al cos (decisió 4): escriure el subtítol o al cos lleva «Desfés l’enganxat», però «Promou a títol» es queda', () => {
+    const llarg = `Un paràgraf molt llarg ${'que no cap en cap títol '.repeat(6)}de cap manera.`;
+    const { queryByRole, getByRole } = munta();
+    enganxaAlTitol({ text: `${llarg}\n\nSegon paràgraf.` });
+    expect(queryByRole('button', BOTO)).not.toBeNull();
+    act(() => { m.updateLocal('d1', 'subtitle', 'Escrit a mà'); });
+    expect(queryByRole('button', BOTO)).toBeNull();
+    expect(getByRole('button', { name: 'Promou a títol' })).toBeTruthy();
+    cleanup();
+    oblidaLlavorsConsumides();
+    const segona = munta();
+    enganxaAlTitol({ text: `${llarg}\n\nSegon paràgraf.` });
+    act(() => { m.editor.commands.insertContentAt(m.editor.state.doc.content.size, '<p>Escrit a mà.</p>'); });
+    expect(segona.queryByRole('button', BOTO)).toBeNull();
+    expect(segona.getByRole('button', { name: 'Promou a títol' })).toBeTruthy();
+    expect(m.editor.getHTML()).toContain('Escrit a mà.');
+  });
+
+  test('K12 · tornar exactament a l’estat de després de l’enganxat (Cmd/Ctrl+Z) torna a oferir el botó, que llavors no perd res', () => {
+    const { queryByRole, getByRole } = munta();
+    enganxaAlTitol({ html: DOCUMENT });
+    act(() => { m.editor.commands.insertContentAt(m.editor.state.doc.content.size, '<p>Prova</p>'); });
+    expect(queryByRole('button', BOTO)).toBeNull();
+    act(() => { m.editor.commands.undo(); });
+    expect(m.editor.getHTML()).toBe(COS_REPARTIT);
+    fireEvent.click(getByRole('button', BOTO));
+    expect(m.editor.getHTML()).toBe('<p></p>');
+    expect(camps()).toEqual({ title: '', subtitle: '', lead: '' });
+  });
+
+  test('K22 · després del botó, Cmd/Ctrl+Z torna el cos amb els seus quatre camps, i Cmd/Ctrl+Maj+Z els torna a buidar junts', () => {
+    const { saveRemote, getByRole } = munta();
+    enganxaAlTitol({ html: DOCUMENT });
+    fireEvent.blur(camp('title'));
+    expect(camps()).toEqual(CAMPS_REPARTITS);
+    expect(m.editor.getHTML()).toBe(COS_REPARTIT);
+    fireEvent.click(getByRole('button', BOTO));
+    expect(m.editor.getHTML()).toBe('<p></p>');
+    expect(camps()).toEqual({ title: '', subtitle: '', lead: '' });
+    expect(m.barra.proposaCardDesfer).toBe(false);
+    saveRemote.mockClear();
+    act(() => { m.editor.commands.undo(); });
+    expect(m.editor.getHTML()).toBe(COS_REPARTIT);
+    expect(camps()).toEqual(CAMPS_REPARTITS);
+    expect(camps_desats(saveRemote)).toEqual([
+      ['d1', 'title', CAMPS_REPARTITS.title],
+      ['d1', 'subtitle', CAMPS_REPARTITS.subtitle],
+      ['d1', 'lead', CAMPS_REPARTITS.lead],
+    ]);
+    act(() => { m.editor.commands.redo(); });
+    expect(m.editor.getHTML()).toBe('<p></p>');
+    expect(camps()).toEqual({ title: '', subtitle: '', lead: '' });
+    act(() => { m.editor.commands.undo(); });
+    expect(m.editor.getHTML()).toBe(COS_REPARTIT);
+    expect(camps()).toEqual(CAMPS_REPARTITS);
+  });
+
+  test('Llei del Píxel · sense cap títol per promoure i amb el desfer retirat, l’avís no pinta cap caixa d’accions buida (com HEAD)', () => {
+    const { getByText, queryByRole } = munta();
+    enganxaAlTitol({ html: `<p><img src="${URL_GPS}" alt=""></p><p><img src="${URL_GPS}" alt=""></p>` });
+    expect(camps().title).toBe('');
+    expect(queryByRole('button', { name: 'Promou a títol' })).toBeNull();
+    expect(queryByRole('button', BOTO)).not.toBeNull();
+    act(() => { m.editor.commands.insertContentAt(m.editor.state.doc.content.size, '<p>Peu de foto.</p>'); });
+    expect(queryByRole('button', BOTO)).toBeNull();
+    const avis = getByText('Enganxat al cos: falta un títol curt.').closest('.sdp-alerta');
+    expect(avis).not.toBeNull();
+    expect(avis.querySelector('.sdp-alerta__accions')).toBeNull();
+  });
+
+  test('tot pujat als camps (cos buit): el botó només buida els camps que l’enganxat va omplir', () => {
+    const { saveRemote, getByRole } = munta();
+    enganxaAlTitol({ text: 'Títol\n\nSubtítol' });
+    expect(camps()).toEqual({ title: 'Títol', subtitle: 'Subtítol', lead: '' });
+    saveRemote.mockClear();
+    fireEvent.click(getByRole('button', BOTO));
+    expect(camps()).toEqual({ title: '', subtitle: '', lead: '' });
+    expect(m.editor.getHTML()).toBe('<p></p>');
+    expect(camps_desats(saveRemote)).toEqual([['d1', 'title', ''], ['d1', 'subtitle', '']]);
+  });
+
+  /* Un consumidor que no repinta a cada tecla del cos (el seu updateLocal no
+     guarda 'content'): el botó pot quedar pintat d'abans de l'edició, i el
+     clic mateix ho torna a mirar. */
+  function BancQueNoRepintaElCos({ saveRemote }) {
+    const [doc, setDoc] = useState(NOTA_BUIDA);
+    const updateLocal = useCallback((id, c, valor) => {
+      if (c !== 'content') setDoc((d) => (d.id === id ? { ...d, [c]: valor } : d));
+    }, []);
+    const adapter = useMemo(() => ({
+      document: doc, labels: [], seedContent: LLAVORS_NOTA, guiaCos: GUIA_NOTA, updateLocal, saveRemote, proposaCard,
+    }), [doc, updateLocal, saveRemote]);
+    m.doc = doc;
+    return <DocumentEditor adapter={adapter} />;
+  }
+
+  test('K2 · el clic també ho comprova: amb el botó pintat d’abans d’escriure al cos, no esborra res i retira el desfer', () => {
+    const saveRemote = vi.fn();
+    const { getByRole, queryByRole } = render(<BancQueNoRepintaElCos saveRemote={saveRemote} />);
+    const llarg = `Un paràgraf molt llarg ${'que no cap en cap títol '.repeat(6)}de cap manera.`;
+    enganxaAlTitol({ text: `${llarg}\n\nSegon paràgraf.` });
+    const boto = getByRole('button', BOTO);
+    act(() => { m.editor.commands.insertContentAt(m.editor.state.doc.content.size, '<p>Escrit a mà.</p>'); });
+    const cos = m.editor.getHTML();
+    expect(cos).toContain('Escrit a mà.');
+    fireEvent.click(boto);
+    expect(m.editor.getHTML()).toBe(cos);
+    expect(camps_desats(saveRemote)).toEqual([]);
+    expect(queryByRole('button', BOTO)).toBeNull();
+    expect(getByRole('button', { name: 'Promou a títol' })).toBeTruthy();
+  });
+
+  test('K22 · tot al cos (decisió 4): després del botó, Cmd/Ctrl+Z torna el cos enganxat i els camps continuen com després de l’enganxat', () => {
+    const { getByRole } = munta();
+    enganxaAlTitol({ text: 'Primer paràgraf massa llarg per a cap títol, '.repeat(4) + '\n\nSegon paràgraf.' });
+    const cos = m.editor.getHTML();
+    fireEvent.click(getByRole('button', BOTO));
+    expect(m.editor.getHTML()).toBe('<p></p>');
+    act(() => { m.editor.commands.undo(); });
+    expect(m.editor.getHTML()).toBe(cos);
+    expect(camps()).toEqual({ title: '', subtitle: '', lead: '' });
+  });
+});

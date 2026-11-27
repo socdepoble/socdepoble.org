@@ -19,7 +19,10 @@ import { textosTaxonomiaV26 } from '../../data/taxonomia/i18nTaxonomiaV26.js';
 import { useFullDiferit } from '../../config/fullDiferit.js';
 import cssTaxonomiaV26 from '../../css/diferit-taxonomia-v26.css?inline';
 import {
+  classeTaxonomicaDePindola,
   idPaginaValidTaxonomia,
+  nomCanonicDePindola,
+  persisteixOverlayTaxonomiaLocal,
   registraOverlayTaxonomiaLocal,
   useAccionsUITaxonomia,
   useEstatUITaxonomia
@@ -34,12 +37,33 @@ const parseComes = (text) => [...new Set(
 
 const juntaComes = (llista) => (Array.isArray(llista) ? llista.join(', ') : '');
 
+/* K19 (Gauntlet cl27_3) · La taxonomia que la capçalera mostra (les píndoles, ja localitzades) tornada als
+   valors canònics del panell: Sistema pel seu nom, la temàtica pel seu nom en valencià i l'etiqueta comuna
+   pel seu nom; una etiqueta o temàtica lliure es conserva tal qual. Així el formulari naix amb l'estat real
+   i desar no esborra res que la persona no haja desmarcat.
+   Reesmena del revisor · La classe i el nom canònic són els de la projecció (useTaxonomiaPaginaOverlay.js):
+   la pastilla de llançament de /versions no és taxonomia i no entra al payload, i una etiqueta canònica
+   que no és comuna («Asociacionismo» en castellà) torna pel seu nom valencià, no com a etiqueta lliure. */
+function taxonomiaDeLabels(labels) {
+  const sistema = [];
+  const tematiques = [];
+  const etiquetes = [];
+  for (const label of Array.isArray(labels) ? labels : []) {
+    const classe = classeTaxonomicaDePindola(label);
+    if (!classe) continue;
+    (classe === 'sistema' ? sistema : classe === 'tematica' ? tematiques : etiquetes).push(nomCanonicDePindola(classe, label));
+  }
+  return { sistema: [...new Set(sistema)], tematiques: [...new Set(tematiques)], etiquetes: [...new Set(etiquetes)] };
+}
+const ambValors = (llista) => Array.isArray(llista) && llista.length > 0;
+
 export default function PanellEdicioTaxonomia({
   idPagina: idPaginaCru,
   categoriesSistemaInicials = ['Sistema'],
   categoriesTematiquesInicials = [],
   etiquetesInicials = [],
   geografiaInicial = null,
+  labelsActuals = null,
   onDesat = null,
   onTanca = null
 }) {
@@ -57,13 +81,17 @@ export default function PanellEdicioTaxonomia({
   const idPagina = idPaginaValidTaxonomia(idPaginaCru);
 
   const [versio, setVersio] = useState(0);
-  const [categoriesSistema, setCategoriesSistema] = useState(() => (
-    Array.isArray(categoriesSistemaInicials) && categoriesSistemaInicials.length > 0
-      ? [...new Set(categoriesSistemaInicials)]
-      : ['Sistema']
+  const [deLaCapcalera] = useState(() => taxonomiaDeLabels(labelsActuals));
+  const [categoriesSistema, setCategoriesSistema] = useState(() => {
+    if (deLaCapcalera.sistema.length > 0) return deLaCapcalera.sistema;
+    return ambValors(categoriesSistemaInicials) ? [...new Set(categoriesSistemaInicials)] : ['Sistema'];
+  });
+  const [categoriesTematiques, setCategoriesTematiques] = useState(() => (
+    ambValors(categoriesTematiquesInicials) ? [...new Set(categoriesTematiquesInicials)] : deLaCapcalera.tematiques
   ));
-  const [categoriesTematiques, setCategoriesTematiques] = useState(() => [...new Set(categoriesTematiquesInicials || [])]);
-  const [etiquetes, setEtiquetes] = useState(() => [...new Set(etiquetesInicials || [])]);
+  const [etiquetes, setEtiquetes] = useState(() => (
+    ambValors(etiquetesInicials) ? [...new Set(etiquetesInicials)] : deLaCapcalera.etiquetes
+  ));
   const [novaEtiqueta, setNovaEtiqueta] = useState('');
   const [xarxa, setXarxa] = useState(() => juntaComes(geografiaInicial?.xarxa));
   const [demarcacions, setDemarcacions] = useState(() => juntaComes(geografiaInicial?.demarcacions));
@@ -162,10 +190,19 @@ export default function PanellEdicioTaxonomia({
       setMissatgeOk(tx.taxonomiaV26EditorDesatOk);
       onDesat?.(desada);
     } catch (err) {
-      const codi = String(err?.code || err?.message || '').toLowerCase();
-      setError(codi.includes('conflicte') || codi.includes('versio') || codi.includes('409')
-        ? tx.taxonomiaV26EditorErrorConflicte
-        : tx.taxonomiaV26EditorErrorDesat);
+      const codi = String(err?.code || err?.codi || '').toLowerCase();
+      const missatge = String(err?.message || '').toLowerCase();
+      if (codi === 'no-disponible') {
+        const localDesada = { ...payloadValid, versio: versio + 1, _desti: 'navegador' };
+        setVersio(localDesada.versio);
+        persisteixOverlayTaxonomiaLocal(idPagina, localDesada);
+        setMissatgeOk(tx.taxonomiaV26EditorDesatLocal);
+        onDesat?.(localDesada);
+      } else {
+        setError(codi.includes('conflicte') || codi.includes('versio') || missatge.includes('conflicte') || missatge.includes('409')
+          ? tx.taxonomiaV26EditorErrorConflicte
+          : tx.taxonomiaV26EditorErrorDesat);
+      }
     } finally {
       setDesant(false);
     }

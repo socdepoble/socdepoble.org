@@ -23,6 +23,7 @@ import { useSEO } from '../../hooks/useSEO.js';
 import { UniversalPage } from '../../components/universal/UniversalPage.jsx';
 import { UniversalCard } from '../../components/PedraSeca/organismes/UniversalCard.jsx';
 import { COPYRIGHT_SDP, encapcalamentDeTargeta } from '../../components/universal/editorial.js';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import {
   resolPaginaEditorialTaxonomia,
   slugTaxonomia
@@ -185,6 +186,10 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
     return tots.filter((item) => elementCoincideixAmbClaus(item, clausCoincidencia));
   }, [editorial, tots, clausCoincidencia]);
 
+  /* IDEA-380 (v1.2.27 · G27-3) · Llei Fractal a la Barra Taronja: data i hora
+     de l'última Card publicada dins esta categoria o etiqueta. */
+  const dataFractal = useMemo(() => dataUltimaPublicacio(publicacions), [publicacions]);
+
   useSEO({
     title: editorial ? `${editorial.h1} · ${editorial.h2}` : tx.taxonomiaV26EditorialNoTrobada,
     description: editorial ? editorial.entradeta : tx.taxonomiaV26EditorialNoTrobadaSub,
@@ -235,6 +240,7 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
       labels={labels}
       showLogos={true}
       copyright={COPYRIGHT_SDP}
+      {...dataFractal}
       llenguaDelContingut={editorial.automatica ? null : 'ca'}
       accioPrincipal={mostraRutaDedicada ? (
         <Link className="sdp-boto sdp-boto--primari" to={editorial.rutaDedicada}>

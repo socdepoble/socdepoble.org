@@ -22,7 +22,7 @@ const NET = Object.freeze({ estat: 'net', problema: null, quarantena: Object.fre
 const NOMS_CAMPS = Object.freeze({
   title: 'el títol',
   subtitle: 'el subtítol',
-  lead: 'l’entradilla',
+  lead: 'l’entradeta',
   content: 'el cos',
   icon: 'l’emoticona',
   copyright: 'els drets d’autor',

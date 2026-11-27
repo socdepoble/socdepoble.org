@@ -8,6 +8,7 @@ import { useSEO } from '../../hooks/useSEO.js';
 import { OBRA_QUE_DINEM, RECEPTES_QUE_DINEM, laminaDeRecepta } from '../../data/patrimoni/queDinem.js';
 import TextSection from '../text/TextSection';
 import CreditsQueDinem from './CreditsQueDinem.jsx';
+import PortadaLlibreColumna2 from './PortadaLlibreColumna2.jsx';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { etiquetaDApartat } from './cercaReceptes.js';
 import { traductorPatrimoni } from './textosPatrimoni.js';
@@ -139,6 +140,18 @@ export default function ReceptesWorkspaceSection({ page, accioPrincipal, childre
       permetreAfigCataleg
       itemSlug={itemSlug}
       sincronitzaRuta={sincronitzaRuta}
+      avisLlista={({ selection, onObrePortada }) => (
+        <PortadaLlibreColumna2
+          titol={OBRA_QUE_DINEM.titol}
+          subtitol={<><span lang="ca">{OBRA_QUE_DINEM.lloc}</span>{` · ${OBRA_QUE_DINEM.any} · ${RECEPTES_QUE_DINEM.length}`}</>}
+          imatge={resolRecursPropi(PORTADA_LLIBRE_QUE_DINEM)}
+          imatgeAlt={OBRA_QUE_DINEM.titol}
+          glif="🍲"
+          activa={selection?.itemId == null && selection?.categoryId !== '__all__'}
+          llengua={language}
+          onObrePortada={() => onObrePortada(ID_LLIBRE_QUE_DINEM)}
+        />
+      )}
       labels={{ categories: 'Catàlegs', items: 'Receptes', all: `Totes les receptes (${RECEPTES_QUE_DINEM.length})` }}
       renderDetail={({ item, selection, onClose }) => {
         if (item) {

@@ -74,7 +74,7 @@ export const TEXTOS_VISIBILITAT_NOTA = Object.freeze({
   /* Gauntlet R22 (ronda 3, sql-05) · Un camp passa del límit de mida d'una publicació (LIMITS_PUBLICACIO, el
      mateix que fa complir el servidor amb SDP-MUR-MIDA): no s'ha publicat res i reintentar igual no ho canvia. */
   errorPublicarMidaTitol: parellVisibilitat('errorPublicarMidaTitol', 'No s’ha publicat: el títol passa de 1.000 caràcters, el màxim d’una publicació. Escurça’l i torna-la a publicar.'),
-  errorPublicarMidaResum: parellVisibilitat('errorPublicarMidaResum', 'No s’ha publicat: l’entradilla passa de 20.000 caràcters, el màxim d’una publicació. Escurça-la i torna-la a publicar.'),
+  errorPublicarMidaResum: parellVisibilitat('errorPublicarMidaResum', 'No s’ha publicat: l’entradeta passa de 20.000 caràcters, el màxim d’una publicació. Escurça-la i torna-la a publicar.'),
   /* Gauntlet R22 (ronda 4) · passaDe compta l'HTML sencer (marques, atributs i les URI data:), no el text que
      es veu: el motiu parla del contingut, amb el format i les imatges enganxades. */
   errorPublicarMidaCos: parellVisibilitat('errorPublicarMidaCos', 'No s’ha publicat: el contingut de la nota (amb el format i les imatges enganxades) passa de 100.000 caràcters, el màxim d’una publicació. Escurça’l i torna-la a publicar.'),

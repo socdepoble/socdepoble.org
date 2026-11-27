@@ -161,12 +161,13 @@ const DETALLS = Object.freeze({
   }),
   /* P0-60 / IDEA-191 (ordre del Mestre, 08-11-2026) · Les publicacions de llavor del Mur
      (l'article del Pou de Neu i MOCK_FEED): el getTitle i el getSubtitle del Mur
-     (buildMurDetailSectionMeta) darrere de l'entradilla de paginaDElement (entradilla o lead),
-     en l'ordre del <head> d'ItemDetailSection. L'alt de la imatge és el títol (heroAlt), com al
-     client: el head servit i el de l'app diuen el mateix. */
+     (buildMurDetailSectionMeta) darrere de l'entradeta de paginaDElement, en l'ordre del <head>
+     d'ItemDetailSection. Al Mur, l'entradeta de la pàgina és la de la Card (K1, v1.2.27):
+     entradilla, lead o description; sense cap, el subtítol (post_subtitle o subtitle). L'alt de la
+     imatge és el títol (heroAlt), com al client: el head servit i el de l'app diuen el mateix. */
   mur: Object.freeze({
     titol: (item) => item.title || 'Publicació',
-    descripcio: (item) => item.entradilla || item.lead || item.post_subtitle || item.subtitle || item.description
+    descripcio: (item) => item.entradilla || item.lead || item.description || item.post_subtitle || item.subtitle
   })
 });
 export const SECCIONS_DE_DETALL = Object.freeze(Object.keys(DETALLS));

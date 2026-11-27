@@ -1,0 +1,582 @@
+/* Onada Nocturna v1.2.27 (G27-2) · Fitxa botànica multi-foto Pedra Seca reutilitzable
+   (Herbari + Banc de Llavors) i Portada del Llibre 1a fila de Columna 2 (IDEA-378).
+   Full diferit adoptat per GaleriaBotanicaPedraSeca, BlocToxicitatBotanica,
+   BlocAcademicBotanic i PortadaLlibreColumna2 (+0 B al nucli de WordPress).
+   Només tokens semàntics Capa 2 (--sdp-*), WCAG AAA (>= 7:1, >= 44x44 px). */
+
+@layer components {
+  /* ── 1. BANNER SUPERIOR DE TOXICITAT (IMPOSSIBLE DE NO VORE EN MÒBIL) ───────── */
+  .sdp-botanica-toxicitat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-3);
+    padding: var(--sdp-space-4);
+    border-radius: var(--sdp-radi-m);
+    border: 2px solid var(--sdp-error);
+    border-inline-start-width: 6px;
+    background: var(--sdp-error-fons);
+    color: var(--sdp-error-text);
+  }
+
+  .sdp-botanica-toxicitat--mortal {
+    border-width: 3px;
+    border-inline-start-width: 8px;
+  }
+
+  .sdp-botanica-toxicitat--moderada {
+    border-color: var(--sdp-avis);
+    background: var(--sdp-avis-fons);
+    color: var(--sdp-avis-text);
+  }
+
+  .sdp-botanica-toxicitat__cap {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sdp-space-2);
+  }
+
+  .sdp-botanica-toxicitat__icona {
+    flex-shrink: 0;
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+
+  .sdp-botanica-toxicitat__titol {
+    margin: 0;
+    font-size: var(--sdp-text-base);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.35;
+    color: inherit;
+  }
+
+  .sdp-botanica-toxicitat__detalls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-2);
+    margin: 0;
+    font-size: var(--sdp-text-small);
+    line-height: 1.55;
+    color: var(--sdp-text-titol);
+  }
+
+  .sdp-botanica-toxicitat__linia {
+    margin: 0;
+  }
+
+  /* ── 2. GALERIA MULTI-FOTO PEDRA SECA (MÒBIL 375px + ESCRIPTORI 1440px) ─────── */
+  .sdp-galeria-botanica {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-3);
+    min-inline-size: 0;
+  }
+
+  .sdp-galeria-botanica__cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sdp-space-2);
+  }
+
+  .sdp-galeria-botanica__titol {
+    margin: 0;
+  }
+
+  .sdp-galeria-botanica__comptador {
+    font-size: var(--sdp-text-meta);
+    font-weight: 700;
+    color: var(--sdp-text-suau);
+    padding: var(--sdp-space-1) var(--sdp-space-2);
+    border-radius: var(--sdp-radi-pastilla);
+    border: 1px solid var(--sdp-vora);
+    background: var(--sdp-fons-subtil);
+  }
+
+  .sdp-galeria-botanica__escenari {
+    position: relative;
+    border: 1px solid var(--sdp-vora);
+    border-radius: var(--sdp-radi-m);
+    background: var(--sdp-fons-targeta);
+    overflow: hidden;
+  }
+
+  .sdp-galeria-botanica__pista {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+  }
+
+  .sdp-galeria-botanica__pista::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sdp-galeria-botanica__pista {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .sdp-galeria-botanica__diapositiva {
+    flex: 0 0 100%;
+    inline-size: 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sdp-galeria-botanica__marc {
+    position: relative;
+    background: var(--sdp-fons-subtil);
+    aspect-ratio: 4 / 3;
+    max-block-size: 460px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .sdp-galeria-botanica__imatge {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .sdp-galeria-botanica__boto-zoom {
+    position: absolute;
+    inset-block-end: var(--sdp-space-3);
+    inset-inline-end: var(--sdp-space-3);
+    min-inline-size: max(var(--sdp-touch), 44px);
+    min-block-size: max(var(--sdp-touch), 44px);
+    padding: 0 var(--sdp-space-3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sdp-space-1);
+    border: 2px solid var(--sdp-sobre-roca);
+    border-radius: var(--sdp-radi-pastilla);
+    background: var(--sdp-fons-roca);
+    color: var(--sdp-sobre-roca);
+    font-size: var(--sdp-text-meta);
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .sdp-galeria-botanica__boto-zoom:focus-visible {
+    outline: var(--sdp-focus-gruix) solid var(--sdp-focus);
+    outline-offset: var(--sdp-focus-separacio);
+  }
+
+  .sdp-galeria-botanica__peu {
+    padding: var(--sdp-space-3) var(--sdp-space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-1);
+    border-block-start: 1px solid var(--sdp-vora);
+    background: var(--sdp-fons-targeta);
+    color: var(--sdp-text-cos);
+    font-size: var(--sdp-text-small);
+    line-height: 1.5;
+  }
+
+  .sdp-galeria-botanica__vista-tag {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: var(--sdp-space-1) var(--sdp-space-2);
+    border-radius: var(--sdp-radi-pastilla);
+    border: 1px solid var(--sdp-vora);
+    background: var(--sdp-fons-subtil);
+    color: var(--sdp-text-titol);
+    font-size: var(--sdp-text-meta);
+    font-weight: 700;
+  }
+
+  .sdp-galeria-botanica__atribucio {
+    margin: 0;
+    color: var(--sdp-text-suau);
+    font-size: var(--sdp-text-meta);
+    overflow-wrap: anywhere;
+  }
+
+  .sdp-galeria-botanica__atribucio a {
+    color: var(--sdp-accio-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .sdp-galeria-botanica__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sdp-space-2);
+    flex-wrap: wrap;
+  }
+
+  .sdp-galeria-botanica__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sdp-space-2);
+  }
+
+  .sdp-galeria-botanica__boto-nav {
+    min-inline-size: max(var(--sdp-touch), 44px);
+    min-block-size: max(var(--sdp-touch), 44px);
+    padding: 0 var(--sdp-space-3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sdp-space-1);
+    border: 1px solid var(--sdp-vora-control);
+    border-radius: var(--sdp-radi-pastilla);
+    background: var(--sdp-fons-targeta);
+    color: var(--sdp-text-titol);
+    font-size: var(--sdp-text-small);
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .sdp-galeria-botanica__boto-nav:hover:not(:disabled) {
+    background: var(--sdp-fons-subtil);
+    border-color: var(--sdp-vora-forta);
+  }
+
+  .sdp-galeria-botanica__boto-nav:focus-visible {
+    outline: var(--sdp-focus-gruix) solid var(--sdp-focus);
+    outline-offset: var(--sdp-focus-separacio);
+  }
+
+  .sdp-galeria-botanica__miniatures {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    gap: var(--sdp-space-2);
+    padding: var(--sdp-space-1) 0;
+    list-style: none;
+    margin: 0;
+  }
+
+  .sdp-galeria-botanica__miniatura-boto {
+    flex: 0 0 auto;
+    min-inline-size: max(var(--sdp-touch), 56px);
+    min-block-size: max(var(--sdp-touch), 56px);
+    inline-size: 64px;
+    block-size: 64px;
+    padding: var(--sdp-space-1);
+    border: 2px solid var(--sdp-vora-control);
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-fons-targeta);
+    cursor: pointer;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+
+  .sdp-galeria-botanica__miniatura-boto[aria-current='true'] {
+    border-color: var(--sdp-accio-control);
+    box-shadow: var(--sdp-cataleg-filet);
+  }
+
+  .sdp-galeria-botanica__miniatura-boto:focus-visible {
+    outline: var(--sdp-focus-gruix) solid var(--sdp-focus);
+    outline-offset: var(--sdp-focus-separacio);
+  }
+
+  .sdp-galeria-botanica__miniatura-img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border-radius: calc(var(--sdp-radi-s) - 3px);
+    display: block;
+  }
+
+  .sdp-galeria-botanica__morfologia {
+    margin: 0;
+    color: var(--sdp-text-cos);
+    line-height: 1.6;
+  }
+
+  /* ── 3. DIÀLEG NATIU DE ZOOM (<dialog>) — MODERN WEB GUIDANCE ───────────────── */
+  .sdp-galeria-zoom {
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--sdp-vora-forta);
+    border-radius: var(--sdp-radi-g);
+    background: var(--sdp-fons-elevat);
+    color: var(--sdp-text-titol);
+    max-inline-size: min(94vw, 960px);
+    max-block-size: 92dvh;
+    inline-size: 100%;
+    overflow: hidden;
+  }
+
+  .sdp-galeria-zoom[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sdp-galeria-zoom:modal {
+    overscroll-behavior: contain;
+  }
+
+  .sdp-galeria-zoom::backdrop {
+    background: var(--sdp-fons-vel);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .sdp-galeria-zoom__cap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sdp-space-3);
+    padding: var(--sdp-space-3) var(--sdp-space-4);
+    border-block-end: 1px solid var(--sdp-vora);
+    background: var(--sdp-fons-targeta);
+  }
+
+  .sdp-galeria-zoom__titol {
+    margin: 0;
+    font-size: var(--sdp-text-base);
+    font-weight: 700;
+    color: var(--sdp-text-titol);
+  }
+
+  .sdp-galeria-zoom__tancar {
+    min-inline-size: max(var(--sdp-touch), 44px);
+    min-block-size: max(var(--sdp-touch), 44px);
+    padding: 0 var(--sdp-space-3);
+    border: 1px solid var(--sdp-vora-control);
+    border-radius: var(--sdp-radi-pastilla);
+    background: var(--sdp-fons-targeta);
+    color: var(--sdp-text-titol);
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .sdp-galeria-zoom__tancar:focus-visible {
+    outline: var(--sdp-focus-gruix) solid var(--sdp-focus);
+    outline-offset: var(--sdp-focus-separacio);
+  }
+
+  .sdp-galeria-zoom__cos {
+    overflow: auto;
+    padding: var(--sdp-space-3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sdp-space-3);
+    background: var(--sdp-fons-subtil);
+  }
+
+  .sdp-galeria-zoom__img {
+    max-inline-size: 100%;
+    max-block-size: 68dvh;
+    block-size: auto;
+    inline-size: auto;
+    object-fit: contain;
+    border-radius: var(--sdp-radi-s);
+  }
+
+  .sdp-galeria-zoom__peu {
+    inline-size: 100%;
+    padding: var(--sdp-space-2) var(--sdp-space-3);
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-fons-targeta);
+    color: var(--sdp-text-cos);
+    font-size: var(--sdp-text-small);
+    line-height: 1.5;
+  }
+
+  /* ── 4. BLOC ACADÈMIC, CONTRADICCIONS, BIBLIOGRAFIA I SEGELL MULTI-IA ───────── */
+  .sdp-botanica-academic {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-4);
+    min-inline-size: 0;
+  }
+
+  .sdp-botanica-academic__bloc {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-2);
+    padding: var(--sdp-space-4);
+    border: 1px solid var(--sdp-vora);
+    border-radius: var(--sdp-radi-m);
+    background: var(--sdp-fons-targeta);
+  }
+
+  .sdp-botanica-academic__bloc--contradiccions {
+    border-color: var(--sdp-avis);
+    background: var(--sdp-avis-fons);
+  }
+
+  .sdp-botanica-academic__subtitol {
+    margin: 0;
+    font-size: var(--sdp-text-base);
+    font-weight: 700;
+    color: var(--sdp-text-titol);
+  }
+
+  .sdp-botanica-academic__text {
+    margin: 0;
+    color: var(--sdp-text-cos);
+    line-height: 1.6;
+  }
+
+  .sdp-botanica-academic__llista {
+    margin: 0;
+    padding-inline-start: var(--sdp-space-5);
+    color: var(--sdp-text-cos);
+    line-height: 1.55;
+  }
+
+  .sdp-botanica-academic__llista > li + li {
+    margin-block-start: var(--sdp-space-2);
+  }
+
+  .sdp-botanica-academic__llista a {
+    color: var(--sdp-accio-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .sdp-botanica-segell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-2);
+    padding: var(--sdp-space-4);
+    border: 1px solid var(--sdp-vora-forta);
+    border-inline-start: 4px solid var(--sdp-accent-control);
+    border-radius: var(--sdp-radi-m);
+    background: var(--sdp-fons-subtil);
+    color: var(--sdp-text-titol);
+  }
+
+  .sdp-botanica-segell__titol {
+    margin: 0;
+    font-size: var(--sdp-text-small);
+    font-weight: 800;
+    color: var(--sdp-accent-text);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .sdp-botanica-segell__text {
+    margin: 0;
+    font-size: var(--sdp-text-small);
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--sdp-text-titol);
+  }
+
+  .sdp-botanica-segell__estat {
+    margin: 0;
+    font-size: var(--sdp-text-meta);
+    color: var(--sdp-text-suau);
+  }
+
+  /* ── 5. IDEA-378 · PORTADA DEL LLIBRE SEMPRE 1a FILA DE LA COLUMNA 2 ───────── */
+  .sdp-portada-columna2 {
+    margin: 0 0 var(--sdp-space-2);
+    padding: var(--sdp-space-2);
+    border-block-end: 1px solid var(--sdp-vora);
+    background: var(--sdp-fons-subtil);
+  }
+
+  .sdp-portada-columna2__boto {
+    inline-size: 100%;
+    min-block-size: max(var(--sdp-touch), 56px);
+    padding: var(--sdp-space-2) var(--sdp-space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--sdp-space-3);
+    text-align: start;
+    border: 1px solid var(--sdp-vora-control);
+    border-radius: var(--sdp-radi-m);
+    background: var(--sdp-fons-targeta);
+    color: var(--sdp-text-titol);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .sdp-portada-columna2__boto:hover {
+    background: var(--sdp-accent-subtil);
+    border-color: var(--sdp-accent-control);
+  }
+
+  .sdp-portada-columna2__boto[aria-current='page'] {
+    border-width: 2px;
+    border-color: var(--sdp-accent-control);
+    background: var(--sdp-accent-subtil);
+  }
+
+  .sdp-portada-columna2__boto:focus-visible {
+    outline: var(--sdp-focus-gruix) solid var(--sdp-focus);
+    outline-offset: var(--sdp-focus-separacio);
+  }
+
+  .sdp-portada-columna2__miniatura {
+    flex: 0 0 44px;
+    inline-size: 44px;
+    block-size: 56px;
+    border-radius: var(--sdp-radi-s);
+    border: 1px solid var(--sdp-vora);
+    background: var(--sdp-fons-subtil);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 1.4rem;
+  }
+
+  .sdp-portada-columna2__img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sdp-portada-columna2__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-1);
+    min-inline-size: 0;
+    flex: 1 1 auto;
+  }
+
+  .sdp-portada-columna2__etiqueta {
+    font-size: var(--sdp-text-meta);
+    font-weight: 800;
+    color: var(--sdp-accent-text);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .sdp-portada-columna2__titol {
+    font-size: var(--sdp-text-small);
+    font-weight: 700;
+    color: var(--sdp-text-titol);
+    overflow-wrap: anywhere;
+  }
+
+  .sdp-portada-columna2__subtitol {
+    font-size: var(--sdp-text-meta);
+    color: var(--sdp-text-suau);
+    overflow-wrap: anywhere;
+  }
+}

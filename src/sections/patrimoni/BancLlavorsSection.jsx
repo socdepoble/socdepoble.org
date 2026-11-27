@@ -5,7 +5,9 @@ import { useFullDiferit } from '../../config/fullDiferit.js';
 import cssBancLlavorsFitxa from '../../css/diferit-banc-llavors-fitxa.css?inline';
 import cssLlistesEscalables from '../../css/diferit-llistes-escalables.css?inline';
 import { FONTS_BANC_LLAVORS, entradesDelCataleg, filtraEntrades } from '../../data/patrimoni/bancLlavors.js';
-import LaminesBotaniquesNode0 from './LaminesBotaniquesNode0.jsx';
+import BlocAcademicBotanic from './BlocAcademicBotanic.jsx';
+import BlocToxicitatBotanica from './BlocToxicitatBotanica.jsx';
+import GaleriaBotanicaPedraSeca from './GaleriaBotanicaPedraSeca.jsx';
 import { useLaminesBotaniquesNode0 } from './useLaminesBotaniquesNode0.js';
 import EmpremtaFont from './EmpremtaFont.jsx';
 import { FASES_CALENDARI, ambComa, barra12MesosDe, fasesAmbMesos, nutricioDe } from './fitxaDidactica.js';
@@ -398,6 +400,8 @@ export function Fitxa({
   autoFocus = true,
   llengua = 'ca',
   registreAlergens = null,
+  estudi = null,
+  fotos = null,
 }) {
   const { dada } = entrada;
   const arrelRef = useRef(null);
@@ -405,6 +409,8 @@ export function Fitxa({
   const txBib = textosBibliotecaAgricola(llengua);
   const cataleg = useLaminesBotaniquesNode0();
   const lamina = cataleg?.obteLaminaBotanicaNode0(entrada.id);
+  const estudiActiu = estudi || entrada?.estudiUniversitari || dada?.estudiUniversitari || null;
+  const fotosActives = fotos || entrada?.fotosVerificades || dada?.fotosVerificades || null;
   const titol = useRef(null);
   /* La consulta autònoma anuncia el títol; el Workspace conserva la propietat del focus de les fletxes. */
   useEffect(() => { if (autoFocus) titol.current?.focus(); }, [autoFocus]);
@@ -421,6 +427,12 @@ export function Fitxa({
         <h4 ref={titol} tabIndex={-1} className="sdp-fitxa-didactica__titol">{entrada.nom}</h4>
         <Boto varietat="secundari" mida="p" onClick={onTanca}>{tr('common.tanca', 'Tancar')}</Boto>
       </header>
+
+      <BlocToxicitatBotanica
+        estudi={estudiActiu}
+        esToxica={seguretat.esToxica}
+        llengua={llengua}
+      />
 
       <div className="sdp-llavors-fitxa__pindoles">
         <span className="sdp-llavors-fitxa__pindola">
@@ -444,7 +456,22 @@ export function Fitxa({
       {font.id === 'atles-catalunya' && <DetallCatalunya e={dada} tr={tr} txBib={txBib} />}
       {font.id === 'oliveres-gva-ivia' && <DetallOlivera o={dada} tr={tr} txBib={txBib} />}
 
-      <LaminesBotaniquesNode0 lamina={lamina} nom={entrada.nom} binomi={lamina?.binomiNet} titolElement="h4" />
+      <GaleriaBotanicaPedraSeca
+        fotos={fotosActives}
+        lamina={lamina}
+        nom={entrada.nom}
+        binomi={estudiActiu?.taxonomia_verificada?.nom_cientific_acceptat || estudiActiu?.identificacio_botanica?.nom_cientific_acceptat || lamina?.binomiNet || entrada.nomCientific}
+        llengua={llengua}
+        titolElement="h4"
+      />
+
+      {/* D2 (K3, K10) · L'estudi i el segell només amb estudi de veritat: sense estudi no es pinta res. */}
+      <BlocAcademicBotanic
+        estudi={estudiActiu}
+        llengua={llengua}
+        titolElement="h4"
+        subtitolElement="h5"
+      />
 
       <section className="sdp-fitxa-didactica__bloc" aria-label={txBib.seguretatTitol}>
         <h4>{txBib.seguretatTitol}</h4>

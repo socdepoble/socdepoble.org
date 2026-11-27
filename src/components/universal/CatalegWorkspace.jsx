@@ -174,10 +174,14 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
   const [peticio, setPeticio] = useState(null);
   const serial = useRef(0);
   const atesa = useRef(0);
-  const demana = useCallback((tipus, itemId, focus) => {
+  const demana = useCallback((tipus, itemId, focus, desDeLaPortada = false) => {
     serial.current += 1;
-    setPeticio({ tipus, id: String(itemId), focus, n: serial.current });
+    setPeticio({ tipus, id: String(itemId), focus, desDeLaPortada, n: serial.current });
   }, []);
+  /* IDEA-378 (K9, integració CL27-3) · La fila «Portada del llibre» de la Columna 2 obri la portada del llibre
+     com un gest: sempre demana 'portada' (en «estret» tanca el panell, torna a dalt i porta el focus al títol del
+     detall). La marca `portadaOberta` diu al domini que la selecció ve d'eixa fila i dura fins al canvi següent. */
+  const [portadaOberta, setPortadaOberta] = useState(false);
   const categoriesRef = useRef(modelAmbProjeccions.categories);
   categoriesRef.current = modelAmbProjeccions.categories;
   const itemsRef = useRef(modelAmbProjeccions.items);
@@ -268,6 +272,8 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
     return () => { doc.removeEventListener('keydown', marca, true); clearTimeout(temporitzador); };
   }, []);
   const canviaSeleccio = useCallback((next, detall) => {
+    const desDeLaPortada = detall?.reason === 'portada';
+    setPortadaOberta(desDeLaPortada && next?.itemId == null);
     ultimItemLocalRef.current = next?.itemId != null ? String(next.itemId) : null;
     setSelection(next);
     if (sincronitzaRuta && ruta) {
@@ -276,9 +282,9 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
       setSearchParams({ llibre: null, fitxa: null });
     }
     if (next?.itemId == null) {
-      if ((navegacioLlibres || modelAmbProjeccions.categories.some(c => c.expandOnSelect)) && (next?.categoryId === '__all__'
-        || modelAmbProjeccions.categories.some(category => category.id === next?.categoryId && category.expandOnSelect))) {
-        demana('portada', next.categoryId, true);
+      if (desDeLaPortada || ((navegacioLlibres || modelAmbProjeccions.categories.some(c => c.expandOnSelect)) && (next?.categoryId === '__all__'
+        || modelAmbProjeccions.categories.some(category => category.id === next?.categoryId && category.expandOnSelect)))) {
+        demana('portada', next?.categoryId ?? '__all__', true, desDeLaPortada);
       }
       return;
     }
@@ -291,6 +297,7 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
     ? { ...modelAmbProjeccions, items: modelAmbProjeccions.items.filter(item => !item.portadaLlibre) } : modelAmbProjeccions,
   [esLlibreria, modelAmbProjeccions]);
   const tornaAInici = () => {
+    setPortadaOberta(false);
     setSelection({ categoryId: '__all__', itemId: null });
     if (sincronitzaRuta && ruta) {
       sincronitzaUrl('__all__', null);
@@ -343,7 +350,12 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
     ]}
     peuNavegacio={(mostraPrincipal || mostraAdminImportacio || mostraAfigDual) ? <PeuCataleg textos={textos} textosAfig={textosAfig} mostraPrincipal={mostraPrincipal}
       mostraAdminImportacio={mostraAdminImportacio} mostraAfigDual={mostraAfigDual} onObriModalAfig={obriModalAfig} onHome={tornaAInici} navega={navega} /> : null}
-    avisLlista={avisLlista}
+    avisLlista={typeof avisLlista === 'function' ? avisLlista({
+      selection,
+      portadaOberta,
+      onObrePortada: (categoryId) => canviaSeleccio({ categoryId: categoryId ?? selection.categoryId, itemId: null }, { reason: 'portada' }),
+      onTriaCategoria: (categoryId) => canviaSeleccio({ categoryId: categoryId ?? '__all__', itemId: null })
+    }) : avisLlista}
     renderItem={({ item, active, onSelect }) => {
       if (vista === 'canonica') return <DefaultItemCard item={{ ...item, image: item.imageUrl || item.image, icon: item.glyph || item.icon }}
         active={active} onSelect={onSelect} idElement={item.id} nomAccessible={item.title} imageAlt={item.imageAlt} />;
@@ -377,8 +389,10 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
       /* SEG-R15b-05 · Una fitxa privada (Rebost, Bar) no naix amb cap destí públic triat. */
       const inicials = files.length ? [...new Set(files.flatMap(row => row.destins))] : privateItems ? [] : ['mur'];
       return <>{panellIncidencies}{renderDetail({ ...props,
+        portadaOberta,
         onTriaCategoria: categoryId => canviaSeleccio({ categoryId: categoryId ?? '__all__', itemId: null }),
         onTriaItem: itemId => {
+          setPortadaOberta(false);
           setSelection(current => {
             const next = { ...current, itemId };
             if (sincronitzaRuta && ruta) sincronitzaUrl(next.categoryId, itemId);
@@ -388,6 +402,7 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
         },
         onClose: () => {
           const obert = selection.itemId;
+          setPortadaOberta(false);
           setSelection(current => {
             const next = { ...current, itemId: null };
             if (sincronitzaRuta && ruta) sincronitzaUrl(next.categoryId, null);
@@ -450,8 +465,10 @@ function GestorDeLaFitxa({ peticio, atesa }) {
       const fitxes = arrel.querySelectorAll('.sdp-cataleg-workspace__fitxa');
       const fitxa = fitxes.length ? fitxes[fitxes.length - 1] : null;
       const teCosPare = Boolean(arrel.querySelector('article.cms-preview'));
-      const fitxaDinsDeCos = Boolean(fitxa && teCosPare);
-      const titol = (fitxa ?? arrel).querySelector('h1, h2, h3, h4, h5, h6');
+      /* IDEA-378 (K9) · La portada demanada des de la fila de la Columna 2 és la pàgina sencera: dalt de tot i el
+         focus al seu primer títol, no a l'última fitxa del cos. */
+      const fitxaDinsDeCos = Boolean(fitxa && teCosPare) && !peticio.desDeLaPortada;
+      const titol = (peticio.desDeLaPortada ? arrel : (fitxa ?? arrel)).querySelector('h1, h2, h3, h4, h5, h6');
       const behavior = movimentReduit() ? 'auto' : 'smooth';
       const distancia = () => fitxa.getBoundingClientRect().top - arrel.getBoundingClientRect().top - capcalEnganxat(arrel, fitxa);
       desplaca(arrel, fitxaDinsDeCos ? arrel.scrollTop + distancia() : 0, behavior);

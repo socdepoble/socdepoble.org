@@ -30,6 +30,9 @@ const ConsolaIncrustada = lazyRoute(() => import('../consola/ConsolaSection.jsx'
 const CreditsReconeixementsComplet = lazyRoute(() => import('./CreditsReconeixementsComplet.jsx'));
 const QuadreEstatCanalsVersions = lazyRoute(() => import('./QuadreEstatCanalsVersions.jsx'));
 const ArxiuHistoricVersions = lazyRoute(() => import('./ArxiuHistoricVersions.jsx'));
+/* IDEA-387 · D5 (Gauntlet cl27_3) · El control d'edició de taxonomia (i el seu diccionari en 5 llengües)
+   és un tros a banda: només el baixa i el pinta una sessió superadmin AAL2 (usePotEditarTaxonomia). */
+const ControlEdicioTaxonomia = lazyRoute(() => import('../taxonomia/ControlEdicioTaxonomia.jsx'));
 import { projeccioLecturaLegal } from './projeccioLecturaLegal.js';
 import { useSEO } from '../../hooks/useSEO';
 import { useEdicioEnLloc } from '../../hooks/useEdicioEnLloc.js';
@@ -50,9 +53,17 @@ import { opcionsDeLaImatgeSocial } from '../../config/opcionsImatgeSocial.js';
 /* Pla 261027_0845 (Guarda Nocturna), T1-06 · el text de les pàgines dins de
    l'app nativa, sense cap altra plataforma mòbil (regla 2.3.10 de l'App Store). */
 import { htmlPerAppNativa, paginaPerAppNativa } from './perAppNativa.js';
+import { marcaRevisioVisible } from '../../config/datesModificacioPagines.js';
 /* Onada v1.2.7 · P0-123 · A /versions, la línia «Instal·lada al dispositiu · Última publicada» (fora de
    PAGE_COPY: la Frontissa de la pàgina no canvia). */
 import LiniaVersioInstallada from '../../components/universal/LiniaVersioInstallada.jsx';
+import {
+  idPaginaValidTaxonomia,
+  projectaOverlayAPaginaDeSistema,
+  useEstatUITaxonomia,
+  usePotEditarTaxonomia,
+  useTaxonomiaPaginaOverlay
+} from '../taxonomia/useTaxonomiaPaginaOverlay.js';
 
 /* Les etiquetes públiques localitzades declaren la seua llengua; les altres
    hereten la del contingut. Traduir una píndola no traduïx el cos. */
@@ -150,13 +161,16 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
      pinta segons el pla del contracte (planTraduccioPagina.js); sense, el camí
      de sempre (localitzaPagina), byte a byte.
      R32.44 · IDEA-324 · Si hi ha una revisió humana desada per a `sistema:<pageKey>`,
-     es solapa reactivament damunt sense perdre etiquetes canòniques ni cap widget React fill. */
+     es solapa reactivament damunt sense perdre etiquetes canòniques ni cap widget React fill.
+     IDEA-386 (reesmena del revisor) · Amb la base i la revisada a la mà, la pàgina que es pinta porta la
+     marca de la revisió si esta s'hi veu (datesModificacioPagines.js): la Barra Taronja no diu mai
+     l'instant d'una revisió que només toca tags o mostrarAlMur, ni tapa una data de publicació triada. */
   const plaR51 = useMemo(() => planTraduccioPagina(original, language), [original, language]);
   const page = useMemo(() => {
     void versioRevisions;
     const base = plaR51 ? plaR51.pagina : localitzaPagina(original, language, pageKey);
     const revisada = pageKey ? revisaPaginaSistema(pageKey, base) : base;
-    return paginaPerAppNativa(revisada);
+    return marcaRevisioVisible(pageKey, base, revisada, paginaPerAppNativa(revisada));
   }, [plaR51, original, language, pageKey, versioRevisions]);
   const contentLanguage = page.contentLanguage || 'ca';
   const etiquetaExtra = typeof etiquetaFinal === 'function' ? etiquetaFinal(t) : etiquetaFinal;
@@ -194,6 +208,10 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
      (XatSection.jsx), que només es remunta amb el títol o la descripció: la
      pestanya perdia «(N) Xat» i l'og:image era la foto del document. */
   const enContext = page.chrome === 'context';
+  const externalConfig = useEstatUITaxonomia()?.externalConfig ?? null;
+  const idPaginaTaxonomia = !enContext && pageKey ? idPaginaValidTaxonomia(`page/${pageKey}`) : null;
+  const overlayTaxonomia = useTaxonomiaPaginaOverlay(idPaginaTaxonomia, externalConfig);
+  const potEditarTaxonomia = usePotEditarTaxonomia();
   const edicio = useEdicioEnLloc({ tipus: 'pagina', pageKey, enContext });
   useSEO({
     title: seo.title,
@@ -206,8 +224,23 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
      etiquetes de la pàgina (page.labels, PAGE_COPY) són en valencià: cada una
      ho declara i PageFrame en posa el lang amb la interfície en una altra
      llengua. Les de reserva (la clau i «Pàgina», amb t) i la pastilla final
-     (etiquetaFinal, amb t) són de la interfície: tal qual. */
-  const etiquetes = Array.isArray(page.labels) ? propsDeText.labels.map(label => typeof label === 'string' ? { text:label, lang:contentLanguage } : { ...label, lang:label?.lang||contentLanguage }) : propsDeText.labels;
+     (etiquetaFinal, amb t) són de la interfície: tal qual.
+     IDEA-387 (v1.2.27 · G27-5) · Si hi ha overlay de taxonomia desat per a
+     `page/<pageKey>`, la projecció s'aplica a l'instant a la capçalera.
+     Reesmena del revisor · La projecció d'una pàgina de Sistema parla la llengua de la interfície com
+     el copy (la lliure, amb el lang del contingut) i conserva davant les píndoles que no són taxonomia
+     (la pastilla de llançament de /versions). Les de reserva (sense page.labels) no s'hi conserven: amb
+     overlay, com abans, no es pinten. */
+  const etiquetesBase = Array.isArray(page.labels) ? propsDeText.labels.map(label => typeof label === 'string' ? { text:label, lang:contentLanguage } : { ...label, lang:label?.lang||contentLanguage }) : propsDeText.labels;
+  const etiquetesDeLOverlay = overlayTaxonomia
+    ? projectaOverlayAPaginaDeSistema(overlayTaxonomia, Array.isArray(page.labels) ? etiquetesBase : [], language, contentLanguage)
+    : null;
+  const etiquetes = etiquetesDeLOverlay?.length ? etiquetesDeLOverlay : etiquetesBase;
+  /* K19 (Gauntlet cl27_3) · El panell parteix de la taxonomia que la capçalera mostra de veres (la de
+     l'overlay o la del copy), no d'una llista buida: desar no n'esborra cap categoria ni cap etiqueta.
+     Les píndoles de reserva (la clau i «Pàgina») són de la interfície, no taxonomia: no hi compten.
+     K4 · Este és l'únic control de `page/<pageKey>`, també a les portades de catàleg. */
+  const labelsTaxonomia = overlayTaxonomia ? etiquetes : (Array.isArray(page.labels) ? etiquetesBase : []);
   /* IDEA-373 (Onada v1.2.26 · Lot G26-4) · A /legal, els fills editorials (TaulerTelemetria) entren
      dins de CosDeLaPagina (.sdp-amb-targetes, abans del clearfix ::after) perquè l'H3 i els paràgrafs
      s'adapten al costat de la targeta flotant de Reconeixements sense deixar cap buit vertical. */
@@ -263,6 +296,17 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
       {pageKey==='fedivers'&&<BarreraDelTrosAccessori><Suspense fallback={null}><AparadorFediversity language={language}/></Suspense></BarreraDelTrosAccessori>}
       {pageKey==='node-zero'&&<BarreraDelTrosAccessori><Suspense fallback={null}><section className="cms-preview" data-testid="node-zero-consola-incrustada-section"><ConsolaIncrustada/></section></Suspense></BarreraDelTrosAccessori>}
       {integraFillsAlCos ? null : children}
+      {idPaginaTaxonomia && potEditarTaxonomia ? (
+        <BarreraDelTrosAccessori>
+          <Suspense fallback={null}>
+            <ControlEdicioTaxonomia
+              idPagina={idPaginaTaxonomia}
+              categoriesSistemaInicials={['Sistema']}
+              labelsActuals={labelsTaxonomia}
+            />
+          </Suspense>
+        </BarreraDelTrosAccessori>
+      ) : null}
     </UniversalPage>
   );
 }

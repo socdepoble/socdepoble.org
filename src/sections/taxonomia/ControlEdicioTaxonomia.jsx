@@ -5,6 +5,9 @@
  * Visible únicament per a `superadmin` amb `nivell === 'aal2'` (autoritat real
  * de C26-3, mai pel nom visible del perfil). Carrega `PanellEdicioTaxonomia`
  * amb `lazyRoute` només quan s'obri (+0 B al nucli WP).
+ * v1.2.27 (Gauntlet cl27_3) · D5: TextSection i la portada de /disseny el carreguen
+ * en diferit i només per a superadmin AAL2. K19: `labelsActuals` (les píndoles que
+ * la capçalera mostra) passa al panell perquè parteixa de la taxonomia real.
  */
 import { Suspense, useState } from 'react';
 import { Tags } from 'lucide-react';
@@ -22,6 +25,7 @@ export default function ControlEdicioTaxonomia({
   categoriesTematiquesInicials,
   etiquetesInicials,
   geografiaInicial,
+  labelsActuals,
   onDesat
 }) {
   const sessio = useSessioOpcional();
@@ -52,6 +56,7 @@ export default function ControlEdicioTaxonomia({
               categoriesTematiquesInicials={categoriesTematiquesInicials}
               etiquetesInicials={etiquetesInicials}
               geografiaInicial={geografiaInicial}
+              labelsActuals={labelsActuals}
               onDesat={onDesat}
               onTanca={() => setObert(false)}
             />

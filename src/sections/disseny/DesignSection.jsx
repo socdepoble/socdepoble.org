@@ -8,6 +8,8 @@ import { Carregant } from '../../components/PedraSeca';
 import { LayoutGrid, Component } from 'lucide-react';
 import { UniversalWorkspace } from '../../components/universal/workspace/UniversalWorkspace';
 import { COPYRIGHT_SDP, dataHoraDeBarra, pindolesUniques } from '../../components/universal/editorial.js';
+import { BarreraDelTrosAccessori, lazyRoute } from '../../apps/plataforma/lazyRoute.js';
+import { projectaOverlayAPaginaDeSistema, useEstatUITaxonomia, usePotEditarTaxonomia, useTaxonomiaPaginaOverlay } from '../taxonomia/useTaxonomiaPaginaOverlay.js';
 import { CATALOG_DETAIL_LOADERS } from './cataleg/detailRegistry';
 import { ETIQUETES_MARC_ESPECIMEN, localitzaItemCataleg, normalitzaLlenguaDisseny } from './cataleg/i18nControlsBarra.js';
 import { CATALOG_CATEGORIES, CATALOG_ITEMS } from './cataleg/manifest';
@@ -27,6 +29,10 @@ import { useSEO } from '../../hooks/useSEO';
 import { opcionsDeLaImatgeSocial } from '../../config/opcionsImatgeSocial.js';
 import { tradueix, useTraductorOpcional } from '../../components/PedraSeca/hooks/useTraductorOpcional.js';
 import PeuEditorialIdioma, { etiquetaPeuEditorialIdioma } from '../../components/universal/PeuEditorialIdioma.jsx';
+
+/* IDEA-387 · D5 (Gauntlet cl27_3) · El control d'edició de taxonomia de la portada, en diferit i només
+   per a superadmin AAL2: el tros de /disseny no porta el diccionari de taxonomia a cap altra visita. */
+const ControlEdicioTaxonomia = lazyRoute(() => import('../taxonomia/ControlEdicioTaxonomia.jsx'));
 
 const pDisseny = (nom, reserva) => Object.freeze([`section.disseny.${nom}`, reserva]);
 export const TEXTOS_ESPAI_DISSENY = Object.freeze({
@@ -103,6 +109,9 @@ function CatalogDetail({ item }) {
   const { pageCopy } = useCoreContent();
   const language = useLlenguaOpcional();
   const tPortada = useTraductorOpcional();
+  const externalConfig = useEstatUITaxonomia()?.externalConfig ?? null;
+  const overlayDisseny = useTaxonomiaPaginaOverlay('page/disseny', externalConfig);
+  const potEditarTaxonomia = usePotEditarTaxonomia();
   const seo = useMemo(() => seoDelDetall(item, pageCopy, language), [item, pageCopy, language]);
   useSEO(seo);
   if (!item || item.id === '__intro') {
@@ -110,7 +119,12 @@ function CatalogDetail({ item }) {
     // T51 · la data real de la portada: la del seu copy (copyDeLaPortada).
     // Sense hora si el copy és un dia sol (editorial.js no n'inventa cap de la
     // mitjanit UTC); amb hora si el core en porta una (les de prova, 261001).
+    // D6 (Gauntlet cl27_3) · Sense la data de revisió de `sistema:disseny`:
+    // esta portada no pinta cap revisió (copyDeLaPortada no crida
+    // revisaPaginaSistema), i la barra no pot dir una modificació que no es veu.
     const data = dataHoraDeBarra({ creat: page.date });
+    // Reesmena del revisor · La projecció de la portada parla la llengua de la interfície, com el copy.
+    const labelsDisseny = projectaOverlayAPaginaDeSistema(overlayDisseny, page.labels, language, page.contentLanguage || 'ca');
     return (
       <UniversalPage
         chrome="context"
@@ -123,7 +137,7 @@ function CatalogDetail({ item }) {
         heroHeight={page.imageHeight}
         heroFetchPriority="high"
         showLogos={true}
-        labels={page.labels}
+        labels={labelsDisseny}
         copyright={COPYRIGHT_SDP}
         llenguaDelContingut={page.contentLanguage || 'ca'}
         peuDePagina={<PeuEditorialIdioma />}
@@ -135,6 +149,19 @@ function CatalogDetail({ item }) {
           className="sdp-prose sdp-prose--encoixinada"
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(resolRecursosDeHtml(page.html)) }}
         />
+        {/* K19 · El panell parteix de les píndoles que es veuen (Sistema + Mur, temàtica i etiquetes). «Disseny»
+            és etiqueta comuna, no categoria de sistema: com a reserva de sistema, només «Sistema». */}
+        {potEditarTaxonomia ? (
+          <BarreraDelTrosAccessori>
+            <Suspense fallback={null}>
+              <ControlEdicioTaxonomia
+                idPagina="page/disseny"
+                categoriesSistemaInicials={['Sistema']}
+                labelsActuals={overlayDisseny ? labelsDisseny : (Array.isArray(page.labels) ? page.labels : [])}
+              />
+            </Suspense>
+          </BarreraDelTrosAccessori>
+        ) : null}
       </UniversalPage>
     );
   }

@@ -53,11 +53,16 @@ import { CATEGORIES_CANONIQUES_BASE } from '../../data/taxonomia/vocabulariCanon
 /* P1-f (Onada R6 · Bloc 2) · El transformador (i el tesaurus de ~450 KB) arriba a demanda: mai al chunk comú. */
 import { trobaArticleImportatComAPublicacio, useEstatArticleImportat } from '../../utils/articlesImportatsMandros.js';
 
-/* Verificador de la tercera ronda (P4) · IDEA-357 «Targetes i Pàgines»: al Mur, el subtítol de la pàgina
-   passa pel mateix netejador que la Card (textPlaSenseMarkdown), mai Markdown cru. La font encara no és
-   la mateixa: la pàgina llig post_subtitle || subtitle || description, i la Card, resum || subtitle ||
-   post_subtitle (Llei 1:1 pendent del Mestre). */
-const subtitolNet = (subtitol) => (typeof subtitol === 'string' ? textPlaSenseMarkdown(subtitol) || undefined : subtitol);
+/* IDEA-357 + IDEA-377 (v1.2.27 · G27-3) · Paritat 1:1 del subtítol entre la
+   Card del Mur (TargetaDelMur.jsx) i la seua UniversalPage: totes dues netegen
+   el Markdown cru i eviten repetir l'entradeta com a subtítol. */
+function subtitolNetMur(item, subtitol) {
+  const net = typeof subtitol === 'string' ? textPlaSenseMarkdown(subtitol) : subtitol;
+  if (!net) return undefined;
+  const entradetaNeta = textPlaSenseMarkdown(item?.entradilla || item?.lead || item?.description);
+  if (entradetaNeta && net === entradetaNeta) return undefined;
+  return net;
+}
 
 const CAP = Object.freeze([]);
 
@@ -359,7 +364,7 @@ export function paginaDElement(section, item, { idioma = section?.idioma ?? 'ca'
 
   return {
     title: titol,
-    subtitle: section?.listPath === '/mur' ? subtitolNet(section.getSubtitle(item)) : section.getSubtitle(item),
+    subtitle: section?.listPath === '/mur' ? subtitolNetMur(item, section.getSubtitle(item)) : section.getSubtitle(item),
     /* Revisió de l'Onada 5 · L'entradilla és la de l'element. Només un poble
        hi posa el seu text (content, el de la Viquipèdia) quan no en porta:
        el content d'una publicació, d'una nota o d'un acte és el cos HTML, que
@@ -368,9 +373,14 @@ export function paginaDElement(section, item, { idioma = section?.idioma ?? 'ca'
        P0-33/IDEA-150 (Llei 1:1) · L'entradeta és la mateixa que pinta la seua Card, en text pla net,
        sense Markdown cru: la d'una publicació, la de la Card del Mur (TargetaDelMur · netMd, que lleva
        una etiqueta HTML vàlida); la de la resta, la del cos de text de la UniversalCard, on el text ja
-       és text («Feta al <poble>» es queda, ConnectarSection D4). Sense entradeta, cap lead (Onada 5). */
+       és text («Feta al <poble>» es queda, ConnectarSection D4). Sense entradeta, cap lead (Onada 5).
+       K1 (Gauntlet cl27_3, IDEA-377 · Card = Pàgina) · Al Mur, la MATEIXA cadena que la Card
+       (entradilla || lead || description): una nota publicada des del Mas i tota la projecció pública
+       anònima (murPublic.js) porten l'entradeta només a `description`, i subtitolNetMur ja no la repetix
+       com a subtítol; sense llegir-la ací, la pàgina la perdia. */
     lead: esPoble ? (item.entradilla || item.content)
-      : (textPlaSenseMarkdown(item.entradilla || item.lead, { llevaHtml: section?.listPath === '/mur' }) || undefined),
+      : (textPlaSenseMarkdown(item.entradilla || item.lead || (section?.listPath === '/mur' ? item.description : undefined),
+        { llevaHtml: section?.listPath === '/mur' }) || undefined),
     heroImage: imatgePropiaDelDetall(section, section.getImage(item)),
     heroAlt: titol,
     /* Onada 5 (ordre del Mestre, 261008) · Un poble es classifica per la

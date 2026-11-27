@@ -51,6 +51,7 @@ import { CasellaExif, TEXTOS_ENQUADRAMENT, avisDeRebuigAmbInterruptor } from './
 import { PRECISIO_PER_DEFECTE_PUBLICACIO } from './enquadrament/geolocalitzacio.js';
 /* T3.2 (marató 261101) · La fitxa de memòria oral de «Proposa Card». */
 import { FitxaMemoriaOral } from './FitxaMemoriaOral.jsx';
+import { textosEnganxatEditor } from './i18nEnganxatEditor.js';
 
 /* Bloc 3.8 (261016) · On un cos d'editor no es veu ni rep el focus: la
    mateixa regla que la guarda del focus de la closca (AppGridShell). */
@@ -132,6 +133,15 @@ function campsQueTornen(actual, de, a) {
    diu encara el que s'hi va pujar; si la persona els ha reescrit o buidat tots, «Desfés la
    maquetació» caduca i el botó torna a «Maqueta la targeta». */
 const maquetacioViva = (feta, actual) => Object.keys(feta.camps).some((camp) => textDelCamp(actual?.[camp]) === textDelCamp(feta.camps[camp]));
+/* Onada v1.2.27 · Gauntlet cl27_3 (K2, K12) · «Desfés l'enganxat» (IDEA-377,
+   «sense pèrdua de text») només val mentre la nota és exactament la de després
+   de l'enganxat: el mateix cos (doc.eq, com «Desfés la proposta») i el mateix
+   text als tres camps. Qualsevol cosa escrita després el retira. */
+function enganxatIntacte(abans, actual, editor) {
+  if (!abans?.docDespres || !abans.despres || !actual || !editor || editor.isDestroyed) return false;
+  if (!editor.state.doc.eq(abans.docDespres)) return false;
+  return Object.keys(abans.despres).every((camp) => textDelCamp(actual[camp]) === textDelCamp(abans.despres[camp]));
+}
 
 /**
  * Interfície Adapter requerida:
@@ -464,6 +474,7 @@ function EmptyDocumentPage({ emptyDocument, emptyPlaceholder, barAuthorAvatar, b
 export function DocumentEditor({ adapter, onToast }) {
   /* v1.2.23 · L2-03 (Gauntlet R1) · `language`, del mateix context d'accions: cap subscripció nova a l'estat de la UI. */
   const { t, language } = useUIActions();
+  const txEnganxat = textosEnganxatEditor(language);
   const { 
     document, 
     updateLocal, 
@@ -1113,6 +1124,54 @@ export function DocumentEditor({ adapter, onToast }) {
     setAvisEnganxat(null);
   }, [avisEnganxat, escriuCamps]);
 
+  /* IDEA-377 (Onada v1.2.27 · G27-3) · «Desfés l'enganxat» no destructiu:
+     torna el cos (docAbans) i els camps (title, subtitle, lead) a l'estat exacte
+     anterior a l'enganxat multi-bloc en un sol pas tancat d'historial.
+     Gauntlet cl27_3 · K2/K12: només mentre la nota és la de després de
+     l'enganxat (enganxatIntacte); si no, cap canvi i l'avís es retira.
+     K22: el pas porta la meta de «Desfés la proposta», de manera que seguix()
+     marca el repartiment com a desfet i Cmd/Ctrl+Z torna el cos amb els seus
+     camps (també el títol, que ací ja no torna el desfer natiu del camp). */
+  const desfesEnganxat = useCallback(() => {
+    const actual = documentViu.current;
+    if (!actual || !avisEnganxat || avisEnganxat.docId !== actual.id || !avisEnganxat.abans) return;
+    if (!editor || editor.isDestroyed || !editor.isEditable) return;
+    const { abans } = avisEnganxat;
+    if (!enganxatIntacte(abans, actual, editor)) {
+      setAvisEnganxat(avisEnganxat.repartit ? null : { ...avisEnganxat, abans: null });
+      return;
+    }
+    const { feta } = abans;
+    const ambFeta = Boolean(feta && !feta.desfeta && propostesFetes.current.includes(feta));
+    if (ambFeta) {
+      feta.camps = { title: actual.title ?? '', ...feta.camps };
+      feta.abans = { title: abans.title, ...feta.abans };
+    }
+    if (!abans.docDespres.eq(abans.docAbans)) {
+      editor.chain()
+        .command(({ tr }) => {
+          closeHistory(tr);
+          tr.replaceWith(0, tr.doc.content.size, abans.docAbans.content);
+          tr.setMeta(META_DESFES_PROPOSTA, true);
+          return true;
+        })
+        .run();
+      editor.chain().command(({ tr }) => { closeHistory(tr); return true; }).run();
+    }
+    /* Sense repartiment que seguir (tot al cos, o tot pujat als camps), els
+       camps que l'enganxat va canviar, i cap escriptura en blanc de més. */
+    if (!ambFeta || !feta.desfeta) {
+      const tornen = {};
+      for (const camp of Object.keys(abans.despres)) {
+        if (textDelCamp(abans.despres[camp]) !== textDelCamp(abans[camp])) tornen[camp] = abans[camp];
+      }
+      escriuCamps(actual.id, tornen);
+    }
+    setAvisEnganxat(null);
+    onToastRef.current?.(txEnganxat.desfet);
+    repintaProposta();
+  }, [avisEnganxat, editor, escriuCamps, txEnganxat.desfet]);
+
   const proposaOdesfes = useCallback(() => {
     const actual = documentViu.current;
     const motor = proposaCardRef.current;
@@ -1287,22 +1346,41 @@ export function DocumentEditor({ adapter, onToast }) {
         .run();
       editor.chain().command(({ tr }) => { closeHistory(tr); return true; }).run();
     }
+    let fetaDelRepartiment = null;
     if (Object.keys(camps).length) {
       /* Només amb un pas del cos que desfer: si el cos no ha canviat, cap cos
          buit d'abans no ha de buidar els camps quan s'hi torne. */
       if (!editor.state.doc.eq(docAbans)) {
         const abans = Object.fromEntries(Object.keys(camps).map((camp) => [camp, actual[camp] ?? '']));
+        fetaDelRepartiment = { id: actual.id, docAbans, docDespres: editor.state.doc, camps, abans, desfeta: false, nomesDesfent: true };
         propostesFetes.current = [
           ...propostesFetes.current.filter((f) => f.id === actual.id),
-          { id: actual.id, docAbans, docDespres: editor.state.doc, camps, abans, desfeta: false, nomesDesfent: true }
+          fetaDelRepartiment
         ];
       }
       escriuCamps(actual.id, camps);
     }
+    /* Gauntlet cl27_3 (K2, K12, K22) · L'estat de després de l'enganxat (el cos
+       i el text dels camps; el títol, el que hi inserix el camp enfocat) i el
+       repartiment que seguix(): «Desfés l'enganxat» només val mentre la nota
+       continua sent eixa. */
+    const abansEnganxat = {
+      title: actual.title ?? '',
+      subtitle: actual.subtitle ?? '',
+      lead: actual.lead ?? '',
+      docAbans,
+      docDespres: editor.state.doc,
+      despres: {
+        title: titol ? escapaHtmlCamp(unaLinia(normalitzaText(titol))) : (actual.title ?? ''),
+        subtitle: camps.subtitle ?? actual.subtitle ?? '',
+        lead: camps.lead ?? actual.lead ?? '',
+      },
+      feta: fetaDelRepartiment,
+    };
     if (titol) {
-      setAvisEnganxat(null);
+      setAvisEnganxat({ docId: actual.id, titol: '', repartit: true, abans: abansEnganxat });
     } else {
-      setAvisEnganxat({ docId: actual.id, titol: proposaTitolDesDeCos(cos || normal) });
+      setAvisEnganxat({ docId: actual.id, titol: proposaTitolDesDeCos(cos || normal), repartit: false, abans: abansEnganxat });
     }
     repintaProposta();
     return { titol };
@@ -1337,6 +1415,8 @@ export function DocumentEditor({ adapter, onToast }) {
   const propostaViva = propostesFetes.current[propostesFetes.current.length - 1];
   const propostaDesfeible = Boolean(ambProposta && propostaViva && !propostaViva.desfeta && propostaViva.id === document.id
     && editor && !editor.isDestroyed && (propostaViva.nomesCamps ? maquetacioViva(propostaViva, document) : editor.state.doc.eq(propostaViva.docDespres)));
+  /* Gauntlet cl27_3 (K2, K12) · «Desfés l'enganxat», com «Desfés la proposta»: només mentre la nota és la de després de l'enganxat. */
+  const enganxatDesfeible = Boolean(avisEnganxat?.abans && avisEnganxat.docId === document.id && enganxatIntacte(avisEnganxat.abans, document, editor));
 
   /* R16-T (P0-80 / IDEA-211, ordre del Mestre del 261109) · El botó diu
      l'estat del document: 'publicat' (verd) si és públic i el servidor ho té
@@ -1505,19 +1585,35 @@ export function DocumentEditor({ adapter, onToast }) {
          cap prop nova a la closca. */
       {...(enRepos ? { enRepos: true, onEdita: editaDesDelRepos } : null)}
     >
-      {/* IDEA-358 · Feedback clar quan un text multi-bloc enganxat sobre H1 buit
-          baixa al cos (decisió 4), amb acció d'1 clic per promoure'n el títol. */}
-      {avisEnganxat && avisEnganxat.docId === document.id && !textDelCamp(document.title) ? (
+      {/* IDEA-358 + IDEA-377 · Feedback clar d'enganxat multi-bloc amb accions
+          no destructives d'1 clic: «Promou a títol» (si falta títol curt) i
+          «Desfés l'enganxat» per restaurar cos i camps anteriors. Gauntlet
+          cl27_3 (K12): l'avís d'un repartiment només porta el desfer, i se'n va
+          amb ell en la primera edició; el de «falta un títol» es queda (IDEA-358). */}
+      {avisEnganxat && avisEnganxat.docId === document.id && (avisEnganxat.repartit ? enganxatDesfeible : !textDelCamp(document.title)) ? (
         <Alerta
           to="info"
           onTanca={tancaAvisEnganxat}
-          accions={avisEnganxat.titol ? (
-            <Boto varietat="secundari" onClick={promouTitolEnganxat}>
-              {t('editor.enganxat.promouTitol', 'Promou a títol')}
-            </Boto>
+          accions={(!avisEnganxat.repartit && avisEnganxat.titol) || enganxatDesfeible ? (
+            <>
+              {!avisEnganxat.repartit && avisEnganxat.titol ? (
+                <Boto varietat="secundari" onClick={promouTitolEnganxat}>
+                  {t('editor.enganxat.promouTitol', 'Promou a títol')}
+                </Boto>
+              ) : null}
+              {enganxatDesfeible ? (
+                <Boto varietat="secundari" onClick={desfesEnganxat}>
+                  {txEnganxat.desfes}
+                </Boto>
+              ) : null}
+            </>
           ) : null}
         >
-          <p>{t('editor.enganxat.alCos', 'Enganxat al cos: falta un títol curt.')}</p>
+          <p>
+            {avisEnganxat.repartit
+              ? txEnganxat.repartit
+              : t('editor.enganxat.alCos', 'Enganxat al cos: falta un títol curt.')}
+          </p>
         </Alerta>
       ) : null}
       {/* T7 · Els NodeViews de les targetes es munten com a portals dins del

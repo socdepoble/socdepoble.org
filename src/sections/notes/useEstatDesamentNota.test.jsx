@@ -60,7 +60,7 @@ test('estatPerAlEditor diu la veritat de cada estat, en valencià i sense promet
   /* T47 (ordre del Mestre, 260928) · La ploma no diu mai el nom intern d'un
      camp: els de text tenen nom de persona i un de desconegut es compta. */
   expect(estatPerAlEditor({ estat: 'error', problema: null, quarantena: ['title', 'subtitle', 'lead', 'content'] }).detall)
-    .toBe('El servidor encara no pot guardar el títol, el subtítol, l’entradilla i el cos: es guarda en este dispositiu.');
+    .toBe('El servidor encara no pot guardar el títol, el subtítol, l’entradeta i el cos: es guarda en este dispositiu.');
   expect(estatPerAlEditor({ estat: 'error', problema: null, quarantena: ['resum'] }).detall)
     .toBe('El servidor encara no pot guardar un camp de la nota: es guarda en este dispositiu.');
   expect(estatPerAlEditor({ estat: 'error', problema: null, quarantena: ['icon', 'resum', 'altre'] }).detall)

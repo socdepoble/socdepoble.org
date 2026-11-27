@@ -273,7 +273,7 @@ function CercaClassica() {
   if (!q) {
     cos = (
       <EstatBuit icona={Search} titol={t('section.search.inicial.titol', 'Què vols buscar?')} accio={senseSessio ? enllacEntra : null}>
-        {t('section.search.inicial.text', "Escriu un nom o unes paraules. Busquem en la gent i les entitats del teu poble, els pobles, el Mur, l'agenda, el mercat, la multimèdia i les pàgines. També en les teues notes i converses, que només veus tu: de les notes carregades, el títol, el subtítol, l'entradilla i les etiquetes (el text de dins, només de les que ja has obert); de les converses, el nom, qui hi parla i l'últim missatge.")}
+        {t('section.search.inicial.text', "Escriu un nom o unes paraules. Busquem en la gent i les entitats del teu poble, els pobles, el Mur, l'agenda, el mercat, la multimèdia i les pàgines. També en les teues notes i converses, que només veus tu: de les notes carregades, el títol, el subtítol, l'entradeta i les etiquetes (el text de dins, només de les que ja has obert); de les converses, el nom, qui hi parla i l'últim missatge.")}
       </EstatBuit>
     );
   } else if (total === 0 && carregant) {

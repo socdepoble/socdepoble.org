@@ -41,7 +41,7 @@ export const TEXTOS_CLOSCA = Object.freeze({
   errorDescripcio: parellCloscaEditor('error.descripcio', "S'ha produït un error inesperat dins del motor d'edició. Torna a carregar la pàgina per a continuar."),
   campTitol: parellCloscaEditor('camp.titol', 'Títol'),
   campSubtitol: parellCloscaEditor('camp.subtitol', 'Subtítol'),
-  campEntradilla: parellCloscaEditor('camp.entradilla', 'Entradilla'),
+  campEntradilla: parellCloscaEditor('camp.entradilla', 'Entradeta'),
   campCos: parellCloscaEditor('camp.cos', 'Cos'),
   campCapcalera: parellCloscaEditor('camp.capcalera', 'Capçalera'),
   /* R22.1 (r221-ui-07) · El vídeo de capçalera té avís propi: amb «Capçalera»

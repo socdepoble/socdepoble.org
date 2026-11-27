@@ -66,7 +66,7 @@ import { preuDeLaVariacio, variacioActiva, variacionsDelProducte } from '../merc
 /* IDEA-61 (T0, prompt 261102_1532) · El contracte del Flux Universal de
    Publicació: els camps de cada àmbit i la seua pintura (buildVerticalDetailSectionMeta). */
 import {
-  CAMPS, TO_PER_ESTAT, ambitDe, esFitxaDAmbit, etiquetaDAmbit, etiquetaDEstat, etiquetaDOpcio, etiquetaDeCamp, normalitzaDades, normalitzaEstat, perAmbit
+  CAMPS, TO_PER_ESTAT, ambitDe, esFitxaDAmbit, etiquetaDAmbit, etiquetaDEstat, etiquetaDOpcio, etiquetaDeCamp, normalitzaDades, normalitzaEstat, perAmbit, resumDeFitxa
 } from '../../utils/publicacioUniversal.js';
 import { desaRevisioArticleImportat, desaRevisioArticleImportatAmbServidor, llegeixEstatRevisioEditorial } from '../../utils/revisioEditorialWp.js'; /* P1-f (R6 · Bloc 2) · sense el tesaurus */
 
@@ -921,7 +921,13 @@ export function buildMurDetailSectionMeta({ feedPosts = [], t }) {
     listPath: '/mur',
     items: feedPosts,
     getTitle: (item) => item.title || t('section.detail.mur.itemTitle', 'Publicació'),
-    getSubtitle: (item) => item.post_subtitle || item.subtitle || item.description || '',
+    getSubtitle: (item) => {
+      if (esFitxaDAmbit(item)) return resumDeFitxa(item, t) || '';
+      const entradeta = item.entradilla || item.lead || item.description || '';
+      const candidat = item.post_subtitle || item.subtitle || '';
+      if (candidat && candidat !== entradeta) return candidat;
+      return !item.entradilla && !item.lead ? (item.description || '') : '';
+    },
     // P0-35 / IDEA-152 (ordre del Mestre, 261107): el segell del Manifest de Poble va com a imatge principal a la Hero (com tota UniversalPage), mai ocultat ni relegat al cos.
     getImage: (item) => item.imageSrc || getFirstImage(item.image_url || item.image) || null,
     renderBody: (item) => (

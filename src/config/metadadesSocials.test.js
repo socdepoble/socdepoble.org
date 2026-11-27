@@ -131,6 +131,26 @@ describe('metadadesDeDetall · paritat amb el detall de veres (ItemDetailSection
       if (metadades.image) expect(metadades.image.alt, item.id).toBe(textPla(pagina.heroAlt, 160));
     }
   });
+  /* K1 (Gauntlet cl27_3, revisió de l'integrador) · Al Mur, l'entradeta de la pàgina és entradilla || lead
+     || description (la de la Card): una publicació amb subtítol propi i l'entradeta només a description
+     (tota nota publicada des del Mas) no pot dir una cosa al <head> servit i una altra al de l'app. Cap
+     llavor del repositori cau en estos casos; per això van sintètics. */
+  test('mur · elements sintètics: subtítol i entradeta per camps distints, el mateix <head> servit i client', () => {
+    const [section] = SECCIONS.mur;
+    const casos = [
+      { id: 's1', type: 'post', title: 'Festa', post_subtitle: 'Subtítol propi', description: 'Entradeta de la nota' },
+      { id: 's2', type: 'post', title: 'Festa', subtitle: 'Subtítol vell', description: 'Entradeta de la nota' },
+      { id: 's3', type: 'post', title: 'Festa', post_subtitle: 'Només subtítol' },
+      { id: 's4', type: 'post', title: 'Festa', description: 'Només descripció' },
+      { id: 's5', type: 'post', title: 'Festa', entradilla: 'Entradeta pròpia', post_subtitle: 'Subtítol', description: 'Descripció' },
+      { id: 's6', type: 'post', title: 'Festa', lead: 'Lead propi', subtitle: 'Subtítol', description: 'Descripció' }
+    ];
+    for (const item of casos) {
+      const pagina = paginaDElement(section, item);
+      const metadades = metadadesDeDetall('mur', item, OPCIONS);
+      expect(metadades.description, item.id).toBe(textPla(pagina.lead || section.getSubtitle(item), LIMIT_DESCRIPCIO) || CAP_SOCIAL_BASE.description);
+    }
+  });
   test('la samarreta porta la primera foto de la galeria (01-chica-jersey), mai el logotip ni el perfil', () => {
     const samarreta = MOCK_MARKET_ITEMS.find((item) => item.id === 'samarreta-socdepoble');
     const { image } = metadadesDeDetall('mercat', samarreta, OPCIONS);

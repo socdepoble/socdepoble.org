@@ -72,7 +72,7 @@ const MOTIUS_URL = Object.freeze({
 const CAMPS_DE_TEXT = Object.freeze([
   ['titol', Object.freeze(['section.connectar.extern.motiu.titol', 'El títol passa de {n} caràcters.'])],
   ['subtitol', Object.freeze(['section.connectar.extern.motiu.subtitol', 'El subtítol passa de {n} caràcters.'])],
-  ['entradilla', Object.freeze(['section.connectar.extern.motiu.entradilla', 'L’entradilla passa de {n} caràcters.'])]
+  ['entradilla', Object.freeze(['section.connectar.extern.motiu.entradilla', 'L’entradeta passa de {n} caràcters.'])]
 ]);
 
 /* Sense traductor, la reserva valenciana; un `t` que no és funció, també. */

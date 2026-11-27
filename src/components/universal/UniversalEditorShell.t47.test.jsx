@@ -99,12 +99,12 @@ test('un error de camp va en línia, davall de l’entradilla, amb role=alert i 
   const avisos = article.children[1];
   expect(avisos.className).toBe('sdp-avisos-camps');
   const alerta = avisos.querySelector('[role="alert"]');
-  expect(alerta.textContent).toContain('Entradilla');
+  expect(alerta.textContent).toContain('Entradeta');
   expect(alerta.textContent).toContain('Com a màxim 256 caràcters.');
   /* La xifra viva, fora de la regió viva: role=alert no la relleu a cada tecla. */
   expect(alerta.textContent).not.toContain('300');
   const comptadors = [...avisos.querySelectorAll('.sdp-avis-camp__comptador')];
-  expect(comptadors.map((p) => p.textContent)).toEqual(['Subtítol: 450 de 500 caràcters', 'Entradilla: 300 de 256 caràcters']);
+  expect(comptadors.map((p) => p.textContent)).toEqual(['Subtítol: 450 de 500 caràcters', 'Entradeta: 300 de 256 caràcters']);
   expect(comptadors.every((p) => !p.closest('[role="alert"], [aria-live]'))).toBe(true);
   expect(comptadors[1].nextElementSibling).toBe(alerta);
   const boto = alerta.querySelector('button');

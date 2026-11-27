@@ -87,16 +87,33 @@
     font-size: var(--sdp-text-meta);
   }
 
+  /* IDEA-385 (Onada v1.2.27 · G27-3) · Bullets amb marge interior net i
+     alineació òptica vertical centrada respecte a line-height: 1.55.
+     La llista porta role="list" (RegistreCanvisDisseny.jsx) per a11y Safari. */
   .sdp-rc-llista {
+    list-style: none;
     margin: 0;
-    padding: var(--sdp-space-3) var(--sdp-space-5) var(--sdp-space-4);
+    padding: var(--sdp-space-4) var(--sdp-space-5);
     border-top: 1px solid var(--sdp-vora);
     background: var(--sdp-fons-targeta);
   }
 
   .sdp-rc-llista__item {
+    position: relative;
+    padding-inline-start: var(--sdp-space-5);
     color: var(--sdp-text-cos);
     line-height: 1.55;
+  }
+
+  .sdp-rc-llista__item::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: var(--sdp-space-1);
+    inset-block-start: 0.62em;
+    inline-size: 0.36em;
+    block-size: 0.36em;
+    border-radius: var(--sdp-radi-pastilla);
+    background: var(--sdp-accent-text);
   }
 
   .sdp-rc-llista__item + .sdp-rc-llista__item {

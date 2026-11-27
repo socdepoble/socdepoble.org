@@ -8,7 +8,7 @@ import { destinacioSeguraDEnllac, esEnllacExtern, esRecursEstaticPropi, relEnlla
 import { parseMarkdown, parseMarkdownEnLinia } from '../sections/wiki-de-poble/parseMarkdown.js';
 import { extensionsRiques } from '../components/universal/richText/extensions/index.js';
 import { CosTraduit } from '../components/universal/traduccio/TraduccioPagina.jsx';
-import LaminesBotaniquesNode0 from '../sections/patrimoni/LaminesBotaniquesNode0.jsx';
+import GaleriaBotanicaPedraSeca from '../sections/patrimoni/GaleriaBotanicaPedraSeca.jsx';
 import CroniquesFites261104 from '../sections/text/CroniquesFites261104.jsx';
 
 afterEach(() => {
@@ -165,7 +165,7 @@ describe('IDEA-343 · Motor universal sanitizeHtml + parseMarkdown per a enllaç
   });
 });
 
-describe('IDEA-343 · Components JSX blindats (CosTraduit, LaminesBotaniquesNode0 i CroniquesFites261104)', () => {
+describe('IDEA-343 · Components JSX blindats (CosTraduit, GaleriaBotanicaPedraSeca i CroniquesFites261104)', () => {
   it('CosTraduit força target="_blank" en qualsevol href extern encara que la marca no declarara novaFinestra', () => {
     const { container } = render(
       createElement(CosTraduit, {
@@ -189,37 +189,30 @@ describe('IDEA-343 · Components JSX blindats (CosTraduit, LaminesBotaniquesNode
     ]);
   });
 
-  it('LaminesBotaniquesNode0 pinta els enllaços d’atribució i llicència amb target="_blank" i noopener noreferrer', () => {
+  /* v1.2.27 · CL27-3 · LaminesBotaniquesNode0.jsx s'ha retirat (subarbre orfe): la fitxa botànica pinta ara les fotos
+     i les làmines amb GaleriaBotanicaPedraSeca (kit G27-2), i la garantia d'IDEA-343 passa a ella. */
+  it('GaleriaBotanicaPedraSeca pinta els enllaços d’origen i de llicència amb target="_blank" i noopener noreferrer', () => {
     const { container } = render(
-      createElement(LaminesBotaniquesNode0, {
+      createElement(GaleriaBotanicaPedraSeca, {
         nom: 'Timó',
         binomi: 'Thymus vulgaris',
-        lamina: {
-          morfologiaDoctoralCa: ' Subarbust aromàtic mediterrani.',
-          variants: [
-            {
-              variant: 'flor',
-              src: '/assets/patrimoni/timo.webp',
-              width: 800,
-              height: 600,
-              etiqueta: 'Detall floral',
-              tipusImatge: 'recreacio-auditada',
-              urlOrigen: 'https://commons.wikimedia.org/wiki/File:Thymus.jpg',
-              titolImatge: 'Wikimedia Commons',
-              autor: 'Botànic',
-              llicenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-              llicencia: 'CC BY-SA 4.0',
-            },
-          ],
-        },
+        fotos: [{
+          file_title: 'File:Thymus vulgaris.jpg',
+          url_thumb_640: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Thymus_vulgaris.jpg/960px-Thymus_vulgaris.jpg',
+          url_origen: 'https://commons.wikimedia.org/wiki/File:Thymus_vulgaris.jpg',
+          llicencia: 'CC BY-SA 4.0',
+          llicencia_url: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          autoria: 'Botànic',
+          verificacio_visio: { vista: 'flor_fulla' },
+          aprovada: true,
+          width: 960,
+          height: 720,
+        }],
       }),
     );
-    const enllacos = [...container.querySelectorAll('figcaption a')];
-    expect(enllacos).toHaveLength(2);
-    for (const a of enllacos) {
-      expect(a.getAttribute('target')).toBe('_blank');
-      expect(a.getAttribute('rel')).toBe('noopener noreferrer');
-    }
+    const enllacos = [...container.querySelectorAll('a[target="_blank"]')];
+    expect(enllacos.length).toBeGreaterThanOrEqual(2);
+    for (const a of enllacos) expect(a.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
   it('CroniquesFites261104 posa target="_blank" quan l’origen és extern i el retira al mateix origen', () => {

@@ -5,7 +5,9 @@ import { IconesAlergens } from '../../components/PedraSeca/molecules/IconesAlerg
 import { useFullDiferit } from '../../config/fullDiferit.js';
 import cssHerbariFitxa from '../../css/diferit-herbari-fitxa.css?inline';
 import { USOS_HERBARI_CANONICS } from '../../data/patrimoni/herbariLaTorre117.js';
-import LaminesBotaniquesNode0 from './LaminesBotaniquesNode0.jsx';
+import BlocAcademicBotanic from './BlocAcademicBotanic.jsx';
+import BlocToxicitatBotanica from './BlocToxicitatBotanica.jsx';
+import GaleriaBotanicaPedraSeca from './GaleriaBotanicaPedraSeca.jsx';
 import { TEXTOS_HERBARI } from './textosHerbari.js';
 import { useLaminesBotaniquesNode0 } from './useLaminesBotaniquesNode0.js';
 
@@ -99,7 +101,14 @@ function resolSeguretatIAlergens(especie, registreAlergens, tx) {
   };
 }
 
-export default function FitxaHerbari({ especie, textos, registreAlergens = null }) {
+export default function FitxaHerbari({
+  especie,
+  textos,
+  registreAlergens = null,
+  llengua = 'ca',
+  estudi = null,
+  fotos = null,
+}) {
   const arrelRef = useRef(null);
   useFullDiferit(arrelRef, 'herbari-fitxa', cssHerbariFitxa);
   const idSinonimia = useId();
@@ -107,6 +116,8 @@ export default function FitxaHerbari({ especie, textos, registreAlergens = null 
 
   const cataleg = useLaminesBotaniquesNode0();
   const lamina = cataleg?.obteLaminaBotanicaNode0(especie.id);
+  const estudiActiu = estudi || especie?.estudiUniversitari || null;
+  const fotosActives = fotos || especie?.fotosVerificades || null;
   const zones = Array.isArray(especie.zonesHerbari) && especie.zonesHerbari.length > 0
     ? especie.zonesHerbari
     : (especie.zonaHerbari ? [especie.zonaHerbari] : []);
@@ -121,6 +132,12 @@ export default function FitxaHerbari({ especie, textos, registreAlergens = null 
 
   return (
     <div ref={arrelRef} className="sdp-herbari-fitxa">
+      <BlocToxicitatBotanica
+        estudi={estudiActiu}
+        esToxica={seguretat.esToxica}
+        llengua={llengua}
+      />
+
       <ul role="list" className="sdp-herbari-fitxa__pindoles" aria-label={`${tx.usos} · ${tx.zona}`}>
         {especie.usos.map((us) => {
           const idx = USOS_HERBARI_CANONICS.indexOf(us);
@@ -172,7 +189,19 @@ export default function FitxaHerbari({ especie, textos, registreAlergens = null 
         </div>
       </section>
 
-      <LaminesBotaniquesNode0 lamina={lamina} nom={especie.nomValencia} binomi={lamina?.binomiNet} />
+      <GaleriaBotanicaPedraSeca
+        fotos={fotosActives}
+        lamina={lamina}
+        nom={especie.nomValencia}
+        binomi={estudiActiu?.taxonomia_verificada?.nom_cientific_acceptat || estudiActiu?.identificacio_botanica?.nom_cientific_acceptat || lamina?.binomiNet || especie.nomCientific}
+        llengua={llengua}
+      />
+
+      {/* D2 (K3, K10) · L'estudi i el segell només amb estudi de veritat: sense estudi no es pinta res. */}
+      <BlocAcademicBotanic
+        estudi={estudiActiu}
+        llengua={llengua}
+      />
 
       <section className="sdp-herbari-fitxa__seccio" aria-label={tx.seguretatTitol}>
         <h3>{tx.seguretatTitol}</h3>

@@ -7,16 +7,23 @@ import { ERROR_EIXIDA, TEXTOS_AVIS_EIXIDA, textPendentsEixida, textosAvisEixida 
    passen cap i han de pintar exactament el mateix que abans. */
 const FITXA = { entitat: 'fitxa', camps: ['title', 'lead'] };
 const NOTA = { entitat: 'nota', camps: ['content'] };
-const LITERALS_CA = ['Tens ', 'canvi', 'Si ixes ara', 'a la fitxa', 'a Notes', 'l’entradilla', 'presentació', ERROR_EIXIDA,
+const LITERALS_CA = ['Tens ', 'canvi', 'Si ixes ara', 'a la fitxa', 'a Notes', 'l’entradeta', 'presentació', ERROR_EIXIDA,
   'Encara hi ha canvis sense desar', 'No eixir encara', 'Eixir igualment'];
 
 describe('textPendentsEixida', () => {
   test('sense llengua, el text valencià de sempre (byte a byte)', () => {
     expect(textPendentsEixida([NOTA])).toBe('Tens 1 canvi que el servidor encara no té (a Notes: 1 nota). Si ixes ara, s’esborraran d’este dispositiu.');
-    expect(textPendentsEixida([FITXA, NOTA, { ...NOTA }])).toBe('Tens 4 canvis que el servidor encara no té (a la fitxa: el nom, l’entradilla; a Notes: 2 notes). Si ixes ara, s’esborraran d’este dispositiu.');
+    expect(textPendentsEixida([FITXA, NOTA, { ...NOTA }])).toBe('Tens 4 canvis que el servidor encara no té (a la fitxa: el nom, l’entradeta; a Notes: 2 notes). Si ixes ara, s’esborraran d’este dispositiu.');
     expect(textPendentsEixida([{ entitat: 'fitxa', camps: ['desconegut'] }])).toBe('Tens 1 canvi que el servidor encara no té (a la fitxa: desconegut). Si ixes ara, s’esborraran d’este dispositiu.');
     expect(textPendentsEixida()).toBe('Tens 0 canvis que el servidor encara no té. Si ixes ara, s’esborraran d’este dispositiu.');
     expect(textPendentsEixida([NOTA], 'ca')).toBe(textPendentsEixida([NOTA]));
+  });
+
+  /* K15 (Gauntlet cl27_3, IDEA-377) · El camp `lead` es diu igual a l'avís d'eixir que al seu rètol
+     (editor.closca.camp.entradilla, «Entradeta» en valencià): un sol nom per al mateix camp. */
+  test('en valencià, el camp lead és «l’entradeta», com el rètol del camp', () => {
+    expect(textPendentsEixida([{ entitat: 'fitxa', camps: ['lead'] }])).toBe('Tens 1 canvi que el servidor encara no té (a la fitxa: l’entradeta). Si ixes ara, s’esborraran d’este dispositiu.');
+    expect(textPendentsEixida([{ entitat: 'fitxa', camps: ['lead'] }], 'ca')).not.toMatch(/entradilla/i);
   });
 
   test.each([

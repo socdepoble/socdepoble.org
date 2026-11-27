@@ -50,7 +50,8 @@ test('C01 · amb canvis que el servidor no té, ho diu abans i només «Eixir ig
   expect(m.logout).not.toHaveBeenCalled();
   const avis = screen.getByRole('status');
   expect(avis.textContent).toContain('Encara hi ha canvis sense desar');
-  expect(avis.textContent).toContain('Tens 3 canvis que el servidor encara no té (a la fitxa: l’entradilla; a Notes: 1 nota). Si ixes ara, s’esborraran d’este dispositiu.');
+  /* K15 (Gauntlet cl27_3, IDEA-377) · El camp lead es diu «l’entradeta», com el seu rètol en valencià. */
+  expect(avis.textContent).toContain('Tens 3 canvis que el servidor encara no té (a la fitxa: l’entradeta; a Notes: 1 nota). Si ixes ara, s’esborraran d’este dispositiu.');
   // El focus va al botó que no esborra res.
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'No eixir encara' }));
   expect(screen.getByRole('button', { name: 'Confirmar eixida' }).disabled).toBe(true);

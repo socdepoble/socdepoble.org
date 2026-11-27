@@ -10,6 +10,7 @@ import { useRouter } from '../../app/contexts/RouterContext.jsx';
 import { resolRutaCataleg } from '../../data/patrimoni/catalegsMultipoble.js';
 import TextSection from '../text/TextSection';
 import FitxaHerbari from './FitxaHerbari.jsx';
+import PortadaLlibreColumna2 from './PortadaLlibreColumna2.jsx';
 import { useLaminesBotaniquesNode0 } from './useLaminesBotaniquesNode0.js';
 import { textosHerbari } from './textosHerbari.js';
 import { modelHerbariWorkspace } from './modelHerbariWorkspace.js';
@@ -88,6 +89,7 @@ export default function HerbariWorkspaceSection({
   const textos = textosHerbari(language);
   const cataleg = useLaminesBotaniquesNode0();
   const model = useMemo(() => modelHerbariWorkspace(textos, cataleg?.obteLaminaBotanicaNode0), [textos, cataleg]);
+  const llibrePrincipal = model.llibres?.[0] || null;
   const resolucioCataleg = useMemo(() => {
     const params = new URLSearchParams(search || '');
     if (!params.has('cataleg') && !params.has('fitxa')) return null;
@@ -96,7 +98,7 @@ export default function HerbariWorkspaceSection({
 
   const fitxa = (item) => (item ? (
     <section className="sdp-cataleg-workspace__fitxa" aria-label={item.title}>
-      <FitxaHerbari key={item.id} especie={item.dades} textos={textos} />
+      <FitxaHerbari key={item.id} especie={item.dades} textos={textos} llengua={language} />
     </section>
   ) : (
     <p>{textos.documental}</p>
@@ -118,6 +120,19 @@ export default function HerbariWorkspaceSection({
         fitxaInicial: resolucioCataleg.item?.kind === 'presentacio' ? null : resolucioCataleg.item?.id ?? null,
         portadaInicial: resolucioCataleg.item?.kind === 'presentacio' ? resolucioCataleg.item.id : null
       } : null}
+      /* IDEA-378 (K9, integració CL27-3) · `portadaOberta` és la marca del workspace: dura fins al canvi de
+         selecció següent («Tots», una categoria o una fitxa tornen al detall de sempre). El subtítol (rejected[5])
+         només marca lang="ca" el paratge; el recompte va en la llengua de la interfície. */
+      avisLlista={({ selection, portadaOberta, onObrePortada }) => (llibrePrincipal ? (
+        <PortadaLlibreColumna2
+          titol={llibrePrincipal.presentacio?.title || llibrePrincipal.title}
+          subtitol={<><span lang="ca">{llibrePrincipal.presentacio?.procedencia || 'La Torre de les Maçanes'}</span>{` · ${model.items.length} ${textos.fitxes}`}</>}
+          glif="🌿"
+          activa={selection?.itemId == null && (portadaOberta || resolucioCataleg?.item?.kind === 'presentacio' || !page)}
+          llengua={language}
+          onObrePortada={() => onObrePortada(selection?.categoryId ?? '__all__')}
+        />
+      ) : null)}
       labels={{
         categories: textos.us,
         items: textos.titol,
@@ -126,7 +141,7 @@ export default function HerbariWorkspaceSection({
         empty: textos.buit,
         noResults: textos.buit
       }}
-      renderDetail={({ item, onClose }) => {
+      renderDetail={({ item, onClose, portadaOberta }) => {
         if (item) {
           return (
             <PaginaFitxaHerbari key={item.id} item={item} textos={textos} onClose={onClose}>
@@ -135,11 +150,12 @@ export default function HerbariWorkspaceSection({
             </PaginaFitxaHerbari>
           );
         }
-        if (resolucioCataleg?.item?.kind === 'presentacio' && resolucioCataleg.llibre?.presentacio) {
+        if ((portadaOberta && llibrePrincipal?.presentacio) || (resolucioCataleg?.item?.kind === 'presentacio' && resolucioCataleg.llibre?.presentacio)) {
+          const presentacio = resolucioCataleg?.llibre?.presentacio || llibrePrincipal.presentacio;
           return (
             <PaginaPresentacioHerbari
-              key={resolucioCataleg.llibre.presentacio.id}
-              item={{ presentacio: resolucioCataleg.llibre.presentacio }}
+              key={presentacio.id}
+              item={{ presentacio }}
               onClose={onClose}
             >
               {children}

@@ -110,7 +110,7 @@ test('sense consulta mostra l’estat inicial i cap recompte', async () => {
   expect(estat().textContent).toBe('');
   expect(mocks.xat.cercaMembres).not.toHaveBeenCalled();
   /* El text no promet el cos de les notes: només s'indexa el que arriba en el resum. */
-  expect(screen.getByText(/el títol, el subtítol, l'entradilla i les etiquetes \(el text de dins, només de les que ja has obert\)/)).toBeTruthy();
+  expect(screen.getByText(/el títol, el subtítol, l'entradeta i les etiquetes \(el text de dins, només de les que ja has obert\)/)).toBeTruthy();
 });
 
 test('?q=javi&tipus=persones inicia la caixa i el filtre, i troba el padró i la persona pròpia', async () => {

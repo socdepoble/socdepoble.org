@@ -231,7 +231,7 @@ describe('contractes de sempre', () => {
     const { container } = render(<Pare />);
     expect(container.querySelector('.sdp-avis-camp__comptador')).toBeNull();
     enganxa(camp(container, 'lead'), { html: '<p>Del Mas</p><p>de Baix</p>' });
-    expect(container.querySelector('.sdp-avis-camp__comptador').textContent).toBe('Entradilla: 15 de 12 caràcters');
+    expect(container.querySelector('.sdp-avis-camp__comptador').textContent).toBe('Entradeta: 15 de 12 caràcters');
   });
 });
 

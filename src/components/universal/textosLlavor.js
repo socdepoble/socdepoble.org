@@ -9,5 +9,5 @@
 export const TEXTOS_LLAVOR = Object.freeze({
   titol: 'Sense títol',
   subtitol: 'Subtítol: No es recomana posar punt final per a títols i subtítols',
-  entradilla: "Entradilla: El text que poses ací també es vorà a la targeta (card) o miniatura d'aquesta publicació."
+  entradilla: "Entradeta: El text que poses ací també es vorà a la targeta (card) o miniatura d'aquesta publicació."
 });

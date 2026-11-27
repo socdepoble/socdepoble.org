@@ -75,8 +75,8 @@ export default function EspecimenEstatDesament() {
       ))}
 
       <h4>Error en línia d’un camp</h4>
-      <p className="sdp-avis-camp__comptador">{`Entradilla: ${LEMA_MASSA_LLARG} de ${MAXIM_LEMA} caràcters`}</p>
-      <Alerta to="error" titol="Entradilla" accions={(
+      <p className="sdp-avis-camp__comptador">{`Entradeta: ${LEMA_MASSA_LLARG} de ${MAXIM_LEMA} caràcters`}</p>
+      <Alerta to="error" titol="Entradeta" accions={(
         <>
           <Boto varietat="secundari" onClick={res}>{`Retallar a ${MAXIM_LEMA}`}</Boto>
           <Boto varietat="secundari" onClick={res}>Tornar al que hi ha desat</Boto>
@@ -86,7 +86,7 @@ export default function EspecimenEstatDesament() {
       </Alerta>
 
       <h4>Comptador a partir del 80 % del límit</h4>
-      <p className="sdp-avis-camp__comptador">{`Entradilla: ${LEMA_AL_LLINDAR} de ${MAXIM_LEMA} caràcters`}</p>
+      <p className="sdp-avis-camp__comptador">{`Entradeta: ${LEMA_AL_LLINDAR} de ${MAXIM_LEMA} caràcters`}</p>
     </Especimen>
     </>
   );

@@ -107,7 +107,7 @@ test('el comptador del lema es mou amb el que s’enganxa (text pla d’una lín
   const esperat = `${ENTRADILLA} ${ENTRADILLA}`;
   expect(camp('lead').textContent).toBe(esperat);
   expect(camp('lead').querySelector('*')).toBeNull();
-  expect(document.querySelector('.sdp-avis-camp__comptador').textContent).toBe(`Entradilla: ${[...esperat].length} de 256 caràcters`);
+  expect(document.querySelector('.sdp-avis-camp__comptador').textContent).toBe(`Entradeta: ${[...esperat].length} de 256 caràcters`);
 });
 
 test('el lema enganxat viatja al servidor com a text pla (en eixir del camp)', async () => {

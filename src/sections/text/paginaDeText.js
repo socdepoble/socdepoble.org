@@ -29,7 +29,8 @@
 import { SECTIONS } from '../../config/sections.js';
 import { esRutaInterna, resolvePageSlugPath } from '../../config/navigation.js';
 import { resolveAsset } from '../../config/assetResolver.js';
-import { COPYRIGHT_SDP, dataHoraDeBarra } from '../../components/universal/editorial.js';
+import { COPYRIGHT_SDP } from '../../components/universal/editorial.js';
+import { dataRealPaginaSistema, marcaRevisioVisible } from '../../config/datesModificacioPagines.js';
 import { esAppNativa } from '../../config/origenPublic.js';
 import { esPaginaVisible } from '../../config/systemPages.js';
 import { HERO_PER_DEFECTE } from '../../config/imatgeSocial.js';
@@ -68,9 +69,11 @@ export function propsDePaginaDeText(page, pageKey, t) {
       { text: t?.('section.text.page', 'Pàgina') || 'Pàgina', className: 'sdp-badge-category' }
     ],
     copyright: (typeof page.copyright === 'string' && page.copyright) || COPYRIGHT_SDP,
-    /* T51 · la data real de la pàgina (editorial.js, regla del Mestre): la
-       del seu copy (PAGE_COPY, o la pàgina del contingut core). */
-    ...dataHoraDeBarra({ creat: page.date })
+    /* T51 + IDEA-386 · la data real de la pàgina: la de creació del seu copy
+       (PAGE_COPY, o la pàgina del contingut core) o, si és posterior, la de la
+       seua última modificació o revisió humana real que es veu a la pàgina
+       (marcaRevisioVisible). Sense font, cap (D6). */
+    ...dataRealPaginaSistema(page)
   };
 }
 
@@ -162,5 +165,9 @@ export function paginaDeRuta(ruta, { pageCopy, pages, nativa = esAppNativa() } =
     ? pages.find((p) => p && (String(p.slug) === pageKey || String(p.id) === pageKey)) || null
     : null;
   const page = propia(pageCopy, pageKey) || delSlug || propia(PAGE_COPY, pageKey);
-  return page ? { pageKey, page: paginaPerAppNativa(revisaPaginaSistema(pageKey, page), { nativa }) } : null;
+  if (!page) return null;
+  /* IDEA-386 · La pàgina que es lliura porta la marca de la revisió que s'hi veu (datesModificacioPagines.js):
+     la targeta d'una connexió diu la mateixa data que la Barra Taronja de la pàgina. */
+  const revisada = revisaPaginaSistema(pageKey, page);
+  return { pageKey, page: marcaRevisioVisible(pageKey, page, revisada, paginaPerAppNativa(revisada, { nativa })) };
 }
