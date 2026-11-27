@@ -1,8 +1,8 @@
 /**
  * HerbariUniversitari.cablejat.cl27.test.jsx — Onada v1.2.27 · CL27-3 · Cablejat de l'Herbari 117 universitari.
  * Les dades (src/data/patrimoni/herbariUniversitari/<id>.json) són el consolidat de la revisió creuada CL27-2
- * (Codex 001–060, Gemini 061–117, Claude) i les fotos verificades visualment per Claude a partir de la tria
- * del Node 0. Es comprova: cobertura 117/117 sense dades òrfenes, cap foto que no siga una miniatura de Commons,
+ * (Codex 001–060, Gemini 061–117, Claude). Les fotos històriques i la selecció assistida N27-4 de Gemini
+ * conserven l’estat real de revisió de cada registre. Es comprova: cobertura 117/117 sense dades òrfenes, cap foto que no siga una miniatura de Commons,
  * les tòxiques crítiques amb nivell i alerta, cap barbarisme del Pla de Sanejament, i la fitxa real pintant
  * l'estudi quan n'hi ha (i res quan l'id no en té).
  */
@@ -24,6 +24,22 @@ vi.mock('../../app/contexts/UIContext', async (orig) => ({
 const FITXERS = import.meta.glob('../../data/patrimoni/herbariUniversitari/*.json', { import: 'default', eager: true });
 const DADES = Object.fromEntries(Object.entries(FITXERS).map(([cami, dades]) => [cami.split('/').pop().replace(/\.json$/, ''), dades]));
 
+// Commons publishes preview links on both owned CDN hosts (INT5b primary HTML + 22 exact SHA proofs).
+// Keep a closed authority: HTTPS, no credentials/port/query/fragment, and the original /thumb/ path shape.
+function esMiniaturaCommonsEstricta(valor) {
+  if (typeof valor !== 'string') return false;
+  try {
+    const url = new URL(valor);
+    return ['upload.wikimedia.org', 'thumb.wikimedia.org'].includes(url.hostname)
+      && url.protocol === 'https:' && url.username === '' && url.password === '' && url.port === ''
+      && valor.startsWith(`https://${url.hostname}/`)
+      && /^\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+\/\d+px-[^/]+$/.test(url.pathname)
+      && url.search === '' && url.hash === '' && !valor.includes('?') && !valor.includes('#');
+  } catch {
+    return false;
+  }
+}
+
 afterEach(() => cleanup());
 
 describe('CL27-3 · dades de l’Herbari universitari', () => {
@@ -39,7 +55,7 @@ describe('CL27-3 · dades de l’Herbari universitari', () => {
     }
   });
 
-  test('fotos: només miniatures /thumb/ de upload.wikimedia.org (mai l’original), amb autoria, llicència i pàgina d’origen; màxim 3', () => {
+  test('fotos: només miniatures /thumb/ dels dos CDN oficials de Commons (mai l’original), amb autoria, llicència i pàgina d’origen; màxim 3', () => {
     let total = 0;
     for (const [id, { fotos }] of Object.entries(DADES)) {
       expect(Array.isArray(fotos), id).toBe(true);
@@ -47,7 +63,13 @@ describe('CL27-3 · dades de l’Herbari universitari', () => {
       for (const foto of fotos) {
         total += 1;
         const url = new URL(foto.url_thumb_640);
-        expect(url.hostname, id).toBe('upload.wikimedia.org');
+        expect(esMiniaturaCommonsEstricta(foto.url_thumb_640), id).toBe(true);
+        expect(['upload.wikimedia.org', 'thumb.wikimedia.org'], id).toContain(url.hostname);
+        expect(url.protocol, id).toBe('https:');
+        expect(url.username, id).toBe('');
+        expect(url.password, id).toBe('');
+        expect(url.port, id).toBe('');
+        expect(url.hash, id).toBe('');
         expect(url.pathname, id).toMatch(/^\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+\/\d+px-[^/]+$/);
         expect(url.search, id).toBe('');
         expect(foto.url_original, id).toBeUndefined();
@@ -58,6 +80,32 @@ describe('CL27-3 · dades de l’Herbari universitari', () => {
       }
     }
     expect(total).toBeGreaterThanOrEqual(250);
+  });
+
+  test('el contracte dels CDN rebutja hosts falsos, evasions, originals i tracking', () => {
+    const ruta = '/wikipedia/commons/thumb/2/2b/Almond_in_blossom.jpg/960px-Almond_in_blossom.jpg';
+    for (const host of ['upload.wikimedia.org', 'thumb.wikimedia.org']) {
+      expect(esMiniaturaCommonsEstricta(`https://${host}${ruta}`), host).toBe(true);
+    }
+    const rebutjades = [
+      `https://thumb.wikimedia.org.evil.example${ruta}`,
+      `https://evil.example/thumb.wikimedia.org${ruta}`,
+      `https://upload.wikimedia.org@evil.example${ruta}`,
+      `https://intrus@thumb.wikimedia.org${ruta}`,
+      `https://intrus:secret@upload.wikimedia.org${ruta}`,
+      `https://thumb.wikimedia.org:444${ruta}`,
+      `https://thumb.wikimedia.org:443${ruta}`,
+      `http://thumb.wikimedia.org${ruta}`,
+      `//thumb.wikimedia.org${ruta}`,
+      `https://thumb.wikimedia.org${ruta}?utm_source=commons.wikimedia.org`,
+      `https://thumb.wikimedia.org${ruta}#fragment`,
+      `https://thumb.wikimedia.org${ruta}?`,
+      `https://thumb.wikimedia.org${ruta}#`,
+      'https://upload.wikimedia.org/wikipedia/commons/2/2b/Almond_in_blossom.jpg',
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Almond_in_blossom.jpg',
+      'not-a-url', null,
+    ];
+    for (const url of rebutjades) expect(esMiniaturaCommonsEstricta(url), String(url)).toBe(false);
   });
 
   test('les tòxiques crítiques porten un nivell coherent i una alerta destacada', () => {
