@@ -681,9 +681,11 @@ export function sanejaConfig(cru) {
   const trustedEndpoint = getRuntimePolicy(true)?.backendConfig?.backendUrl;
   if (trustedEndpoint) ORIGENS_PERMESOS.push(new URL(trustedEndpoint).origin);
   
-  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SUPABASE_URL) {
+  /* CL27-1 (v1.2.27) · La URL de compilació, de la capa que ja la llig una vegada
+     (CAPA_DE_COMPILACIO): abans el build en copiava el valor dues voltes ací. */
+  if (DEFECTES_DEL_PAQUET.supabaseUrl) {
     try {
-      ORIGENS_PERMESOS.push(new URL(import.meta.env.VITE_SUPABASE_URL).origin);
+      ORIGENS_PERMESOS.push(new URL(DEFECTES_DEL_PAQUET.supabaseUrl).origin);
     } catch { /* ignorar url invàlida al env */ }
   }
   

@@ -431,6 +431,7 @@ export default {
   'pull.release': 'Release to refresh',
   'pull.pull': 'Pull to refresh',
   'pull.refreshing': 'Refreshing…',
+  'pull.pendent': 'There are messages or text that have not been sent yet. If you refresh now, they will be lost. Refresh anyway?',
   'section.poblacio.title': 'Population',
   'section.poblacio.subtitle': 'Population data',
   'section.poblacio.lead': 'Demographic data',

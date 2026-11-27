@@ -153,8 +153,11 @@ async function suite(t,db,exec,cluster,partial){
  });
  await t.test('successors that redefine bundle functions apply after it and reapply without change',async()=>{
   assert.ok(SUCCESSOR_VERSIONS.has('20261125010000'),'C1 redefines bundle RPCs and must run after the bundle');
-  const apply=async()=>{for(const m of SUCCESSORS){try{await exec(m.sql);}catch(e){await exec('rollback');throw Error(m.file+': '+e.message,{cause:e});}}};
-  await apply();const once=await capture(db);await apply();assert.deepEqual(await capture(db),once);
+  // v1.2.27 · Migració a migració: s'aplica, es captura i es reaplica just després, i la captura no canvia. Tornar a passar
+  // la cadena sencera reaplicaria la 137 damunt del cos que la 141 deixa a private.xat_adjunt_protegit_lssi, i la guarda
+  // SDP-C1-NEW-DRIFT de la 137 la refusa amb raó: és el comportament volgut, no una deriva de la prova.
+  const apply=async m=>{try{await exec(m.sql);}catch(e){await exec('rollback');throw Error(m.file+': '+e.message,{cause:e});}};
+  for(const m of SUCCESSORS){await apply(m);const once=await capture(db);await apply(m);assert.deepEqual(await capture(db),once,m.file);}
   t.diagnostic(JSON.stringify({successorsAfterBundle:SUCCESSORS.map(m=>m.file)}));
  });
  t.diagnostic(JSON.stringify({engine:cluster?'native PostgreSQL 18.6':'PGlite',scenario:partial?'partial + 7 fossils + R32.11 + R32.13 installed':'clean pending + R32.11 installed',bundleSHA256:createHash('sha256').update(sql).digest('hex')}));

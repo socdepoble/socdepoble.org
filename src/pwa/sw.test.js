@@ -54,9 +54,21 @@ function memoriesFalses(inicials = {}) {
   return { memories, caches };
 }
 
+/* cl27-12 · Un MessageChannel com el del worker, prou per al toc dels avisos:
+   el que s'envia per port2 arriba a port1.onmessage en una microtasca. */
+class CanalFals {
+  constructor() {
+    const port1 = { onmessage: null, close: vi.fn() };
+    this.port1 = port1;
+    this.port2 = { postMessage: (data) => queueMicrotask(() => { if (typeof port1.onmessage === 'function') port1.onmessage({ data }); }) };
+  }
+}
+
 /** Carrega public/sw.js com ho faria el navegador, amb els dobles que es passen.
  *  `clients` s'afig a self.clients (261030: matchAll i openWindow dels avisos push);
- *  `navegador` és self.navigator (les llengües de l'avís). */
+ *  `navegador` és self.navigator (les llengües de l'avís). El temps del worker
+ *  (setTimeout) passa de seguida, després de les microtasques: una pàgina que
+ *  confirma el toc pel port ho fa abans (cl27-12). */
 function carregaWorker({ fetch: fetchFals = vi.fn(), caches = memoriesFalses().caches, registration = {}, clients = {}, navegador } = {}) {
   const escoltes = new Map();
   const self = {
@@ -67,7 +79,8 @@ function carregaWorker({ fetch: fetchFals = vi.fn(), caches = memoriesFalses().c
     skipWaiting: vi.fn(),
     addEventListener: (tipus, funcio) => escoltes.set(tipus, [...(escoltes.get(tipus) || []), funcio])
   };
-  const context = vm.createContext({ self, caches, fetch: fetchFals, Request, Response, Headers, URL });
+  const context = vm.createContext({ self, caches, fetch: fetchFals, Request, Response, Headers, URL, MessageChannel: CanalFals,
+    setTimeout: (fn) => { setImmediate(fn); return 0; }, clearTimeout: () => {} });
   const api = vm.runInContext(CODI + LECTURA, context, { filename: 'public/sw.js' });
   return { api, escoltes, self, fetch: fetchFals };
 }
@@ -1393,9 +1406,14 @@ describe('avisos push cecs (261030)', () => {
   }
 
   /* B8C-3 · postMessage no toca el permís d'interacció (com a Chromium):
-     només anota el missatge, una còpia plana, o llança si `missatgeFalla`. */
-  function finestraFalsa(url, { focused = false, visibilityState = 'hidden', enfocaFalla = false, enfocaFallaSensePermis = false, navegaFalla = false, missatgeFalla = false } = {}) {
-    const finestra = { url, focused, visibilityState, missatges: [] };
+     només anota el missatge, una còpia plana, o llança si `missatgeFalla`.
+     cl27-12 · Amb `confirma`, la pàgina és l'SPA i respon pel port del toc
+     (src/pwa/registre.js); sense `controlada`, matchAll sense
+     includeUncontrolled no la llista (una recàrrega amb Maj). */
+  let idsDeFinestra = 0;
+  function finestraFalsa(url, { focused = false, visibilityState = 'hidden', enfocaFalla = false, enfocaFallaSensePermis = false, navegaFalla = false, missatgeFalla = false, confirma = false, controlada = true } = {}) {
+    idsDeFinestra += 1;
+    const finestra = { id: `client-${idsDeFinestra}`, url, focused, visibilityState, controlada, missatges: [] };
     finestra.focus = vi.fn(async () => {
       /* Una finestra que ja no hi és (InvalidStateError) falla abans de gastar el permís. */
       if (enfocaFallaSensePermis) throw new Error('InvalidStateError: la finestra ja no hi és');
@@ -1403,9 +1421,10 @@ describe('avisos push cecs (261030)', () => {
       if (enfocaFalla) throw new Error('InvalidStateError: client no trobat');
       return finestra;
     });
-    finestra.postMessage = vi.fn((missatge) => {
+    finestra.postMessage = vi.fn((missatge, ports) => {
       if (missatgeFalla) throw new Error('DataCloneError');
       finestra.missatges.push(JSON.parse(JSON.stringify(missatge)));
+      if (confirma && Array.isArray(ports) && ports[0]) ports[0].postMessage(true);
     });
     finestra.navigate = vi.fn(async (desti) => {
       if (navegaFalla) throw new TypeError('This service worker is not the client\'s active service worker.');
@@ -1418,7 +1437,8 @@ describe('avisos push cecs (261030)', () => {
   function workerAmbFinestres(finestres, { matchAll } = {}) {
     const obertes = [];
     const clients = {
-      matchAll: matchAll || vi.fn(async () => finestres),
+      matchAll: matchAll || vi.fn(async (opcions) => ((opcions && opcions.includeUncontrolled === true) || !Array.isArray(finestres)
+        ? finestres : finestres.filter((f) => f && f.controlada !== false))),
       openWindow: vi.fn(async (desti) => {
         gastaElPermis('Not allowed to open a window.');
         obertes.push(desti);
@@ -1577,16 +1597,33 @@ describe('avisos push cecs (261030)', () => {
     expect(worker.self.clients.openWindow).not.toHaveBeenCalled();
   });
 
-  test('una finestra pròpia fora del Xat (també /xatxa): primer la porta a /xat?obri=no-llegits i després l\'enfoca, sense cap missatge', async () => {
+  /* cl27-12 · navigate() d'una finestra controlada és una recàrrega de
+     document (es perdien els esborranys del Xat): la pàgina de l'SPA obri el
+     Xat ella mateixa, sense recarregar. */
+  test('una finestra pròpia de l\'SPA fora del Xat (també /xatxa): l\'enfoca i després li envia un sol { tipus: \'sdp-avis-xat\' }; confirma pel port i no es navega', async () => {
+    for (const cami of ['/mur', '/xatxa', '/']) {
+      const finestra = finestraFalsa(`${ORIGEN}${cami}`, { visibilityState: 'visible', confirma: true });
+      const worker = workerAmbFinestres([finestra]);
+      await toca(worker, avisDelXat());
+      expect(finestra.focus, cami).toHaveBeenCalledTimes(1);
+      expect(finestra.missatges, cami).toEqual([{ tipus: 'sdp-avis-xat' }]);
+      expect(finestra.focus.mock.invocationCallOrder[0], cami).toBeLessThan(finestra.postMessage.mock.invocationCallOrder[0]);
+      expect(finestra.navigate, cami).not.toHaveBeenCalled();
+      expect(finestra.url, cami).toBe(`${ORIGEN}${cami}`);
+      expect(worker.self.clients.openWindow, cami).not.toHaveBeenCalled();
+    }
+  });
+
+  test('una finestra pròpia fora del Xat que no confirma (fora de l\'SPA o d\'un build d\'abans): l\'enfoca, li ho diu i, sense resposta, la porta a /xat?obri=no-llegits', async () => {
     for (const cami of ['/mur', '/xatxa', '/']) {
       const finestra = finestraFalsa(`${ORIGEN}${cami}`, { visibilityState: 'visible' });
       const worker = workerAmbFinestres([finestra]);
       await toca(worker, avisDelXat());
-      expect(finestra.navigate, cami).toHaveBeenCalledWith(XAT);
       expect(finestra.focus, cami).toHaveBeenCalledTimes(1);
-      expect(finestra.navigate.mock.invocationCallOrder[0], cami).toBeLessThan(finestra.focus.mock.invocationCallOrder[0]);
+      expect(finestra.missatges, cami).toEqual([{ tipus: 'sdp-avis-xat' }]);
+      expect(finestra.navigate, cami).toHaveBeenCalledWith(XAT);
+      expect(finestra.postMessage.mock.invocationCallOrder[0], cami).toBeLessThan(finestra.navigate.mock.invocationCallOrder[0]);
       expect(finestra.url, cami).toBe(XAT);
-      expect(finestra.postMessage, cami).not.toHaveBeenCalled();
       expect(worker.self.clients.openWindow, cami).not.toHaveBeenCalled();
     }
   });
@@ -1594,7 +1631,7 @@ describe('avisos push cecs (261030)', () => {
   /* Gauntlet c3 (sw-notificationclick-openwindow-despres-de-focus) · Amb el
      permís d'interacció modelat, el pla B obri de veres la finestra. */
   test('una finestra que no es deixa navegar (no controlada: recàrrega amb Maj): no s\'enfoca abans, i la finestra nova al Xat ix amb el permís intacte', async () => {
-    const finestra = finestraFalsa(`${ORIGEN}/mur`, { focused: true, navegaFalla: true });
+    const finestra = finestraFalsa(`${ORIGEN}/mur`, { focused: true, navegaFalla: true, controlada: false });
     const worker = workerAmbFinestres([finestra]);
     await toca(worker, avisDelXat());
     expect(finestra.navigate).toHaveBeenCalledWith(XAT);
@@ -1603,12 +1640,13 @@ describe('avisos push cecs (261030)', () => {
     expect(worker.self.clients.obertes).toEqual([XAT]);
   });
 
-  test('si no es deixa enfocar: navegada al Xat, cap finestra de més; si ja hi era, s\'intenta obrir-ne una i el toc acaba sense rebuig', async () => {
+  test('si no es deixa enfocar: no es navega (cap recàrrega d\'amagat) i s\'intenta obrir-ne una, també si ja era al Xat; el toc acaba sense rebuig', async () => {
     const navegada = finestraFalsa(`${ORIGEN}/mur`, { focused: true, enfocaFalla: true });
     const worker = workerAmbFinestres([navegada]);
-    await toca(worker, avisDelXat());
-    expect(navegada.url).toBe(XAT);
-    expect(worker.self.clients.openWindow).not.toHaveBeenCalled();
+    await expect(toca(worker, avisDelXat())).resolves.toBe(1);
+    expect(navegada.navigate).not.toHaveBeenCalled();
+    expect(navegada.url).toBe(`${ORIGEN}/mur`);
+    expect(worker.self.clients.openWindow).toHaveBeenCalledWith(XAT);
     const alXat = finestraFalsa(`${ORIGEN}/xat`, { focused: true, enfocaFalla: true });
     const altre = workerAmbFinestres([alXat]);
     await expect(toca(altre, avisDelXat())).resolves.toBe(1);

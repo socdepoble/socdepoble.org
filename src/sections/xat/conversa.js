@@ -256,15 +256,21 @@ export function estatObertura(messages, { ultimSeq = null, llegitFinsSeq = null,
  * Les files de la llista: un separador davant de cada canvi de dia, el de
  * «N missatges no llegits» davant del primer no llegit i cada missatge amb
  * `primerDelGrup` (anotaGrups).
+ * cl27 (G-17) · Els pendents i fallits van al final (combinaMissatges): una
+ * bombolla d'ahir darrere dels de hui torna a un dia ja pintat. Eixe separador
+ * porta la clau del missatge que el seguix, perquè cap clau de la llista es
+ * repetisca; el primer de cada dia conserva `dia-…`.
  */
 export function construeixFiles(messages, { noLlegits = null } = {}) {
   const files = [];
+  const dies = new Set();
   let diaPrevi = null;
   (messages || []).forEach((msg, i) => {
     const clau = clauDe(msg, i);
     const dia = clauDia(msg?.creatAl);
     if (dia && dia !== diaPrevi) {
-      files.push({ tipus: 'dia', clau: `dia-${dia}`, iso: msg.creatAl });
+      files.push({ tipus: 'dia', clau: dies.has(dia) ? `dia-${dia}-${clau}` : `dia-${dia}`, iso: msg.creatAl });
+      dies.add(dia);
       diaPrevi = dia;
     }
     if (noLlegits && noLlegits.clau === clau) {

@@ -256,7 +256,8 @@ describe('XC-02 · un fil ja visitat amb més de 100 missatges nous es posa al d
     expect(seqs().at(-1)).toBe(351);
     expect(seqs()).toHaveLength(351);
     const pagines = incrementals().slice(abans).map(([, o]) => o.despresDeSeq);
-    expect(pagines).toEqual([1, 101, 201, 301, 351]);
+    /* cl27 (G-8) · Obrir resincronitza: la primera pàgina torna a llegir des de max(0, cursor − 49). */
+    expect(pagines).toEqual([0, 100, 200, 300, 351]);
   });
 
   it('un forat de més de cinc pàgines s’acaba de buidar al tic següent, no en una sola crida', async () => {
@@ -268,7 +269,8 @@ describe('XC-02 · un fil ja visitat amb més de 100 missatges nous es posa al d
     act(() => value.obriFil('fil-A'));
     await assenta();
     expect(incrementals().length - abans).toBe(5);
-    expect(seqs().at(-1)).toBe(501);
+    /* cl27 (G-8) · La primera pàgina rellig el seq 1 (resincronització en obrir). */
+    expect(seqs().at(-1)).toBe(500);
     await pas(5000);
     await assenta();
     expect(seqs().at(-1)).toBe(701);

@@ -225,7 +225,8 @@ describe('confidencialitat del scope del Xat', () => {
     expect(mock.unsubscribeFromXat).toHaveBeenCalledWith('sub-A');
     expect(mock.loadFils.mock.calls.length).toBeGreaterThan(llistes);
     const darrera = mock.loadMissatges.mock.calls.at(-1);
-    expect(darrera).toEqual(['fil-A', expect.objectContaining({ despresDeSeq: 1 })]);
+    /* cl27 (G-8) · Incremental (el cursor sobreviu; sense ell seria completa), resincronitzada: max(0, 1 − 49). */
+    expect(darrera).toEqual(['fil-A', expect.objectContaining({ despresDeSeq: 0 })]);
     expect(darrera[1].signal).not.toBe(signal);
     expect(darrera[1].signal.aborted).toBe(false);
     expect(value.getThreadMessages('fil-A').map((m) => m.text)).toEqual(['secret-A']);
@@ -584,7 +585,8 @@ describe('Decisió 1 · la conversa sobreviu a la renovació del JWT', () => {
     renova(view);
     await waitFor(() => expect(value.getThreadMessages('fil-A').filter((m) => m.id === id))
       .toEqual([expect.objectContaining({ estatEnviament: 'enviat', seq: 2 })]));
-    expect(mock.loadMissatges).toHaveBeenLastCalledWith('fil-A', expect.objectContaining({ despresDeSeq: 1 }));
+    /* cl27 (G-8) · Incremental i resincronitzada: max(0, 1 − 49). */
+    expect(mock.loadMissatges).toHaveBeenLastCalledWith('fil-A', expect.objectContaining({ despresDeSeq: 0 }));
     expect(value.getThreadMessages('fil-A').map((m) => m.text)).toEqual(['secret-A', 'ja hi era']);
     await act(async () => { enVol.reject(avortat()); });
   });
@@ -1250,7 +1252,8 @@ describe('xat de pàgina i comunitats (T63.2, T67)', () => {
     expect(value.chatThreads.find(f => f.id === 'g-1')).toMatchObject({ participant: false });
     expect(value.filActiu).toBe('g-1');
     await waitFor(() => expect(mock.loadMissatges.mock.calls.length).toBeGreaterThan(carregues));
-    expect(mock.loadMissatges.mock.calls.at(-1)).toEqual(['g-1', expect.objectContaining({ visitant: true, despresDeSeq: 3 })]);
+    /* cl27 (G-8) · Incremental i resincronitzada: max(0, 3 − 49). */
+    expect(mock.loadMissatges.mock.calls.at(-1)).toEqual(['g-1', expect.objectContaining({ visitant: true, despresDeSeq: 0 })]);
     expect(value.getThreadMessages('g-1').find(m => m.id === fallit.id).estatEnviament).toBe('error');
     mock.enviaMissatge.mockImplementationOnce(async (_, cos) => message(cos.text, cos.id, { filId: 'g-1', seq: 4 }));
     await act(async () => { await value.reintenta(fallit.id); });

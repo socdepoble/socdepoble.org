@@ -41,13 +41,22 @@ export const RECURS_AMB_EMPREMTA = /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(js|mjs|c
 export const ESPERA_ESCALFAMENT_MS = 500;
 const CAMI_D_APP = /^\/app(?:\/|$)/;
 /* B8C-3 (marató 261101_2143; Bloc B8, D-B8C-1) · El missatge que envia
-   public/sw.js quan la persona toca un avís del Xat i la finestra ja era al
-   Xat (sw.test.js comprova que és el mateix): només { tipus }, cap dada. */
+   public/sw.js quan la persona toca un avís del Xat, a la finestra que enfoca
+   (cl27-12: també fora del Xat; sw.test.js comprova que és el mateix): només
+   { tipus }, cap dada. */
 export const MISSATGE_AVIS_XAT = 'sdp-avis-xat';
 /* L'esdeveniment de la finestra que en naix, també sense cap dada. L'escolta
    l'adaptador web dels avisos push (src/pwa/adaptadorAvisosPush.js, que el
    rep injectat de src/main.jsx) i el porta al registre del Xat. */
 export const ESDEVENIMENT_AVIS_XAT = 'sdp:avis-xat';
+/* cl27-12 (esmena del revisor) · L'esdeveniment del toc amb la pàgina FORA del
+   Xat, també sense cap dada: l'escolta src/sections/xat/useTocForaDelXat.js
+   (el tros diferit SincronitzaAvisosPush.jsx), que porta la pàgina a la ruta
+   neutra dins de l'SPA. El nom hi és escrit igual: la prova cl27 en fixa la
+   paritat. */
+export const ESDEVENIMENT_OBRI_XAT = 'sdp:obri-xat';
+/* /xat i el que penja de /xat/ (no /xatxa): la RUTA_DEL_XAT de public/sw.js. */
+const RUTA_DEL_XAT = /^\/xat(?:\/|$)/;
 
 /** Si una entrada de Resource Timing és un recurs amb empremta de l'origen `origen`, sense consulta. */
 function esRecursPropi(entrada, origen) {
@@ -280,6 +289,12 @@ function esMissatgeDelToc(dades) {
  * actual (src/sections/xat/destiDelAvis.js), mai amb res que vinga del push.
  * Un missatge d'un altre origen, o de qualsevol altra forma, s'ignora. Mai
  * llança. Torna la funció que deixa d'escoltar.
+ * cl27-12 · Els esdeveniments són cancel·lables: qui obri el toc crida
+ * preventDefault(). Fora del Xat, primer ESDEVENIMENT_OBRI_XAT (la ruta neutra
+ * dins de l'SPA, les pantalles d'abans) i, si ningú no l'obri (el tros diferit
+ * encara no ha arribat), ESDEVENIMENT_AVIS_XAT; al Xat, només este. Pel port
+ * del toc respon si algú l'ha obert: cert, el worker no recarrega la finestra;
+ * fals, la navega de seguida, com abans (public/sw.js, avisaLaFinestra).
  */
 export function escoltaAvisosDelWorker({ navegador = globalThis.navigator, finestra = globalThis.window } = {}) {
   const sw = navegador && navegador.serviceWorker;
@@ -291,7 +306,15 @@ export function escoltaAvisosDelWorker({ navegador = globalThis.navigator, fines
       const origen = event.origin;
       const propi = finestra.location && finestra.location.origin;
       if (origen && propi && origen !== propi) return;
-      finestra.dispatchEvent(new finestra.Event(ESDEVENIMENT_AVIS_XAT));
+      const obri = (nom) => {
+        const toc = new finestra.Event(nom, { cancelable: true });
+        finestra.dispatchEvent(toc);
+        return toc.defaultPrevented === true;
+      };
+      const fora = !RUTA_DEL_XAT.test(String(finestra.location && finestra.location.pathname));
+      const obert = (fora && obri(ESDEVENIMENT_OBRI_XAT)) || obri(ESDEVENIMENT_AVIS_XAT);
+      const port = event.ports && event.ports[0];
+      if (port && typeof port.postMessage === 'function') port.postMessage(obert);
     } catch {
       /* sense toc, la pàgina continua igual */
     }

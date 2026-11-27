@@ -286,7 +286,12 @@ const pushNatiuPortaElsAvisos = () => {
 import { useModeracio } from '../../components/PedraSeca/hooks/moderacioDePoble.js';
 import { anotaFilsBloquejats, anotaMissatgesBloquejats, senseDirectesBloquejats } from '../../config/moderacio.js';
 import { CODI_NORMES_SERVIDOR, esBackendInabastable, esRebuigDeNormes } from '../../data/errorsBackend.js';
-import { TEXTOS_MODERACIO } from '../../components/PedraSeca/organismes/textosModeracio.js';
+/* Dieta d'arrencada (v1.2.27) · El parell [clau, reserva] de
+   section.moderacio.normes.calAcceptar, el mateix de TEXTOS_MODERACIO.calAcceptar
+   (visibilitatNota.test.js els iguala): importar textosModeracio.js per un sol
+   text arrossegava tots els textos de la moderació al tros d'entrada, i els
+   seus altres consumidors ja són diferits. */
+import { PARELL_MOTIU_NORMES } from '../notes/visibilitatNota.js';
 import { tradueix } from '../../components/PedraSeca/hooks/useTraductorOpcional.js';
 
 /* Integració 261024 (Codex C-02) · El xat PRIVAT amb la IAIA no passa per la
@@ -1516,15 +1521,20 @@ export function XatProvider({ children, config }) {
      més d'un minut a arribar al final. L'adaptador no canvia. */
   const rebutsEntregaRef = useRef(creaEmissorRebutsEntrega(marcaLlegit));
 
-  const carregaMissatges = useCallback((filId) => {
+  /* cl27 (G-8) · `resinc` (obrir el fil, renovació, despertar): la primera
+     pàgina torna a llegir els 49 seq de davall del cursor, perquè un esborrat
+     remot (UPDATE sense seq nou ni avís) buide el text. La marca va a la
+     lectura (`r`): també la porta qui s'apega a una que ja vola. */
+  const carregaMissatges = useCallback((filId, resinc) => {
     const op = captura();
     if (!filId || !joId || !vigent(op)) return Promise.resolve(false);
     const enVol = lecturesFilRef.current.get(filId);
     if (enVol && enVol.op === op) {
       enVol.deNou = true;
+      enVol.r |= resinc;
       return enVol.promesa;
     }
-    const lectura = { op, deNou: false, promesa: null };
+    const lectura = { op, deNou: false, promesa: null, r: resinc };
     lecturesFilRef.current.set(filId, lectura);
     /* Gauntlet 261025_0545 (D5) · llegintFil, si la vista l'ha de saber. */
     publicaLectura(filId);
@@ -1545,7 +1555,8 @@ export function XatProvider({ children, config }) {
         if (!vigent(op)) return { ok: false, plena: false };
         sincronitzaXifrat();
         const opcions = { ...config, signal: op.controller.signal };
-        if (incremental) opcions.despresDeSeq = desDe;
+        if (incremental) opcions.despresDeSeq = lectura.r ? (desDe > 49 ? desDe - 49 : 0) : desDe;
+        lectura.r = 0;
         if (esVisitant(visitantsRef.current, filId)) opcions.visitant = true;
         const bruts = await loadMissatges(filId, opcions);
         if (!vigent(op)) return { ok: false, plena: false };
@@ -1756,7 +1767,7 @@ export function XatProvider({ children, config }) {
   useEffect(() => {
     const op = captura();
     if (!filActiu || tokenEstat !== token || !joId || !vigent(op)) return;
-    carregaMissatges(filActiu);
+    carregaMissatges(filActiu, 1);
   }, [filActiu, carregaMissatges, tokenEstat, token, joId, captura, vigent]);
 
   /* ── Sondeig de fils i del fil obert, amb el canal de temps real com a avís ── */
@@ -1864,14 +1875,15 @@ export function XatProvider({ children, config }) {
     const reprograma = () => { if (viu && vigent(op)) arma(esperaSeguent()); };
     reprogramaLlistaRef.current = reprograma;
 
-    const ticFil = async () => {
+    /* cl27 (G-8) · Una resincronització fallida passa al reintent. */
+    const ticFil = async (resinc) => {
       if (!viu || !vigent(op) || !filActiu) return;
       if (temporitzadorFil) clearTimeout(temporitzadorFil);
       let ok = true;
-      if (!amagat()) ok = await carregaMissatges(filActiu);
+      if (!amagat()) ok = await carregaMissatges(filActiu, resinc);
       if (viu && vigent(op)) {
         const base = canalViu ? MS_FIL_AMB_CANAL : MS_FIL;
-        temporitzadorFil = setTimeout(ticFil, ok === false ? base * 6 : base);
+        temporitzadorFil = setTimeout(ticFil, ok === false ? base * 6 : base, !ok && resinc);
       }
     };
 
@@ -1883,7 +1895,7 @@ export function XatProvider({ children, config }) {
       if (temporitzador) clearTimeout(temporitzador);
       tic();
       if (filActiu) {
-        ticFil();
+        ticFil(1);
         connectaRealtime();
       }
     };
@@ -2126,7 +2138,7 @@ export function XatProvider({ children, config }) {
            la interfície els codis SDP que té traduïts (errorsXat.js). */
         mutaPendents((previs) => actualitzaPendent(previs, id, {
           estatEnviament: 'error',
-          error: perNormes ? tradueix(traductorRef.current, TEXTOS_MODERACIO.calAcceptar)
+          error: perNormes ? tradueix(traductorRef.current, PARELL_MOTIU_NORMES)
             : esErrorTecnicDelXat(error) ? null : error?.message || 'No s\'ha enviat.',
           codiError: perNormes ? CODI_NORMES_SERVIDOR : error?.code || error?.codi || null
         }));

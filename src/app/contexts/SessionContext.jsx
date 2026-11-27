@@ -7,7 +7,7 @@ import { SessionContext } from './objectesDeContext.js';
 import { EMPTY_SESSION_CONFIG, ESTAT_SESSIO } from './sessionContextIntern.js';
 import { teCapacitat, logout, loginWithGoogle, loginWithPassword, registerWithPassword, listMyOrganizations, comprovaServidor, demanaRecuperacioContrasenya, definixContrasenyaNova, entraAmbTokenDeProveidor, getCurrentUser } from '../../data/backendPort.js';
 import { getSessionState, subscribeSession, setSessionConfig, renovaAra } from '../../data/sessionService.js';
-import { CLAU_USUARI, capturaSessio } from '../../data/identitat.js';
+import { CLAU_PERSISTENT, CLAU_USUARI, capturaSessio } from '../../data/identitat.js';
 import {
   escoltaRecuperacioPendent, estatEnllacDeRecuperacio, oblidaEnllacDeRecuperacio, oblidaRecuperacioPendent, recuperacioPendentPer
 } from '../../data/recuperacioPendent.js';
@@ -350,6 +350,11 @@ const oblidaLocalDeQuiIx = async ({ config, usuariId, opcionsXat }) => {
   await oblitLocalSegur(oblidaSessio, config, usuariId);
   await Promise.all(despresDeTancarAmb(config, opcionsXat).map((funcio) => oblitLocalSegur(funcio, usuariId)));
 };
+/* Onada v1.2.27 (Gauntlet nucli cl27_1, 1) · Una pestanya ja buida quan toca
+   `tanca` (p. ex. una renovació fallida per xarxa o 5xx, que per D1 conserva
+   el registre) no diu a `tanca` qui ix: el registre persistent de qui ix cau
+   ací, abans, o 'online' tornaria a obrir el seu compte. El d'un altre compte
+   es queda. `==`: el sub i l'id són text, i null no casa amb cap sub vàlid. */
 function eixidaDeVeres({ config, usuariId, tanca, opcionsXat }) {
   const current = capturaSessio();
   let tancada = false;
@@ -365,6 +370,7 @@ function eixidaDeVeres({ config, usuariId, tanca, opcionsXat }) {
         throw error;
       }
     }
+    if (actorDeLaPestanya() == null && getVal(CLAU_PERSISTENT)?.sub == usuariId) delVal(CLAU_PERSISTENT);
     const resultat = await tanca();
     tancada = true;
     return resultat;

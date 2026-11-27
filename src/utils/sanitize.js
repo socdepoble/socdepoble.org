@@ -55,12 +55,12 @@ const esCaixaMarcada = (node) => esCaixaDeTaula(node) && node[CAIXA_MARCADA] ===
 const CAMI_PROPI = /^\/[^/\\]/;
 const CARACTER_DE_FORA = /[\u0000-\u001F\u007F\\]/;
 
+/* cl27 (troballa 9) · Sense FORBID_TAGS ni FORBID_ATTR: les llistes blanques
+   ja deixaven fora style, script, svg, srcset, ping… (sanitize.capaFixa.cl27.test.jsx). */
 const OPCIONS_PURIFICA = {
   ALLOWED_TAGS: 'p,br,strong,em,a,ul,ol,li,h1,h2,h3,h4,h5,h6,blockquote,span,div,img,hr,code,pre,s,u,table,thead,tbody,tfoot,tr,th,td,caption'.split(','),
   ALLOWED_ATTR: 'href,target,rel,src,alt,class,lang,width,height,loading,decoding,referrerpolicy,data-sdp-bloquejada,colspan,rowspan,scope'.split(','),
   ALLOWED_URI_REGEXP: /^(?! *\/\/)(?:(?:https?|mailto|tel|sdp-media):|data:image\/(?:png|jpeg|jpg|webp|gif|avif);|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
-  FORBID_TAGS: 'style,script,iframe,object,embed,form,input,svg,math'.split(','),
-  FORBID_ATTR: 'style,srcset,formaction,ping'.split(','),
 };
 
 function posaGanxos() {
@@ -71,7 +71,10 @@ function posaGanxos() {
     if (MARCA_TAULA && esCaixaDeTaula(node) && node.getAttribute('data-sdp-taula') === MARCA_TAULA) node[CAIXA_MARCADA] = true;
   });
 
+  /* cl27 (troballa 9) · Fora les classes de la closca que posen un element en
+     position: fixed damunt de l'App (is-fullscreen, sdp-xat-visor, toc-overlay…). */
   DOMPurify.addHook('uponSanitizeAttribute', (node, data) => {
+    if (data.attrName === 'class') data.attrValue = data.attrValue.replace(/(^|\s)(is-|toc-|sdp-(xat|dialeg|capa|tornar|skip|slash|avis|barra))\S*/gi, '').trim();
     if (data.attrName === 'start') {
       data.keepAttr = false;
       if (llistesNumerades && node.tagName === 'OL' && /^[+-]?\d{1,10}$/.test(data.attrValue)

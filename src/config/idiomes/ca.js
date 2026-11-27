@@ -433,6 +433,7 @@ export default {
   'pull.release': 'Deixa anar per actualitzar',
   'pull.pull': 'Estira per actualitzar',
   'pull.refreshing': 'Actualitzant…',
+  'pull.pendent': 'Hi ha missatges o text que encara no s’han enviat. Si actualitzes ara, es perdran. Vols actualitzar igualment?',
   'section.poblacio.title': 'Població',
   'section.poblacio.subtitle': 'Dades de població',
   'section.poblacio.lead': 'Dades demogràfiques',

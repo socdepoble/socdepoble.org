@@ -333,6 +333,7 @@
     "tests/enxufe-salut-http-v1225.test.mjs",
     "tests/fn009-wp-build.test.mjs",
     "tests/v1225-purga-lssi-claim-pglite.test.mjs",
+    "tests/v1227-lssi-baixa-i-fil-retirat-postgres.cl27.test.mjs",
     "tests/reconcilia-segell-log.test.mjs",
     "tests/botigues-privacitat-sdk.v1226.test.mjs",
     "tests/cervell-v1226-d3-d5-d7.test.mjs",
@@ -2922,6 +2923,11 @@
       "path": "tests/v1225-purga-lssi-claim-pglite.test.mjs",
       "suite": "primary",
       "reason": "v1.2.25 C1-05: reclamació LSSI de les dues cues, rebuts i guardes de la migració successora en PGlite local; sense prova de Storage HTTP."
+    },
+    {
+      "path": "tests/v1227-lssi-baixa-i-fil-retirat-postgres.cl27.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.27 cl27_1, troballes 10 i 11: baixa amb adjunt protegit per LSSI i fil retirat amb poble i tipus de subjecte, en PGlite local; sense Storage HTTP."
     },
     {
       "path": "tests/reconcilia-segell-log.test.mjs",

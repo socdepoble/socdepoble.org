@@ -183,14 +183,17 @@ test('R32.8 · quota 250 MB, vídeo 60 s i ubicació sobre PostgreSQL real amb c
     });
     await t.test('les successores que redefinixen RPC de R32.8 s’apliquen després, amb dades, i la reaplicació no canvia res', async () => {
       assert.ok(successors.some(m => m.version === '20261125010000'), 'C1 redefinix RPC de R32.8 i va després');
-      const apply = async () => {
-        for (const migration of successors) {
-          try { await db.query('begin'); await db.query(migration.body); await db.query('commit'); }
-          catch (error) { await db.query('rollback'); throw new Error(`${migration.file}: ${error.message}`, { cause: error }); }
-        }
+      // v1.2.27 · Migració a migració: s'aplica, es captura i es reaplica just després, i la captura no canvia. Tornar a
+      // passar la cadena sencera reaplicaria la 137 damunt del cos que la 141 deixa a private.xat_adjunt_protegit_lssi, i
+      // la guarda SDP-C1-NEW-DRIFT de la 137 la refusa amb raó: és el comportament volgut, no una deriva de la prova.
+      const apply = async migration => {
+        try { await db.query('begin'); await db.query(migration.body); await db.query('commit'); }
+        catch (error) { await db.query('rollback'); throw new Error(`${migration.file}: ${error.message}`, { cause: error }); }
       };
-      await apply(); const once = await functionSnapshot(db);
-      await apply(); assert.deepEqual(await functionSnapshot(db), once);
+      for (const migration of successors) {
+        await apply(migration); const once = await functionSnapshot(db);
+        await apply(migration); assert.deepEqual(await functionSnapshot(db), once, migration.file);
+      }
       t.diagnostic(`Successores aplicades després de R32.8: ${successors.map(m => m.file).join(', ')}.`);
     });
   } finally { await cluster.close(); }

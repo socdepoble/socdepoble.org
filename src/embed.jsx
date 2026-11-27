@@ -63,7 +63,7 @@
    d'imports l'ha de moure (src/embed.carregador.test.jsx ho vigila). */
 import { comprovaUrlDelModul, prenProvisional } from './config/provisionalDelPaquet.js';
 import { arrencaAuto, exposaGlobal } from './host.js';
-import { fixaCapaDelPaquet } from './config/capaDelPaquet.js';
+import { CAPA_DE_COMPILACIO, fixaCapaDelPaquet } from './config/capaDelPaquet.js';
 
 /* El registre de customElements conserva la classe anterior a un HMR.
    Mesclar eixa instància amb providers nous trenca la identitat dels
@@ -73,13 +73,13 @@ if (import.meta.hot) {
 }
 
 /* Model B: el backend i el tenant del paquet, abans que cap amfitrió parle
-   (la cua es drena dins d'exposaGlobal). Les VITE_* que segella el build. */
-fixaCapaDelPaquet({
-  supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
-  supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-  dataMode: import.meta.env.VITE_DATA_MODE,
-  tenantId: import.meta.env.VITE_TENANT_ID
-});
+   (la cua es drena dins d'exposaGlobal). Les VITE_* que segella el build.
+   CL27-1 (v1.2.27) · Es prenen de CAPA_DE_COMPILACIO, que ja les llig una
+   vegada: abans el build copiava cada valor dues voltes al tros d'entrada
+   (la clau pública, 208 B, i la URL, el mode i el tenant). Les mateixes
+   quatre claus (snippetChromeUrl continua fora, destiSnippet.js). */
+const { supabaseUrl, supabaseAnonKey, dataMode, tenantId } = CAPA_DE_COMPILACIO;
+fixaCapaDelPaquet({ supabaseUrl, supabaseAnonKey, dataMode, tenantId });
 
 /* L'amfitrió parla amb un global: el carrega amb un script pla, siga l'IIFE
    monolític o el carregador del paquet trossejat. Relleu 261007 (decisió 5) ·

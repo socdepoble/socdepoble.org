@@ -152,8 +152,13 @@ const PEDRA_SECA_V1 = Object.freeze([
  *   fonts  · els paquets o fitxers (camí des de l'arrel del repositori) que
  *            el build del mòdul hi mapeja;
  *   noms   · els noms que s'hi exposen ('*': el mòdul sencer, només React).
+ * Dieta d'arrencada (v1.2.27) · Les dues taules es construïxen, com sempre, en
+ * carregar el mòdul, però dins d'una funció immediata anotada com a crida pura:
+ * les lligen vite.modul.config.js i les proves, no cap mòdul del paquet, i
+ * Rollup, que no sap que `congela` i els map/sort només toquen literals nous,
+ * les deixava senceres (amb PEDRA_SECA_V1) al tros d'entrada com a efecte.
  */
-export const PORTES_DEL_NUCLI = congela([
+export const PORTES_DEL_NUCLI = /* @__PURE__ */ (() => congela([
   { clau: 'React', fonts: ['react'], noms: '*' },
   { clau: 'jsxRuntime', fonts: ['react/jsx-runtime'], noms: ['Fragment', 'jsx', 'jsxs'] },
   /* useRouter (1.1.0, el fa servir l'esquelet comú) torna el valor del
@@ -199,12 +204,12 @@ export const PORTES_DEL_NUCLI = congela([
     /* Nucli 1.8.0 (v1.2.17): les dues declaracions d'espai del Rebost (IDEA-303). */
     noms: ['CatalegWorkspace', 'DefaultItemCard', 'DetallCataleg', 'UniversalWorkspace', 'declaraNivellInicialEspai', 'declaraVistaPerDefecteEspai']
   }
-]);
+]))();
 
 /** Els noms de Pedra Seca v1 per fitxer (camí des de l'arrel del repositori). */
-export const NOMS_PER_FITXER_DE_PEDRA_SECA = congela(Object.fromEntries(
+export const NOMS_PER_FITXER_DE_PEDRA_SECA = /* @__PURE__ */ (() => congela(Object.fromEntries(
   PEDRA_SECA_V1.map(([fitxer, noms]) => [`${PEDRA_SECA}/${fitxer}`, [...noms]])
-));
+)))();
 
 /** La porta que servix una font (paquet o camí des de l'arrel), o null. */
 export function portaDeLaFont(font) {

@@ -124,11 +124,14 @@ export function creaAvisosPushWeb({
       oblidaDesatsPush();
     },
 
-    /* El toc d'un avís, sense cap dada de l'esdeveniment. Torna la funció que deixa d'escoltar. */
+    /* El toc d'un avís, sense cap dada de l'esdeveniment. Torna la funció que deixa d'escoltar.
+       cl27-12 · preventDefault(): el registre (src/pwa/registre.js) confirma al
+       worker que el toc té qui l'obri; sense ningú que l'escolte, no el confirma. */
     escoltaToc(fn) {
       if (typeof fn !== 'function' || typeof esdevenimentToc !== 'string' || !esdevenimentToc ||
         !finestra || typeof finestra.addEventListener !== 'function') return () => {};
-      const toc = () => {
+      const toc = (event) => {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
         try { fn({}); } catch { /* un oient trencat no talla la pàgina */ }
       };
       finestra.addEventListener(esdevenimentToc, toc);

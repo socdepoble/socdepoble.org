@@ -149,6 +149,17 @@ export function ProveidorModeracio({ config, children, Dialegs = null }) {
   const potBloquejar = disponible && Boolean(quiSoc);
   const ambit = JSON.stringify([backendScope(config), quiSoc]);
   const recurs = useScopedResource(carregaBloquejos, null, ambit, config);
+  /* Gauntlet cl27 (13) · Sense la llista ningú no és bloquejat (el Xat ho
+     ensenyaria tot): amb 'error' (l'únic estat amb `error`), es torna a
+     demanar cada 30 s, menys 'no-disponible' (sense la migració no hi ha res
+     a recuperar). El reintent no es publica: fins al resultat, l'error d'abans. */
+  const [reintent, setReintent] = useState(null);
+  useEffect(() => {
+    const espera = recurs.error && recurs.error.code !== CODI_MODERACIO.NO_DISPONIBLE
+      && setTimeout(() => { setReintent(recurs); recurs.refresh(); }, 3e4);
+    return () => clearTimeout(espera);
+  }, [recurs]);
+  const vist = recurs.status === 'loading' && reintent?.token === recurs.token ? reintent : recurs;
   const { showToast } = useToast();
   const t = useTraductorOpcional();
   const xatSocDePoble = useXatSocDePoble();
@@ -429,11 +440,11 @@ export function ProveidorModeracio({ config, children, Dialegs = null }) {
   }, [resolNormes]);
 
   const normesPendents = normesActives && !acceptades;
-  const codiErrorBloquejos = recurs.status === 'error' ? recurs.error?.code ?? null : null;
+  const codiErrorBloquejos = vist.error?.code ?? null;
   const value = useMemo(() => ({
     disponible,
     potBloquejar,
-    estatBloquejos: ESTAT_DEL_RECURS[recurs.status] ?? 'carregant',
+    estatBloquejos: ESTAT_DEL_RECURS[vist.status] ?? 'carregant',
     codiErrorBloquejos,
     bloquejats,
     esPersonaBloquejada,
@@ -447,7 +458,7 @@ export function ProveidorModeracio({ config, children, Dialegs = null }) {
     desbloqueja,
     normesPendents,
     asseguraNormes
-  }), [disponible, potBloquejar, recurs.status, codiErrorBloquejos, bloquejats, esPersonaBloquejada, esElementBloquejat, versioBloquejos,
+  }), [disponible, potBloquejar, vist.status, codiErrorBloquejos, bloquejats, esPersonaBloquejada, esElementBloquejat, versioBloquejos,
     objectiuDeTargetaDeQuiMira, demanaDenuncia, demanaBloqueig, desbloqueja, normesPendents, asseguraNormes]);
 
   const objectiu = dialeg?.objectiu ?? null;

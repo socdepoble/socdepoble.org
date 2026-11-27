@@ -449,6 +449,7 @@ export default {
   'pull.release': 'Solta para actualizar',
   'pull.pull': 'Arrastra para actualizar',
   'pull.refreshing': 'Actualizando…',
+  'pull.pendent': 'Hai mensaxes ou texto que aínda non se enviaron. Se actualizas agora, perderanse. Queres actualizar igualmente?',
   'section.poblacio.title': 'Poboación',
   'section.poblacio.subtitle': 'Datos de poboación',
   'section.poblacio.lead': 'Datos demográficos',

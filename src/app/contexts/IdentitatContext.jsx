@@ -57,11 +57,16 @@ export function IdentitatProvider({ children, config = {} }) {
   const { currentUser, generacio } = useSession();
   const userId = currentUser?.id || null;
 
-  const [memberships, setMemberships] = useState(() => (
+  /* Gauntlet CL27 (0 i 2) · La llista va amb el compte que l'ha llegida (CAP
+     no és de ningú): un canvi directe A→B no hi veu les d'A ni en el primer
+     pintat, i una relectura que falla (renovació, refresh) conserva l'última
+     bona del mateix compte, com el perfil. */
+  const [llegides, setLlegides] = useState(() => [userId, (
     userId && estatIdentitatIntern.userId === userId && estatIdentitatIntern.generacio === generacio
       ? estatIdentitatIntern.memberships
       : CAP
-  ));
+  )]);
+  const memberships = llegides[0] === userId ? llegides[1] : CAP;
   const [carregant, setCarregant] = useState(false);
   const [errorMemberships, setErrorMemberships] = useState(null);
   const [pref, setPref] = useState(() => llegixPreferencia(userId));
@@ -86,7 +91,7 @@ export function IdentitatProvider({ children, config = {} }) {
       estatIdentitatIntern.userId = null;
       estatIdentitatIntern.generacio = generacio;
       estatIdentitatIntern.memberships = CAP;
-      setMemberships(CAP);
+      setLlegides(CAP);
       setCarregant(false);
       setErrorMemberships(null);
       return;
@@ -102,11 +107,10 @@ export function IdentitatProvider({ children, config = {} }) {
         estatIdentitatIntern.userId = userId;
         estatIdentitatIntern.generacio = generacio;
         estatIdentitatIntern.memberships = resoltes;
-        setMemberships(resoltes);
+        setLlegides([userId, resoltes]);
       })
       .catch((e) => {
         if (!viu) return;
-        setMemberships(CAP);
         setErrorMemberships(e?.message || 'No s’han pogut carregar les organitzacions.');
       })
       .finally(() => { if (viu) setCarregant(false); });

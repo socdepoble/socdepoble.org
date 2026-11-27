@@ -48,6 +48,8 @@ export function rutaDePindola(label) {
   const slug = slugDePindola(typeof label === 'string' ? label : label.text);
   if (!slug) return null;
   if (Object.hasOwn(RUTES, slug)) return RUTES[slug];
+  // CL27-1 · Una píndola de versió («v1.2.26 · WP v1.1.33») porta a /versions, no a una categoria automàtica.
+  if (/^v\d+-\d/.test(slug)) return '/versions';
   const cls = typeof label === 'object' && typeof label.className === 'string' ? label.className : '';
   return /\bsdp-badge-(system|category)\b/.test(cls) ? `/categoria/${slug}` : `/etiqueta/${slug}`;
 }

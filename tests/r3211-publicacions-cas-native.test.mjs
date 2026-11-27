@@ -90,11 +90,14 @@ test('R32.11 CAS general · native PostgreSQL independent sessions and transacti
     // qualsevol migració nova sense nomenar torna a fer caure la prova.
     // v1.2.26 · C26-3 · 20261126030500 (taxonomia de pàgines, IDEA-375) tampoc no és aplicada: el catàleg real és el 136
     // més eixes quatre, i el trinquet continua igual de tancat.
+    // v1.2.27 · 20261127010000 (baixa amb adjunt LSSI i fil retirat, cl27_1) tampoc no és aplicada: el catàleg real és el
+    // 136 més eixes cinc, nomenades una a una (llista exacta, sense cap tall de versions).
     const NOVES_V1225 = ['20261125010000', '20261125013000', '20261125020000'];
     const NOVES_V1226 = ['20261126030500'];
-    const NOVES = [...NOVES_V1225, ...NOVES_V1226];
+    const NOVES_V1227 = ['20261127010000'];
+    const NOVES = [...NOVES_V1225, ...NOVES_V1226, ...NOVES_V1227];
     const plaReal = creaPlaMigracions(), hydration = await preparaHidratacio();
-    assert.equal(plaReal.migrations.length, 136 + NOVES.length, 'cataleg140_incomplet');
+    assert.equal(plaReal.migrations.length, 136 + NOVES.length, 'cataleg141_incomplet');
     for (const version of NOVES) assert.ok(plaReal.migrations.some(row => row.version === version), `cataleg_noves_absent:${version}`);
     const plan = { ...plaReal, migrations: plaReal.migrations.filter(row => !NOVES.includes(row.version)) };
     // v1.2.22 · R32.42 afig tres fonts NO aplicades (20261122160000, 20261122160200 i 20261122160300): 129 en total.

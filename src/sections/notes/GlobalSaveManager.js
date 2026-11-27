@@ -301,14 +301,18 @@ export class GlobalSaveManager {
    * en memòria amb la mateixa forma (_operationVersion, _fieldVersions,
    * _baseRevision): el CAS i l'enviament continuen, i la ploma diu que el text
    * només es guarda en esta pestanya. La clau ja no torna al disc fins a
-   * recarregar: mai dos registres vius de la mateixa nota. */
+   * recarregar: mai dos registres vius de la mateixa nota.
+   * Gauntlet cl27 (4) · Si el disc cau a mitja sessió, la memòria parteix del
+   * registre que ja hi era (si es pot llegir): cap camp pendent es perd. */
   async escriu(key, transform) {
     if (!this.memoria.has(key)) {
       try {
         return await this.persist(key, transform);
       } catch (error) {
         if (error?.name !== SENSE_DISC) console.warn('[Notes] El dispositiu no guarda l’esborrany; es guarda en esta pestanya:', error);
-        this.memoria.set(key, {});
+        let disc;
+        try { disc = (await this.llegeix(clau => clau === key))?.[0]?.[1]; } catch { /* disc il·legible */ }
+        this.memoria.set(key, disc || {});
         this.avisa(key);
       }
     }
@@ -588,8 +592,8 @@ export class GlobalSaveManager {
     if (actual) {
       this.renova(actual, { getBase, update });
       /* T47 (ordre del Mestre, 260928) · Una tecla recent i el retrocés d'una
-         fallada 'temporal' ja tenen temporitzador, i mana ell: una càrrega (que
-         un TimeoutError provoca ell mateix amb refresh) no l'avança. Només ix ja
+         fallada 'temporal' ja tenen temporitzador, i mana ell: una càrrega (un
+         refresh qualsevol) no l'avança. Només ix ja
          el lot que no en té: el que esperava sessió. */
       if (actual.timer != null) return;
       actual.timer = setTimeout(() => { void this.flush(scope, id); }, 0);
@@ -787,13 +791,15 @@ export class GlobalSaveManager {
     return pendents;
   }
 
-  /** La cua pendent es cancel·la: les seues promeses es resolen a false. */
+  /** La cua pendent es cancel·la: les seues promeses es resolen a false.
+   * Torna el lot cancel·lat (reprograma el pot tornar a la cua). */
   cancelaCua(key) {
     const item = this.queues.get(key);
     if (!item) return;
     clearTimeout(item.timer);
     this.queues.delete(key);
     item.resolves.forEach(resolve => resolve(false));
+    return item;
   }
 
   /** D01 · Decisió explícita de la persona: conservar el seu esborrany damunt

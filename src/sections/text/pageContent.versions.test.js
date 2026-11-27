@@ -124,7 +124,12 @@ const NOVES_V1225 = new Set([
 const NOVES_V1226 = new Set([
   '20261126030500_v1226_taxonomia_pagines.sql'
 ]);
-const posteriorsALaV1224 = (nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom);
+/* v1.2.27 · CL27-1 · La 141 (troballes 10 i 11 del Gauntlet de nucli: baixa amb adjunt protegit per LSSI i fil
+   retirat), NO aplicada, també és posterior a totes les cròniques d'abans i no entra en els seus recomptes. */
+const NOVES_V1227 = new Set([
+  '20261127010000_v1227_lssi_baixa_i_fil_retirat.sql'
+]);
+const posteriorsALaV1224 = (nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom);
 
 const html = String(localitzaVersions('ca')?.html ?? '');
 const llegix = (ruta) => readFileSync(resolve(process.cwd(), ruta), 'utf8');
@@ -8019,11 +8024,23 @@ describe('v1.2.25 · Costura 2 · NOVES_V1225 nomena exactament les migracions p
 describe('v1.2.26 · Lot C1-3 · NOVES_V1226 nomena exactament les migracions posteriors a la 139', () => {
   test('les posteriors a 20261125020000 són les de NOVES_V1226, sense cap de les llistes d’abans, i el catàleg en suma 140', () => {
     const migracions = migracionsSql();
-    const posteriors = migracions.filter((nom) => versioDeMigracio(nom) > '20261125020000').sort();
+    const posteriors = migracions.filter((nom) => versioDeMigracio(nom) > '20261125020000' && !NOVES_V1227.has(nom)).sort();
     expect(posteriors).toEqual([...NOVES_V1226].sort());
     expect([...NOVES_V1226].filter((nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom))).toEqual([]);
     expect(migracions.filter((nom) => !posteriorsALaV1224(nom))).toHaveLength(131);
-    expect(migracions).toHaveLength(131 + NOVES_V1224.size + NOVES_V1225.size + NOVES_V1226.size);
-    expect(migracions).toHaveLength(140);
+    const finsALaV1226 = migracions.filter((nom) => !NOVES_V1227.has(nom));
+    expect(finsALaV1226).toHaveLength(131 + NOVES_V1224.size + NOVES_V1225.size + NOVES_V1226.size);
+    expect(finsALaV1226).toHaveLength(140);
+  });
+});
+
+describe('v1.2.27 · CL27-1 · NOVES_V1227 nomena exactament les migracions posteriors a la 140', () => {
+  test('les posteriors a 20261126030500 són les de NOVES_V1227, sense cap de les llistes d’abans, i el catàleg en suma 141', () => {
+    const migracions = migracionsSql();
+    const posteriors = migracions.filter((nom) => versioDeMigracio(nom) > '20261126030500').sort();
+    expect(posteriors).toEqual([...NOVES_V1227].sort());
+    expect([...NOVES_V1227].filter((nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom))).toEqual([]);
+    expect(migracions).toHaveLength(131 + NOVES_V1224.size + NOVES_V1225.size + NOVES_V1226.size + NOVES_V1227.size);
+    expect(migracions).toHaveLength(141);
   });
 });

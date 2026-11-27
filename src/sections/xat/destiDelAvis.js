@@ -1,7 +1,9 @@
 /* B8C-1 (marató 261101_2143; Bloc B8, D-B8C-1) · On porta el toc d'un avís
    push del Xat, sense que el servei de push sàpia mai el fil. L'avís és cec:
-   el worker obri sempre la mateixa ruta neutra (CAMI_AVIS_XAT) i el toc natiu
-   no porta cap dada que es llija. El destí es calcula ací, amb els fils de la
+   a la web, el toc acaba sempre a la mateixa ruta neutra (CAMI_AVIS_XAT: el
+   worker hi obri una finestra o, cl27-12, la pàgina hi va dins de l'SPA) o,
+   ja al Xat, en un toc sense dades; el toc natiu tampoc no porta cap dada
+   que es llija. El destí es calcula ací, amb els fils de la
    sessió ACTUAL: un avís vell d'una altra persona, tocat per qui ara és dins,
    obri els no llegits de qui és dins i no deixa res de l'anterior.
    Pur i sense cap import. */

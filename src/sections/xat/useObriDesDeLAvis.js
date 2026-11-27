@@ -1,8 +1,10 @@
 /* B8C-6 (marató 261101_2143; Bloc B8, D-B8C-1 i D-B8C-6) · Obrir la conversa
    des d'un avís push, sense que el servei de push sàpia mai el fil.
 
-   L'avís és cec: el worker porta a la ruta neutra (/xat?obri=no-llegits) o,
-   si la pàgina ja era al Xat, el registre rep un toc sense cap dada. El destí
+   L'avís és cec: el toc porta a la ruta neutra (/xat?obri=no-llegits; el
+   worker hi obri una finestra i, cl27-12, una pàgina web fora del Xat hi va
+   dins de l'SPA, sense recarregar: useTocForaDelXat.js) o, si la pàgina ja
+   era al Xat (o és l'app nativa), el registre rep un toc sense cap dada. El destí
    es calcula ací, amb els fils de la sessió ACTUAL (destiDelAvis.js):
      · una sola conversa amb missatges nous → /xat/<id>;
      · més d'una → la llista (/xat);

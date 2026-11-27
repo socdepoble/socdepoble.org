@@ -455,6 +455,7 @@ export default {
   'pull.release': 'Askatu eguneratzeko',
   'pull.pull': 'Tiratu eguneratzeko',
   'pull.refreshing': 'Eguneratzen…',
+  'pull.pendent': 'Oraindik bidali ez diren mezuak edo testua daude. Orain eguneratzen baduzu, galdu egingo dira. Hala ere eguneratu nahi duzu?',
   'section.poblacio.title': 'Biztanleria',
   'section.poblacio.subtitle': 'Biztanleriaren datuak',
   'section.poblacio.lead': 'Datu demografikoak',

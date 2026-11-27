@@ -1479,6 +1479,13 @@ test('BUILD REAL · trossejat (per defecte): carregador clàssic menut, mòdul E
   assert.ok(arrencada.some(css), 'src/css/index.css?inline viatja a l\'arrencada (tros «estils»)');
   assert.ok(!diferits.some(css), 'cap tros diferit porta el full');
   const codiDArrencada = deLArrencada.map((chunk) => chunk.code).join('\n');
+  /* CL27-1 (v1.2.27) · Cada valor de backend que segella el build viatja UNA sola volta a l'arrencada: la
+     capa de compilació (capaDelPaquet.js) el llig i embed.jsx i PedraSecaEmbed.jsx el prenen d'ella. Amb
+     l'entorn real (clau pública de 208 B) les còpies duplicades posaven el nucli 184 B per damunt del sostre. */
+  for (const [nom, valor] of [['VITE_SUPABASE_ANON_KEY', CLAU_DE_PROVA], ['VITE_SUPABASE_URL', 'https://fixture.invalid'], ['VITE_TENANT_ID', TENANT]]) {
+    const voltes = codiDArrencada.split(valor).length - 1;
+    assert.equal(voltes, 1, `${nom}: el seu valor apareix ${voltes} voltes a l'arrencada (ha de ser 1)`);
+  }
   assert.match(codiDArrencada, /\.sdp-xat-iaia-suggeriments\{/, 'els suggeriments superiors de la IAIA porten els seus estils dins del Shadow DOM');
   assert.doesNotMatch(codiDArrencada, /\.sdp-iaia-consulta\b/, 'el modal/botó inferior ConsultaIAIA ha sigut eliminat (R21.3)');
   assert.match(codiDArrencada, /\.sdp-xat-adjunts\{flex:none;/, 'els controls multimèdia porten els seus estils dins del Shadow DOM');

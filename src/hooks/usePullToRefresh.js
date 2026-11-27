@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { hiHaEstatPendent } from '../pwa/estatsPendents.js';
 
 /**
  * usePullToRefresh — «lliscar cap avall per recarregar la pàgina» (mòbil).
@@ -196,6 +197,10 @@ export function usePullToRefresh({
       posaEstat('repos');
     };
 
+    /* CL27-1 · Amb estat pendent (estatsPendents.js), la recàrrega de la pàgina pregunta amb
+       textos.pendent, com actualitzacioWeb.js (P0123-05); sense text per a preguntar, o si la
+       persona diu que no, no recarrega i l'indicador torna a repòs. registre.js, que recarrega
+       sol, veta sense preguntar. */
     const recarrega = () => {
       gest = null;
       aturaMarc();
@@ -204,7 +209,8 @@ export function usePullToRefresh({
       posaEstat('recarregant');
       let resultat;
       try {
-        resultat = (onRecarregaRef.current || (() => vista.location.reload()))();
+        resultat = (onRecarregaRef.current || ((pendent = textosRef.current?.pendent) =>
+          hiHaEstatPendent() && !(pendent && vista.confirm(pendent)) ? reinicia() : vista.location.reload()))();
       } catch (error) {
         reinicia();
         console.error('[usePullToRefresh] La recàrrega ha fallat:', error);

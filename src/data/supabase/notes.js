@@ -279,7 +279,7 @@ export async function createNote(input, config = {}) {
   return confirmaVisibilitat(nota(rows[0]), input, descartats);
 }
 
-export async function updateNote(id, updates, expectedRevision, config = {}) {
+export async function updateNote(id, updates, expectedRevision, config = {}, base = expectedRevision) {
   const visibilitat = capturaVisibilitatMur(updates);
   if (getResolvedConfig(config).runtimeDataMode !== 'remote') {
     const { localNotes } = await import('../localNotes.js');
@@ -339,11 +339,54 @@ export async function updateNote(id, updates, expectedRevision, config = {}) {
      es torna a enviar la resta amb la MATEIXA revisió (el primer intent no ha
      escrit res) i el DTO diu quins camps no s'han desat. */
   const { resultat: rows, descartats } = await opcionalsNotes.envia(payload, (cos) => request(url, config,
-    { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: cos }));
+    { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: cos, timeoutMs: terminiDelCos(cos) }).catch((error) => {
+    if (error?.name === 'TimeoutError' || error?.status === 0) enviatsSenseResposta.set(id, [base, expectedRevision, cos]);
+    throw error;
+  }));
   sessionGuard();
-  if (!rows?.[0]) await senseFila(id, tenantId, config);
+  if (!rows?.[0]) {
+    const nostra = await eraNostra(id, tenantId, base, config);
+    if (nostra) {
+      sessionGuard();
+      return updateNote(id, updates, nostra, config, base);
+    }
+    await senseFila(id, tenantId, config);
+  }
+  enviatsSenseResposta.delete(id);
   return confirmaVisibilitat(nota(rows[0]), updates, descartats);
 }
+
+/* Gauntlet cl27 (5) · Un PATCH tallat sense resposta (temps esgotat o tall de
+   xarxa) pot haver fet el COMMIT. Es recorda, per nota, la base que la cua
+   tornarà a enviar (`base`), la revisió del PATCH i el cos. Si el reintent amb
+   eixa base no toca cap fila i la nota és JUST a la revisió següent del PATCH
+   perdut amb tots eixos valors, eixa revisió és la nostra (eraNostra la torna)
+   i updateNote torna a enviar damunt d'ella, en compte d'un 409 que la cua
+   faria conflicte D01 fals. També si es perd l'ACK d'eixe re-PATCH: es recorda
+   amb la mateixa base. Qualsevol altra cosa continua sent el 409 de sempre. */
+const enviatsSenseResposta = new Map();
+
+async function eraNostra(id, tenantId, base, config) {
+  const [b, revisio, cos] = enviatsSenseResposta.get(id) || [];
+  if (b !== base) {
+    enviatsSenseResposta.delete(id);
+    return 0;
+  }
+  const columnes = Object.keys(cos);
+  // Si esta lectura també es talla, el lot perdut es recorda per al reintent següent.
+  const fila = (await request(`/rest/v1/notes?id=eq.${encodeURIComponent(id)}&tenant_id=eq.${encodeURIComponent(tenantId)}`
+    + `&select=${['revision', ...columnes].join(',')}`, config, { timeoutMs: terminiDelCos(cos) }))?.[0];
+  enviatsSenseResposta.delete(id);
+  return fila?.revision === revisio + 1
+    && columnes.every(columna => JSON.stringify(fila[columna]) === JSON.stringify(cos[columna])) ? fila.revision : 0;
+}
+
+/* Gauntlet cl27 (6) · El PATCH de Notes puja el cos sencer i, amb
+   return=representation, el torna a baixar: amb un termini fix de 12 s, una
+   nota gran (fotos enganxades en data URL) no arribava mai en una connexió
+   rural. El termini creix 1 s per cada 25 kB del cos; fins a 25 kB continua
+   sent el de sempre (12 s). */
+const terminiDelCos = (cos) => 12000 + Math.floor(JSON.stringify(cos).length / 25000) * 1000;
 
 /** F10: una escriptura amb revision=eq.N que no toca cap fila és una nota que
  * no existix (404) o una revisió vella (409). Sempre llança. */

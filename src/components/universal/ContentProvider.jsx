@@ -2,17 +2,16 @@ import { createContext, useContext, useState, useMemo } from 'react';
 
 const ContentContext = createContext({});
 
+/* Gauntlet cl27 (15) · La config ix de la prop a cada render: la mateixa
+   instància (de /vehicle a /treball, o una llengua nova) no es queda la
+   capçalera d'abans. updateConfig només guarda el que hi afig, damunt. */
 export function ContentProvider({ children, initialConfig = {} }) {
-  const [config, setConfig] = useState(initialConfig);
-
-  const updateConfig = (newConfig) => {
-    setConfig((prev) => ({ ...prev, ...newConfig }));
-  };
+  const [extra, setExtra] = useState();
 
   const value = useMemo(() => ({
-    config,
-    updateConfig,
-  }), [config]);
+    config: { ...initialConfig, ...extra },
+    updateConfig: (newConfig) => setExtra((prev) => ({ ...prev, ...newConfig })),
+  }), [initialConfig, extra]);
 
   return (
     <ContentContext.Provider value={value}>

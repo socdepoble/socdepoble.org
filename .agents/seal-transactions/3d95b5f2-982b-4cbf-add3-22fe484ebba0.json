@@ -1,0 +1,32 @@
+{
+  "session": "bc9c548e-d972-4ba6-bcc5-373b4a5fd253",
+  "operationId": "v1227-governanca-1795733174718",
+  "planHash": "f57f12b5aa9ba84c0f553bdeb656e4e791723d32eba834c8ccb3c374eaeb5b40",
+  "beforeSeal": "63255668fcfe6b1dc014af80b52b12178136b02e302ab8ba9e9b3c327eb4a614",
+  "id": "3d95b5f2-982b-4cbf-add3-22fe484ebba0",
+  "files": [
+    {
+      "path": "tooling/node0/posse/posse-ledger.sql",
+      "before": "750d213da45377ab4d10745d11a1db9066b417a44d30900909bee95dd2bf6cb4",
+      "after": "56a520a2ba42784e02c2e713975fa94323607bfbc7002a07ee0658bd6c7e43ab"
+    },
+    {
+      "path": "tooling/node0/posse/instal-la-posse-node0.mjs",
+      "before": "a41a4dc9ebb44428a024a0995dda4eba670e9b9a10e6b1387dcf7ed983be4cdf",
+      "after": "b81f9b82687c2ad275f5080d613c05aacc7720225a808298b07d007427ff74e7"
+    },
+    {
+      "path": "tooling/tests/node-suite-manifest.json",
+      "before": "9447e840a3177e853f86e7409c6c88979928062e2406f692685de974befee2d6",
+      "after": "95f76c86ca24d00ad834efe637d4cac39535283fe907dfe3a918c7dbbce3cad9"
+    },
+    {
+      "path": "tooling/lib/tellado-cataleg-r32_14.json",
+      "before": "8064d21650c385a0db0d2e6a57226c6672385ad4fb93f3cf7c3edc3bd45eb6c2",
+      "after": "73c4f79fdf477f1a901f1587ffb96d17f55b3e1979734a51989a6c6221570a17"
+    }
+  ],
+  "claim": "bc9c548e-d972-4ba6-bcc5-373b4a5fd253:governance-write",
+  "afterSeal": "6321ff4928e42db34de3f96a49bf32c3f8a1a62ec0e0d6e7c1d4fe2fad18c3b4",
+  "state": "accepted"
+}

@@ -271,14 +271,20 @@ export function tapaRuta(ruta) {
 const C = CONTRACTE_AMFITRIO_V1;
 
 /* Les formes del backend i de l'abast de dades, en tots els canals: la llista
-   del Model B, la mateixa que el nucli descarta (config/capaDelPaquet.js). */
-const CLAUS_DE_BACKEND = Object.freeze(new Set(C.modelB.clausDeBackend));
-const CLAUS_DE_TENANT = Object.freeze(new Set(C.modelB.clausDeTenant));
-const ATRIBUTS_DE_BACKEND = Object.freeze(new Set(['backend-url', 'supabase-url', 'supabase-anon-key', 'data-mode']));
-const ATRIBUTS_DE_TENANT = Object.freeze(new Set(['tenant-id']));
+   del Model B, la mateixa que el nucli descarta (config/capaDelPaquet.js).
+   Dieta d'arrencada (v1.2.27) · Es construïxen, com sempre, en carregar el
+   mòdul, però dins d'una funció immediata anotada com a crida pura: només els
+   llig validaDeclaracioAmfitrio(), que cap mòdul del paquet no crida (la fan
+   servir les proves de conformitat), i Rollup deixava els quatre conjunts al
+   tros d'entrada com a efecte. */
+const CLAUS_DE_BACKEND = /* @__PURE__ */ (() => Object.freeze(new Set(C.modelB.clausDeBackend)))();
+const CLAUS_DE_TENANT = /* @__PURE__ */ (() => Object.freeze(new Set(C.modelB.clausDeTenant)))();
+const ATRIBUTS_DE_BACKEND = /* @__PURE__ */ (() => Object.freeze(new Set(['backend-url', 'supabase-url', 'supabase-anon-key', 'data-mode'])))();
+const ATRIBUTS_DE_TENANT = /* @__PURE__ */ (() => Object.freeze(new Set(['tenant-id'])))();
 
-/** Els codis d'error que pot tornar validaDeclaracioAmfitrio(). */
-export const CODIS_ERROR_AMFITRIO = congela([
+/** Els codis d'error que pot tornar validaDeclaracioAmfitrio(). Anotada com a
+ *  crida pura per la mateixa raó: cap mòdul del paquet no la llig. */
+export const CODIS_ERROR_AMFITRIO = /* @__PURE__ */ congela([
   'declaracio-invalida',  // la declaració o un dels seus canals no té la forma esperada
   'backend',              // backend o credencials en algun canal (Model B)
   'tenant',               // abast de dades en algun canal (Model B)

@@ -888,6 +888,17 @@
   position: relative;
 }
 
+/* CL27-1 (R32.57) · Els fills d'una graella escalable no porten el content-visibility
+   de .sp-card: els 8 primers es pinten sempre, sense el marcador de 400px (LCP i
+   tornada enrere), i els n+9 els conté el full diferit (:nth-child(n + 9), 0,2,0), que
+   s'adopta amb la classe. El retall no canvia (overflow: hidden; .sp-card és relativa).
+   Els fills 1-8 deixen de ser context d'apilament i bloc contenidor dels fixed
+   (container-type no ho és): les seues peces (z-index 1-3) queden retallades dins, cap
+   no és fixed, i res de fora que les solape té z-index per davall de 99070. */
+.sdp-graella-escalable > * {
+  content-visibility: visible;
+}
+
 .sp-card-link-overlay {
   position: absolute;
   inset: 0;

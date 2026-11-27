@@ -545,7 +545,9 @@ function AppShell({ children, mobileNav }) {
   const textosRecarrega = useMemo(() => ({
     estirant: t('pull.pull'),
     llest: t('pull.release'),
-    recarregant: t('pull.refreshing')
+    recarregant: t('pull.refreshing'),
+    /* CL27-1 · La recàrrega amb estat pendent pregunta (P0123-05), en lloc de perdre'l o de no fer res. */
+    pendent: t('pull.pendent')
   }), [t]);
   usePullToRefresh({
     superficieRef: mainRef,

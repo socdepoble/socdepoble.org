@@ -34,11 +34,11 @@
        un despertador cec. El servidor envia un push sense cos i este worker
        MAI no llig el cos de l'esdeveniment, ni va a la xarxa, ni obri cap
        memòria: sempre mostra el mateix avís, «Tens missatges nous», sense
-       text, remitent ni fil. En tocar-lo, enfoca una finestra pròpia i la
-       porta a /xat?obri=no-llegits, o n'obri una; si ja hi és, li ho diu per
-       missatge, sense cap dada (B8C-3, marató 261101_2143: la pàgina tria la
-       conversa amb la sessió de qui hi ha, i el servei de push no sap mai el
-       fil). Cap versió d'este fitxer no pot eixir sense
+       text, remitent ni fil. En tocar-lo, enfoca una finestra pròpia i li ho
+       diu per missatge, sense dades: la pàgina obri el Xat sense recarregar;
+       si no ho confirma, la porta a /xat?obri=no-llegits, i sense finestra
+       n'obri una (B8C-3 i cl27-12: la pàgina tria la conversa amb la sessió
+       actual). Cap versió d'este fitxer no pot eixir sense
        el gestor de push mentre hi haja subscripcions: Chrome mostraria un
        avís genèric i Safari les revocaria totes.
    Tota la resta passa sense tocar-la: API i autenticació (Supabase, /rest/,
@@ -830,21 +830,55 @@ function mostraAvisCec() {
   return self.registration.showNotification(titol, opcions);
 }
 
-/* Porta una finestra pròpia (triaFinestra) al Xat i l'enfoca; si no n'hi ha
-   cap, o si no es deixa navegar, se n'obri una.
+/* El que el worker espera que la pàgina confirme el toc (avisaLaFinestra):
+   prou per a una pàgina que es desperta en enfocar-la. */
+const ESPERA_TOC_MS = 3000;
+
+/* cl27-12 · Envia MISSATGE_AVIS_XAT, només { tipus }, amb un port: l'oient de
+   la pàgina (src/pwa/registre.js) hi respon si algú de la pàgina obri el Xat
+   dins de l'SPA. Cert si respon cert; fals si respon fals (ningú no l'obri),
+   si no respon en ESPERA_TOC_MS (una pàgina fora de l'SPA o d'un build
+   d'abans) o si el missatge no ix. Mai rebutja. */
+function avisaLaFinestra(finestra) {
+  let canal = null;
+  return new Promise((resol) => {
+    try {
+      canal = new MessageChannel();
+      canal.port1.onmessage = (event) => resol(Boolean(event) && event.data === true);
+    } catch {
+      canal = null;
+    }
+    finestra.postMessage({ tipus: MISSATGE_AVIS_XAT }, canal ? [canal.port2] : []);
+    if (canal) setTimeout(() => resol(false), ESPERA_TOC_MS);
+    else resol(false);
+  }).catch(() => false).finally(() => {
+    try {
+      if (canal) canal.port1.close();
+    } catch {
+      /* ja és tancat */
+    }
+  });
+}
+
+/* Porta la persona al Xat des d'una finestra pròpia (triaFinestra); si no
+   n'hi ha cap, se n'obri una.
    Gauntlet c3 (sw-notificationclick-openwindow-despres-de-focus) · Cada toc
    d'un avís dona UN sol permís d'interacció, i tant focus() com openWindow()
    el gasten (Chromium: ServiceWorkerWindowClient::focus i
-   ServiceWorkerClients::openWindow); navigate() no. Per això primer es
-   navega: en una finestra que este worker no controla (una recàrrega amb
-   Maj, una pestanya d'abans del claim) navigate() rebutja sense gastar-lo i
-   openWindow() encara el té. Només al final s'enfoca. Si la finestra ja era
-   al Xat i no es deixa enfocar, s'intenta obrir-ne una.
-   B8C-3 (marató 261101_2143) · El destí és la ruta neutra (CAMI_AVIS_XAT).
-   Una finestra que ja era al Xat no es navega (no recarrega l'SPA): després
-   d'enfocar-la, rep MISSATGE_AVIS_XAT, només { tipus }. postMessage no gasta
-   el permís d'interacció i, si falla, el toc acaba igual (la finestra ja és
-   al Xat, on la llista mostra els no llegits). */
+   ServiceWorkerClients::openWindow); navigate() no. Una finestra que este
+   worker no controla (fora de matchAll sense includeUncontrolled: una
+   recàrrega amb Maj, una pestanya d'abans del claim) es navega primer:
+   navigate() hi rebutja sense recarregar ni gastar el permís, i openWindow()
+   encara el té. Si la finestra no es deixa enfocar, s'intenta obrir-ne una.
+   B8C-3 (marató 261101_2143) · El destí és la ruta neutra (CAMI_AVIS_XAT) i
+   el missatge no porta cap dada. postMessage no gasta el permís.
+   cl27-12 (Gauntlet nucli, troballa 12) · navigate() d'una finestra
+   controlada és una recàrrega de document: es perdien els esborranys del Xat
+   i l'estat que hiHaEstatPendent() protegix a les altres recàrregues. Ara
+   s'enfoca i rep el missatge, al Xat o fora. Fora, la pàgina va ella mateixa
+   a la ruta neutra dins de l'SPA (useTocForaDelXat.js), on useObriDesDeLAvis
+   resol el destí com després de la recàrrega d'abans; al Xat, rep el toc.
+   Només si no ho confirma i no és al Xat, es navega. */
 async function obriElXat() {
   const desti = new URL(CAMI_AVIS_XAT, self.location.origin).href;
   let finestres = [];
@@ -856,16 +890,24 @@ async function obriElXat() {
   const llista = Array.isArray(finestres) ? finestres : [];
   const index = triaFinestra(llista.map((f) => ({ url: f.url, focused: f.focused, visibilityState: f.visibilityState })), self.location.origin);
   if (index < 0) return self.clients.openWindow(desti);
-  let finestra = llista[index];
+  const finestra = llista[index];
   let jaAlXat = false;
   try {
     jaAlXat = RUTA_DEL_XAT.test(new URL(finestra.url).pathname);
   } catch {
     jaAlXat = false;
   }
-  if (!jaAlXat) {
+  /* Sense saber-ho, controlada: mai es navega abans de preguntar. */
+  let controlada = true;
+  try {
+    const controlades = await self.clients.matchAll({ type: 'window' });
+    if (Array.isArray(controlades)) controlada = controlades.some((f) => Boolean(f) && f.id === finestra.id);
+  } catch {
+    controlada = true;
+  }
+  if (!controlada && !jaAlXat) {
     try {
-      finestra = (await finestra.navigate(desti)) || finestra;
+      await finestra.navigate(desti);
     } catch {
       /* no es deixa navegar: el permís d'interacció encara hi és */
       return self.clients.openWindow(desti);
@@ -874,15 +916,14 @@ async function obriElXat() {
   try {
     await finestra.focus();
   } catch {
-    /* ja és al Xat; només si ja hi era, se n'obri una */
-    if (jaAlXat) await self.clients.openWindow(desti);
-    return;
+    return self.clients.openWindow(desti);
   }
-  if (!jaAlXat) return;
+  const confirmada = avisaLaFinestra(finestra);
+  if (jaAlXat || !controlada || await confirmada) return;
   try {
-    finestra.postMessage({ tipus: MISSATGE_AVIS_XAT });
+    await finestra.navigate(desti);
   } catch {
-    /* sense missatge, la finestra ja és al Xat */
+    /* no es deixa navegar: queda enfocada on era */
   }
 }
 

@@ -120,7 +120,9 @@ const detallFora = (local, remote, camp) => (
   !Object.hasOwn(remote, camp) && local[camp] !== undefined ? { [camp]: local[camp] } : {}
 );
 
-function mergeNotes(current, incoming, complete = false) {
+/* Gauntlet cl27 (3) · `fetes`: creades (1) i retirades (0) confirmades durant
+   la càrrega en curs. Una pàgina llegida abans no les desfà. */
+function mergeNotes(current, incoming, complete = false, fetes = {}) {
   const remaining = new Map(
     current.map((note) => [String(note.id), note])
   );
@@ -151,7 +153,8 @@ function mergeNotes(current, incoming, complete = false) {
     return remote;
   });
 
-  return complete ? merged : [...merged, ...remaining.values()];
+  const vives = merged.filter(note => fetes[note.id] !== 0);
+  return complete ? [...[...remaining.values()].filter(note => fetes[note.id]), ...vives] : [...vives, ...remaining.values()];
 }
 
 export function NotesDataProvider({ children, config }) {
@@ -213,6 +216,7 @@ export function NotesDataProvider({ children, config }) {
   const updateNoteRef = useRef(null);
   const operationRef = useRef(null);
   const loadGen = useRef(0);
+  const fetes = useRef({});
   const [tick, setTick] = useState(0);
   const [consumers, setConsumers] = useState(0);
   const activate = useCallback(() => {
@@ -257,6 +261,7 @@ export function NotesDataProvider({ children, config }) {
   useEffect(() => {
     const operation = operationRef.current;
     const generation = ++loadGen.current;
+    fetes.current = {};
     const controller = new AbortController();
 
     const isCurrent = () =>
@@ -332,7 +337,7 @@ export function NotesDataProvider({ children, config }) {
           if (!isCurrent() || previous.token !== token) return previous;
           return { token, status: 'ready', error: null, payload: {
             ...payload,
-            notes: mergeNotes(previous.payload?.notes || [], collected, payload.notesComplete === true)
+            notes: mergeNotes(previous.payload?.notes || [], collected, payload.notesComplete === true, fetes.current)
           } };
         });
         reprenEsborranys(payload.notes, drafts);
@@ -510,6 +515,9 @@ export function NotesDataProvider({ children, config }) {
     return { status: 'found', note: remoteNote };
   }, [config, scopeKey, token, nomesLectura]);
 
+  /* Gauntlet cl27 (5) · Només un 409 torna a carregar: un TimeoutError pot ser
+     un COMMIT amb l'ACK perdut (el resol l'adaptador) i la recàrrega hi posava
+     un D01 fals. */
   const updateNote = useCallback(async (id, updates, revision) => {
     // D-7 · Cap escriptura amb la reserva de només lectura: ni el port ni la xarxa.
     if (nomesLectura) throw new ErrorIdentitatDeLectura();
@@ -550,14 +558,8 @@ export function NotesDataProvider({ children, config }) {
 
       if (operationRef.current !== operation) throw abortError();
       return updated;
-    } catch (error) { 
-      if (
-        operationRef.current === operation
-        && (
-          error?.status === 409
-          || error?.name === 'TimeoutError'
-        )
-      ) {
+    } catch (error) {
+      if (operationRef.current === operation && error?.status === 409) {
         refresh();
       }
 
@@ -603,6 +605,7 @@ export function NotesDataProvider({ children, config }) {
     const created = ambNoDesats(await apiCreateNote(input, config), input);
 
     if (operationRef.current === operation) {
+      fetes.current[created.id] = 1;
       setData((previous) => {
         if (
           operationRef.current !== operation
@@ -646,6 +649,7 @@ export function NotesDataProvider({ children, config }) {
       const resultat = await crida();
 
       if (operationRef.current === operation) {
+        fetes.current[id] = 0;
         setData((previous) => {
           if (
             operationRef.current !== operation

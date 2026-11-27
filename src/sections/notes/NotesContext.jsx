@@ -1426,19 +1426,27 @@ export function NotesProvider({ children }) {
     });
   }, [operation, scopeKey, mouNotaContext, oblidaOverlay, showToast, nomesLectura, config, t, marcaRetiradaPendent, potRetirarDelMur, diariPublicacions]);
 
-  /* Esborrat definitiu: no es desa res. La cua pendent es cancel·la abans
-     (oblida); si hi havia un desat en curs, el serial l'espera i la revisió es
-     llig després. El segon oblida neteja el registre que eixe desat en curs
-     haja pogut tornar a escriure en IndexedDB. */
+  /* Esborrat definitiu: no es desa res. La cua pendent es cancel·la abans i
+     dins del torn (la que haja tornat a programar un desat en curs, que el
+     serial espera); la revisió es llig després.
+     Gauntlet cl27 (7) · L'esborrany només s'oblida quan el servidor confirma
+     l'esborrat, i abans de cap espera: si falla, torna a la cua el lot del clic
+     (el més nou; si no n'hi havia, el del desat en curs) i el registre no s'ha
+     tocat. */
   const esborraNota = useCallback(async (note) => {
     if (nomesLectura || !note?.id || operationRef.current !== operation) return false;
     esborrades.current.add(note.id);
+    const clau = `${scopeKey}:${note.id}`;
+    let cua = bgSaveManager.cancelaCua(clau);
     try {
-      await bgSaveManager.oblida(scopeKey, note.id);
-      await bgSaveManager.serial(`${scopeKey}:${note.id}`, () => esborraNotaContext(
-        note.id, bgSaveManager.getExpectedRevision(scopeKey, note.id, note.revision), ...(note.publishedSubmissionId ? [note.publishedSubmissionId] : [])));
+      await bgSaveManager.serial(clau, () => {
+        const reprogramada = bgSaveManager.cancelaCua(clau);
+        cua ||= reprogramada;
+        return esborraNotaContext(note.id, bgSaveManager.getExpectedRevision(scopeKey, note.id, note.revision), ...(note.publishedSubmissionId ? [note.publishedSubmissionId] : []));
+      });
     } catch (error) {
       esborrades.current.delete(note.id);
+      if (cua) bgSaveManager.reprograma(scopeKey, note.id, cua, 0);
       /* F03-UI · Com a mouNota: la retirada del Mur pot haver quedat encuada,
          i només es diu (i es recorda) d'una nota publicada. */
       const ambRetiradaPendent = error?.revocacioPendent === true && esNotaPublicada(note);
@@ -1452,10 +1460,10 @@ export function NotesProvider({ children }) {
     }
     // T11-03 (D-M1) · Com a mouNota: abans de cap espera.
     recordaRetiradaDeLaN1(note, config, scopeKey);
+    await bgSaveManager.oblida(scopeKey, note.id).catch(() => {});
     await diariPublicacions.retira(scopeKey, note.id).catch(() => {});
     retiraPublicacionsDeLaNota(note);
     marcaRetiradaPendent(note.id, false);
-    await bgSaveManager.oblida(scopeKey, note.id).catch(() => {});
     oblidaOverlay(note.id);
     showToast('Nota borrada definitivament.', 'success');
     return true;
