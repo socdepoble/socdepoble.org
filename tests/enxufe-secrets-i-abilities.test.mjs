@@ -48,6 +48,27 @@ function executaCasPhp(cas, args = [], opcionsPhp = []) {
   return JSON.parse(eixida);
 }
 
+test('C27 · diagnòstic MCP usa la identitat pública actual i el filtre, sense opcions antigues ni secrets', { skip: !PHP_BIN && 'PHP CLI no disponible' }, () => {
+  const res = executaCasPhp('c27_diagnosi_identitat_actual');
+  assert.equal(res.actual.poble, 'poble-actual');
+  assert.equal(res.actual.nom_poble, 'Gent Actual');
+  assert.equal(res.filtrat.poble, 'poble-filtrat');
+  assert.equal(res.filtrat.nom_poble, 'Gent Filtrada');
+  assert.equal(res.malformat.poble, '');
+  assert.equal(res.malformat.nom_poble, '');
+  assert.equal(res.escriptures, 0, 'el diagnòstic només llig');
+  assert.doesNotMatch(JSON.stringify(res), /c27-(?:tenant|clau)-|antic contradictori|poble-antic-contradictori/);
+});
+
+test('C27-4 · l’auditoria respecta els filtres de l’amfitrió i conserva el límit de lectura', { skip: !PHP_BIN && 'PHP CLI no disponible' }, () => {
+  const res = executaCasPhp('c27_auditoria_respecta_filtres');
+  assert.equal(res.query.suppress_filters, false, 'els filtres de WordPress continuen actius');
+  assert.equal(res.query.numberposts, 50, 'el límit no creix');
+  assert.equal(res.query.post_status, 'publish');
+  assert.deepEqual(res.query.post_type, ['post']);
+  assert.equal(res.result.elements_revisats, 0, 'el resultat respecta la resposta del filtre');
+});
+
 /* El codi PHP sense comentaris, per a les guardes estàtiques. */
 const nomesCodiPhp = (text) => text.replace(/\/\*[^]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 

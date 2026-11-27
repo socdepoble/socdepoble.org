@@ -443,7 +443,7 @@ const FUNCIONS_WP = {
   update_site_option: '2.8', wp_add_inline_script: '4.5', wp_add_inline_style: '3.3', wp_body_open: '5.2',
   wp_cache_delete: '2.0', wp_date: '5.3', wp_delete_file: '4.2', wp_delete_secret: '7.2', wp_die: '2.0.4', wp_enqueue_script: '2.1',
   wp_enqueue_style: '2.6', wp_footer: '1.5.1', wp_generate_uuid4: '4.7', wp_get_environment_type: '5.5', wp_get_nocache_headers: '2.8', wp_get_secret: '7.2',
-  wp_head: '1.2', wp_is_secrets_api_available: '7.2', wp_print_inline_script_tag: '5.7', wp_json_encode: '4.1', wp_kses: '1.0', wp_kses_post: '2.9', wp_nonce_field: '2.0.4',
+  wp_head: '1.2', wp_is_secrets_api_available: '7.2', wp_print_inline_script_tag: '5.7', wp_json_encode: '4.1', wp_strip_all_tags: '2.9.0', wp_kses: '1.0', wp_kses_post: '2.9', wp_nonce_field: '2.0.4',
   wp_parse_url: '4.7', // 4.4; amb el paràmetre $component (PHP_URL_HOST), 4.7
   wp_register_ability: '6.9', wp_register_ability_category: '6.9',
   wp_register_script: '2.1', wp_register_style: '2.6', wp_remote_post: '2.7', wp_remote_retrieve_body: '2.7',
@@ -532,7 +532,7 @@ const PHP_INTERN = new Set([
   'hash', 'hash_equals', 'hash_file', 'hash_hmac', 'header', 'headers_sent', 'hex2bin', 'html_entity_decode', 'implode', 'in_array', 'intval', 'is_array', 'is_int',
   'is_link', 'is_numeric', 'is_object', 'is_readable', 'is_scalar', 'is_string', 'json_decode', 'ksort', 'ltrim', 'max', 'method_exists', 'min', 'ob_get_clean',
   'ob_start', 'preg_match', 'preg_match_all', 'preg_replace', 'preg_replace_callback', 'preg_split', 'printf', 'range', 'rawurlencode',
-  'sodium_crypto_sign_verify_detached', 'sprintf', 'str_replace', 'strip_tags', 'strlen', 'strpos', 'strtolower', 'strtotime', 'strtr', 'substr', 'substr_count', 'time', 'trim',
+  'sodium_crypto_sign_verify_detached', 'sprintf', 'str_ireplace', 'str_replace', 'strip_tags', 'strlen', 'strpos', 'strtolower', 'strtotime', 'strtr', 'substr', 'substr_count', 'time', 'trim',
   'urldecode', 'version_compare'
 ]);
 const CLASSES_PHP = new Set(['ZipArchive', 'stdClass']);
@@ -842,7 +842,7 @@ test('readme: cap secció de la variant del directori passa del límit de paraul
   }
 });
 
-test('readme 1.1.10: el text valencià publicat a WordPress.org, sense cap afirmació que el codi desmentisca', () => {
+test('C27-4 · readme anglés de directori, sense cap afirmació que el codi desmentisca', () => {
   const readme = llig('readme.txt');
   const parts = readme.split(/^== (.+) ==$/m);
   const seccio = (nom) => parts[parts.indexOf(nom) + 1] ?? '';
@@ -850,18 +850,19 @@ test('readme 1.1.10: el text valencià publicat a WordPress.org, sense cap afirm
 
   // L'estructura i els textos publicats (trunk i tags/1.1.10 de plugins.svn.wordpress.org).
   assert.deepEqual(parts.filter((_, i) => i % 2), ['Description', 'External services', 'Link previews per route', 'Translation service', 'Privacy', 'Source code and build', 'Installation', 'Frequently Asked Questions', 'Screenshots', 'Changelog', 'Upgrade Notice']);
-  assert.equal(readme.split(/\r?\n\r?\n/)[1], 'Portal comunitari rural 100% en Valencià/Català + 5 idiomes (CA, ES, EN, EU, GL) i Traductor Apertium integrat: Xat, Mur, Mercat i Agenda en 3 passos.');
-  assert.match(seccio('Description'), /^\n+= 🌍 100% en Valencià \/ Català Natiu \+ 5 Idiomes \+ Traductor Automàtic Integrat =\n/);
+  assert.equal(readme.split(/\r?\n\r?\n/)[1], 'Embed the Sóc de Poble rural community portal: chat, village news, marketplace, events and local memory in five languages.');
+  assert.ok(seccio('Description').trim().length < 2500, 'el parser oficial no retalla la descripció');
+  assert.match(seccio('Description'), /^\n+= English Summary =\n/);
   // Deu captures publicades (assets/screenshot-1.png … screenshot-10.png), una línia per captura i en ordre.
   assert.deepEqual([...seccio('Screenshots').matchAll(/^(\d+)\. /gm)].map((m) => Number(m[1])), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   assert.match(seccio('Upgrade Notice'), /galeria de 10 captures/);
 
   // Apertium només tradueix als destins de socdepoble_enxufe_traduccio_apertium_motors(); el basc i l'alemany necessiten SDP_TRADUCCIO_URL.
   const motors = [...cosDe('includes/traduccio.php', 'socdepoble_enxufe_traduccio_apertium_motors').matchAll(/'([A-Z-]+)' => array\( 'cat\|/g)].map((m) => m[1]);
-  const codis = { Castellà: 'ES', Anglés: 'EN-GB', Francés: 'FR', Gallec: 'GL', Basc: 'EU', Alemany: 'DE' };
-  const llista = readme.match(/^\* \*\*Traductor Sobirà[^\n]*?\(\*\*([^*]+)\*\*\) utilitzant programari lliure \(Apertium/m)?.[1];
+  const codis = { Spanish: 'ES', English: 'EN-GB', French: 'FR', Galician: 'GL', Basque: 'EU', German: 'DE' };
+  const llista = readme.match(/^\* \*\*Translation:\*\* Apertium translates from Catalan into \*\*([^*]+)\*\*/m)?.[1];
   assert.ok(llista, 'la vinyeta del traductor nomena els idiomes d\'Apertium');
-  for (const idioma of llista.split(/, | i /)) assert.ok(motors.includes(codis[idioma]), `${idioma}: Apertium no té eixe parell`);
+  for (const idioma of llista.split(/, | and /)) assert.ok(motors.includes(codis[idioma]), `${idioma}: Apertium no té eixe parell`);
   // Els codis d'idioma de l'aplicació són els del selector, i cap locale de WordPress sense la seua traducció a languages/.
   for (const [, codi] of readme.matchAll(/`([a-z]{2})`/g)) assert.ok(SUPPORTED_LANGUAGES.some((l) => l.code === codi), codi);
   for (const [, locale] of readme.matchAll(/`([a-z]{2}_[A-Z]{2})`/g)) assert.ok(fs.existsSync(path.join(PLUGIN, `languages/socdepoble-${locale}.l10n.php`)), `${locale} sense traducció`);
@@ -883,16 +884,16 @@ test('readme 1.1.10: el text valencià publicat a WordPress.org, sense cap afirm
   /* T2 · D04/D10 (assalt 261101) · Amb la lectura anònima (capacitat 'dadesObertes', que l'adaptador Supabase
      exporta i la recollida del paquet crida), el paquet porta les notícies i l'agenda: el readme no ho pot negar.
      Mentre Supabase torne null per a la memòria cultural i la memòria oral, el readme diu que encara no hi són. */
-  const fraseDadesObertes = seccio('Description').match(/un paquet de dades obertes per municipi[^\n]*/)?.[0] ?? '';
+  const fraseDadesObertes = seccio('Description').match(/A municipal open-data package[^\n]*/)?.[0] ?? '';
   assert.ok(fraseDadesObertes, 'la vinyeta de les dades obertes');
   const supabaseIndex = fs.readFileSync(path.join(ARREL, 'src/data/supabase/index.js'), 'utf8');
   const supabaseDadesObertes = fs.readFileSync(path.join(ARREL, 'src/data/supabase/dadesObertes.js'), 'utf8');
   if (/export \{ llegixDadesObertes \} from '\.\/dadesObertes\.js'/.test(supabaseIndex) && /llegixDadesObertes\(\{ poble/.test(exportador)) {
-    assert.match(fraseDadesObertes, /porta les notícies i l'agenda/, 'el paquet ja porta notícies i agenda');
-    assert.doesNotMatch(fraseDadesObertes, /les notícies, l'agenda[^.]*encara no/, 'cap «encara no» per a notícies i agenda');
+    assert.match(fraseDadesObertes, /includes public news and calendar events/, 'el paquet ja porta notícies i agenda');
+    assert.doesNotMatch(fraseDadesObertes, /(?:news|calendar events) are not included yet/, 'cap «encara no» per a notícies i agenda');
   }
   if (/memoria: null,\n\s*memoriaOral: null/.test(supabaseDadesObertes)) {
-    assert.match(fraseDadesObertes, /la memòria cultural i la memòria oral encara no/, 'la memòria cultural i la memòria oral encara no s\'exporten');
+    assert.match(fraseDadesObertes, /cultural and oral memory are not included yet/, 'la memòria cultural i la memòria oral encara no s\'exporten');
   }
   /* E-05 · El paquet de dades obertes és JSON-LD, Data Package i BagIt, sense cap CSV, i
      el Mercat no hi entra (hi ha persones venedores). La federació la servix socdepoble.org:
@@ -996,7 +997,7 @@ test('readme 1.1.10: el text valencià publicat a WordPress.org, sense cap afirm
   /* G2-R05 · Un lloc en valencià (ca_valencia) baixa el paquet de ca-val: idioma.php només en recorre
      al de 'ca' si eixe fitxer ja hi és, i un lloc ca_valencia no el té. */
   assert.match(cosDe('includes/idioma.php', 'socdepoble_enxufe_fitxer_ca'), /is_readable\( \$fitxer \)/);
-  assert.match(seccio('Description'), /per als llocs en valencià, la valenciana \(ca-val\)/, 'aprovar el català no basta als llocs en valencià');
+  assert.match(seccio('Description'), /separately for Catalan \(ca\) and Valencian \(ca-val\)/, 'aprovar el català no basta als llocs en valencià');
   // G2-R06 · El readme parla de tu (ves, prem, mira), i el connector es diu connector, com a Complements.
   assert.doesNotMatch(readme, /\bvegeu\b/i);
   assert.doesNotMatch(readme, /\bextensió/i);
@@ -1296,7 +1297,7 @@ test('T5.1 · Plugin URI navegable, «Mostra els detalls» local per a l’slug 
     `l'**${t('Quick Edit')}** de la llista de **${t('Pages')}**`
   ]) assert.ok(instal.includes(text), text);
   for (const text of [`**${t('Save')}**`, `**${t('Settings')} ➔ Sóc de Poble**`, `**${t('Plugins')}**`]) assert.ok(pmf.includes(text), text);
-  assert.ok(readme.includes(`*${t('Tools')} ➔ ${t('Site Health')}*`), 'Ferramentes ➔ Salut del lloc');
+  assert.ok(readme.includes('*Tools → Site Health*'), 'la descripció anglesa nomena la ruta nativa de Salut del lloc');
   assert.doesNotMatch(readme, /Connectors >|Afegeix nou|\bExtensions\b|Afegeix una (?:extensió|pàgina)|Afegeix un bloc|Desa els canvis|\*\*Desa\*\*|\bEines\b|Paràmetres/, 'cap etiqueta d\'un altre locale');
   assert.match(readme, /Noto Sans[^\n]*SIL Open Font License 1\.1[^\n]*dist\/fonts\/OFL\.txt/, 'el crèdit de la tipografia, en una línia');
 });

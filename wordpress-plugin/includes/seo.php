@@ -142,14 +142,24 @@ function socdepoble_enxufe_seo_parametre_unic() {
 	if ( ! isset( $_SERVER['QUERY_STRING'] ) || ! is_string( $_SERVER['QUERY_STRING'] ) ) {
 		return false;
 	}
-	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- consulta crua per a aplicar el pressupost abans de descapar-la o dividir-la.
-	$consulta = $_SERVER['QUERY_STRING'];
+	// El pressupost compta bytes i separadors crus, abans de descapar o dividir.
 	// Només es declina la projecció SEO: la pàgina de l'amfitrió continua intacta.
-	if ( strlen( $consulta ) > 8192 || substr_count( $consulta, '&' ) >= 64 ) {
+	// L'offset comprova el mateix sostre de 8192 bytes, en O(1) i sense copiar res.
+	if ( isset( $_SERVER['QUERY_STRING'][8192] ) ) {
 		return false;
 	}
-	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- només es compten noms de paràmetre; res d'ací s'imprimix ni es desa.
-	$consulta = wp_unslash( $consulta );
+	// Una consulta amb controls no té projecció SEO. La validació conserva els
+	// percentatges, blancs i bytes no ASCII: no normalitza cap nom ni valor.
+	$consulta = filter_var(
+		wp_unslash( $_SERVER['QUERY_STRING'] ),
+		FILTER_VALIDATE_REGEXP,
+		array( 'options' => array( 'regexp' => '/\A[^\x00-\x1f\x7f]*\z/D' ) )
+	);
+	// wp_unslash no crea ni elimina «&»: el recompte continua sent el cru.
+	// Cap treball posterior supera 8192 bytes i mai no es dividixen 64 separadors.
+	if ( false === $consulta || substr_count( $consulta, '&' ) >= 64 ) {
+		return false;
+	}
 	$exactes  = 0;
 	foreach ( explode( '&', $consulta ) as $tros ) {
 		$nom = explode( '=', $tros, 2 )[0];

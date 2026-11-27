@@ -11,6 +11,7 @@
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'SOCDEPOBLE_ENXUFE_FITXER', dirname( __DIR__, 2 ) . '/wordpress-plugin/socdepoble-enxufe.php' );
 define( 'SOCDEPOBLE_ENXUFE_SLUG', 'socdepoble' );
+define( 'SOCDEPOBLE_ENXUFE_OPCIO', 'socdepoble_enxufe' );
 define( 'SOCDEPOBLE_ENXUFE_BUNDLE', 'dist/soc-de-poble.standalone.js' );
 define( 'SOCDEPOBLE_ENXUFE_MANIFEST', 'dist/sdp-release.json' );
 
@@ -151,6 +152,10 @@ function add_action( $hook, $cb, $prio = 10, $args = 1 ) {
 function add_filter( $hook, $cb, $prio = 10, $args = 1 ) {
 	$GLOBALS['sdp_test_hooks'][ $hook ][] = $cb;
 }
+function apply_filters( $hook, $value, ...$args ) {
+	return 'socdepoble_enxufe_config' === $hook && isset( $GLOBALS['sdp_test_config_filtre'] )
+		? $GLOBALS['sdp_test_config_filtre'] : $value;
+}
 /** Capacitats globals i, per a «cap:id», per objecte (read_post de 999 sempre denegat). */
 function current_user_can( $cap, ...$extra ) {
 	$GLOBALS['sdp_test_crides_caps'] += 1;
@@ -176,9 +181,6 @@ function update_option( $name, $value ) {
 function socdepoble_enxufe_manifest_local() {
 	return array( 'versio' => '1.1.14' );
 }
-function socdepoble_enxufe_te_bundle() {
-	return true;
-}
 function socdepoble_enxufe_node_inadequat() {
 	return false;
 }
@@ -192,6 +194,12 @@ function nocache_headers() {
 	$GLOBALS['sdp_test_nocache'] = true;
 }
 function get_posts( $args = array() ) {
+	if ( 'c27_auditoria_respecta_filtres' === $GLOBALS['cas'] ) {
+		$GLOBALS['c27_query_args'] = $args;
+		if ( isset( $args['suppress_filters'] ) && false === $args['suppress_filters'] ) {
+			return array(); // Doble explícit de posts_results: la prova nativa exercix el filtre real.
+		}
+	}
 	return array(
 		(object) array(
 			'ID'           => 42,
@@ -264,6 +272,30 @@ function sdp_test_carrega_secrets_api_wp72() {
 }
 
 $arrel_wp = dirname( __DIR__, 2 ) . '/wordpress-plugin';
+require_once $arrel_wp . '/includes/marcatge.php';
+
+if ( 'c27_diagnosi_identitat_actual' === $cas ) {
+	require_once $arrel_wp . '/includes/secrets-wp72.php';
+	require_once $arrel_wp . '/includes/traduccio.php';
+	require_once $arrel_wp . '/includes/salut.php';
+	require_once $arrel_wp . '/includes/abilities-mcp.php';
+	$GLOBALS['sdp_test_options'][ SOCDEPOBLE_ENXUFE_OPCIO ] = array(
+		'nomPoble' => '<b>Gent Actual</b>', 'poble' => 'poble-actual',
+		'tenantId' => 'c27-tenant-privat', 'api_key' => 'c27-clau-privada',
+	);
+	$GLOBALS['sdp_test_options']['socdepoble_enxufe_poble'] = 'poble-antic-contradictori';
+	$GLOBALS['sdp_test_options']['socdepoble_enxufe_nompoble'] = 'Nom antic contradictori';
+	$actual = socdepoble_enxufe_ability_diagnostica();
+	$GLOBALS['sdp_test_config_filtre'] = array(
+		'nomPoble' => '<em>Gent Filtrada</em>', 'poble' => 'poble-filtrat',
+		'tenantId' => 'c27-tenant-filtre', 'api_key' => 'c27-clau-filtre',
+	);
+	$filtrat = socdepoble_enxufe_ability_diagnostica();
+	$GLOBALS['sdp_test_config_filtre'] = array( 'nomPoble' => array( 'no escalar' ), 'poble' => array( 'no escalar' ) );
+	$malformat = socdepoble_enxufe_ability_diagnostica();
+	echo json_encode( array( 'actual' => $actual, 'filtrat' => $filtrat, 'malformat' => $malformat, 'escriptures' => $GLOBALS['sdp_test_options_writes'] ) );
+	exit( 0 );
+}
 
 if ( 'wp_antic_sense_apis' === $cas ) {
 	$GLOBALS['sdp_test_wp_version'] = '6.5';
@@ -905,6 +937,13 @@ if ( 'preimportacio_cost' === $cas ) {
 			'diferencies_text' => $diferencies_text,
 		)
 	);
+	exit( 0 );
+}
+
+if ( 'c27_auditoria_respecta_filtres' === $cas ) {
+	require_once $arrel_wp . '/includes/abilities-mcp.php';
+	$r = socdepoble_enxufe_ability_audita_a11y_privadesa( array( 'limit' => 999, 'tipus' => 'post' ) );
+	echo json_encode( array( 'query' => $GLOBALS['c27_query_args'], 'result' => $r ) );
 	exit( 0 );
 }
 

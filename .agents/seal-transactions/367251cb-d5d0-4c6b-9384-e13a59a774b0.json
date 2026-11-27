@@ -1,0 +1,22 @@
+{
+  "session": "6d8faa40-c13a-47ca-b540-59bd277580d5",
+  "operationId": "v1227-governanca-1795740030018",
+  "planHash": "7e8e3a4da0438ab2cc85a0336690f8f3a1963f85f349ebbec6d2a7c8a13c67db",
+  "beforeSeal": "2bf989ccd9e8149b8f3f35f17e39be91bec72b8165f199fa160c723e55da4783",
+  "id": "367251cb-d5d0-4c6b-9384-e13a59a774b0",
+  "files": [
+    {
+      "path": ".agents/skills/00_INDEX_SKILLS.md",
+      "before": "cce89aa8d30689bbb808e92db9f9ff5e109b4abfcfb4d0cbde7d6cd287fe702a",
+      "after": "1ce636bc16fceda6cd02c529472dafc278d69dffd6c55bdc2a9a4c86a8931beb"
+    },
+    {
+      "path": ".agents/skills/sdp-clon-loiverse/SKILL.md",
+      "before": "0af9f6d0a258ce69d61fd56b779ee1d8401bc9c58d616365ac8b3da051c92d8b",
+      "after": "208d004f961cc13532f6319a72b960d05f992d96fafd27807f6643020498ebd2"
+    }
+  ],
+  "claim": "6d8faa40-c13a-47ca-b540-59bd277580d5:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}

@@ -316,16 +316,16 @@ add_action( 'wp_abilities_api_init', 'socdepoble_enxufe_registra_abilities_mcp' 
  */
 function socdepoble_enxufe_ability_diagnostica() {
 	$manifest = socdepoble_enxufe_manifest_local();
-	$poble    = (string) get_option( 'socdepoble_enxufe_poble', '' );
-	$nom      = (string) get_option( 'socdepoble_enxufe_nompoble', '' );
+	// La mateixa identitat pública sanejada que emet l'app, amb el filtre de l'amfitrió.
+	$config   = socdepoble_enxufe_config();
 
 	return array(
 		'te_bundle'              => (bool) socdepoble_enxufe_te_bundle(),
 		'trossos_sencers'        => (bool) socdepoble_enxufe_trossos_sencers(),
 		'te_manifest'            => null !== $manifest,
 		'node_inadequat'         => (bool) socdepoble_enxufe_node_inadequat(),
-		'poble'                  => sanitize_title( $poble ),
-		'nom_poble'              => sanitize_text_field( $nom ),
+		'poble'                  => $config['poble'] ?? '',
+		'nom_poble'              => $config['nomPoble'] ?? '',
 		'proveidor_traduccio'    => socdepoble_enxufe_traduccio_proveidor_actiu(),
 		'wp_secrets_key_activa'  => socdepoble_enxufe_secrets_wp72_clau_activa(),
 		'secrets_api_disponible' => socdepoble_enxufe_secrets_wp72_disponible(),
@@ -420,7 +420,7 @@ function socdepoble_enxufe_ability_audita_a11y_privadesa( $entrada = array() ) {
 			'numberposts'      => $limit,
 			'orderby'          => 'date',
 			'order'            => 'DESC',
-			'suppress_filters' => true,
+			'suppress_filters' => false,
 		)
 	);
 
@@ -630,7 +630,12 @@ function socdepoble_enxufe_ability_text_pla( $html ) {
 		$pos    = $des_de;
 	}
 	$net .= substr( $text, $des_de );
-	return trim( strip_tags( $net ) );
+	/* Els blocs complets ja han eixit. Els prefixos residuals són obertures sense
+	 * parella: canviar-ne només el nom no altera l'eliminació de TOTES les etiquetes,
+	 * però impedix que la regex script/style del nucli recórrega el sufix per cada
+	 * obertura. Així wp_strip_all_tags conserva la semàntica i el cost lineal. */
+	$net = str_ireplace( array( '<script', '<style' ), array( '<sdp-script', '<sdp-style' ), $net );
+	return wp_strip_all_tags( $net );
 }
 
 /**

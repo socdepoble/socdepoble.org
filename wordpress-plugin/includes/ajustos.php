@@ -379,7 +379,7 @@ add_action( 'admin_init', 'socdepoble_enxufe_registra_ajustos' );
  * Text de la secció.
  */
 function socdepoble_enxufe_seccio_amfitrio() {
-	echo '<p>' . socdepoble_enxufe_etiqueta_ajustos( 'host_intro', true ) . '</p>';
+	echo '<p>' . wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'host_intro', true ) ) . '</p>';
 }
 
 /**
@@ -397,7 +397,7 @@ function socdepoble_enxufe_camp( $args ) {
 		esc_attr( $args['clau'] ),
 		esc_attr( $valor )
 	);
-	printf( '<p class="description">%s</p>', socdepoble_enxufe_etiqueta_ajustos( 'nomPoble' === $args['clau'] ? 'name_help' : 'id_help', true ) );
+	printf( '<p class="description">%s</p>', wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'nomPoble' === $args['clau'] ? 'name_help' : 'id_help', true ) ) );
 }
 
 /**
@@ -817,9 +817,24 @@ function socdepoble_enxufe_diagnosi() {
 /** Identifica les etiquetes de diagnosi, també si WordPress ja les ha traduïdes. */
 function socdepoble_enxufe_clau_diagnosi_ajustos( $valor ) {
 	$copies = socdepoble_enxufe_copies_ajustos();
-	foreach ( array( 'manifest', 'missing', 'missing_bundle', 'app_version', 'bundle_sha', 'bundle_integrity', 'data_node', 'none', 'data_mode', 'package_kind', 'development', 'release', 'environment' ) as $clau ) {
-		$angles = $copies['en'][ $clau ];
-		if ( $valor === $angles || $valor === __( $angles, 'socdepoble' ) ) {
+	// Literals extraïbles per gettext; les claus del catàleg integrat no canvien.
+	$traduits = array(
+		'manifest' => __( 'Package manifest', 'socdepoble' ),
+		'missing' => __( 'Missing (dist/sdp-release.json). Rebuild the package with npm run build:wp.', 'socdepoble' ),
+		'missing_bundle' => __( 'Missing, and the bundle is missing too.', 'socdepoble' ),
+		'app_version' => __( 'App version', 'socdepoble' ),
+		'bundle_sha' => __( 'Bundle SHA-256', 'socdepoble' ),
+		'bundle_integrity' => __( 'Bundle integrity', 'socdepoble' ),
+		'data_node' => __( 'Sealed data node', 'socdepoble' ),
+		'none' => __( 'none', 'socdepoble' ),
+		'data_mode' => __( 'Data mode', 'socdepoble' ),
+		'package_kind' => __( 'Package kind', 'socdepoble' ),
+		'development' => __( 'Development: it only works next to its local backend.', 'socdepoble' ),
+		'release' => __( 'Release: it can serve real visitors, here or in any other host.', 'socdepoble' ),
+		'environment' => __( 'Site environment', 'socdepoble' ),
+	);
+	foreach ( $traduits as $clau => $traduit ) {
+		if ( $valor === $copies['en'][ $clau ] || $valor === $traduit ) {
 			return $clau;
 		}
 	}
@@ -859,45 +874,42 @@ function socdepoble_enxufe_pagina() {
 		</div>
 		<div role="tabpanel" id="sdp-ajustos-panel" aria-labelledby="sdp-ajustos-tab-<?php echo esc_attr( $llengua ); ?>">
 			<?php if ( socdepoble_enxufe_node_inadequat() ) : ?>
-				<div class="notice notice-error inline"><p><?php echo socdepoble_enxufe_etiqueta_ajustos( 'development_warning', true ); ?></p></div>
+				<div class="notice notice-error inline"><p><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'development_warning', true ) ); ?></p></div>
 			<?php endif; ?>
 			<section class="sdp-ajustos-card">
-				<h2><?php echo socdepoble_enxufe_etiqueta_ajustos( 'slogan' ); ?></h2>
-				<p><?php echo socdepoble_enxufe_etiqueta_ajustos( 'intro', true ); ?></p>
-				<p><?php echo socdepoble_enxufe_etiqueta_ajustos( 'roots', true ); ?></p>
-				<h3><?php echo socdepoble_enxufe_etiqueta_ajustos( 'guide' ); ?></h3>
+				<h2><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'slogan' ) ); ?></h2>
+				<p><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'intro', true ) ); ?></p>
+				<p><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'roots', true ) ); ?></p>
+				<h3><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'guide' ) ); ?></h3>
 				<ol>
-					<li><h3><?php echo socdepoble_enxufe_etiqueta_ajustos( 'step1_title' ); ?></h3><p><?php echo socdepoble_enxufe_etiqueta_ajustos( 'step1', true ); ?></p></li>
-					<li><h3><?php echo socdepoble_enxufe_etiqueta_ajustos( 'step2_title' ); ?></h3><p><?php echo socdepoble_enxufe_etiqueta_ajustos( 'step2a', true ); ?></p><p><?php echo socdepoble_enxufe_etiqueta_ajustos( 'step2b', true ); ?></p></li>
-					<li><h3><?php echo socdepoble_enxufe_etiqueta_ajustos( 'step3_title' ); ?></h3><p><?php echo socdepoble_enxufe_etiqueta_ajustos( 'step3', true ); ?></p></li>
+					<li><h3><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'step1_title' ) ); ?></h3><p><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'step1', true ) ); ?></p></li>
+					<li><h3><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'step2_title' ) ); ?></h3><p><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'step2a', true ) ); ?></p><p><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'step2b', true ) ); ?></p></li>
+					<li><h3><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'step3_title' ) ); ?></h3><p><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'step3', true ) ); ?></p></li>
 				</ol>
 			</section>
 			<form class="sdp-ajustos-card" action="options.php" method="post">
 				<?php settings_fields( 'socdepoble_enxufe' ); do_settings_sections( 'socdepoble' ); ?>
-				<p class="submit"><button type="submit" name="submit" id="submit" class="button button-primary"><?php echo socdepoble_enxufe_etiqueta_ajustos( 'save' ); ?></button></p>
+				<p class="submit"><button type="submit" name="submit" id="submit" class="button button-primary"><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'save' ) ); ?></button></p>
 			</form>
-			<section class="sdp-ajustos-card"><h2><?php echo socdepoble_enxufe_etiqueta_ajustos( 'translation_title' ); ?></h2><p><?php echo socdepoble_enxufe_etiqueta_ajustos( 'translation_help', true ); ?></p></section>
+			<section class="sdp-ajustos-card"><h2><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'translation_title' ) ); ?></h2><p><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'translation_help', true ) ); ?></p></section>
 			<details class="sdp-ajustos-card">
-				<summary><?php echo socdepoble_enxufe_etiqueta_ajustos( 'diagnosis' ); ?></summary>
-				<h2><?php echo socdepoble_enxufe_etiqueta_ajustos( 'package_title' ); ?></h2>
+				<summary><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'diagnosis' ) ); ?></summary>
+				<h2><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'package_title' ) ); ?></h2>
 				<table class="widefat striped"><tbody>
 				<?php foreach ( socdepoble_enxufe_diagnosi() as $etiqueta => $valor ) : ?>
-					<tr><th scope="row"><?php $clau = socdepoble_enxufe_clau_diagnosi_ajustos( $etiqueta ); echo false === $clau ? esc_html( $etiqueta ) : socdepoble_enxufe_etiqueta_ajustos( $clau ); ?></th><td><code><?php $clau = socdepoble_enxufe_clau_diagnosi_ajustos( $valor ); echo false === $clau ? esc_html( $valor ) : socdepoble_enxufe_etiqueta_ajustos( $clau ); ?></code></td></tr>
+					<tr><th scope="row"><?php $clau = socdepoble_enxufe_clau_diagnosi_ajustos( $etiqueta ); echo false === $clau ? esc_html( $etiqueta ) : wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( $clau ) ); ?></th><td><code><?php $clau = socdepoble_enxufe_clau_diagnosi_ajustos( $valor ); echo false === $clau ? esc_html( $valor ) : wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( $clau ) ); ?></code></td></tr>
 				<?php endforeach; ?>
 				</tbody></table>
 				<?php if ( function_exists( 'socdepoble_enxufe_seccio_canal' ) ) { socdepoble_enxufe_seccio_canal(); } ?>
-				<h2><?php echo socdepoble_enxufe_etiqueta_ajustos( 'markup_title' ); ?></h2>
-				<p><?php echo socdepoble_enxufe_etiqueta_ajustos( 'markup_help', true ); ?></p>
+				<h2><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'markup_title' ) ); ?></h2>
+				<p><?php echo wp_kses_post( socdepoble_enxufe_etiqueta_ajustos( 'markup_help', true ) ); ?></p>
 				<pre><code><?php echo esc_html( socdepoble_enxufe_marcatge_de_referencia() ); ?></code></pre>
 			</details>
 		</div>
 		<?php
 		$json = wp_json_encode( $copies, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
-		if ( function_exists( 'wp_print_inline_script_tag' ) ) {
-			wp_print_inline_script_tag( $json, array( 'type' => 'application/json', 'data-sdp-copies' => '' ) );
-		} else {
-			echo '<script type="application/json" data-sdp-copies>' . $json . '</script>';
-		}
+		// API disponible des de WordPress 5.7, anterior al mínim 6.5 del connector.
+		wp_print_inline_script_tag( $json, array( 'type' => 'application/json', 'data-sdp-copies' => '' ) );
 		ob_start();
 		?>
 		(() => {
@@ -930,11 +942,7 @@ function socdepoble_enxufe_pagina() {
 		})();
 		<?php
 		$script = ob_get_clean();
-		if ( function_exists( 'wp_print_inline_script_tag' ) ) {
-			wp_print_inline_script_tag( $script );
-		} else {
-			echo '<script>' . $script . '</script>';
-		}
+		wp_print_inline_script_tag( $script );
 		?>
 	</div>
 	<?php

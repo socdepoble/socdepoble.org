@@ -285,5 +285,5 @@ test('O6 ajustos · JSON i JS passen pel punt de nonce de WordPress i funcionen 
   view.root.querySelector('[data-sdp-tab="gl"]').click();
   assertLanguage(view, 'gl', data.copies);
   assert.deepEqual(view.requests, []); assert.deepEqual(view.errors, []);
-  assert.deepEqual(php().inline_calls, [], 'el fallback sense API WP està cobert per les altres proves');
+  assert.equal(php().inline_calls.length, 2, 'el mínim WordPress 6.5 sempre oferix l’API; també s’usa sense nonce afegit');
 });

@@ -160,7 +160,15 @@ describe('seo.php · esborrany inert de l’OpenGraph de la ruta', () => {
     expect(CODI).not.toMatch(/add_rewrite_|flush_rewrite_rules|rewrite_rules|query_vars|get_query_var|add_rewrite_tag|parse_request/);
     // Del servidor només es mira la consulta crua, per a comptar el paràmetre (correcció S3): mai el camí ni l'amfitrió.
     expect(CODI).not.toMatch(/REQUEST_URI|PATH_INFO|HTTP_HOST|\$wp->|\$wp_query/);
-    expect(CODI.match(/\$_SERVER/g)).toHaveLength(3);
+    expect(CODI.match(/\$_SERVER/g)).toHaveLength(4); // La quarta lectura és només la guarda crua d'offset.
+    const unic = senseComentaris(cosDe('socdepoble_enxufe_seo_parametre_unic'));
+    const sostreCru = unic.indexOf("isset( $_SERVER['QUERY_STRING'][8192] )");
+    const descapa = unic.indexOf('wp_unslash(');
+    const separadors = unic.indexOf("substr_count( $consulta, '&' ) >= 64");
+    expect(sostreCru).toBeGreaterThanOrEqual(0);
+    expect(descapa).toBeGreaterThan(sostreCru);
+    expect(separadors).toBeGreaterThan(descapa);
+    expect(unic.indexOf('explode(')).toBeGreaterThan(separadors);
     // Correcció S1 · L'abast és la pàgina singular que porta l'App, i l'og:url no té reserva a l'arrel del lloc.
     const pagina = senseComentaris(cosDe('socdepoble_enxufe_seo_pagina_amb_app'));
     expect(pagina).toMatch(/if \( ! is_singular\(\) \) \{\n\t\treturn false;/);
@@ -447,6 +455,24 @@ describe.skipIf(!PHP)('seo.php amb PHP real (fixture sense WordPress)', () => {
     }
     // Sense cadena de consulta que mirar, no hi ha manera de saber-ho: res.
     expect(executa({ filtre: true, get: { sdp: '/mur' }, senseQuery: true }).head).toBe('');
+  });
+
+  test('C27-4 · consulta validada sense controls, amb pressupost cru abans de descapar i sense perdre els noms codificats', () => {
+    for (const control of ['\n', '\r', '\t', '\u001f', '\u007f']) {
+      const r = executa({ filtre: true, query: `sdp=/mur&a=${control}` });
+      expect(r.fila).toBeNull();
+      expect(r.head).toBe('');
+    }
+    for (const query of ['a=à&sdp=/mur', 'a=%00&sdp=/mur', 'a=1&sdp=/mur&b=2']) {
+      expect(executa({ filtre: true, query }).fila).toMatchObject({ clau: 'mur' });
+    }
+    const prefix = 'sdp=/mur&a=';
+    expect(executa({ filtre: true, query: prefix + 'x'.repeat(8192 - prefix.length) }).fila).toMatchObject({ clau: 'mur' });
+    expect(executa({ filtre: true, query: prefix + 'x'.repeat(8193 - prefix.length) }).head).toBe('');
+    expect(executa({ filtre: true, query: 'sdp=/mur&' + 'x=1&'.repeat(62) + 'x=1' }).fila).toMatchObject({ clau: 'mur' });
+    for (const query of ['sdp=/mur&a=' + '\\'.repeat(4100), 'sdp=/mur&' + 'x=1&'.repeat(64), 'sdp=/mur&%73dp=/xat']) {
+      expect(executa({ filtre: true, query }).head).toBe('');
+    }
   });
 
   /* Correcció S4 · Qualsevol ?sdp=/x ben format feia llegir i descodificar la

@@ -27,19 +27,25 @@ function esc_html($text) { return htmlspecialchars((string)$text, ENT_QUOTES, 'U
 function esc_attr($text) { return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8', false); }
 function esc_url($text) { return esc_attr($text); }
 function wp_json_encode($value, $flags = 0) { return json_encode($value, $flags | JSON_THROW_ON_ERROR); }
-// Doble opcional del punt d'extensió de WordPress 5.7+: representa un filtre
-// wp_inline_script_attributes que incorpora nonce. No carrega el nucli WP.
-if (isset($case['inline_nonce'])) {
-    function wp_print_inline_script_tag($data, $attributes = array()) {
-        $GLOBALS['inline_calls'][] = $attributes;
-        $attributes['nonce'] = $GLOBALS['case']['inline_nonce'];
-        echo '<script';
-        foreach ($attributes as $name => $value) echo ' ' . esc_attr($name) . '="' . esc_attr($value) . '"';
-        echo '>' . $data . '</script>';
-    }
+// Doble del punt d'extensió WP 5.7+, disponible en el mínim WordPress 6.5.
+// No acredita la implementació nativa: l’arnés WordPress real la comprova a banda.
+function wp_print_inline_script_tag($data, $attributes = array()) {
+    $GLOBALS['inline_calls'][] = $attributes;
+    if (isset($GLOBALS['case']['inline_nonce'])) $attributes['nonce'] = $GLOBALS['case']['inline_nonce'];
+    echo '<script';
+    foreach ($attributes as $name => $value) echo ' ' . esc_attr($name) . '="' . esc_attr($value) . '"';
+    echo '>' . $data . '</script>';
 }
 function wp_kses_post($html) {
-    return preg_replace('/<(strong|em|code)\b[^>]*>/i', '<$1>', strip_tags($html, '<strong><em><code>'));
+    // Aproximació explícita: conserva els spans del renderer i només els seus data-sdp.
+    // Cap atribut d'esdeveniment, URL o estil passa per este doble.
+    return preg_replace_callback('/<(strong|em|code|span)\b([^>]*)>/i', static function($m) {
+        if ('span' !== strtolower($m[1])) return '<' . strtolower($m[1]) . '>';
+        $attributes = '';
+        preg_match_all('/\b(data-sdp-(?:html|text))="([^"]*)"/i', $m[2], $matches, PREG_SET_ORDER);
+        foreach ($matches as $attribute) $attributes .= ' ' . strtolower($attribute[1]) . '="' . esc_attr($attribute[2]) . '"';
+        return '<span' . $attributes . '>';
+    }, strip_tags($html, '<strong><em><code><span>'));
 }
 function sanitize_text_field($value) { return trim(preg_replace('/\s+/', ' ', strip_tags($value))); }
 function sanitize_title($value) { return strtolower(preg_replace('/\s+/', '-', trim(strip_tags($value)))); }

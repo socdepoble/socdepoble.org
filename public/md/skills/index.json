@@ -371,12 +371,12 @@
     },
     {
       "name": "sdp-clon-loiverse",
-      "title": "Clonació Visual de Loiverse (El TPV Universal)",
-      "description": "Directriu arquitectònica i visual obligatòria per a desenvolupar el TPV (Mode Bar i Mode Rebost). Cal calcar la interfície de Loiverse al mil·límetre.",
+      "title": "Clonació Visual de Loyverse (El TPV Universal)",
+      "description": "Directriu arquitectònica i visual obligatòria per a desenvolupar el TPV (Mode Bar i Mode Rebost). Cal calcar la interfície de Loyverse al mil·límetre.",
       "tags": [],
       "core": false,
       "url": "/md/skills/sdp-clon-loiverse.md",
-      "bytes": 3492
+      "bytes": 3666
     },
     {
       "name": "sdp-clon-whatsapp",

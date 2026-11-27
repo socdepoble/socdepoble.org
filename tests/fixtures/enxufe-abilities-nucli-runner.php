@@ -25,6 +25,9 @@ if ( ! is_readable( $nucli . '/wp-includes/rest-api.php' ) || ! is_readable( $nu
 }
 
 define( 'ABSPATH', $nucli . '/' );
+define( 'SOCDEPOBLE_ENXUFE_OPCIO', 'socdepoble_enxufe' );
+define( 'SOCDEPOBLE_ENXUFE_FITXER', dirname( __DIR__, 2 ) . '/wordpress-plugin/socdepoble-enxufe.php' );
+define( 'SOCDEPOBLE_ENXUFE_BUNDLE', 'fixture-never-built.js' );
 
 class WP_Error {
 	public $code;
@@ -66,6 +69,8 @@ function do_action( $hook, ...$args ) {
 function add_action( $hook, $cb, $prio = 10, $args = 1 ) {
 	$GLOBALS['sdp_ganxos'][ $hook ][] = $cb;
 }
+function add_filter( $hook, $cb, $prio = 10, $args = 1 ) {
+}
 function wp_parse_args( $args, $defaults = array() ) {
 	return array_merge( $defaults, is_array( $args ) ? $args : array() );
 }
@@ -104,6 +109,9 @@ function wp_strip_all_tags( $str ) {
 function home_url( $path = '' ) {
 	return 'https://poble.example.org/' . ltrim( $path, '/' );
 }
+function plugin_dir_path( $file ) {
+	return dirname( $file ) . '/';
+}
 function wp_parse_url( $url, $component = -1 ) {
 	return parse_url( $url, $component );
 }
@@ -133,9 +141,6 @@ function get_post( $id ) {
 function socdepoble_enxufe_manifest_local() {
 	return array( 'versio' => '1.1.14' );
 }
-function socdepoble_enxufe_te_bundle() {
-	return true;
-}
 function socdepoble_enxufe_trossos_sencers() {
 	return true;
 }
@@ -163,6 +168,7 @@ if ( is_readable( $nucli . '/wp-includes/class-wp-filter-sentinel.php' ) ) {
 	require $nucli . '/wp-includes/class-wp-filter-sentinel.php';
 }
 require $nucli . '/wp-includes/abilities-api/class-wp-ability.php';
+require dirname( __DIR__, 2 ) . '/wordpress-plugin/includes/marcatge.php';
 require dirname( __DIR__, 2 ) . '/wordpress-plugin/includes/abilities-mcp.php';
 
 $GLOBALS['sdp_avisos']    = array();

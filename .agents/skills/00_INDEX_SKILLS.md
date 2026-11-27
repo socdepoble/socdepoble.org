@@ -44,7 +44,7 @@ Font executiva única: `.agents/skills/`. Este índex només referencia les font
 - [[sdp-app-grid-shell/SKILL|sdp-app-grid-shell]]: Lògica visual i de comportament del AppGridShell i UniversalWorkspace. Comportament de les barres, icones i redimensionament.
 - [[sdp-calendari-agricola/SKILL|sdp-calendari-agricola]]: Especificació de producte i regles de desenvolupament per al Calendari Agrícola de tomaques i cultius.
 - [[sdp-casos-us-essencials/SKILL|sdp-casos-us-essencials]]: Consulta els casos d’ús rurals del producte abans de desenvolupar models de dades, navegació o targetes que els hagen de suportar.
-- [[sdp-clon-loiverse/SKILL|sdp-clon-loiverse]]: Directriu arquitectònica i visual obligatòria per a desenvolupar el TPV (Mode Bar i Mode Rebost). Cal calcar la interfície de Loiverse al mil·límetre.
+- [[sdp-clon-loiverse/SKILL|sdp-clon-loiverse]]: Directriu arquitectònica i visual obligatòria per a desenvolupar el TPV (Mode Bar i Mode Rebost). Cal calcar la interfície de Loyverse al mil·límetre.
 - [[sdp-clon-whatsapp/SKILL|sdp-clon-whatsapp]]: Referent visual de WhatsApp per al xat, ajustos i interaccions equivalents; conserva els contractes propis de dades i seguretat de Sóc de Poble.
 - [[sdp-estudi-mercat/SKILL|sdp-estudi-mercat]]: Protocol per a la realització d'estudis de mercat i anàlisi de la competència, enfocat a extreure conclusions arquitectòniques i estratègiques.
 - [[sdp-importacio-editorial/SKILL|sdp-importacio-editorial]]: Tractor cognitiu per a importar, transformar i millorar notícies, esdeveniments, cursos i cròniques des de WordPress, Blogger i webs municipals cap a la maquetació Pedra Seca (UniversalCard + UniversalPage).
