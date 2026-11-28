@@ -14,7 +14,7 @@ import { BarreraDelTrosAccessori, lazyRouteRenovable } from '../../apps/platafor
 import { DefaultItemCard, UniversalWorkspace } from '../../components/universal/workspace';
 import { useDocumentViu } from '../../components/universal/TargetaViva.jsx';
 import { useToast } from '@/components/universal/NotificationContext.jsx';
-import { teCapacitat } from '../../data/backendPort.js';
+import { getBackendConfigurat, teCapacitat } from '../../data/backendPort.js';
 import { normalizeBackendConfig } from '../../config/backendConfig.js';
 import { estatDeConnexio, etiquetaDeConnexio } from '../../components/universal/connexio/estatConnexio.js';
 import { useEnLinia } from '../../components/universal/connexio/useEnLinia.js';
@@ -494,6 +494,12 @@ function PerfilManagerInner({ config, aplicacions, preferides, vista = null, rec
 
 const SENSE_NODES_DE_MES = Object.freeze([]);
 
+/* v1.2.28 · C8 Gauntlet · Si el port diu que hi ha un backend configurat; en el dubte, no (mai un verd per
+   error, estatConnexio.js). */
+function teBackendConfigurat(config) {
+  try { return getBackendConfigurat(config || {}) === true; } catch { return false; }
+}
+
 /**
  * `aplicacions` (opcional): les utilitats d'este node. Per defecte, les
  * d'aplicacions.js; una instància federada hi pot passar les seues.
@@ -511,7 +517,10 @@ export default function PerfilShell({ aplicacions = APLICACIONS, nodes = SENSE_N
     [externalConfig],
   );
   const nomPoble = externalConfig?.nomPoble;
-  const estatConnexio = estatDeConnexio({ modeRemot, status, enLinia });
+  /* v1.2.28 · C8 Gauntlet · El mateix que la franja (App.jsx): sense backend configurat (arrencada sense .env)
+     el contingut arriba 'ready' del catàleg seed, sense cap servidor, i el verd demana també el backend
+     configurat, preguntat al port. Només en 'ready': «Connectant…» i «Sense connexió» no canvien. */
+  const estatConnexio = estatDeConnexio({ modeRemot: modeRemot && (status !== 'ready' || teBackendConfigurat(externalConfig)), status, enLinia });
   const etiquetaConnexio = etiquetaDeConnexio(t, estatConnexio);
   /* Fase C (punt 9) · El nom de «Veure fitxa pública», per l'i18n; sense
      traductor (una peça muntada sola), el del Mestre. */

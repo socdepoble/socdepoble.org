@@ -60,7 +60,8 @@ vi.mock('../../components/universal/UniversalPage', () => ({
   ),
 }));
 vi.mock('@/components/universal/NotificationContext.jsx', () => ({ useToast: () => ({ showToast: m.toast }) }));
-vi.mock('../../data/backendPort.js', () => ({ teCapacitat: (cap) => m.caps.has(cap) }));
+/* v1.2.28 · C8 Gauntlet · getBackendConfigurat: el verd de «Els nodes» demana també el backend configurat. */
+vi.mock('../../data/backendPort.js', () => ({ teCapacitat: (cap) => m.caps.has(cap), getBackendConfigurat: (cfg) => m.backendConfigurat(cfg) }));
 /* Ordre del Mestre (261021, tasca 7) · «La pàgina» d'un agent és la FitxaPublica de /iaia (PerfilPublicSection.iaia.test.jsx). */
 vi.mock('./PerfilPublicSection.jsx', () => ({ PaginaDeLAgent: ({ identitat }) => <p>{`pàgina de ${identitat.nom}`}</p> }));
 import PerfilShell, * as modulShell from './PerfilShell.jsx';
@@ -86,6 +87,7 @@ beforeEach(() => {
   m.estatHistorial = null;
   m.errorIdentitats = null;
   m.caps = new Set();
+  m.backendConfigurat = vi.fn(() => true);
   m.actor = null; m.params = new URLSearchParams(); m.sessio = null;
   m.ui = { externalConfig: { tenantId: '00000000-0000-4000-8000-000000000000' } };
   m.perfil = {
@@ -665,6 +667,19 @@ test('T9 · «Els nodes» sense amfitrió (socdepoble.org): només Sóc de Poble
   expect(fills[0].querySelector('strong').textContent).toBe('Sóc de Poble');
   expect(fills[0].querySelector('.sdp-pilot').getAttribute('data-estat')).toBe('desconnectat');
   expect(fills[0].querySelector('.sr-only').textContent).toBe('Sense connexió');
+});
+
+/* v1.2.28 · C8 Gauntlet · Sense backend configurat (arrencada sense .env), C8-d recau en el catàleg seed i el
+   contingut arriba 'ready' sense cap servidor: «Els nodes» no pot dir «Connexió activa». */
+test('T9 · «Els nodes» sense backend configurat: el contingut és «ready» però el pilot diu «Sense connexió», mai verd', () => {
+  m.backendConfigurat = vi.fn(() => false);
+  m.ui = { externalConfig: { tenantId: '00000000-0000-4000-8000-000000000000', nomPoble: 'Gent de la Torre', dataMode: 'remote' }, status: 'ready' };
+  render(<PerfilShell />);
+  const { container } = render(m.workspace.renderDetail({ item: item('jo-nodes') }));
+  const fills = [...container.querySelectorAll('ul.sdp-llista-nodes > li')];
+  expect(fills[0].querySelector('.sdp-pilot').getAttribute('data-estat')).toBe('desconnectat');
+  expect(fills[0].querySelector('.sr-only').textContent).toBe('Sense connexió');
+  expect(m.backendConfigurat).toHaveBeenCalledWith(expect.objectContaining({ dataMode: 'remote' }));
 });
 
 test('T9 · una instància federada hi pot afegir nodes, que mai són actius', () => {

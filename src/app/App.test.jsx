@@ -1431,6 +1431,21 @@ test('T7 · groc: si el contingut del servidor no carrega, «Sense connexió», 
   }, MEMORIA_REMOTA, { loadCoreContent: async () => { throw new Error('Servidor caigut'); } });
 });
 
+/* v1.2.28 · C8 Gauntlet · Sense backend configurat (una arrencada sense .env: C8-d fa recaure loadCoreContent
+   en el catàleg seed), el contingut arriba 'ready' però darrere no hi ha cap servidor: mai verd. La pregunta
+   va pel port (getBackendConfigurat, mètode del contracte nucli), no per cap clau de Supabase. */
+test('T7 · sense backend configurat, el catàleg de reserva arriba «ready» però la franja diu «Sense connexió», mai verd', async () => {
+  vi.stubGlobal('innerWidth', 1023);
+  const configurat = vi.fn(() => false);
+  await muntaSenseSessio('/pagina-de-lamfitrio', async () => {
+    const main = await screen.findByRole('main');
+    await esperaText(main, `Sense connexió amb el node de ${NOM}`);
+    expect(franjaDe(main).querySelector('.sdp-pilot').getAttribute('data-estat')).toBe('desconnectat');
+    expect(main.textContent).not.toContain('Connectat al node');
+    expect(configurat).toHaveBeenCalledWith(expect.objectContaining({ dataMode: 'remote', nomPoble: NOM }));
+  }, MEMORIA_REMOTA, { getBackendConfigurat: configurat });
+});
+
 test('T7 · el dispositiu es queda sense xarxa: la franja passa a «Sense connexió» sense recarregar, i torna', async () => {
   vi.stubGlobal('innerWidth', 1023);
   await muntaSenseSessio('/pagina-de-lamfitrio', async () => {

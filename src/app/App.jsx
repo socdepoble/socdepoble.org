@@ -23,7 +23,7 @@ import { IAIA_ID } from '../data/identitatsSeed.js';
 import { carregaDiccionari, createTranslator, getSectionLabels } from '../config/i18n';
 import { normalizeBackendConfig } from '../config/backendConfig.js';
 import { aterratgeDespresDEntrar, esRutaDEntrada, rutaDEntrada } from '../config/rutaEntrada.js';
-import { recullTornadaOAuth } from '../data/backendPort.js';
+import { getBackendConfigurat, recullTornadaOAuth } from '../data/backendPort.js';
 import { CODI_ENTRADA } from '../data/errorsBackend.js';
 import {
   EVENT_ADRECA_DE_RECUPERACIO, EVENT_ENLLAC_DACCES_INSERVIBLE, anunciaEnllacDeRecuperacio, hiHaAdrecaDeRecuperacio,
@@ -382,6 +382,12 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
   );
 });
 
+/* v1.2.28 · C8 Gauntlet · Si el port diu que hi ha un backend configurat. En el dubte (cap adaptador encara,
+   o una configuració que no valida), no: mai un verd per error (estatConnexio.js). */
+function teBackendConfigurat(config) {
+  try { return getBackendConfigurat(config || {}) === true; } catch { return false; }
+}
+
 function AppShell({ children, mobileNav }) {
   const [containerWidth, setContainerWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -492,7 +498,14 @@ function AppShell({ children, mobileNav }) {
     [externalConfig]
   );
   const enLinia = useEnLinia();
-  const estatNode = estatDeConnexio({ modeRemot, status, enLinia });
+  /* v1.2.28 · C8 Gauntlet · Sense backend configurat (una arrencada sense .env), loadCoreContent recau en el
+     catàleg seed i el contingut arriba 'ready' sense cap servidor darrere: el verd demana també el backend
+     configurat, preguntat al port (getBackendConfigurat, contracte nucli). Només quan l'estat és 'ready':
+     el «Connectant…» i el «Sense connexió» no canvien, i l'adaptador ja hi és (main.jsx no espera arrenca).
+     I només amb nomPoble: sense amfitrió no hi ha franja, i cap pregunta de més al port (App.appsLocals
+     fixa el conjunt exacte de crides). */
+  const ambServidor = modeRemot && (status !== 'ready' || !nomPoble || teBackendConfigurat(externalConfig));
+  const estatNode = estatDeConnexio({ modeRemot: ambServidor, status, enLinia });
   const textNode = nomPoble ? textDelNode(t, nomPoble, estatNode) : '';
   const etiquetesFranja = useMemo(() => etiquetesDeLaFranja(t), [t]);
 
