@@ -439,6 +439,9 @@ export const EXCLOSES = Object.freeze({
     .map((src) => [src, 'làmina del llibre «Què dinem?» (receptari amb permís d’ús): no és cap foto de l’Arxiu'])),
   '/assets/uploads/patrimoni/que-dinem/p090-social-1200x630.jpg': 'targeta social (OpenGraph) de /page/receptes: només per al <head>',
   '/assets/uploads/patrimoni/portada_que_dinem_muro.webp': 'portada del llibre «Què dinem?» (receptari amb permís d’ús): no és cap foto de l’Arxiu',
+  /* v1.2.28 · C5 · La Hero 16:9 de la portada unificada d'Arbres: un retall de la portada original de 2007, que ja és al
+     registre de l'import (/assets/importacio-wp/wp-bbea29b1a5ee6a107f93e5e8-1eda742e92b4501f.jpg). */
+  '/assets/uploads/patrimoni/arbres-monumentals-portada-2007-16x9.webp': 'portada del Catàleg d’Arbres de 2007 (Pedro Ferrer Rodriguez amb l’Associació El Rentonar, amb permís d’ús), retall 16:9 de /assets/importacio-wp/wp-bbea29b1a5ee6a107f93e5e8-1eda742e92b4501f.jpg: no és cap foto de l’Arxiu',
   /* P0-108 + P0-111 · Catàleg d’Arbres Emblemàtics i Monumentals de La Torre de les Maçanes
      (Associació El Rentonar · estudi tècnic de Pedro Ferrer Rodriguez, 2007–2020): fotografies
      documentals del llibre catalogat a /page/arbres-monumentals amb permís d’ús, tractades com
