@@ -69,6 +69,12 @@ describe('la resolució generada casa amb el llibre', () => {
     expect(grossos).toEqual([]);
   });
 
+  test('Gauntlet v1.2.28 · els noms visibles dels productes són valencians normatius (sense «pastelera» ni «ensaladilla»)', () => {
+    expect(PRODUCTES_REBOST_REFERENCIA.filter((p) => /pastelera|ensaladilla/i.test(p.nom)).map((p) => p.nom)).toEqual([]);
+    expect(productes.get('reb-crema-pastelera').nom).toBe('Crema pastissera per a farcir');
+    expect(productes.get('reb-verdures-variades').nom).toBe('Verdura variada d’olla o per a amanida russa');
+  });
+
   test('el carregador diferit porta el literal de la Nevera i torna la resolució només si les línies casen', async () => {
     const font = readFileSync('src/data/menjarIBeure/rebostReferencia.js', 'utf8');
     expect(font).toContain("const importaReferencia = import.meta.env.VITE_SDP_APP_NEVERA !== '0'\n  ? () => import('./rebostReferencia.generated.js')\n  : null;");

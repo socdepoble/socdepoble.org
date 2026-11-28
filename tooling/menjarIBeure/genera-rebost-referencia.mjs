@@ -79,6 +79,12 @@ const CORRECCIONS = [
   ['bescuit-d-ametla', 'Sagí (per a refregar el motle)', [['reb-sagi-porc', 10, 'g', 'estimacio_4_racions']], 'Refregar un motle no són 100 g de sagí: una nou.']
 ];
 
+/* Gauntlet v1.2.28 · Noms visibles en valencià normatiu: [id, nom de la proposta, nom que es pinta]. L'id no canvia. */
+const NOMS = [
+  ['reb-crema-pastelera', 'Crema pastelera per a farcir', 'Crema pastissera per a farcir'],
+  ['reb-verdures-variades', 'Verdura variada d’olla o ensaladilla', 'Verdura variada d’olla o per a amanida russa']
+];
+
 /* ---------- Productes ---------- */
 const mercadona = new Map(PRODUCTES_MERCADONA.map((p) => [p.id, p]));
 const nous = new Set(font.productesNousPerAfegirAlRebost.map((p) => p.id));
@@ -91,8 +97,10 @@ const productes = font.productesCanoniquesCuina.map((p) => {
     if (botiga.preuUnitariCentims !== p.preuUnitariCentims || botiga.unitatPreuUnitari !== p.unitatPreuUnitari) falla(`${p.id}: el preu no és el del catàleg conservat.`);
   }
   if (!['aliment', 'estri'].includes(p.tipus)) falla(`${p.id}: tipus ${p.tipus}`);
+  const nomNormatiu = NOMS.find(([id]) => id === p.id);
+  if (nomNormatiu && nomNormatiu[1] !== p.nom) falla(`${p.id}: el nom de la proposta ha canviat («${p.nom}»); revisa NOMS.`);
   return {
-    id: p.id, nom: p.nom, categoriaId: p.categoriaId, tipus: p.tipus,
+    id: p.id, nom: nomNormatiu ? nomNormatiu[2] : p.nom, categoriaId: p.categoriaId, tipus: p.tipus,
     preuUnitariCentims: p.preuUnitariCentims, unitatPreuUnitari: p.unitatPreuUnitari,
     origen: p.origen, tall: p.tall,
     ...(p.referenciaMercadonaId ? { referenciaBotiga: p.referenciaMercadonaId } : {}),
@@ -132,6 +140,7 @@ for (const recepta of RECEPTES_QUE_DINEM) {
     });
   });
 }
+for (const [id] of NOMS) if (!perId.has(id)) falla(`Nom sense producte: ${id}`);
 for (const [slug, literal] of CORRECCIONS) {
   if (!correccionsAplicades.some((x) => x.slug === slug && x.linia === literal)) falla(`Correcció sense aplicar: ${slug} · ${literal}`);
 }
