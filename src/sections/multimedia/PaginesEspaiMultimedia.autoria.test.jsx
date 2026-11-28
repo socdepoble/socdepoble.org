@@ -96,3 +96,21 @@ test('absence of a real publication date survives reading clock changes', () => 
   view.rerender(<MemoryRouter rutaInicial="/multimedia"><FitxaWeb item={{ ...source(), created_at: null, autor: 'Pepa' }} espai={espai} /></MemoryRouter>);
   expect([current().time, current().date, current().dateTime]).toEqual(['', '', '']);
 });
+
+/* v1.2.28 · C3 (IDEA-395, Llei Fractal) · La portada de l'Arxiu visual i cada galeria porten a la barra taronja la
+   data real del mitjà més recent que mostren; sense cap data, cap (no se n'inventa). */
+test('v1.2.28 · portada i galeria: la data real del mitjà més recent, i cap sense dates', async () => {
+  const { PortadaMultimedia, VistaGaleria } = await import('./PaginesEspaiMultimedia.jsx');
+  const { dataUltimaPublicacio } = await import('../../components/universal/dataUltimaPublicacio.js');
+  const totes = [{ id: 'a', created_at: '2026-07-01T10:00:00Z' }, { id: 'b', created_at: '2026-08-02T10:00:00Z' }, { id: 'c' }];
+  const base = { ...espai, gestor: { font: null, volumObert: true }, cataleg: { totes, deLaIaia: [], grupsMes: [] }, navega: () => {} };
+  render(<MemoryRouter rutaInicial="/multimedia"><PortadaMultimedia espai={base} /></MemoryRouter>);
+  expect(current()).toMatchObject(dataUltimaPublicacio(totes));
+  expect(current().date).toBe(dataHoraDeBarra({ creat: '2026-08-02T10:00:00Z' }).date);
+  cleanup();
+  render(<MemoryRouter rutaInicial="/multimedia"><VistaGaleria categoria="arxiu" espai={{ ...base, membresDe: () => [totes[0], totes[2]], etiquetaDe: () => 'Arxiu' }} /></MemoryRouter>);
+  expect(current().date).toBe(dataHoraDeBarra({ creat: '2026-07-01T10:00:00Z' }).date);
+  cleanup();
+  render(<MemoryRouter rutaInicial="/multimedia"><VistaGaleria categoria="arxiu" espai={{ ...base, membresDe: () => [totes[2]], etiquetaDe: () => 'Arxiu' }} /></MemoryRouter>);
+  expect([current().time, current().date, current().dateTime]).toEqual(['', '', '']);
+});

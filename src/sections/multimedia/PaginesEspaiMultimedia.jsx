@@ -40,6 +40,7 @@ import { useCoreContent } from '../../app/contexts/CoreContentContext';
 import { UniversalPage } from '../../components/universal/UniversalPage';
 import { Boto, PillToggle, Taula } from '../../components/PedraSeca/index.js';
 import { COPYRIGHT_SDP, dataHoraDeBarra } from '../../components/universal/editorial.js';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { gestionaTeclaGraella } from '../../components/universal/workspace/navegacioTeclat.js';
 import { resolRecursPropi } from '../../config/assetResolver.js';
 import { objecteDe, rutaConnectarObjecte } from '../../config/navigation.js';
@@ -224,6 +225,8 @@ export function PortadaMultimedia({ espai }) {
       showLogos
       traduccio={false}
       refTitol={espai.refTitol}
+      /* v1.2.28 · C3 (IDEA-395) · La data real del mitjà més recent de l'arxiu web (cap si cap no en porta). */
+      {...dataUltimaPublicacio(cataleg.totes)}
       /* Amb una font oberta, el panell porta «Diagnòstic de «nom»»: cap slug local a ?seccio=. */
       seccioALaUrl={!gestor.font}
     >
@@ -266,6 +269,8 @@ export function VistaGaleria({ espai, categoria }) {
       /* Gauntlet 261030 (Fase 3, TC3.2) · Traduir només si totes les imatges
          que es veuen són públiques (la Cronologia, totes les publicades). */
       traduccio={totsPublics(categoria === GALERIA_CRONOLOGIA ? cataleg.totes : membres)}
+      /* v1.2.28 · C3 (IDEA-395) · La data real de la imatge més recent de la galeria que es veu. */
+      {...dataUltimaPublicacio(categoria === GALERIA_CRONOLOGIA ? cataleg.totes : membres)}
     >
       <div ref={adoptaEstilsDiferits} className="sdp-espai-multimedia__cos">
         <GaleriaWeb espai={espai} categoria={categoria} membres={membres} />
