@@ -406,3 +406,17 @@ test('T71 · absent: un perfil, /disseny, una ruta estranya o un element de secc
     expect(result.current).toMatchObject({ tipus: null, item: null, page: null, targeta: null, estat: 'absent' });
   }
 });
+
+/* Gauntlet v1.2.28 · VER-9 (Onada 2) · El descriptor d'un perfil porta ara la seua ruta pública, i /iaia (la
+   fitxa de la IAIA) és també una ruta vella del manifest per a paginaDeText.js: cap origen de perfil no es
+   pot fer passar per «L'Ànima de la IAIA» a la mini-targeta de Connectar ni a ConnexioDetall. */
+test('VER-9 · un origen de perfil (ia, persona, entitat) a /iaia no és mai la pàgina del manifest', () => {
+  for (const objecte of ['ia', 'persona', 'entitat']) {
+    for (const origen of [{ sectionId: 'perfil', objecte, ruta: '/iaia' }, { objecte, ruta: '/iaia' }]) {
+      const { result } = renderHook(() => useOriginalDeConnexio(origen));
+      expect(result.current, JSON.stringify(origen)).toMatchObject({ tipus: null, page: null, pageKey: null, targeta: null, estat: 'absent' });
+    }
+  }
+  // La pàgina de text, en canvi, continua resolent-se (objecte 'pagina' o cap objecte).
+  expect(renderHook(() => useOriginalDeConnexio({ objecte: 'pagina', ruta: '/iaia' })).result.current).toMatchObject({ tipus: 'pagina', pageKey: 'anima' });
+});
