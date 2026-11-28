@@ -333,6 +333,9 @@ function estabilitza(rebuts, previ) {
 /* T7a (261104) · xat-ux-a11y-05: `senseSessio` (XatSection, el Xat de mostra)
    amaga «Envia l’esborrany al Bloc de Notes» de la IAIA: sense sessió, crear
    la nota falla sempre. Per defecte fals: el de sempre. */
+/* v1.2.28 · C1 · Quant de temps després d'un enviament d'ací un missatge teu ja confirmat encara és «el que acabes d'enviar». */
+const MS_ENVIAMENT_RECENT = 60_000;
+
 export default function Conversa({
   initialText = '', clauEsborrany = null, fil, messages: missatgesRebuts, onSendMessage, onSendMedia = null, configAdjunts, usuariAdjunts, onBack, onEnviaAlBloc, onCopia,
   hiHaMes, carregantMes, onCarregaMes, esperaAntics = null, onReintenta, onDescarta, onMarcaVist, locale, t,
@@ -476,6 +479,10 @@ export default function Conversa({
      escrit: es queda al fons, i el separador, al seu lloc (#1). */
   const posicionadaRef = useRef(false);
   const teuEnEsperaRef = useRef(false);
+  /* v1.2.28 · C1 · L'últim enviament fet des d'esta conversa (text, adjunt o reenviament): només el que acabes
+     d'enviar d'ací et porta al fons; un missatge teu ja confirmat d'un altre aparell no t'arrossega. */
+  const darrerEnviamentRef = useRef(0);
+  const marcaEnviament = useCallback(() => { darrerEnviamentRef.current = Date.now(); }, []);
   /* Les pàgines d'historial demanades per a arribar al primer no llegit, i
      el seq més baix que hi havia en demanar l'última (#4). */
   const enrereRef = useRef({ pagines: 0, minim: undefined });
@@ -671,7 +678,8 @@ export default function Conversa({
         apuntaVist(vistRef.current, ol);
       }
       if (canvi.nous.length) {
-        const teu = canvi.nous.some((m) => m?.sender === 'me');
+        const recent = Date.now() - darrerEnviamentRef.current < MS_ENVIAMENT_RECENT;
+        const teu = canvi.nous.some((m) => m?.sender === 'me' && (m.seq == null || m.estatEnviament === 'pendent' || recent));
         if (teu && !posicionadaRef.current) teuEnEsperaRef.current = true;
         if (teu || aBaixRef.current) {
           ol.scrollTop = ol.scrollHeight;
@@ -1007,6 +1015,7 @@ export default function Conversa({
       : null;
     let enviat = false;
     let idPropi = null;
+    marcaEnviament();
     try {
       const enviats = citat?.id != null ? await onSendMessage(fil, value, { respostaA: citat.id }) : await onSendMessage(fil, value);
       /* XatContext torna [definitiu]: el mateix id que el pendent. */
@@ -1033,7 +1042,7 @@ export default function Conversa({
        de sempre (RESPOSTA_IAIA). */
     if (!enviat) return;
     encuaRespostaLocal(value, idPropi, previs);
-  }, [text, resposta, fil, onSendMessage, clauEsborrany, cortesiaIAIA, encuaRespostaLocal, onEscrivint]);
+  }, [text, resposta, fil, onSendMessage, clauEsborrany, cortesiaIAIA, encuaRespostaLocal, onEscrivint, marcaEnviament]);
 
   const enviaPreguntaRapida = useCallback(async (preguntaSuggerida) => {
     const value = String(preguntaSuggerida ?? '').trim();
@@ -1047,6 +1056,7 @@ export default function Conversa({
       ? new Set((establesRef.current?.llista || [])
         .filter((m) => m?.sender === 'me' && m.id != null && String(m.text ?? '').trim() === value).map((m) => String(m.id)))
       : null;
+    marcaEnviament();
     try {
       const enviats = await onSendMessage(fil, value);
       if (Array.isArray(enviats) && enviats.length === 0) return;
@@ -1055,7 +1065,7 @@ export default function Conversa({
     } catch {
       canviaText(value);
     }
-  }, [potRespondre, onSendMessage, canviaText, cortesiaIAIA, fil, encuaRespostaLocal]);
+  }, [potRespondre, onSendMessage, canviaText, cortesiaIAIA, fil, encuaRespostaLocal, marcaEnviament]);
 
   const enviaEsborranyIAIA = useCallback(async (preguntaText, respostaText) => {
     if (creantNota || typeof onEnviaAlBloc !== 'function') return;
@@ -2071,8 +2081,11 @@ export default function Conversa({
           onTextOrfe={(orfe) => canviaText(text.trim() ? `${text}\n\n${orfe}` : orfe)}
           onEnvia={async (conversa, adjunt, opcions) => {
             let resultat;
+            marcaEnviament();
             try {
               resultat = await onSendMedia(conversa, { ...adjunt, respostaA: resposta?.id || null }, opcions);
+              /* La pujada pot tardar: el missatge arriba quan acaba, i compta des d'ací. */
+              marcaEnviament();
             } catch (error) {
               /* E3 (G2-A-doctr-01) · Un adjunt parat per un canvi de clau (el motor llança amb el
                  codi) porta l'alerta al moment; ControlsAdjunt en pinta l'error com sempre. */
@@ -2197,6 +2210,7 @@ export default function Conversa({
             if (typeof onReenviaMissatge === 'function') {
               onReenviaMissatge(lotReenvia.missatges, [desti]);
             } else if (desti && String(desti.id) === String(fil?.id) && textEnviar) {
+              marcaEnviament();
               onSendMessage?.(fil, textEnviar);
             } else if (desti?.id != null) {
               /* D-REENVIA, opció (b) (integració v1.2.25, Guàrdia #7 de MarIA, Pla 261125_0321 §6) ·
