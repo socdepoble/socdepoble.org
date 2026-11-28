@@ -15,11 +15,12 @@ import {
 
 const ARREL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('gauntlet-71-rutes-cdp: cobrix exactament les 73 rutes canòniques de Consola Zero (R32.86 hi afig /cada-cosa-al-seu-lloc i /joc-taxonomia) més /page/guia i les 6 micro-apps', () => {
+test('gauntlet-71-rutes-cdp: cobrix exactament les 75 rutes canòniques de Consola Zero (R32.86 hi afig /cada-cosa-al-seu-lloc i /joc-taxonomia; v1.2.28, /agenda i /events) més /page/guia i les 6 micro-apps', () => {
   const rutesJson = JSON.parse(fs.readFileSync(path.join(ARREL, 'tooling/gates/consola-zero.rutes.json'), 'utf8'));
   const { canoniques, totes } = llistaRutesCompleta(rutesJson);
-  assert.equal(canoniques.length, 73);
-  assert.equal(totes.length, 80);
+  /* v1.2.28 · C4 · IDEA-412 · /agenda i /events (redireccions a /calendari) entren a Consola Zero. */
+  assert.equal(canoniques.length, 75);
+  assert.equal(totes.length, 82);
   for (const extra of EXTRA_ROUTES) {
     assert.ok(totes.includes(extra), `Falta la ruta extra ${extra}`);
   }
