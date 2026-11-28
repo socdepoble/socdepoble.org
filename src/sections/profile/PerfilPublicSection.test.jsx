@@ -381,7 +381,14 @@ test('T43 · qui administra una entitat (pertinença) veu «Edita la fitxa» cap
   mocks.identitat.actor = { tipus: 'persona', id: 'u-1', nom: 'Pepa' };
   render(<PerfilPublicSection agents={mocks.agents} />);
   await screen.findByRole('heading', { level: 1, name: 'Forn de la Torre' });
-  fireEvent.click(screen.getByRole('button', { name: 'Edita la fitxa' }));
+  /* v1.2.28 · C4 · IDEA-412 · Un sol llapis ✏️, a la barra blava just davant de CONNECTAR; cap «Edita la fitxa» al
+     cos de la fitxa (la fila d'accions només porta «Actua com a»). */
+  const edita = screen.getByRole('button', { name: 'Edita la fitxa' });
+  expect(screen.getAllByRole('button', { name: 'Edita la fitxa' })).toHaveLength(1);
+  expect(edita.closest('.bar-blue-right')).not.toBeNull();
+  expect(edita.closest('.bar-blue-right').querySelector('.btn-connectar')).not.toBeNull();
+  expect(edita.closest('.sdp-alerta__accions')).toBeNull();
+  fireEvent.click(edita);
   expect(mocks.navigate).toHaveBeenLastCalledWith('/el-meu-perfil?organitzacio=o-1');
   /* Canviar d'identitat és un botó a banda, mai un efecte d'editar. */
   expect(mocks.identitat.setActor).not.toHaveBeenCalled();

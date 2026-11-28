@@ -24,7 +24,7 @@
  *     de l'organització només ix si l'ha fet públic, amb un mailto validat.
  */
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Bot, Contact, Flag, MessageCircle, PencilLine, UserCheck } from 'lucide-react';
+import { Bot, Contact, Flag, MessageCircle, UserCheck } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from '../../app/contexts/RouterContext';
 import { useIdentitat } from '../../app/contexts/IdentitatContext.jsx';
 /* Gauntlet 261025_0545 (CUR-01) · Qui mira: la persona i l'entrada de la
@@ -692,6 +692,11 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
   const rutaEdita = administra
     ? rutaFitxaOrganitzacio(membership.id)
     : (perfil.esIA ? rutaFitxaOrganitzacio(perfil.id) : '/el-meu-perfil');
+  /* v1.2.28 · C4 · IDEA-412 (ordre del Mestre, 261128_0013: «l'acció d'editar va sempre i únicament com a icona
+     de llapis ✏️ a la barra blava superior, just al costat esquerre del botó CONNECTAR», fora «Edita la fitxa» del
+     cos) · El mateix permís de sempre (la fitxa pròpia o una organització que administres, i no dins del Perfil,
+     ambEdita) ara encén el llapis de la barra blava (UniversalPage → PageFrame → BarraBlava), com a /projecte. */
+  const potEditarLaFitxa = ambEdita && (perfil.propietari || administra);
   const correuPublic = esOrganitzacio ? String(perfil.correu || '').trim() : '';
   const mailto = correuPublic ? enllacMailto(correuPublic) : null;
   const adrecesFedivers = perfil.mastodon || perfil.fedivers || perfil.identitatFederada
@@ -788,7 +793,7 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
      del paquet de la persona pilot en remot amb sessió, P4b-3, o mirada per
      ella mateixa, R24.2), la fila no es pinta: el seu marge deixava un forat
      davall de l'entradilla. */
-  const ambAccions = Boolean(rutaDelXat) || (ambEdita && (perfil.propietari || administra)) || (administra && !actuaComEsta);
+  const ambAccions = Boolean(rutaDelXat) || (administra && !actuaComEsta);
   /* Gauntlet 261030 (cicle 2, traduir-fitxa-propia-veinat-connectat;
      decisió 7) · La fitxa pròpia d'una persona, mirada per ella, porta al peu
      el veïnat connectat amb ella («Esta llista només la veus tu»): Traduir no
@@ -877,6 +882,7 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
         } : null)
       }}
       onConnect={rutaConnectarPerfil(perfil) ? () => navigate(rutaConnectarPerfil(perfil)) : false}
+      {...(potEditarLaFitxa ? { showEdit: true, onEdit: () => navigate(rutaEdita), editLabel: t('section.perfil.public.edita', 'Edita la fitxa') } : null)}
       /* Fase D (261020, tasca 2; crítica 261020, 6) · Des de 2610181800 els
          perfils són públics per defecte: nom, avatar i presentació són
          contingut de la gent, i Google Play demana poder-los denunciar i
@@ -912,11 +918,6 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
           {rutaDelXat ? (
             <Boto varietat="primari" icona={perfil.esIA ? Bot : MessageCircle} onClick={() => navigate(rutaDelXat)}>
               {perfil.esIA ? parlaAmbLaIA : t('section.perfil.public.escriu', 'Escriu-li al xat')}
-            </Boto>
-          ) : null}
-          {ambEdita && (perfil.propietari || administra) ? (
-            <Boto varietat="secundari" icona={PencilLine} onClick={() => navigate(rutaEdita)}>
-              {t('section.perfil.public.edita', 'Edita la fitxa')}
             </Boto>
           ) : null}
           {administra && !actuaComEsta ? (

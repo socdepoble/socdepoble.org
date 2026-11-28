@@ -365,7 +365,12 @@ describe('P4b-3 · «Escriu-li al xat» de la fitxa del paquet de Javi', () => {
     await buida();
     expect(h1()).toBe('Javi Llinares');
     expect(screen.queryByRole('button', { name: 'Escriu-li al xat' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Edita la fitxa' }));
+    /* v1.2.28 · C4 · IDEA-412 · «Edita la fitxa» és el llapis ✏️ de la barra blava (showEdit, onEdit i editLabel de la
+       UniversalPage), no cap botó del cos. */
+    expect(screen.queryByRole('button', { name: 'Edita la fitxa' })).toBeNull();
+    const pagina = m.renders.at(-1);
+    expect([pagina.showEdit, pagina.editLabel]).toEqual([true, 'Edita la fitxa']);
+    act(() => pagina.onEdit());
     expect(m.navigate.mock.calls).toEqual([['/el-meu-perfil']]);
   });
 
