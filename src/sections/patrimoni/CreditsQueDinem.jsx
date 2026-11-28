@@ -1,3 +1,4 @@
+import { Link } from '../../app/contexts/RouterContext';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { adoptaFullDiferit } from '../../config/fullDiferit.js';
 import { resolRecursPropi } from '../../config/assetResolver.js';
@@ -5,6 +6,7 @@ import { esAppNativa } from '../../config/origenPublic.js';
 import cssReceptes from '../../css/diferit-receptes.css?inline';
 import { DRETS_QUE_DINEM } from '../text/pageContent.dretsPatrimoni.js';
 import { OBRA_QUE_DINEM } from '../../data/patrimoni/queDinem.js';
+import { RUTA_DEL_RECEPTARI } from './cercaReceptes.js';
 
 const adoptaEstilsCreditsReceptes = (node) => {
   if (node) adoptaFullDiferit(node, 'receptes', cssReceptes);
@@ -27,7 +29,9 @@ const megabytes = (bytes, llengua) => {
   }
 };
 
-export default function CreditsQueDinem({ tr, nivell = 'h3' }) {
+/* v1.2.28 · C6 (IDEA-410/411) · Dins d'una recepta (`recepta`), la seua situació al llibre i l'enllaç «Totes les
+   receptes» encapçalen «L’obra i els seus drets»; a la portada del receptari (sense `recepta`) no hi són. */
+export default function CreditsQueDinem({ tr, nivell = 'h3', recepta = null, onTornaAlReceptari }) {
   const { language: llengua } = useUIActions();
   const Titol = nivell === 'h2' ? 'h2' : 'h3';
   const obra = OBRA_QUE_DINEM;
@@ -36,6 +40,13 @@ export default function CreditsQueDinem({ tr, nivell = 'h3' }) {
   return (
     <section ref={adoptaEstilsCreditsReceptes} aria-label={titol}>
       <Titol>{titol}</Titol>
+      {recepta && (
+        <p>
+          {tr('patrimoni.receptes.situacio', 'Recepta {n} de «{llibre}», pàgina {pagina}', { n: recepta.numero, llibre: obra.titol, pagina: recepta.pagina })}
+          {' · '}
+          <Link to={RUTA_DEL_RECEPTARI} onClick={onTornaAlReceptari}>{tr('patrimoni.receptes.totes', 'Totes les receptes')}</Link>
+        </p>
+      )}
       <dl>
         <dt>{tr('patrimoni.receptes.edicio', 'Edició')}</dt>
         <dd lang="ca">«{obra.titol}» · {obra.associacio} · {obra.lloc} · {obra.any}</dd>

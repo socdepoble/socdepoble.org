@@ -1,5 +1,5 @@
-import { lazy, Suspense, useId, useMemo, useState } from 'react';
-import { Link, useParams } from '../../app/contexts/RouterContext';
+import { Fragment, lazy, Suspense, useId, useMemo, useState } from 'react';
+import { useParams } from '../../app/contexts/RouterContext';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { UniversalPage } from '../../components/universal/UniversalPage';
 import { usePublicadorsBarraRecurs } from '../../hooks/usePublicadorsBarraRecurs.js';
@@ -9,11 +9,12 @@ import { resolRecursPropi } from '../../config/assetResolver.js';
 import { useSEO } from '../../hooks/useSEO.js';
 import NotFoundPage from '../../pages/NotFoundPage';
 import { OBRA_QUE_DINEM, laminaDeRecepta, receptaPerSlug } from '../../data/patrimoni/queDinem.js';
+import { preparacioEditorialDe } from '../../data/patrimoni/queDinemEditorial.js';
 import CreditsQueDinem from './CreditsQueDinem.jsx';
 import { DRETS_QUE_DINEM } from '../text/pageContent.dretsPatrimoni.js';
 import { CandidatsAlergens } from '../../components/PedraSeca/molecules/CandidatsAlergens.jsx';
 import { candidatsReceptaQueDinem } from '../../data/menjarIBeure/candidatsAlergens.js';
-import { etiquetaDApartat, RUTA_DEL_RECEPTARI } from './cercaReceptes.js';
+import { etiquetaDApartat } from './cercaReceptes.js';
 import { textosPatrimoniA11y } from './i18nPatrimoniA11y.js';
 import { traductorPatrimoni } from './textosPatrimoni.js';
 import { adoptaFullDiferit } from '../../config/fullDiferit.js';
@@ -96,6 +97,22 @@ function BlocsDeText({ blocs, llista }) {
   ));
 }
 
+/* v1.2.28 · C6 (IDEA-410/411) · L'Elaboració en paràgrafs curts i negretes d'escaneig ràpid. La capa
+   (queDinemEditorial.js) no porta text: diu on talla cada paràgraf i quins trams van en <strong> sobre el text literal
+   de queDinem.js. Cap HTML cru; si la capa no casa amb el llibre, es pinta el text per línies com fins ara. */
+function ElaboracioEditorial({ blocs }) {
+  return blocs.map((bloc, i) => (
+    <div key={`${i}-${bloc.titol ?? ''}`}>
+      {bloc.titol && <h4 lang="ca">{bloc.titol}</h4>}
+      <div lang="ca">
+        {bloc.paragrafs.map((segments, j) => (
+          <p key={j}>{segments.map((s, k) => (s.negreta ? <strong key={k}>{s.text}</strong> : <Fragment key={k}>{s.text}</Fragment>))}</p>
+        ))}
+      </div>
+    </div>
+  ));
+}
+
 /* PRODUCCIO-03 (revisió R15b) · `onTornaAlReceptari`: dins del Workspace de /page/receptes, la recepta oberta amb un
    clic no canvia la URL, i l'enllaç sol no la tancava. La tornada que hi passa ReceptesWorkspaceSection buida la
    selecció; l'enllaç continua anant al receptari (la ?fitxa= se'n va) i obrint-se en una pestanya nova. */
@@ -128,6 +145,7 @@ export function PaginaDeRecepta({ recepta, onTornaAlReceptari }) {
   const noms = nomsDeBloc(tr);
   const blocs = BLOCS.filter((b) => b.te(recepta));
   const visible = (id) => filtre === null || filtre === id;
+  const elaboracioEditorial = useMemo(() => preparacioEditorialDe(recepta), [recepta]);
   return (
     <UniversalPage
       chrome="full"
@@ -145,11 +163,6 @@ export function PaginaDeRecepta({ recepta, onTornaAlReceptari }) {
       labels={[{ text: etiquetaDApartat(tr, recepta.apartat), className: 'sdp-badge-category' }]}
     >
       <div ref={adoptaEstilsReceptes} className="sdp-recepta">
-        <p>
-          {tr('patrimoni.receptes.situacio', 'Recepta {n} de «{llibre}», pàgina {pagina}', { n: recepta.numero, llibre: obra.titol, pagina: recepta.pagina })}
-          {' · '}
-          <Link to={RUTA_DEL_RECEPTARI} onClick={onTornaAlReceptari}>{tr('patrimoni.receptes.totes', 'Totes les receptes')}</Link>
-        </p>
         <div className="sdp-recepta__quadrats" role="tablist" aria-label={tr('patrimoni.receptes.filtre', 'Tria què vols vore')} aria-describedby={idAjuda}>
           {blocs.map((b) => (
             <button
@@ -178,7 +191,9 @@ export function PaginaDeRecepta({ recepta, onTornaAlReceptari }) {
         {visible('elaboracio') && (
           <section aria-label={noms.elaboracio} data-bloc="elaboracio">
             <h3>{noms.elaboracio}</h3>
-            <BlocsDeText blocs={recepta.preparacio} llista={false} />
+            {elaboracioEditorial
+              ? <ElaboracioEditorial blocs={elaboracioEditorial} />
+              : <BlocsDeText blocs={recepta.preparacio} llista={false} />}
           </section>
         )}
         {recepta.notes.length > 0 && visible('notes') && (
@@ -212,7 +227,9 @@ export function PaginaDeRecepta({ recepta, onTornaAlReceptari }) {
             )}
           </section>
         )}
-        <CreditsQueDinem tr={tr} nivell="h3" />
+        {/* v1.2.28 · C6 (IDEA-410/411) · La situació al llibre («Recepta N de … · Totes les receptes») baixa del cap de
+            la recepta a «L’obra i els seus drets». */}
+        <CreditsQueDinem tr={tr} nivell="h3" recepta={recepta} onTornaAlReceptari={onTornaAlReceptari} />
       </div>
     </UniversalPage>
   );

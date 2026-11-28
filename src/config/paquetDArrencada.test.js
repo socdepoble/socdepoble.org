@@ -236,6 +236,8 @@ const DIFERITS = [
   'src/data/patrimoni/queDinem.js', 'src/data/menjarIBeure/alergensQueDinem.js',
   'src/sections/patrimoni/ReceptesQueDinemSection.jsx', 'src/sections/patrimoni/ReceptaDetailSection.jsx',
   'src/sections/patrimoni/cercaReceptes.js', 'src/sections/patrimoni/CreditsQueDinem.jsx', 'src/sections/text/pageContent.patrimoniR14.js',
+  /* v1.2.28 · C6 (IDEA-410/411) · La capa de paràgrafs i negretes de l'Elaboració viatja amb la recepta. */
+  'src/data/patrimoni/queDinemEditorial.js',
   /* Onada R30.2 · Oxigen del paquet de WordPress: la biblioteca d'IndexedDB de carpetes locals
      i la llavor de mitjans (mediaContent.js → poblesAplecViquipedia.js) es carreguen amb import(). */
   'src/sections/multimedia/bibliotecaCarpetesLocals.js',
