@@ -95,7 +95,10 @@ describe('Arbres Monumentals unificat (v1.2.28)', () => {
     expect(screen.queryByRole('region', { name: 'Esta espècie a l’Herbari de La Torre' })).toBeNull();
   });
 
-  test('el ⚙️ mostra «Compartible» desactivat i n’explica el perquè', async () => {
+  /* Gauntlet v1.2.28 · El perquè és el de la IDEA-406 (text aprovat pel Mestre): cada arbre és un exemplar físic únic
+     del seu terme. Ni «el llibre declara», ni una atribució de l'obra a l'entitat, ni la llicència CC (que sí permet
+     compartir) com a motiu. */
+  test('el ⚙️ mostra «Compartible» desactivat i n’explica el perquè de la IDEA-406', async () => {
     munta();
     fireEvent.click(screen.getAllByRole('button', { name: 'Configuració de l’espai de treball' })[0]);
     const panell = screen.getByTestId('workspace-settings-inline-panel');
@@ -103,9 +106,23 @@ describe('Arbres Monumentals unificat (v1.2.28)', () => {
     const interruptor = within(seccio).getByRole('switch', { name: `Compartible · ${LLIBRE.titol}` });
     expect(interruptor.disabled).toBe(true);
     expect(interruptor.getAttribute('aria-checked')).toBe('false');
-    expect(seccio.textContent).toContain('el llibre declara que no és compartible');
-    expect(seccio.textContent).toContain(LLIBRE.autoria.nom);
-    expect(seccio.textContent).toContain(DRETS_CATALEG_ARBRES);
+    expect(interruptor.textContent).toContain('No');
+    expect(seccio.textContent).toContain('cada arbre monumental o emblemàtic és un exemplar físic únic vinculat al seu terme municipal i no es pot compartir entre dos pobles');
+    expect(seccio.textContent).not.toContain('declara');
+    expect(seccio.textContent).not.toMatch(/obra de/i);
+    expect(seccio.textContent).not.toContain(DRETS_CATALEG_ARBRES);
+  });
+
+  test('el ⚙️ en basc: l’estat de l’interruptor i el perquè, traduïts', async () => {
+    ui.language = 'eu';
+    munta();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Configuració de l’espai de treball' })[0]);
+    const panell = screen.getByTestId('workspace-settings-inline-panel');
+    const seccio = within(panell).getByRole('region', { name: 'Katalogoa partekatu' });
+    const interruptor = within(seccio).getByRole('switch', { name: `Partekagarria · ${LLIBRE.titol}` });
+    expect(interruptor.textContent).toContain('Ez');
+    expect(interruptor.textContent).not.toMatch(/\bNo\b/);
+    expect(seccio.textContent).toContain('ezin da bi herriren artean partekatu');
   });
 
   test('?item=<arbre> dels emissors antics es normalitza amb replace al camí de l’arbre', async () => {

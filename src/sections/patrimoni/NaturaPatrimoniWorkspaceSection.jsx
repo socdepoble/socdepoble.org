@@ -48,17 +48,17 @@ function EspecieALHerbari({ especieCientifica, titol }) {
     <p><Link to={`/page/herbari/${encodeURIComponent(fitxa.id)}`}><span lang="ca">{fitxa.nomValencia}</span> (<i>{fitxa.nomCientific}</i>)</Link></p>
   </section>;
 }
-/* v1.2.28 · C5 · El ⚙️ del workspace: «Compartible» desactivat per a cada llibre que ho declara, amb el perquè. */
+/* v1.2.28 · C5 · El ⚙️ del workspace: «Compartible» desactivat per a cada llibre amb compartible:false (IDEA-406), amb
+   el perquè que va fixar el Mestre (cada arbre és un exemplar físic únic del seu terme) i l'estat en la llengua de la UI. */
 function AjustosCompartible({ llibres, textos }) {
   const noCompartibles = llibres.filter(llibre => llibre.compartible === false);
   if (!noCompartibles.length) return null;
   return <section className="sdp-workspace-settings__seccio" aria-label={textos.compartirCataleg}>
     <h3 className="sdp-workspace-settings__titol">{textos.compartirCataleg}</h3>
     {noCompartibles.map(llibre => <div key={llibre.id}>
-      <Interruptor etiqueta={<>{textos.compartible} · <span lang="ca">{llibre.titol}</span></>} actiu={false} desactivat onCanvi={() => {}} />
-      <p className="sdp-workspace-settings__ajuda">{textos.compartibleNo
-        .replace('{autoria}', () => llibre.autoria?.nom || llibre.fontDoctoral?.autoriaTecnica || llibre.titol)
-        .replace('{drets}', () => llibre.autoria?.drets || llibre.fontDoctoral?.llicencia || COPYRIGHT_SDP)}</p>
+      <Interruptor etiqueta={<>{textos.compartible} · <span lang="ca">{llibre.titol}</span></>} actiu={false} desactivat
+        textosEstat={textos.estatInterruptor} onCanvi={() => {}} />
+      <p className="sdp-workspace-settings__ajuda">{textos.compartibleNo}</p>
     </div>)}
   </section>;
 }

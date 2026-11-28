@@ -29,18 +29,25 @@ const MULTIPOBLE = {
   eu: ['Udal katalogo erabilgarriak', 'Herri bakoitzak bere iturri dokumentala, egiletza eta eskubide propioak gordetzen ditu liburutegi partekatuan.', 'Ireki katalogoa', '{n} zuhaitz inbentariatuta']
 };
 
-/* v1.2.28 · C5 · La portada unificada: l'enllaç creuat a l'Herbari i l'opció «compartible» del ⚙️. */
+/* v1.2.28 · C5 · La portada unificada: l'enllaç creuat a l'Herbari i l'opció «compartible» del ⚙️. El perquè de
+   «Compartible» desactivat és el text de la IDEA-406 aprovat pel Mestre (Gauntlet v1.2.28), i l'estat de l'interruptor
+   es diu en cada llengua (els mateixos mots que section.comu.si/no). */
 const V1228 = {
   ca: ['Esta espècie a l’Herbari de La Torre', 'Compartir el catàleg', 'Compartible',
-    'Desactivat: el llibre declara que no és compartible. És obra de {autoria} i es publica ací amb els seus drets ({drets}).'],
+    'Desactivat: cada arbre monumental o emblemàtic és un exemplar físic únic vinculat al seu terme municipal i no es pot compartir entre dos pobles.',
+    'Sí', 'No'],
   es: ['Esta especie en el Herbario de La Torre', 'Compartir el catálogo', 'Compartible',
-    'Desactivado: el libro declara que no es compartible. Es obra de {autoria} y se publica aquí con sus derechos ({drets}).'],
+    'Desactivado: cada árbol monumental o emblemático es un ejemplar físico único vinculado a su término municipal y no se puede compartir entre dos pueblos.',
+    'Sí', 'No'],
   en: ['This species in the La Torre Herbarium', 'Share the catalogue', 'Shareable',
-    'Off: the book states that it is not shareable. It is a work by {autoria} and is published here under its rights ({drets}).'],
+    'Off: each monumental or emblematic tree is a unique physical specimen tied to its municipality and cannot be shared between two towns.',
+    'Yes', 'No'],
   gl: ['Esta especie no Herbario de La Torre', 'Compartir o catálogo', 'Compartible',
-    'Desactivado: o libro declara que non é compartible. É obra de {autoria} e publícase aquí cos seus dereitos ({drets}).'],
+    'Desactivado: cada árbore monumental ou emblemática é un exemplar físico único vinculado ao seu termo municipal e non se pode compartir entre dúas vilas.',
+    'Si', 'Non'],
   eu: ['Espezie hau La Torreko Herbarioan', 'Katalogoa partekatu', 'Partekagarria',
-    'Desaktibatuta: liburuak partekagarria ez dela adierazten du. {autoria}(r)en lana da, eta hemen bere eskubideekin argitaratzen da ({drets}).']
+    'Desaktibatuta: zuhaitz monumental edo enblematiko bakoitza bere udal-mugarteari lotutako ale fisiko bakarra da, eta ezin da bi herriren artean partekatu.',
+    'Bai', 'Ez']
 };
 
 export function textosArbresWorkspace(language = 'ca') {
@@ -54,8 +61,8 @@ export function textosArbresWorkspace(language = 'ca') {
     eu: ['Zuhaitz guztiak', 'Monumentalak (4/2006 Legea)', 'Tokiko intereseko enblematikoak', 'Sarbide publiko librea', 'Argazki-jarraipena 2020']
   })[language] || ['Tots els arbres', 'Monumentals (Llei 4/2006)', 'Emblemàtics d’Interés Local', 'Accés lliure públic', 'Seguiment fotogràfic 2020'];
   const [catalegsMunicipals, introMultipoble, obriCataleg, recompteArbres] = MULTIPOBLE[language] || MULTIPOBLE.ca;
-  const [especieALHerbari, compartirCataleg, compartible, compartibleNo] = V1228[language] || V1228.ca;
-  return { especieALHerbari, compartirCataleg, compartible, compartibleNo, tots, monumentals, emblematics, acces, seguiment, language: Object.hasOwn(TEXTOS, language) ? language : 'ca',
+  const [especieALHerbari, compartirCataleg, compartible, compartibleNo, estatSi, estatNo] = V1228[language] || V1228.ca;
+  return { especieALHerbari, compartirCataleg, compartible, compartibleNo, estatInterruptor: { si: estatSi, no: estatNo }, tots, monumentals, emblematics, acces, seguiment, language: Object.hasOwn(TEXTOS, language) ? language : 'ca',
     llibreria, exemplars, general, portada, cerca, buit, senseResultats, carregant, errorPortada, reintenta,
     tornaLlibre, herbari, rutes, catalegsMunicipals, introMultipoble, obriCataleg, recompteArbres };
 }
