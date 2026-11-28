@@ -2730,7 +2730,7 @@ export const wikiManifest = {
       "date": "2026-11-17T00:14:00+01:00",
       "updated": "2026-11-21T03:48:00+01:00",
       "version": "1.2.1",
-      "revisions": 8,
+      "revisions": 9,
       "mur": true,
       "origenEditorial": {
         "date": "frontmatter",
@@ -2752,7 +2752,7 @@ export const wikiManifest = {
           "skills",
           "tractors"
         ],
-        "revisions": 8,
+        "revisions": 9,
         "origenEditorial": {
           "date": "frontmatter",
           "updated": "frontmatter",
