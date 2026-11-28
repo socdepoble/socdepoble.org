@@ -29,6 +29,20 @@ const MULTIPOBLE = {
   eu: ['Udal katalogo erabilgarriak', 'Herri bakoitzak bere iturri dokumentala, egiletza eta eskubide propioak gordetzen ditu liburutegi partekatuan.', 'Ireki katalogoa', '{n} zuhaitz inbentariatuta']
 };
 
+/* v1.2.28 · C5 · La portada unificada: l'enllaç creuat a l'Herbari i l'opció «compartible» del ⚙️. */
+const V1228 = {
+  ca: ['Esta espècie a l’Herbari de La Torre', 'Compartir el catàleg', 'Compartible',
+    'Desactivat: el llibre declara que no és compartible. És obra de {autoria} i es publica ací amb els seus drets ({drets}).'],
+  es: ['Esta especie en el Herbario de La Torre', 'Compartir el catálogo', 'Compartible',
+    'Desactivado: el libro declara que no es compartible. Es obra de {autoria} y se publica aquí con sus derechos ({drets}).'],
+  en: ['This species in the La Torre Herbarium', 'Share the catalogue', 'Shareable',
+    'Off: the book states that it is not shareable. It is a work by {autoria} and is published here under its rights ({drets}).'],
+  gl: ['Esta especie no Herbario de La Torre', 'Compartir o catálogo', 'Compartible',
+    'Desactivado: o libro declara que non é compartible. É obra de {autoria} e publícase aquí cos seus dereitos ({drets}).'],
+  eu: ['Espezie hau La Torreko Herbarioan', 'Katalogoa partekatu', 'Partekagarria',
+    'Desaktibatuta: liburuak partekagarria ez dela adierazten du. {autoria}(r)en lana da, eta hemen bere eskubideekin argitaratzen da ({drets}).']
+};
+
 export function textosArbresWorkspace(language = 'ca') {
   const [llibreria, exemplars, general, portada, cerca, buit, senseResultats, carregant, errorPortada, reintenta,
     tornaLlibre, herbari, rutes] = TEXTOS[language] || TEXTOS.ca;
@@ -40,7 +54,8 @@ export function textosArbresWorkspace(language = 'ca') {
     eu: ['Zuhaitz guztiak', 'Monumentalak (4/2006 Legea)', 'Tokiko intereseko enblematikoak', 'Sarbide publiko librea', 'Argazki-jarraipena 2020']
   })[language] || ['Tots els arbres', 'Monumentals (Llei 4/2006)', 'Emblemàtics d’Interés Local', 'Accés lliure públic', 'Seguiment fotogràfic 2020'];
   const [catalegsMunicipals, introMultipoble, obriCataleg, recompteArbres] = MULTIPOBLE[language] || MULTIPOBLE.ca;
-  return { tots, monumentals, emblematics, acces, seguiment, language: Object.hasOwn(TEXTOS, language) ? language : 'ca',
+  const [especieALHerbari, compartirCataleg, compartible, compartibleNo] = V1228[language] || V1228.ca;
+  return { especieALHerbari, compartirCataleg, compartible, compartibleNo, tots, monumentals, emblematics, acces, seguiment, language: Object.hasOwn(TEXTOS, language) ? language : 'ca',
     llibreria, exemplars, general, portada, cerca, buit, senseResultats, carregant, errorPortada, reintenta,
     tornaLlibre, herbari, rutes, catalegsMunicipals, introMultipoble, obriCataleg, recompteArbres };
 }

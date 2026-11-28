@@ -236,7 +236,9 @@ describe('/page/arbres-monumentals · font documental reutilitzada pel llibre R1
   test('els 19 noms i les dues marques monumentals conserven els enllaços literals de WordPress', () => {
     expect(pagina).toMatchObject({ id: FONT_ARBRES_MONUMENTALS.wpId, slug: FONT_ARBRES_MONUMENTALS.slug,
       title: FONT_ARBRES_MONUMENTALS.titol, date: FONT_ARBRES_MONUMENTALS.data, link: FONT_ARBRES_MONUMENTALS.enllac });
-    expect(LLIBRES_ARBRES_MONUMENTALS[0].portada).toEqual({ wpId: pagina.id, slug: pagina.slug });
+    /* v1.2.28 · C5 · La portada unificada hi afig la data original de socdepoble.net (la de la font) i la Hero 16:9. */
+    expect(LLIBRES_ARBRES_MONUMENTALS[0].portada).toMatchObject({ wpId: pagina.id, slug: pagina.slug, data: pagina.date });
+    expect(Object.keys(LLIBRES_ARBRES_MONUMENTALS[0].portada).sort()).toEqual(['data', 'hero', 'slug', 'wpId']);
     expect(ARBRES_MONUMENTALS_LA_TORRE).toHaveLength(19);
     const anchors = [...cos().querySelectorAll('li a[href]')];
     for (const arbre of ARBRES_MONUMENTALS_LA_TORRE) {

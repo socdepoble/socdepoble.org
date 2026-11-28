@@ -553,7 +553,7 @@ function WorkspaceSettingsDialog({ obert, onTanca, labels, grupsDeCarpetes = CAP
    (tabIndex -1, cap parada de tabulació nova) rep el focus en obrir-se (WorkspaceFrame),
    Escape el tanca i l'Arrere d'Android fa el mateix camí que l'Escape (useCapaEnrere,
    P0-24). Una tecla que ja ha gastat una capa de dins (defaultPrevented) no el tanca. */
-function WorkspaceSettingsInlinePanel({ onTanca, labels, grupsDeCarpetes = CAP, amagades, onAlterna, ambTot = true, titolTornada = null, titolRef = null }) {
+function WorkspaceSettingsInlinePanel({ onTanca, labels, grupsDeCarpetes = CAP, amagades, onAlterna, ambTot = true, titolTornada = null, titolRef = null, addicionals = null }) {
   const t = useTraductorOpcional();
   const text = (parell) => tradueix(t, parell);
   const id = useId();
@@ -585,6 +585,7 @@ function WorkspaceSettingsInlinePanel({ onTanca, labels, grupsDeCarpetes = CAP, 
           onAlterna={onAlterna}
           ambTot={ambTot}
         />
+        {addicionals}
       </section>
       <div className="sdp-workspace-settings-inline__barra">
         <Boto varietat="primari" onClick={onTanca} data-testid="workspace-settings-inline-bottom-back">
@@ -674,7 +675,9 @@ export function UniversalWorkspace({
   avisLlista = null,
   amagaRodaAjustos = false,
   ajustosEnDetall = false,
-  titolTornadaAjustos = null
+  titolTornadaAjustos = null,
+  /* IDEA-409/Arbres (v1.2.28 · C5) · Una secció pròpia del domini al final del panell ⚙️ (opcional). */
+  ajustosAddicionals = null
   /* Decisió 4 del Mestre (30-10-2026 ~15:00) · obridorALaLlista ja no hi és:
      només llevava la carpeta de la capçalera de la llista en «mitja», on el
      rail fix de la navegació (railEsquerra) era una altra porta. Amb les
@@ -851,6 +854,7 @@ export function UniversalWorkspace({
         amagaRodaAjustos={amagaRodaAjustos}
         ajustosEnDetall={ajustosEnDetall}
         titolTornadaAjustos={titolTornadaAjustos}
+        ajustosAddicionals={ajustosAddicionals}
       />
     </WorkspaceProvider>
     </TextosDeLaColumna.Provider>
@@ -862,7 +866,8 @@ function WorkspaceFrame({
   labels, icons, tagFilter, collapsibleNavigation, sortable, canCreate, onRetry, listClassName, detailClassName, className,
   /* etiquetaEspai: sense valor per defecte (B3 · P1-22). L'únic que la crida,
      UniversalWorkspace, sempre li passa la traduïda de TEXT_ESPAI_DE_TREBALL. */
-  accionsLlista, accionsSubcapcalera = CAP, etiquetaEspai, peuNavegacio = null, avisLlista = null, amagaRodaAjustos = false, ajustosEnDetall = false, titolTornadaAjustos = null
+  accionsLlista, accionsSubcapcalera = CAP, etiquetaEspai, peuNavegacio = null, avisLlista = null, amagaRodaAjustos = false, ajustosEnDetall = false, titolTornadaAjustos = null,
+  ajustosAddicionals = null
 }) {
   const workspace = useWorkspace();
   const focusAfterLayout = useFocusAfterLayout();
@@ -1065,6 +1070,7 @@ function WorkspaceFrame({
                 onAlterna={alternaCarpetaFrame}
                 ambTot={!compacte}
                 titolTornada={titolTornadaAjustos || labels.items}
+                addicionals={ajustosAddicionals}
               />
             ) : null}
           />

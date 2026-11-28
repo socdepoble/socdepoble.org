@@ -149,7 +149,7 @@ function categoriaConteElement(categoryId, item, categories, inclouDescendents) 
 }
 
 /** One catalogue shell; the domain retains its data, actions and inline page. */
-export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta, privateItems = false, font = null, destiPublicacio = null, permetreEdicioDestins = false, navegacioLlibres = null, inclouDescendents = false, afegirCataleg = false, permetreAfigCataleg = false, itemSlug = null, sincronitzaRuta = false, avisLlista = null }) {
+export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta, privateItems = false, font = null, destiPublicacio = null, permetreEdicioDestins = false, navegacioLlibres = null, inclouDescendents = false, afegirCataleg = false, permetreAfigCataleg = false, itemSlug = null, sincronitzaRuta = false, avisLlista = null, ajustosAddicionals = null }) {
   const ui = useUIActionsOpcional();
   const textos = textosCatalegWorkspace(ui?.language);
   const textosAfig = textosCatalegAfigV26(ui?.language);
@@ -390,6 +390,7 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
     collapsibleNavigation={false} mestreDetall={{ clau: id, element: navegacioLlibres?.portadaInicial || fitxaEnllacada }}
     ajustosEnDetall={true}
     titolTornadaAjustos={labels?.items || null}
+    ajustosAddicionals={ajustosAddicionals}
     className="sdp-cataleg-workspace"
     listClassName={
       vista === 'gran'

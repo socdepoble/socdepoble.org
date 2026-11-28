@@ -1,5 +1,5 @@
 import { slugRevisionsDoctoralsArbre } from './esquemaDoctoralArbres.js';
-import { DRETS_CATALEG_ARBRES } from '../../sections/text/pageContent.dretsPatrimoni.js';
+import { AUTOR_ESTUDI_ARBRES, DRETS_CATALEG_ARBRES } from '../../sections/text/pageContent.dretsPatrimoni.js';
 import { ARBRES_MONUMENTALS_2020, FONT_CATALEG_ARBRES_2020 } from './arbresMonumentals2020.js';
 import { FONT_ARBRES_MONUMENTALS } from './arbresMonumentals.js';
 
@@ -18,7 +18,23 @@ export const LLIBRES_ARBRES_MONUMENTALS = Object.freeze([
       altLogo: 'Logotip de l’Associació El Rentonar',
       drets: DRETS_CATALEG_ARBRES
     }),
-    portada: Object.freeze({ wpId: FONT_ARBRES_MONUMENTALS.wpId, slug: FONT_ARBRES_MONUMENTALS.slug }),
+    /* v1.2.28 · C5 · La portada unificada: la data original de socdepoble.net (la de la font) i una Hero 16:9 retallada
+       de la portada original del catàleg de 2007 (la imatge destacada del WP #619, ja al repositori a
+       /assets/importacio-wp/), sense l'escut de l'associació, que queda fora del retall. */
+    portada: Object.freeze({
+      wpId: FONT_ARBRES_MONUMENTALS.wpId,
+      slug: FONT_ARBRES_MONUMENTALS.slug,
+      data: FONT_ARBRES_MONUMENTALS.data,
+      hero: Object.freeze({
+        src: '/assets/uploads/patrimoni/arbres-monumentals-portada-2007-16x9.webp',
+        original: '/assets/importacio-wp/wp-bbea29b1a5ee6a107f93e5e8-1eda742e92b4501f.jpg',
+        width: 1600,
+        height: 900,
+        alt: `Portada original del Catàleg d’Arbres Emblemàtics i Monumentals de La Torre de les Maçanes (2007), elaborat per ${AUTOR_ESTUDI_ARBRES} amb l’Associació El Rentonar i el Projecte Sóc de Poble`
+      })
+    }),
+    /* v1.2.28 · C5 · El llibre no és compartible: el ⚙️ del workspace ho mostra desactivat i n'explica el perquè. */
+    compartible: false,
     fontDoctoral: Object.freeze({ id: 'la-torre-de-les-macanes-2007-2020', ...FONT_CATALEG_ARBRES_2020 }),
     exemplars: ARBRES_MONUMENTALS_2020
   })

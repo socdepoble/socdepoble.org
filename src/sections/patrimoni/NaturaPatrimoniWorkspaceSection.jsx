@@ -17,6 +17,51 @@ import TextSection, { CosDeLaPagina } from '../text/TextSection';
 import FitxaArbreMonumental from './FitxaArbreMonumental.jsx';
 import EinesDadesArbres from './EinesDadesArbres.jsx';
 import { textosArbresWorkspace } from './textosArbresWorkspace.js';
+import PortadaLlibreColumna2 from './PortadaLlibreColumna2.jsx';
+import { Interruptor } from '../../components/PedraSeca/organismes/formulari.jsx';
+import { fitxaHerbariDelNomCientific } from '../../data/patrimoni/binomiBotanic.js';
+
+/* v1.2.28 · C5 · La portada unificada d'un llibre d'Arbres: Hero 16:9 retallada de la portada original (sense l'escut
+   gegant de l'entitat: senseLogo, ordre explícita del Mestre; l'autoria continua a la barra taronja) i la píndola amb la
+   data original de socdepoble.net. Un llibre sense eixes dades es pinta com sempre. */
+function portadaUnificada(llibre) {
+  const hero = llibre.portada?.hero;
+  return hero?.src ? { heroImage: resolveAsset(hero.src), heroAlt: hero.alt || '', heroWidth: hero.width, heroHeight: hero.height,
+    heroFetchPriority: 'high', senseLogo: true } : {};
+}
+function pindolaDeLaFont(llibre) {
+  const [any, mes, dia] = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(llibre.portada?.data ?? ''))?.slice(1) ?? [];
+  return any ? [{ text: `socdepoble.net · ${dia}/${mes}/${any}`, className: 'sdp-badge-category', inerta: true }] : [];
+}
+function EnllacosCreuats({ textos }) {
+  return <nav aria-label={textos.llibreria}>
+    <p><Link to="/page/herbari">{textos.herbari}</Link> · <Link to="/page/rutes-de-poble">{textos.rutes}</Link></p>
+  </nav>;
+}
+/* v1.2.28 · C5 · L'enllaç creuat a l'Herbari: l'arbre l'hi porta quan la seua espècie és exactament una fitxa de
+   l'Herbari de La Torre (binomiBotanic.js); si no, res. */
+function EspecieALHerbari({ especieCientifica, titol }) {
+  const fitxa = fitxaHerbariDelNomCientific(especieCientifica);
+  if (!fitxa) return null;
+  return <section aria-label={titol}>
+    <h3>{titol}</h3>
+    <p><Link to={`/page/herbari/${encodeURIComponent(fitxa.id)}`}><span lang="ca">{fitxa.nomValencia}</span> (<i>{fitxa.nomCientific}</i>)</Link></p>
+  </section>;
+}
+/* v1.2.28 · C5 · El ⚙️ del workspace: «Compartible» desactivat per a cada llibre que ho declara, amb el perquè. */
+function AjustosCompartible({ llibres, textos }) {
+  const noCompartibles = llibres.filter(llibre => llibre.compartible === false);
+  if (!noCompartibles.length) return null;
+  return <section className="sdp-workspace-settings__seccio" aria-label={textos.compartirCataleg}>
+    <h3 className="sdp-workspace-settings__titol">{textos.compartirCataleg}</h3>
+    {noCompartibles.map(llibre => <div key={llibre.id}>
+      <Interruptor etiqueta={<>{textos.compartible} · <span lang="ca">{llibre.titol}</span></>} actiu={false} desactivat onCanvi={() => {}} />
+      <p className="sdp-workspace-settings__ajuda">{textos.compartibleNo
+        .replace('{autoria}', () => llibre.autoria?.nom || llibre.fontDoctoral?.autoriaTecnica || llibre.titol)
+        .replace('{drets}', () => llibre.autoria?.drets || llibre.fontDoctoral?.llicencia || COPYRIGHT_SDP)}</p>
+    </div>)}
+  </section>;
+}
 
 function autoriaDelLlibre(llibre, publicadorsRegistrats = null) {
   const autoria = llibre.autoria;
@@ -65,26 +110,28 @@ function PortadaDelLlibre({ llibre, textos }) {
     return () => controller.abort();
   }, [wpId, intent]);
 
-  const eines = <EinesDadesArbres arbres={llibre.exemplars} font={llibre.fontDoctoral} />;
+  const eines = <><EinesDadesArbres arbres={llibre.exemplars} font={llibre.fontDoctoral} /><EnllacosCreuats textos={textos} /></>;
+  const unificada = portadaUnificada(llibre);
   if (llibre.portada?.pagina) {
     const pagina = localitzaPagina(llibre.portada.pagina, textos.language, llibre.id);
     const propsText = propsDePaginaDeText(pagina, llibre.id);
     const autoria = autoriaDelLlibre(llibre, publicadorsRegistrats);
-    return <UniversalPage chrome="full" {...propsText} {...autoria}
+    return <UniversalPage chrome="full" {...propsText} {...autoria} {...unificada}
       topBarData={{ ...propsText.topBarData, ...autoria.topBarData }}
       llenguaDelContingut={pagina.contentLanguage || 'ca'}>
       <CosDeLaPagina html={pagina.html} />{eines}
     </UniversalPage>;
   }
-  if (!wpId) return <UniversalPage chrome="full" title={llibre.titol} subtitle={llibre.poble} {...autoriaDelLlibre(llibre, publicadorsRegistrats)}>{eines}</UniversalPage>;
+  if (!wpId) return <UniversalPage chrome="full" title={llibre.titol} subtitle={llibre.poble} {...autoriaDelLlibre(llibre, publicadorsRegistrats)} {...unificada}>{eines}</UniversalPage>;
   if (carga.wpId !== wpId) return <p role="status">{textos.carregant}</p>;
   if (carga.error) return <div role="alert"><p>{textos.errorPortada}</p><Boto onClick={() => {
     setCarga({ wpId: null, pagina: null, error: false });
     setIntent(value => value + 1);
   }}>{textos.reintenta}</Boto></div>;
   const pagina = carga.pagina;
-  return <UniversalPage chrome="full" title={pagina.title} labels={[]}
-    {...autoriaDelLlibre(llibre, publicadorsRegistrats)} llenguaDelContingut="ca" {...dataHoraDeBarra({ creat: pagina.created_at })}>
+  return <UniversalPage chrome="full" title={pagina.title} labels={pindolaDeLaFont(llibre)}
+    {...autoriaDelLlibre(llibre, publicadorsRegistrats)} {...unificada} llenguaDelContingut="ca"
+    {...dataHoraDeBarra({ creat: llibre.portada?.data || pagina.created_at })}>
     <CosDeLaPagina html={pagina.htmlNet} />
     {eines}
   </UniversalPage>;
@@ -112,6 +159,7 @@ function PaginaFitxaArbre({ item, textos, onClose }) {
         {...autoriaDelLlibre(item.llibre, publicadorsRegistrats)} llenguaDelContingut="ca" onBack={onClose}>
         <FitxaArbreMonumental key={item.id} arbre={item.arbre} fontDoctoral={item.llibre.fontDoctoral}
           onTanca={onClose} etiquetaTornada={textos.tornaLlibre} amagaTitol />
+        <EspecieALHerbari especieCientifica={item.arbre.especieCientifica} titol={textos.especieALHerbari} />
       </UniversalPage>
     </section>
   );
@@ -150,6 +198,23 @@ export default function NaturaPatrimoniWorkspaceSection({
     itemSlug={itemSlug} sincronitzaRuta={sincronitzaRuta}
     destiPublicacio="arbres-monumentals" inclouDescendents afegirCataleg={esSuperadmin} permetreAfigCataleg navegacioLlibres={{ categoriaInicial, fitxaInicial: fitxa?.arbre ? fitxa.id : null,
       portadaInicial: llibre && !fitxa?.arbre ? `portada-${llibre.id}` : null }}
+    /* v1.2.28 · C5 · Doble portada, com als altres catàlegs (IDEA-378/409): a «Tots», la Card de la presentació
+       general; a la carpeta d'un llibre, la del llibre, amb la miniatura de la seua portada. Mai als filtres. */
+    avisLlista={({ selection, onObrePortada }) => {
+      const categoria = model.categories.find(row => row.id === selection?.categoryId);
+      const llibreTriat = llibres.find(row => row.id === (categoria?.llibreId || selection?.categoryId)) || null;
+      if (llibreTriat) {
+        const hero = llibreTriat.portada?.hero;
+        return <PortadaLlibreColumna2 titol={llibreTriat.titol} glif="🌳" llengua={ui?.language}
+          subtitol={<><span lang="ca">{llibreTriat.poble}</span>{` · ${llibreTriat.exemplars.length}`}</>}
+          imatge={hero?.src ? resolveAsset(hero.src) : null} imatgeAlt={hero?.alt || ''}
+          activa={selection?.itemId == null} onObrePortada={() => onObrePortada(llibreTriat.id)} />;
+      }
+      return <PortadaLlibreColumna2 titol={textos.general} llenguaTitol={textos.language} glif="🌳" llengua={ui?.language}
+        subtitol={`${textos.llibreria}: ${llibres.length} · ${textos.recompteArbres.replace('{n}', () => String(totalArbres))}`}
+        activa={selection?.itemId == null} onObrePortada={() => onObrePortada('__all__')} />;
+    }}
+    ajustosAddicionals={<AjustosCompartible llibres={llibres} textos={textos} />}
     labels={{ categories: textos.llibreria, items: textos.exemplars, all: `${textos.tots} (${totalArbres})`,
       search: textos.cerca, empty: textos.buit, noResults: textos.senseResultats }}
     renderDetail={({ item, selection, onClose, onTriaCategoria }) => {
@@ -189,9 +254,7 @@ export default function NaturaPatrimoniWorkspaceSection({
           })}
         </div>
       </section>;
-      const enllacos = <nav aria-label={textos.llibreria}>
-        <p><Link to="/page/herbari">{textos.herbari}</Link> · <Link to="/page/rutes-de-poble">{textos.rutes}</Link></p>
-      </nav>;
+      const enllacos = <EnllacosCreuats textos={textos} />;
       return page ? <TextSection page={{ ...page, copyright: COPYRIGHT_SDP }} pageKey="arbres-monumentals" accioPrincipal={accioPrincipal}>
         {prestatgeriaMultipoble}{enllacos}{children}
       </TextSection> : <UniversalPage title={textos.general} copyright={COPYRIGHT_SDP}>{prestatgeriaMultipoble}{enllacos}{children}</UniversalPage>;

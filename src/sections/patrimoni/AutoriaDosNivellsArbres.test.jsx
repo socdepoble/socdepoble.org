@@ -145,7 +145,10 @@ describe('P0-115 + P0-117 · Llei d’Autoria de Dos Nivells i URLs compartibles
     const aPortada = autoriaDelDetall();
     expect([aPortada.nom, aPortada.lloc, aPortada.ruta, aPortada.drets])
       .toEqual([AUTORIA_LLIBRE_ARBRES.nom, AUTORIA_LLIBRE_ARBRES.poble, '/rentonar', DRETS_CATALEG_ARBRES]);
-    expect(aPortada.logos).toEqual([AUTORIA_LLIBRE_ARBRES.altLogo]);
+    /* v1.2.28 · C5 (ordre del Mestre, T4.2) · La portada del llibre ja no porta l'escut gegant de l'entitat (senseLogo):
+       porta una Hero 16:9 amb la portada original de 2007. L'autoria continua a la barra taronja i als drets. */
+    expect(aPortada.logos).toEqual([]);
+    expect(aPortada.detall.querySelector('.hero-image img')?.getAttribute('alt')).toBe(LLIBRE_LA_TORRE.portada.hero.alt);
     expect(aPortada.barraBlava).toBeTruthy();
 
     // Els 19 arbres: cadascun en la seua pròpia UniversalPage i URL /page/arbres-monumentals/<arbre.id>
