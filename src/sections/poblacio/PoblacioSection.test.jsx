@@ -21,7 +21,8 @@ vi.mock('../../app/contexts/CoreContentContext', () => ({
 }));
 vi.mock('../../app/contexts/UIContext', () => ({ useUIActions: () => ({ t: mocks.t }), useUIState: () => ({ externalConfig: { dataMode: 'seed' } }) }));
 vi.mock('../../hooks/useSEO', () => ({ useSEO: () => {} }));
-vi.mock('../../app/contexts/RouterContext', () => ({ Link: ({ to, children, ...rest }) => <a href={to} {...rest}>{children}</a> }));
+/* v1.2.28 · C4 · IDEA-404 · La barra de Pobles (SubnavigacioPoblesIGent) navega amb useNavigate. */
+vi.mock('../../app/contexts/RouterContext', () => ({ useNavigate: () => () => {}, Link: ({ to, children, ...rest }) => <a href={to} {...rest}>{children}</a> }));
 vi.mock('../../components/universal/UniversalPage', () => ({
   UniversalPage: ({ title, children }) => <article><header className="page-title"><h1>{title}</h1></header>{children}</article>
 }));

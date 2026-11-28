@@ -19,7 +19,6 @@ import { COPYRIGHT_VIQUIPEDIA, encapcalamentDeTargeta, momentDElement } from '..
 import { nomDeLaGent } from './nomsDelPoble.js';
 import { poblesAmbUltimaPublicacio } from './clauDelPoble.js';
 import { objecteDelPobleXat } from './xatDelPoble.js';
-import { ArbreTerritorial } from './TerritoriDelPoble.jsx';
 import SubnavigacioPoblesIGent from './SubnavigacioPoblesIGent.jsx';
 import { filtraTerritori } from './territoriDelPoble.js';
 import { usePoblesHidratats } from './usePobleHidratat.js';
@@ -90,8 +89,8 @@ export default function PoblesSection() {
       chrome="system"
       showLogos={true}
     >
-      <SubnavigacioPoblesIGent actiu="pobles" idioma={language} />
-      <ArbreTerritorial pobles={poblesVisibles} t={t} />
+      {/* v1.2.28 · C4 · IDEA-404 · La Xarxa de Pobles (cercador i territori) es desplega des de la barra secundària. */}
+      <SubnavigacioPoblesIGent actiu="pobles" idioma={language} pobles={poblesVisibles} t={t} />
       {status === 'loading' ? <Carregant etiqueta={t('section.pobles.loading', 'Carregant pobles...')} /> : null}
       {status === 'error' ? <EstatErrorDades titol={t('section.pobles.error', 'Error carregant els pobles.')} error={error} onReintenta={refresh} /> : null}
       {status === 'ready' && poblesFiltrats.length === 0 ? <p role="status">{t('section.pobles.noResults', 'Cap poble trobat.')}</p> : null}

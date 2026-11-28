@@ -115,14 +115,18 @@ test('R37 · sense instant real o amb metadades privades anidades no fabrica cap
   expect(actual._ultimaPublicacioPublica).toBeNull(); expect(actual.created_at).toBe(origin);
   expect(rellotge(actual).dateTime).toBe('');
 });
-test.each(Object.entries({ ca, es, en, eu, gl }))('R89-independent · %s desplegable natiu amb nom localitzat', (_, dict) => {
+/* v1.2.28 · C4 · IDEA-404 · El desplegable natiu és ara la píndola «Xarxa de Pobles» de la barra secundària
+   (SubnavigacioPoblesIGent): l'arbre conserva el nom localitzat del territori, de la Xarxa i de cada demarcació, que
+   es pleguen amb un <details> natiu. */
+test.each(Object.entries({ ca, es, en, eu, gl }))('R89-independent · %s territori amb noms localitzats i demarcacions plegables', (_, dict) => {
   const t = (key, fallback) => dict[key] ?? fallback ?? key;
   const { container } = render(<MemoryRouter><ArbreTerritorial pobles={[]} t={t} /></MemoryRouter>);
   const nav = container.querySelector('nav.sdp-xarxa-pobles');
-  const details = nav.querySelector('details.sdp-xarxa-pobles__desplegable');
-  const summary = details.querySelector(':scope > summary');
   expect(nav.getAttribute('aria-label')).toBe(dict['section.pobles.territori']);
-  expect(summary.textContent).toBe(dict['section.pobles.xarxa']);
+  expect(nav.querySelector('ul.sdp-arbre > li > a').textContent).toBe(dict['section.pobles.xarxa']);
+  const details = nav.querySelector('ul.sdp-arbre details');
+  const summary = details.querySelector(':scope > summary');
+  expect(summary.textContent).toBe(dict['section.pobles.demarcacio.alacant'] ?? "Comarques d'Alacant");
   expect(details.open).toBe(false); fireEvent.click(summary); expect(details.open).toBe(true);
 });
 /* IDEA-353 (ordre del Mestre, 25-11-2026) · Derogat el clear:both de R89 sobre h2 ~ h2 / h3 ~ h3: l'encapçalament

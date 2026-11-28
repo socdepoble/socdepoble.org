@@ -416,16 +416,29 @@ test('Onada 6 · cap id ni nom de poble escrit a PoblesSection.jsx', async () =>
 
 /* P0-39 / IDEA-166 · Ordenació dinàmica de /pobles per l'última publicació
    pública (Mur, Mercat, Esdeveniments), mostrant el rellotge de l'última
-   activitat i situant La Torre de les Maçanes en #1, més el botó desplegable
-   centrat de Xarxa de Pobles davall de l'entradilla. */
-test('P0-39 / IDEA-166 · el bloc de Xarxa de Pobles és un botó desplegable centrat davall de l’entradilla', () => {
+   activitat i situant La Torre de les Maçanes en #1.
+   v1.2.28 · C4 · IDEA-404 · El botó desplegable de Xarxa de Pobles passa a ser la primera píndola de la barra
+   secundària (Xarxa de Pobles · Demografia): desplega el cercador i el territori, i el torna a plegar. */
+test('IDEA-404 · la barra secundària desplega la Xarxa de Pobles (cercador i territori) i porta a Demografia', () => {
   const { container } = render(<PoblesSection />);
-  const nav = container.querySelector('nav.sdp-xarxa-pobles');
-  expect(nav).not.toBeNull();
-  const boto = nav.querySelector('details.sdp-xarxa-pobles__desplegable > summary.sdp-xarxa-pobles__boto');
-  expect(boto).not.toBeNull();
-  expect(boto.textContent).toBe('Xarxa de Pobles');
-  expect(boto.className).toContain('sdp-boto--secundari');
+  const segona = screen.getByRole('group', { name: 'Territori i dades del poble' });
+  expect(segona.classList.contains('sdp-pindola')).toBe(true);
+  expect(within(segona).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')]))
+    .toEqual([['Xarxa de Pobles', 'false'], ['Demografia', 'false']]);
+  expect(container.querySelector('nav.sdp-xarxa-pobles')).toBeNull();
+  fireEvent.click(within(segona).getByRole('button', { name: 'Xarxa de Pobles' }));
+  expect(within(segona).getByRole('button', { name: 'Xarxa de Pobles' }).getAttribute('aria-pressed')).toBe('true');
+  const xarxa = container.querySelector('nav.sdp-xarxa-pobles');
+  expect(xarxa).not.toBeNull();
+  const cerca = within(xarxa).getByRole('searchbox', { name: 'Cerca un poble' });
+  fireEvent.change(cerca, { target: { value: 'maçanes' } });
+  expect(within(xarxa).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/pobles/la-torre-de-les-macanes']);
+  fireEvent.change(cerca, { target: { value: 'cap poble amb este nom' } });
+  expect(within(xarxa).getByRole('status').textContent).toBe('Cap poble trobat.');
+  fireEvent.click(within(segona).getByRole('button', { name: 'Xarxa de Pobles' }));
+  expect(container.querySelector('nav.sdp-xarxa-pobles')).toBeNull();
+  fireEvent.click(within(segona).getByRole('button', { name: 'Demografia' }));
+  expect(mocks.navigate).toHaveBeenLastCalledWith('/poblacio');
 });
 
 test('P0-39 / IDEA-166 · la pastilla diu l’última publicació pública del poble i l’ordre la seguix', () => {
@@ -553,22 +566,21 @@ test('IDEA-58 · les fletxes recorren les fitxes del directori', () => {
   fireEvent.keyDown(botons[1], { key: 'ArrowUp' }); expect(document.activeElement).toBe(botons[0]);
 });
 
-test('R16-X1 · /pobles mostra la subnavegació amb Pobles actiu i accés directe a Gent i Entitats (/perfil) i Demografia (/poblacio)', () => {
+/* v1.2.28 · C4 · IDEA-404 · Deroga R16-X1 (tres enllaços amb emojis): el PillToggle del Mur amb les cinc opcions.
+   A /pobles, Pobles és la premuda; les altres porten al directori amb el seu tipus. */
+test('IDEA-404 · /pobles porta el PillToggle Pobles · Gent · Grups · Empreses · Entitats, amb Pobles premuda', () => {
   render(<PoblesSection />);
   const subnav = screen.getByRole('navigation', { name: 'Directori de pobles i gent' });
-  expect(subnav).not.toBeNull();
-  /* R16b (3a ronda) · El nom accessible és el text, sense l'emoji: l'emoji va a part en un span
-     aria-hidden (getByRole compara el nom sencer). La posició fixa l'ordre. */
-  const enllacos = within(subnav).getAllByRole('link');
-  expect(enllacos).toHaveLength(3);
-  expect(['Pobles', 'Gent i Entitats', 'Demografia'].map((nom) => {
-    const a = within(subnav).getByRole('link', { name: nom });
-    return [enllacos.indexOf(a), a.getAttribute('href'), a.getAttribute('aria-current'), a.querySelector('[aria-hidden="true"]')?.textContent ?? null, a.textContent];
-  })).toEqual([
-    [0, '/pobles', 'page', '🏘️', '🏘️ Pobles'],
-    [1, '/perfil', null, '👥', '👥 Gent i Entitats'],
-    [2, '/poblacio', null, '📊', '📊 Demografia']
+  const grup = within(subnav).getByRole('group', { name: 'Directori de pobles i gent' });
+  expect(within(subnav).queryAllByRole('link')).toEqual([]);
+  expect(within(grup).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
+    ['Pobles', 'true'], ['Gent', 'false'], ['Grups', 'false'], ['Empreses', 'false'], ['Entitats', 'false']
   ]);
-  /* Els filtres només els porta /perfil: ací, cap grup de filtres. */
+  fireEvent.click(within(grup).getByRole('button', { name: 'Pobles' }));
+  expect(mocks.navigate).not.toHaveBeenCalled();
+  for (const [nom, tipus] of [['Gent', 'persona'], ['Grups', 'grup'], ['Empreses', 'empresa'], ['Entitats', 'entitat']]) {
+    fireEvent.click(within(grup).getByRole('button', { name: nom }));
+    expect(mocks.navigate).toHaveBeenLastCalledWith(`/perfil?tipus=${tipus}`);
+  }
   expect(screen.queryByRole('group', { name: 'Filtra el directori per tipus' })).toBeNull();
 });

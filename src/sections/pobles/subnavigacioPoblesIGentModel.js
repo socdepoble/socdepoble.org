@@ -5,6 +5,7 @@
  */
 import { tipusDAgent } from '../../data/agentsSeed.js';
 import { esAgentFicticiLegacy } from '../../data/catalegAgents.js';
+import { ENTITAT_PILOT_ID, ENTITAT_PILOT_SLUG } from '../../data/identitatsSeed.js';
 
 export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
   ca: Object.freeze({
@@ -16,7 +17,16 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     ariaFiltres: 'Filtra el directori per tipus',
     tots: 'Tots',
     persona: 'Persones',
-    entitat: 'Entitats i Grups'
+    entitat: 'Entitats i Grups',
+    /* v1.2.28 · C4 · IDEA-404 · Les cinc píndoles i la barra secundària (Xarxa de Pobles · Demografia). */
+    gent: 'Gent',
+    grups: 'Grups',
+    empreses: 'Empreses',
+    entitats: 'Entitats',
+    xarxa: 'Xarxa de Pobles',
+    ariaTerritori: 'Territori i dades del poble',
+    cercaPoble: 'Cerca un poble',
+    senseResultats: 'Cap poble trobat.'
   }),
   es: Object.freeze({
     ariaNav: 'Directorio de pueblos y gente',
@@ -27,7 +37,16 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     ariaFiltres: 'Filtrar el directorio por tipo',
     tots: 'Todos',
     persona: 'Personas',
-    entitat: 'Entidades y Grupos'
+    entitat: 'Entidades y Grupos',
+    /* v1.2.28 · C4 · IDEA-404 · Les cinc píndoles i la barra secundària (Xarxa de Pobles · Demografia). */
+    gent: 'Gente',
+    grups: 'Grupos',
+    empreses: 'Empresas',
+    entitats: 'Entidades',
+    xarxa: 'Red de Pueblos',
+    ariaTerritori: 'Territorio y datos del pueblo',
+    cercaPoble: 'Busca un pueblo',
+    senseResultats: 'Ningún pueblo encontrado.'
   }),
   en: Object.freeze({
     ariaNav: 'Towns and people directory',
@@ -38,7 +57,16 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     ariaFiltres: 'Filter directory by type',
     tots: 'All',
     persona: 'People',
-    entitat: 'Entities & Groups'
+    entitat: 'Entities & Groups',
+    /* v1.2.28 · C4 · IDEA-404 · Les cinc píndoles i la barra secundària (Xarxa de Pobles · Demografia). */
+    gent: 'People',
+    grups: 'Groups',
+    empreses: 'Businesses',
+    entitats: 'Entities',
+    xarxa: 'Network of Towns',
+    ariaTerritori: 'Territory and town data',
+    cercaPoble: 'Search for a town',
+    senseResultats: 'No towns found.'
   }),
   eu: Object.freeze({
     ariaNav: 'Herrien eta jendearen direktorioa',
@@ -49,7 +77,16 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     ariaFiltres: 'Iragazi direktorioa motaren arabera',
     tots: 'Denak',
     persona: 'Pertsonak',
-    entitat: 'Entitateak eta Taldeak'
+    entitat: 'Entitateak eta Taldeak',
+    /* v1.2.28 · C4 · IDEA-404 · Les cinc píndoles i la barra secundària (Xarxa de Pobles · Demografia). */
+    gent: 'Jendea',
+    grups: 'Taldeak',
+    empreses: 'Enpresak',
+    entitats: 'Entitateak',
+    xarxa: 'Herrien Sarea',
+    ariaTerritori: 'Lurraldea eta herriko datuak',
+    cercaPoble: 'Bilatu herri bat',
+    senseResultats: 'Ez da herririk aurkitu.'
   }),
   gl: Object.freeze({
     ariaNav: 'Directorio de vilas e xente',
@@ -60,7 +97,16 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     ariaFiltres: 'Filtrar o directorio por tipo',
     tots: 'Todos',
     persona: 'Persoas',
-    entitat: 'Entidades e Grupos'
+    entitat: 'Entidades e Grupos',
+    /* v1.2.28 · C4 · IDEA-404 · Les cinc píndoles i la barra secundària (Xarxa de Pobles · Demografia). */
+    gent: 'Xente',
+    grups: 'Grupos',
+    empreses: 'Empresas',
+    entitats: 'Entidades',
+    xarxa: 'Rede de Vilas',
+    ariaTerritori: 'Territorio e datos da vila',
+    cercaPoble: 'Busca unha vila',
+    senseResultats: 'Non se atopou ningunha vila.'
   })
 });
 
@@ -75,17 +121,47 @@ export function encapcalamentDirectoriGent(idioma = 'ca', titolTraduit = '', sub
   };
 }
 
-export const ITEMS_SUBNAV = Object.freeze([
-  Object.freeze({ id: 'pobles', href: '/pobles', emoji: '🏘️' }),
-  Object.freeze({ id: 'perfil', href: '/perfil', emoji: '👥' }),
-  Object.freeze({ id: 'poblacio', href: '/poblacio', emoji: '📊' })
-]);
+/* v1.2.28 · C4 · IDEA-404 (ordre del Mestre, 261127_2236: «el mateix component PillToggle del Mur» amb «les 5
+   opcions exactes […] sense emojis») · La barra principal de Pobles, Gent, Grups, Empreses i Entitats, i el tipus
+   del directori (/perfil?tipus=…) de cada píndola de persones o organitzacions. Pobles és /pobles. */
+export const OPCIONS_PRINCIPALS = Object.freeze(['pobles', 'gent', 'grups', 'empreses', 'entitats']);
+export const TIPUS_DE_LA_PINDOLA = Object.freeze({ gent: 'persona', grups: 'grup', empreses: 'empresa', entitats: 'entitat' });
+export const TIPUS_DEL_DIRECTORI = Object.freeze(Object.values(TIPUS_DE_LA_PINDOLA));
+/* La barra secundària (IDEA-404, punt 2): Xarxa de Pobles desplega el cercador i el territori; Demografia és /poblacio. */
+export const OPCIONS_SECUNDARIES = Object.freeze(['xarxa', 'demografia']);
+export const RUTA_DEMOGRAFIA = '/poblacio';
+export const RUTA_DIRECTORI = '/perfil';
 
-export const OPCIONS_FILTRE = Object.freeze([
-  Object.freeze({ id: 'tots' }),
-  Object.freeze({ id: 'persona' }),
-  Object.freeze({ id: 'entitat' })
-]);
+/** El tipus del directori d'un ?tipus= rebut, o 'tots' (qualsevol altre valor, també els d'abans que no hi són). */
+export const tipusDelDirectoriDe = (valor) => (TIPUS_DEL_DIRECTORI.includes(valor) ? valor : 'tots');
+
+/** La píndola principal premuda: Pobles a /pobles i a Demografia; al directori, la del seu tipus (cap amb «tots»). */
+export function pindolaPrincipalDe(actiu, filtreActiu) {
+  if (actiu === 'pobles' || actiu === 'poblacio') return 'pobles';
+  return Object.keys(TIPUS_DE_LA_PINDOLA).find((pindola) => TIPUS_DE_LA_PINDOLA[pindola] === filtreActiu) ?? null;
+}
+
+/** /perfil amb el tipus d'una píndola (gent, grups, empreses o entitats). */
+export const rutaDelDirectori = (pindola) => `${RUTA_DIRECTORI}?tipus=${TIPUS_DE_LA_PINDOLA[pindola]}`;
+
+/* v1.2.28 · C4 · IDEA-404 · La classe d'una fitxa del directori, amb el que ja porten les dades: el `kind` del padró
+   (company, group, entity, city_hall: organizations.js i supabase/perfils.js), el `tipus` del PerfilPublic o el
+   `type` del catàleg (tipusDAgent). Sóc de Poble, l'entitat del projecte, és a Entitats (l'exemple del Mestre);
+   una organització sense tipus declarat, a Empreses, el `kind` per defecte del padró. */
+const CLASSE_DEL_KIND = Object.freeze({ company: 'empresa', group: 'grup', entity: 'entitat', city_hall: 'entitat' });
+const esLEntitatDelProjecte = (agent) => String(agent?.id ?? '') === ENTITAT_PILOT_ID || agent?.slug === ENTITAT_PILOT_SLUG;
+export function classeDelDirectori(agent) {
+  if (!agent || typeof agent !== 'object') return null;
+  const kind = typeof agent.kind === 'string' ? agent.kind.toLowerCase() : '';
+  const tipus = typeof agent.tipus === 'string' ? agent.tipus.toLowerCase() : '';
+  if (tipus === 'persona' || tipus === 'ia') return tipus;
+  if (esLEntitatDelProjecte(agent)) return 'entitat';
+  if (Object.hasOwn(CLASSE_DEL_KIND, kind)) return CLASSE_DEL_KIND[kind];
+  if (tipus === 'grup') return 'grup';
+  if (tipus === 'entitat') return 'empresa';
+  const delCataleg = tipusDAgent(agent);
+  return delCataleg === 'entitat' ? 'empresa' : delCataleg;
+}
 
 export function esPersonatgeObsoletOIA(agent) {
   if (!agent || typeof agent !== 'object' || Array.isArray(agent)) return true;
@@ -103,12 +179,14 @@ export function esAgentPublicDelDirectori(agent) {
 
 /**
  * Filtra la llista del directori públic per visibilitat, excloent IA/bots/personatges
- * ficticis obsolets, i pel tipus seleccionat (`''` | `'tots'` | `'persona'` | `'entitat'`).
+ * ficticis obsolets, i pel tipus seleccionat (`''` | `'tots'` | `'persona'` | `'grup'` | `'empresa'` | `'entitat'`).
+ * v1.2.28 · C4 · IDEA-404 · Cada tipus és una classe del directori (classeDelDirectori): `'entitat'` ja no vol dir
+ * «Entitats i Grups», sinó les entitats cíviques i institucionals.
  */
 export function filtraAgentsDelDirectori(agents = [], filtreTipus = 'tots') {
   const llista = Array.isArray(agents) ? agents.filter(esAgentPublicDelDirectori) : [];
   const filtre = !filtreTipus || filtreTipus === 'tots' ? 'tots' : filtreTipus;
   if (filtre === 'tots') return llista;
-  if (filtre !== 'persona' && filtre !== 'entitat') return [];
-  return llista.filter((agent) => tipusDAgent(agent) === filtre);
+  if (!TIPUS_DEL_DIRECTORI.includes(filtre)) return [];
+  return llista.filter((agent) => classeDelDirectori(agent) === filtre);
 }

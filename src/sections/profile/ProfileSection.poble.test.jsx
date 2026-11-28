@@ -256,81 +256,67 @@ test('la regla UI conserva literalment les persones/entitats reals addicionals d
     .toEqual([...reals, ...reals]);
 });
 
-const enllacosDeLaSubnav = (subnav, noms) => {
-  const enllacos = within(subnav).getAllByRole('link');
-  return noms.map((nom) => {
-    const a = within(subnav).getByRole('link', { name: nom });
-    return [enllacos.indexOf(a), a.getAttribute('href'), a.getAttribute('aria-current'), a.querySelector('[aria-hidden="true"]')?.textContent ?? null, a.textContent];
-  });
-};
+/* v1.2.28 · C4 · IDEA-404 (ordre del Mestre, 261127_2236) · Deroga R16-X1 i R21.5 (tres enllaços amb emojis i
+   la fila Tots · Persones · Entitats i Grups): el <PillToggle> del Mur amb Pobles · Gent · Grups · Empreses ·
+   Entitats, sense emojis. Les quatre de persones i organitzacions filtren /perfil (?tipus=); tornar a prémer la
+   premuda torna a «tots». Al directori no hi ha barra secundària (Xarxa de Pobles · Demografia és de Pobles). */
+const pindolesDe = (grup) => within(grup).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')]);
 
-test('R16-X1 + R21.5 · SubnavigacioPoblesIGent connecta Pobles, Gent i Entitats i Demografia i filtra només Tots · Persones · Entitats i Grups (sense pestanya IA)', () => {
+test('IDEA-404 · el directori porta el PillToggle de Pobles, Gent, Grups, Empreses i Entitats i filtra per classe (sense IA)', () => {
   const mostra = [
     { id: 'pepa', name: 'Pepa', type: 'PERSON', role: 'Fornera', town_name: 'Benilloba', publicat: true },
     { id: 'forn', name: 'Forn de la Plaça', type: 'COMPANY', role: 'Forn', tag: 'Comerç', town_name: 'Benilloba', publicat: true },
+    { id: 'colla', name: 'Colla del Rentonar', type: 'COMPANY', kind: 'group', town_name: 'Benilloba', publicat: true },
+    { id: 'ajuntament', name: 'Ajuntament de Benilloba', type: 'COMPANY', kind: 'city_hall', town_name: 'Benilloba', publicat: true },
+    { ...AGENTS_MAP.SOCDEPOBLE, publicat: true },
     { id: 'iaia', name: 'IAIA MarIA', type: 'AI', role: 'Matriarca', tag: 'TECNOLOGIA', town_name: 'La Torre de les Maçanes', publicat: true },
     { id: 'ocult', name: 'Perfil Ocult', type: 'PERSON', role: 'Privat', town_name: 'Benilloba', publicat: false },
     { id: 'privat', name: 'Perfil Privat', type: 'COMPANY', role: 'Privat', town_name: 'Benilloba', visibility: 'private' }
   ];
   const { container } = render(<ProfileSection agents={mostra} />);
-
   const subnav = screen.getByRole('navigation', { name: 'Directori de pobles i gent' });
-  expect(subnav).not.toBeNull();
-  expect(within(subnav).getAllByRole('link')).toHaveLength(3);
-  expect(enllacosDeLaSubnav(subnav, ['Pobles', 'Gent i Entitats', 'Demografia'])).toEqual([
-    [0, '/pobles', null, '🏘️', '🏘️ Pobles'],
-    [1, '/perfil', 'page', '👥', '👥 Gent i Entitats'],
-    [2, '/poblacio', null, '📊', '📊 Demografia']
-  ]);
-
-  const filtres = screen.getByRole('group', { name: 'Filtra el directori per tipus' });
-  expect(within(filtres).queryAllByRole('link')).toEqual([]);
-  expect(within(filtres).getAllByRole('button')).toHaveLength(3);
-  expect(within(filtres).queryByRole('button', { name: /IA/i })).toBeNull();
-  expect(screen.queryByRole('link', { name: 'Gent' })).toBeNull();
+  const grup = within(subnav).getByRole('group', { name: 'Directori de pobles i gent' });
+  expect(grup.classList.contains('sdp-pindola')).toBe(true);
+  expect(within(subnav).queryAllByRole('link')).toEqual([]);
+  expect(subnav.querySelector('[aria-hidden="true"]')).toBeNull();
+  expect(pindolesDe(grup)).toEqual([['Pobles', 'false'], ['Gent', 'false'], ['Grups', 'false'], ['Empreses', 'false'], ['Entitats', 'false']]);
+  expect(screen.queryByRole('group', { name: 'Territori i dades del poble' })).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Filtra el directori per tipus' })).toBeNull();
 
   const titols = () => [...container.querySelectorAll('article.sp-card .sp-card-title')].map((el) => el.textContent);
-  expect(titols()).toEqual(['Pepa', 'Forn de la Plaça']);
+  expect(titols()).toEqual(['Pepa', 'Forn de la Plaça', 'Colla del Rentonar', 'Ajuntament de Benilloba', AGENTS_MAP.SOCDEPOBLE.name]);
+  const prem = (nom) => fireEvent.click(within(grup).getByRole('button', { name: nom }));
 
-  const botonsFiltre = [...container.querySelectorAll('button.sdp-directori-filtres__boto')];
-  expect(botonsFiltre.map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
-    ['Tots', 'true'],
-    ['Persones', 'false'],
-    ['Entitats i Grups', 'false']
-  ]);
-
-  fireEvent.click(botonsFiltre[1]);
-  expect(botonsFiltre[1].getAttribute('aria-pressed')).toBe('true');
+  prem('Gent');
+  expect(within(grup).getByRole('button', { name: 'Gent' }).getAttribute('aria-pressed')).toBe('true');
   expect(titols()).toEqual(['Pepa']);
-
-  fireEvent.click(botonsFiltre[2]);
-  expect(botonsFiltre[2].getAttribute('aria-pressed')).toBe('true');
+  prem('Grups');
+  expect(titols()).toEqual(['Colla del Rentonar']);
+  prem('Empreses');
   expect(titols()).toEqual(['Forn de la Plaça']);
-
-  fireEvent.click(botonsFiltre[0]);
-  expect(botonsFiltre[0].getAttribute('aria-pressed')).toBe('true');
-  expect(titols()).toEqual(['Pepa', 'Forn de la Plaça']);
+  /* Sóc de Poble, l'entitat del projecte, és a Entitats (l'exemple del Mestre), amb els ajuntaments. */
+  prem('Entitats');
+  expect(titols()).toEqual(['Ajuntament de Benilloba', AGENTS_MAP.SOCDEPOBLE.name]);
+  /* Tornar a prémer la premuda torna a «tots». */
+  prem('Entitats');
+  expect(pindolesDe(grup).every(([, premut]) => premut === 'false')).toBe(true);
+  expect(titols()).toHaveLength(5);
+  /* Pobles no filtra: porta a /pobles. */
+  prem('Pobles');
+  expect(mocks.navigate).toHaveBeenLastCalledWith('/pobles');
 });
 
-test('C6-05 + R21.5 · amb la interfície en castellà, la subnavegació i els 3 filtres ixen en castellà (sense IA)', () => {
+test('C6-05 + IDEA-404 · amb la interfície en castellà, les cinc píndoles ixen en castellà', () => {
   mocks.language = 'es';
   render(<ProfileSection agents={[{ id: 'pepa', name: 'Pepa', type: 'PERSON', town_name: 'Benilloba' }]} />);
-  const subnav = screen.getByRole('navigation', { name: 'Directorio de pueblos y gente' });
-  expect(within(subnav).getAllByRole('link')).toHaveLength(3);
-  expect(enllacosDeLaSubnav(subnav, ['Pueblos', 'Gente y Entidades', 'Demografía'])).toEqual([
-    [0, '/pobles', null, '🏘️', '🏘️ Pueblos'],
-    [1, '/perfil', 'page', '👥', '👥 Gente y Entidades'],
-    [2, '/poblacio', null, '📊', '📊 Demografía']
-  ]);
-  const filtres = screen.getByRole('group', { name: 'Filtrar el directorio por tipo' });
-  expect(within(filtres).getAllByRole('button').map((b) => b.textContent)).toEqual(['Todos', 'Personas', 'Entidades y Grupos']);
-  expect(within(filtres).queryAllByRole('link')).toEqual([]);
+  const grup = screen.getByRole('group', { name: 'Directorio de pueblos y gente' });
+  expect(pindolesDe(grup).map(([text]) => text)).toEqual(['Pueblos', 'Gente', 'Grupos', 'Empresas', 'Entidades']);
 });
 
-test('C6-05 + R21.5 · una llengua que la interfície no servix cau en valencià', () => {
+test('C6-05 · una llengua que la interfície no servix cau en valencià', () => {
   mocks.language = 'fr';
   render(<ProfileSection agents={[]} />);
   expect(screen.getByRole('navigation', { name: 'Directori de pobles i gent' })).toBeTruthy();
-  expect(within(screen.getByRole('group', { name: 'Filtra el directori per tipus' })).getAllByRole('button').map((b) => b.textContent))
-    .toEqual(['Tots', 'Persones', 'Entitats i Grups']);
+  expect(pindolesDe(screen.getByRole('group', { name: 'Directori de pobles i gent' })).map(([text]) => text))
+    .toEqual(['Pobles', 'Gent', 'Grups', 'Empreses', 'Entitats']);
 });

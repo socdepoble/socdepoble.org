@@ -44,7 +44,8 @@ export default function PoblacioSection() {
       chrome="system"
       showLogos={true}
     >
-      <SubnavigacioPoblesIGent actiu="poblacio" idioma={language} />
+      {/* v1.2.28 · C4 · IDEA-404 · Demografia és la segona píndola de la barra secundària; la Xarxa s'hi desplega igual. */}
+      <SubnavigacioPoblesIGent actiu="poblacio" idioma={language} pobles={Array.isArray(sortedTowns) ? sortedTowns : []} t={t} />
       {status === 'loading' ? <Carregant etiqueta={t('section.pobles.loading', 'Carregant pobles...')} /> : null}
       {status === 'error' ? <EstatErrorDades titol={t('section.pobles.error', 'Error carregant els pobles.')} error={error} onReintenta={refresh} /> : null}
       {status !== 'loading' && status !== 'error' ? <div>

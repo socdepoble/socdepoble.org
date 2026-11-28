@@ -1,3 +1,4 @@
+import { useId, useMemo, useState } from 'react';
 import { Link } from '../../app/contexts/RouterContext';
 import { arbreTerritorial, rutaTerritorial } from './territoriDelPoble.js';
 import {
@@ -9,39 +10,70 @@ import {
   titolVisiblePoble,
 } from './territoriDelPobleModel.js';
 
-/* Reutilitza la llista niada sdp-arbre de l'espècimen ArbreUniversal. */
-export function ArbreTerritorial({ pobles, t }) {
+/* v1.2.28 · C4 · IDEA-404 · La cerca no distingix majúscules ni accents («alcala» troba «la Vall d'Alcalà»). */
+const perCercar = (text) => String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const casaAmb = (poble, consulta) => [titolVisiblePoble(poble), poble?.name, poble?.comarca, poble?.provincia]
+  .some((camp) => perCercar(camp).includes(consulta));
+
+/* Reutilitza la llista niada sdp-arbre de l'espècimen ArbreUniversal.
+   v1.2.28 · C4 · IDEA-404 (ordre del Mestre, 261127_2236: «cercador àgil i navegació clara per províncies i
+   comarques preparada per a escalar a ~80+ pobles») · Ja no és un botonet desplegable propi: el desplega la píndola
+   «Xarxa de Pobles» de la barra secundària (SubnavigacioPoblesIGent). Dalt, el cercador (nom, comarca o
+   província); sense consulta, l'arbre de sempre: Xarxa de Pobles → demarcació → comarca → poble → pedania, amb les
+   demarcacions plegables (oberta d'eixida si només n'hi ha una amb pobles). */
+export function ArbreTerritorial({ pobles, t, textos = {} }) {
+  const [cerca, setCerca] = useState('');
+  const idCerca = useId();
+  const llista = useMemo(() => (Array.isArray(pobles) ? pobles : []), [pobles]);
+  const arbre = useMemo(() => arbreTerritorial(llista), [llista]);
+  const consulta = perCercar(cerca);
+  const trobats = useMemo(() => (consulta
+    ? llista.filter((poble) => casaAmb(poble, consulta))
+      .sort((a, b) => String(titolVisiblePoble(a)).localeCompare(String(titolVisiblePoble(b)), 'ca'))
+    : []), [llista, consulta]);
+  const ambPobles = arbre.filter((provincia) => provincia.comarques.length > 0).length;
+  const xarxa = textos.xarxa || t('section.pobles.xarxa', 'Xarxa de Pobles');
   return (
     <nav className="sdp-xarxa-pobles" aria-label={t('section.pobles.territori', 'Territori')}>
-      <details className="sdp-xarxa-pobles__desplegable">
-        <summary className="sdp-boto sdp-boto--secundari sdp-xarxa-pobles__boto">{t('section.pobles.xarxa', 'Xarxa de Pobles')}</summary>
-        <ul className="sdp-arbre sdp-xarxa-pobles__arbre">
-          <li><Link to={RUTA_XARXA_POBLES}>{t('section.pobles.xarxa', 'Xarxa de Pobles')}</Link>
-            <ul>{arbreTerritorial(pobles).map((provincia) => (
-              <li key={provincia.id}><details>
-                <summary>{t(`section.pobles.demarcacio.${provincia.id}`, provincia.etiqueta)}</summary>
-                <Link to={rutaTerritorial(provincia.id)}>{t('section.pobles.territori.veure', 'Veure els pobles')}</Link>
-                <ul>{provincia.comarques.map((comarca) => (
-                  <li key={comarca.id}><Link to={rutaTerritorial(provincia.id, comarca.id)}>{comarca.nom}</Link>
-                    <ul>{poblesArrelDeComarca(comarca.pobles).map((poble) => {
-                      const fills = fillsDirectesDePoble(comarca.pobles, poble.id);
-                      return (
-                        <li key={poble.id}><Link to={rutaFitxaPoble(poble.id)}>{titolVisiblePoble(poble)}</Link>
-                          {fills.length > 0 ? <ul>
-                            {fills.map((fill) => (
-                              <li key={fill.id}><Link to={rutaFitxaPoble(fill.id)}>{titolVisiblePoble(fill)}</Link></li>
-                            ))}
-                          </ul> : null}
-                        </li>
-                      );
-                    })}</ul>
-                  </li>
-                ))}</ul>
-              </details></li>
-            ))}</ul>
-          </li>
-        </ul>
-      </details>
+      <div className="sdp-xarxa-pobles__arbre">
+        <div className="sdp-camp">
+          <label className="sdp-camp__etiqueta" htmlFor={idCerca}>{textos.cerca || 'Cerca un poble'}</label>
+          <input id={idCerca} className="sdp-control" type="search" autoComplete="off" value={cerca}
+            onChange={(event) => setCerca(event.target.value)} />
+        </div>
+        {consulta ? (trobats.length > 0 ? (
+          <ul className="sdp-arbre">{trobats.map((poble) => (
+            <li key={poble.id}><Link to={rutaFitxaPoble(poble.id)}>{titolVisiblePoble(poble)}</Link>{poble.comarca ? ` · ${poble.comarca}` : ''}</li>
+          ))}</ul>
+        ) : <p role="status">{textos.senseResultats || t('section.pobles.noResults', 'Cap poble trobat.')}</p>) : (
+          <ul className="sdp-arbre">
+            <li><Link to={RUTA_XARXA_POBLES}>{xarxa}</Link>
+              <ul>{arbre.map((provincia) => (
+                <li key={provincia.id}><details open={ambPobles === 1 && provincia.comarques.length > 0}>
+                  <summary>{t(`section.pobles.demarcacio.${provincia.id}`, provincia.etiqueta)}</summary>
+                  <Link to={rutaTerritorial(provincia.id)}>{t('section.pobles.territori.veure', 'Veure els pobles')}</Link>
+                  <ul>{provincia.comarques.map((comarca) => (
+                    <li key={comarca.id}><Link to={rutaTerritorial(provincia.id, comarca.id)}>{comarca.nom}</Link>
+                      <ul>{poblesArrelDeComarca(comarca.pobles).map((poble) => {
+                        const fills = fillsDirectesDePoble(comarca.pobles, poble.id);
+                        return (
+                          <li key={poble.id}><Link to={rutaFitxaPoble(poble.id)}>{titolVisiblePoble(poble)}</Link>
+                            {fills.length > 0 ? <ul>
+                              {fills.map((fill) => (
+                                <li key={fill.id}><Link to={rutaFitxaPoble(fill.id)}>{titolVisiblePoble(fill)}</Link></li>
+                              ))}
+                            </ul> : null}
+                          </li>
+                        );
+                      })}</ul>
+                    </li>
+                  ))}</ul>
+                </details></li>
+              ))}</ul>
+            </li>
+          </ul>
+        )}
+      </div>
     </nav>
   );
 }

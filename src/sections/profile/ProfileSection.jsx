@@ -12,7 +12,7 @@ import { ETIQUETA_IA, TEXTOS_FITXA_PERFIL } from './fitxaDePerfil.js';
 import { resolRecursPropi } from '../../config/assetResolver.js';
 import { fontVideoPropia } from '../../utils/sanitize.js';
 import SubnavigacioPoblesIGent from '../pobles/SubnavigacioPoblesIGent.jsx';
-import { encapcalamentDirectoriGent, filtraAgentsDelDirectori } from '../pobles/subnavigacioPoblesIGentModel.js';
+import { TIPUS_DEL_DIRECTORI, encapcalamentDirectoriGent, filtraAgentsDelDirectori, tipusDelDirectoriDe } from '../pobles/subnavigacioPoblesIGentModel.js';
 
 /* Technical catalogue fallback, from the same source as the repaired server.
    This is not a person's birth date or legal incorporation date. */
@@ -57,10 +57,11 @@ export default function ProfileSection({ agents = [] }) {
   const { t, language } = useUIActions();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const filtreTipus = ['persona', 'entitat'].includes(params.get('tipus')) ? params.get('tipus') : 'tots';
+  /* v1.2.28 · C4 · IDEA-404 · Gent, Grups, Empreses i Entitats (persona, grup, empresa, entitat) a ?tipus=. */
+  const filtreTipus = tipusDelDirectoriDe(params.get('tipus'));
   const canviaFiltreTipus = (valor) => {
     const next = new URLSearchParams(params);
-    if (valor === 'persona' || valor === 'entitat') next.set('tipus', valor);
+    if (TIPUS_DEL_DIRECTORI.includes(valor)) next.set('tipus', valor);
     else next.delete('tipus');
     if (next.toString() !== params.toString()) setParams(next, { replace: false });
   };
