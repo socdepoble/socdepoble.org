@@ -19,6 +19,7 @@ vi.mock('../../app/contexts/RouterContext', async () => {
 vi.mock('./NotificationContext.jsx', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 
 import { EventCard, etiquetaAgendaDelDia, rutaDeLaBoinaDeLActe } from './EventCard.jsx';
+import { UIActionsContext } from '../../app/contexts/objectesDeContext.js';
 import { DEFAULT_AUTHOR } from './UniversalUtils.js';
 import { acteAEsdeveniment } from '../../sections/mur/agendaMur.js';
 import { CALENDAR_EVENTS, CURSOS_PEDRA_EN_SEC_2026_EVENT } from '../../sections/mur/eventsSeed.js';
@@ -223,6 +224,28 @@ describe('Onada 6 · l’etiqueta «Calendari» porta al dia de l’acte', () =>
     expect([...arrel.querySelectorAll('.sp-card-labels li')].map((li) => [li.textContent, li.className, li.querySelector('a')?.getAttribute('href')])).toEqual([
       ['Festa', 'sp-card-label sdp-badge-tag', '/etiqueta/festa']
     ]);
+  });
+
+  /* v1.2.28 · C4 · Gauntlet (P2) · IDEA-412: «Calendari (en les 5 llengües)». L'etiqueta d'un acte sense etiquetes
+     pròpies diu el nom de la secció en la llengua de la interfície (nav.events), com la píndola del Mur. */
+  test('amb la interfície en castellà, l’etiqueta diu «Calendario» (nav.events), no «Calendari»', () => {
+    vi.stubEnv('TZ', 'Europe/Madrid');
+    const NOMS = { es: 'Calendario', en: 'Calendar', eu: 'Egutegia', gl: 'Calendario' };
+    for (const [language, nom] of Object.entries(NOMS)) {
+      const t = (clau, reserva) => (clau === 'nav.events' ? nom : reserva);
+      cleanup();
+      arrel = document.createElement('div');
+      act(() => {
+        render(
+          <UIActionsContext.Provider value={{ t, language }}>
+            <EventCard item={{ id: 'fira', title: 'Fira', date: '2026-11-14' }} esdeveniment={acteAEsdeveniment({ id: 'fira', title: 'Fira', date: '2026-11-14' })} />
+          </UIActionsContext.Provider>,
+          { container: arrel }
+        );
+      });
+      expect([...arrel.querySelectorAll('.sp-card-labels li')].map((li) => li.textContent), language).toEqual([nom]);
+    }
+    expect(etiquetaAgendaDelDia('2026-11-14', (clau, reserva) => (clau === 'nav.events' ? 'Egutegia' : reserva)).text).toBe('Egutegia');
   });
 
   test('etiquetaAgendaDelDia: un dia que existix porta l’enllaç; la brossa, l’etiqueta de sempre', () => {

@@ -16,6 +16,7 @@ import { fotosDeLAgenda, fotosDelMercat, fotosDelMur, fotosDelsPobles, fusionaMi
 import { agrupaPerMes } from './cronologia.js';
 
 import { useRecarregaExterna } from '../../app/contexts/useRecarregaExterna.jsx';
+import { useTraductorOpcional } from '../../components/PedraSeca/hooks/useTraductorOpcional.js';
 
 const CAP = Object.freeze([]);
 
@@ -78,12 +79,14 @@ export function MultimediaProvider({ children, config }) {
      mai. Es memoritzen sobre les llistes, no sobre el valor dels proveïdors. */
   const { feedPosts = CAP, marketItems = CAP, events = CAP } = useMur();
   const { towns = CAP } = useCoreContent();
+  /* v1.2.28 · C4 · Gauntlet · La píndola d'una foto d'un acte, «Calendari» en la llengua de la interfície. */
+  const t = useTraductorOpcional();
   const vives = useMemo(() => [
     ...fotosDelMur(feedPosts || CAP),
     ...fotosDelMercat(marketItems || CAP),
-    ...fotosDeLAgenda(events || CAP),
+    ...fotosDeLAgenda(events || CAP, t),
     ...fotosDelsPobles((towns || CAP).filter((town) => town?.image_url))
-  ].filter(esFotoVivaPintable), [feedPosts, marketItems, events, towns]);
+  ].filter(esFotoVivaPintable), [feedPosts, marketItems, events, towns, t]);
 
   const delPort = status === 'ready' && payload ? (payload.mediaItems || CAP) : null;
   /* Els del port davant i en el seu ordre; les vives que encara no hi són,

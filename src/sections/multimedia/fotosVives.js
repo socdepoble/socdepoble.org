@@ -96,11 +96,19 @@ export const fotosDelsPobles = (pobles) => pobles.map((town) => ({
 }));
 
 /* v1.2.28 · C4 · IDEA-412 · La píndola i la reserva d'una foto d'un acte diuen «Calendari», com la seua pàgina;
-   la cerca continua trobant-les també per «agenda», el nom d'abans. */
+   la cerca continua trobant-les també per «agenda», el nom d'abans.
+   Gauntlet · «en les 5 llengües»: amb el traductor de la interfície (`t`, opcional, el de MultimediaProvider), el
+   nom de la secció (nav.events); sense, la reserva en valencià. La cerca troba les dues. */
 const ETIQUETA_CALENDARI = 'Calendari';
+const etiquetaCalendari = (t) => {
+  const text = typeof t === 'function' ? t('nav.events', ETIQUETA_CALENDARI) : ETIQUETA_CALENDARI;
+  return typeof text === 'string' && text.trim() ? text : ETIQUETA_CALENDARI;
+};
 
 /** La foto de cada acte del Calendari (el cartell). */
-export const fotosDeLAgenda = (actes) => actes
+export const fotosDeLAgenda = (actes, t = null) => {
+  const etiqueta = etiquetaCalendari(t);
+  return actes
   .map((item, index) => {
     const deQuiSigna = [item.avatar_url, item.author_avatar];
     const src = [item.images, item.image_url, item.imageSrc, item.image]
@@ -109,21 +117,22 @@ export const fotosDeLAgenda = (actes) => actes
     if (!src) return null;
     return {
       id: `event-${idDeLArticle(item, index)}`,
-      title: item.title || ETIQUETA_CALENDARI,
-      subtitle: item.subtitle || item.author_name || ETIQUETA_CALENDARI,
+      title: item.title || etiqueta,
+      subtitle: item.subtitle || item.author_name || etiqueta,
       description: toMediaDescription(item.entradilla || item.description),
       src,
       kind: 'image',
-      tag: ETIQUETA_CALENDARI,
+      tag: etiqueta,
       ...fontDeclarada(item.author_name),
       created_at: item.created_at || item.publish_date || null,
       sectionId: 'multimedia',
       article: { sectionId: 'events', id: item.id },
       ...proteccioDeLArticle(item),
-      searchText: buildSearchText([item.title, item.subtitle, item.author_name, ETIQUETA_CALENDARI, 'Agenda'])
+      searchText: buildSearchText([item.title, item.subtitle, item.author_name, etiqueta !== ETIQUETA_CALENDARI && etiqueta, ETIQUETA_CALENDARI, 'Agenda'])
     };
   })
   .filter(Boolean);
+};
 
 const ID_POSICIONAL = /^(market|feed)-\d+$/;
 const SECCIO_DEL_PREFIX = Object.freeze({ market: 'mercat', feed: 'mur' });

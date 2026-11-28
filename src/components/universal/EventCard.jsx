@@ -6,6 +6,7 @@ import { esRutaInterna } from '../../config/objecteConnectable.js';
 import { ofereixTraduir, planTraduccioPublicacio, propia } from './traduccio/planTraduccioPublicacio.js';
 import { fontImatgePropia, fontVideoPropia } from '../../utils/sanitize.js';
 import { usePastillaDelDia } from './barres/pastillaCalendari.js';
+import { tradueix, useTraductorOpcional } from '../PedraSeca/hooks/useTraductorOpcional.js';
 
 export { insigniaDeCalendari };
 
@@ -55,13 +56,16 @@ const CLASSE_ETIQUETA_ENLLACADA = 'sp-card-label--enllac';
  * (usePastillaDelDia); la d'una publicació continua portant al mes.
  */
 /* v1.2.28 · C4 · IDEA-412 (ordre del Mestre, 261128_0013: «adeu a la dispersió Agenda / Esdeveniments /
-   Calendari») · L'etiqueta de secció d'un acte diu «Calendari», el nom de la seua pàgina única (/calendari). */
-const ETIQUETA_CALENDARI = 'Calendari';
-export function etiquetaAgendaDelDia(dia) {
+   Calendari») · L'etiqueta de secció d'un acte diu «Calendari», el nom de la seua pàgina única (/calendari).
+   Gauntlet · «en les 5 llengües»: amb el traductor de la interfície (`t`, opcional), el nom de la secció (nav.events:
+   Calendario, Calendar, Egutegia); sense, la reserva en valencià. */
+const ETIQUETA_CALENDARI = Object.freeze(['nav.events', 'Calendari']);
+export function etiquetaAgendaDelDia(dia, t = null) {
   const ruta = rutaCalendariDeLaData(dia);
+  const text = tradueix(t, ETIQUETA_CALENDARI);
   return ruta !== RUTA_CALENDARI
-    ? { text: ETIQUETA_CALENDARI, className: `sdp-badge-category ${CLASSE_ETIQUETA_ENLLACADA}`, href: ruta }
-    : { text: ETIQUETA_CALENDARI, className: 'sdp-badge-category' };
+    ? { text, className: `sdp-badge-category ${CLASSE_ETIQUETA_ENLLACADA}`, href: ruta }
+    : { text, className: 'sdp-badge-category' };
 }
 
 /**
@@ -117,6 +121,7 @@ export function EventCard({ item, esdeveniment = null, onConnect, objecte, autho
   const pla = plaTraduccio ?? planTraduccioPublicacio(item, propia(item, 'source_language'));
   const potTraduir = showTranslate && ofereixTraduir(pla);
   const avisUnic = avisTraduccio ?? avis;
+  const t = useTraductorOpcional();
   const data = dataDeLActe(esdeveniment, item);
   const insignia = insigniaDeCalendari(esdeveniment, data.dateTime, item);
   /* P0-77 / IDEA-208 (R16-P; ordre del Mestre, 261109 20:57) · La pastilla
@@ -140,7 +145,7 @@ export function EventCard({ item, esdeveniment = null, onConnect, objecte, autho
   // Custom badges for event
   /* Onada 6 · «Agenda» porta al dia de l'acte al Calendari (el de la insígnia). */
   const labels = item.labels || [
-    etiquetaAgendaDelDia(insignia?.dateTime),
+    etiquetaAgendaDelDia(insignia?.dateTime, t),
     item.id === 'aplec-2023' || item?.title?.toLowerCase().includes('aplec') ? { text: 'Aplec', className: 'sdp-badge-category' } : null
   ].filter(Boolean);
 

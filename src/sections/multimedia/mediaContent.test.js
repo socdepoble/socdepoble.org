@@ -152,6 +152,21 @@ describe('fotosDeLAgenda', () => {
   });
 });
 
+/* v1.2.28 · C4 · Gauntlet (P2) · IDEA-412: «Calendari (en les 5 llengües)». Amb el traductor de la interfície, la
+   píndola i les reserves de la foto d'un acte diuen el nom de la secció en la seua llengua (nav.events); la cerca
+   continua trobant-la per «Calendari» i per «agenda». */
+describe('fotosDeLAgenda en la llengua de la interfície', () => {
+  test('amb t en castellà, tag, títol i subtítol de reserva diuen «Calendario»', () => {
+    const t = (clau, reserva) => (clau === 'nav.events' ? 'Calendario' : reserva);
+    const [foto] = fotosDeLAgenda([{ id: 'e1', image_url: '/assets/events/cartell.jpg' }], t);
+    expect([foto.tag, foto.title, foto.subtitle]).toEqual(['Calendario', 'Calendario', 'Calendario']);
+    expect(foto.searchText).toContain('calendario');
+    expect(foto.searchText).toContain('calendari');
+    expect(foto.searchText).toContain('agenda');
+    expect(fotosDeLAgenda([{ id: 'e1', image_url: '/assets/events/cartell.jpg' }])[0].tag).toBe('Calendari');
+  });
+});
+
 describe('fusionaMitjans', () => {
   test('el del port es queda tal qual i davant; una foto viva entra si ni el seu id ni el seu src ja hi són', () => {
     const port = [{ id: 'market-0', src: '/assets/mac.jpg' }, { id: 'nano-mur', src: '/assets/nano.jpg' }, { id: 'sense-src' }];
