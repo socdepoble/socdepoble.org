@@ -723,8 +723,8 @@ export const PAGE_COPY = {
      la candidatura. Es publica a /page/fediversity (PageDetailSection, sense
      component propi; /fediversity n'és l'adreça curta, App.jsx) i la seua
      targeta ix al Mur i al Calendari (SYSTEM_PAGES).
-      · La candidatura està EN AVALUACIÓ: cap frase no diu ni suggerix diners
-        rebuts. Cap emblema de la UE. El logotip d'NGI Fediversity (ordre
+      · La candidatura NO va ser seleccionada (31-10-2026; resposta definitiva
+        del 9-11-2026): cap frase no diu ni suggerix diners rebuts (v1.2.28). Cap emblema de la UE. El logotip d'NGI Fediversity (ordre
         definitiva del Mestre, ~01:00) és un enllaç a la pàgina oficial de la
         convocatòria, i el text del costat i l'alt diuen que la candidatura
         està en avaluació i que no rep cap finançament.

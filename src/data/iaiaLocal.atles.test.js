@@ -342,7 +342,11 @@ describe('la candidatura NLnet a l’Atles (30-10-2026)', () => {
 
   test('diu el que diu la pàgina: no va passar la primera selecció, sense diners rebuts, i les xifres del formulari', () => {
     expect(candidatura()).toContain('no va passar la primera selecció');
-    expect(candidatura()).toContain("encara no s'ha concedit cap diner");
+    // v1.2.28 · Consell 360° (Dola, D8): la candidatura està resolta (no seleccionada el 31-10, resposta definitiva
+    // del 9-11-2026); la IAIA ja no la presenta com un expedient obert.
+    expect(candidatura()).toContain("No s'ha concedit cap diner");
+    expect(candidatura()).toContain('9 de novembre');
+    expect(candidatura()).not.toMatch(/encara no s'ha concedit|demana una subvenció/);
     expect(candidatura()).toContain('50.000 €');
     expect(candidatura()).toContain('1.000 hores');
     expect(PAGE_COPY.fediversity.lead).toContain('no va passar la primera selecció');

@@ -894,10 +894,10 @@ export const ATLES_OPERATIU = Object.freeze([
     id: 'atles:fediversity', titol: 'Candidatura NLnet · NGI Fediversity', ruta: '/page/fediversity',
     claus: ['fediversity', 'nlnet', 'ngi', 'candidatura', 'subvenció', 'convocatòria'],
     paragrafs: [
-      "NGI Fediversity és una convocatòria de la fundació NLnet, dins del programa Next Generation Internet de la Comissió Europea i amb fons d'Horizon Europe. La candidatura de Sóc de Poble demana una subvenció de 50.000 € per a 1.000 hores de treball: no va passar la primera selecció del 31 d'octubre de 2026 i encara no s'ha concedit cap diner.",
+      "NGI Fediversity és una convocatòria de la fundació NLnet, dins del programa Next Generation Internet de la Comissió Europea i amb fons d'Horizon Europe. La candidatura de Sóc de Poble demanava una subvenció de 50.000 € per a 1.000 hores de treball: no va passar la primera selecció del 31 d'octubre de 2026 i, en la resposta definitiva del 9 de novembre, NLnet va confirmar que quedava fora de l'abast dels seus fons. No s'ha concedit cap diner.",
       'La seua pàgina diu, partida per partida, què es pot comprovar hui i què queda pendent.'
     ]
-    /* [PAGE_COPY.fediversity (pageContent.js: lead i taula); nlnet.nl/fediversity, consultat el 30-10-2026] */
+    /* [PAGE_COPY.fediversity (pageContent.js: lead i taula); nlnet.nl/fediversity, consultat el 30-10-2026; v1.2.28 · resposta definitiva del 9-11-2026, com diu el lead] */
   },
   {
     /* Ordre del Mestre (30-10-2026, ~00:50 CET) · Els nodes actius i la visió
