@@ -276,6 +276,26 @@ test('una persona que el servidor troba pel nom d’usuari es pinta, encara que 
   }
 });
 
+/* Gauntlet v1.2.28 (nit) · El contracte CX-2 accepta una cerca de 120 caràcters com a molt (DIRECTORI_INVALID): una
+   cerca enganxada més llarga pintava «ara mateix no es poden mostrar les persones» amb un reintent que fallava sempre. */
+test('una cerca de més de 120 caràcters viaja retallada: cap avís fals de persones', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    m.persones.mockImplementation(async (opcions) => pagina(PERSONES, { cerca: opcions.cerca }));
+    await munta();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Cerca al directori' }), { target: { value: `${'a'.repeat(119)}😀${'a'.repeat(10)}` } });
+    await act(async () => { vi.advanceTimersByTime(350); });
+    await waitFor(() => expect(m.persones).toHaveBeenCalledTimes(2));
+    const cerca = m.persones.mock.calls[1][0].cerca;
+    expect(cerca.length).toBeLessThanOrEqual(120);
+    expect(cerca).toBe('a'.repeat(119));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Cap persona ni entitat del directori coincidix amb la cerca.'));
+    expect(screen.queryByText('Ara mateix no es poden mostrar les persones del directori.')).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test('«Mostra més» descobrix la tanda següent i demana la pàgina següent de persones amb el nextCursor opac del port', async () => {
   const lletres = 'abcdefghijklmnopqrstuvwxyz';
   const files = Array.from({ length: 49 }, (_, i) => ({

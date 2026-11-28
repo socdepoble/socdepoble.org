@@ -36,6 +36,14 @@ const ambPagina = (persones, pagina) => {
   return [...persones, ...pagina.filter((fila) => !ids.has(String(fila.id)))];
 };
 const paginaBuida = () => ({ elements: [], complete: true, nextCursor: null });
+/* Gauntlet v1.2.28 (nit) · El contracte CX-2 accepta una cerca de 120 caràcters com a molt (capturaConsultaPerfilsPublics
+   · DIRECTORI_INVALID): una cerca enganxada més llarga viaja retallada, sense partir cap parell subrogat, en lloc d'un
+   avís fals de servidor amb un reintent que no pot funcionar. El filtre del client continua amb el text sencer. */
+const MAXIM_CERCA_PERSONES = 120;
+const cercaDePersones = (consulta) => {
+  const tall = String(consulta || '').slice(0, MAXIM_CERCA_PERSONES);
+  return tall.replace(/[\uD800-\uDBFF]$/, '') || null;
+};
 const paginaValida = (pagina) => {
   if (fallesPaginaPerfilsPublics(pagina).length) throw Object.assign(new TypeError('Pàgina pública invàlida.'), { code: 'DIRECTORI_INVALID' });
   return pagina;
@@ -58,7 +66,7 @@ export function useDirectoriGent({ consulta = '', ambPersones = true } = {}) {
   useEffect(() => {
     const control = new AbortController();
     const { signal } = control;
-    const cerca = consulta || null;
+    const cerca = cercaDePersones(consulta);
     const entitats = teEntitats
       ? Promise.resolve().then(() => listPublicOrganizations({ consulta, limit: LIMIT_DIRECTORI_ENTITATS, signal }, configRef.current))
       : Promise.resolve(CAP);
@@ -91,7 +99,7 @@ export function useDirectoriGent({ consulta = '', ambPersones = true } = {}) {
     controlMes.current = control;
     setCarregantMes(true);
     return Promise.resolve()
-      .then(() => listPublicProfiles({ cerca: consulta || null, limit: LIMIT_DIRECTORI_PERSONES, cursor, signal: control.signal }, configRef.current))
+      .then(() => listPublicProfiles({ cerca: cercaDePersones(consulta), limit: LIMIT_DIRECTORI_PERSONES, cursor, signal: control.signal }, configRef.current))
       .then(paginaValida)
       .then((pagina) => {
         if (control.signal.aborted) return;
