@@ -117,7 +117,8 @@ export default function MotorHoritzontalRecepta({ recepta }) {
         <Camp etiqueta="Racions que vols preparar"><CampText tipus="number" min="1" max="10000" inputMode="numeric" value={racions ?? ''} onChange={(e) => setRacions(lligRacions(e.target.value))} /></Camp>
         <Boto aria-label="Una ració més" disabled={!racionsValides((racions ?? 0) + 1)} onClick={() => canviaRacions((racions ?? 0) + 1)}>+</Boto>
       </Fila>
-      <p>{racionsBase === RACIONS_BASE_QUE_DINEM ? 'El llibre no fixa les racions: calculem sobre 4 racions per defecte.' : `Calculem sobre les ${racionsBase ?? '…'} racions que has indicat per a la recepta original; les quantitats estimades (~) són per a 4 racions.`}</p>
+      {/* Gauntlet v1.2.28 · Amb una base no vàlida no es diu «Calculem sobre les 0 racions»: l'avís de davall nomena el camp. */}
+      {racionsValides(racionsBase) && <p>{racionsBase === RACIONS_BASE_QUE_DINEM ? 'El llibre no fixa les racions: calculem sobre 4 racions per defecte.' : `Calculem sobre les ${racionsBase} racions que has indicat per a la recepta original; les quantitats estimades (~) són per a 4 racions.`}</p>}
       {error && <Alerta to="error">{error}</Alerta>}
       {automatic
         ? <EscandallAutomaticRecepta ingredients={ingredients} resultat={automatic} aiguaEmbotellada={aiguaEmbotellada} onAiguaEmbotellada={setAiguaEmbotellada}
@@ -126,8 +127,9 @@ export default function MotorHoritzontalRecepta({ recepta }) {
             onOblidaPreu={(id) => setPreusPropis(oblidaPreuPropi(id))} />
         : <p>{ingredients !== recepta.ingredients ? 'Has canviat la llista d’ingredients: el càlcul automàtic només val per a la del llibre; tria els productes a l’escandall detallat.'
           : sensereferencia ? 'Els preus de referència no estan disponibles ací: tria els productes a l’escandall detallat.'
-            : !racionsConfirmades ? 'Indica un nombre de racions d’1 a 10.000.'
-              : referencia ? 'Esta recepta no té càlcul automàtic: tria els productes a l’escandall detallat.' : 'Preparant els preus de referència…'}</p>}
+            : !racionsValides(racions) ? 'Indica un nombre de racions d’1 a 10.000.'
+              : !racionsValides(racionsBase) ? 'Revisa les racions de la recepta original a l’escandall detallat, davall: han de ser d’1 a 10.000.'
+                : referencia ? 'Esta recepta no té càlcul automàtic: tria els productes a l’escandall detallat.' : 'Preparant els preus de referència…'}</p>}
       <details><summary>Escandall detallat: productes de botiga, pressupostos i minves</summary><Pila gap={4}>
       <p>Tria un producte per a cada ingredient, confirma la quantitat i indica la minva. Els preus del catàleg base són orientatius i servixen per a estimar la cistella a la botiga del teu poble.</p>
       <details><summary>Revisa o desglossa els ingredients</summary><Pila gap={3}>

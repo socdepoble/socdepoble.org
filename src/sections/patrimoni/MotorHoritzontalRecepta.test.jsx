@@ -74,6 +74,20 @@ describe('Real Pedra Seca controls and recipe flow', () => {
     fireEvent.click(prepara);
     expect(screen.getByTestId('draft').textContent).toBe('null');
   });
+  it('Gauntlet v1.2.28 · invalid original servings name the field (hidden in the detailed panel) instead of a generic warning', async () => {
+    munta(); await screen.findByRole('option', { name: /Farina · Prova/ });
+    const avis = 'Revisa les racions de la recepta original a l’escandall detallat, davall: han de ser d’1 a 10.000.';
+    for (const value of ['', '0', '20000']) {
+      fireEvent.change(screen.getByLabelText('Racions de la recepta original'), { target: { value } });
+      expect(screen.getByText(avis), value).toBeTruthy();
+      expect(screen.queryByText(/Calculem sobre les/), value).toBeNull();
+      expect(screen.queryByText('Indica un nombre de racions d’1 a 10.000.'), value).toBeNull();
+    }
+    fireEvent.change(screen.getByLabelText('Racions de la recepta original'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('Racions que vols preparar'), { target: { value: '' } });
+    expect(screen.getByText('Indica un nombre de racions d’1 a 10.000.')).toBeTruthy();
+    expect(screen.queryByText(avis)).toBeNull();
+  });
   it('local quotes expose normalized kg/l/u choices', async () => {
     munta(); await screen.findByRole('option', { name: /Farina · Prova/ });
     fireEvent.change(screen.getByLabelText('Producte per a 100 g de farina'), { target: { value: 'oferta-local' } });
