@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import * as servei from './veuIaiaService.js';
+import { IDIOMES_NODE0 } from './veuNode0.js';
+import fontDelServei from './veuIaiaService.js?raw';
 
 const WAV_FIXTURE = Uint8Array.from(atob('UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA=='), char => char.charCodeAt(0));
 const PUNT = 'https://veu.test/tts';
@@ -131,6 +133,15 @@ test('IDEA-415 · una pàgina traduïda (gl, es, eu, en, en-GB, fr, de) no envia
   const ca = sessio({ idioma: 'ca' }); const parlant = ca.parla('Bon dia.');
   await vi.waitFor(() => expect(audios).toHaveLength(1)); audios[0].acaba(); await parlant;
   expect(JSON.parse(posts()[0][1].body).idioma).toBe('ca');
+});
+
+/* Gauntlet v1.2.28 · El contracte documentat del servidor del Node 0 (veuIaiaService.js) diu les mateixes
+   llengües que el client hi envia (IDIOMES_NODE0): la llista antiga (es/en/eu/gl) era la font del 422. */
+test('IDEA-415 · el contracte del Node 0 documenta només les llengües que el client hi envia', () => {
+  const cos = fontDelServei.match(/"idioma":\s*([^,]+),/);
+  expect(cos).not.toBeNull();
+  const documentades = [...cos[1].matchAll(/"([a-z]{2})"/g)].map((coincidencia) => coincidencia[1]);
+  expect(documentades).toEqual([...IDIOMES_NODE0]);
 });
 
 test('canviar preferència buida una precàrrega implícita, inclús si tenia una veu explícita', async () => {

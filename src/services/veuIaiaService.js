@@ -21,9 +21,13 @@
  * CONTRACTE QUE HAURÀ DE COMPLIR EL SERVIDOR (`/api/v1/node0/veu`):
  *   · `GET  {punt}/salut` → 200 quan el motor de veu està llest.
  *   · `POST {punt}` amb `Content-Type: application/json` i cos
- *     `{ "text": string, "idioma": "ca"|"es"|"en"|"eu"|"gl", "veu"?: string }`
+ *     `{ "text": string, "idioma": "ca", "veu"?: string }`
  *     → 200 amb un cos d'àudio (`Content-Type: audio/*`, p. ex. audio/wav o
  *     audio/mpeg). Qualsevol altre estat o tipus es tracta com a fallada.
+ *   · `idioma` és sempre una de `IDIOMES_NODE0` (veuNode0.js): avui, només el
+ *     català, perquè Matxa-TTS v2 no en parla cap altra (IDEA-415). El client
+ *     no hi envia mai cap altra llengua, ni la salut: el castellà, el gallec, el
+ *     basc, l'anglés, el francés i l'alemany van sempre a la veu del navegador.
  */
 
 import {
