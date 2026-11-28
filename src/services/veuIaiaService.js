@@ -15,7 +15,8 @@
  *      Qualsevol error o temps esgotat cau en silenci al camí 2.
  *   2. Veu del navegador (`window.speechSynthesis`), sempre disponible quan el
  *      navegador té síntesi. Tria la veu per llengua i variant amb prioritat
- *      (ca: ca-ES-valencia, ca-ES, ca*; es: es-ES; eu: eu-ES; gl: gl-ES; en: en-*).
+ *      (ca: ca-ES-valencia, ca-ES, ca*; es: es-ES; eu: eu-ES; gl: gl-ES; en: en-*;
+ *      fr: fr-FR; de: de-DE). Una etiqueta amb variant (en-GB) va per la seua base.
  *
  * CONTRACTE QUE HAURÀ DE COMPLIR EL SERVIDOR (`/api/v1/node0/veu`):
  *   · `GET  {punt}/salut` → 200 quan el motor de veu està llest.
@@ -34,6 +35,7 @@ import {
   VIDA_SALUT_BONA_MS,
   VIDA_SALUT_DOLENTA_MS,
   nouError,
+  admetIdiomaNode0,
   creaSessioNode0,
   precarregaVeu as precarregaNode0,
   parlaPerNodeZero,
@@ -78,7 +80,9 @@ const ESPERA_VEUS_MS = 1200;
 const MAX_CARACTERS = 120000;
 const MAX_CARACTERS_BLOC_NAVEGADOR = 1200;
 
-const IDIOMES = Object.freeze(['ca', 'es', 'en', 'eu', 'gl']);
+/* Gauntlet v1.2.28 · El francés i l'alemany també són llengües de destí del Traductor de Poble
+   (llenguesDeTraduccio.js): amb veu del navegador pròpia, mai la catalana. */
+const IDIOMES = Object.freeze(['ca', 'es', 'en', 'eu', 'gl', 'fr', 'de']);
 
 /* Prioritat de llengües de veu: cada entrada és un comparador sobre la
    etiqueta ja normalitzada (minúscules, guionet). L'última és la llengua per
@@ -89,6 +93,8 @@ const PRIORITAT_VEUS = Object.freeze({
   eu: Object.freeze({ etiquetes: ['eu-es', 'eu*'], perDefecte: 'eu-ES' }),
   gl: Object.freeze({ etiquetes: ['gl-es', 'gl*'], perDefecte: 'gl-ES' }),
   en: Object.freeze({ etiquetes: ['en-gb', 'en*'], perDefecte: 'en-GB' }),
+  fr: Object.freeze({ etiquetes: ['fr-fr', 'fr*'], perDefecte: 'fr-FR' }),
+  de: Object.freeze({ etiquetes: ['de-de', 'de*'], perDefecte: 'de-DE' }),
 });
 
 /* Quan la persona ha triat explícitament una veu catalana oriental o balear i
@@ -139,6 +145,12 @@ export const ABREVIATURES_VEU = Object.freeze({
     [/(?<![\p{L}\p{N}])etc\./giu, 'etcétera.'],
     [/\s&\s/g, ' e '],
   ]),
+  fr: Object.freeze([
+    [/\s&\s/g, ' et '],
+  ]),
+  de: Object.freeze([
+    [/\s&\s/g, ' und '],
+  ]),
 });
 
 export const LEXIC_PRONUNCIA = Object.freeze({
@@ -148,6 +160,8 @@ export const LEXIC_PRONUNCIA = Object.freeze({
   en: Object.freeze({}),
   eu: Object.freeze({}),
   gl: Object.freeze({}),
+  fr: Object.freeze({}),
+  de: Object.freeze({}),
 });
 
 const escapaRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -162,7 +176,12 @@ function aplicaLexic(text, idioma) {
   return resultat;
 }
 
-const llenguaTriada = (idioma) => (IDIOMES.includes(idioma) ? idioma : 'ca');
+/* La base de la llengua demanada ('en-GB' → 'en', 'ca-ES-valencia' → 'ca'); sense llengua, el català. */
+const baseDeLlengua = (idioma) => String(idioma || 'ca').toLowerCase().replace(/_/g, '-').split('-')[0];
+const llenguaTriada = (idioma) => {
+  const base = baseDeLlengua(idioma);
+  return IDIOMES.includes(base) ? base : 'ca';
+};
 
 /* Les dues passades històriques no travessen LF. Cada cerca avança més
    enllà del primer delimitador invàlid o de tot el match; no rescaneja '['.
@@ -484,7 +503,9 @@ export function creaSessioVeu({ idioma = 'ca', privat = false, signal, veu } = {
   const control = new AbortController();
   const node = creaSessioNode0(control.signal);
   const treballs = [];
-  let navegador = null, drenant = false, camiNode = Boolean(punt), tancada = false;
+  /* IDEA-415 · Gauntlet v1.2.28 · El Node 0 es decidix amb la llengua DEMANADA, no amb la triada: una
+     llengua desconeguda es triava com a 'ca' i el seu text arribava al Node 0 marcat com a català. */
+  let navegador = null, drenant = false, camiNode = Boolean(punt) && admetIdiomaNode0(baseDeLlengua(idioma)), tancada = false;
   const entrada = { cancela: () => tanca() };
   const tanca = (error = nouError(CODI_VEU_AVORTADA, 'Locució aturada.')) => {
     if (tancada) return;
@@ -561,7 +582,7 @@ export function creaSessioVeu({ idioma = 'ca', privat = false, signal, veu } = {
   return sessio;
 }
 
-const clauPreparacio = (opcions) => JSON.stringify([llenguaTriada(opcions.idioma), Boolean(opcions.privat), opcions.veu ?? veuPreferidaExplicita(), puntNode0()]);
+const clauPreparacio = (opcions) => JSON.stringify([baseDeLlengua(opcions.idioma), Boolean(opcions.privat), opcions.veu ?? veuPreferidaExplicita(), puntNode0()]);
 
 /** Prepara sense reproduir. Amb sessió explícita, compartix la finestra bounded
  * de lectura; sense, guarda una preparació curta per a la pròxima parla. */

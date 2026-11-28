@@ -109,13 +109,20 @@ test('l’entrada pública precarregaVeu alimenta la pròxima parla amb el matei
   expect(posts()).toHaveLength(1); expect(JSON.parse(posts()[0][1].body).idioma).toBe('ca');
 });
 
-test('IDEA-415 · una pàgina traduïda (gl, es, eu, en) no envia res al Node 0 (cap 422): parla la veu del navegador', async () => {
-  for (const idioma of ['gl', 'es', 'eu', 'en']) {
+/* Gauntlet v1.2.28 · Les pàgines traduïdes passen el `lang` de llenguesDeTraduccio.js: 'en-GB', 'fr' i 'de'
+   es normalitzaven a 'ca' i arribaven al Node 0 com a català. Ara el camí del Node 0 es decidix amb la llengua
+   demanada (cap llengua desconeguda no hi va), i la veu del navegador és la de la llengua. */
+const LLENGUA_DEL_NAVEGADOR = Object.freeze({ gl: 'gl-ES', es: 'es-ES', eu: 'eu-ES', en: 'en-GB', 'en-GB': 'en-GB', fr: 'fr-FR', de: 'de-DE' });
+
+test('IDEA-415 · una pàgina traduïda (gl, es, eu, en, en-GB, fr, de) no envia res al Node 0 (cap 422): parla la veu del navegador', async () => {
+  for (const idioma of ['gl', 'es', 'eu', 'en', 'en-GB', 'fr', 'de', 'it']) {
     const s = sessio({ idioma, veu: 'arnau_valencia' });
     expect(await s.precarregaVeu('Bo día a todo o pobo.')).toBe(false);
     const parlant = s.parla('Bo día a todo o pobo.'); parlant.catch(() => {});
     await vi.waitFor(() => expect(enunciats.length).toBeGreaterThan(0));
-    const i = enunciats.length - 1; iniciaNativa(i); acabaNativa(i); await parlant; s.tanca();
+    const i = enunciats.length - 1;
+    if (LLENGUA_DEL_NAVEGADOR[idioma]) expect([idioma, enunciats[i].lang]).toEqual([idioma, LLENGUA_DEL_NAVEGADOR[idioma]]);
+    iniciaNativa(i); acabaNativa(i); await parlant; s.tanca();
     enunciats.length = 0;
   }
   expect(fetchFals).not.toHaveBeenCalled();
