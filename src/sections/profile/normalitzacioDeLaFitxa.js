@@ -14,7 +14,10 @@
  *   · des d'una família que només és àlies (/entitats/, i /perfil/ d'una
  *     fitxa que no és IA), la família pròpia amb la MATEIXA clau: la clau és
  *     la que ja s'ha resolt, i un slug només és únic dins d'un poble (canviar
- *     un UUID per un slug podria obrir una altra fitxa en un altre poble).
+ *     un UUID per un slug podria obrir una altra fitxa en un altre poble);
+ *   · Gauntlet v1.2.28 · un grup obert per /empresa/ (Connexions i Seguidors
+ *     no saben si una organització és un grup: el DTO només diu 'entitat'),
+ *     cap a /grup/ amb la MATEIXA clau, per la mateixa raó.
  * Qualsevol altra ruta es queda com és: la canònica ja la declara el <head>.
  * Pur: cap React ni xarxa.
  */
@@ -23,6 +26,9 @@ import { rutaPublicaDePerfil } from '../../config/metadadesDePerfil.js';
 
 /* Les famílies que App.jsx accepta però que cap emissor no ha d'escriure. */
 const FAMILIES_ALIES = new Set(['entitats', 'perfil']);
+/* Una família real però d'un altre tipus: /empresa/ d'un grup. /empresa/ ↔ /ajuntament/ no (conflicte previ, pendent del Mestre). */
+const esFamiliaDAlies = (familia, perfil) => (FAMILIES_ALIES.has(familia) && !(familia === 'perfil' && perfil.tipus === 'ia'))
+  || (familia === 'empresa' && perfil.tipus === 'grup');
 
 const descodifica = (tros) => {
   try { return decodeURIComponent(tros); } catch { return null; }
@@ -39,7 +45,7 @@ export function rutaDeNormalitzacio(pathname, perfil, rutaPublica = rutaPublicaD
   const [, familia, clauCodificada] = trossos;
   let desti = null;
   if (!rutaPublica.slice(1).includes('/')) desti = rutaPublica;
-  else if (FAMILIES_ALIES.has(familia) && !(familia === 'perfil' && perfil.tipus === 'ia')) {
+  else if (esFamiliaDAlies(familia, perfil)) {
     const clau = descodifica(clauCodificada);
     desti = clau ? rutaDePerfil(perfil.kind === 'city_hall' ? 'ajuntament' : perfil.tipus, clau) : null;
   }

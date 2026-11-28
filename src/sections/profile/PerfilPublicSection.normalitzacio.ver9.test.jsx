@@ -57,6 +57,8 @@ describe('VER-9 · Onada 2.2 · rutaDeNormalitzacio (pura)', () => {
   const OLI = { ...BASE, tipus: 'entitat', id: UUID_OLI, slug: 'olidelatorre' };
   const VEINA = { ...BASE, tipus: 'persona', id: UUID_VEINA, slug: null };
   const AJUNTAMENT = { ...BASE, tipus: 'entitat', kind: 'city_hall', id: '55555555-5555-4555-8555-555555555555', slug: 'ajuntament-x' };
+  const UUID_COLLA = '77777777-7777-4777-8777-777777777777';
+  const COLLA = { ...BASE, tipus: 'grup', kind: 'group', id: UUID_COLLA, slug: 'colla-x' };
 
   test.each([
     ['/empresa/socdepoble', PILOT, '/socdepoble'],
@@ -72,7 +74,12 @@ describe('VER-9 · Onada 2.2 · rutaDeNormalitzacio (pura)', () => {
     [`/entitats/${UUID_OLI}`, OLI, `/empresa/${UUID_OLI}`],
     ['/entitats/olidelatorre', OLI, '/empresa/olidelatorre'],
     [`/perfil/${UUID_VEINA}`, VEINA, `/gent/${UUID_VEINA}`],
-    ['/entitats/ajuntament-x', AJUNTAMENT, '/ajuntament/ajuntament-x']
+    ['/entitats/ajuntament-x', AJUNTAMENT, '/ajuntament/ajuntament-x'],
+    /* Gauntlet v1.2.28 · Connexions i Seguidors no saben si una organització és un grup
+       (el DTO només diu 'entitat') i escriuen /empresa/: un grup torna a /grup/, amb la MATEIXA clau. */
+    [`/empresa/${UUID_COLLA}`, COLLA, `/grup/${UUID_COLLA}`],
+    [`/entitats/${UUID_COLLA}`, COLLA, `/grup/${UUID_COLLA}`],
+    ['/empresa/colla-x', COLLA, '/grup/colla-x']
   ])('%s → %s', (pathname, perfil, desti) => {
     expect(rutaDeNormalitzacio(pathname, perfil)).toBe(desti);
   });
@@ -80,7 +87,8 @@ describe('VER-9 · Onada 2.2 · rutaDeNormalitzacio (pura)', () => {
   test.each([
     ['/socdepoble', PILOT], ['/rentonar', RENTONAR], ['/javillinares', JAVI], ['/iaia', IAIA],
     ['/empresa/olidelatorre', OLI], [`/empresa/${UUID_OLI}`, OLI], [`/gent/${UUID_VEINA}`, VEINA],
-    ['/ajuntament/ajuntament-x', AJUNTAMENT], ['/perfil/agent-x', { ...BASE, tipus: 'ia', id: 'agent-x', esIA: true }]
+    ['/ajuntament/ajuntament-x', AJUNTAMENT], ['/perfil/agent-x', { ...BASE, tipus: 'ia', id: 'agent-x', esIA: true }],
+    [`/grup/${UUID_COLLA}`, COLLA], ['/grup/colla-x', COLLA]
   ])('%s ja és bona (o és una família real): cap salt', (pathname, perfil) => {
     expect(rutaDeNormalitzacio(pathname, perfil)).toBeNull();
   });
@@ -93,9 +101,11 @@ describe('VER-9 · Onada 2.2 · rutaDeNormalitzacio (pura)', () => {
   });
 
   test('el destí és sempre la seua canònica o una família real: cap bucle', () => {
-    for (const perfil of [PILOT, RENTONAR, JAVI, IAIA, OLI, VEINA, AJUNTAMENT]) {
-      const desti = rutaDeNormalitzacio(`/entitats/${encodeURIComponent(perfil.id)}`, perfil) || rutaPublicaDePerfil(perfil);
-      expect(rutaDeNormalitzacio(desti, perfil), desti).toBeNull();
+    for (const perfil of [PILOT, RENTONAR, JAVI, IAIA, OLI, VEINA, AJUNTAMENT, COLLA]) {
+      for (const familia of ['entitats', 'empresa']) {
+        const desti = rutaDeNormalitzacio(`/${familia}/${encodeURIComponent(perfil.id)}`, perfil) || rutaPublicaDePerfil(perfil);
+        expect(rutaDeNormalitzacio(desti, perfil), desti).toBeNull();
+      }
     }
   });
 });
