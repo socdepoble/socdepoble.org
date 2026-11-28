@@ -8,8 +8,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
-  APERTIUM_BETA, APERTIUM_RESERVA, LIMITS_LLIURE, LIMITS_MYMEMORY, MOTORS_TRADUCCIO, MYMEMORY, buidaSessioLliure,
-  creaTraductorApertium, fixaTraductorLliure, partixPerBytes, traductorLliureDelLloc
+  APERTIUM_BETA, APERTIUM_RESERVA, LIMITS_LLIURE, LIMITS_MYMEMORY, MOTORS_TRADUCCIO, MYMEMORY, PRESSUPOST_LLIURE, buidaSessioLliure,
+  creaTraductorApertium, fixaTraductorLliure, netejaMarquesApertium, partixPerBytes, traductorLliureDelLloc
 } from './traductorLliure.js';
 import { CODI_TRADUCCIO, LIMITS_TRADUCCIO, LLENGUES_TRADUCCIO, bytesDe, tradueixTot } from './traductor.js';
 
@@ -685,4 +685,72 @@ test('ALT-02 · un text que torna en l’original no es desa a la memòria cau d
   await igual.traductor.tradueix(['Twitter'], 'ES');
   expect((await igual.traductor.tradueix(['Twitter'], 'ES')).cache).toBe(false);
   expect(igual.fetch).toHaveBeenCalledTimes(2);
+});
+
+/* ── IDEA-415 (v1.2.28) · Gallec, basc i alemany ──────────────────────────── */
+
+/* Captura del Mestre (261128 00:33, /page/tot-el-que-pots-fer en gallec): el
+   text portava «#que» i «#prpers». markUnknown=no ja hi anava (prova de dalt):
+   l'APy només lleva l'asterisc, no les marques del generador (#) ni les del
+   bilingüe (@). Resposta simulada amb la forma d'eixa captura. */
+const ambTraduccio = (traduit) => amb({ cos: { responseData: { translatedText: traduit }, responseDetails: null, responseStatus: 200 } });
+
+test('IDEA-415 · GL: les marques #/@ d’Apertium (#que, #prpers, @lema) no arriben a la pàgina', async () => {
+  const { traductor, crides } = ambTraduccio('Isto é o #que #prpers fixo, e #prpers vou ao @muíño.');
+  expect((await traductor.tradueix(['Això és el que he fet, i vaig al molí.'], 'GL')).traduccions)
+    .toEqual(['Isto é o que fixo, e vou ao muíño.']);
+  expect(crides[0].opcions.body.get('markUnknown')).toBe('no');
+  // La memòria cau desa la traducció neta.
+  expect((await traductor.tradueix(['Això és el que he fet, i vaig al molí.'], 'GL'))).toMatchObject({ cache: true, traduccions: ['Isto é o que fixo, e vou ao muíño.'] });
+});
+
+test('IDEA-415 · HTML: es neteja només el text, mai les etiquetes, els atributs ni les entitats', async () => {
+  const { traductor } = ambTraduccio('<p><a href="#ancora">#que</a> d&#39;aquí #prpers <strong>@lema</strong> &#x27;x</p>');
+  expect((await traductor.tradueix(['<p><a>que</a> d’ací <strong>lema</strong></p>'], 'GL', { format: 'html' })).traduccions)
+    .toEqual(['<p><a href="#ancora">que</a> d&#39;aquí <strong>lema</strong> &#x27;x</p>']);
+});
+
+test('IDEA-415 · una etiqueta, un usuari, un correu o una URL de l’original es queden tal qual', () => {
+  expect(netejaMarquesApertium('Sigue #SócDePoble y @javi', 'Segueix #SócDePoble i @javi')).toBe('Sigue #SócDePoble y @javi');
+  // Si l'original ja usa el signe davant d'una paraula, no se sap de qui és: no es toca (llevat de prpers).
+  expect(netejaMarquesApertium('#Festa #que #prpers vai', '#Festa que vaig')).toBe('#Festa #que vai');
+  expect(netejaMarquesApertium('escribe a nom@dominio.org o https://x.org/#seccion', 'escriu a nom@domini.org o https://x.org/#seccio'))
+    .toBe('escribe a nom@dominio.org o https://x.org/#seccion');
+  expect(netejaMarquesApertium('R&amp;D #proba', 'R&amp;D prova')).toBe('R&amp;D proba');
+  expect(netejaMarquesApertium('#prpers vou.', '')).toBe('vou.');
+  expect(netejaMarquesApertium('vai #prpers.', '')).toBe('vai.');
+  expect(netejaMarquesApertium('Sense marques', 'Sense marques')).toBe('Sense marques');
+});
+
+test('IDEA-415 · MyMemory no passa per la neteja d’Apertium (el seu text no porta eixes marques)', async () => {
+  const { traductor } = amb({ mymemory: (p) => ambMotor({ responseData: { translatedText: '#etiketa' }, responseStatus: 200 }, p.get('q')) });
+  expect((await traductor.tradueix(['#etiqueta'], 'EU')).traduccions).toEqual(['#etiketa']);
+});
+
+/* EU i DE no tenen cap motor lliure des del català fora de MyMemory (sense
+   clau ni correu: 4500 caràcters al dia al comptador propi). Quan la pàgina no
+   hi cap, o la quota s'ha esgotat, l'error ho diu (`pressupostLliure`) i la
+   vista explica el perquè; els codis de sempre no canvien. Un límit d'Apertium
+   no el porta. */
+test('IDEA-415 · EU/DE: el pressupost diari de MyMemory es diu com a tal; Apertium no', async () => {
+  const { traductor, crides } = amb();
+  const llarga = await errorDe(tradueixTot(traductor, ['a'.repeat(2300), 'b'.repeat(2300)], 'EU'));
+  expect(llarga).toMatchObject({ codi: CODI_TRADUCCIO.MASSA_LLARGA, pressupostLliure: PRESSUPOST_LLIURE });
+  await tradueixTot(traductor, Array.from({ length: 10 }, (_, i) => `${i}${'c'.repeat(399)}`), 'EU');
+  const hui = await errorDe(tradueixTot(traductor, ['d'.repeat(600)], 'DE'));
+  expect(hui).toMatchObject({ codi: CODI_TRADUCCIO.SERVIDOR, codiServidor: 'sdp_traduccio_limit', pressupostLliure: PRESSUPOST_LLIURE });
+  expect(crides).toHaveLength(10);
+
+  buidaSessioLliure();
+  const quota = amb({ mymemory: () => ({ quotaFinished: true, responseData: { translatedText: 'x' }, responseStatus: 200 }) });
+  expect(await errorDe(quota.traductor.tradueix(['Bon dia'], 'DE'))).toMatchObject({ pressupostLliure: PRESSUPOST_LLIURE });
+  // En pausa fins a les 00:00 UTC: també ho diu, sense cap crida.
+  expect(await errorDe(quota.traductor.tradueix(['Nit'], 'EU'))).toMatchObject({ pressupostLliure: PRESSUPOST_LLIURE });
+  expect(quota.crides).toHaveLength(1);
+
+  buidaSessioLliure();
+  const apertium = amb({ fail: { [APERTIUM_BETA]: 429 } });
+  const limit = await errorDe(apertium.traductor.tradueix(['Bon dia'], 'ES'));
+  expect(limit).toMatchObject({ codiServidor: 'sdp_traduccio_limit' });
+  expect(limit.pressupostLliure).toBeUndefined();
 });

@@ -100,11 +100,30 @@ test('quatre precàrregues pendents no obrin una cinquena connexió per una dema
   iniciaNativa(0); acabaNativa(0); await actual; s.tanca(); await Promise.all(futures);
 });
 
+/* IDEA-415 (v1.2.28) · Esta prova enviava idioma 'es' al Node 0: és la crida que hi
+   tornava 422 (Matxa-TTS només parla català). El context compartit es prova en català. */
 test('l’entrada pública precarregaVeu alimenta la pròxima parla amb el mateix context', async () => {
-  await servei.precarregaVeu('Preparada.', { idioma: 'es', veu: 'arnau_valencia' });
-  const parlant = servei.parla('Preparada.', { idioma: 'es', veu: 'arnau_valencia' });
+  await servei.precarregaVeu('Preparada.', { idioma: 'ca', veu: 'arnau_valencia' });
+  const parlant = servei.parla('Preparada.', { idioma: 'ca', veu: 'arnau_valencia' });
   await vi.waitFor(() => expect(audios).toHaveLength(1)); audios[0].acaba(); await parlant;
-  expect(posts()).toHaveLength(1); expect(JSON.parse(posts()[0][1].body).idioma).toBe('es');
+  expect(posts()).toHaveLength(1); expect(JSON.parse(posts()[0][1].body).idioma).toBe('ca');
+});
+
+test('IDEA-415 · una pàgina traduïda (gl, es, eu, en) no envia res al Node 0 (cap 422): parla la veu del navegador', async () => {
+  for (const idioma of ['gl', 'es', 'eu', 'en']) {
+    const s = sessio({ idioma, veu: 'arnau_valencia' });
+    expect(await s.precarregaVeu('Bo día a todo o pobo.')).toBe(false);
+    const parlant = s.parla('Bo día a todo o pobo.'); parlant.catch(() => {});
+    await vi.waitFor(() => expect(enunciats.length).toBeGreaterThan(0));
+    const i = enunciats.length - 1; iniciaNativa(i); acabaNativa(i); await parlant; s.tanca();
+    enunciats.length = 0;
+  }
+  expect(fetchFals).not.toHaveBeenCalled();
+  expect(audios).toHaveLength(0);
+  // El català continua anant al Node 0.
+  const ca = sessio({ idioma: 'ca' }); const parlant = ca.parla('Bon dia.');
+  await vi.waitFor(() => expect(audios).toHaveLength(1)); audios[0].acaba(); await parlant;
+  expect(JSON.parse(posts()[0][1].body).idioma).toBe('ca');
 });
 
 test('canviar preferència buida una precàrrega implícita, inclús si tenia una veu explícita', async () => {

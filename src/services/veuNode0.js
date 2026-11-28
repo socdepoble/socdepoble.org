@@ -19,6 +19,15 @@ export const TEMPS_LIMIT_SALUT_MS = 2000;
 export const VIDA_SALUT_BONA_MS = 5 * 60 * 1000;
 export const VIDA_SALUT_DOLENTA_MS = 60 * 1000;
 export const MAX_CARACTERS_BLOC_NODE0 = 240;
+/* IDEA-415 (v1.2.28) · Matxa-TTS v2, el motor del Node 0, només parla català
+   (les 7 veus són valencianes, nord-occidental, central i balear). Una pàgina
+   traduïda (gl, es, eu, en) que s'escoltava enviava eixa llengua al Node 0, que
+   responia 422 i deixava la consola en roig. Ara cap llengua de fora no ix cap
+   al Node 0: ni la salut ni la síntesi. La sessió de veuIaiaService ho rep com
+   una fallada (VEU_NO_DISPONIBLE) abans de cap crida i passa a la veu del
+   navegador, que tria la de la llengua (gl-ES, es-ES…). */
+export const IDIOMES_NODE0 = Object.freeze(['ca']);
+export const admetIdiomaNode0 = (idioma) => IDIOMES_NODE0.includes(idioma);
 
 let salut = { punt: null, bona: false, finsA: 0 };
 let revisioSalut = 0;
@@ -154,6 +163,7 @@ export function creaSessioNode0(signal) {
   if (signal?.aborted) tanca();
   const demana = (punt, text, idioma, veu, fixat = false) => {
     vigent();
+    if (!admetIdiomaNode0(idioma)) throw nouError(CODI_VEU_NO_DISPONIBLE, 'El Node 0 només parla en català.');
     const clau = JSON.stringify([punt, idioma, veu, text]);
     let entrada = recursos.get(clau);
     if (entrada) {
@@ -190,6 +200,8 @@ export function creaSessioNode0(signal) {
     return entrada;
   };
   const precarrega = async (punt, text, idioma, veu) => {
+    // IDEA-415 · Res a preparar en una llengua que el Node 0 no parla: cap crida.
+    if (!admetIdiomaNode0(idioma)) return false;
     const entrada = demana(punt, text, idioma, veu);
     if (!entrada) return false;
     await entrada.promesa;

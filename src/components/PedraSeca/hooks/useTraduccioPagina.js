@@ -39,6 +39,9 @@ export const PARELLS_AVIS_TRADUCCIO = Object.freeze({
   limit: Object.freeze(['section.traduir.avis.limit', 'S’ha arribat al límit de traduccions automàtiques. Torna-ho a provar més tard.']),
   ocupat: Object.freeze(['section.traduir.avis.ocupat', 'El servei de traducció està ocupat. Torna-ho a provar d’ací a un moment.']),
   errorVeu: Object.freeze(['section.traduir.avis.errorVeu', AVIS_ERROR_VEU]),
+  /* IDEA-415 (v1.2.28) · El basc i l'alemany, sense motor lliure des del català fora de
+     MyMemory (4500 caràcters al dia): l'avís en diu el perquè i quines llengües sí. */
+  pressupostLliure: Object.freeze(['section.traduir.avis.pressupostLliure', 'El basc i l’alemany passen per un servei gratuït limitat a 4.500 caràcters al dia, i esta pàgina no hi cap. El castellà, el gallec, l’anglés i el francés sí que la poden traduir.']),
 });
 
 const AVISOS_DEL_SERVIDOR = Object.freeze({
@@ -49,6 +52,8 @@ const AVISOS_DEL_SERVIDOR = Object.freeze({
 });
 
 export function parellDError(error) {
+  // IDEA-415 · traductorLliure.js marca així el pressupost diari de MyMemory (EU i DE).
+  if (error?.pressupostLliure === 'mymemory-diari') return PARELLS_AVIS_TRADUCCIO.pressupostLliure;
   switch (error?.codi) {
     case CODI_TRADUCCIO.NO_DISPONIBLE: return PARELLS_AVIS_TRADUCCIO.senseTraductor;
     case CODI_TRADUCCIO.MASSA_LLARGA: return PARELLS_AVIS_TRADUCCIO.massaLlarga;

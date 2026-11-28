@@ -117,6 +117,17 @@ test('Apertium: cat|spa, cat|eng, cat|fra i cat|glg a la beta primer, markUnknow
   assert.deepEqual([cridesTxt[0].dades.q, cridesTxt[0].dades.format], [literal, 'txt']);
 });
 
+/* IDEA-415 (v1.2.28) · La mateixa neteja que el client (src/data/marquesApertium.js): l'APy,
+   amb markUnknown=no, només lleva l'asterisc; «#que» i «#prpers» (cat|glg) arribaven a la pàgina. */
+test('IDEA-415 · Apertium: les marques # i @ (#que, #prpers) no arriben a la pàgina; ni etiquetes ni atributs es toquen', async () => {
+  const brut = { responseData: { translatedText: 'Isto é o #que #prpers fixo, e vou ao @muíño.' }, responseDetails: null, responseStatus: 200 };
+  const { traductor } = servei({ upstream: brut });
+  assert.deepEqual((await traductor.tradueix(cos(['Això és el que he fet, i vaig al molí.'], { desti: 'GL' }))).cos.traduccions, ['Isto é o que fixo, e vou ao muíño.']);
+  const html = { responseData: { translatedText: '<p><a href="#ancora">#que</a> d&#39;aquí</p>' }, responseDetails: null, responseStatus: 200 };
+  const { traductor: ambHtml } = servei({ upstream: html });
+  assert.deepEqual((await ambHtml.tradueix(cos(['<p><a>que</a> d’ací</p>'], { desti: 'GL', format: 'html' }))).cos.traduccions, ['<p><a href="#ancora">que</a> d&#39;aquí</p>']);
+});
+
 test('memòria cau: tot de la cache → cache:true sense crides ni ritme; separada per destí i format; amb sostre', async () => {
   const { traductor, crides } = servei();
   await traductor.tradueix(cos(['Bon dia', 'Poble']));

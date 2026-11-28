@@ -101,10 +101,14 @@ test('idioma i veu invaliden la sessió; el resultat antic que ignore abort no p
   await waitFor(() => expect(audios).toHaveLength(1));
   await act(async () => antiga.resolve(audioResposta()));
   expect(audios).toHaveLength(1);
+  /* IDEA-415 (v1.2.28) · Canviar a una llengua que el Node 0 no parla (Matxa-TTS només
+     català) invalida la sessió igual, però cap POST hi ix (abans, un 422): parla el navegador. */
+  const postsAbans = posts().length;
   vista.rerender(<Pagina idioma="es" />);
-  await waitFor(() => expect(posts().some((p) => p.idioma === 'es')).toBe(true));
-  await waitFor(() => expect(audios).toHaveLength(2));
+  await waitFor(() => expect(enunciats.length).toBeGreaterThan(0));
   expect(audios[0].pause).toHaveBeenCalled();
+  expect(posts()).toHaveLength(postsAbans);
+  expect(posts().some((p) => p.idioma === 'es')).toBe(false);
 });
 
 test('una locució aliena pausa la barra; tancar la barra antiga no talla la nova veu', async () => {

@@ -63,11 +63,16 @@
  *    la quota esgotada de MyMemory para MyMemory fins a les 00:00 UTC.
  *  · Cap capçalera pròpia: ni User-Agent (és el del navegador) ni cap altra.
  *    Peticions simples, sense comprovació prèvia.
+ *  · IDEA-415 (v1.2.28) · L'eixida d'Apertium passa per netejaMarquesApertium
+ *    (marquesApertium.js): markUnknown=no no lleva les marques # i @ del
+ *    gallec («#que», «#prpers»). Els errors del pressupost diari de MyMemory
+ *    (EU i DE) porten `pressupostLliure`, i la vista ho explica.
  */
 import {
   CODI_TRADUCCIO, ErrorTraductor, LIMITS_TRADUCCIO, bytesDe, caractersDe, composaSenyal, llenguaDeTraduccio, exigixTraduccioPublica
 } from './traductor.js';
 import { fixaCarregadorLliure } from './traductorDelLloc.js';
+import { netejaMarquesApertium } from './marquesApertium.js';
 
 export const APERTIUM_BETA = 'https://beta.apertium.org/apy/translate';
 export const APERTIUM_RESERVA = 'https://apertium.org/apy/translate';
@@ -99,6 +104,7 @@ const FORMATS = new Set(['text', 'html']);
    main.jsx la fixa sense carregar este mòdul, que va en un tros a part. Es
    reexporta per a qui ja el té carregat. */
 export { fixaTraductorLliure, traductorLliureDelLloc } from './traductorDelLloc.js';
+export { netejaMarquesApertium } from './marquesApertium.js';
 
 /* L'estat de la sessió (la pestanya): sobreviu al canvi de pàgina. Les
    pauses són per motor: el basc sense quota no para el castellà. */
@@ -113,6 +119,14 @@ export function buidaSessioLliure() {
 }
 
 const errorLimit = () => new ErrorTraductor(CODI_TRADUCCIO.SERVIDOR, { status: 429, codiServidor: 'sdp_traduccio_limit' });
+/* IDEA-415 (v1.2.28) · El basc i l'alemany no tenen cap motor lliure des del
+   català fora de MyMemory, i MyMemory sense clau ni correu dona 5000 caràcters
+   al dia (4500 al comptador propi). Quan la pàgina no hi cap, o el servei ha
+   esgotat la quota, l'error ho diu (`pressupostLliure`) perquè la vista
+   explique el perquè i quines llengües sí que la traduïxen, en lloc del
+   «massa llarga» o el «límit» genèrics. Els codis no canvien. */
+export const PRESSUPOST_LLIURE = 'mymemory-diari';
+const delPressupostLliure = (error) => Object.assign(error, { pressupostLliure: PRESSUPOST_LLIURE });
 const ABORTAT = Symbol('abortat');
 
 const diaUTC = (instant) => new Date(instant).toISOString().slice(0, 10);
@@ -262,13 +276,16 @@ export function creaTraductorApertium({
     const dades = resultat.json?.responseStatus === 200 ? resultat.json.responseData : null;
     const traduit = dades && typeof dades === 'object' ? dades.translatedText : null;
     if (typeof traduit !== 'string' || !traduit) throw new ErrorTraductor(CODI_TRADUCCIO.RESPOSTA_INVALIDA, { status: 200 });
-    return traduit;
+    // IDEA-415 · Les marques que markUnknown=no no lleva (#, @) no arriben a la pàgina.
+    return netejaMarquesApertium(traduit, text, format);
   }
 
   const pausaMyMemory = () => {
     sessio.pauses.mymemory = fiDelDiaUTC(ara());
-    return errorLimit();
+    return delPressupostLliure(errorLimit());
   };
+  /* Un motor en pausa: el de MyMemory porta el perquè (IDEA-415). */
+  const errorDePausa = (motor) => (motor.motor === 'mymemory' ? delPressupostLliure(errorLimit()) : errorLimit());
 
   /* La resposta de MyMemory, o un error net. Els errors arriben sovint amb
      HTTP 200 i `responseStatus` canvia de tipus (el número 200 quan va bé, la
@@ -308,8 +325,8 @@ export function creaTraductorApertium({
      MASSA_LLARGA; si no cap en el que queda hui, el límit. */
   function comprovaDiari(textos) {
     const necessaris = textos.reduce((suma, text) => suma + caractersDe(text), 0);
-    if (necessaris > limitsMyMemory.diari) throw new ErrorTraductor(CODI_TRADUCCIO.MASSA_LLARGA);
-    if (usatsAvui() + necessaris > limitsMyMemory.diari) throw errorLimit();
+    if (necessaris > limitsMyMemory.diari) throw delPressupostLliure(new ErrorTraductor(CODI_TRADUCCIO.MASSA_LLARGA));
+    if (usatsAvui() + necessaris > limitsMyMemory.diari) throw delPressupostLliure(errorLimit());
   }
 
   async function tradueixMyMemory(text, motor, lot) {
@@ -317,7 +334,7 @@ export function creaTraductorApertium({
     for (const tros of partixPerBytes(text, limitsMyMemory.bytes)) {
       if (!tros.trim()) continue;
       const quants = caractersDe(tros);
-      if (usatsAvui() + quants > limitsMyMemory.diari) throw errorLimit();
+      if (usatsAvui() + quants > limitsMyMemory.diari) throw delPressupostLliure(errorLimit());
       sessio.diari = { dia: diaUTC(ara()), caracters: usatsAvui() + quants };
       // Cap `de`, `ip` ni `key`: només el text i el parell.
       const url = `${MYMEMORY}?${new URLSearchParams({ q: tros, langpair: motor.parell })}`;
@@ -359,7 +376,7 @@ export function creaTraductorApertium({
       peticions.filter((peticio) => peticio.format === format).map(({ text }) => text), desti, format
     ));
     if (!pendents.length) return;
-    if (sessio.pauses[motor.motor] > ara()) throw errorLimit();
+    if (sessio.pauses[motor.motor] > ara()) throw errorDePausa(motor);
     if (motor.motor === 'mymemory') comprovaDiari(pendents);
   }
 
@@ -393,7 +410,7 @@ export function creaTraductorApertium({
     }
 
     if (pendents.length) {
-      if (sessio.pauses[motor.motor] > ara()) throw errorLimit();
+      if (sessio.pauses[motor.motor] > ara()) throw errorDePausa(motor);
       if (motor.motor === 'mymemory') comprovaDiari(pendents);
       sessio.lots = sessio.lots.filter((marca) => marca.quan > ara() - limits.finestra);
       if (sessio.lots.length >= limits.lots) throw errorLimit();

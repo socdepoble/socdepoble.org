@@ -43,6 +43,7 @@
  * import.meta.env.SDP_TRADUCTOR_DEV, que src/main.jsx llig per a declarar
  * traductorUrl: la web publicada i l'app nativa no canvien.
  */
+import { netejaMarquesApertium } from '../../src/data/marquesApertium.js';
 export const RUTA_TRADUCTOR = '/__iaia/traduir';
 export const AGENT = 'SocDePoble-Translation/1.1';
 export const APERTIUM_BETA = 'https://beta.apertium.org/apy/translate';
@@ -293,7 +294,8 @@ export function creaTraductorIaia({ fetch: fetchPropi, env = process.env, ara = 
       const traduit = json?.responseStatus === 200 && json.responseData && typeof json.responseData === 'object'
         ? json.responseData.translatedText : null;
       if (typeof traduit !== 'string' || !traduit) return errorTraduccio('proveidor', 502);
-      desa(clau, traduit);
+      // IDEA-415 (v1.2.28) · La mateixa neteja que el client: markUnknown=no no lleva # ni @.
+      desa(clau, netejaMarquesApertium(traduit, text, format));
     }
     return null;
   }
