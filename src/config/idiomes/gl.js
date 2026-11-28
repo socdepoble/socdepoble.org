@@ -15,6 +15,7 @@ export default {
   'section.xat.iaia.oblit.textCortesia': "Borraranse da pantalla as respostas locais da IAIA, que só ves ti. As preguntas que enviaches non se borran: seguen no servidor e, nun chat público, pódenas ler as demais persoas.",
   'section.xat.iaia.oblit.confirmaCortesia': "Esquece as respostas",
   'section.xat.iaia.local.grupPublic': "Chat público da IAIA",
+  'section.xat.iaia.art50': "Falas cun sistema de intelixencia artificial, non cunha persoa: a IAIA MarIA, un asistente automático de Sóc de Poble.",
   'section.xat.iaia.local.conversa': "Conversa local coa IAIA: as preguntas e as respostas quedan neste navegador e bórranse ao saír do Chat. O navegador pode conservar o título da sesión, xerado a partir da primeira pregunta.",
   'section.xat.iaia.servidor.conversa': "Conversa privada coa IAIA. Ao enviar unha pregunta, pode enviarse ao servidor IAIA se o servizo está dispoñible. O historial que ves é temporal na memoria deste dispositivo. O navegador pode conservar o título da sesión, xerado a partir da primeira pregunta.",
   'section.xat.iaia.suggeriments': "Suxestións rápidas de axuda rural",

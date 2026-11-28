@@ -15,6 +15,7 @@ export default {
   'section.xat.iaia.oblit.textCortesia': "IAIAren tokiko erantzunak, zuk bakarrik ikusten dituzunak, pantailatik ezabatuko dira. Bidali dituzun galderak ez dira ezabatzen: zerbitzarian jarraitzen dute, eta txat publiko batean beste pertsonek irakur ditzakete.",
   'section.xat.iaia.oblit.confirmaCortesia': "Ahaztu erantzunak",
   'section.xat.iaia.local.grupPublic': "IAIAren txat publikoa",
+  'section.xat.iaia.art50': "Adimen artifizialeko sistema batekin ari zara hizketan, ez pertsona batekin: IAIA MarIA, Sóc de Pobleren laguntzaile automatikoa.",
   'section.xat.iaia.local.conversa': "IAIArekin tokiko elkarrizketa: galderak eta erantzunak nabigatzaile honetan geratzen dira eta Txatetik irtetean ezabatzen dira. Nabigatzaileak lehen galderatik sortutako saioaren izenburua gorde dezake.",
   'section.xat.iaia.servidor.conversa': "Elkarrizketa pribatua IAIArekin. Galdera bidaltzean, IAIA zerbitzarira bidal daiteke zerbitzua erabilgarri badago. Ikusten duzun historia aldi baterakoa da gailu honen memorian. Nabigatzaileak lehen galderatik sortutako saioaren izenburua gorde dezake.",
   'section.xat.iaia.suggeriments': "Landako laguntzarako iradokizun azkarrak",

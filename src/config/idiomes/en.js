@@ -15,6 +15,7 @@ export default {
   'section.xat.iaia.oblit.textCortesia': "IAIA’s local replies, which only you can see, will be cleared from the screen. The questions you sent are not deleted: they stay on the server, and in a public chat other people can read them.",
   'section.xat.iaia.oblit.confirmaCortesia': "Forget replies",
   'section.xat.iaia.local.grupPublic': "IAIA public chat",
+  'section.xat.iaia.art50': "You are talking to an artificial intelligence system, not a person: IAIA MarIA, an automated assistant from Sóc de Poble.",
   'section.xat.iaia.local.conversa': "Local conversation with IAIA: questions and answers stay in this browser and are cleared when you leave Chat. This browser may keep the session title generated from the first question.",
   'section.xat.iaia.servidor.conversa': "Private conversation with IAIA. When you send a question, it may be sent to the IAIA server if the service is available. The history shown here is temporary in this device’s memory. This browser may keep the session title generated from the first question.",
   'section.xat.iaia.suggeriments': "Quick rural help suggestions",

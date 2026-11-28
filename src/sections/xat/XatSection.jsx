@@ -338,9 +338,17 @@ const ID_FILA_DE_LA_IAIA = `${PREFIX_PER_DEFECTE}iaia`;
    iaia (Supabase sense VITE_SDP_IAIA_SERVIDOR=1, l'R15 de producció), la conversa és local, com a
    HEAD; només amb la capacitat (IAIAProvider ho publica al context) avisa que la pregunta es pot
    enviar al servidor IAIA. */
+/* v1.2.28 · EU AI Act art. 50.1 (Consell 360°: Dola P0, Kimi P1) · Abans de la nota de privadesa, el peu de
+   cada fil de la IAIA diu de manera explícita que s'hi parla amb un sistema d'IA i no amb una persona, i qui
+   el posa en marxa. Les bombolles ja porten «MarIA · IA»; esta frase no és lletra menuda ni depén del servidor. */
 export function AvisPrivadesaIAIA({ t }) {
   const { iaiaAmbServidor } = useXat();
-  return <p className="sdp-xat-conversa-buida" role="note">{t(iaiaAmbServidor === true ? 'section.xat.iaia.servidor.conversa' : 'section.xat.iaia.local.conversa')}</p>;
+  return (
+    <p className="sdp-xat-conversa-buida" role="note">
+      {t('section.xat.iaia.art50')}{' '}
+      {t(iaiaAmbServidor === true ? 'section.xat.iaia.servidor.conversa' : 'section.xat.iaia.local.conversa')}
+    </p>
+  );
 }
 
 export default function XatSection() {

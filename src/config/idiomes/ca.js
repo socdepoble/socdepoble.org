@@ -15,6 +15,7 @@ export default {
   'section.xat.iaia.oblit.textCortesia': "S’esborraran de la pantalla les respostes locals de la IAIA, que només veus tu. Les preguntes que has enviat no s’esborren: continuen al servidor, i en un xat públic les poden llegir les altres persones.",
   'section.xat.iaia.oblit.confirmaCortesia': "Oblida les respostes",
   'section.xat.iaia.local.grupPublic': "Xat públic de la IAIA",
+  'section.xat.iaia.art50': "Parles amb un sistema d’intel·ligència artificial, no amb una persona: la IAIA MarIA, un assistent automàtic de Sóc de Poble.",
   'section.xat.iaia.local.conversa': "Conversa local amb la IAIA: les preguntes i les respostes es queden en este navegador i s’esborren en eixir del Xat. El navegador pot conservar el títol de la sessió, generat a partir de la primera pregunta.",
   'section.xat.iaia.servidor.conversa': "Conversa privada amb la IAIA. En enviar una pregunta, es pot enviar al servidor IAIA si el servei està disponible. L’historial que veus és temporal en la memòria d’este dispositiu. El navegador pot conservar el títol de la sessió, generat a partir de la primera pregunta.",
   'section.xat.iaia.suggeriments': "Suggeriments ràpids d’ajuda rural",
