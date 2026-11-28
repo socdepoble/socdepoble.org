@@ -34,9 +34,9 @@ const modelLlibre = {
 };
 
 function Path() {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const sufix = search ? (search.startsWith('?') ? search : `?${search}`) : '';
-  return <output data-testid="path">{pathname + sufix}</output>;
+  return <output data-testid="path">{pathname + sufix + (hash || '')}</output>;
 }
 const capcalera = titol => <header className="page-title"><h1>{titol}</h1></header>;
 const portada = ({ selection, onObrePortada }) => (
@@ -192,4 +192,12 @@ describe('VER-9 §4.1.3 · ?fitxa= i ?item= normalitzats al camí de la fitxa', 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ronyons de masero');
     expect(screen.getByTestId('path').textContent).toBe('/page/receptes?item=ronyons');
   });
+});
+
+/* v1.2.28 · Codex CX-3 (P2, c5_preserve_catalogue_fragment) · La normalització de ?item= conserva el #fragment
+   (un enllaç compartit a una secció de la fitxa no perd l'àncora). */
+test('la redirecció de compatibilitat de ?item= conserva el #fragment de l’enllaç', async () => {
+  munta('/page/receptes?item=pa-rustic&lang=es#ingredients');
+  await marcs();
+  expect(screen.getByTestId('path').textContent).toBe('/page/receptes/pa-rustic?lang=es#ingredients');
 });

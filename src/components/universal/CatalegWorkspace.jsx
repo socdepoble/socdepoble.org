@@ -292,8 +292,8 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
     const neta = new URLSearchParams(searchParams);
     for (const clau of ['cataleg', 'llibre', ...PARAMETRES_DE_FITXA]) neta.delete(clau);
     const qs = neta.toString();
-    navega(`${ruta}/${encodeURIComponent(segment)}${qs ? `?${qs}` : ''}`, { replace: true });
-  }, [sincronitzaRuta, ruta, catalegQuery, categoriaCatalegQuery, fitxaDeCompatibilitat, itemSlug, modelAmbProjeccions.categories, modelAmbProjeccions.items, searchParams, navega]);
+    navega(`${ruta}/${encodeURIComponent(segment)}${qs ? `?${qs}` : ''}${location?.hash || ''}`, { replace: true });
+  }, [sincronitzaRuta, ruta, catalegQuery, categoriaCatalegQuery, fitxaDeCompatibilitat, itemSlug, modelAmbProjeccions.categories, modelAmbProjeccions.items, searchParams, location?.hash, navega]);
 
   const teclaDeRecorregut = useRef(false);
   useEffect(() => {
