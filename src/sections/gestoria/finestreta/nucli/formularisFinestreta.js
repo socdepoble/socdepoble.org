@@ -18,7 +18,6 @@
 import { CAMPS_IDENTITAT, congela, esDataIso, provinciaDelCodiPostal, validaCamp, validaSegons, VALIDADORS } from './validadorsIdentitat.js';
 
 export const VERIFICAR = 'A verificar contra el model vigent';
-export const ESTATS_CAMP = Object.freeze(['llest', 'falta', 'sense-confirmar', 'tipus-incompatible']);
 export const TRANSFORMACIONS = Object.freeze(['nom-complet', 'cognoms-nom', 'majuscules', 'provincia-del-cp', 'data-dmy']);
 
 /* D'on pot vindre un valor: un titular del context, una representació, un tribut o el dia de hui. */

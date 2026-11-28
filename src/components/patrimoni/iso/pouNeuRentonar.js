@@ -135,7 +135,6 @@ export function volumUtil(g = POU_RENTONAR) {
 
 /** Nivell de la neu (m sobre el fons), il·lustratiu: plé a l'hivern, buidant-se a l'estiu, buit hui. */
 export const NIVELLS_NEU = Object.freeze({ hivern: rc('nivellNeuHivern'), estiu: rc('nivellNeuEstiu'), hui: 0 });
-export const ESTACIONS_INTERIOR = Object.freeze(Object.keys(NIVELLS_NEU));
 
 /* ── Camps de distància (mateixa fórmula que el shader) ── */
 const len2 = (x, y) => Math.hypot(x, y);

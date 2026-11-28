@@ -82,6 +82,7 @@
           ./scripts/botigues/associacio-apps.json
           ./AGENTS.md
           ./.agents/AGENTS.md
+          ./.agents/skills
           ./src
           ./public
           ./tooling
@@ -476,6 +477,22 @@
                     ${capcaleres (globals ++ federacio)}
                   '';
                 };
+                "= /.well-known/security.txt" = {
+                  tryFiles = "$uri =404";
+                  extraConfig = ''
+                    types { }
+                    default_type "text/plain; charset=utf-8";
+                    ${capcaleres (globals ++ senseClau "Content-Type" (capcaleresDe "/.well-known/security.txt") ++ senseCache)}
+                  '';
+                };
+                "= /SECURITY.md" = {
+                  tryFiles = "$uri =404";
+                  extraConfig = ''
+                    types { }
+                    default_type "text/markdown; charset=utf-8";
+                    ${capcaleres (globals ++ senseClau "Content-Type" (capcaleresDe "/SECURITY.md") ++ senseCache)}
+                  '';
+                };
                 "= /nodeinfo/2.1.json" = {
                   tryFiles = "$uri =404";
                   extraConfig = ''
@@ -634,7 +651,15 @@
               assert codi("/md/no-existix.md") == "404"
               assert codi("/mdx") == "200"
               assert codi("/.htaccess") == "404"
-              assert codi("/.well-known/security.txt") == "404"
+              assert codi("/.well-known/security.txt") == "200"
+              assert codi("/SECURITY.md") == "200"
+              sec_txt = capcaleres("/.well-known/security.txt")
+              assert "content-type: text/plain; charset=utf-8" in sec_txt
+              assert "access-control-allow-origin: *" in sec_txt
+              sec_md = capcaleres("/SECURITY.md")
+              assert "content-type: text/markdown; charset=utf-8" in sec_md
+              assert "access-control-allow-origin: *" in sec_md
+              assert codi("/.well-known/no-existix.txt") == "404"
               assert codi("/.well-known/webfinger") == "400"
               assert codi("/.well-known/webfinger?resource=acct:socdepoble@socdepoble.org&resource=acct:sella@socdepoble.org") == "400"
               assert codi("/.well-known/webfinger?resource=acct:no-existix@socdepoble.org") == "404"

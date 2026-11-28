@@ -19,7 +19,13 @@ Este document explica, no autoritza cap execució. Quan discrepe amb el reposito
 
 ## 1. Arquitectura implementada
 
-La base actual de `socdepoble.org` és una **aplicació web React 18** **construïda amb Vite**. Les **dependències de producció** declarades a `package.json` són React, TipTap, Supabase JS, DOMPurify i Lucide. La capa `src/data/` exposa un **port de backend** (`src/data/backendPort.js`) que valida el contracte i es pot segellar, i una Frontissa (`src/data/adaptadors/sollutia/client.js`) que **només llig de Sollutia** per `GET`. Cada garantia concreta s'ha de **demostrar amb una prova**.
+La base actual de `socdepoble.org` és una **aplicació web React 18** **construïda amb Vite**. `package.json` declara **17 dependències de producció**, comptades per nom de paquet:
+
+- **Interfície, dades i mapa:** `react`, `react-dom`, `@supabase/supabase-js`, `dompurify`, `lucide-react` i `leaflet` (1.9.4).
+- **Editor TipTap:** `@tiptap/core`, `@tiptap/extension-image`, `@tiptap/react`, `@tiptap/starter-kit` i `@tiptap/suggestion`.
+- **Aplicacions natives:** `@capacitor/android`, `@capacitor/core` i `@capacitor/ios` (8.5.3), `@capacitor/local-notifications` (8.3.1), `@capacitor/push-notifications` (8.1.3) i `@capgo/capacitor-social-login` (8.5.12). Els connectors natius tenen una entrada separada de la web i del Web Component; declarar-los no acredita una compilació ni un inici de sessió en dispositiu. `@capacitor/cli` és una dependència de desenvolupament i queda fora del recompte.
+
+La capa `src/data/` exposa un **port de backend** (`src/data/backendPort.js`) que valida el contracte i es pot segellar, i una Frontissa (`src/data/adaptadors/sollutia/client.js`) que **només llig de Sollutia** per `GET`. Cada garantia concreta s'ha de **demostrar amb una prova**.
 
 ```mermaid
 flowchart LR

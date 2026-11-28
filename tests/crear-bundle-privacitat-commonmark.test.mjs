@@ -17,11 +17,11 @@ const synthetic = {
 };
 
 test('redacta credencials conegudes i assignades, JWT, bearer, URL i clau PEM sense retornar valors', () => {
-  const values = [synthetic.token, synthetic.jwt, 'Bearer SYNTHETIC_BEARER_123456', 'password="SYNTHETIC_PASSWORD_123"', 'api_key: generic_PRIVATE_123', 'postgresql://fixture:synthetic-password@db.example.invalid/db', '-----BEGIN PRIVATE KEY-----\nfixture-private-material\n-----END PRIVATE KEY-----'];
+  const values = [synthetic.token, synthetic.jwt, 'Bearer SYNTHETIC_BEARER_123456', 'password="TEST_ONLY_PASSWORD_123"', 'api_key: generic_PRIVATE_123', 'postgresql://fixture:synthetic-password@db.example.invalid/db', '-----BEGIN PRIVATE KEY-----\nfixture-private-material\n-----END PRIVATE KEY-----'];
   const result = anonimitzaTextBundle(values.join('\n'));
   for (const value of values) assert.ok(!result.text.includes(value), value.slice(0, 10));
   assert.ok(result.text.includes('<ANON:'));
-  assert.equal(result.text.includes('SYNTHETIC_PASSWORD_123'), false);
+  assert.equal(result.text.includes('TEST_ONLY_PASSWORD_123'), false);
   assert.equal(result.text.includes('fixture-private-material'), false);
   assert.equal(result.text.split('\n').length, values.join('\n').split('\n').length);
   assert.equal(anonimitzaTextBundle(result.text).text, result.text, 'redacció idempotent');

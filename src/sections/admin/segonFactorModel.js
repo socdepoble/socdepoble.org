@@ -9,8 +9,6 @@ export const NOM_FACTOR = 'Autenticador del Mestre';
 export const XIFRES_CODI = 6;
 export const MIDA_QR = 200;
 
-export const TEXT_RECUPERACIO = 'Si perds l’autenticador, este client no té codis de recuperació: cal demanar a l’equip que retire el factor des del servidor d’autenticació.';
-export const TEXT_PISTA = 'Val qualsevol aplicació d’autenticació: Google Authenticator, Aegis, FreeOTP…';
 export const TEXT_SERVIDOR_INABASTABLE = 'No s’ha pogut contactar amb el servidor. Comprova la connexió i torna-ho a provar.';
 
 /* La frase de CODI_SEGON_FACTOR del `code` de l'error; sense un codi conegut,

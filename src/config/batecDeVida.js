@@ -98,11 +98,6 @@ export const TEXTOS_EMERGENCIES_OFFLINE = Object.freeze({
   }),
 });
 
-/** Substituïx {clau} pel valor de `valors` (les claus absents es deixen tal qual). */
-export function ompleText(plantilla, valors = {}) {
-  return String(plantilla).replace(/\{(\w+)\}/g, (tros, clau) => (clau in valors ? String(valors[clau]) : tros));
-}
-
 /** El text d'un camp que pot ser un text o un objecte per idioma ({ ca, es, en, eu, gl }). */
 export function textEnIdioma(valor, idioma = 'ca') {
   if (valor && typeof valor === 'object') {

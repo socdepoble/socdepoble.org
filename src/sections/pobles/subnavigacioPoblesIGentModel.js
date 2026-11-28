@@ -208,17 +208,3 @@ export function esAgentPublicDelDirectori(agent) {
   if (esPersonatgeObsoletOIA(agent)) return false;
   return true;
 }
-
-/**
- * Filtra la llista del directori públic per visibilitat, excloent IA/bots/personatges
- * ficticis obsolets, i pel tipus seleccionat (`''` | `'tots'` | `'persona'` | `'grup'` | `'empresa'` | `'entitat'`).
- * v1.2.28 · C4 · IDEA-404 · Cada tipus és una classe del directori (classeDelDirectori): `'entitat'` ja no vol dir
- * «Entitats i Grups», sinó les entitats cíviques i institucionals.
- */
-export function filtraAgentsDelDirectori(agents = [], filtreTipus = 'tots') {
-  const llista = Array.isArray(agents) ? agents.filter(esAgentPublicDelDirectori) : [];
-  const filtre = !filtreTipus || filtreTipus === 'tots' ? 'tots' : filtreTipus;
-  if (filtre === 'tots') return llista;
-  if (!TIPUS_DEL_DIRECTORI.includes(filtre)) return [];
-  return llista.filter((agent) => classeDelDirectori(agent) === filtre);
-}

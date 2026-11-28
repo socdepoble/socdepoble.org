@@ -63,6 +63,10 @@ describe('IDEA-385 · Bullets dels blocs desplegables a Registre de Canvis', () 
     expect(css).toContain('padding-inline-start: var(--sdp-space-5);');
     expect(css).toContain('.sdp-rc-llista__item::before');
     expect(css).toContain('inset-block-start: 0.62em;');
+    /* IDEA-444 (v1.2.28) · El pic queda 3 px més a prop del marc esquerre, lluny del text. */
+    const regla = css.slice(css.indexOf('.sdp-rc-llista__item::before'));
+    expect(regla.slice(0, regla.indexOf('}'))).toContain('inset-inline-start: calc(var(--sdp-space-1) - 3px);');
+    expect(css).not.toMatch(/\.sdp-rc-llista__item::before\s*\{[^}]*inset-inline-start:\s*var\(--sdp-space-1\);/);
   });
 });
 

@@ -232,7 +232,9 @@ describe('Onada R9 i R11 · balanç del 7 de novembre (producció R1–R10)', ()
     // v1.2.24 · R32.85 · I la crònica de la v1.2.24 obri /versions, davant de la v1.2.23.
     // v1.2.26 · Opció A · I la crònica de la v1.2.26 obri /versions, davant de la v1.2.24 (una més: 37).
     // v1.2.27 · build 30 · I la crònica de la v1.2.27 obri /versions, davant de la v1.2.26 (una més: 38).
-    expect([...versions.querySelectorAll('h3')].slice(0, 38).map((h3) => h3.textContent)).toEqual([
+    // v1.2.28 · build 31 · I la crònica de la v1.2.28 obri /versions, davant de la v1.2.27 (una més: 39).
+    expect([...versions.querySelectorAll('h3')].slice(0, 39).map((h3) => h3.textContent)).toEqual([
+      '28 de novembre de 2026 · Les 149 receptes amb escandall, el Calendari en lloc de l’Agenda i un Xat que ja no et fa perdre el lloc',
       '28 de novembre de 2026 · Herbari contrastat, obertura del Banc de Llavors en revisió, guia del segon pas i lectura inicial',
       '26 de novembre de 2026 · Pàgines de categoria i d’etiqueta per a les publicacions, amb el seu territori, i el Bloc de notes ordenat',
       '24 de novembre de 2026 · Reconeixements en cinc llengües, «Elimina per a tothom» al Xat i compartir que sempre respon',

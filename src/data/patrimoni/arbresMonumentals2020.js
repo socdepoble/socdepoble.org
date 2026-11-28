@@ -70,8 +70,6 @@ const diametreDesDePerimetre = (perimetreCm) => (
     : null
 );
 
-export const VERSIO_ARBRES_MONUMENTALS_2020 = '2.0.1';
-
 /* La mateixa grafia que ATRIBUCIO_RENTONAR (actaRentonar.js) i que la pàgina 619 de WordPress («Pedro Ferrer Rodriguez»). */
 export const LLICENCIA_CATALEG_ARBRES = ATRIBUCIO_RENTONAR;
 

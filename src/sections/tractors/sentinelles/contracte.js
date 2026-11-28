@@ -65,10 +65,6 @@ export const FONTS_COMUNES = Object.freeze([
   'src/sections/tractors/useTractors.js'
 ]);
 
-export const CODIS_SENTINELLA = Object.freeze([
-  'CONTRACTE_INVALID', 'NIVELL_NO_EXECUTABLE', 'PARAMETRES_INVALIDS', 'ENTRADA_INVALIDA', 'ERROR_INTERN', 'EIXIDA_INVALIDA'
-]);
-
 export class ErrorSentinella extends Error {
   constructor(codi, missatge, { cause } = {}) {
     super(missatge, cause === undefined ? undefined : { cause });

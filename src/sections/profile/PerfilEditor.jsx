@@ -251,7 +251,6 @@ function useTancadaAMitjaPujada(pujant, obert, enAcabar) {
    botons d'imatge i del de llevar l'avatar. */
 export const ETIQUETA_CAPCALERA = T.etiquetaCapcalera[1];
 export const ETIQUETA_AVATAR = T.etiquetaAvatar[1];
-export const ETIQUETA_IMATGE_PERFIL = T.etiquetaImatgePerfil[1];
 export const ETIQUETA_LOGOTIP = T.etiquetaLogotip[1];
 export const ETIQUETA_LLEVA_AVATAR = T.etiquetaLlevaAvatar[1];
 

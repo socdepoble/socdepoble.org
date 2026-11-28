@@ -28,6 +28,8 @@ import { BarreraDelTrosAccessori, lazyRoute } from '../../apps/plataforma/lazyRo
 const AparadorFediversity = lazyRoute(() => import('./AparadorFediversity.jsx'));
 const ConsolaIncrustada = lazyRoute(() => import('../consola/ConsolaSection.jsx').then((m) => ({ default: m.ConsolaIncrustada })));
 const CreditsReconeixementsComplet = lazyRoute(() => import('./CreditsReconeixementsComplet.jsx'));
+/* Onada v1.2.28 · EAA (kit Gemini T3) · La declaració d'accessibilitat de /legal, tros diferit fora de legalContent.js. */
+const DeclaracioAccessibilitatEAA = lazyRoute(() => import('./DeclaracioAccessibilitatEAA.jsx'));
 const QuadreEstatCanalsVersions = lazyRoute(() => import('./QuadreEstatCanalsVersions.jsx'));
 const ArxiuHistoricVersions = lazyRoute(() => import('./ArxiuHistoricVersions.jsx'));
 /* IDEA-387 · D5 (Gauntlet cl27_3) · El control d'edició de taxonomia (i el seu diccionari en 5 llengües)
@@ -304,6 +306,7 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
         <CosDeLaPagina html={page.html}>
           {pageKey==='reconeixements'?<BarreraDelTrosAccessori><Suspense fallback={null}><CreditsReconeixementsComplet language={language}/></Suspense></BarreraDelTrosAccessori>:null}
           {integraFillsAlCos ? children : null}
+          {pageKey==='legal'?<BarreraDelTrosAccessori><Suspense fallback={null}><DeclaracioAccessibilitatEAA language={language}/></Suspense></BarreraDelTrosAccessori>:null}
         </CosDeLaPagina>
       )}
       {pageKey === 'versions' && !amagaCos ? (

@@ -58,7 +58,6 @@ export const textosEmojis = (t = null) => Object.freeze({
   senseCopia: tradueix(t, PARELLS_EMOJIS.senseCopia),
   noCopiat: tradueix(t, PARELLS_EMOJIS.noCopiat),
 });
-export const TEXTOS_EMOJIS = textosEmojis(null);
 export const textCopiat = (glif, t = null) => omple(tradueix(t, PARELLS_EMOJIS.copiat), { glif });
 /* Correcció de la revisió (261016) · Un emoji del catàleg massa nou per a este
    navegador (utils/emoji · emojiSol el rebutja: Safari 16 porta les dades

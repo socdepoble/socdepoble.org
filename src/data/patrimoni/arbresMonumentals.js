@@ -13,8 +13,6 @@ const congela = (valor) => {
   return valor;
 };
 
-export const VERSIO_ARBRES_MONUMENTALS = '1.0.0';
-
 export const FONT_ARBRES_MONUMENTALS = congela({
  "wpId": 619,
  "slug": "cataleg-d-arbres-emblematics-i-monumentals-de-la-torre-de-les-macanes",

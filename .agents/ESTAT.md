@@ -8,11 +8,19 @@ description: ESTAT DE LA SESSIÓ
 <!-- SDP:ESTAT_ACTUAL -->
 
 <!-- SDP:CODEX_DIURNA_261128_1656 -->
-## ESTAT_ACTUAL · 2026-11-28T16:05:17.209Z · Codex · torn_74eb090b-5358-4c63-b57c-b23afdef9b77
+## ESTAT_ACTUAL · 2026-11-28T18:18:08.021893+00:00 · Codex · torn_74eb090b-5358-4c63-b57c-b23afdef9b77
 
-Carril diürn implementat al worktree codex_r28_diurn_worktree, branca cx28-diurna-portes-wp-sql, base compatible 1e303a4f7 per directriu MarIA q_74caaa55-6902-4c9b-bc82-be7cc63fa733 (preimatges idèntiques a b1683f930). T1 paritat Olivera/Consell; T2 escriptura atòmica CAS; T3 nonce/origen/ritme WP, KSES i sostre; T4 backup GCM i privacitat/CommonMark de bundles; T5 Guió Viu atòmic i proposta inert de hook revisada. Evidència final a l’informe `socdepoble.org/_wiki_de_poble/04_escriptori/261128_1656_auditoria_codex_deploy_v1_2_27_i_onada_diurna_v1_2_28.md` (informe al viu).
+T1–T5 són commit b92cfc603242c6800ade2eccbebedcd9122c0e05 i T6 reactiva és cce1e2d7e0ee6631b7cf853e548c455f668b6000. Tots dos amb preflight oficial, ganxo normal complet, lease consumida i arbre net al seu tall. Base compatible1e303a4f7 autoritzada per MarIA; Frontissa pròpia30/30 sense tocar les sis claus r28 de Claude.
 
-Integració pendent: aplicar costura-client-nonce-i-sostre.patch amb el propietari de src; les sis claus r28 es resolen en el lot integrador de Claude; Frontissa pròpia30/30 a la base compatible, sense tocar el registre. Commit amb hook complet en preparació. Backup només implementat/provat localment; no servei diari activat ni restauració SQL real. IDEA-390 i servidor3340 preservats. Quota observada77% ordinària restant, reserva32.1283165000 intacta respecte del saldo preexistent. Cap cron ni procés de fons propi deixat.
+Continuació T6/IDEA438/401/334: verificador SQL amb lectures físiques regulars, refusos de symlink/FIFO i errors contextuals, preservant semàntica i bytes del catàleg. Aterrat55/55 (21nous+34existents), lint complet0 i inventari530/347. Corpus versionat142migracions: informe, text i pla originals byte-idèntics,0errors/23avisos; només lectura/anàlisi local. El darrer segell i la identitat final es comproven en Git i en l’informe compartit.
+
+Guió v2 (28/28), helper atòmic (12/12+8sondesindependents) i Porta d’Obra (15/15+2revisió) continuen iguals al bloc T6 commitejat. La CI primària audita el PHP real amb KSES; el precommit ràpid té un abast menor declarat. Hook V3 i turnsACKv2 són pegats inerts; cap hook actiu ni confiança administrativa configurats.
+
+Informe compartit: `../../../socdepoble.org/_wiki_de_poble/04_escriptori/261128_1656_auditoria_codex_deploy_v1_2_27_i_onada_diurna_v1_2_28.md`. El torn documental original conserva initial/scope; reconciliació concurrent9ffb7fdd6→a3aee4848 impedix tancament estricte, segons MarIA q_8de7acfe-2486-46ed-9370-3df54988e4b7. Es valida el document sense forçar close.
+
+Costura nonce client5179d908 contrastada byte a byte en la integració; bridge T6 sobre c071e697 preserva nonce/SQL143 i altres blocs d’ESTAT, amb Frontissa separada24/30 declarada. Backup preparat/provat localment, no activat ni restauració SQL real. IDEA-390 i servidor3340 preservats. Quota visible75% restant i saldo preexistent32.1283165000 intacte. Cap cron o servei permanent creat; processos de verificació acotats durant la sessió.
+
+Abast d’esta costura: T1–T5 b92cfc603242c6800ade2eccbebedcd9122c0e05 i T6 reactiva cce1e2d7e0ee6631b7cf853e548c455f668b6000 estan commitejats al carril Codex. La continuació SQL és candidata congelada amb pendingThird=true; la identitat del tercer commit requerix annex posterior. Este kit només acredita CAS, replay i anàlisi estàtica local; no acredita hooks globals de T3, auth/runtime WordPress ni SQL remot. Frontissa global de l’integrador es conserva separada, sense modificar-ne el registre.
 <!-- /SDP:CODEX_DIURNA_261128_1656 -->
 
 

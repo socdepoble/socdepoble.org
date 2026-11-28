@@ -2369,6 +2369,7 @@ export default {
   'section.xat.rail.xats': 'Chats',
   'section.xat.rail.novetats': 'Novidades',
   'section.xat.rail.comunitats': 'Comunidades',
+  'section.xat.rail.plega': 'Pregar o menú dos chats',
   'section.xat.rail.telefonades': 'Chamadas',
   'section.xat.rail.multimedia': 'Contido multimedia',
   'section.xat.rail.destacats': 'Destacados',

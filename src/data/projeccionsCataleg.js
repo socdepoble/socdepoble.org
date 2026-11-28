@@ -123,7 +123,6 @@ export function projeccioCatalegDe(item) {
       estat: item._projeccioPendent === true ? 'pendent' : 'confirmat' };
   } catch { return null; }
 }
-export const esProjeccioCataleg = item => projeccioCatalegDe(item) !== null;
 /** Bar/Rebost are private even if a caller forgets `privat`. A local pending
  * projection is visible only to the account that created it. */
 export function perDestiCataleg(items, desti, { ownerId = null, privat = false } = {}) {

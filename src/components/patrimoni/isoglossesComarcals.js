@@ -629,12 +629,6 @@ function llegeixVotsLocalsMapa() {
   return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
 }
 
-function extreuPreguntaDeVivaId(opcioVivaId) {
-  if (typeof opcioVivaId !== 'string' || !opcioVivaId.startsWith('viva:')) return '';
-  const trossos = opcioVivaId.split(':');
-  return trossos.length >= 3 ? trossos[1] : '';
-}
-
 /**
  * Registra de manera idempotent la selecció del dispositiu per a una pregunta
  * concreta (`R23-U03`). Tornar arrere i clicar la mateixa o una altra opció mai
@@ -650,14 +644,6 @@ export function registraSeleccioPreguntaLocal(preguntaId, opcioId) {
   perPregunta[pregNeta] = opcioId;
   const seguent = { ...mapa, perPregunta };
   setVal(CLAU_VOTS_VARIANTS_ISOGLOSSES, seguent);
-}
-
-export function votaVariantVivaLocal(opcioVivaId, preguntaIdOpcional = '') {
-  if (typeof opcioVivaId !== 'string' || !opcioVivaId.startsWith('viva:')) return;
-  const pregId = preguntaIdOpcional || extreuPreguntaDeVivaId(opcioVivaId);
-  if (pregId) {
-    registraSeleccioPreguntaLocal(pregId, opcioVivaId);
-  }
 }
 
 function teVotLocalIdempotent(mapaVots, preguntaId, opcioVivaId) {
@@ -936,11 +922,6 @@ export function construeixTextCompartirWhatsApp(resultat, urlCanonica = 'https:/
   const millor = resultat?.ranquing?.[0];
   if (!millor) return `Descobreix d’on ve la teua parla a Sóc de Poble: ${urlCanonica}`;
   return `🗣️ Al joc «D’on parles?» de Sóc de Poble m’ha eixit un ${millor.percentatge} % d’afinitat amb ${millor.area.nom}! Prova-ho i mira quina veu et trau: ${urlCanonica}`;
-}
-
-/** Construeix l'URL directa `wa.me` amb el resultat del joc d'isoglosses. */
-export function urlCompartirWhatsappIsoglosses(resultat, urlCanonica = 'https://socdepoble.org/mur/la-veu-de-soc-de-poble') {
-  return `https://wa.me/?text=${encodeURIComponent(construeixTextCompartirWhatsApp(resultat, urlCanonica))}`;
 }
 
 export const AREES_COMARCALS = AREES_DIALECTALS;

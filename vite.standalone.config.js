@@ -101,6 +101,7 @@ export const PROPIS_DEL_LLOC = Object.freeze({
   /* Només a l'arrel de public/: a una altra fondària són recursos qualsevol. */
   arrel: Object.freeze([
     'robots.txt',  // del domini socdepoble.org: l'amfitrió té el seu
+    'SECURITY.md', // política de seguretat del domini socdepoble.org
     'llms.txt', 'llms-full.txt', 'ssr-body.css',    // guia d'agents del domini socdepoble.org, no de l'amfitrió
     'md',          // P0-CONSOLIDACIO-3-CATEDRES · còpia Markdown de la Wiki que
                    // enllaça llms.txt (tooling/seo/genera-llms.mjs): del domini

@@ -2,7 +2,7 @@ import { SISTEMA_CATEGORIES_12, nomCategoriaSistema, nomEtiquetaComuna, slugTaxo
 export * from './taxonomiaPublicacio.js';
 export * from './folksonomiaCurada.js';
 /** Localització de la taxonomia, compartida amb les vistes que ja es carreguen de manera diferida. */
-import {CATEGORIES_CANONIQUES_BASE,NOMS_ETIQUETES_CANONIQUES_49} from './vocabulariCanonic.js';
+import {CATEGORIES_CANONIQUES_BASE} from './vocabulariCanonic.js';
 export {NOMS_CATEGORIES_CANONIQUES,NOMS_ETIQUETES_CANONIQUES_49,ETIQUETES_RETIRADES,normalitzaValorTaxonomia} from './vocabulariCanonic.js';
 export const IDIOMES_TAXONOMIA=Object.freeze(["ca","es","en","eu","gl"]);
 const traduccionsCategories=[
@@ -79,7 +79,6 @@ export function nomCategoriaCanonica(id,idioma='ca'){return CATEGORIES_CANONIQUE
 export function nomEtiquetaCanonica(name,idioma='ca'){const i=indexIdioma(idioma);return nomEtiquetaComuna(name,'ca')===name?nomEtiquetaComuna(name,idioma):(i===0?name:traducco[name]?.[i-1]??name);}
 export function nomEstructural(name,idioma='ca'){const i=indexIdioma(idioma);return nomCategoriaSistema(name,idioma)??(i===0?name:estructurals[name]?.[i-1]??name);}
 
-
 /** Cadena R11, Loop 3 (L2-09) · Per a les targetes i els detalls del Mur, el Mercat i els actes (text
  * d'altri): només les 6 categories mares, que porten emoji i no xoquen amb cap text lliure, passen a la
  * llengua de la interfície. Una etiqueta lliure («Muro», «Planos») es queda tal qual (L2-17). Sense canvis,
@@ -103,22 +102,6 @@ export function localitzaCategoriesMares(labels,idioma='ca'){
   const idCategoria=cat?.id??(Object.hasOwn(CATEGORIES_ANTIGUES_EQUIVALENTS,label.text)?CATEGORIES_ANTIGUES_EQUIVALENTS[label.text]:null);
   const text=idCategoria?nomCategoriaCanonica(idCategoria,idioma):null;
   if(!text||text===label.text)return label;changed=true;return {...label,text,href:label.href??`/categoria/${slugTaxonomia(label.text)}`};
- });
- return changed?result:labels;
-}
-
-/** Traduïx només etiquetes conegudes, sense atribuir una traducció al cos de la pàgina. */
-export function localitzaEtiquetesCanoniques(labels,idioma='ca'){
- if(!Array.isArray(labels))return labels;
- let changed=false;
- const result=labels.map(label=>{
-  if(!label||typeof label!=='object')return label;
-  const cat=CATEGORIES_CANONIQUES.find(c=>Object.values(c.labels).includes(label.text));
-  const idCategoria=cat?.id??(Object.hasOwn(CATEGORIES_ANTIGUES_EQUIVALENTS,label.text)?CATEGORIES_ANTIGUES_EQUIVALENTS[label.text]:null);
-  const tag=NOMS_ETIQUETES_CANONIQUES_49.find(name=>IDIOMES_TAXONOMIA.some(lang=>nomEtiquetaCanonica(name,lang)===label.text));
-  const structural=Object.keys(estructurals).find(name=>IDIOMES_TAXONOMIA.some(lang=>nomEstructural(name,lang)===label.text));
-  const text=idCategoria?nomCategoriaCanonica(idCategoria,idioma):tag?nomEtiquetaCanonica(tag,idioma):structural?nomEstructural(structural,idioma):label.text;
-  if(text===label.text)return label;changed=true;return {...label,text};
  });
  return changed?result:labels;
 }

@@ -244,8 +244,6 @@ export function liniesVestides(comanda, idioma = 'ca') {
 }
 
 /** Els textos d'estat de les línies del Bar: «Marxat» i «Anul·lat». */
-export const TEXTOS_LINIES_BAR = Object.freeze({ fet: 'Marxat', anullat: 'Anul·lat' });
-
 export function textosLiniesBar(idioma = 'ca') {
   const tx = textosUiBar(idioma);
   return { fet: tx.liniaMarxat, anullat: tx.liniaAnullat };

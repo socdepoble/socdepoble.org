@@ -87,7 +87,6 @@ function grupTargetaNodeZero(idioma = 'ca') {
 }
 
 export const GRUP_TARGETA_NODE_ZERO_CA = grupTargetaNodeZero('ca');
-export const GRUP_TARGETA_NODE_ZERO_TRADUIT = grupTargetaNodeZero('es');
 
 export const LA_VEU_DE_SOC_DE_POBLE_HTML = [
   '<h3>1. Quan els amics escolten per WhatsApp i diuen la veritat com un temple</h3>',

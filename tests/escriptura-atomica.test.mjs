@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { actualitzaDocumentAtomic, comprovaAntiTruncament, DOCUMENTS_PROTEGITS, empremtaDocument } from '../tooling/wiki/escriptura-atomica.mjs';
 
 function setup(t, rel = DOCUMENTS_PROTEGITS[0]) {
@@ -76,4 +77,51 @@ test('una fallada de durabilitat del directori declara committed i conserva la p
   mocked.mock.restore();
   assert.equal(fs.readFileSync(f.file, 'utf8'), `${f.before}\nNou\n`);
   assert.deepEqual(fs.readdirSync(path.dirname(f.file)), [path.basename(f.file)]);
+});
+
+test('UTF-8 invàlid es refusa sense convertir bytes ni fabricar una empremta CAS del text substituït', t => {
+  const f = setup(t), bytes = Buffer.concat([Buffer.from(f.before), Buffer.from([0xff])]);
+  fs.writeFileSync(f.file, bytes);
+  assert.throws(() => actualitzaDocumentAtomic(f.root, f.rel, before => before + '\nNova\n'), /UTF-8 vàlid/);
+  assert.deepEqual(fs.readFileSync(f.file), bytes);
+  fs.writeFileSync(f.file, f.before);
+  const input = path.join(f.root, 'candidate.md'); fs.writeFileSync(input, bytes);
+  const result = spawnSync(process.execPath, [path.resolve('tooling/wiki/escriptura-atomica.mjs'), '--root', f.root, '--file', f.rel, '--input', input, '--expected-sha256', empremtaDocument(f.before)], { encoding: 'utf8', timeout: 2000 });
+  assert.equal(result.status, 1); assert.match(JSON.parse(result.stderr).error, /UTF-8 vàlid/);
+  assert.equal(fs.readFileSync(f.file, 'utf8'), f.before);
+});
+
+test('FIFO al document o candidat CLI es refusa sense bloquejar el procés', { skip: process.platform === 'win32' }, t => {
+  const f = setup(t), input = path.join(f.root, 'candidate.md'); fs.writeFileSync(input, f.before + '\nNova\n');
+  const run = () => spawnSync(process.execPath, [path.resolve('tooling/wiki/escriptura-atomica.mjs'), '--root', f.root, '--file', f.rel, '--input', input, '--expected-sha256', empremtaDocument(f.before)], { encoding: 'utf8', timeout: 2000 });
+  for (const target of [f.file, input]) {
+    fs.unlinkSync(target); assert.equal(spawnSync('mkfifo', [target], { timeout: 2000 }).status, 0);
+    const result = run(); assert.equal(result.error, undefined); assert.equal(result.status, 1); assert.match(JSON.parse(result.stderr).error, /fitxer regular/);
+    assert.equal(fs.lstatSync(target).isFIFO(), true); fs.unlinkSync(target); fs.writeFileSync(target, f.before);
+  }
+});
+
+test('neteja denegada després de publicar informa committed i cleanupFailed, sense duplicar l’escriptura', t => {
+  const f = setup(t), unlink = fs.unlinkSync, lock = path.join(path.dirname(f.file), `.${path.basename(f.file)}.sdp-write.lock`);
+  const mock = t.mock.method(fs, 'unlinkSync', file => {
+    if (file === lock) { const error = new Error('injected cleanup denied'); error.code = 'EACCES'; throw error; }
+    return unlink(file);
+  });
+  assert.throws(() => actualitzaDocumentAtomic(f.root, f.rel, before => before + '\nPublicat\n'), error => error.committed === true && error.cleanupFailed === true);
+  mock.mock.restore(); assert.equal(fs.readFileSync(f.file, 'utf8'), f.before + '\nPublicat\n');
+  assert.equal(fs.existsSync(lock), true); fs.unlinkSync(lock);
+});
+
+test('ENOSPC principal sobreviu a error de neteja, i s’intenta tancar descriptor i pany', t => {
+  const f = setup(t), unlink = fs.unlinkSync, close = fs.closeSync; let closed = 0, lockAttempt = false;
+  const syncMock = t.mock.method(fs, 'fsyncSync', () => { const error = new Error('primary disk full'); error.code = 'ENOSPC'; throw error; });
+  const closeMock = t.mock.method(fs, 'closeSync', fd => { closed += 1; return close(fd); });
+  const unlinkMock = t.mock.method(fs, 'unlinkSync', file => {
+    if (file.includes('.sdp-tmp-')) { const error = new Error('secondary cleanup'); error.code = 'EACCES'; throw error; }
+    if (file.endsWith('.sdp-write.lock')) lockAttempt = true;
+    return unlink(file);
+  });
+  assert.throws(() => actualitzaDocumentAtomic(f.root, f.rel, before => before + '\nNova\n'), error => error.code === 'ENOSPC' && error.cleanupFailed === true && error.committed !== true);
+  syncMock.mock.restore(); closeMock.mock.restore(); unlinkMock.mock.restore();
+  assert.ok(closed >= 3); assert.equal(lockAttempt, true); assert.equal(fs.readFileSync(f.file, 'utf8'), f.before);
 });

@@ -3,8 +3,10 @@
    Plegat i desplegat, les seccions «Més» i «Comunitats», el peu amb l'avatar
    propi, els destins de cada entrada, l'entrada activa i, en estret, el
    panell que es tanca en triar. */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { useEffect, useRef } from 'react';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import AppGridShell, { AppGridContext, useAppGrid } from '../../../components/layout/AppGridShell.jsx';
 import { getVal, setVal, delVal } from '../../../config/storage.js';
@@ -67,6 +69,18 @@ function pinta({ setPanellObert = vi.fn(), ...props } = {}) {
    la fila (desplegat; l'avatar sense imatge també porta les inicials). */
 const nomDe = (b) => b.getAttribute('aria-label') || b.querySelector('.sdp-workspace-nav-item__label')?.textContent || b.textContent;
 const noms = (arrel) => within(arrel).getAllByRole('button').map(nomDe);
+
+/* v1.2.28 · IDEA-441 · El xebró del títol clicable: el ChevronDown de Lucide dins de la fletxa. */
+const xebroDelTitol = (boto) => boto.querySelector('.sdp-xat-titol-seccio__fletxa > svg.lucide-chevron-down.sdp-xat-titol-seccio__xebro');
+
+/* v1.2.28 · IDEA-441 · El cos d'una regla CSS que comença la línia amb el selector exacte
+   (jsdom no carrega la CSS: es llig el text, com legalLayoutIdea373.test.jsx). */
+const llig = (cami) => readFileSync(resolve(process.cwd(), cami), 'utf8');
+const escapa = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function cosDeRegla(css, selector) {
+  const trobat = css.match(new RegExp(`^\\s*${escapa(selector)}\\s*\\{([^}]*)\\}`, 'm'));
+  return trobat ? trobat[1] : null;
+}
 
 test('les entrades i les vistes: sis entrades en l’ordre del patró de missatgeria, Destacats a «Més» i quatre vistes', () => {
   expect(ENTRADES_RAIL.map((e) => e.text)).toEqual(['Xats', 'Novetats', 'Comunitats', 'Telefonades', 'Contingut multimèdia', 'Destacats']);
@@ -500,12 +514,16 @@ test('T6 · BotoObriRail és el desplegable del rail: aria-controls="app-grid-si
   /* L'obridor de la closca: la guarda d'AppGridShell només tria estos. */
   expect(boto.hasAttribute('data-obri-columna')).toBe(true);
   expect(boto.getAttribute('aria-expanded')).toBe('false');
-  expect(boto.querySelector('.sdp-xat-titol-seccio__fletxa')?.textContent).toBe('▸');
+  /* v1.2.28 · IDEA-441 · El xebró de «Més» i «Comunitats» en lloc dels triangles `▸` / `◂`: el gir
+     el posa la CSS segons aria-expanded (la prova de la regla, més avall). */
+  expect(xebroDelTitol(boto).getAttribute('width')).toBe('24');
+  expect(boto.textContent).not.toMatch(/[◂▸]/);
   fireEvent.click(boto);
   expect(setPanellObert).toHaveBeenLastCalledWith('left');
   rerender(ambBoto({ setPanellObert, panellObert: 'left' }));
   expect(boto.getAttribute('aria-expanded')).toBe('true');
-  expect(boto.querySelector('.sdp-xat-titol-seccio__fletxa')?.textContent).toBe('◂');
+  expect(xebroDelTitol(boto).getAttribute('width')).toBe('24');
+  expect(boto.textContent).not.toMatch(/[◂▸]/);
   expect(boto.getAttribute('aria-controls')).toBe('app-grid-sidebar');
   fireEvent.click(boto);
   expect(setPanellObert).toHaveBeenLastCalledWith(null);
@@ -619,4 +637,126 @@ test('T6 · dins de la closca, la guarda porta el focus a BotoObriRail abans de 
     amplada.mockRestore();
     vi.unstubAllGlobals();
   }
+});
+
+/* ═══ v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · Barres de «Xats» ══════════════
+   (a) La fila «💬 Xats» del rail desplegat fa var(--sdp-alt-accio), el mateix token que la
+   barra CONTROL i la capçalera de la 2a columna, sense el marcador blanc de 3px.
+   (b) En «ample», el [|<] (PanelLeftClose de 24) és germà del botó «Xats», mai fill, i plega el
+   rail; plegat, només queda la bafarada. (c) El títol porta el ChevronDown de SeccioRail. */
+test('IDEA-441 · la fila «Xats» porta el [|<] germà en ample: PanelLeftClose de 24, nom i title de la barra CONTROL, i plega', () => {
+  const onPlega = vi.fn();
+  const { container } = pinta({ onPlega });
+  const [principals] = container.querySelectorAll('.sdp-xat-rail-llista');
+  const fila = principals.firstElementChild;
+  expect(fila.tagName).toBe('LI');
+  expect(fila.classList.contains('sdp-xat-rail-fila-xats')).toBe(true);
+  /* Dos botons germans dins de la fila: «Xats» i el [|<]; cap botó dins d'un altre. */
+  const [xats, plega] = fila.children;
+  expect([...fila.children].map((b) => b.tagName)).toEqual(['BUTTON', 'BUTTON']);
+  expect(nomDe(xats)).toBe('Xats');
+  expect(xats.getAttribute('aria-current')).toBe('page');
+  expect(plega.classList.contains('sdp-xat-rail-plega')).toBe(true);
+  expect(container.querySelector('button button')).toBeNull();
+  expect(plega.getAttribute('aria-label')).toBe('Plegar el menú dels xats');
+  expect(plega.getAttribute('title')).toBe('Plegar el menú dels xats');
+  expect(plega.getAttribute('aria-expanded')).toBe('true');
+  expect(plega.getAttribute('aria-controls')).toBe('app-grid-sidebar');
+  const svg = plega.querySelector('svg.lucide-panel-left-close');
+  expect([svg.getAttribute('width'), svg.getAttribute('aria-hidden'), svg.getAttribute('focusable')]).toEqual(['24', 'true', 'false']);
+  expect(plega.querySelectorAll('svg')).toHaveLength(1);
+  /* Només la fila «Xats»: cap altra fila del rail porta el [|<]. */
+  expect(container.querySelectorAll('.sdp-xat-rail-plega')).toHaveLength(1);
+  expect(container.querySelectorAll('.sdp-xat-rail-fila-xats')).toHaveLength(1);
+  /* Plegar no navega ni tanca cap panell: només crida el plec de la closca. */
+  fireEvent.click(plega);
+  expect(onPlega).toHaveBeenCalledTimes(1);
+  expect(lloc.navigate).not.toHaveBeenCalled();
+});
+
+test('IDEA-441 · el [|<] només hi és amb el rail desplegat en ample: plegat queda la bafarada sola, i fora d’ample no s’hi pinta', () => {
+  /* Plegat: el [|<] desapareix i la primera cel·la és la bafarada (MessageCircle). */
+  const plegat = pinta({ plegat: true, onPlega: vi.fn() });
+  expect(plegat.container.querySelector('.sdp-xat-rail-plega')).toBeNull();
+  expect(plegat.container.querySelector('svg.lucide-panel-left-close')).toBeNull();
+  const primera = plegat.container.querySelector('nav.sdp-workspace-rail .sdp-workspace-rail__boto');
+  expect(primera.getAttribute('aria-label')).toBe('Xats');
+  expect(primera.querySelector('svg.lucide-message-circle')).toBeTruthy();
+  plegat.unmount();
+  /* Fora d'ample el rail és un panell superposat que es tanca com fins ara (títol, Escape,
+     vel): la fila conserva la seua alçada, però sense [|<]. Sense onPlega (el catàleg), tampoc. */
+  for (const props of [{ mida: 'mitja', onPlega: vi.fn() }, { mida: 'estret', onPlega: vi.fn() }, {}]) {
+    const { container, unmount } = pinta(props);
+    expect(container.querySelector('.sdp-xat-rail-fila-xats'), JSON.stringify(Object.keys(props))).toBeTruthy();
+    expect(container.querySelector('.sdp-xat-rail-plega'), props.mida).toBeNull();
+    unmount();
+  }
+});
+
+test('IDEA-441 · plegar amb el [|<] torna el focus al títol «Xats», que és el que el torna a obrir', async () => {
+  function Closca({ plegat, onPlega }) {
+    return (
+      <AppGridContext.Provider value={{ mida: 'ample', setPanellObert: vi.fn() }}>
+        <div className="app-grid-shell">
+          <section id="app-grid-sidebar">
+            <RailXat titol="Menú" t={t} plegat={plegat} onPlega={onPlega} joId="jo" joNom="Javi Llinares" />
+          </section>
+          <button type="button" className="sdp-xat-titol-seccio sdp-xat-obri-rail" aria-expanded={!plegat}>Xats</button>
+        </div>
+      </AppGridContext.Provider>
+    );
+  }
+  let plegat = false;
+  const { container, rerender } = render(<Closca plegat={false} onPlega={() => { plegat = true; }} />);
+  const plega = container.querySelector('.sdp-xat-rail-plega');
+  plega.focus();
+  expect(document.activeElement).toBe(plega);
+  fireEvent.click(plega);
+  expect(plegat).toBe(true);
+  rerender(<Closca plegat onPlega={() => {}} />);
+  const titol = container.querySelector('.sdp-xat-obri-rail');
+  await waitFor(() => expect(document.activeElement).toBe(titol));
+  expect(container.querySelector('.sdp-xat-rail-plega')).toBeNull();
+});
+
+test('IDEA-441 · CSS: la fila «Xats», la barra CONTROL i la capçalera de la 2a columna fan var(--sdp-alt-accio)', () => {
+  const modules = llig('src/css/modules.css');
+  const layout = llig('src/css/layout.css');
+  const graella = llig('src/css/app-grid-shell.css');
+  const ALT = /(?:^|[;\s])height:\s*var\(--sdp-alt-accio\);/;
+  /* La fila: alçada fixa amb el token, el botó s'hi estira i deixa la cel·la del [|<]. */
+  const fila = cosDeRegla(modules, '.sdp-xat .sdp-xat-rail-llista > .sdp-xat-rail-fila-xats');
+  expect(fila).toMatch(ALT);
+  expect(fila).toMatch(/display:\s*flex;/);
+  expect(fila).toMatch(/align-items:\s*stretch;/);
+  expect(cosDeRegla(modules, '.sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-nav-item')).toMatch(/min-width:\s*0;/);
+  /* Les dues costures amb què s'alinea: CONTROL (botó i [|<]) i la capçalera de columna. */
+  expect(cosDeRegla(layout, '.sidebar-control-btn')).toMatch(ALT);
+  const toggleControl = cosDeRegla(layout, '.sidebar-rail-toggle');
+  expect(toggleControl).toMatch(ALT);
+  expect(toggleControl).toMatch(/width:\s*var\(--sdp-touch\);/);
+  expect(cosDeRegla(graella, '.app-grid-col-header')).toMatch(ALT);
+  /* El [|<] del xat calca la cel·la de .sidebar-rail-toggle. */
+  const plega = cosDeRegla(modules, '.sdp-xat-rail-plega');
+  expect(plega).toMatch(ALT);
+  expect(plega).toMatch(/width:\s*var\(--sdp-touch\);/);
+  expect(plega).toMatch(/background:\s*transparent;/);
+  /* IDEA-441b (ordre del Mestre 261128_2116) · Plegat, la cel·la 💬 també fa el token i no porta marcador;
+     la llista desplegada té una sola pista fitada perquè el [|<] no isca del rail estret. */
+  expect(cosDeRegla(modules, '.sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-rail__boto')).toMatch(ALT);
+  expect(cosDeRegla(modules, '.sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-rail__boto[aria-current="page"]::before')).toMatch(/content:\s*none;/);
+  expect(cosDeRegla(modules, '.sdp-xat-rail-llista')).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\);/);
+  /* Sense el filet blanc de 3px (T62b) en esta fila. */
+  expect(cosDeRegla(modules, '.sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-nav-item[aria-current="page"]::before'))
+    .toMatch(/content:\s*none;/);
+});
+
+test('IDEA-441 · CSS: el xebró del títol gira com el de «Més» i «Comunitats»', () => {
+  const modules = llig('src/css/modules.css');
+  const girSeccio = cosDeRegla(modules, '.sdp-xat-rail-seccio__cap[aria-expanded="false"] .sdp-xat-rail-seccio__xebro');
+  const girTitol = cosDeRegla(modules, '.sdp-xat-titol-seccio[aria-expanded="false"] .sdp-xat-titol-seccio__xebro');
+  expect(girSeccio).toMatch(/transform:\s*rotate\(-90deg\);/);
+  expect(girTitol?.trim()).toBe(girSeccio.trim());
+  expect(cosDeRegla(modules, '.sdp-xat-titol-seccio__xebro')?.trim())
+    .toBe(cosDeRegla(modules, '.sdp-xat-rail-seccio__xebro')?.trim());
 });

@@ -26,6 +26,15 @@
       ]
     },
     {
+      "source": "/((?!assets/|fonts/).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -95,15 +104,29 @@
       ]
     },
     {
-      "source": "/.well-known/webfinger/(.*)",
+      "source": "/.well-known/ard.json",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/webfinger((?:/.*)?)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/webfinger/((?:socdepoble|la-torre-de-les-macanes)[.]json|[Aa][Cc][Cc][Tt](?::|%3[Aa])(?:[Ss][Oo][Cc][Dd][Ee][Pp][Oo][Bb][Ll][Ee]|[Ll][Aa]-[Tt][Oo][Rr][Rr][Ee]-[Dd][Ee]-[Ll][Ee][Ss]-[Mm][Aa][Cc][Aa][Nn][Ee][Ss]|[Ll][Aa][Tt][Oo][Rr][Rr][Ee][Dd][Ee][Ll][Ee][Ss][Mm][Aa][Cc][Aa][Nn][Ee][Ss])(?:@|%40)[Ss][Oo][Cc][Dd][Ee][Pp][Oo][Bb][Ll][Ee][.][Oo][Rr][Gg])",
       "headers": [
         {
           "key": "Content-Type",
           "value": "application/jrd+json; charset=utf-8"
-        },
-        {
-          "key": "Access-Control-Allow-Origin",
-          "value": "*"
         }
       ]
     },
@@ -147,7 +170,7 @@
       ]
     },
     {
-      "source": "/opendata/(.*)[.]jsonld",
+      "source": "/opendata/(.*).jsonld",
       "headers": [
         {
           "key": "Content-Type",
@@ -160,7 +183,7 @@
       ]
     },
     {
-      "source": "/opendata/(.*)[.]json",
+      "source": "/opendata/(.*).json",
       "headers": [
         {
           "key": "Content-Type",
@@ -188,11 +211,45 @@
           "value": "public, max-age=300"
         }
       ]
+    },
+    {
+      "source": "/.well-known/security.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/SECURITY.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|fonts/|ap/|opendata/|nodeinfo/|[.]well-known/|md/|favicon[.]|manifest[.]webmanifest|apple-touch-icon[.]|icona-app-).*)",
+      "source": "/.well-known/webfinger/([Aa][Cc][Cc][Tt](?::|%3[Aa])[Ss][Oo][Cc][Dd][Ee][Pp][Oo][Bb][Ll][Ee](?:@|%40)[Ss][Oo][Cc][Dd][Ee][Pp][Oo][Bb][Ll][Ee][.][Oo][Rr][Gg])",
+      "destination": "/.well-known/webfinger/socdepoble.json"
+    },
+    {
+      "source": "/.well-known/webfinger/([Aa][Cc][Cc][Tt](?::|%3[Aa])(?:[Ll][Aa]-[Tt][Oo][Rr][Rr][Ee]-[Dd][Ee]-[Ll][Ee][Ss]-[Mm][Aa][Cc][Aa][Nn][Ee][Ss]|[Ll][Aa][Tt][Oo][Rr][Rr][Ee][Dd][Ee][Ll][Ee][Ss][Mm][Aa][Cc][Aa][Nn][Ee][Ss])(?:@|%40)[Ss][Oo][Cc][Dd][Ee][Pp][Oo][Bb][Ll][Ee][.][Oo][Rr][Gg])",
+      "destination": "/.well-known/webfinger/la-torre-de-les-macanes.json"
+    },
+    {
+      "source": "/((?!assets/|fonts/|ap/|opendata/|nodeinfo/|[.]well-known/|md/|SECURITY[.]md|llms[.]txt|llms-full[.]txt|favicon[.]|manifest[.]webmanifest|apple-touch-icon[.]|icona-app-).*)",
       "destination": "/index.html"
     }
   ]

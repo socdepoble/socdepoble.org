@@ -5,7 +5,6 @@
  */
 import { normalitzaUnicodeAmbLimit } from '../../utils/normalitzaUnicodeSegura.js';
 
-export const VERSIO_HERBARI_LA_TORRE = '1.2.0';
 export const USOS_HERBARI_CANONICS = Object.freeze(["Tots","Aliment","Aromàtica","Medicinal","Ornamental","Artesanal","Tòxic"]);
 /** R25: retols i pertinences múltiples contrastats amb el text primari; no es corregeix la taxonomia. */
 export const FONT_ZONES_HERBARI = Object.freeze({"document":"cartells_la_canaleta.txt","sha256":"de1abe6491009c730845fdf5c8dcac01e1d25e0bb8c340c5593a1c0bf0c9985c","pagina":null,"estat":"retols-literals-del-text","notaPagina":"El text no inclou numeració de pàgina; les localitzacions citen línies."});

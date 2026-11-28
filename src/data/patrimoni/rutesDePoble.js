@@ -15,8 +15,6 @@ const congela = (valor) => {
   return valor;
 };
 
-export const VERSIO_RUTES_DE_POBLE = '1.0.0';
-
 /** La forma buida: un poble nou copia esta estructura i l'ompli amb la seua font. */
 export const PLANTILLA_RUTES_DE_POBLE = congela({
   poble: '',

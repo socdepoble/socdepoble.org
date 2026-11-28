@@ -87,7 +87,10 @@ async function muntaVisitant(ruta, { width = 360, language = 'ca' } = {}) {
 }
 
 describe('Onada R32.10 · Lot 02 · Selector d’idioma per a visitants sense sessió i jerarquia <= 359px', () => {
-  test('a 360px un visitant sense sessió conserva 4 icones a header.bar-black i obri /traduccions en 2 tocs pel calaix', async () => {
+  /* IDEA-443 (Mestre, v1.2.28) · La barra CONTROL (el calaix en compacte i la columna en pantalla gran) ja no porta
+     l'entrada «Idioma»: el peu acaba en el número de versió i «Legal i privacitat», l'últim. La ruta /traduccions
+     continua viva per al Xat, l'entrada i el registre, la icona d'usuari i el peu editorial (test de davall). */
+  test('a 360px un visitant sense sessió conserva 4 icones a header.bar-black i el calaix ja no porta cap entrada d’idioma', async () => {
     await muntaVisitant('/mur', { width: 360, language: 'ca' });
     const topBar = document.querySelector('header.bar-black');
     expect(topBar.querySelectorAll('.right-icons > *')).toHaveLength(4);
@@ -101,22 +104,22 @@ describe('Onada R32.10 · Lot 02 · Selector d’idioma per a visitants sense se
     fireEvent.click(within(topBar).getByRole('button', { name: 'Obrir menú' }));
     await waitFor(() => expect(calaix.open).toBe(true));
 
-    // Toc 2: obrir /traduccions des de l'entrada d'idioma del calaix
-    const enllacIdioma = within(calaix).getByRole('link', { name: 'Idioma' });
-    expect(enllacIdioma.getAttribute('href')).toBe('/traduccions');
-    fireEvent.click(enllacIdioma);
-
-    await waitFor(() => expect(window.location.pathname).toBe('/traduccions'));
-    await waitFor(() => expect(calaix.open).toBe(false));
+    expect(within(calaix).queryByRole('link', { name: 'Idioma' })).toBeNull();
+    expect(calaix.querySelector('a[href="/traduccions"]')).toBeNull();
+    // El peu del calaix: la versió damunt i «Legal i privacitat», l'última entrada.
+    const legal = within(calaix).getByRole('link', { name: 'Legal i privacitat' });
+    expect(within(calaix).getByTestId('barra-versio-peu').nextElementSibling).toBe(legal);
+    expect(legal.parentElement.lastElementChild).toBe(legal);
   });
 
-  test('en escriptori (1280px) l’entrada d’idioma de la barra lateral funciona en 1 toc i es traduïx en les 5 llengües', async () => {
-    await muntaVisitant('/mur', { width: 1280, language: 'eu' });
+  test('en escriptori (1280px, eu) la barra lateral no porta «Hizkuntza» i la ruta /traduccions continua viva', async () => {
+    await muntaVisitant('/traduccions', { width: 1280, language: 'eu' });
     const barra = screen.getByRole('navigation', { name: 'Nabigazio nagusia' });
-    const enllacIdioma = within(barra).getByRole('link', { name: 'Hizkuntza' });
-    expect(enllacIdioma.getAttribute('href')).toBe('/traduccions');
-    fireEvent.click(enllacIdioma);
-    await waitFor(() => expect(window.location.pathname).toBe('/traduccions'));
+    expect(within(barra).queryByRole('link', { name: 'Hizkuntza' })).toBeNull();
+    expect(barra.querySelector('a[href="/traduccions"]')).toBeNull();
+    // La ruta pinta la secció de Traduccions (TranslationsSection), sense redirigir enlloc.
+    await waitFor(() => expect(document.getElementById('sdp-idiomes-sistema')).not.toBeNull(), { timeout: 8000 });
+    expect(window.location.pathname).toBe('/traduccions');
   });
 
   test('les pàgines editorials (/projecte i /page/node-zero) mostren el peu d’idioma accessible en 1 toc', async () => {

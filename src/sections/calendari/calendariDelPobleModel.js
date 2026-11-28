@@ -12,8 +12,6 @@ export const LOCALE_CALENDARI = 'ca-ES';
 
 export const DENSITAT_CALENDARI = 'responsiva';
 
-export const MES_PER_PAS = TEXTOS_CALENDARI_POBLE.ca.etiquetesPeriode.mes;
-
 export const ETIQUETES_PERIODE = TEXTOS_CALENDARI_POBLE.ca.etiquetesPeriode;
 
 export const nomDelMes = ({ any, mes }, locale = LOCALE_CALENDARI) => (

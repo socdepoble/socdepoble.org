@@ -149,7 +149,10 @@ export const CATALOG_DETAIL_LOADERS = {
   'atles-2d/motor-estudis': lazyRoute(() => import('./detalls/EspecimenAtles2dMotorEstudis.jsx')),
   /* IDEA-354 (Onada v1.2.25 · Lot G3) · Registre de canvis atòmic en 3 columnes (+0 B a l'arrencada). */
   'registre-de-canvis/conjunt': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisConjunt.jsx')),
+  /* IDEA-442 (v1.2.28) · Una entrada per versió, de la més nova a la més vella i sense cap salt des de la v1.2.20. */
+  'registre-de-canvis/v1-2-28': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisV1228.jsx')),
   'registre-de-canvis/v1-2-27': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisV1227.jsx')),
+  'registre-de-canvis/v1-2-26': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisV1226.jsx')),
   'registre-de-canvis/v1-2-25': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisV1225.jsx')),
   'registre-de-canvis/v1-2-24': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisV1224.jsx')),
   'registre-de-canvis/v1-2-23': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisV1223.jsx')),

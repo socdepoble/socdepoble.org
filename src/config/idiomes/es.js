@@ -2356,6 +2356,7 @@ export default {
   'section.xat.rail.xats': 'Chats',
   'section.xat.rail.novetats': 'Novedades',
   'section.xat.rail.comunitats': 'Comunidades',
+  'section.xat.rail.plega': 'Contraer el menú de los chats',
   'section.xat.rail.telefonades': 'Llamadas',
   'section.xat.rail.multimedia': 'Contenido multimedia',
   'section.xat.rail.destacats': 'Destacados',

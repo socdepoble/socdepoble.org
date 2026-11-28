@@ -45,9 +45,6 @@ export const FORA_DE_LERP = Object.freeze({
   salut: 'Les dades de salut són categoria especial (art. 9 del RGPD): van a l’app Salut o a la caixa forta. La Gestoria, com a molt, sap que hi ha una incidència oberta.'
 });
 
-/* Les regles de conservació. `anys` compta des d'una de les dates del document. */
-export const REGLES_CONSERVACIO = Object.freeze(['sempre', 'vigencia', 'anys', 'substituit', 'termini-recurs', 'com-el-vinculat', 'revisa']);
-
 const tipus = (nom, sensibilitat, ambits, organismes, protegit, conservacio) => Object.freeze({
   nom, sensibilitat, ambits: Object.freeze(ambits), organismes: organismes ? Object.freeze(organismes) : null, protegit, conservacio: Object.freeze(conservacio)
 });

@@ -93,8 +93,6 @@ export const RUTES_BAR = Object.freeze([
 ]);
 
 /** Els noms dels separadors de les columnes de la closca. */
-export const TITOLS_BAR = Object.freeze({ esquerra: 'Tiquets oberts', mig: 'Llista' });
-
 export function titolsBar(idioma = 'ca') {
   const tx = textosUiBar(idioma);
   return { esquerra: tx.colEsquerra, mig: tx.colMig };

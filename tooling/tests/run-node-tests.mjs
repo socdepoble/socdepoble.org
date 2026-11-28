@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { runNodeTests, runVitestTests } from './execucio-proves.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const SUITES = Object.freeze(['primary', 'laboratory', 'session']);
@@ -142,7 +143,8 @@ export function runNodeSuite(root, catalog, suite = 'primary', run = spawnSync, 
     out.write(`PGlite: ${debt.dependents.length}/${files.length} proves reben SDP_PGLITE_MODULE=${pglite.absPath}\n`);
   }
   const env = { ...process.env, ...(pglite.absPath ? { SDP_PGLITE_MODULE: pglite.absPath } : {}) };
-  const result = run(process.execPath, ['--test', '--test-concurrency=2', ...files], { cwd: root, stdio: 'inherit', env });
+  const result = runNodeTests(root, files, { run, env });
+  if (result.testExecution) out.write(`Proves reals observades: ${result.testExecution.executed}; omeses=${result.testExecution.skipped}; todo=${result.testExecution.todo}\n`);
   if (result.error) err.write(`${result.error.message}\n`);
   // El deute torna a ser l’última línia: un verd amb omissions no certifica SQL.
   if (debt.omitted.length) out.write(liniaDeute(debt, files.length));
@@ -152,9 +154,10 @@ export function runNodeSuite(root, catalog, suite = 'primary', run = spawnSync, 
 /** Les dues etapes deixen evidència fins i tot quan la primera falla. Cap watcher. */
 export function runCi(root, catalog, run = spawnSync, options = {}) {
   const node = runNodeSuite(root, catalog, 'primary', run, options);
-  const unit = exitCode(run(process.execPath, [path.join(root, 'node_modules/vitest/vitest.mjs'), 'run', '--maxWorkers=2'], {
-    cwd: root, stdio: 'inherit'
-  }));
+  const observed = runVitestTests(root, { run });
+  if (observed.error) process.stderr.write(`${observed.error.message}\n`);
+  if (observed.testExecution) process.stdout.write(`Vitest: ${observed.testExecution.executed} proves reals observades\n`);
+  const unit = exitCode(observed);
   process.stdout.write(`CI · Node=${node} · Vitest=${unit}\n`);
   return node === 0 && unit === 0 ? 0 : 1;
 }

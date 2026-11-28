@@ -996,7 +996,9 @@ test('el rail porta icones de 24 plegat i desplegat, governat pel títol clicabl
   expect(botoTitol.getAttribute('aria-expanded')).toBe('true');
   const [llista, mes, ajustos] = sidebar.querySelectorAll('.sdp-xat-rail-llista');
   expect(llista.querySelectorAll('li > .sdp-workspace-nav-item')).toHaveLength(4);
-  expect(mides(llista)).toEqual(Array(4).fill('24x24'));
+  /* v1.2.28 · IDEA-441 · Quatre entrades i, a la fila «Xats», el [|<] germà: cinc svg de 24. */
+  expect(mides(llista)).toEqual(Array(5).fill('24x24'));
+  expect(llista.querySelector('li.sdp-xat-rail-fila-xats > .sdp-xat-rail-plega svg.lucide-panel-left-close')).toBeTruthy();
   expect(mes.querySelectorAll('li > .sdp-workspace-nav-item')).toHaveLength(1);
   expect(mides(mes)).toEqual(['24x24']);
   expect(ajustos.querySelectorAll('li > .sdp-workspace-nav-item')).toHaveLength(1);
@@ -2404,7 +2406,7 @@ test('R21 f2 · «Nova conversa» amb el xat propi per confirmar: el «no» del 
    modules.css; jsdom no carrega CSS): la fila de títol obri el rail, el rail
    va sempre desplegat amb etiquetes (mai el de 56px d'icones, que quedava
    perdut dins del panell) i la seua creu el tanca. */
-test('en mode estret la fila de títol obri el rail desplegat («Xats ▸» -> «Xats ◂») i Escape el tanca amb retorn de focus', async () => {
+test('en mode estret la fila de títol obri el rail desplegat («Xats» amb el xebró tancat -> obert) i Escape el tanca amb retorn de focus', async () => {
   mocks.amplada = 375;
   mocks.threadId = null;
   render(<XatSection />);
@@ -2412,15 +2414,23 @@ test('en mode estret la fila de títol obri el rail desplegat («Xats ▸» -> �
   await waitFor(() => expect(closca.getAttribute('data-panell')).toBe('middle'));
   const rail = document.getElementById('app-grid-list').querySelector('.sdp-xat-obri-rail');
   expect(rail.querySelector('.app-grid-col-header__titol')?.textContent).toBe('Xats');
-  expect(rail.querySelector('.sdp-xat-titol-seccio__fletxa')?.textContent).toBe('▸');
+  /* v1.2.28 · IDEA-441 · El ChevronDown de «Més» i «Comunitats» en lloc de `▸` / `◂`: el gir el
+     posa la CSS segons aria-expanded (ClosCaXat.test.jsx en fixa la regla). */
+  expect(rail.querySelector('.sdp-xat-titol-seccio__fletxa > svg.lucide-chevron-down')?.getAttribute('width')).toBe('24');
+  expect(rail.textContent).toBe('Xats');
   expect(rail.getAttribute('aria-expanded')).toBe('false');
   fireEvent.click(rail);
   expect(closca.getAttribute('data-panell')).toBe('left');
-  expect(rail.querySelector('.sdp-xat-titol-seccio__fletxa')?.textContent).toBe('◂');
+  expect(rail.getAttribute('aria-expanded')).toBe('true');
+  expect(rail.querySelectorAll('.sdp-xat-titol-seccio__fletxa > svg.lucide-chevron-down')).toHaveLength(1);
   const sidebar = document.getElementById('app-grid-sidebar');
   expect(sidebar.getAttribute('data-obert')).toBe('true');
   expect(sidebar.querySelector('.app-grid-col-header--collapsed')).toBeNull();
   expect(sidebar.querySelector('.sdp-xat-rail-llista')).toBeTruthy();
+  /* v1.2.28 · IDEA-441 · Fora d'ample la fila «Xats» no porta el [|<]: el panell es tanca com
+     sempre (títol, Escape, vel o una tria). */
+  expect(sidebar.querySelector('.sdp-xat-rail-fila-xats')).toBeTruthy();
+  expect(sidebar.querySelector('.sdp-xat-rail-plega')).toBeNull();
   /* La llista passa a `inert`: el focus entra a la primera entrada del rail. */
   expect(document.activeElement).toBe(within(sidebar).getByRole('button', { name: 'Xats' }));
 
@@ -2644,22 +2654,58 @@ test('?amb=<id> obri o crea la conversa amb eixa identitat i hi navega', async (
   expect(mocks.createThread).toHaveBeenCalledTimes(1);
 });
 
-test('en ample el títol clicable «Xats ▸ / ◂» desplega i replega el rail conservant el focus', () => {
+test('en ample el títol clicable «Xats» amb xebró desplega i replega el rail conservant el focus', () => {
   mocks.threadId = null;
   render(<XatSection />);
   const botoTitol = document.querySelector('#app-grid-list .sdp-xat-obri-rail');
+  /* v1.2.28 · IDEA-441 · El ChevronDown de 24 de «Més» i «Comunitats», sense `▸` / `◂`. */
+  const xebro = () => botoTitol.querySelector('.sdp-xat-titol-seccio__fletxa > svg.lucide-chevron-down.sdp-xat-titol-seccio__xebro');
   expect(botoTitol).toBeTruthy();
   expect(botoTitol.getAttribute('aria-expanded')).toBe('false');
-  expect(botoTitol.querySelector('.sdp-xat-titol-seccio__fletxa')?.textContent).toBe('▸');
+  expect(xebro().getAttribute('width')).toBe('24');
+  expect(botoTitol.textContent).not.toMatch(/[◂▸]/);
   botoTitol.focus();
   fireEvent.click(botoTitol);
   expect(botoTitol.getAttribute('aria-expanded')).toBe('true');
-  expect(botoTitol.querySelector('.sdp-xat-titol-seccio__fletxa')?.textContent).toBe('◂');
+  expect(xebro().getAttribute('width')).toBe('24');
+  expect(botoTitol.textContent).not.toMatch(/[◂▸]/);
   expect(document.activeElement).toBe(botoTitol);
   fireEvent.click(botoTitol);
   expect(botoTitol.getAttribute('aria-expanded')).toBe('false');
-  expect(botoTitol.querySelector('.sdp-xat-titol-seccio__fletxa')?.textContent).toBe('▸');
+  expect(xebro()).toBeTruthy();
   expect(document.activeElement).toBe(botoTitol);
+});
+
+/* v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · En ample, la fila «💬 Xats» del rail obert
+   porta el [|<] (PanelLeftClose de 24) com a germà del botó «Xats», mai dins: el mateix nom que
+   el de la barra CONTROL, i el plega. Plegat, desapareix i queda la bafarada; el focus va al
+   títol, que el torna a obrir. */
+test('IDEA-441 · en ample el [|<] germà de «Xats» plega el rail i torna el focus al títol', async () => {
+  mocks.threadId = null;
+  render(<XatSection />);
+  const sidebar = document.getElementById('app-grid-sidebar');
+  const botoTitol = document.querySelector('#app-grid-list .sdp-xat-obri-rail');
+  expect(sidebar.querySelector('.sdp-xat-rail-plega')).toBeNull();
+  fireEvent.click(botoTitol);
+  expect(botoTitol.getAttribute('aria-expanded')).toBe('true');
+
+  const fila = sidebar.querySelector('.sdp-xat-rail-llista > li.sdp-xat-rail-fila-xats');
+  const xats = within(fila).getByRole('button', { name: 'Xats' });
+  const plega = within(fila).getByRole('button', { name: 'Plegar el menú dels xats' });
+  expect([...fila.children]).toEqual([xats, plega]);
+  expect(xats.contains(plega)).toBe(false);
+  expect(plega.querySelector('svg.lucide-panel-left-close')?.getAttribute('width')).toBe('24');
+  expect(plega.getAttribute('aria-expanded')).toBe('true');
+  expect(plega.getAttribute('aria-controls')).toBe('app-grid-sidebar');
+
+  plega.focus();
+  fireEvent.click(plega);
+  expect(botoTitol.getAttribute('aria-expanded')).toBe('false');
+  expect(sidebar.querySelector('.sdp-xat-rail-plega')).toBeNull();
+  expect(sidebar.querySelector('.app-grid-col-header--collapsed')).toBeTruthy();
+  expect(within(sidebar).getByRole('button', { name: 'Xats' }).querySelector('svg.lucide-message-circle')).toBeTruthy();
+  await waitFor(() => expect(document.activeElement).toBe(botoTitol));
+  expect(mocks.navigate).not.toHaveBeenCalled();
 });
 
 test('en mode estret primer es veu la llista i, amb conversa, la conversa', async () => {
@@ -2687,7 +2733,8 @@ test('la capçalera del Control del xat és només la paraula: ni CircleDashed n
   const columna = screen.getByRole('complementary', { name: 'Control del xat' });
   const titol = columna.querySelector('.sdp-xat-titol-seccio');
   expect(titol.querySelector('.app-grid-col-header__titol').textContent).toBe('Control del xat');
-  expect(titol.querySelector('svg')).toBeNull();
+  /* v1.2.28 · IDEA-441 · L'únic svg del títol és el xebró (ChevronDown) de la fletxa. */
+  expect([...titol.querySelectorAll('svg')].map((s) => s.getAttribute('class'))).toEqual(['lucide lucide-chevron-down sdp-xat-titol-seccio__xebro']);
   expect(columna.querySelector('.app-grid-col-header .lucide-settings')).toBeNull();
 });
 
@@ -2851,7 +2898,8 @@ test.each([
   expect(within(capcalera).getByText(titol)).toBeTruthy();
   /* v1.2.28 · C8-a (IDEA-419) · La icona de la vista és al rail (l'entrada activa), no al títol. */
   expect(capcalera.querySelector(`svg.${icona}`)).toBeNull();
-  expect(capcalera.querySelector('.sdp-xat-titol-seccio svg')).toBeNull();
+  /* v1.2.28 · IDEA-441 · Al títol només hi ha el xebró de la fletxa (ChevronDown). */
+  expect([...capcalera.querySelectorAll('.sdp-xat-titol-seccio svg')].map((s) => s.getAttribute('class'))).toEqual(['lucide lucide-chevron-down sdp-xat-titol-seccio__xebro']);
   expect(document.getElementById('app-grid-sidebar').querySelector(`svg.${icona}`)).toBeTruthy();
   const cos = within(columna).getByRole('region', { name: 'En construcció' });
   expect(cos.textContent).toContain(avis);
@@ -2936,7 +2984,8 @@ test('T5 · ?vista=multimedia: Enllaços amb dades reals, i el botó de la conve
      ja la pinta l'entrada del rail a ClosCaXat. */
   const capcalera = columna.querySelector('.app-grid-col-header');
   expect(capcalera.querySelector('.app-grid-col-header__titol').textContent).toBe('Contingut multimèdia');
-  expect(capcalera.querySelectorAll('.sdp-xat-titol-seccio svg')).toHaveLength(0);
+  /* v1.2.28 · IDEA-441 · Al títol només hi ha el xebró de la fletxa (ChevronDown), cap Image. */
+  expect([...capcalera.querySelectorAll('.sdp-xat-titol-seccio svg')].map((s) => s.getAttribute('class'))).toEqual(['lucide lucide-chevron-down sdp-xat-titol-seccio__xebro']);
   expect(capcalera.querySelector('.app-grid-col-header__accions svg.lucide-image')).toBeNull();
   /* Fitxers, per defecte: EstatBuit + Alerta canònics (v1.2.25). */
   expect(within(columna).getByRole('region', { name: 'Fitxers' }).textContent)

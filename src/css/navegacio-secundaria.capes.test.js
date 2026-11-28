@@ -453,3 +453,21 @@ test('T62b · text i icona AAA sobre la cel·la; focus, vora de l’arrel i marc
   expect(contrast(CLAR, '--sdp-accio', '--sdp-accio-subtil')).toBeGreaterThanOrEqual(3);
   expect(contrast(FOSC, '--sdp-accio', '--sdp-accio-subtil')).toBeGreaterThanOrEqual(3);
 });
+
+/* ── T62b · Excepció única d'IDEA-441 (ordre del Mestre 261128_1941) ──
+   La fila «💬 Xats» del rail obert s'alinea al píxel amb la barra CONTROL i el
+   Mestre va demanar llevar-li el filet blanc vertical: és l'única cel·la activa
+   de C1 que no pinta el marcador. L'estat continua dit per aria-current, pel
+   blau de selecció i pel títol de la 2a columna, que nomena la secció oberta.
+   Qualsevol altre `content: none` sobre el marcador d'una cel·la activa trenca
+   esta prova. */
+test('T62b · IDEA-441/441b · només la cel·la «💬 Xats» (oberta i plegada) anul·la el marcador', () => {
+  const anulats = regles(modules)
+    .filter((r) => declara(r.cos, 'content', 'none'))
+    .flatMap((r) => r.selectors)
+    .filter((s) => /\[aria-current="(page|true)"\]::before$/.test(s));
+  expect(anulats).toEqual([
+    '.sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-nav-item[aria-current="page"]::before',
+    '.sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-rail__boto[aria-current="page"]::before',
+  ]);
+});

@@ -29,8 +29,9 @@ test('canonical source manifest pins all current files and contains no hidden LA
   // v1.2.26 · G26-4 (IDEA-374) · drets/llicencies.js canvia quatre «usa/usar» per «fa servir/fer servir» en text visible (cap camí, codi ni secret nou): el seu pin del manifest passa de 114677… a 511b85….
   // v1.2.27 · pujada de versió (ordre del Mestre 261128) · VERSIO_CLIENT_NATIU 29 → 30 (cap camí ni secret nou): el pin passa de 61ca3f… a 5d1ed5….
   // v1.2.28 · rebase de r28-fortificacio sobre v1.2.27 (a3aee4848) · contracte.js porta alhora VERSIO_CLIENT_NATIU = 30 i les capacitats opcionals perfilsPublics i denunciesModeracio (cap camí ni secret nou): el pin passa a fb0ec1….
+  // v1.2.28 · salt de versió (directiva del Mestre IDEA-442 b) · VERSIO_CLIENT_NATIU 30 → 31 i el seu comentari (cap camí ni secret nou): el pin passa de fb0ec1… a b56568…. I activitypub.js perd l'exportació morta PERFIL_NODEINFO (cap consumidor, cap camí ni secret nou): el seu pin del manifest passa de 8a4cb1… a 3a074a….
   for(const [source,pin] of Object.entries({
-    'src/data/contracte.js':'fb0ec11b0f9ce982c9faa0a29c27fcc71a4809f28a9033e4991996c2d4d3a85c',
+    'src/data/contracte.js':'b5656895fc04ffa967cae2750030ec564d81249a4310ad92d9b164e8e7acb172',
     'src/data/contracteAvisos.js':'9d8ee9cc8af5f3cb811ecfa345828ee165375972f3a70f83a8617371301cf5b2',
     'src/data/contracteConnexions.js':'547b1f339dbedc867ba1d0989f3d0b6407b7bd1901d72d017c0c06a5eb82cc17',
     'src/data/contracteOrganitzacions.js':'c6ac84378a30ab0bb9a8771839f2fb5c305764e6e9bd743835653524000b8c3e',

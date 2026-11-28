@@ -7,7 +7,7 @@ import { useEntitatDelProjecte } from '../hooks/useEntitatDelProjecte.js';
 import { useScrollDeNavegacio } from '../hooks/useScrollDeNavegacio.js';
 import React, { Suspense, useCallback, useEffect, useRef, memo, StrictMode, useMemo, useState, useSyncExternalStore } from 'react';
 import { Navigate, NavLink, Route, Routes, useNavigate, useLocation, useParams, useRouter } from './contexts/RouterContext';
-import { Globe, MoonStar, Search, Settings, Sun } from '../icons.jsx';
+import { MoonStar, Search, Settings, Sun } from '../icons.jsx';
 import { ChevronDown, LayoutGrid, PanelLeftClose, Tag } from 'lucide-react';
 import { IaiaIcon } from '../components/PedraSeca/atoms/IaiaIcon.jsx';
 import { tradueix, useTraductorOpcional } from '../components/PedraSeca/hooks/useTraductorOpcional.js';
@@ -142,7 +142,9 @@ import { ProveidorModeImmersiu } from './contexts/ModeImmersiuContext.jsx';
 /* v1.2.28 · C4 · IDEA-397 (ordre del Mestre, 261127_2113: «Bloc Superior (les 4 principals, sincronitzades 1:1 amb
    la Barra Inferior de Mòbil/Tauleta)»; «Desplegable únic Sistema (sense separadors interns)»; «Peu: Legal i
    privacitat just damunt de v1.2.X») · Deroga T5 en tres punts: Notes (Bloc de notes) entra al desplegable «Sistema»,
-   cap filet hi separa res i «Legal i privacitat» ix de «Sistema» cap al peu, just damunt del número de versió. */
+   cap filet hi separa res i «Legal i privacitat» ix de «Sistema» cap al peu, just damunt del número de versió.
+   v1.2.28 · IDEA-443 (ordre del Mestre) · Deroga l'ordre del peu: ara la versió va damunt i «Legal i privacitat»
+   és l'última entrada de la barra; la barra ja no porta l'entrada «Idioma» (la ruta /traduccions continua viva). */
 const SECCIONS_VISIBLES = ['xat', 'mur', 'mercat', 'pobles'];
 /* v1.2.28 · C4 · IDEA-397 · L'ordre de la barra és el de SECTION_ORDER, com diu T5 (abans coincidia per atzar amb el
    de SECTIONS; Bloc de notes, ara primera de «Sistema», el desfeia). */
@@ -228,7 +230,6 @@ const NOMS_CLOSCA = Object.freeze({
   plegaBarra: Object.freeze(['nav.plegaBarra', 'Plegar barra lateral']),
   seccions: Object.freeze(['nav.seccions', 'Seccions']),
   sistema: Object.freeze(['nav.sistema', 'Sistema']),
-  idioma: Object.freeze(['nav.idioma', 'Idioma']),
   /* IDEA-354 (v1.2.25 · Lot G3) · El rètol del peu de versió. CR-03 (Gauntlet de la integració v1.2.25) · Abans era un
      diccionari en línia (ETIQUETA_REGISTRE_CANVIS_PEU); ara passa pels cinc diccionaris, amb els mateixos textos. */
   registreCanvis: Object.freeze(['nav.registreCanvis', 'Registre de canvis']),
@@ -353,17 +354,10 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
             <div id="app-sidebar-sistema" role="group" aria-label={nom(NOMS_CLOSCA.sistema)} hidden={!sistemaObert}>
               {SYSTEM_SECTIONS.map((section) => enllac(section))}
             </div>
-            <NavLink
-              to="/traduccions"
-              transicio
-              className="nav-item"
-              aria-label={nom(NOMS_CLOSCA.idioma)}
-              onClick={() => { if (isCompact) toggleSidebar(); }}
-            >
-              <Globe className="icona-linia" strokeWidth={2.1} size={24} aria-hidden="true" focusable="false" />
-              <span className="nav-item__text">{nom(NOMS_CLOSCA.idioma)}</span>
-            </NavLink>
-            {SECCIO_LEGAL_DEL_PEU ? enllac(SECCIO_LEGAL_DEL_PEU, 'nav-item--legal-peu') : null}
+            {/* IDEA-443 (Mestre, v1.2.28) · La barra CONTROL ja no porta l'entrada «Idioma»: la ruta /traduccions
+                continua viva per al Xat, l'entrada i el registre, la icona d'usuari i el peu editorial
+                (PeuEditorialIdioma). El peu s'invertix respecte d'IDEA-397: el número de versió va damunt, amb el
+                seu margin-top: auto, i «Legal i privacitat» tanca la llista (layout.css, § IDEA-397/IDEA-443). */}
             <NavLink
               to={RUTA_REGISTRE_CANVIS_PEU}
               transicio
@@ -376,6 +370,7 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
               <Tag className="icona-linia" strokeWidth={2.1} size={20} aria-hidden="true" focusable="false" />
               <span className="nav-item__text">{`v${VERSIO_SISTEMA}`}</span>
             </NavLink>
+            {SECCIO_LEGAL_DEL_PEU ? enllac(SECCIO_LEGAL_DEL_PEU, 'nav-item--legal-peu') : null}
           </div>
         </div>
     </>

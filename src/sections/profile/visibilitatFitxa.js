@@ -55,14 +55,11 @@ export const TEXTOS_VISIBILITAT_FITXA = Object.freeze({
    text és pendent de la decisió del Mestre. */
 export const AVIS_FITXA_PUBLICA = TEXTOS_VISIBILITAT_FITXA.avisFitxaPublica[1];
 
-export const MOTIU_AGENT = TEXTOS_VISIBILITAT_FITXA.motiuAgent[1];
-
 /* Decisió del Mestre (xat 261031, RGPD) · Les empreses, les entitats i els
    ajuntaments són figures públiques del directori (com fa el servidor amb la
    migració 2610311500): el selector no oferix «Fitxa privada» i ho diu en una
    sola línia. Els grups ('group') conserven la tria. */
 export const KINDS_FIGURA_PUBLICA = Object.freeze(['company', 'entity', 'city_hall']);
-export const MOTIU_FIGURA_PUBLICA = TEXTOS_VISIBILITAT_FITXA.motiuFiguraPublica[1];
 
 /** Si el tipus d'organització és una figura pública del directori. */
 export const esFiguraPublica = (kind) => KINDS_FIGURA_PUBLICA.includes(kind);

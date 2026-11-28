@@ -4,9 +4,6 @@ import { AGENTS } from './agentsSeed.js';
 
 export const MAXIM_AGENTS_CATALEG = 4096;
 export const MAXIM_BYTES_CATALEG = 2 * 1024 * 1024;
-/* ECMAScript String.trim characters, also passed explicitly to PostgreSQL
-   btrim by the migration. This includes NBSP and the Unicode separators. */
-export const CARACTERS_TRIM_CATALEG = '\u0009\u000a\u000b\u000c\u000d\u0020\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff';
 const UUID_CATALEG = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function normalitzaIdCataleg(id) {
   if (typeof id !== 'string') return null;

@@ -112,12 +112,3 @@ export function problemaDeSkill(skill, avisos = null) {
   const marca = avisos ? severitatMesGreu(llista) : NOM_A_L_INVENTARI[color];
   return problemaText(skill?.id, text, marca, toDeColor(color));
 }
-
-/**
- * Els que es pinten i quants en queden: { visibles, resta }. La llista sencera
- * no es perd: la pàgina de la targeta la porta.
- */
-export function retallaProblemes(problemes, max = MAX_PROBLEMES_TARGETA) {
-  const llista = Array.isArray(problemes) ? problemes.filter(Boolean) : [];
-  return { visibles: llista.slice(0, max), resta: Math.max(0, llista.length - max) };
-}

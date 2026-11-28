@@ -4,7 +4,7 @@ Tags: community, village, social network, embed, municipal
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.34
+Stable tag: 1.1.35
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
@@ -162,6 +162,10 @@ Si no queda cap altra còpia activa del connector, `uninstall.php` esborra els a
 
 == Changelog ==
 
+= 1.1.35 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.28 de Sóc de Poble, la que explica la seua pàgina «Versions»: les 149 receptes del llibre amb maquetació editorial i un escandall automàtic a 4 racions, el Calendari en lloc de l'Agenda i dels Esdeveniments, la IAIA que diu clarament que parles amb un sistema d'intel·ligència artificial i la declaració d'accessibilitat a la pàgina legal.
+* **Seguretat:** el traductor del connector només accepta peticions del mateix lloc amb un testimoni de seguretat (nonce) i amb límit de peticions. Per a avisar de problemes de seguretat, el projecte Sóc de Poble publica security.txt i SECURITY.md com a canal públic.
+
 = 1.1.34 =
 * **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.27 de Sóc de Poble, la que explica la seua pàgina «Versions»: els 117 estudis botànics contrastats de l'Herbari, l'obertura de les 34 fitxes del Banc de Llavors en revisió, la guia del segon pas per a qui administra el Mas i lectura inicial llegible sense programes afegits.
 * **Nucli, Xat i perímetre:** el paquet d'arrencada del connector s'ha alleugerit sense canviar res a la pantalla, «Entradeta» i «Desfés l'enganxat» polixen el Bloc de notes, les dates dels llistats són reals i el Xat i les identitats guanyen fiabilitat.
@@ -268,6 +272,9 @@ Cinc idiomes integrats als ajustos, pestanyes accessibles, lletra de 17px i guia
 * **Codi font i construcció documentats:** Instruccions reproduïbles pas a pas per generar el paquet `dist/` des del repositori públic.
 
 == Upgrade Notice ==
+
+= 1.1.35 =
+Visor al dia amb la versió 1.2.28 de Sóc de Poble: 149 receptes amb escandall, el Calendari, la IAIA que diu que és una IA, la declaració d'accessibilitat a la pàgina legal i un traductor del connector que només accepta peticions del mateix lloc, amb testimoni de seguretat i límit.
 
 = 1.1.34 =
 Visor al dia amb la versió 1.2.27 de Sóc de Poble: Herbari contrastat amb 117 estudis, Banc de Llavors obert amb 34 espècies en revisió, guia del segon pas d'administració, lectura inicial llegible i nucli del connector més lleuger.

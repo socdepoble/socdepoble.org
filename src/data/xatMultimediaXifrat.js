@@ -228,14 +228,6 @@ export function capAlBucket(bytesEnClar, classe) {
 /** El `metadades.adjunt` de sempre, reconstruït des del cos xifrat `a`. */
 export const metadadesAdjuntDe = (a) => Object.freeze({ id: a.id, bytes: a.b, mime: a.m, duradaMs: a.d ?? null });
 
-const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
-
-/** Clau de la memòria cau: (adjunt_id, SHA-256(FK)), mai només l'id. */
-export async function clauCauAdjunt({ cripto, a }) {
-  exigixCripto(cripto);
-  return `${a.id}:${hex(await sha256(cripto, a.k))}`;
-}
-
 /** SHA-256 del blob comparat en temps constant amb `hash` (32 B). */
 export async function verificaHashAdjunt({ cripto, blob, hash }) {
   exigixCripto(cripto);

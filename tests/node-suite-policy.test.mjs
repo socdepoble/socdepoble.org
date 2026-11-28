@@ -10,6 +10,20 @@ import { passos, seleccionaPassos } from '../tooling/gates/run-portes.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const entry = (name, suite = 'primary') => ({ path: name, suite, reason: 'Fixture sintètica' });
+// Protocol fixtures only; real child execution is covered by zero-tests-execution.test.mjs.
+function proofFor(args, status = 0) {
+  if (status !== 0) return { status };
+  const node = args.includes('--test');
+  const receipt = args.find(x => x.startsWith(node ? '--test-reporter-destination=' : '--outputFile=') && x !== '--test-reporter-destination=stdout').split('=').slice(1).join('=');
+  const counts = { tests: 1, passed: 1, failed: 0, skipped: 0, todo: 0, suites: 0, cancelled: 0 };
+  const report = node ? { schema: 'sdp.node-test-execution.v1', completed: true, summaries: [{ file: path.resolve(args.find(x => x.endsWith('.test.mjs'))), counts }], global: counts }
+    : { success: true, numTotalTests: 1, numPassedTests: 1, numFailedTests: 0, numPendingTests: 0, numTodoTests: 0, testResults: [{ assertionResults: [{ status: 'passed' }] }] };
+  // Resolve selected test paths relative to the subprocess cwd supplied by each unit caller.
+  if (node) report.summaries[0].file = args.find(x => x.endsWith('.test.mjs'));
+  fs.writeFileSync(receipt, JSON.stringify(report));
+  return { status };
+}
+
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-node-suites-'));
   const files = ['tests/a.test.mjs', 'tests/nested/b.test.mjs', 'tooling/gates/c.test.mjs'];
@@ -62,7 +76,8 @@ test('cada corredor selecciona els fitxers exactes i conserva els codis de falla
   for (const suite of ['primary', 'laboratory', 'session', 'all']) {
     let invocation;
     assert.equal(runNodeSuite(root, catalog, suite, (...args) => { invocation = args; return { status: 7 }; }), 7);
-    assert.deepEqual(invocation[1], ['--test', '--test-concurrency=2', ...(suite === 'all' ? catalog.files : catalog.suites[suite])]);
+    const selected = suite === 'all' ? catalog.files : catalog.suites[suite];
+    assert.deepEqual(invocation[1].slice(-selected.length), selected);
     assert.equal(invocation[2].cwd, root);
   }
   assert.equal(runNodeSuite(root, catalog, 'primary', () => ({ status: null, signal: 'SIGTERM' })), 1);
@@ -85,7 +100,7 @@ test('PGlite absent: el deute es compta i es nomena, també per imports relatius
   assert.match(debt.motiu, /falta SDP_PGLITE_MODULE/);
   const out = capturador();
   let calls = 0;
-  const code = runNodeSuite(root, catalog, 'primary', () => { calls += 1; return { status: 0 }; }, { pglite: resolvePglite(root, {}), out });
+  const code = runNodeSuite(root, catalog, 'primary', (_exec, args, options) => { calls += 1; const result = proofFor(args); const nodeReceipt = args.find(x => x.startsWith('--test-reporter-destination=') && !x.endsWith('=stdout')).slice('--test-reporter-destination='.length); const report = JSON.parse(fs.readFileSync(nodeReceipt)); report.summaries[0].file = path.resolve(options.cwd, report.summaries[0].file); fs.writeFileSync(nodeReceipt, JSON.stringify(report)); return result; }, { pglite: resolvePglite(root, {}), out });
   assert.equal(code, 0);
   assert.equal(calls, 1);
   assert.match(out.text.join(''), /Deute PGlite: 1\/1 .*tests\/a\.test\.mjs/);
@@ -119,7 +134,7 @@ test('mode estricte PGlite: amb omissions falla sense llançar cap prova', (t) =
   const catalog = validateManifest(root, manifest);
   const err = capturador();
   let calls = 0;
-  const code = runNodeSuite(root, catalog, 'primary', () => { calls += 1; return { status: 0 }; }, {
+  const code = runNodeSuite(root, catalog, 'primary', (_exec, args, options) => { calls += 1; const result = proofFor(args); const nodeReceipt = args.find(x => x.startsWith('--test-reporter-destination=') && !x.endsWith('=stdout')).slice('--test-reporter-destination='.length); const report = JSON.parse(fs.readFileSync(nodeReceipt)); report.summaries[0].file = path.resolve(options.cwd, report.summaries[0].file); fs.writeFileSync(nodeReceipt, JSON.stringify(report)); return result; }, {
     pglite: resolvePglite(root, {}), strict: true, out: capturador(), err
   });
   assert.equal(code, 1);
@@ -168,9 +183,9 @@ test('CI executa Node i Vitest run, també amb Node roig, i qualsevol fallada co
   const catalog = validateManifest(root, manifest);
   for (const statuses of [[1, 0], [0, 1], [0, 0]]) {
     const calls = [];
-    const code = runCi(root, catalog, (...args) => { calls.push(args); return { status: statuses[calls.length - 1] }; });
+    const code = runCi(root, catalog, (...args) => { calls.push(args); const result = proofFor(args[1], statuses[calls.length - 1]); if (result.status === 0 && args[1].includes('--test')) { const receipt = args[1].find(x => x.startsWith('--test-reporter-destination=') && !x.endsWith('=stdout')).slice('--test-reporter-destination='.length); const report = JSON.parse(fs.readFileSync(receipt)); report.summaries[0].file = path.resolve(args[2].cwd, report.summaries[0].file); fs.writeFileSync(receipt, JSON.stringify(report)); } return result; });
     assert.equal(calls.length, 2);
-    assert.deepEqual(calls[1][1], [path.join(root, 'node_modules/vitest/vitest.mjs'), 'run', '--maxWorkers=2']);
+    assert.deepEqual(calls[1][1].slice(0, 3), [path.join(root, 'node_modules/vitest/vitest.mjs'), 'run', '--maxWorkers=2']);
     assert.equal(code, statuses.every((status) => status === 0) ? 0 : 1);
   }
 });

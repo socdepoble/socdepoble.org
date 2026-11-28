@@ -56,11 +56,14 @@ test('firebase.json: appAssociation NONE, i cap capçalera ni reescriptura per a
   }
 });
 
-test('cap fitxer d’associació estàtic als dos llocs; .well-known només conté el fitxer de descoberta ard.json', () => {
+/* v1.2.28 (kit Gemini T1, IDEA-435) · .well-known guanya security.txt (RFC 9116), que no és cap
+   fitxer d'associació d'apps: la llista continua tancada i nominal. */
+test('cap fitxer d’associació estàtic als dos llocs; .well-known només conté ard.json i security.txt', () => {
   const directori = path.join(ARREL, 'public', '.well-known');
   expect(fs.lstatSync(directori).isDirectory()).toBe(true);
-  expect(fs.readdirSync(directori).sort()).toEqual(['ard.json']);
+  expect(fs.readdirSync(directori).sort()).toEqual(['ard.json', 'security.txt']);
   expect(fs.lstatSync(path.join(directori, 'ard.json')).isFile()).toBe(true);
+  expect(fs.lstatSync(path.join(directori, 'security.txt')).isFile()).toBe(true);
   for (const prefix of ['public', 'public/.well-known']) {
     const noms = fs.readdirSync(path.join(ARREL, prefix));
     for (const nom of ['apple-app-site-association', 'assetlinks.json']) {

@@ -487,8 +487,3 @@ export function useBar() {
   if (!valor) throw new Error('useBar s’ha de cridar dins de ProveidorBar.');
   return valor;
 }
-
-/** Variant opcional per a vistes o proves aïllades fora de ProveidorBar. */
-export function useBarOpcional() {
-  return useContext(ContextBar);
-}

@@ -191,7 +191,6 @@ const T = TEXTOS_VISIBILITAT_NOTA;
 
 /* Les constants de sempre (les importen les proves i Connectar), amb el mateix valor. */
 export const TITOL_DRETS_RESERVATS = PARELL_TITOL_DRETS[1];
-export const TEXT_DRETS_RESERVATS = PARELL_TEXT_DRETS[1];
 export const MOTIU_FORASTER = T.motiuForaster[1];
 export const MOTIU_LOCAL = T.motiuLocal[1];
 export const MOTIU_LOCAL_CONNEXIO = T.motiuLocalConnexio[1];

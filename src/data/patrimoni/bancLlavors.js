@@ -27,8 +27,6 @@ const congela = (valor) => {
   return valor;
 };
 
-export const VERSIO_BANC_LLAVORS = '1.2.0';
-
 /** Les fonts, amb l'atribució que diu el document mateix (línies citades a `cites`). */
 export const FONTS_BANC_LLAVORS = congela([
  {

@@ -14,8 +14,9 @@
  * `recorda = false` (l'espècimen de /disseny) tanca només en memòria, sense llegir ni escriure la
  * clau real; sense `onNavega`, «Entrar» no navega: dins d'un amfitrió no trau ningú de la pàgina.
  * v1.2.28 · C8-b (IDEA-420, ordre del Mestre 261128_0238) · Just damunt d'«Entrar», el botó «🌐 Idioma» de
- * sempre (el Boto secundari amb el globus de CalaixIdentitats, cap a /traduccions, la porta de l'entrada
- * «Idioma» de la barra principal): qui arriba de fora posa la web en la seua llengua abans d'entrar.
+ * sempre (el Boto secundari amb el globus de CalaixIdentitats, cap a /traduccions, la pàgina «Idioma del
+ * Sistema»): qui arriba de fora posa la web en la seua llengua abans d'entrar. Des d'IDEA-443 (v1.2.28) la
+ * barra CONTROL ja no porta l'entrada «Idioma»: s'hi arriba des del Xat, l'accés i la icona d'usuari.
  * Sense `onNavega`, tampoc no navega.
  */
 import { useId, useRef, useState } from 'react';
@@ -32,8 +33,8 @@ import {
   textosBenvingudaForaster,
 } from './acollidaForasterXatModel.js';
 
-/* La pàgina «Idioma del Sistema»: la mateixa porta que l'entrada «Idioma» de la barra principal i que el
-   botó del calaix d'identitats (useIdentitatDeLaBarra.js). */
+/* La pàgina «Idioma del Sistema» (/traduccions): la mateixa porta que el botó del calaix d'identitats
+   (useIdentitatDeLaBarra.js) i el peu editorial; des d'IDEA-443 (v1.2.28) la barra CONTROL ja no hi enllaça. */
 const RUTA_IDIOMA = '/traduccions';
 
 const FOCUSABLES = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';

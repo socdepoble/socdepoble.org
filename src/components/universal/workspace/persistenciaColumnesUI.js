@@ -15,8 +15,7 @@ import {
   columnesPlegadesDe,
   desaColumnaPlegada,
   llegeixColumnesPlegades,
-  normalitzaColumnesPlegades,
-  subscriuColumnesPlegades
+  normalitzaColumnesPlegades
 } from './columnesPlegades.js';
 
 export {
@@ -56,4 +55,3 @@ export function combinaColumnesInicialsIDesades(base, desades) {
   };
 }
 
-export const subscriuColumnesPlegadesUI = subscriuColumnesPlegades;

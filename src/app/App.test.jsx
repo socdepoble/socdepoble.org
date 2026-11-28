@@ -593,8 +593,9 @@ test('Front 1a · a 1024px «Sistema» és el botó desplegable de la columna fi
 /* v1.2.28 · C4 · IDEA-397 (ordre del Mestre, 261127_2113) · L'ordre per defecte del Mode Sóc de Poble: les 4
    principals (les de la barra mòbil), «Sistema» amb Bloc de notes, Calendari, Multimèdia, Dispositius, Disseny,
    Wiki de Poble, El projecte, Constitució, L'ànima de la IAIA i Full de ruta, sense cap filet, i «Legal i
-   privacitat» al peu, just damunt del número de versió. */
-test('IDEA-397 · 4 principals, «Sistema» en l’ordre del Mestre sense filets i Legal just damunt de la versió', async () => {
+   privacitat» al peu. IDEA-443 (Mestre, v1.2.28) · Cap entrada «Idioma» a la barra i el peu invertit: el número de
+   versió damunt i «Legal i privacitat» l'última entrada de la llista. */
+test('IDEA-397 + IDEA-443 · 4 principals, «Sistema» en l’ordre del Mestre sense filets, la versió damunt i Legal l’últim', async () => {
   vi.stubGlobal('innerWidth', 1024);
   await muntaSenseSessio('/mur', async () => {
     const barra = await screen.findByRole('navigation', { name: 'Navegació principal' });
@@ -610,7 +611,11 @@ test('IDEA-397 · 4 principals, «Sistema» en l’ordre del Mestre sense filets
     const legal = within(barra).getByRole('link', { name: 'Legal i privacitat' });
     expect(sistema.contains(legal)).toBe(false);
     expect(legal.classList.contains('nav-item--legal-peu')).toBe(true);
-    expect(legal.nextElementSibling).toBe(within(barra).getByTestId('barra-versio-peu'));
+    const versio = within(barra).getByTestId('barra-versio-peu');
+    expect(versio.nextElementSibling).toBe(legal);
+    expect(seccions.lastElementChild).toBe(legal);
+    expect(barra.querySelector('a[href="/traduccions"]')).toBeNull();
+    expect(within(barra).queryByRole('link', { name: 'Idioma' })).toBeNull();
     const mobil = screen.getByRole('navigation', { name: 'Navegació mòbil' });
     expect([...mobil.querySelectorAll('a')].map((a) => a.getAttribute('href')).filter((h) => ['/xat', '/mur', '/mercat', '/pobles', '/notes'].includes(h)))
       .toEqual(['/xat', '/mur', '/mercat', '/pobles']);

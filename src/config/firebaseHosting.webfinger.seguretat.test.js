@@ -74,7 +74,7 @@ test('firebase.json: les reescriptures i capçaleres de WebFinger són exactamen
      lectura de /.well-known/ard.json, el manifest de versió que llig l'App nativa des de capacitor://localhost
      i https://localhost (cap altra regla de capçaleres de més, ni de CORS). */
   const wellKnown = hosting.headers.filter((r) => (r.source ?? r.regex).includes('well-known'));
-  const foraDelGenerador = new Set(['/.well-known/nodeinfo', '/.well-known/ard.json']);
+  const foraDelGenerador = new Set(['/.well-known/nodeinfo', '/.well-known/ard.json', '/.well-known/security.txt']);
   assert.deepEqual(wellKnown.filter((r) => !foraDelGenerador.has(r.source)), regles.headers);
   assert.equal(wellKnown.length, regles.headers.length + foraDelGenerador.size);
   assert.deepEqual(wellKnown.filter((r) => r.source === '/.well-known/ard.json'),

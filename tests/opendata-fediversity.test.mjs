@@ -175,7 +175,7 @@ test('encaminament i capçaleres estàtiques (firebase.json, vercel.json, public
   assert.match(valorCapcalera(capcaleraFirebase('/nodeinfo/2.1.json'), 'Content-Type') ?? '', /^application\/json;\s*profile=/);
 
   const vercel = JSON.parse(llig('vercel.json'));
-  const vercelRewrite = new RegExp(`^${vercel.rewrites[0].source}$`);
+  const vercelRewrite = new RegExp(`^${vercel.rewrites.at(-1).source}$`);
   for (const rutaEstatica of [
     '/opendata/municipi.jsonld',
     '/opendata/manifest.json',

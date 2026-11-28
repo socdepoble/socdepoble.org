@@ -104,10 +104,6 @@ export function avisaDelSeguiment(fet) {
 /* Acabada una acció, només s'allibera la de la seua clau. */
 const allibera = (setOcupat, perA) => setOcupat((actual) => (actual?.clau === perA ? null : actual));
 
-export const ESTATS_SEGUIMENT = Object.freeze([
-  'no-disponible', 'no-seguible', 'sense-sessio', 'comprovant', 'no-segueix', 'segueix'
-]);
-
 /** L'objectiu del seguiment, si és ben format: { tipus, id } o null. */
 export function objectiuDelSeguiment(contacte) {
   const objectiu = contacte?.seguiment;

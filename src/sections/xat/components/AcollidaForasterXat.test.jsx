@@ -65,7 +65,7 @@ describe('IDEA-313 · el model', () => {
   });
 
   /* v1.2.28 · C8-b (IDEA-420, ordre del Mestre 261128_0238) · El botó «Idioma» de la targeta diu el mateix
-     que l'entrada «Idioma» de la barra principal (nav.idioma) en cada llengua: un sol nom per a la mateixa porta. */
+     que nav.idioma, el rètol de la porta /traduccions, en cada llengua: un sol nom per a la mateixa porta. */
   test('«Idioma» és el rètol de nav.idioma en cada llengua', () => {
     for (const llengua of LLENGUES_BENVINGUDA_FORASTER) {
       expect(TEXTOS_BENVINGUDA_FORASTER[llengua].idioma, llengua).toBe(DICCIONARIS[llengua]['nav.idioma']);

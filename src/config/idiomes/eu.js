@@ -2371,6 +2371,7 @@ export default {
   'section.xat.rail.xats': 'Txatak',
   'section.xat.rail.novetats': 'Berriak',
   'section.xat.rail.comunitats': 'Komunitateak',
+  'section.xat.rail.plega': 'Tolestu txaten menua',
   'section.xat.rail.telefonades': 'Deiak',
   'section.xat.rail.multimedia': 'Multimedia edukia',
   'section.xat.rail.destacats': 'Nabarmenduak',

@@ -90,7 +90,6 @@ export const CANVI_CLAU = Object.freeze({ nova: 'nova', igual: 'igual', suau: 's
 export const FINESTRA_RECUPERACIO_MS = 7 * 24 * 60 * 60 * 1000;
 /* El SAS del parell: 12 xifres en 4 grups de 3 (pla 261029_0216, pas 6.3), nonces de 32 B. */
 export const SAS_XIFRES = 12;
-export const SAS_GRUP = 3;
 export const BYTES_NONCE_SAS = 32;
 export const ROL_SAS = Object.freeze({ compromet: 'compromet', respon: 'respon' });
 export const FASE_SAS = Object.freeze({ inici: 'inici', compromes: 'compromes', respost: 'respost', acabat: 'acabat', rebutjat: 'rebutjat' });

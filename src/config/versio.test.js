@@ -77,8 +77,10 @@ describe('la versió canònica', () => {
        build 29 sense canviar (VERSIO_CLIENT_NATIU 29). Com a l'Onada R16, Android i iOS només declaren la versió nova: no es compila
        ni es puja res, i les botigues continuen servint la 1.2.24 (build 29) fins a la pròxima pujada.
        v1.2.27 · Tancament coordinat (runbook_deploy_v1_2_27_build30.md, 28-11-2026): versió unificada 1.2.27 amb el build 30
-       (VERSIO_CLIENT_NATIU 30) i connector WordPress 1.1.34. */
-    expect(versioCanonica()).toBe('v1.2.27');
+       (VERSIO_CLIENT_NATIU 30) i connector WordPress 1.1.34.
+       v1.2.28 · Salt de versió (directiva del Mestre IDEA-442 b, 28-11-2026): versió unificada 1.2.28 amb el build 31
+       (VERSIO_CLIENT_NATIU 31) i connector WordPress 1.1.35. */
+    expect(versioCanonica()).toBe('v1.2.28');
   });
 
   test('la forma: «vX.Y.Z» o «vX.Y.Z (build aammdd)»; un segell que no és aammdd no s’hi posa', () => {

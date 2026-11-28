@@ -32,12 +32,6 @@ import { NOTICIES } from './navegacio.js';
 /* Quan no n'ha respost cap. */
 export const TEXT_MOTIU = textosLector('ca').motius;
 
-/* 261024 (Lector) · Quan és una sola font, la triada a l'arbre. */
-export const TEXT_MOTIU_D_UNA = Object.freeze({
-  ...TEXT_MOTIU,
-  ...textosLector('ca').motiusUna
-});
-
 /** El text d'un motiu (`una`: d'una sola font); un de desconegut, el del servei. */
 export function textDelMotiu(motiu, { una = false, idioma = 'ca' } = {}) {
   const tx = textosLector(idioma);

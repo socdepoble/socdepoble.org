@@ -539,13 +539,6 @@ export function parsejaBloggerAtomXml(xmlText = '', { destinacio_workspace } = {
   return entries;
 }
 
-export function obteInventariImportacioComplet() {
-  return {
-    articles: ARTICLES_SIMULADOR_IA_425,
-    pagines: PAGINES_WP_18,
-  };
-}
-
 /** La publicació és una referència al WP id; el cos continua en el corpus. */
 export function fontReferenciaArticleImportat(article) {
   const id = typeof article?.wp_id === 'number' && Number.isSafeInteger(article.wp_id) ? String(article.wp_id) : '';

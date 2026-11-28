@@ -74,7 +74,9 @@ export const CAP_LLMS = Object.freeze([
   "- [Municipi en JSON-LD](https://socdepoble.org/opendata/municipi.jsonld): Fitxa semàntica Schema.org del municipi pilot (La Torre de les Maçanes).",
   "- [Agenda Pública en JSON-LD](https://socdepoble.org/opendata/agenda.jsonld): Esdeveniments municipals estructurats per a consulta directa.",
   "- [Actor ActivityPub Institucional](https://socdepoble.org/ap/actors/socdepoble.json): Perfil públic ActivityStreams 2.0 del projecte.",
-  "- [NodeInfo 2.1](https://socdepoble.org/nodeinfo/2.1.json): Metadades tècniques estàndard del node federat."
+  "- [NodeInfo 2.1](https://socdepoble.org/nodeinfo/2.1.json): Metadades tècniques estàndard del node federat.",
+  "- [Contacte RFC 9116 de Seguretat (security.txt)](https://socdepoble.org/.well-known/security.txt): Metadades estàndard de notificació coordinada de vulnerabilitats.",
+  "- [Política de Seguretat (SECURITY.md)](https://socdepoble.org/SECURITY.md): Abast de divulgació responsable, CSP/RLS i estat del xifratge."
 ]);
 
 const netaLinia = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();

@@ -38,11 +38,6 @@ export function normalitzaUbicacio(valor) {
     : { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
 }
 
-export function ubicacioDePreparat(preparat) {
-  if (!preparat || typeof preparat !== 'object') return null;
-  return normalitzaUbicacio(preparat.ubicacio ?? preparat.metadades?.ubicacio ?? null);
-}
-
 export function ubicacioDeMissatge(missatge) {
   if (!missatge || typeof missatge !== 'object') return null;
   return normalitzaUbicacio(

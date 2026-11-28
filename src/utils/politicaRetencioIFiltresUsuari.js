@@ -11,14 +11,6 @@
  *    peces fixades (`pinned`) i marcadors (`bookmarked`).
  */
 
-export const CONTEXTOS_FILTRE_USUARI = Object.freeze([
-  'mur',
-  'notificacions',
-  'converses',
-  'perfils',
-  'fedivers'
-]);
-
 const AUTORS_MEMORIA_INVIOLABLE = new Set([
   'socdepoble',
   'soc-de-poble',

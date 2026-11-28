@@ -216,9 +216,13 @@ export function infraccionsH7(rutes) {
          P0-CONSOLIDACIO-3-CATEDRES · Els .md de primer nivell de public/md/ tampoc: són la
          projecció pública de la Wiki que genera tooling/seo/genera-llms.mjs (/md/<slug>.md).
          v1.2.26 (IDEA-364) · Ni els de public/md/skills/<nom>.md, la projecció de les skills públiques
-         (tooling/wiki/lib/public-skills.mjs), només a eixa profunditat: cap subcarpeta de skills/. */
+         (tooling/wiki/lib/public-skills.mjs), només a eixa profunditat: cap subcarpeta de skills/.
+         v1.2.28 (kit Gemini T1, IDEA-435) · Ni public/SECURITY.md, la política de divulgació que cita
+         /.well-known/security.txt (RFC 9116, camp Policy): és un recurs servit, no documentació. Només
+         eixe nom i a l'arrel de public/. */
       case 'public': return /\.test\./.test(nom) || (/\.md$/i.test(nom) && !(segs.length === 3 && ['opendata', 'md'].includes(segs[1]))
-        && !(segs.length === 4 && segs[1] === 'md' && segs[2] === 'skills')) || segs.includes('__fixtures__');
+        && !(segs.length === 4 && segs[1] === 'md' && segs[2] === 'skills')
+        && !(segs.length === 2 && nom === 'SECURITY.md')) || segs.includes('__fixtures__');
       case 'src': return /\.test\.mjs$/.test(nom);
       case 'tooling': return /\.test\.jsx?$/.test(nom);
       case 'wordpress-plugin': return /\.test\./.test(nom);
@@ -457,10 +461,13 @@ test('la guarda mossega (sonda)', () => {
     'public/md/00-index.md', 'public/md/sub/notes.md', 'public/md/x.test.js', 'public/docs/md/notes.md',
     // v1.2.26 (IDEA-364) · public/md/skills/<nom>.md, admés només a la profunditat 4.
     'public/md/skills/core-automillora.md', 'public/md/skills/sub/x.md', 'public/md/skills/x.test.js', 'public/docs/md/skills/x.md',
+    // v1.2.28 (kit Gemini T1) · public/SECURITY.md, només eixe nom i a l'arrel de public/.
+    'public/SECURITY.md', 'public/docs/SECURITY.md', 'public/security.md',
   ]), ['public/x.test.js', 'public/notes.md', 'public/__fixtures__/', 'public/__fixtures__/a.json', 'src/a.test.mjs', 'src/sections/android/x.test.mjs', 'tooling/b.test.js', 'tooling/c.test.jsx', 'wordpress-plugin/d.test.php',
     'public/opendata/sub/notes.md', 'public/opendata/x.test.js', 'public/docs/opendata/notes.md',
     'public/md/sub/notes.md', 'public/md/x.test.js', 'public/docs/md/notes.md',
-    'public/md/skills/sub/x.md', 'public/md/skills/x.test.js', 'public/docs/md/skills/x.md']);
+    'public/md/skills/sub/x.md', 'public/md/skills/x.test.js', 'public/docs/md/skills/x.md',
+    'public/docs/SECURITY.md', 'public/security.md']);
   // A3: el recorregut salta per nom només node_modules i .git, i per ruta exacta les eixides de build.
   assert.equal(salta('src/sections/android', 'android', SALTATS_H7), false);
   assert.equal(salta('public/build', 'build', SALTATS_H7), false);

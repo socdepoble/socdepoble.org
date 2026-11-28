@@ -15,7 +15,6 @@
  *     id, nom, categoriaId, descripcio, lloc, url?, personal, pendent, senseHttps
  *   }]   primer les del catàleg, en el seu ordre; després les personals
  *   estatDeFont(font, estat)  → 'pendent' · 'apagada' · 'seguida'
- *   TEXT_PENDENT              el que es diu d'una font personal que encara no es llig
  */
 import { PREFIX_PERSONAL, seguix } from '../nucli/index.js';
 
@@ -29,9 +28,6 @@ const esHttps = (url) => typeof url === 'string' && url.startsWith('https:');
 /* Correcció R5-08 i decisió de la plataforma (261024) · Quan el servei té les fonts personals
    apagades, les rebutja sense demanar res ('personals-off'): no han caigut, estan pendents. */
 const PENDENT_DEL_SERVEI = 'personals-off';
-
-export const TEXT_PENDENT = 'Queda guardada en este dispositiu. El servei de notícies encara no llig les fonts teues: '
-  + 'la llegirà quan el servei les active.';
 
 export function fontsDelLector({ noticies, personals = [], llegixPersonals = false }) {
   const motiuDe = new Map((noticies.caigudes || []).map((caiguda) => [caiguda.fontId, caiguda.motiu]));

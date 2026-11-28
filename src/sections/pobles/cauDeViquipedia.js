@@ -346,8 +346,3 @@ export function cauDeViquipedia() {
   cau ||= creaCauDeViquipedia();
   return cau;
 }
-
-/** Esborra totes les propostes d'este navegador (D-7: on es crida, ho decidix el Mestre). */
-export function oblidaCauDeViquipedia() {
-  return cauDeViquipedia().oblidaTot();
-}

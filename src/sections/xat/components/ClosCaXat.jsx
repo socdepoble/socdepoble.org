@@ -8,6 +8,12 @@
  *     que desplega el menú lateral cap a la dreta i el torna a plegar (`◂` obert).
  *     v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · Sense icona: el rail ja
  *     pinta la mateixa al costat, i la paraula sola no la duplica mai.
+ *     v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · La fletxa és ara el mateix
+ *     ChevronDown de 24 de «Més» i «Comunitats» (SeccioRail), amb el mateix gir: cap a la
+ *     dreta amb el rail plegat i cap avall obert.
+ *   · v1.2.28 · IDEA-441 · La fila «💬 Xats» del rail desplegat fa var(--sdp-alt-accio), com
+ *     la barra CONTROL i la capçalera de la 2a columna, i en «ample» porta a la dreta el
+ *     germà `[|<]` (PanelLeftClose), que plega el rail com el de la barra CONTROL.
  *   · Fila explícita «⚙️ Ajustos del xat» en les 5 llengües dins del menú lateral,
  *     que obri `FullAjustos`.
  *   · Peu esquerre amb l'avatar i nom de la identitat activa (`Javi`, `Sóc de Poble`,
@@ -35,7 +41,7 @@
  */
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  ChevronDown, CircleDashed, Image as ImageIcon, MessageCircle, Pencil, Phone, Settings, Star, Users
+  ChevronDown, CircleDashed, Image as ImageIcon, MessageCircle, PanelLeftClose, Pencil, Phone, Settings, Star, Users
 } from 'lucide-react';
 import AppGridShell, { useAppGrid } from '../../../components/layout/AppGridShell.jsx';
 import CalaixIdentitats, { ETIQUETA_EIXIR_CALAIX, ETIQUETA_IDIOMA_CALAIX } from '../../../components/universal/identitat/CalaixIdentitats.jsx';
@@ -379,6 +385,7 @@ export default function ClosCaXat({
             entitatActiva={entitatActiva}
             onAjustos={obriAjustos}
             onIdentitats={ambIdentitat ? obriIdentitats : null}
+            onPlega={alterna}
           />
         )}
         middleColumn={middleColumn}
@@ -421,7 +428,7 @@ export default function ClosCaXat({
 export function RailXat({
   activa = 'converses', comunitatActiva = null, plegat = false, titol, t,
   comunitats = CAP, joId = null, joNom = null, joAvatar = null, entitatActiva = null,
-  onVes = null, recordaSeccions = true, onAjustos = null, onIdentitats = null
+  onVes = null, recordaSeccions = true, onAjustos = null, onIdentitats = null, onPlega = null
 }) {
   const { mida, setPanellObert } = useAppGrid();
   const navigate = useNavigate();
@@ -433,6 +440,10 @@ export function RailXat({
   const etiquetaMes = t('section.xat.rail.mes', 'Més');
   const etiquetaComunitats = t('section.xat.rail.comunitats', 'Comunitats');
   const etiquetaAjustosDelXat = t('section.xat.rail.ajustosDelXat', 'Ajustos del xat');
+  /* v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · El [|<] de la fila «💬 Xats» és el de la barra
+     CONTROL en forma i comportament, però plega una altra barra (el menú dels xats): porta nom propi
+     en les cinc llengües perquè a /xat no hi haja dos botons amb el mateix nom (WCAG 2.4.6). */
+  const etiquetaPlega = t('section.xat.rail.plega', 'Plegar el menú dels xats');
   const nomJo = joNom || t('section.xat.rail.tu', 'Tu');
   const nomIdentitatActiva = entitatActiva?.nom || nomJo;
   const llistaComunitats = Array.isArray(comunitats) ? comunitats : CAP;
@@ -538,10 +549,13 @@ export function RailXat({
     : <CaraXat nom={nomJo} src={joAvatar} mida="xs" llavor={joId} alt="" />;
 
   if (ample && plegat) {
+    /* v1.2.28 · IDEA-441b (ordre del Mestre 261128_2116) · Plegat, la 1a cel·la (💬) també fa
+       var(--sdp-alt-accio) i acaba a la mateixa vora que [⚙️] de CONTROL i que la capçalera de la
+       2a columna, sense el traç blanc del marcador (modules.css, .sdp-xat-rail-fila-xats). */
     const botoPlegat = (entrada) => {
       const etiqueta = t(entrada.clau, entrada.text);
       return (
-        <li key={entrada.id}>
+        <li key={entrada.id} className={entrada.id === 'xats' ? 'sdp-xat-rail-fila-xats' : undefined}>
           <button type="button" className="sdp-workspace-rail__boto" aria-label={etiqueta} title={etiqueta} {...estat(entrada)} onClick={accio(entrada)}>
             <entrada.Icona size={24} aria-hidden="true" focusable="false" />
           </button>
@@ -612,16 +626,54 @@ export function RailXat({
     );
   }
 
+  /* v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · El [|<] se'n va amb el rail desplegat:
+     si el focus queda perdut, passa al títol clicable «Xats» de la closca, l'únic control que el torna
+     a obrir (el mateix camí que retornaFocusAlDisparador). La microtasca arriba després del
+     commit de React, que ja ha muntat el rail plegat. */
+  const plegaElRail = (event) => {
+    const closca = event.currentTarget.closest('.app-grid-shell');
+    onPlega();
+    queueMicrotask(() => {
+      const obridor = closca?.querySelector('.sdp-xat-obri-rail');
+      if (!obridor?.isConnected || obridor.closest('[inert]')) return;
+      const actiu = obridor.getRootNode().activeElement;
+      const perdut = !actiu || actiu === document.body || actiu.isConnected === false || Boolean(actiu.closest?.('[inert]'));
+      if (perdut) obridor.focus();
+    });
+  };
+
   const filaDesplegada = (entrada) => {
     const etiqueta = t(entrada.clau, entrada.text);
+    const boto = (
+      <button type="button" className="sdp-workspace-nav-item" {...estat(entrada)} onClick={accio(entrada)}>
+        <span className="sdp-workspace-nav-item__icon" aria-hidden="true">
+          <entrada.Icona size={24} aria-hidden="true" focusable="false" />
+        </span>
+        <span className="sdp-workspace-nav-item__label">{etiqueta}</span>
+      </button>
+    );
+    if (entrada.id !== 'xats') return <li key={entrada.id}>{boto}</li>;
+    /* v1.2.28 · IDEA-441 · La fila «💬 Xats» és la de dalt del rail: fa var(--sdp-alt-accio)
+       (modules.css, .sdp-xat-rail-fila-xats), com la barra CONTROL i la capçalera de la 2a
+       columna, i en «ample» porta el [|<] com a germà del botó (mai un botó dins d'un altre),
+       igual que .sidebar-rail-toggle a la barra CONTROL. Plegat, el rail de 56 px només
+       ensenya la bafarada, i fora d'«ample» el rail es tanca com fins ara (títol, Escape o vel). */
     return (
-      <li key={entrada.id}>
-        <button type="button" className="sdp-workspace-nav-item" {...estat(entrada)} onClick={accio(entrada)}>
-          <span className="sdp-workspace-nav-item__icon" aria-hidden="true">
-            <entrada.Icona size={24} aria-hidden="true" focusable="false" />
-          </span>
-          <span className="sdp-workspace-nav-item__label">{etiqueta}</span>
-        </button>
+      <li key={entrada.id} className="sdp-xat-rail-fila-xats">
+        {boto}
+        {ample && onPlega ? (
+          <button
+            type="button"
+            className="sdp-xat-rail-plega"
+            aria-label={etiquetaPlega}
+            title={etiquetaPlega}
+            aria-expanded="true"
+            aria-controls="app-grid-sidebar"
+            onClick={plegaElRail}
+          >
+            <PanelLeftClose size={24} aria-hidden="true" focusable="false" />
+          </button>
+        ) : null}
       </li>
     );
   };
@@ -720,11 +772,15 @@ function SeccioRail({ etiqueta, obert, actual = false, onAlterna, t, children })
   );
 }
 
-/* ───────────── Capçalera clicable amb nom de secció i fletxa `▸` / `◂` ───────────── */
+/* ───────────── Capçalera clicable amb nom de secció i xebró de desplegar ───────────── */
 
 /* v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · Només la paraula i la fletxa: la icona
    taronja duplicava, pegada, la del rail («💬 💬 Xats»). La fletxa es queda, és l'únic senyal visible
-   que el títol desplega el rail (aria-expanded ho diu al lector). */
+   que el títol desplega el rail (aria-expanded ho diu al lector).
+   v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · La fletxa ja no és un triangle tipogràfic
+   (`▸` / `◂`): és el mateix ChevronDown de 24 de les capçaleres «Més» i «Comunitats» (SeccioRail),
+   amb el mateix gir (modules.css: -90° amb aria-expanded="false", cap a la dreta; avall obert).
+   Continua sense cap bafarada: la del rail no es duplica. */
 export function BotoTitolSeccioXat({ titol, etiqueta }) {
   const { mida, panellObert, setPanellObert } = useAppGrid();
   const closcaCtx = useContext(ClosCaXatContext);
@@ -790,7 +846,9 @@ export function BotoTitolSeccioXat({ titol, etiqueta }) {
       onClick={alterna}
     >
       <span className="app-grid-col-header__titol">{textVisible}</span>
-      <span className="sdp-xat-titol-seccio__fletxa" aria-hidden="true">{obert ? '◂' : '▸'}</span>
+      <span className="sdp-xat-titol-seccio__fletxa" aria-hidden="true">
+        <ChevronDown className="sdp-xat-titol-seccio__xebro" size={24} aria-hidden="true" focusable="false" />
+      </span>
     </button>
   );
 }

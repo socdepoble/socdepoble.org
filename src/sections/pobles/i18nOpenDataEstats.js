@@ -5,7 +5,6 @@
  * i completa en les 5 llengües oficials (ca, es, en, eu, gl) els estats Loading, Empty,
  * Error accionable, Partial, Success i Permission amb transparència Llei 0 i Llei 32.
  */
-export const CODIS_IDIOMA_OPENDATA = Object.freeze(['ca', 'es', 'en', 'eu', 'gl']);
 
 export const TEXTOS_OPENDATA_ESTATS = Object.freeze({
   ca: Object.freeze({

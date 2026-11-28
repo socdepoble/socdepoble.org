@@ -115,7 +115,127 @@ export const TEXTOS_REGISTRE_CANVIS = Object.freeze({
   })
 });
 
+/* IDEA-442 (v1.2.28) · La llista va de la més nova a la més vella, sense cap salt des de la v1.2.20:
+   tests/lot-g3-registre-canvis-v1225.test.jsx la contrasta amb la versió de package.json, amb
+   CATALOG_ITEMS (manifest.js) i amb CATALOG_DETAIL_LOADERS (detailRegistry.jsx). */
 export const VERSIONS_REGISTRE = Object.freeze([
+  Object.freeze({
+    id: 'v1-2-28',
+    itemId: 'registre-de-canvis-v1-2-28',
+    versio: 'v1.2.28',
+    data: Object.freeze({
+      ca: '28 de novembre de 2026',
+      es: '28 de noviembre de 2026',
+      en: '28 November 2026',
+      eu: '2026ko azaroaren 28a',
+      gl: '28 de novembro de 2026'
+    }),
+    titol: Object.freeze({
+      ca: 'Les 149 receptes del llibre amb escandall, el Calendari en lloc de l’Agenda i un Xat que ja no et fa perdre el lloc',
+      es: 'Las 149 recetas del libro con escandallo, el Calendario en lugar de la Agenda y un Chat que ya no te hace perder el sitio',
+      en: 'The 149 recipes of the book with costing, the Calendar instead of the Agenda and a Chat that no longer makes you lose your place',
+      eu: 'Liburuko 149 errezetak kostu-kalkuluarekin, Egutegia Agendaren ordez eta irakurtzen ari zarena jada mugitzen ez duen Txata',
+      gl: 'As 149 receitas do libro con escandallo, o Calendario en lugar da Axenda e un Chat que xa non che fai perder o sitio'
+    }),
+    resum: Object.freeze({
+      ca: 'Maqueta les 149 receptes del llibre amb un escandall automàtic a 4 racions, posa «Calendari» on deia «Agenda» i «Esdeveniments», afig el llapis d’editar a les fitxes, deixa el Xat quiet mentre llegixes i reforça la seguretat del connector de WordPress.',
+      es: 'Maqueta las 149 recetas del libro con un escandallo automático a 4 raciones, pone «Calendario» donde decía «Agenda» y «Eventos», añade el lápiz de editar en las fichas, deja el Chat quieto mientras lees y refuerza la seguridad del conector de WordPress.',
+      en: 'Lays out the 149 recipes of the book with automatic costing for 4 servings, puts «Calendar» where «Agenda» and «Events» used to be, adds the edit pencil to the records, keeps the Chat still while you read and strengthens the security of the WordPress plugin.',
+      eu: 'Liburuko 149 errezetak maketatzen ditu 4 errazioetarako kostu-kalkulu automatikoarekin, «Egutegia» jartzen du «Agenda» eta «Ekitaldiak» zeuden lekuan, editatzeko arkatza gehitzen die fitxei, Txata geldi uzten du irakurtzen duzun bitartean eta WordPress konektorearen segurtasuna indartzen du.',
+      gl: 'Maqueta as 149 receitas do libro cun escandallo automático a 4 racións, pon «Calendario» onde dicía «Axenda» e «Eventos», engade o lapis de editar nas fichas, deixa o Chat quedo mentres les e reforza a seguridade do conector de WordPress.'
+    }),
+    abast: Object.freeze({
+      ca: 'Lliurament coordinat: web 1.2.28, connector de WordPress 1.1.35 publicat a WordPress.org i aplicacions de les botigues 1.2.28 (build 31). La pestanya «Missatges i perfils» de la Safata de denúncies depén d’una actualització del servidor (migració 143) que esta crònica no dona per feta.',
+      es: 'Entrega coordinada: web 1.2.28, conector de WordPress 1.1.35 publicado en WordPress.org y aplicaciones de las tiendas 1.2.28 (build 31). La pestaña «Mensajes y perfiles» de la Bandeja de denuncias depende de una actualización del servidor (migración 143) que esta crónica no da por hecha.',
+      en: 'Coordinated release: website 1.2.28, WordPress plugin 1.1.35 published on WordPress.org and store apps 1.2.28 (build 31). The «Messages and profiles» tab of the Reports tray depends on a server update (migration 143) that this entry does not take for granted.',
+      eu: 'Entrega koordinatua: weba 1.2.28, WordPress konektorea 1.1.35 WordPress.org-en argitaratuta eta denden aplikazioak 1.2.28 (31. builda). Salaketen erretiluko «Mezuak eta profilak» fitxa sarrera honek egintzat ematen ez duen zerbitzariko eguneratze baten mende dago (143. migrazioa).',
+      gl: 'Entrega coordinada: web 1.2.28, conector de WordPress 1.1.35 publicado en WordPress.org e aplicacións das tendas 1.2.28 (build 31). A lapela «Mensaxes e perfís» da Bandexa de denuncias depende dunha actualización do servidor (migración 143) que esta entrada non dá por feita.'
+    }),
+    millores: Object.freeze({
+      ca: Object.freeze([
+        'Receptes: les 149 receptes del llibre amb maquetació editorial i un escandall automàtic a 4 racions, amb un preu propi que es guarda només al teu dispositiu, i el catàleg del rebost ampliat.',
+        'Calendari i barres de navegació: «Calendari» substituïx «Agenda» i «Esdeveniments» (les adreces d’abans porten a /calendari) i la pestanya «Agenda» del peu dels perfils passa a dir-se «Calendari»; dins del Calendari, «Agenda» continua sent una de les vistes i «Esdeveniments», el filtre dels actes. La barra de Pobles porta les mateixes píndoles que el Mur (Pobles · Gent · Grups · Empreses · Entitats) i, davall, Xarxa de Pobles · Demografia; el peu dels perfils públics porta el selector Publicat · Gent connectada · Entitats · Pobles.',
+        'Fitxes i publicacions: llapis ✏️ per a editar a la barra blava, al costat de CONNECTAR; hora i data reals de l’última publicació a la barra taronja de més pàgines i de /multimedia; el títol de /mur i de /mercat diu quantes publicacions hi ha ara mateix, i la pestanya «Sóc de Poble» del Mur passa a l’adreça /mur?filtre=socdepoble (els enllaços d’abans hi continuen portant).',
+        'Herbari: el Banc de Llavors passa a ser un llibre del mateix Espai de Treball que l’Herbari, Rutes de poble passa a ser un catàleg i Arbres Monumentals queda unificat.',
+        'Benvinguda, Xats i CONTROL: el botó «Idioma» va just damunt d’«Entrar» i la capçalera del Xat ja no repetix la icona; la fila «💬 Xats» s’alinea amb CONTROL i porta un botó [|<] per a plegar el menú dels xats, i el títol «Xats» té la mateixa fletxa que «Més» i «Comunitats»; la barra CONTROL ja no porta l’enllaç «Idioma» (l’idioma es tria al Xat, a l’accés i a la icona d’usuari) i mostra la versió damunt de «Legal i privacitat».',
+        'Moderació i IAIA: la Safata de denúncies té la pestanya «Missatges i perfils»; si has bloquejat algú, el Xat no en mostra els missatges ni en obrir l’aplicació, mentre la llista de bloquejos arriba o si falla, perquè este dispositiu recorda els bloquejos confirmats (només amb la sessió oberta, i els oblida quan ixes); la IAIA diu clarament que parles amb un sistema d’intel·ligència artificial, no amb una persona (llei europea d’intel·ligència artificial, article 50).',
+        'Legal i Facturació: /legal incorpora la declaració d’accessibilitat (Llei Europea d’Accessibilitat), amb el compliment parcial, les mesures i com reclamar; Facturació avisa en pantalla que el perfil fiscal i les factures encara no es guarden xifrats.',
+        'Registre de canvis de /disseny: torna la v1.2.26, ja no hi ha cap salt de versió i els pics de les llistes queden 3 px més separats del text.'
+      ]),
+      es: Object.freeze([
+        'Recetas: las 149 recetas del libro con maquetación editorial y un escandallo automático a 4 raciones, con un precio propio que se guarda solo en tu dispositivo, y el catálogo de la Despensa ampliado.',
+        'Calendario y barras de navegación: «Calendario» sustituye a «Agenda» y «Eventos» (las direcciones de antes llevan a /calendari) y la pestaña «Agenda» del pie de los perfiles pasa a llamarse «Calendario»; dentro del Calendario, «Agenda» sigue siendo una de las vistas y «Eventos», el filtro de los actos. La barra de Pueblos lleva las mismas píldoras que el Muro (Pueblos · Gente · Grupos · Empresas · Entidades) y, debajo, Red de Pueblos · Demografía; el pie de los perfiles públicos lleva el selector Publicado · Gente conectada · Entidades · Pueblos.',
+        'Fichas y publicaciones: lápiz ✏️ para editar en la barra azul, junto a CONECTAR; hora y fecha reales de la última publicación en la barra naranja de más páginas y de /multimedia; el título de /mur y de /mercat dice cuántas publicaciones hay ahora mismo, y la pestaña «Sóc de Poble» del Muro pasa a la dirección /mur?filtre=socdepoble (los enlaces de antes siguen llevando a ella).',
+        'Herbario: el Banco de Semillas pasa a ser un libro del mismo Espacio de Trabajo que el Herbario, Rutas de pueblo pasa a ser un catálogo y Árboles Monumentales queda unificado.',
+        'Bienvenida, Chats y CONTROL: el botón «Idioma» va justo encima de «Entrar» y la cabecera del Chat ya no repite el icono; la fila «💬 Chats» se alinea con CONTROL y lleva un botón [|<] para plegar el menú de los chats, y el título «Chats» tiene la misma flecha que «Más» y «Comunidades»; la barra CONTROL ya no lleva el enlace «Idioma» (el idioma se elige en el Chat, en el acceso y en el icono de usuario) y muestra la versión encima de «Legal y privacidad».',
+        'Moderación e IAIA: la Bandeja de denuncias tiene la pestaña «Mensajes y perfiles»; si has bloqueado a alguien, el Chat no muestra sus mensajes ni al abrir la aplicación, mientras la lista de bloqueos llega o si falla, porque este dispositivo recuerda los bloqueos confirmados (solo con la sesión abierta, y los olvida cuando sales); la IAIA dice claramente que hablas con un sistema de inteligencia artificial, no con una persona (ley europea de inteligencia artificial, artículo 50).',
+        'Legal y Facturación: /legal incorpora la declaración de accesibilidad (Ley Europea de Accesibilidad), con el cumplimiento parcial, las medidas y cómo reclamar; Facturación avisa en pantalla de que el perfil fiscal y las facturas todavía no se guardan cifrados.',
+        'Registro de cambios de /disseny: vuelve la v1.2.26, ya no hay ningún salto de versión y las viñetas de las listas quedan 3 px más separadas del texto.'
+      ]),
+      en: Object.freeze([
+        'Recipes: the 149 recipes of the book with editorial layout and automatic costing for 4 servings, with your own price saved only on your device, and an expanded Pantry catalogue.',
+        'Calendar & navigation bars: «Calendar» replaces «Agenda» and «Events» (the old addresses lead to /calendari) and the «Agenda» tab at the foot of profiles is now called «Calendar»; inside the Calendar, «Schedule» is still one of the views and «Events» is the filter for events. The Towns bar carries the same pills as the Wall (Towns · People · Groups · Businesses · Entities) and, below them, Network of Towns · Demographics; the foot of public profiles carries the Published · Connected people · Entities · Towns selector.',
+        'Records & posts: ✏️ pencil to edit on the blue bar, next to CONNECT; real time and date of the latest post on the orange bar of more pages and of /multimedia; the title of /mur and /mercat says how many posts there are right now, and the Wall’s «Sóc de Poble» tab moves to the address /mur?filtre=socdepoble (the old links still lead to it).',
+        'Herbarium: the Seed Bank becomes a book in the same Workspace as the Herbarium, Village routes becomes a catalogue and Monumental Trees is unified.',
+        'Welcome, Chats & CONTROL: the «Language» button sits just above «Sign in» and the Chat header no longer repeats the icon; the «💬 Chats» row lines up with CONTROL, with a [|<] button to fold the chats menu, and the «Chats» title has the same arrow as «More» and «Communities»; the CONTROL bar drops the «Language» link (the language is chosen in Chat, at sign-in and on the user icon) and shows the version above «Legal & privacy».',
+        'Moderation & IAIA: the Reports tray has a «Messages and profiles» tab; if you have blocked someone, the Chat does not show their messages, not even when the app opens, while the list of blocks arrives or if it fails, because this device remembers the confirmed blocks (only with your session open, and it forgets them when you sign out); the IAIA clearly says you are talking to an artificial intelligence system, not a person (EU AI Act, article 50).',
+        'Legal & Invoicing: /legal includes the accessibility statement (European Accessibility Act), with partial compliance, the measures and how to complain; Invoicing warns on screen that the tax profile and invoices are not yet stored encrypted.',
+        '/disseny changelog: v1.2.26 is back, there is no version gap any more and list bullets sit 3 px further from the text.'
+      ]),
+      eu: Object.freeze([
+        'Errezetak: liburuko 149 errezetak maketazio editorialarekin eta 4 errazioetarako kostu-kalkulu automatikoarekin, zure gailuan bakarrik gordetzen den prezio propioarekin, eta Jakitegiko katalogoa zabalduta.',
+        'Egutegia eta nabigazio-barrak: «Egutegia»k «Agenda» eta «Ekitaldiak» ordezkatzen ditu (lehengo helbideek /calendari orrira eramaten dute), eta profilen oineko «Agenda» fitxak «Egutegia» du orain izena; Egutegiaren barruan, «Agenda» oraindik ikuspegietako bat da eta «Ekitaldiak», ekitaldien iragazkia. Herrien barrak Hormako pilula berak dakartza (Herriak · Jendea · Taldeak · Enpresak · Entitateak) eta, azpian, Herrien Sarea · Demografia; profil publikoen oinak Argitaratua · Konektatutako jendea · Entitateak · Herriak hautatzailea dakar.',
+        'Fitxak eta argitalpenak: ✏️ arkatza editatzeko barra urdinean, KONEKTATU ondoan; azken argitalpenaren benetako ordua eta data orri gehiagoko eta /multimedia orriko barra laranjan; /mur eta /mercat orrien izenburuak orain bertan zenbat argitalpen dauden esaten du, eta Hormako «Sóc de Poble» fitxa /mur?filtre=socdepoble helbidera igarotzen da (lehengo estekek ere hara eramaten dute).',
+        'Herbarioa: Hazi Bankua Herbarioaren Lan-eremu bereko liburu bihurtzen da, Herriko ibilbideak katalogo bihurtzen da eta Zuhaitz Monumentalak bateratuta daude.',
+        'Ongietorria, Txatak eta CONTROL: «Hizkuntza» botoia «Sartu»ren gainean dago eta Txataren goiburuak ez du ikonoa errepikatzen; «💬 Txatak» errenkada CONTROL barrarekin lerrokatzen da, txaten menua tolesteko [|<] botoiarekin, eta «Txatak» izenburuak «Gehiago» eta «Komunitateak» atalen gezi bera du; CONTROL barrak ez du «Hizkuntza» esteka (hizkuntza Txatean, sarbidean eta erabiltzailearen ikonoan aukeratzen da) eta bertsioa «Legea eta pribatutasuna»ren gainean erakusten du.',
+        'Moderazioa eta IAIA: Salaketen erretiluak «Mezuak eta profilak» fitxa du; norbait blokeatu baduzu, Txatak ez ditu haren mezuak erakusten, ezta aplikazioa irekitzean ere, blokeoen zerrenda iristen den bitartean edo huts egiten badu, gailu honek baieztatutako blokeoak gogoratzen dituelako (saioa irekita duzula bakarrik, eta irtetean ahazten ditu); IAIAk argi esaten du adimen artifizialeko sistema batekin ari zarela hizketan, ez pertsona batekin (Europako adimen artifizialaren legea, 50. artikulua).',
+        'Legea eta Fakturazioa: /legal orriak irisgarritasun-adierazpena dakar (Irisgarritasunaren Europako Legea), betetze partziala, neurriak eta nola erreklamatu barne; Fakturazioak pantailan ohartarazten du profil fiskala eta fakturak oraindik ez direla zifratuta gordetzen.',
+        '/disseny aldaketen erregistroa: v1.2.26 itzuli da, ez dago bertsio-jauzirik eta zerrendetako buletak testutik 3 px urrunago daude.'
+      ]),
+      gl: Object.freeze([
+        'Receitas: as 149 receitas do libro con maquetación editorial e un escandallo automático a 4 racións, cun prezo propio que se garda só no teu dispositivo, e o catálogo da Despensa ampliado.',
+        'Calendario e barras de navegación: «Calendario» substitúe «Axenda» e «Eventos» (os enderezos de antes levan a /calendari) e a lapela «Axenda» do pé dos perfís pasa a chamarse «Calendario»; dentro do Calendario, «Axenda» segue sendo unha das vistas e «Eventos», o filtro dos actos. A barra de Vilas leva as mesmas pílulas ca o Muro (Vilas · Xente · Grupos · Empresas · Entidades) e, debaixo, Rede de Vilas · Demografía; o pé dos perfís públicos leva o selector Publicado · Xente conectada · Entidades · Vilas.',
+        'Fichas e publicacións: lapis ✏️ para editar na barra azul, xunto a CONECTAR; hora e data reais da última publicación na barra laranxa de máis páxinas e de /multimedia; o título de /mur e de /mercat di cantas publicacións hai agora mesmo, e a lapela «Sóc de Poble» do Muro pasa ao enderezo /mur?filtre=socdepoble (as ligazóns de antes seguen levando a ela).',
+        'Herbario: o Banco de Sementes pasa a ser un libro do mesmo Espazo de Traballo ca o Herbario, Rutas de pobo pasa a ser un catálogo e Árbores Monumentais queda unificado.',
+        'Benvida, Chats e CONTROL: o botón «Idioma» vai xusto enriba de «Entrar» e a cabeceira do Chat xa non repite a icona; a fila «💬 Chats» alíñase con CONTROL e leva un botón [|<] para pregar o menú dos chats, e o título «Chats» ten a mesma frecha ca «Máis» e «Comunidades»; a barra CONTROL xa non leva a ligazón «Idioma» (o idioma escóllese no Chat, no acceso e na icona de usuario) e mostra a versión enriba de «Legal e privacidade».',
+        'Moderación e IAIA: a Bandexa de denuncias ten a lapela «Mensaxes e perfís»; se bloqueaches a alguén, o Chat non mostra as súas mensaxes nin ao abrir a aplicación, mentres a lista de bloqueos chega ou se falla, porque este dispositivo lembra os bloqueos confirmados (só coa sesión aberta, e esquéceos cando saes); a IAIA di claramente que falas cun sistema de intelixencia artificial, non cunha persoa (lei europea de intelixencia artificial, artigo 50).',
+        'Legal e Facturación: /legal incorpora a declaración de accesibilidade (Lei Europea de Accesibilidade), co cumprimento parcial, as medidas e como reclamar; Facturación avisa en pantalla de que o perfil fiscal e as facturas aínda non se gardan cifrados.',
+        'Rexistro de cambios de /disseny: volve a v1.2.26, xa non hai ningún salto de versión e as viñetas das listas quedan 3 px máis separadas do texto.'
+      ])
+    }),
+    correccions: Object.freeze({
+      ca: Object.freeze([
+        'Xat: la cerca dins de la conversa ja no salta ni et trau de la casella; les reaccions mostren el que diu el servidor; un missatge teu enviat des d’un altre aparell ja no t’arrossega al final; el que carrega per damunt ja no empeny el que llegixes a l’iPhone, i les marques de la llista ja no tornen enrere.',
+        'Traductor: el gallec ix sense marques estranyes, i el basc i l’alemany avisen honestament de les seues limitacions.',
+        'Enllaços i informació: 54 enllaços interns que portaven a una pàgina equivocada (al directori en lloc del teu perfil, o a «L’Ànima de la IAIA» en lloc de la fitxa de la IAIA) ara porten al lloc correcte, i la IAIA i el panell d’administració diuen que la candidatura a NLnet està resolta i sense finançament.',
+        'Seguretat i connector de WordPress 1.1.35: el traductor del connector només accepta peticions del mateix lloc, amb un testimoni de seguretat i un límit de peticions; hi ha /.well-known/security.txt i SECURITY.md per a avisar de problemes de seguretat; la pàgina publicada ja no porta cap adreça local en la seua política de seguretat de contingut (la que envia el servidor ja no en portava), i l’aplicació guarda fins a 2.400 fitxers per a quan no hi ha connexió.'
+      ]),
+      es: Object.freeze([
+        'Chat: la búsqueda dentro de la conversación ya no salta ni te saca de la casilla; las reacciones muestran lo que dice el servidor; un mensaje tuyo enviado desde otro aparato ya no te arrastra al final; lo que carga por encima ya no empuja lo que lees en el iPhone, y las marcas de la lista ya no vuelven atrás.',
+        'Traductor: el gallego sale sin marcas extrañas, y el euskera y el alemán avisan honestamente de sus limitaciones.',
+        'Enlaces e información: 54 enlaces internos que llevaban a una página equivocada (al directorio en lugar de tu perfil, o a «El Alma de la IAIA» en lugar de la ficha de la IAIA) ahora llevan al sitio correcto, y la IAIA y el panel de administración dicen que la candidatura a NLnet está resuelta y sin financiación.',
+        'Seguridad y conector de WordPress 1.1.35: el traductor del conector solo acepta peticiones del mismo sitio, con un testigo de seguridad y un límite de peticiones; hay /.well-known/security.txt y SECURITY.md para avisar de problemas de seguridad; la página publicada ya no lleva ninguna dirección local en su política de seguridad de contenido (la que envía el servidor ya no llevaba ninguna), y la aplicación guarda hasta 2.400 archivos para cuando no hay conexión.'
+      ]),
+      en: Object.freeze([
+        'Chat: searching within a conversation no longer jumps or kicks you out of the box; reactions show what the server says; a message of yours sent from another device no longer drags you to the bottom; content loading above no longer pushes what you are reading on iPhone, and the marks in the list no longer go backwards.',
+        'Translator: Galician comes out without strange marks, and Basque and German honestly warn about their limitations.',
+        'Links & information: 54 internal links that led to the wrong page (the directory instead of your profile, or «The Soul of IAIA» instead of the IAIA’s own page) now lead to the right place, and the IAIA and the administration panel say the NLnet application is resolved and without funding.',
+        'Security & WordPress plugin 1.1.35: the plugin translator only accepts requests from the same site, with a security token and a request limit; /.well-known/security.txt and SECURITY.md are published for security reports; the published page no longer carries any local address in its content security policy (the one the server sends already had none), and the app keeps up to 2,400 files for when there is no connection.'
+      ]),
+      eu: Object.freeze([
+        'Txata: elkarrizketa barruko bilaketak ez du jauzirik egiten ezta laukitik ateratzen ere; erreakzioek zerbitzariak esaten duena erakusten dute; beste gailu batetik bidalitako zure mezu batek ez zaitu amaierara eramaten; goian kargatzen denak ez du iPhonean irakurtzen ari zarena bultzatzen, eta zerrendako markek ez dute atzera egiten.',
+        'Itzultzailea: galegoa marka arrarorik gabe ateratzen da, eta euskarak eta alemanak zintzo ohartarazten dituzte beren mugak.',
+        'Estekak eta informazioa: orri okerrera zeramaten 54 barne-estekek (direktoriora zure profilaren ordez, edo «IAIAren Arima» orrira IAIAren fitxaren ordez) orain leku zuzenera eramaten dute, eta IAIAk eta administrazio-panelak diote NLnet-erako hautagaitza ebatzita dagoela eta finantzaketarik gabe.',
+        'Segurtasuna eta WordPress konektorea 1.1.35: konektorearen itzultzaileak gune bereko eskaerak bakarrik onartzen ditu, segurtasun-token batekin eta eskaera-muga batekin; /.well-known/security.txt eta SECURITY.md argitaratuta daude segurtasun-arazoen berri emateko; argitaratutako orriak ez du tokiko helbiderik bere eduki-segurtasun politikan (zerbitzariak bidaltzen duenak ez zuen lehendik ere), eta aplikazioak 2.400 fitxategi arte gordetzen ditu konexiorik ez dagoenerako.'
+      ]),
+      gl: Object.freeze([
+        'Chat: a busca dentro da conversa xa non salta nin te saca da caixa; as reaccións mostran o que di o servidor; unha mensaxe túa enviada desde outro aparello xa non te arrastra ao final; o que carga por riba xa non empurra o que les no iPhone, e as marcas da lista xa non volven atrás.',
+        'Tradutor: o galego sae sen marcas estrañas, e o éuscaro e o alemán avisan honestamente das súas limitacións.',
+        'Ligazóns e información: 54 ligazóns internas que levaban a unha páxina equivocada (ao directorio en lugar do teu perfil, ou a «A Alma da IAIA» en lugar da ficha da IAIA) agora levan ao lugar correcto, e a IAIA e o panel de administración din que a candidatura a NLnet está resolta e sen financiamento.',
+        'Seguridade e conector de WordPress 1.1.35: o tradutor do conector só acepta peticións do mesmo sitio, cun testemuño de seguridade e un límite de peticións; hai /.well-known/security.txt e SECURITY.md para avisar de problemas de seguridade; a páxina publicada xa non leva ningún enderezo local na súa política de seguridade de contido (a que envía o servidor xa non levaba ningún), e a aplicación garda ata 2.400 ficheiros para cando non hai conexión.'
+      ])
+    })
+  }),
   Object.freeze({
     id: 'v1-2-27',
     itemId: 'registre-de-canvis-v1-2-27',
@@ -205,6 +325,106 @@ export const VERSIONS_REGISTRE = Object.freeze([
         'Núcleo e identidades: 18 correccións do Gauntlet (pertenzas sen caer a persoa, limpeza de saída, protección de borradores, aviso ao deslizar para recargar e «Eliminar para todos» en fíos abertos).',
         'Banco de Sementes e Chat: lapelas dos tres libros sempre visibles sen solapamento e título accesible en móbil estreito no Chat.',
         'Conector WordPress e perímetro: paquete de arranque alixeirado (-10,9 KB), paquete público anterior comprobado limpo (revisión privada pendente), retirada de enderezos locais en produción e 0 avisos de compilación na Despensa.'
+      ])
+    })
+  }),
+  /* IDEA-442 (v1.2.28) · La v1.2.26 torna al registre: els mateixos fets que la crònica FITA_V1226 de
+     pageContent.r10.js, en les cinc llengües, amb les novetats i millores a «Millores». L'abast diu el que
+     la crònica deia quan es va escriure; no dona per fet cap canvi del servidor. */
+  Object.freeze({
+    id: 'v1-2-26',
+    itemId: 'registre-de-canvis-v1-2-26',
+    versio: 'v1.2.26',
+    data: Object.freeze({
+      ca: '26 de novembre de 2026',
+      es: '26 de noviembre de 2026',
+      en: '26 November 2026',
+      eu: '2026ko azaroaren 26a',
+      gl: '26 de novembro de 2026'
+    }),
+    titol: Object.freeze({
+      ca: 'Pàgines de categoria i d’etiqueta per a les publicacions, amb el seu territori, i el Bloc de notes ordenat',
+      es: 'Páginas de categoría y de etiqueta para las publicaciones, con su territorio, y el Bloc de notas ordenado',
+      en: 'Category and tag pages for the posts, with their territory, and a tidier Notebook',
+      eu: 'Kategoria eta etiketa orriak argitalpenentzat, haien lurraldearekin, eta Koaderno txukunagoa',
+      gl: 'Páxinas de categoría e de etiqueta para as publicacións, co seu territorio, e o Caderno de notas ordenado'
+    }),
+    resum: Object.freeze({
+      ca: 'Dona una pàgina pròpia a les categories i etiquetes de les publicacions, hi posa a la vista el territori de les seues targetes, ordena el Bloc de notes amb una carpeta nova i fa més fàcils de llegir les pàgines legals, l’Índex de la Consola i la Wiki.',
+      es: 'Da una página propia a las categorías y etiquetas de las publicaciones, pone a la vista el territorio de sus tarjetas, ordena el Bloc de notas con una carpeta nueva y hace más fáciles de leer las páginas legales, el índice de la Consola y la Wiki.',
+      en: 'Gives the categories and tags of the posts their own page, puts the territory of their cards in view, tidies the Notebook with a new folder and makes the legal pages, the Console index and the Wiki easier to read.',
+      eu: 'Orri propioa ematen die argitalpenen kategoria eta etiketei, haien txartelen lurraldea agerian jartzen du, Koadernoa karpeta berri batekin antolatzen du eta orri legalak, Kontsolaren aurkibidea eta Wikia irakurtzeko errazago egiten ditu.',
+      gl: 'Dá unha páxina propia ás categorías e etiquetas das publicacións, pon á vista o territorio das súas tarxetas, ordena o Caderno de notas cun cartafol novo e fai máis doadas de ler as páxinas legais, o índice da Consola e a Wiki.'
+    }),
+    abast: Object.freeze({
+      ca: 'Web 1.2.26 i connector de WordPress 1.1.33, amb el visor al dia, al repositori (quan es va escriure la crònica, a WordPress.org hi havia la 1.1.32); les aplicacions de les botigues continuen en la 1.2.24 (build 29). Els avisos del xat al mòbil continuen apagats de sèrie, la política de privacitat es manté en la versió 2.5 i l’edició directa de les pàgines de categoria i d’etiqueta, reservada a qui administra el Mas, depén d’un canvi del servidor que esta crònica no dona per fet.',
+      es: 'Web 1.2.26 y conector de WordPress 1.1.33, con el visor al día, en el repositorio (cuando se escribió la crónica, en WordPress.org estaba la 1.1.32); las aplicaciones de las tiendas siguen en la 1.2.24 (build 29). Los avisos del chat en el móvil siguen apagados de serie, la política de privacidad se mantiene en la versión 2.5 y la edición directa de las páginas de categoría y de etiqueta, reservada a quien administra el Mas, depende de un cambio del servidor que esta crónica no da por hecho.',
+      en: 'Website 1.2.26 and WordPress plugin 1.1.33, with the viewer up to date, in the repository (at the time of writing, WordPress.org had 1.1.32); the store apps stay on 1.2.24 (build 29). Chat notifications in the mobile apps remain off by default, the privacy policy stays at version 2.5 and direct editing of the category and tag pages, reserved for whoever runs el Mas, depends on a server change that this chronicle does not take for granted.',
+      eu: 'Weba 1.2.26 eta WordPress konektorea 1.1.33, ikustailea eguneratuta, biltegian (kronika idatzi zenean, WordPress.org-en 1.1.32 zegoen); denden aplikazioek 1.2.24an jarraitzen dute (29. builda). Mugikorreko txataren abisuak berez itzalita daude oraindik, pribatutasun-politika 2.5 bertsioan mantentzen da eta kategoria eta etiketa orrien zuzeneko edizioa, el Mas kudeatzen duenarentzat gordea, kronika honek egintzat ematen ez duen zerbitzariko aldaketa baten mende dago.',
+      gl: 'Web 1.2.26 e conector de WordPress 1.1.33, co visor ao día, no repositorio (cando se escribiu a crónica, en WordPress.org estaba a 1.1.32); as aplicacións das tendas seguen na 1.2.24 (build 29). Os avisos do chat no móbil seguen apagados de serie, a política de privacidade mantense na versión 2.5 e a edición directa das páxinas de categoría e de etiqueta, reservada a quen administra el Mas, depende dun cambio do servidor que esta crónica non dá por feito.'
+    }),
+    millores: Object.freeze({
+      ca: Object.freeze([
+        'Categories i etiquetes: les píndoles de colors de les targetes porten a la pàgina de la seua classificació (Idees, per exemple), amb títol, subtítol, entradeta i les targetes que la porten; a les que signa Sóc de Poble, la barra de dalt porta el seu avatar i el mateix poble que al Mur.',
+        'Bloc de notes: carpeta nova «En producció» per a separar els escrits que estàs fent de la Safata d’Entrada i de la resta de notes; el botó que maqueta la targeta proposa títol, subtítol i entradeta a partir del principi del text i no toca el cos.',
+        'Territori: a les pàgines de cada categoria i etiqueta, davall de les píndoles, les targetes que tenen territori el porten en text centrat i clicable (demarcació, comarca, poble i paratges, cada un amb el seu enllaç).',
+        'Entradetes netes: les del Mur i de les pàgines es lligen sense asteriscs ni altres marques d’escriptura a la vista i sense negretes, perquè el primer paràgraf es llija d’un colp d’ull.',
+        'Legal i privacitat i Consola: cap buit gran ni ratlla separadora entre els apartats legals, i l’Índex de la Consola, al peu del tauler, es llig en una sola columna, de dalt a baix, també en pantalla gran.',
+        'Wiki de Poble: cada habilitat de treball de les IA del Mas s’obri sencera, amb el seu quadre tècnic, un enllaç a l’explorador de la Consola i un botó per a baixar-la; la pàgina es carrega només quan l’obris.'
+      ]),
+      es: Object.freeze([
+        'Categorías y etiquetas: las píldoras de colores de las tarjetas llevan a la página de su clasificación (Idees, por ejemplo), con título, subtítulo, entradilla y las tarjetas que la llevan; en las que firma Sóc de Poble, la barra de arriba lleva su avatar y el mismo pueblo que en el Muro.',
+        'Bloc de notas: carpeta nueva «En producción» para separar los escritos que estás haciendo de la Safata d’Entrada y del resto de notas; el botón que maqueta la tarjeta propone título, subtítulo y entradilla a partir del principio del texto y no toca el cuerpo.',
+        'Territorio: en las páginas de cada categoría y etiqueta, debajo de las píldoras, las tarjetas que tienen territorio lo llevan en texto centrado y clicable (demarcación, comarca, pueblo y parajes, cada uno con su enlace).',
+        'Entradillas limpias: las del Muro y de las páginas se leen sin asteriscos ni otras marcas de escritura a la vista y sin negritas, para que el primer párrafo se lea de un vistazo.',
+        'Legal y privacidad y Consola: ningún hueco grande ni raya separadora entre los apartados legales, y el índice de la Consola, al pie del tablero, se lee en una sola columna, de arriba abajo, también en pantalla grande.',
+        'Wiki de Poble: cada habilidad de trabajo de las IA del Mas se abre entera, con su cuadro técnico, un enlace al explorador de la Consola y un botón para descargarla; la página se carga solo cuando la abres.'
+      ]),
+      en: Object.freeze([
+        'Categories & tags: the coloured pills on the cards lead to the page of their classification (Idees, for example), with a title, subtitle, lead and the cards that carry it; on those signed by Sóc de Poble, the top bar shows its avatar and the same village as on the Wall.',
+        'Notebook: new «In production» folder to keep the pieces you are writing apart from the Safata d’Entrada and the rest of your notes; the button that lays out the card suggests title, subtitle and lead from the start of the text and leaves the body untouched.',
+        'Territory: on the category and tag pages, below the pills, the cards that have a territory show it as centred, clickable text (province, county, village and natural sites, each with its own link).',
+        'Clean leads: those on the Wall and on the pages read with no asterisks or other writing marks in sight and no bold, so that the first paragraph can be read at a glance.',
+        'Legal and privacy & Console: no large gap or separator bar between the legal sections, and the index at the foot of the Console reads in a single column, from top to bottom, also on a large screen.',
+        'Wiki de Poble: each working skill of the AIs of el Mas opens in full, with its technical panel, a link to the Console explorer and a button to download it; the page loads only when you open it.'
+      ]),
+      eu: Object.freeze([
+        'Kategoriak eta etiketak: txarteletako koloretako pilulek beren sailkapenaren orrira eramaten dute (Idees, adibidez), izenburu, azpititulu eta sarrerarekin eta hura daramaten txartelekin; Sóc de Poble proiektuak sinatzen dituenetan, goiko barrak haren avatarra eta Horman bezala haren herria erakusten ditu.',
+        'Koadernoa: «Produkzioan» karpeta berria, idazten ari zaren testuak Safata d’Entrada karpetatik eta gainerako oharretatik bereizteko; txartela maketatzen duen botoiak testuaren hasieratik izenburua, azpititulua eta sarrera proposatzen ditu, eta gorputza ez du ukitzen.',
+        'Lurraldea: kategoria eta etiketa orrietan, pilulen azpian, lurraldea duten txartelek testu erdiratu eta klikagarrian erakusten dute (probintzia, eskualdea, herria eta naturguneak, bakoitza bere estekarekin).',
+        'Sarrera garbiak: Hormako eta orrietako sarrerak agerian izartxorik eta beste idazketa-markarik gabe eta letra lodirik gabe irakurtzen dira, lehen paragrafoa begi-kolpe batean irakurri ahal izateko.',
+        'Legea eta pribatutasuna eta Kontsola: hutsune handirik eta marra bereizlerik ez atal legalen artean, eta Kontsolaren beheko aurkibidea zutabe bakarrean irakurtzen da, goitik behera, pantaila handian ere bai.',
+        'Wiki de Poble: el Mas etxeko adimen artifizialen lan-trebetasun bakoitza osorik irekitzen da, bere koadro teknikoarekin, Kontsolaren arakatzailerako esteka batekin eta deskargatzeko botoi batekin; orria irekitzen duzunean bakarrik kargatzen da.'
+      ]),
+      gl: Object.freeze([
+        'Categorías e etiquetas: as pílulas de cores das tarxetas levan á páxina da súa clasificación (Idees, por exemplo), con título, subtítulo, entradiña e as tarxetas que a levan; nas que asina Sóc de Poble, a barra de arriba leva o seu avatar e a mesma vila ca no Muro.',
+        'Caderno de notas: cartafol novo «En produción» para separar os escritos que estás a facer da Safata d’Entrada e do resto de notas; o botón que maqueta a tarxeta propón título, subtítulo e entradiña a partir do comezo do texto e non toca o corpo.',
+        'Territorio: nas páxinas de cada categoría e etiqueta, debaixo das pílulas, as tarxetas que teñen territorio lévano en texto centrado e clicable (demarcación, comarca, vila e paraxes, cada elemento coa súa ligazón).',
+        'Entradiñas limpas: as do Muro e das páxinas lense sen asteriscos nin outras marcas de escritura á vista e sen negriñas, para que o primeiro parágrafo se lea dunha ollada.',
+        'Legal e privacidade e Consola: ningún oco grande nin liña separadora entre os apartados legais, e o índice ao pé da Consola lese nunha soa columna, de arriba abaixo, tamén en pantalla grande.',
+        'Wiki de Poble: cada habilidade de traballo coa que traballan as IA de el Mas ábrese enteira, co seu cadro técnico, unha ligazón ao explorador da Consola e un botón para descargala; a páxina cárgase só cando a abres.'
+      ])
+    }),
+    correccions: Object.freeze({
+      ca: Object.freeze([
+        'Xat: si elimines un missatge que encara s’està enviant, s’anul·la l’enviament; si ja havia eixit, s’esborra per a tothom quan apareix, i si no es pot, el text torna a la conversa amb un avís (abans desapareixia de la pantalla però acabava arribant igualment).',
+        'Mur: quan una foto d’una nota no es pot fer pública, la nota no es publica i t’ho diu amb el motiu, en la teua llengua (abans eixia sense la imatge i et deia que s’havia publicat bé).'
+      ]),
+      es: Object.freeze([
+        'Chat: si eliminas un mensaje que aún se está enviando, se anula el envío; si ya había salido, se borra para todos cuando aparece, y si no se puede, el texto vuelve a la conversación con un aviso (antes desaparecía de la pantalla pero acababa llegando igualmente).',
+        'Muro: cuando una foto de una nota no se puede hacer pública, la nota no se publica y te lo dice con el motivo, en tu lengua (antes salía sin la imagen y te decía que se había publicado bien).'
+      ]),
+      en: Object.freeze([
+        'Chat: if you delete a message that is still being sent, the sending is now cancelled; if it had already gone out, it is deleted for everyone when it appears, and if that fails, the text returns to the conversation with a warning (before, it vanished from the screen but arrived all the same).',
+        'Wall: when a photo in a note cannot be made public, the note is not published and you are told the reason, in your language (before, it went out without the image and told you it had been published correctly).'
+      ]),
+      eu: Object.freeze([
+        'Txata: oraindik bidaltzen ari den mezu bat ezabatzen baduzu, bidalketa bertan behera geratzen da; dagoeneko irten bazen, guztiontzat ezabatzen da agertzen denean, eta ezin bada, testua elkarrizketara itzultzen da abisu batekin (lehen pantailatik desagertzen zen baina berdin iristen zen).',
+        'Horma: ohar bateko argazki bat ezin denean publiko egin, oharra ez da argitaratzen eta arrazoia esaten dizu, zure hizkuntzan (lehen irudirik gabe argitaratzen zen eta ondo argitaratu zela esaten zizun).'
+      ]),
+      gl: Object.freeze([
+        'Chat: se eliminas unha mensaxe que aínda se está a enviar, anúlase o envío; se xa saíra, bórrase para todos cando aparece, e se non se pode, o texto volve á conversa cun aviso (antes desaparecía da pantalla pero acababa chegando igualmente).',
+        'Muro: cando unha foto dunha nota non se pode facer pública, a nota non se publica e amósache o motivo, na túa lingua (antes saía sen a imaxe e dicíache que se publicara ben).'
       ])
     })
   }),

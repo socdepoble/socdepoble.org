@@ -1010,8 +1010,10 @@ export const LIMIT_DADES_OBERTES = 5000;
    compartir que sempre respon, la benvinguda sense rètol de proves (App Review 2.1a), els kits de Codex R32.74 i
    R32.78 i de Gemini R32.75, R32.79, R32.81 i R32.85b, i el connector WordPress 1.1.32.
    v1.2.27 · Tancament coordinat (build 30 · connector WordPress 1.1.34): Herbari 117 contrastat, Banc de Llavors 34 en revisió,
-   guia TOTP 3 passos per a administració i lectura inicial sense JS. */
-export const VERSIO_CLIENT_NATIU = 30;
+   guia TOTP 3 passos per a administració i lectura inicial sense JS.
+   v1.2.28 · Salt de versió (IDEA-442 b, 28-11-2026; build 31 · connector WordPress 1.1.35): les 149 receptes amb escandall,
+   el Calendari, la moderació que falla tancada, la IAIA que diu que és una IA i la declaració d'accessibilitat a /legal. */
+export const VERSIO_CLIENT_NATIU = 31;
 
 export const CONTRACTE_BACKEND = Object.freeze([
   ...CONTRACTE_NUCLI,

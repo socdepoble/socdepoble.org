@@ -24,18 +24,13 @@
  * carpetes, el recompte de fonts seguides, la boina de l'app i useSeleccio.
  */
 import { esIdOpac } from '../../plataforma/index.js';
-import { DESPRES, HUI, llocDe } from '../nucli/index.js';
+import { HUI } from '../nucli/index.js';
 
 export const NOTICIES = 'noticies';
 /* El tram de les fonts d'una carpeta en estret, de les columnes del 261004: ja
    només el porta l'enllaç vell, que AppLector canonitza a la carpeta. */
 export const TRAM_FONTS = 'fonts';
 export const TOTES = 'totes';
-
-export const NOM_CARPETA_FIXA = Object.freeze({ [HUI]: 'Hui', [DESPRES]: 'Per a després' });
-
-/* Una font es descriu ella o pel seu lloc web (el domini, sense camí). */
-export const entradetaDeFont = (font) => font.descripcio || llocDe(font.lloc) || undefined;
 
 export const PREFIX_CARPETA = 'carpeta:';
 export const PREFIX_FONT = 'font:';

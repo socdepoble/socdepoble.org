@@ -14,8 +14,8 @@
  * «Pechar a busca»); una prova en vigila el verb.
  * Llei de Poble: cap poble cablejat.
  * v1.2.28 · C8-b (IDEA-420, ordre del Mestre 261128_0238) · `idioma`, el rètol del botó «🌐 Idioma» de
- * la targeta (just damunt d'«Entrar»): el mateix de `nav.idioma`, l'entrada «Idioma» de la barra principal,
- * en cada diccionari; una prova en vigila la coincidència.
+ * la targeta (just damunt d'«Entrar»): el mateix de `nav.idioma`, el rètol de la porta /traduccions (Xat,
+ * accés, icona d'usuari i peu editorial), en cada diccionari; una prova en vigila la coincidència.
  */
 import { delVal, getVal, setVal } from '../../../config/storage.js';
 

@@ -36,9 +36,6 @@
  */
 import { proveidorPerNif } from '../../nucli/cataleg.js';
 
-/** L'etiqueta de tot el que és una suposició d'este catàleg. */
-export const NO_VERIFICAT = '[NO VERIFICAT]';
-
 function categoria(id, nom, tipus, explica) {
   return Object.freeze({ id, nom, tipus, explica });
 }

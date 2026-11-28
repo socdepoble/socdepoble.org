@@ -353,7 +353,15 @@
     "tests/kses-review.test.mjs",
     "tests/olivera-plantilla-paritat.test.mjs",
     "tests/supabase-backup-xifrat-node0.test.mjs",
-    "tests/traductor-wp-nonce.test.mjs"
+    "tests/traductor-wp-nonce.test.mjs",
+    "tests/cdp-zoom-200-senior.test.mjs",
+    "tests/t1-perimetre-security-webfinger-llms.test.mjs",
+    "tests/preflight.test.mjs",
+    "tests/guio-pla-v2.test.mjs",
+    "tests/supabase-verifica-io.test.mjs",
+    "tests/guio-pla-v2-1.test.mjs",
+    "tests/zero-tests-execution.test.mjs",
+    "tests/porta-interseccio-viu.test.mjs"
   ],
   "files": [
     {
@@ -3041,6 +3049,46 @@
       "path": "tests/traductor-wp-nonce.test.mjs",
       "suite": "primary",
       "reason": "Costura del client del kit de Codex (v1.2.28): el traductor envia credencials same-origin només a /traduir del mateix origen amb nonce i refusa un origen alié."
+    },
+    {
+      "path": "tests/cdp-zoom-200-senior.test.mjs",
+      "suite": "primary",
+      "reason": "P-AUT-08 + EAA (kit Gemini v1.2.28): 9 rutes crítiques reals d'App.jsx, perfils DOL-31 i servidor local efímer per al zoom del 200 % sense truncament ni overflow-x; sense navegador ni xarxa externa."
+    },
+    {
+      "path": "tests/t1-perimetre-security-webfinger-llms.test.mjs",
+      "suite": "primary",
+      "reason": "T1 IDEA-435 (kit Gemini v1.2.28): security.txt RFC 9116 vigent, SECURITY.md honest, webfinger i llms publicats i CSP de producció sense localhost ni http/ws, sobre fitxers del repositori."
+    },
+    {
+      "path": "tests/preflight.test.mjs",
+      "suite": "primary",
+      "reason": "Preflight permanent standalone: cobertura física confinada, noms provisionals abans del filtre EXT, errors IO explícits i exclusions compartides; fixtures portables sense escanejar el repositori real."
+    },
+    {
+      "path": "tests/guio-pla-v2.test.mjs",
+      "suite": "primary",
+      "reason": "Guió Viu v2 permanent: torns say/propose/handoff, lectura des de cursor i watch reactiu amb timeout/debounce, preservació documental i fixtures locals sense models ni xarxa."
+    },
+    {
+      "path": "tests/supabase-verifica-io.test.mjs",
+      "suite": "primary",
+      "reason": "Verificador permanent de migracions: confinament físic, NONBLOCK/NOFOLLOW, fallades I/O explícites i preservació del contracte amb fixtures portables."
+    },
+    {
+      "path": "tests/guio-pla-v2-1.test.mjs",
+      "suite": "primary",
+      "reason": "IDEA-440 (sdp.guio.v2.1): intersecció sound & complete de globs (conflicts), digest per punts de codi, verify-handoff fail-closed (O_NOFOLLOW|O_NONBLOCK) i escapament Markdown/Obsidian."
+    },
+    {
+      "path": "tests/zero-tests-execution.test.mjs",
+      "suite": "primary",
+      "reason": "Execució real de Node/Vitest i tancament de codi: refús de wrappers buits, skip/todo totals, procés exit0 sense rebut i stdout falsificat; inventari/documental preservats."
+    },
+    {
+      "path": "tests/porta-interseccio-viu.test.mjs",
+      "suite": "primary",
+      "reason": "Precondició de reconciliació IDEA-439: intersecció de camins NUL, endpoints de rename, obstruccions físiques, estat/index/ref estables i refusos fail-closed en fixtures Git."
     }
   ]
 }

@@ -7,6 +7,7 @@ import hmrBfcache from './tooling/vite/hmr-bfcache.mjs';
 import federacioIaia from './tooling/vite/federacio-iaia.mjs';
 import opendataPublica from './tooling/vite/opendata-publica.mjs';
 import associacioApps from './tooling/vite/associacio-apps.mjs';
+import cspProduccioHtml from './tooling/vite/csp-produccio-html.mjs';
 import publicNet from './tooling/vite/public-net.mjs';
 import fotosParroquiaPrivades from './tooling/vite/fotos-parroquia-privades.mjs';
 import banderesDeCapacitat from './tooling/vite/banderes-de-capacitat.mjs';
@@ -141,6 +142,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
          empremtes reals de Play a scripts/botigues/associacio-apps.json (tooling/vite/associacio-apps.mjs).
          Ni el natiu ni el connector WP. */
       associacioApps({ arrel: __dirname }),
+      cspProduccioHtml({ arrel: __dirname }),
       {
         name: 'sdp-port-canonic',
         configResolved(config) {

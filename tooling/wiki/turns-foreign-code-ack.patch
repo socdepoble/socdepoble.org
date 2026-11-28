@@ -1,0 +1,373 @@
+--- a/tooling/documental/turns.mjs
++++ b/tooling/documental/turns.mjs
+@@ -32,6 +32,96 @@
+ export const FORMAT_INVENTARI_VERIFICAT = 'sdp.inventari.delta-inicial.v1';
+ const OID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+ const HASH = /^[0-9a-f]{64}$/;
++const DOCUMENTAL_CODE_ERROR = 'Canvis de codi fora de l’abast documental';
++// Keep the existing scope boundary. This exception does not certify unobserved SQL,
++// modes, hosting or repository health; extending the inventory is a separate change.
++const isScopeCode = file => /^(src|tooling|scripts|tests)\//.test(file) || /^package(?:-lock)?\.json$/.test(file);
++const canonicalJSON = value => JSON.stringify((function ordered(v) {
++  if (Array.isArray(v)) return v.map(ordered);
++  if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map(key => [key, ordered(v[key])]));
++  return v;
++})(value));
++const FOREIGN_ACK_SCHEMA = 'sdp.foreign-code-ack.v1';
++const ACK_FIELDS = ['schema', 'turnId', 'turnActor', 'initialHash', 'ownershipHash', 'delta', 'approvedBy', 'note', 'issuedAt', 'expiresAt'];
++
++function foreignScopeEvidence(turn, initial, current, changed, receipts) {
++  const paths = turn.ownedPaths;
++  const regular = p => typeof p === 'string' && p && !path.isAbsolute(p) && !p.includes('\\')
++    && !p.split('/').some(part => !part || part === '.' || part === '..') && !humanZone(p);
++  const declared = new Set(turn.history.flatMap(event => event.action === 'own-paths' && Array.isArray(event.files) ? event.files : []));
++  const explicit = Array.isArray(paths) && paths.length > 0 && paths.every(regular)
++    && paths.every(p => declared.has(p) || receipts.some(receipt => receipt.file === p && Array.isArray(receipt.moves)
++      && receipt.moves.some(move => move.to === p && regular(move.from) && HASH.test(move.hash || ''))));
++  const owned = new Set([...(explicit ? paths : []), ...receipts.map(r => r.file), ...(turn.plan?.file ? [turn.plan.file] : [])]);
++  const code = changed.filter(isScopeCode);
++  const pair = file => ({ file, before: initial[file] ?? null, after: current[file] ?? null });
++  return {
++    explicit,
++    ownCodeDelta: code.filter(file => owned.has(file)).map(pair),
++    foreignCodeDelta: code.filter(file => !owned.has(file)).map(pair),
++    initialHash: sha(canonicalJSON({ initial: turn.initial, createdAt: turn.createdAt, contractHash: turn.contractHash })),
++    ownershipHash: sha(canonicalJSON({ paths: explicit ? [...paths].sort() : null, receipts: turn.receipts,
++      plan: turn.plan, humanBaseline: turn.humanBaseline ?? null, humanInventoryVersion: turn.humanInventoryVersion ?? null })),
++  };
++}
++
++function validateForeignAcknowledgement(root, turn, evidence, acknowledgement, trustedApprovers) {
++  const sameConsumedAck = turn.state === 'verified' && turn.verification?.foreignCodeAudit?.accepted === true
++    && canonicalJSON(turn.verification.foreignCodeAudit.acknowledgement) === canonicalJSON(acknowledgement);
++  if (turn.scope !== 'documents' || !(turn.state === 'planned' || sameConsumedAck)) throw new Error('Excepció aliena nova només en estat planned documental');
++  if (!evidence.explicit) throw new Error('Excepció aliena sense ownership explícit registrat');
++  if (evidence.ownCodeDelta.length) throw new Error('Codi propi fora de l’abast documental');
++  if (!evidence.foreignCodeDelta.length) throw new Error('No hi ha delta de codi alié per reconéixer');
++  // An absent entry in a legacy flat map does not prove historical coverage.
++  // Never manufacture a before:null for a path the initial contract did not see.
++  if (!esCompacte(turn.initial)) throw new Error('Cobertura inicial desconeguda: inventari llegat sense descriptor');
++  const covered = predicatInventari(turn.initial);
++  for (const { file } of evidence.foreignCodeDelta) {
++    if (!covered(file)) throw new Error(`Delta alié fora de la cobertura inicial: ${file}`);
++    let parent = root;
++    for (const part of file.split('/')) {
++      parent = path.join(parent, part);
++      let stat;
++      try { stat = fs.lstatSync(parent); } catch (error) { if (error.code === 'ENOENT') break; throw error; }
++      if (stat.isSymbolicLink() || (stat.isFile() && stat.nlink !== 1)) throw new Error(`Delta alié amb alias físic: ${file}`);
++    }
++  }
++  const ack = acknowledgement;
++  if (!ack || typeof ack !== 'object' || Array.isArray(ack)
++    || Object.keys(ack).sort().join() !== [...ACK_FIELDS, 'signature'].sort().join()) throw new Error('Reconeixement alié signat absent o invàlid');
++  if (ack.schema !== FOREIGN_ACK_SCHEMA || ack.turnId !== turn.turn_id || ack.turnActor !== turn.actor
++    || ack.initialHash !== evidence.initialHash || ack.ownershipHash !== evidence.ownershipHash
++    || canonicalJSON(ack.delta) !== canonicalJSON(evidence.foreignCodeDelta)) throw new Error('Reconeixement alié divergent de l’inventari, ownership o parelles hash');
++  if (typeof ack.approvedBy !== 'string' || !/^[A-Za-z0-9_.:@-]{1,80}$/.test(ack.approvedBy)
++    || ack.approvedBy === turn.actor || typeof ack.note !== 'string' || ack.note.trim().length < 10) throw new Error('Integrador independent o motiu explícit absents');
++  const issued = Date.parse(ack.issuedAt), expires = Date.parse(ack.expiresAt), now = Date.now();
++  if (!Number.isFinite(issued) || !Number.isFinite(expires) || issued > now || expires <= now
++    || expires <= issued || expires - issued > 3600000) throw new Error('Finestra del reconeixement alié invàlida o caducada');
++  // The key ring is supplied by a separately trusted caller, never by the turn,
++  // acknowledgement, repository files, environment variables or this module.
++  if (!trustedApprovers || !Object.hasOwn(trustedApprovers, ack.approvedBy)) throw new Error('Integrador alié sense clau pública de confiança externa');
++  const configured = trustedApprovers[ack.approvedBy];
++  const key = configured instanceof crypto.KeyObject && configured.type === 'public' ? configured : crypto.createPublicKey(configured);
++  if (key.asymmetricKeyType !== 'ed25519' || typeof ack.signature !== 'string' || !/^[A-Za-z0-9_-]{86}$/.test(ack.signature)) throw new Error('Signatura aliena Ed25519 invàlida');
++  const payload = Object.fromEntries(ACK_FIELDS.map(field => [field, ack[field]]));
++  if (!crypto.verify(null, Buffer.from(canonicalJSON(payload)), key, Buffer.from(ack.signature, 'base64url'))) throw new Error('Signatura aliena no verificada');
++  return JSON.parse(JSON.stringify(ack));
++}
++
++/** Read-only proposal for an independent integrator. It is NOT an approval and
++ * contains no private key. Sign canonicalJSON(payload) externally using Ed25519;
++ * pass {foreignCodeAcknowledgement:{...payload,signature},trustedApprovers} to
++ * checkTurn/sealTurn. No CLI or trust configuration is activated by this patch. */
++export function prepareForeignCodeAcknowledgement(root, id, { approvedBy, note, expiresAt = new Date(Date.now() + 900000).toISOString() } = {}) {
++  const checked = checkTurn(root, id);
++  if (checked.turn.scope !== 'documents' || checked.turn.state !== 'planned') throw new Error('Cal un torn documental planificat obert');
++  if (checked.errors.some(error => error !== DOCUMENTAL_CODE_ERROR)) throw new Error(checked.errors.join('\n'));
++  const evidence = foreignScopeEvidence(checked.turn, checked.initial, checked.current, checked.changed, activeReceipts(checked.turn));
++  if (!evidence.explicit || evidence.ownCodeDelta.length || !evidence.foreignCodeDelta.length) throw new Error('Delta alié no elegible: ownership absent, codi propi o cap canvi');
++  if (!esCompacte(checked.turn.initial)) throw new Error('Cobertura inicial desconeguda: inventari llegat sense descriptor');
++  return { schema: FOREIGN_ACK_SCHEMA, turnId: id, turnActor: checked.turn.actor, initialHash: evidence.initialHash,
++    ownershipHash: evidence.ownershipHash, delta: evidence.foreignCodeDelta, approvedBy, note, issuedAt: new Date().toISOString(), expiresAt };
++}
+ const LOT_BLOBS = 16 * 1024 * 1024;
+ 
+ const ordenat = map => Object.fromEntries(Object.keys(map).sort().map(rel => [rel, map[rel]]));
+@@ -439,7 +529,7 @@
+     move(turn, 'planned', 'bind-plan');
+   });
+ }
+-export function checkTurn(root, id, {turn:provided} = {}) {
++export function checkTurn(root, id, {turn:provided, foreignCodeAcknowledgement = null, trustedApprovers = null} = {}) {
+   const errors = [];
+   const turn = provided || readTurn(root, id);
+   const contract = loadContract(root,{templates:false});
+@@ -451,11 +541,17 @@
+   const observat = observa(root,{files:receipts.map(r=>r.file), oid:esCompacte(turn.initial) && typeof turn.initial.base === 'string' ? algorismeDe(turn.initial.base) : null});
+   const current = hashes(observat), initial = inventariInicial(root, turn, {observat}), changed = changes(initial, current);
+   // Explicit ownership avoids importing another agent's documents into this turn.
+-  // Human-zone and scope checks still use the complete repository delta.
++  // Human-zone checks always use the complete repository delta. Scope remains
++  // global unless an independent signature acknowledges these exact hash pairs.
+   const owned = turn.ownedPaths ? new Set([...turn.ownedPaths,...receipts.map(r=>r.file)]) : null;
+   const documents = new Set([...changed.filter(p=>!humanZone(p)).filter(p=>!turn.relocated?.includes(p)).filter(p=>!owned || owned.has(p)).filter(p => p.startsWith(`${DESK}/`) && p.endsWith('.md')),
+     ...receipts.map(r => r.file)]);
+-  if (turn.scope === 'documents' && changed.some(p => /^(src|tooling|scripts|tests)\//.test(p) || /^package(?:-lock)?\.json$/.test(p))) errors.push('Canvis de codi fora de l’abast documental');
++  const scopeEvidence = foreignScopeEvidence(turn, initial, current, changed, receipts);
++  let acceptedForeignCode = null;
++  if (turn.scope === 'documents' && changed.some(isScopeCode)) {
++    try { acceptedForeignCode = validateForeignAcknowledgement(root, turn, scopeEvidence, foreignCodeAcknowledgement, trustedApprovers); }
++    catch (error) { errors.push(DOCUMENTAL_CODE_ERROR); if (foreignCodeAcknowledgement) errors.push(error.message); }
++  } else if (foreignCodeAcknowledgement) errors.push('Reconeixement alié fora d’un delta documental elegible');
+   for (const p of ['.agents/ESTAT.md', '.agents/LEDGER.md']) {
+     if (current[p] === initial[p] || !fs.readFileSync(path.join(root,p),'utf8').includes(id)) errors.push(`${p}: falta el relleu d’aquest torn`);
+   }
+@@ -485,20 +581,33 @@
+     errors.push(...validateDocument(root,raw,file,{readRecord:otherId=>otherId===id?turn:readTurn(root,otherId,{closed:true})}).map(e=>`${file}: ${e}`));
+     if (file !== `${DESK}/00_index_escriptori.md` && !anchored(index,file)) errors.push(`Document sense àncora: ${file}`);
+   }
+-  return {valid:errors.length===0, errors, current, changed, turn, initial};
++  return {valid:errors.length===0, errors, current, changed, turn, initial,
++    foreignCodeDelta: scopeEvidence.foreignCodeDelta, ownCodeDelta: scopeEvidence.ownCodeDelta,
++    foreignCodeAudit: { accepted: Boolean(acceptedForeignCode), acknowledgement: acceptedForeignCode,
++      assurance: 'documental-only; no code, SQL, modes or global-health certification' }};
+ }
+-export function sealTurn(root, id, runChecks, {close = false} = {}) {
++export function sealTurn(root, id, runChecks, {close = false, foreignCodeAcknowledgement = null, trustedApprovers = null} = {}) {
+   return mutateTurn(root, id, turn => {
+-    const checked = checkTurn(root, id, {turn});
++    const recordBefore = fs.readFileSync(recordPath(root, id), 'utf8');
++    const checked = checkTurn(root, id, {turn, foreignCodeAcknowledgement, trustedApprovers});
+     if (!checked.valid) throw new Error(checked.errors.join('\n'));
++    const turnBeforeChecks = canonicalJSON(turn);
+     const result = runChecks(turn);
+     if (!result.valid) throw new Error(result.errors.join('\n'));
++    if (canonicalJSON(turn) !== turnBeforeChecks || fs.readFileSync(recordPath(root, id), 'utf8') !== recordBefore) throw new Error('La comprovació ha modificat el registre o la baseline del torn');
+     const after = inventory(root,{files:activeReceipts(turn).map(r=>r.file)});
+     if (changes(checked.current,after).length) throw new Error('La comprovació ha modificat fitxers o hi ha escriptura concurrent');
++    if (checked.foreignCodeAudit.accepted) validateForeignAcknowledgement(root, turn,
++      foreignScopeEvidence(turn, checked.initial, after, changes(checked.initial, after), activeReceipts(turn)), foreignCodeAcknowledgement, trustedApprovers);
+     turn.verification = {at:new Date().toISOString(), ...verificacioCompacta(turn, checked.initial, after), checks:result.checks};
++    if (checked.foreignCodeAudit.accepted) {
++      turn.verification.foreignCodeDelta = checked.foreignCodeDelta;
++      turn.verification.foreignCodeAudit = checked.foreignCodeAudit;
++    }
+     move(turn,'verified','verify');
+     if (close) move(turn,'closed','close');
+-    return {valid:true, turn_id:id, state:turn.state, checks:result.checks};
++    return {valid:true, turn_id:id, state:turn.state, checks:result.checks,
++      foreignCodeDelta: checked.foreignCodeDelta, foreignCodeAudit: checked.foreignCodeAudit};
+   });
+ }
+ 
+--- /dev/null
++++ b/tests/turns-foreign-code-ack.test.mjs
+@@ -0,0 +1,204 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import crypto from 'node:crypto';
++import { execFileSync } from 'node:child_process';
++import { fixture, validDoc, writeDoc, relay } from './helpers/documental.mjs';
++import { draft } from '../tooling/wiki/document.mjs';
++import { hashFile } from '../tooling/documental/core.mjs';
++import { openTurn, readTurn, bindPlan, ownPaths, checkTurn, sealTurn, prepareForeignCodeAcknowledgement,
++  mutateTurn, inventory, deliverContext, failCreation, handoffDocument } from '../tooling/documental/turns.mjs';
++
++// Ephemeral fixture authority only. No real key is read, generated on disk or configured.
++const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
++const trustedApprovers = { 'fixture-integrator': publicKey };
++const ok = () => ({ valid: true, checks: [{ name: 'fixture-document-check', exit: 0 }], errors: [] });
++const canonical = value => {
++  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
++  if (value && typeof value === 'object') return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}`;
++  return JSON.stringify(value);
++};
++const signed = (payload, key = privateKey) => ({ ...payload, signature: crypto.sign(null, Buffer.from(canonical(payload)), key).toString('base64url') });
++const recordFile = s => path.join(s.root, '.agents/runtime/turns', `${s.id}.json`);
++function put(root, file, content) { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), content); }
++function setup(t, { compact = true, own = true, code = true } = {}) {
++  const root = fixture(t);
++  if (compact) {
++    for (const args of [['init', '-q'], ['add', '.'], ['-c', 'user.name=Fixture', '-c', 'user.email=TEST_ONLY_FIXTURE', 'commit', '-qm', 'fixture baseline']]) {
++      execFileSync('git', args, { cwd: root, stdio: 'pipe' });
++    }
++  }
++  const turn = openTurn(root, { scope: 'documents', actor: 'fixture-documenter' });
++  const doc = validDoc(root, { turn, suffix: 'report' }); writeDoc(root, doc);
++  const plan = validDoc(root, { turn, route: 'pla.implementacio', suffix: 'plan' }); writeDoc(root, plan);
++  bindPlan(root, turn.turn_id, plan.file); relay(root, turn.turn_id);
++  if (own) ownPaths(root, turn.turn_id, [doc.file, plan.file, '.agents/ESTAT.md', '.agents/LEDGER.md']);
++  if (code) put(root, 'src/foreign.mjs', 'export const version = 2;\n');
++  return { root, id: turn.turn_id, doc, plan };
++}
++function approval(s, overrides = {}) {
++  return signed({ ...prepareForeignCodeAcknowledgement(s.root, s.id, { approvedBy: 'fixture-integrator', note: 'Independent fixture review of these exact bytes.' }), ...overrides });
++}
++const check = (s, ack, trust = trustedApprovers) => checkTurn(s.root, s.id, { foreignCodeAcknowledgement: ack, trustedApprovers: trust });
++
++test('default remains global; signed opt-in retains the complete delta and seals documents only', t => {
++  const s = setup(t), initial = readTurn(s.root, s.id).initial, baseline = JSON.stringify(initial);
++  const before = hashFile(recordFile(s));
++  const plain = checkTurn(s.root, s.id); assert.equal(plain.valid, false); assert.match(plain.errors.join(), /abast documental/);
++  const payload = prepareForeignCodeAcknowledgement(s.root, s.id, { approvedBy: 'fixture-integrator', note: 'Independent review of exact fixture bytes.' });
++  assert.equal(hashFile(recordFile(s)), before, 'preparation is read-only');
++  const ack = signed(payload), result = check(s, ack);
++  assert.equal(result.valid, true, result.errors.join('\n'));
++  assert.ok(result.changed.includes('src/foreign.mjs'));
++  assert.deepEqual(result.foreignCodeDelta, [{ file: 'src/foreign.mjs', before: null, after: hashFile(path.join(s.root, 'src/foreign.mjs')) }]);
++  const sealed = sealTurn(s.root, s.id, ok, { close: true, foreignCodeAcknowledgement: ack, trustedApprovers });
++  assert.equal(sealed.state, 'closed'); assert.match(sealed.foreignCodeAudit.assurance, /no code, SQL, modes or global-health/);
++  const closed = readTurn(s.root, s.id, { closed: true });
++  assert.equal(JSON.stringify(closed.initial), baseline);
++  assert.deepEqual(closed.verification.foreignCodeDelta, result.foreignCodeDelta);
++  assert.equal(closed.verification.files['src/foreign.mjs'], result.current['src/foreign.mjs']);
++  assert.equal(closed.verification.foreignCodeAudit.acknowledgement.signature, ack.signature);
++});
++
++for (const [label, options] of [['no ownership', { own: false }], ['legacy flat inventory', { compact: false }]]) {
++  test(`${label} fails closed even when the document itself is valid`, t => {
++    const s = setup(t, options); assert.equal(checkTurn(s.root, s.id).valid, false);
++    assert.throws(() => approval(s), /ownership|Cobertura/);
++  });
++}
++test('empty or invented ownership does not enable the exception', t => {
++  const s = setup(t); mutateTurn(s.root, s.id, turn => { turn.ownedPaths = []; });
++  assert.throws(() => approval(s), /ownership/);
++  mutateTurn(s.root, s.id, turn => { turn.ownedPaths = ['_wiki_de_poble/04_escriptori/invented.md']; });
++  assert.throws(() => approval(s), /ownership/);
++});
++test('own or shared code cannot be excluded as foreign', t => {
++  const s = setup(t), ack = approval(s); ownPaths(s.root, s.id, ['src/foreign.mjs']);
++  assert.equal(check(s, ack).valid, false); assert.match(check(s, ack).errors.join(), /Codi propi/);
++  assert.throws(() => approval(s), /codi propi/);
++});
++test('signatures require an externally configured independent trust anchor', t => {
++  const s = setup(t), ack = approval(s);
++  assert.equal(check(s, ack, null).valid, false);
++  const other = crypto.generateKeyPairSync('ed25519');
++  assert.equal(check(s, ack, { 'fixture-integrator': other.publicKey }).valid, false);
++  const self = approval(s, { approvedBy: 'fixture-documenter' });
++  assert.equal(check(s, self, { 'fixture-documenter': publicKey }).valid, false);
++});
++test('tampered or unsigned acknowledgements fail closed', t => {
++  const s = setup(t), ack = approval(s);
++  assert.equal(check(s, { ...ack, note: 'changed without signature' }).valid, false);
++  assert.equal(check(s, { ...ack, signature: `${ack.signature[0] === 'A' ? 'B' : 'A'}${ack.signature.slice(1)}` }).valid, false);
++  const unsigned = { ...ack }; delete unsigned.signature;
++  assert.equal(check(s, unsigned).valid, false);
++  assert.equal(check(s, { ...ack, inventedField: true }).valid, false);
++});
++test('exact sorted hash pairs reject omission, duplicate, surplus and stale bytes', t => {
++  const s = setup(t), ack = approval(s);
++  for (const delta of [[], [...ack.delta, ...ack.delta], [...ack.delta, { file: 'src/extra.mjs', before: null, after: '0'.repeat(64) }], [{ ...ack.delta[0], before: '1'.repeat(64) }]]) {
++    const payload = { ...ack }; delete payload.signature;
++    assert.equal(check(s, signed({ ...payload, delta })).valid, false);
++  }
++  put(s.root, 'src/foreign.mjs', 'export const version = 3;\n');
++  assert.equal(check(s, ack).valid, false);
++});
++test('a new foreign path or ownership declaration invalidates the acknowledgement', t => {
++  const s = setup(t), ack = approval(s);
++  put(s.root, 'tests/foreign.test.mjs', 'export {};\n'); assert.equal(check(s, ack).valid, false);
++  const refreshed = approval(s); ownPaths(s.root, s.id, ['_wiki_de_poble/04_escriptori/260922_0300_other.md']);
++  assert.equal(check(s, refreshed).valid, false);
++});
++test('human zone remains globally watched independently of the signed exception', t => {
++  const s = setup(t), ack = approval(s), before = readTurn(s.root, s.id).humanBaseline;
++  put(s.root, '_wiki_de_poble/04_escriptori/01_produccio/human.txt', 'Human original.\n');
++  const result = check(s, ack); assert.equal(result.valid, false); assert.match(result.errors.join(), /Zona humana/);
++  assert.deepEqual(readTurn(s.root, s.id).humanBaseline, before);
++});
++test('a changed plan still blocks and cannot be hidden by the exception', t => {
++  const s = setup(t), ack = approval(s); fs.appendFileSync(path.join(s.root, s.plan.file), '\nNew plan bytes.\n');
++  assert.match(check(s, ack).errors.join(), /Pla absent o modificat/);
++});
++test('prepared creation receipts remain blockers', t => {
++  const s = setup(t), ack = approval(s);
++  deliverContext(s.root, s.id, { route: 'auditoria', file: '_wiki_de_poble/04_escriptori/260922_0300_prepared.md', creation: true });
++  assert.match(check(s, ack).errors.join(), /Creació pendent de consolidar/);
++});
++for (const invented of [false, true]) test(`failed receipt replay remains visible (${invented ? 'invented reflex' : 'failed reflex'})`, t => {
++  const s = setup(t), file = '_wiki_de_poble/04_escriptori/260922_0300_failed.md';
++  const delivery = deliverContext(s.root, s.id, { route: 'auditoria', file, creation: true });
++  failCreation(s.root, s.id, delivery.reflex);
++  let raw = draft(delivery, { title: 'Failed replay', description: 'A failed creation must remain blocked.' }).replaceAll('[pendent]', 'Evidence recorded.');
++  if (invented) raw = raw.replace(delivery.reflex.split(':').at(-1), '00000000-0000-4000-8000-000000000000');
++  put(s.root, file, raw);
++  assert.match(checkTurn(s.root, s.id).errors.join(), invented ? /Rebut absent/ : /creació fallida/i);
++  assert.throws(() => approval(s), invented ? /Rebut absent/ : /creació fallida/i);
++});
++test('failed checks or in-memory baseline rewriting never produce verification', t => {
++  const s = setup(t), ack = approval(s), before = fs.readFileSync(recordFile(s), 'utf8');
++  assert.throws(() => sealTurn(s.root, s.id, () => ({ valid: false, errors: ['fixture failed'] }), { foreignCodeAcknowledgement: ack, trustedApprovers }), /fixture failed/);
++  assert.equal(fs.readFileSync(recordFile(s), 'utf8'), before);
++  assert.throws(() => sealTurn(s.root, s.id, turn => { turn.initial = inventory(s.root); return ok(); }, { foreignCodeAcknowledgement: ack, trustedApprovers }), /baseline/);
++  assert.equal(fs.readFileSync(recordFile(s), 'utf8'), before);
++});
++test('real child-process code writes during checks refuse the seal', t => {
++  const s = setup(t), ack = approval(s), before = fs.readFileSync(recordFile(s), 'utf8');
++  assert.throws(() => sealTurn(s.root, s.id, () => {
++    execFileSync(process.execPath, ['-e', "require('node:fs').appendFileSync(process.argv[1], '// concurrent\\n')", path.join(s.root, 'src/foreign.mjs')]); return ok();
++  }, { foreignCodeAcknowledgement: ack, trustedApprovers }), /escriptura concurrent/);
++  assert.equal(fs.readFileSync(recordFile(s), 'utf8'), before);
++});
++test('a noncooperating child-process record write is not overwritten', t => {
++  const s = setup(t), ack = approval(s);
++  assert.throws(() => sealTurn(s.root, s.id, () => {
++    execFileSync(process.execPath, ['-e', "const f=require('node:fs'); const p=process.argv[1]; const r=JSON.parse(f.readFileSync(p));r.foreignWriter=true;f.writeFileSync(p,JSON.stringify(r));", recordFile(s)]); return ok();
++  }, { foreignCodeAcknowledgement: ack, trustedApprovers }), /registre o la baseline/);
++  const record = readTurn(s.root, s.id); assert.equal(record.foreignWriter, true); assert.equal(record.verification, null);
++});
++test('expired acknowledgements are rechecked after successful callbacks', t => {
++  const s = setup(t), ack = approval(s), originalNow = Date.now;
++  try {
++    assert.throws(() => sealTurn(s.root, s.id, () => { Date.now = () => Date.parse(ack.expiresAt) + 1; return ok(); }, { foreignCodeAcknowledgement: ack, trustedApprovers }), /caducada/);
++  } finally { Date.now = originalNow; }
++  assert.equal(readTurn(s.root, s.id).verification, null);
++});
++test('verified and closed states cannot consume a new foreign-code exception', t => {
++  const s = setup(t), ack = approval(s); mutateTurn(s.root, s.id, turn => { turn.state = 'verified'; });
++  assert.equal(check(s, ack).valid, false); assert.match(check(s, ack).errors.join(), /planned/);
++  assert.throws(() => approval(s), /planificat obert/);
++  mutateTurn(s.root, s.id, turn => { turn.state = 'closed'; });
++  assert.throws(() => sealTurn(s.root, s.id, ok, { foreignCodeAcknowledgement: ack, trustedApprovers }), /ja tancat/);
++});
++test('a verified acknowledgement can be revalidated unchanged for verified to closed', t => {
++  const s = setup(t), ack = approval(s), alternative = approval(s, { note: 'A different, separately signed acknowledgement.' });
++  const options = { foreignCodeAcknowledgement: ack, trustedApprovers };
++  assert.equal(sealTurn(s.root, s.id, ok, options).state, 'verified');
++  assert.equal(check(s, ack).valid, true);
++  assert.equal(check(s, alternative).valid, false, 'verified cannot consume a replacement acknowledgement');
++  assert.throws(() => approval(s), /planificat obert/);
++  assert.equal(sealTurn(s.root, s.id, ok, { ...options, close: true }).state, 'closed');
++});
++test('legitimate handoff ownership uses receipt.moves provenance', t => {
++  const s = setup(t), moved = '_wiki_de_poble/04_escriptori/260922_0300_auditoria_moved.md';
++  fs.renameSync(path.join(s.root, s.doc.file), path.join(s.root, moved));
++  const index = path.join(s.root, '_wiki_de_poble/04_escriptori/00_index_escriptori.md');
++  fs.writeFileSync(index, fs.readFileSync(index, 'utf8').replace(path.basename(s.doc.file, '.md'), path.basename(moved, '.md')));
++  handoffDocument(s.root, s.id, s.doc.file, moved);
++  const ack = approval(s), result = check(s, ack);
++  assert.equal(result.valid, true, result.errors.join('\n'));
++});
++test('symlink and hardlink aliases cannot be acknowledged', t => {
++  const s = setup(t), ack = approval(s), target = path.join(s.root, 'src/foreign.mjs');
++  const alias = path.join(s.root, 'alias-other');
++  fs.renameSync(target, alias); fs.linkSync(alias, target);
++  assert.match(check(s, ack).errors.join(), /alias físic/);
++  fs.unlinkSync(target); fs.symlinkSync(alias, target);
++  assert.match(check(s, ack).errors.join(), /alias físic/);
++});
++test('unobserved SQL and broader configuration remain explicitly uncertified', t => {
++  const s = setup(t), ack = approval(s), before = inventory(s.root);
++  put(s.root, 'supabase/foreign.sql', 'select 1;\n');
++  assert.deepEqual(inventory(s.root), before, 'existing inventory does not observe SQL; no broader claim is made');
++  const result = check(s, ack); assert.equal(result.valid, true);
++  assert.match(result.foreignCodeAudit.assurance, /no code, SQL, modes or global-health/);
++});

@@ -170,6 +170,19 @@
         ]
       },
       {
+        "source": "/.well-known/security.txt",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain; charset=utf-8"
+          },
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          }
+        ]
+      },
+      {
         "source": "/nodeinfo/2.1.json",
         "headers": [
           {
@@ -275,6 +288,19 @@
           {
             "key": "Content-Type",
             "value": "text/plain; charset=utf-8"
+          }
+        ]
+      },
+      {
+        "source": "/SECURITY.md",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/markdown; charset=utf-8"
+          },
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
           }
         ]
       },

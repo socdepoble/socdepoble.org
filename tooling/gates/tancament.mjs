@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {withSignedLedger} from '../documental/ledger.mjs';
 import { spawnSync } from 'node:child_process';
+import { runNodeTests } from '../tests/execucio-proves.mjs';
 import { VerificadorSCC } from './verificador-scc.mjs';
 import { sha } from '../documental/core.mjs';
 import { ROOT, options } from '../documental/cli.mjs';
@@ -13,8 +14,9 @@ import { checkDocuments } from './porta-documents.mjs';
 
 // 261009: la porta Olivera de tancament va primer. Una Onada no deixa residus a la següent:
 // amb --torn, la porta també avisa (o bloqueja, en fase «bloqueig») dels vius que només sosté el torn.
-export async function environmentChecks(root,scope='documents',{turnId=null}={}) {
+export async function environmentChecks(root,scope='documents',{turnId=null,run=spawnSync}={}) {
   const checks=[],errors=[];
+  let execution=null;
   const commands=[['olivera',['tooling/gates/porta-olivera.mjs','--tancament',...(turnId?['--torn',turnId]:[])]],
     ['plantilles',['tooling/gates/porta-plantilles.mjs']],
     ['autoritat',['tooling/gates/porta-autoritat.mjs']],
@@ -24,14 +26,17 @@ export async function environmentChecks(root,scope='documents',{turnId=null}={})
     ['wiki', ['tooling/wiki/compile-wiki-to-app.mjs','--check','--strict']]];
   if(scope==='code') commands.push(['documental-tests',['--test','tests/documental.test.mjs','tests/porta-reflex.test.mjs','tests/fortificacio.test.mjs','tests/hooks-local.test.mjs','tests/security-chain.test.mjs','tests/verificador-scc.test.mjs','tests/git-hooks.test.mjs']]);
   for(const [name,args] of commands) {
-    const p=spawnSync(process.execPath,args,{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});
-    checks.push({name,exit:p.status});
+    const p=name==='documental-tests'
+      ? runNodeTests(root,args.slice(1),{run,stdio:['ignore','pipe','pipe'],timeout:120000})
+      : run(process.execPath,args,{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});
+    if(name==='documental-tests') execution=p.testExecution||{executed:null,status:'unproven'};
+    checks.push({name,exit:p.status,...(p.testExecution?{testsExecuted:p.testExecution.executed}:{})});
     if(p.error||p.status!==0) errors.push(`${name}: ${p.error?.message || (p.stderr+p.stdout).slice(-6000)}`);
   }
   const scc=await new VerificadorSCC(root).runAudits();
   checks.push({name:'scc',exit:scc.valid?0:1});
   errors.push(...scc.errors.map(e=>`${e.code}: ${e.message} ${(e.affected_files||[]).join(', ')}`));
-  return {valid:!errors.length,checks,errors};
+  return {valid:!errors.length,checks,errors,testExecution:{required:scope==='code',...(execution||{executed:null,status:'not-requested'})}};
 }
 // R30 · Títol Termodinàmic suggerit (camp informatiu, mai bloquejant): `aammdd_hhmm_rXX_slug_curt`,
 // derivat només del nom de l'última Acta Marmota de 10_actes. Mateix directori, mateix títol.
@@ -65,7 +70,7 @@ export async function checkClosure(root,id) {
   const after=inventory(root);
   const errors=[...turnCheck.errors,...environment.errors];
   if(changes(before,after).length) errors.push('Escriptura concurrent o comprovació amb efectes laterals');
-  return {valid:!errors.length,mode:'check',turn_id:id||null,state:turnCheck.turn?.state||null,errors,checks:environment.checks,snapshot:sha(JSON.stringify(after))};
+  return {valid:!errors.length,mode:'check',turn_id:id||null,state:turnCheck.turn?.state||null,errors,checks:environment.checks,testExecution:environment.testExecution,snapshot:sha(JSON.stringify(after))};
 }
 async function main() {
   const o=options(),root=path.resolve(o.arrel||ROOT),id=o['turn-id'];

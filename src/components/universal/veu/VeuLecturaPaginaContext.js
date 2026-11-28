@@ -21,15 +21,3 @@ export function useVeuLecturaPaginaActiva() {
   return useContext(VeuLecturaPaginaContext);
 }
 
-export function useControlVeuLecturaPagina() {
-  const ctx = useContext(VeuLecturaPaginaContext);
-  if (ctx && typeof ctx === 'object') return ctx;
-  return {
-    activa: Boolean(ctx),
-    reproductorObert: false,
-    parlant: false,
-    obriReproductor: null,
-    tancaReproductor: null,
-    alternaReproductor: null,
-  };
-}

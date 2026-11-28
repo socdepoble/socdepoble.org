@@ -139,6 +139,8 @@ nav.app-sidebar {
 /* ── SIDEBAR · SCROLL ─────────────────────────────────────────────
    El menú (.app-sidebar-nav) absorbix l'alçada restant. T5 (ordre del Mestre,
    261007): ja no hi ha peu fix; Versions i Legal viuen dins de «Sistema».
+   (Derogat en part: des d'IDEA-354/IDEA-397 Versions i Legal van al peu de la llista, i IDEA-443 hi posa
+   la versió damunt i Legal l'últim; vegeu § IDEA-397/IDEA-443 més avall.)
 
    OPCIÓ A (activa) · la marca i CONTROL queden fixos a dalt i la llista
    sencera (les cinc entrades i «Sistema») fa scroll.
@@ -1235,12 +1237,11 @@ nav.mobile-nav { display: none; }
   nav.app-sidebar .nav-item--versio-peu:focus-visible {
     color: var(--sdp-crom-text);
   }
-  /* v1.2.28 · C4 · IDEA-397 · «Legal i privacitat» just damunt del número de versió, tots dos al peu de la llista:
-     el marge automàtic passa a Legal i la versió s'hi apega. */
-  nav.app-sidebar .nav-item--legal-peu {
-    margin-top: auto;
-  }
-  nav.app-sidebar .nav-item--legal-peu + .nav-item--versio-peu {
+  /* v1.2.28 · C4 · IDEA-397 · Tots dos al peu de la llista. IDEA-443 (Mestre, v1.2.28) invertix l'ordre: el número de
+     versió va damunt i porta el marge automàtic de sempre (la regla de dalt), i «Legal i privacitat» tanca la llista,
+     apegat davall d'ell. Cap altra regla del peu depén de l'ordre: el rail plegat (margin: 0, @layer legacy) no
+     guanya esta capa. */
+  nav.app-sidebar .nav-item--versio-peu + .nav-item--legal-peu {
     margin-top: 0;
   }
 }

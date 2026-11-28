@@ -2,9 +2,12 @@
  * ClosCaXatSimplificat.r32_46.test.jsx — Verificació d'extrem a extrem de
  * IDEA-327 v2 (Ronda G2 · R32.46):
  *   1. Zero botons separats `[|>]` / `[<|]` i zero fila superior «⚙️ Menú» al rail.
+ *      v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · Excepció manada: amb el rail
+ *      obert en ample, la fila «💬 Xats» porta el `[|<]` germà de la barra CONTROL, que el plega.
  *   2. Capçalera clicable `[Nom de secció + ▸/◂]` en les 5 llengües
  *      (`Xats`, `Chats`, `Chats`, `Txatak`, `Chats`), i només `🔍` i `+` a la dreta.
  *      v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · Sense icona: el rail ja la pinta.
+ *      v1.2.28 · IDEA-441 · La fletxa és el ChevronDown de «Més» i «Comunitats».
  *   3. Fila explícita «⚙️ Ajustos del xat» (5 llengües) dins del menú lateral
  *      obrint `FullAjustos`.
  *   4. Peu esquerre amb l'avatar i nom de la identitat activa (`Javi`,
@@ -181,12 +184,12 @@ function ArbreAmbIdentitats({ setActorSpy = vi.fn(), remunta = false }) {
 
 describe('IDEA-327 v2 (R32.46) · ClosCaXat simplificat', () => {
   test.each([
-    ['ca', 'Xats', 'Ajustos del xat'],
-    ['es', 'Chats', 'Ajustes del chat'],
-    ['en', 'Chats', 'Chat settings'],
-    ['eu', 'Txatak', 'Txataren ezarpenak'],
-    ['gl', 'Chats', 'Axustes do chat']
-  ])('llengua «%s»: títol «%s ▸/◂» desplega el rail sense fila «Menú» i obri «%s»', async (idioma, titolEsperat, ajustosEsperat) => {
+    ['ca', 'Xats', 'Ajustos del xat', 'Plegar el menú dels xats'],
+    ['es', 'Chats', 'Ajustes del chat', 'Contraer el menú de los chats'],
+    ['en', 'Chats', 'Chat settings', 'Collapse the chats menu'],
+    ['eu', 'Txatak', 'Txataren ezarpenak', 'Tolestu txaten menua'],
+    ['gl', 'Chats', 'Axustes do chat', 'Pregar o menú dos chats']
+  ])('llengua «%s»: títol «%s» amb xebró desplega el rail sense fila «Menú», obri «%s» i porta el [|<] «%s»', async (idioma, titolEsperat, ajustosEsperat, plegaEsperat) => {
     mocks.language = idioma;
     await carregaDiccionari(idioma);
     render(<ArbreAmbIdentitats />);
@@ -194,23 +197,77 @@ describe('IDEA-327 v2 (R32.46) · ClosCaXat simplificat', () => {
     const sidebar = document.getElementById('app-grid-sidebar');
     expect(sidebar.querySelector('.app-grid-col-header__rail-top')).toBeNull();
     expect(within(sidebar).queryByRole('button', { name: /Menú|Menu|Menua/ })).toBeNull();
+    /* v1.2.28 · IDEA-441 · Plegat, el rail no porta el [|<]: només la bafarada de «Xats». */
+    expect(sidebar.querySelector('.sdp-xat-rail-plega')).toBeNull();
 
     const botoTitol = document.querySelector('#app-grid-list .sdp-xat-titol-seccio');
     expect(botoTitol.querySelector('.app-grid-col-header__titol')?.textContent).toBe(titolEsperat);
-    expect(botoTitol.querySelector('.sdp-xat-titol-seccio__fletxa')?.textContent).toBe('▸');
     expect(botoTitol.getAttribute('aria-expanded')).toBe('false');
-    /* v1.2.28 · C8-a (IDEA-419) · Només la paraula i la fletxa: cap icona que duplique la del rail. */
-    expect(botoTitol.querySelector('svg')).toBeNull();
-    expect(botoTitol.textContent).toBe(`${titolEsperat}▸`);
+    /* v1.2.28 · C8-a (IDEA-419) · Només la paraula i la fletxa: cap icona que duplique la del rail.
+       v1.2.28 · IDEA-441 · La fletxa és el ChevronDown de 24 de «Més» i «Comunitats», l'únic svg
+       del títol (cap bafarada), i els triangles `▸` / `◂` ja no hi són. */
+    expect([...botoTitol.querySelectorAll('svg')].map((s) => [s.getAttribute('class'), s.getAttribute('width')]))
+      .toEqual([['lucide lucide-chevron-down sdp-xat-titol-seccio__xebro', '24']]);
+    expect(botoTitol.querySelector('.sdp-xat-titol-seccio__fletxa > svg.lucide-chevron-down')).toBeTruthy();
+    expect(botoTitol.querySelector('svg.lucide-message-circle')).toBeNull();
+    expect(botoTitol.textContent).toBe(titolEsperat);
 
-    /* Desplega cap a la dreta: fletxa passa a `◂` i es veu la fila explícita d'Ajustos del xat. */
+    /* Desplega cap a la dreta: el xebró passa a obert (aria-expanded; el gir, a la CSS) i es veu la
+       fila explícita d'Ajustos del xat. */
     fireEvent.click(botoTitol);
     expect(botoTitol.getAttribute('aria-expanded')).toBe('true');
-    expect(botoTitol.querySelector('.sdp-xat-titol-seccio__fletxa')?.textContent).toBe('◂');
+    expect(botoTitol.querySelectorAll('svg.lucide-chevron-down')).toHaveLength(1);
+
+    /* v1.2.28 · IDEA-441 · Obert en ample, la fila «💬 Xats» porta el [|<] germà en la llengua de la
+       barra CONTROL, amb nom propi (section.xat.rail.plega) i el mateix title, i cap botó dins d'un altre. */
+    const plega = within(sidebar).getByRole('button', { name: plegaEsperat });
+    expect(plega.getAttribute('title')).toBe(plegaEsperat);
+    expect(plega.parentElement.classList.contains('sdp-xat-rail-fila-xats')).toBe(true);
+    expect(plega.previousElementSibling.classList.contains('sdp-workspace-nav-item')).toBe(true);
+    expect(plega.querySelector('svg.lucide-panel-left-close')).toBeTruthy();
+    expect(sidebar.querySelector('button button')).toBeNull();
 
     const botoAjustos = within(sidebar).getByRole('button', { name: ajustosEsperat });
     fireEvent.click(botoAjustos);
     expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  /* v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · El [|<] de la fila «💬 Xats» fa el que el
+     de la barra CONTROL: plega el rail (i ho recorda, com el títol). Plegat, desapareix i queda
+     només la bafarada; el focus passa al títol «Xats», que el torna a obrir. */
+  test('IDEA-441 · el [|<] germà de «Xats» plega el rail, ho recorda i torna el focus al títol', async () => {
+    setVal(CLAU_RAIL, 'obert');
+    desaColumnaPlegada('xat', 'left', false);
+    render(<ArbreAmbIdentitats />);
+    const sidebar = document.getElementById('app-grid-sidebar');
+    const botoTitol = document.querySelector('#app-grid-list .sdp-xat-titol-seccio');
+    expect(botoTitol.getAttribute('aria-expanded')).toBe('true');
+
+    const fila = sidebar.querySelector('.sdp-xat-rail-fila-xats');
+    const plega = within(fila).getByRole('button', { name: 'Plegar el menú dels xats' });
+    expect([...fila.children]).toEqual([within(fila).getByRole('button', { name: 'Xats' }), plega]);
+    plega.focus();
+    fireEvent.click(plega);
+
+    expect(botoTitol.getAttribute('aria-expanded')).toBe('false');
+    expect(sidebar.querySelector('.sdp-xat-rail-plega')).toBeNull();
+    const bafarada = within(sidebar.querySelector('nav.sdp-workspace-rail')).getByRole('button', { name: 'Xats' });
+    expect(bafarada.querySelector('svg.lucide-message-circle')).toBeTruthy();
+    /* IDEA-441b (ordre del Mestre 261128_2116) · Plegada, la cel·la 💬 és la fila «Xats» del rail
+       plegat (58 px, sense marcador): una sola cel·la, la bafarada, i cap [|<]. */
+    const filaPlegada = sidebar.querySelector('.sdp-xat-rail-fila-xats');
+    expect(filaPlegada.closest('nav.sdp-workspace-rail')).not.toBeNull();
+    expect([...filaPlegada.children]).toEqual([bafarada]);
+    expect(bafarada.classList.contains('sdp-workspace-rail__boto')).toBe(true);
+    expect(sidebar.querySelector('svg.lucide-panel-left-close')).toBeNull();
+    /* Es recorda com el plec del títol (ClosCaXat.alterna). */
+    expect(getVal(CLAU_RAIL)).toBe('plegat');
+    expect(columnaPlegadaDe('xat', 'left')).toBe(true);
+    await waitFor(() => expect(document.activeElement).toBe(botoTitol));
+
+    /* El títol el torna a obrir i el [|<] hi torna. */
+    fireEvent.click(botoTitol);
+    expect(within(sidebar).getByRole('button', { name: 'Plegar el menú dels xats' })).toBeTruthy();
   });
 
   test('el peu esquerre mostra la identitat activa i obri «Amb qui actues?» commutant entre Javi, Sóc de Poble i El Rentonar', () => {

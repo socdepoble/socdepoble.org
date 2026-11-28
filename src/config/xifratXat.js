@@ -20,7 +20,6 @@ export const IAIA_UUID = '11111111-1a1a-0000-0000-000000000000';
 export const E2EE_ACTIU_PER_DEFECTE = false;
 
 export const DATA_TOPALL_F2C = '2027-01-15T00:00:00.000Z';
-export const DATA_TOPALL_F3 = '2027-03-01T00:00:00.000Z';
 
 export const ORIGEN_CONFIANCA = Object.freeze({
   web: 'https://socdepoble.org',

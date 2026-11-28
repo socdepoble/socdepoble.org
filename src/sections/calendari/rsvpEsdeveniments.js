@@ -279,11 +279,6 @@ export function detectaSolapamentsRsvp(
   });
 }
 
-export function useRsvpEsdeveniment(item, idParticipant = 'navegador-local') {
-  const magatzem = useSyncExternalStore(subscriuMagatzem, llegeixMagatzem, llegeixMagatzem);
-  return llegeixRsvpEsdeveniment(item, idParticipant, magatzem);
-}
-
 export function useMagatzemRsvpEsdeveniments() {
   return useSyncExternalStore(subscriuMagatzem, llegeixMagatzem, llegeixMagatzem);
 }

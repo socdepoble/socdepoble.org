@@ -23,11 +23,11 @@
     },
     {
       "path": "src/data/activitypub.js",
-      "sha256": "8a4cb1a677b71a89ffb85a542e68dab0df15bbaf0b0c6d6509db45ee6c057194"
+      "sha256": "3a074a2916cf4f1464c4ee9b075fa346a203f23e6266de92d5786ecb554cac9a"
     },
     {
       "path": "src/data/contracte.js",
-      "sha256": "fb0ec11b0f9ce982c9faa0a29c27fcc71a4809f28a9033e4991996c2d4d3a85c"
+      "sha256": "b5656895fc04ffa967cae2750030ec564d81249a4310ad92d9b164e8e7acb172"
     },
     {
       "path": "src/data/contracteAvisos.js",

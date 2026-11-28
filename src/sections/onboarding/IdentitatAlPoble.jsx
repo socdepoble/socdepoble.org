@@ -59,7 +59,6 @@ export const ETIQUETA_USUARI = TEXTOS_IDENTITAT_AL_POBLE.etiquetaUsuari[1];
 export const ETIQUETA_POBLE = TEXTOS_IDENTITAT_AL_POBLE.etiquetaPoble[1];
 export const ETIQUETA_DESA_USUARI = TEXTOS_IDENTITAT_AL_POBLE.etiquetaDesaUsuari[1];
 export const AJUDA_USUARI = TEXTOS_IDENTITAT_AL_POBLE.ajudaUsuari[1];
-export const AJUDA_POBLE = TEXTOS_IDENTITAT_AL_POBLE.ajudaPoble[1];
 export const TEXT_DESAT = TEXTOS_IDENTITAT_AL_POBLE.desat[1];
 /* APP-D1 (pla 261029_0216, Pas 2) · El servidor encara no té 2610282100: la
    RPC de l'identificador (NO-DISPONIBLE) o una columna del poble

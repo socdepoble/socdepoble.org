@@ -254,19 +254,6 @@ let activa = null; // { cancela(codi) } de la locució en curs
 let puntFixat;
 let preparacioImplicit = null;
 const sessions = new Set();
-const oientsEstat = new Set();
-
-function notificaEstat() {
-  const parlant = activa !== null;
-  for (const oient of oientsEstat) oient(parlant);
-}
-
-/** Subscriu canvis en l'estat `estaParlant()` (útil per a sincronitzar menús i botons). */
-export function subscriuEstatVeu(oient) {
-  if (typeof oient !== 'function') return () => {};
-  oientsEstat.add(oient);
-  return () => { oientsEstat.delete(oient); };
-}
 
 const sintesi = () => (typeof window !== 'undefined' && window.speechSynthesis
   && typeof window.SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null);
@@ -311,7 +298,6 @@ export function estaParlant() {
 export function atura() {
   const actual = activa;
   activa = null;
-  if (actual) notificaEstat();
   actual?.cancela();
   preparacioImplicit?.sessio.tanca(); preparacioImplicit = null;
   // Sense propietari, només es cancel·la una cua nativa que encara existix.
@@ -521,14 +507,14 @@ export function creaSessioVeu({ idioma = 'ca', privat = false, signal, veu } = {
     signal?.removeEventListener('abort', enAvortar);
     sessions.delete(sessio); desubscriuPreferencia();
     if (preparacioImplicit?.sessio === sessio) preparacioImplicit = null;
-    if (activa === entrada) { activa = null; notificaEstat(); }
+    if (activa === entrada) activa = null;
   };
   const enAvortar = () => tanca();
   const viu = () => { if (tancada || control.signal.aborted) throw nouError(CODI_VEU_AVORTADA, 'Locució aturada.'); };
   const prenVeu = () => {
     viu();
     if (activa !== entrada) {
-      atura(); activa = entrada; notificaEstat();
+      atura(); activa = entrada;
     }
   };
   const passaAlNavegador = () => {

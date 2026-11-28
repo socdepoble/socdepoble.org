@@ -462,8 +462,6 @@ const CARRO = estructura({
 
 export const ESTRUCTURES = Object.freeze([POU, ALMASSERA, MOLI_HIDRAULIC, MOLI_ELECTRIC, FORN, CARBONERA, CUP, SENIA, CARRO]);
 
-export const IDS_ESTRUCTURES = Object.freeze(ESTRUCTURES.map((estructura) => estructura.id));
-
 /** L'estructura amb eixe id; sense coincidència, la primera. */
 export function estructuraPerId(id) {
   return ESTRUCTURES.find((estructura) => estructura.id === id) || ESTRUCTURES[0];

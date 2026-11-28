@@ -2723,14 +2723,6 @@ details[open] summary.accordion-header svg:last-child {
   line-height: 1.6;
 }
 
-.detail-content__img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  border-radius: var(--sdp-radi-m);
-  margin: var(--sdp-space-5) 0;
-}
-
 .devices-shell h3 {
   margin-top: 32px;
 }
@@ -3821,11 +3813,15 @@ details[open] summary.accordion-header svg:last-child {
      és el mateix gris que el fons i deixava l'entrada inactiva invisible; la
      mateixa tipografia posa sagnat i marge a li, que ací es neutralitzen
      (eren els 12px de coixí i de separació que desquadraven la graella). */
+  /* v1.2.28 · IDEA-441 (Gauntlet) · Una sola pista fitada a l'amplada del rail: sense ella, la pista
+     implícita prenia el min-content de la fila més llarga i, amb el rail estret (200–228 px), la
+     cel·la del [|<] quedava fora i no es podia clicar. Les etiquetes ja s'escurcen amb punts. */
   .sdp-xat-rail-llista {
     list-style: none;
     margin: 0;
     padding: 0 0 var(--sdp-space-2);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
     color: var(--sdp-crom-text);
   }
@@ -3835,6 +3831,54 @@ details[open] summary.accordion-header svg:last-child {
     gap: var(--sdp-space-4);
     padding: var(--sdp-space-2) var(--sdp-space-4);
     border-radius: 0;
+  }
+  /* v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · La fila «💬 Xats», la de dalt del rail
+     desplegat, fa var(--sdp-alt-accio), el mateix token que la barra CONTROL (layout.css,
+     .sidebar-control-btn i .sidebar-rail-toggle) i que la capçalera de la 2a columna
+     (app-grid-shell.css, .app-grid-col-header): les tres costures de baix cauen a la mateixa y
+     (amb var(--sdp-touch) quedava 10 px més amunt, mesurat a 1440×900). El botó de la fila
+     s'estira a l'alçada sencera i deixa a la dreta la cel·la del [|<] (.sdp-xat-rail-plega). Sense
+     el marcador blanc de 3px de la cel·la activa (T62b) en esta fila: era el filet vertical que
+     trencava la continuïtat amb la barra CONTROL. L'estat el diuen el blau de selecció,
+     aria-current i el títol de la 2a columna, que nomena la secció oberta. */
+  .sdp-xat .sdp-xat-rail-llista > .sdp-xat-rail-fila-xats {
+    display: flex;
+    align-items: stretch;
+    height: var(--sdp-alt-accio);
+  }
+  .sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-nav-item {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-nav-item[aria-current="page"]::before { content: none; }
+  /* v1.2.28 · IDEA-441b (ordre del Mestre 261128_2116) · El mateix quadrament amb el rail plegat: la
+     cel·la 💬 fa var(--sdp-alt-accio), com [⚙️] de CONTROL (layout.css) i la capçalera de la 2a
+     columna, amb la icona centrada, i sense el traç blanc del marcador. */
+  .sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-rail__boto { height: var(--sdp-alt-accio); }
+  .sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-rail__boto[aria-current="page"]::before { content: none; }
+  /* El [|<] de la fila: la cel·la de .sidebar-rail-toggle (var(--sdp-touch) d'ample i
+     var(--sdp-alt-accio) d'alt, la icona centrada i sense fons propi). Quan «Xats» és l'entrada
+     activa, la cel·la va del blau de selecció, com el desplegador d'una carpeta activa (T26.1),
+     i el blau arriba a la vora dreta del rail com abans. */
+  .sdp-xat-rail-plega {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--sdp-touch);
+    height: var(--sdp-alt-accio);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--sdp-crom-text);
+    cursor: pointer;
+  }
+  .sdp-xat-rail-plega:focus-visible { outline: 2px solid var(--sdp-crom-focus); outline-offset: -2px; }
+  .sdp-xat .sdp-xat-rail-fila-xats > .sdp-workspace-nav-item[aria-current="page"] + .sdp-xat-rail-plega {
+    background: var(--sdp-crom-seleccio-fons);
+    color: var(--sdp-crom-seleccio-text);
   }
   /* v1.2.23 · IDEA-327 v2 (ordre del Mestre 261123) · Fora les dos regles de la roda de «Menú»
      (.sdp-xat .app-grid-column--left .app-grid-col-header__plec): el rail ja no porta cap fila de
@@ -3908,12 +3952,20 @@ details[open] summary.accordion-header svg:last-child {
     .sdp-xat .sdp-xat-titol-seccio:hover { background: var(--sdp-crom-hover); }
   }
   .sdp-xat .sdp-xat-titol-seccio:focus-visible { outline: 2px solid var(--sdp-crom-focus); outline-offset: 2px; }
+  /* v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · La fletxa és el ChevronDown de 24 de
+     «Més» i «Comunitats» (.sdp-xat-rail-seccio__xebro), amb el mateix gir i la mateixa transició:
+     -90° (cap a la dreta) amb el rail plegat, cap avall obert. La cel·la és flex perquè el svg no
+     porte l'espai de la línia de text que portava el triangle. */
   .sdp-xat-titol-seccio__fletxa {
+    display: inline-flex;
+    align-items: center;
     flex: none;
     color: var(--sdp-crom-text-suau);
     font-size: var(--sdp-text-base);
     line-height: 1;
   }
+  .sdp-xat-titol-seccio__xebro { flex: none; transition: transform var(--sdp-t); }
+  .sdp-xat-titol-seccio[aria-expanded="false"] .sdp-xat-titol-seccio__xebro { transform: rotate(-90deg); }
   /* En estret i en mitjà el Xat no usa pestanyes de columna (ordre del
      Mestre, 260927 vesprada; des del MD, 261003, la closca ja no en pinta
      cap i la regla que les amagava ací s'ha retirat). Cada columna porta el
@@ -7121,6 +7173,12 @@ details[open] summary.accordion-header svg:last-child {
    semàntics. */
 @layer components {
   .sdp-telemetria {
+    display: block;
+    margin-block-start: var(--sdp-space-8);
+  }
+  /* v1.2.28 · EAA (kit Gemini T3) · La declaració d'accessibilitat ve després del tauler, dins del
+     cos de /legal: el mateix aire de dalt que la germana, perquè l'H3 no s'apegue a l'última targeta. */
+  .sdp-legal-eaa {
     display: block;
     margin-block-start: var(--sdp-space-8);
   }

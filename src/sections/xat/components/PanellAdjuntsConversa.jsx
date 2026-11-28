@@ -25,8 +25,6 @@ import { segmentaEnllacos } from '../enllacos.js';
 import { etiquetaLlista } from '../temps.js';
 import EnllacSegur from './EnllacSegur.jsx';
 
-export const PESTANYES_ADJUNTS_CONVERSA = Object.freeze(['media', 'enllacos', 'altres']);
-
 function esMissatgeCompartit(m) {
   if (!m || typeof m !== 'object') return false;
   if (m.esborrat || m.esborratAl || m.bloquejat || m.tipus === 'sistema') return false;

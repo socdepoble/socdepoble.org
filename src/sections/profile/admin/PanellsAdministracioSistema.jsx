@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Alerta, Boto, Camp, CampText, Carregant, Insignia } from '../../../components/PedraSeca/index.js';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Alerta, Boto, Camp, CampText, Insignia } from '../../../components/PedraSeca/index.js';
 import { Interruptor } from '../../../components/PedraSeca/organismes/formulari.jsx';
 import { useAppGrid } from '../../../components/layout/AppGridShell.jsx';
 import { carpetesAmagadesDe, desaCarpetaAmagada, subscriuCarpetesVisibles } from '../../../components/universal/workspace/carpetesVisibles.js';
@@ -24,8 +24,6 @@ import { adoptaFullDiferit } from '../../../config/fullDiferit.js';
    cada etiqueta que en porta una classe l'adopta abans de pintar amb este ref estable (clau literal per a la
    Porta Vocabulari i el tractor de fulls diferits). */
 const adoptaEstilsAdminTaxonomia = (node) => { if (node) adoptaFullDiferit(node, 'admin-taxonomia', cssAdminTaxonomia); };
-
-const BotiguesSistema = lazy(() => import('../../botigues/BotiguesSistema.jsx'));
 
 export const RUTA_FITXA_OPENDATA_ADMIN = '/control?fitxa=opendata';
 
@@ -79,10 +77,6 @@ export function BlocRestauracioOpenDataAdmin({ idioma = null }) {
       </div>
     </section>
   );
-}
-
-export function PanellBotiguesVerificadors() {
-  return <Suspense fallback={<Carregant etiqueta="Carregant botigues i verificadors…" />}><BotiguesSistema /></Suspense>;
 }
 
 /* La mostra de color es pinta per DOM (la propietat --sdp-crom-mostra només s'accepta si és un HEX6);

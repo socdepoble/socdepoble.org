@@ -61,6 +61,7 @@ const VIATGEN = [
 const ES_QUEDEN = [
   '.DS_Store',
   '.htaccess',
+  'SECURITY.md',
   'assets/.DS_Store',
   'auth/callback.html',
   'llms-full.txt',
@@ -149,7 +150,7 @@ test('sobre el public/ real: viatgen la Wiki (RAG, slugs), les fonts i els compo
     if (fs.existsSync(path.join(arrel, rel))) assert.ok(rels.includes(rel), rel);
   }
   assert.ok(rels.every((rel) => !rel.split('/').some((s) => s.startsWith('.'))), 'cap ocult');
-  assert.ok(rels.every((rel) => !['robots.txt', 'sitemap.xml', '_headers', '_redirects'].includes(rel) && !rel.startsWith('auth/')), 'res del servidor');
+  assert.ok(rels.every((rel) => !PROPIS_DEL_LLOC.arrel.includes(rel.split('/')[0])), 'res del servidor');
 });
 
 test('la llista d\'exclusions és curta, congelada i no toca els recursos de l\'app', () => {
@@ -161,7 +162,7 @@ test('la llista d\'exclusions és curta, congelada i no toca els recursos de l\'
   // O3-GEMINI-1 (261102) · _headers i _redirects: regles del domini per a Netlify/Cloudflare.
   // P0-CONSOLIDACIO-3-CATEDRES · md/: la còpia Markdown de la Wiki que enllaça llms.txt.
   // IDEA-384 · Corpus i CSS del prerender del domini; les contraproves de davall preserven els homònims interns de l'app.
-  assert.deepEqual([...PROPIS_DEL_LLOC.arrel].sort(), ['_headers', '_redirects', 'auth', 'enxufe', 'icona-app-192.png', 'icona-app-512.png',
+  assert.deepEqual([...PROPIS_DEL_LLOC.arrel].sort(), ['SECURITY.md', '_headers', '_redirects', 'auth', 'enxufe', 'icona-app-192.png', 'icona-app-512.png',
     'llms-full.txt', 'llms.txt', 'manifest.webmanifest', 'md', 'robots.txt', 'sitemap.xml', 'ssr-body.css', 'sw.js']);
   for (const rel of ['rag-index.json', 'slugIndex.json', 'assets', 'fonts', 'components']) {
     assert.ok(!PROPIS_DEL_LLOC.arrel.includes(rel), rel);
@@ -188,6 +189,7 @@ const ES_CONSERVEN = [
 const RESTES = [
   '.DS_Store',
   '.htaccess',
+  'SECURITY.md',
   'assets/.DS_Store',
   'assets/.vite/x.json',
   'assets/pages/01_chat/.keep',
@@ -201,6 +203,7 @@ const RESTES = [
 const RETIRATS = [
   '.DS_Store',
   '.htaccess',
+  'SECURITY.md',
   'assets/.DS_Store',
   'assets/.vite',
   'assets/pages/01_chat/.keep',

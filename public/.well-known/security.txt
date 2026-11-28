@@ -1,0 +1,5 @@
+Contact: mailto:socdepoble@socdepoble.org
+Expires: 2027-11-15T23:59:59Z
+Preferred-Languages: ca, es, en, eu, gl
+Canonical: https://socdepoble.org/.well-known/security.txt
+Policy: https://socdepoble.org/SECURITY.md

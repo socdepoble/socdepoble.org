@@ -486,9 +486,6 @@ export function campActiu(definicio, apunt) {
   return definicio.condicio.valors.includes(apunt?.[definicio.condicio.clau]);
 }
 
-/** Els camps propis d'un tipus que valen per a eixe apunt. */
-export const campsActius = (tipus, apunt) => (tipusDe(tipus)?.camps || []).filter((c) => campActiu(c, apunt));
-
 /** Els valors per defecte d'un apunt nou d'un tipus. */
 export function valorsPerDefecte(tipus) {
   const resultat = {};

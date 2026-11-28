@@ -37,11 +37,6 @@ import { terminiPresentacio } from './impostos.js';
 export const ETIQUETA_NO_VERIFICAT = '[NO VERIFICAT] estimació per a revisar amb la gestoria';
 /** Els tractaments de l'IVA d'una operació. */
 export const TRACTAMENTS = Object.freeze(['interior', 'isp-intracomunitari', 'isp-extracomunitari', 'exempt', 'sense-iva']);
-/** Els codis dels avisos de la simulació. */
-export const CODIS_SIMULACIO = Object.freeze([
-  'SENSE_DADES', 'MODEL_349', 'ROI', 'DES_DEL_BANC', 'T4_A_COMPENSAR', 'PARAMETRES_D_UN_ALTRE_ANY', 'ANY_INCOMPLET',
-  'SENSE_MINORACIO', 'TRIMESTRE_PARCIAL', 'ACUMULAT_INCOMPLET'
-]);
 /** Les cobertures d'un trimestre pels extractes del banc. */
 export const COBERTURES = Object.freeze(['completa', 'parcial', 'cap']);
 const coberturaValida = (c) => (COBERTURES.includes(c) ? c : null);

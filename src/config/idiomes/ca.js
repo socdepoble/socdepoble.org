@@ -2417,6 +2417,7 @@ export default {
   'section.xat.rail.xats': 'Xats',
   'section.xat.rail.novetats': 'Novetats',
   'section.xat.rail.comunitats': 'Comunitats',
+  'section.xat.rail.plega': 'Plegar el menú dels xats',
   'section.xat.rail.telefonades': 'Telefonades',
   'section.xat.rail.multimedia': 'Contingut multimèdia',
   'section.xat.rail.destacats': 'Destacats',

@@ -365,6 +365,303 @@ const enllacIntern = (ruta, text) => `<a href="${ruta}">${text}</a>`;
    del Mestre. La política de privacitat continua en la 2.5 (VERSIO_POLITICA_PRIVACITAT; la 2.6 de 2611080440 no
    està aplicada) i encara no descriu «Amaga el lloc» ni els adjunts del Xat (legalContent.js): posar-la al dia és una
    decisió del Mestre pendent, i la crònica ho diu. */
+/* v1.2.28 · build 31 · WP 1.1.35 (directiva del Mestre IDEA-442 b, 28-11-2026) · Crònica d'obertura de /versions en les
+   cinc llengües per a la v1.2.28, feta només amb els fets de la directiva: les 149 receptes amb escandall a 4 racions, el
+   Calendari en lloc de l'Agenda i dels Esdeveniments, la declaració d'accessibilitat a /legal, la IAIA que diu que és una
+   IA (art. 50), el llapis i els selectors de les barres, les dates i els recomptes vius, l'Herbari ordenat, la
+   benvinguda, els Xats i CONTROL, la moderació que falla tancada, el Registre de canvis de /disseny sencer, el connector
+   1.1.35 (traductor amb testimoni i límit), security.txt i SECURITY.md, la memòria fora de línia de 2.400 fitxers i les
+   correccions del Xat, del traductor, dels 54 enllaços i de la candidatura a NLnet. El paràgraf de límits diu el
+   compliment parcial, la Facturació encara sense xifrar i els avisos del basc i de l'alemany. Com el de la v1.2.27, el
+   paràgraf de l'abast parla del llançament coordinat (WordPress.org i botigues amb el build 31).
+   Rotació IDEA-332: R32.42 i R32.43 passen intactes a pageContent.versionsHistoric.js perquè Nivell 1 conserve <= 5 fites.
+   Revisió adversarial (28-11-2026), contrastada amb el codi: la barra de Pobles diu les píndoles reals del Mur i la barra
+   Xarxa de Pobles · Demografia (SubnavigacioPoblesIGent.jsx); el Banc de Llavors és un llibre del mateix Espai de Treball
+   que l'Herbari (BancLlavorsWorkspaceSection.jsx); la moderació és el record dels bloquejos confirmats al dispositiu
+   (ModeracioContext.jsx, bloquejosAlDispositiu.js); la Safata depén de la migració 143, NO aplicada (supabase/README.md),
+   dita sense argot al paràgraf de límits; el Calendari reanomena la pestanya «Agenda» dels perfils i conserva la vista
+   «Agenda» i el filtre «Esdeveniments» a /calendari; la pestanya «Sóc de Poble» del Mur només canvia d'adreça
+   (/mur?filtre=socdepoble); els 54 enllaços portaven a pàgines vives però equivocades (/perfil, /anima); la meta CSP de la
+   pàgina publicada perd l'origen local (tooling/vite/csp-produccio-html.mjs), la capçalera de Firebase ja no en tenia; la
+   cerca d'emojis va fallar i es va corregir dins de la mateixa v1.2.28 (b72086f40), i per això no hi consta. */
+export const FITA_V1228 = {
+  "ca": [
+    "28 de novembre de 2026 · Les 149 receptes amb escandall, el Calendari en lloc de l’Agenda i un Xat que ja no et fa perdre el lloc",
+    "Esta entrega de <strong>Sóc de Poble</strong> maqueta les <strong>149 receptes</strong> del llibre amb un <strong>escandall automàtic</strong>, posa el <strong>Calendari</strong> on deia «Agenda», fa que la <strong>IAIA</strong> diga clarament que parles amb un <strong>sistema d’intel·ligència artificial</strong> i porta la <strong>declaració d’accessibilitat</strong> a la pàgina legal.",
+    "La <strong>web</strong> passa a la <strong>versió 1.2.28</strong> i el <strong>connector de WordPress</strong> passa a la <strong>1.1.35</strong>, publicat a <strong>WordPress.org</strong>; les <strong>aplicacions de les botigues</strong> passen en este lliurament a la <strong>versió 1.2.28 (build 31)</strong>.",
+    "La versió diu clarament els seus <strong>límits</strong>: la <strong>declaració d’accessibilitat</strong> reconeix un <strong>compliment parcial</strong>, Facturació avisa en pantalla que el <strong>perfil fiscal</strong> i les factures encara <strong>no es guarden xifrats</strong>, el traductor avisa honestament de les limitacions del <strong>basc i de l’alemany</strong>, i la pestanya «Missatges i perfils» de la Safata de denúncies depén d’una <strong>actualització del servidor</strong> que esta crònica no dona per feta.",
+    [
+      "Novetat · Les 149 receptes del llibre, amb escandall i el teu preu",
+      "A <a href=\"/page/receptes\">Receptes</a>, les <strong>149 receptes del llibre</strong> es lligen amb <strong>maquetació editorial</strong> i porten un <strong>escandall automàtic</strong> per a <strong>4 racions</strong>; el <strong>preu propi</strong> que hi poses es guarda <strong>només al teu dispositiu</strong>, i el <strong>catàleg del rebost</strong> s’ha ampliat."
+    ],
+    [
+      "Novetat · El Calendari, en lloc de l’Agenda i dels Esdeveniments",
+      "El <a href=\"/calendari\">Calendari</a> substituïx l’<strong>Agenda</strong> i els <strong>Esdeveniments</strong>: les <strong>adreces d’abans</strong> hi porten i la pestanya <strong>«Agenda»</strong> del <strong>peu dels perfils</strong> passa a dir-se <strong>«Calendari»</strong>; dins del Calendari, «Agenda» continua sent una de les <strong>vistes</strong> i «Esdeveniments», el filtre dels actes."
+    ],
+    [
+      "Novetat · La declaració d’accessibilitat i una IAIA que diu que és una IA",
+      "La pàgina <a href=\"/legal\">Legal i privacitat</a> incorpora la <strong>declaració d’accessibilitat</strong> segons la <strong>Llei Europea d’Accessibilitat</strong>, amb el <strong>compliment parcial</strong>, les <strong>mesures</strong> i <strong>com reclamar</strong>; i la <strong>IAIA</strong> diu clarament que parles amb un <strong>sistema d’intel·ligència artificial</strong>, no amb una persona, segons l’article 50 de la llei europea d’intel·ligència artificial."
+    ],
+    [
+      "Millora · El llapis d’editar i els selectors de Pobles i dels perfils",
+      "A les <strong>fitxes</strong>, el <strong>llapis ✏️</strong> per a editar va a la <strong>barra blava</strong>, al costat de <strong>CONNECTAR</strong>; la barra de <a href=\"/pobles\">Pobles</a> porta les mateixes píndoles que el Mur, <strong>Pobles · Gent · Grups · Empreses · Entitats</strong>, i, davall, <strong>Xarxa de Pobles · Demografia</strong>; el peu dels perfils públics porta el selector <strong>Publicat · Gent connectada · Entitats · Pobles</strong>."
+    ],
+    [
+      "Millora · Dates i recomptes vius al Mur, al Mercat i a Multimèdia",
+      "La <strong>barra taronja</strong> de més pàgines i de <a href=\"/multimedia\">Multimèdia</a> diu l’<strong>hora i la data reals</strong> de l’<strong>última publicació</strong>; el títol del <a href=\"/mur\">Mur</a> i del <a href=\"/mercat\">Mercat</a> diu el <strong>nombre viu</strong> de <strong>publicacions</strong>, i la pestanya <strong>«Sóc de Poble»</strong> del Mur passa a una <strong>adreça nova</strong>, on també porten els enllaços d’abans."
+    ],
+    [
+      "Millora · L’Herbari ordena els seus llibres",
+      "A <a href=\"/page/herbari\">l’Herbari</a>, el <strong>Banc de Llavors</strong> passa a ser un <strong>llibre</strong> del mateix <strong>Espai de Treball</strong> que l’Herbari, <strong>Rutes de poble</strong> passa a ser un <strong>catàleg</strong> i <strong>Arbres Monumentals</strong> queda <strong>unificat</strong>."
+    ],
+    [
+      "Millora · Benvinguda, Xats i CONTROL, més clars",
+      "A la benvinguda, el botó <strong>«Idioma»</strong> va just damunt d’<strong>«Entrar»</strong> i la capçalera del <a href=\"/xat\">Xat</a> ja no repetix la <strong>icona</strong>; la fila <strong>«💬 Xats»</strong> s’alinea amb <strong>CONTROL</strong>, té un botó per a plegar el menú dels xats, i el títol «Xats» porta la mateixa fletxa que «Més» i «Comunitats», i la barra CONTROL ja no porta l’enllaç «Idioma», que es tria al Xat, a l’accés i a la icona d’usuari, i mostra la <strong>versió</strong> damunt de <strong>«Legal i privacitat»</strong>."
+    ],
+    [
+      "Millora · La Safata de denúncies i els teus bloquejos, des del primer moment",
+      "Per a qui modera, la <strong>Safata de denúncies</strong> estrena la pestanya <strong>«Missatges i perfils»</strong>. I si has <strong>bloquejat algú</strong>, el Xat <strong>no en mostra els missatges</strong> ni en obrir l’aplicació, mentre la <strong>llista de bloquejos</strong> arriba o si falla: amb la <strong>sessió oberta</strong>, este dispositiu <strong>recorda els bloquejos confirmats</strong>, i els oblida quan ixes."
+    ],
+    [
+      "Millora · El Registre de canvis de Disseny, sense cap salt",
+      "El <strong>Registre de canvis</strong> de <a href=\"/disseny\">Disseny</a> torna a tindre la <strong>v1.2.26</strong> i queda <strong>sencer</strong>, sense <strong>cap salt de versió</strong>; a les <strong>llistes</strong>, els <strong>pics</strong> queden <strong>3 px</strong> més separats del text."
+    ],
+    [
+      "Millora · Un connector de WordPress més segur i un canal públic per als avisos de seguretat",
+      "El <strong>traductor del connector</strong> de WordPress només accepta peticions del <strong>mateix lloc</strong>, amb un <strong>testimoni de seguretat</strong> i un límit de peticions; Sóc de Poble publica <strong>security.txt</strong> i <strong>SECURITY.md</strong> per als avisos de seguretat, la pàgina publicada ja no porta cap <strong>adreça local</strong> en la seua política de seguretat de contingut (la que envia el servidor ja no en portava) i l’aplicació guarda fins a <strong>2.400 fitxers</strong> en la memòria fora de línia."
+    ],
+    [
+      "Correcció · El Xat ja no et fa perdre el lloc",
+      "Al <a href=\"/xat\">Xat</a>, la <strong>cerca dins de la conversa</strong> ja no salta ni et trau de la <strong>casella</strong>; les <strong>reaccions</strong> mostren el que diu el <strong>servidor</strong>, un missatge teu d’un <strong>altre aparell</strong> ja no t’arrossega al final, el que carrega per damunt ja no empeny el que llegixes a l’<strong>iPhone</strong> i les <strong>marques de la llista</strong> ja no tornen enrere."
+    ],
+    [
+      "Correcció · Traductor, enllaços i candidatura a NLnet",
+      "Amb el <strong>traductor</strong>, el <strong>gallec</strong> ix sense <strong>marques estranyes</strong>, i el basc i l’alemany avisen honestament de les seues limitacions; <strong>54 enllaços interns</strong> que portaven a una <strong>pàgina equivocada</strong> (al directori en lloc del teu perfil, o a «L’Ànima de la IAIA» en lloc de la fitxa de la IAIA) ara porten al <strong>lloc correcte</strong>, i la IAIA i el panell d’administració diuen que la candidatura a <strong>NLnet</strong> està resolta i sense finançament."
+    ]
+  ],
+  "es": [
+    "28 de noviembre de 2026 · Las 149 recetas con escandallo, el Calendario en lugar de la Agenda y un Chat que ya no te hace perder el sitio",
+    "Esta entrega de <strong>Sóc de Poble</strong> maqueta las <strong>149 recetas</strong> del libro con un <strong>escandallo automático</strong>, pone el <strong>Calendario</strong> donde decía «Agenda», hace que la <strong>IAIA</strong> diga claramente que hablas con un <strong>sistema de inteligencia artificial</strong> y lleva la <strong>declaración de accesibilidad</strong> a la página legal.",
+    "La <strong>web</strong> pasa a la <strong>versión 1.2.28</strong> y el <strong>conector de WordPress</strong> pasa a la <strong>1.1.35</strong>, publicado en <strong>WordPress.org</strong>; las <strong>aplicaciones de las tiendas</strong> pasan en esta entrega a la <strong>versión 1.2.28 (build 31)</strong>.",
+    "La versión dice claramente sus <strong>límites</strong>: la <strong>declaración de accesibilidad</strong> reconoce un <strong>cumplimiento parcial</strong>, Facturación avisa en pantalla de que el <strong>perfil fiscal</strong> y las facturas todavía <strong>no se guardan cifrados</strong>, el traductor avisa honestamente de las limitaciones del <strong>euskera y del alemán</strong>, y la pestaña «Mensajes y perfiles» de la Bandeja de denuncias depende de una <strong>actualización del servidor</strong> que esta crónica no da por hecha.",
+    [
+      "Novedad · Las 149 recetas del libro, con escandallo y tu precio",
+      "En <a href=\"/page/receptes\">Recetas</a>, las <strong>149 recetas del libro</strong> se leen con <strong>maquetación editorial</strong> y llevan un <strong>escandallo automático</strong> para <strong>4 raciones</strong>; el <strong>precio propio</strong> que pones se guarda <strong>solo en tu dispositivo</strong>, y el <strong>catálogo de la despensa</strong> se ha ampliado."
+    ],
+    [
+      "Novedad · El Calendario, en lugar de la Agenda y de los Eventos",
+      "El <a href=\"/calendari\">Calendario</a> sustituye a la <strong>Agenda</strong> y a los <strong>Eventos</strong>: las <strong>direcciones de antes</strong> llevan a él y la pestaña <strong>«Agenda»</strong> del <strong>pie de los perfiles</strong> pasa a llamarse <strong>«Calendario»</strong>; dentro del Calendario, «Agenda» sigue siendo una de las <strong>vistas</strong> y «Eventos», el filtro de los actos."
+    ],
+    [
+      "Novedad · La declaración de accesibilidad y una IAIA que dice que es una IA",
+      "La página <a href=\"/legal\">Legal y privacidad</a> incorpora la <strong>declaración de accesibilidad</strong> según la <strong>Ley Europea de Accesibilidad</strong>, con el <strong>cumplimiento parcial</strong>, las <strong>medidas</strong> y <strong>cómo reclamar</strong>; y la <strong>IAIA</strong> dice claramente que hablas con un <strong>sistema de inteligencia artificial</strong>, no con una persona, según el artículo 50 de la ley europea de inteligencia artificial."
+    ],
+    [
+      "Mejora · El lápiz de editar y los selectores de Pueblos y de los perfiles",
+      "En las <strong>fichas</strong>, el <strong>lápiz ✏️</strong> para editar va en la <strong>barra azul</strong>, junto a <strong>CONECTAR</strong>; la barra de <a href=\"/pobles\">Pueblos</a> lleva las mismas píldoras que el Muro, <strong>Pueblos · Gente · Grupos · Empresas · Entidades</strong>, y, debajo, <strong>Red de Pueblos · Demografía</strong>; el pie de los perfiles públicos lleva el selector <strong>Publicado · Gente conectada · Entidades · Pueblos</strong>."
+    ],
+    [
+      "Mejora · Fechas y recuentos vivos en el Muro, el Mercado y Multimedia",
+      "La <strong>barra naranja</strong> de más páginas y de <a href=\"/multimedia\">Multimedia</a> dice la <strong>hora y la fecha reales</strong> de la <strong>última publicación</strong>; el título del <a href=\"/mur\">Muro</a> y del <a href=\"/mercat\">Mercado</a> dice el <strong>número vivo</strong> de <strong>publicaciones</strong>, y la pestaña <strong>«Sóc de Poble»</strong> del Muro pasa a una <strong>dirección nueva</strong>, adonde también llevan los enlaces de antes."
+    ],
+    [
+      "Mejora · El Herbario ordena sus libros",
+      "En el <a href=\"/page/herbari\">Herbario</a>, el <strong>Banco de Semillas</strong> pasa a ser un <strong>libro</strong> del mismo <strong>Espacio de Trabajo</strong> que el Herbario, <strong>Rutas de pueblo</strong> pasa a ser un <strong>catálogo</strong> y <strong>Árboles Monumentales</strong> queda <strong>unificado</strong>."
+    ],
+    [
+      "Mejora · Bienvenida, Chats y CONTROL, más claros",
+      "En la bienvenida, el botón <strong>«Idioma»</strong> va justo encima de <strong>«Entrar»</strong> y la cabecera del <a href=\"/xat\">Chat</a> ya no repite el <strong>icono</strong>; la fila <strong>«💬 Chats»</strong> se alinea con <strong>CONTROL</strong>, tiene un botón para plegar el menú de los chats, y el título «Chats» lleva la misma flecha que «Más» y «Comunidades», y la barra CONTROL ya no lleva el enlace «Idioma», que se elige en el Chat, en el acceso y en el icono de usuario, y muestra la <strong>versión</strong> encima de <strong>«Legal y privacidad»</strong>."
+    ],
+    [
+      "Mejora · La Bandeja de denuncias y tus bloqueos, desde el primer momento",
+      "Para quien modera, la <strong>Bandeja de denuncias</strong> estrena la pestaña <strong>«Mensajes y perfiles»</strong>. Y si has <strong>bloqueado a alguien</strong>, el Chat <strong>no muestra sus mensajes</strong> ni al abrir la aplicación, mientras la <strong>lista de bloqueos</strong> llega o si falla: con la <strong>sesión abierta</strong>, este dispositivo <strong>recuerda los bloqueos confirmados</strong>, y los olvida cuando sales."
+    ],
+    [
+      "Mejora · El Registro de cambios de Diseño, sin ningún salto",
+      "El <strong>Registro de cambios</strong> de <a href=\"/disseny\">Diseño</a> vuelve a tener la <strong>v1.2.26</strong> y queda <strong>completo</strong>, sin <strong>ningún salto de versión</strong>; en las <strong>listas</strong>, las <strong>viñetas</strong> quedan <strong>3 px</strong> más separadas del texto."
+    ],
+    [
+      "Mejora · Un conector de WordPress más seguro y un canal público para los avisos de seguridad",
+      "El <strong>traductor del conector</strong> de WordPress solo acepta peticiones del <strong>mismo sitio</strong>, con un <strong>testigo de seguridad</strong> y un límite de peticiones; Sóc de Poble publica <strong>security.txt</strong> y <strong>SECURITY.md</strong> para los avisos de seguridad, la página publicada ya no lleva ninguna <strong>dirección local</strong> en su política de seguridad de contenido (la que envía el servidor ya no llevaba ninguna) y la aplicación guarda hasta <strong>2.400 archivos</strong> en la memoria sin conexión."
+    ],
+    [
+      "Corrección · El Chat ya no te hace perder el sitio",
+      "En el <a href=\"/xat\">Chat</a>, la <strong>búsqueda dentro de la conversación</strong> ya no salta ni te saca de la <strong>casilla</strong>; las <strong>reacciones</strong> muestran lo que dice el <strong>servidor</strong>, un mensaje tuyo de <strong>otro aparato</strong> ya no te arrastra al final, lo que carga por encima ya no empuja lo que lees en el <strong>iPhone</strong> y las <strong>marcas de la lista</strong> ya no vuelven atrás."
+    ],
+    [
+      "Corrección · Traductor, enlaces y candidatura a NLnet",
+      "Con el <strong>traductor</strong>, el <strong>gallego</strong> sale sin <strong>marcas extrañas</strong>, y el euskera y el alemán avisan honestamente de sus limitaciones; <strong>54 enlaces internos</strong> que llevaban a una <strong>página equivocada</strong> (al directorio en lugar de tu perfil, o a «El Alma de la IAIA» en lugar de la ficha de la IAIA) ahora llevan al <strong>lugar correcto</strong>, y la IAIA y el panel de administración dicen que la candidatura a <strong>NLnet</strong> está resuelta y sin financiación."
+    ]
+  ],
+  "en": [
+    "28 November 2026 · The 149 recipes with costing, the Calendar instead of the Agenda and a Chat that no longer loses your place",
+    "This release of <strong>Sóc de Poble</strong> lays out the book’s <strong>149 recipes</strong> with <strong>automatic costing</strong>, puts the <strong>Calendar</strong> where «Agenda» used to be, makes the <strong>IAIA</strong> clearly say you are talking to an <strong>artificial intelligence system</strong> and brings the <strong>accessibility statement</strong> to the legal page.",
+    "The <strong>website</strong> moves to <strong>version 1.2.28</strong> and the <strong>WordPress plugin</strong> moves to <strong>1.1.35</strong>, published on <strong>WordPress.org</strong>; the <strong>store apps</strong> move in this release to <strong>version 1.2.28 (build 31)</strong>.",
+    "This version states its <strong>limits</strong> plainly: the <strong>accessibility statement</strong> acknowledges <strong>partial compliance</strong>, Invoicing warns on screen that the <strong>tax profile</strong> and invoices are <strong>not yet stored encrypted</strong>, the translator honestly warns about the limitations of <strong>Basque and German</strong>, and the «Messages and profiles» tab of the Reports tray depends on a <strong>server update</strong> that this chronicle does not take for granted.",
+    [
+      "New · The book’s 149 recipes, with costing and your own price",
+      "In <a href=\"/page/receptes\">Recipes</a>, the book’s <strong>149 recipes</strong> come with an <strong>editorial layout</strong> and <strong>automatic costing</strong> for <strong>4 servings</strong>; <strong>your own price</strong> is saved <strong>only on your device</strong>, and the <strong>pantry catalogue</strong> has been expanded."
+    ],
+    [
+      "New · The Calendar, instead of the Agenda and Events",
+      "The <a href=\"/calendari\">Calendar</a> replaces the <strong>Agenda</strong> and <strong>Events</strong>: the <strong>old addresses</strong> lead to it and the <strong>«Agenda»</strong> tab at the <strong>foot of profiles</strong> is now called <strong>«Calendar»</strong>; inside the Calendar, «Schedule» is still one of the <strong>views</strong> and «Events» is the filter for events."
+    ],
+    [
+      "New · The accessibility statement and an IAIA that says it is an AI",
+      "The <a href=\"/legal\">Legal &amp; privacy</a> page now includes the <strong>accessibility statement</strong> under the <strong>European Accessibility Act</strong>, with <strong>partial compliance</strong>, the <strong>measures</strong> and <strong>how to complain</strong>; and the <strong>IAIA</strong> clearly says you are talking to an <strong>artificial intelligence system</strong>, not a person, under article 50 of the EU AI Act."
+    ],
+    [
+      "Improvement · The edit pencil and the Towns and profile selectors",
+      "On the <strong>records</strong>, the <strong>✏️ pencil</strong> for editing sits on the <strong>blue bar</strong>, next to <strong>CONNECT</strong>; the <a href=\"/pobles\">Towns</a> bar carries the same pills as the Wall, <strong>Towns · People · Groups · Businesses · Entities</strong>, and, below them, <strong>Network of Towns · Demographics</strong>; the foot of public profiles carries the <strong>Published · Connected people · Entities · Towns</strong> selector."
+    ],
+    [
+      "Improvement · Live dates and counts on the Wall, the Market and Media",
+      "The <strong>orange bar</strong> of more pages and of <a href=\"/multimedia\">Media</a> shows the <strong>real time and date</strong> of the <strong>latest post</strong>; the title of the <a href=\"/mur\">Wall</a> and the <a href=\"/mercat\">Market</a> gives the <strong>live number</strong> of <strong>posts</strong>, and the Wall’s <strong>«Sóc de Poble»</strong> tab moves to a <strong>new address</strong>, where the old links also lead."
+    ],
+    [
+      "Improvement · The Herbarium puts its books in order",
+      "In the <a href=\"/page/herbari\">Herbarium</a>, the <strong>Seed Bank</strong> becomes a <strong>book</strong> in the same <strong>Workspace</strong> as the Herbarium, <strong>Village routes</strong> becomes a <strong>catalogue</strong> and <strong>Monumental Trees</strong> is <strong>unified</strong>."
+    ],
+    [
+      "Improvement · A clearer welcome, Chats and CONTROL",
+      "On the welcome screen, the <strong>«Language»</strong> button sits just above <strong>«Sign in»</strong> and the <a href=\"/xat\">Chat</a> header no longer repeats the <strong>icon</strong>; the <strong>«💬 Chats»</strong> row lines up with <strong>CONTROL</strong>, has a button to fold the chats menu, and the «Chats» title carries the same arrow as «More» and «Communities», and the CONTROL bar no longer carries the «Language» link, which is chosen in the Chat, at sign-in and on the user icon, and shows the <strong>version</strong> above <strong>«Legal &amp; privacy»</strong>."
+    ],
+    [
+      "Improvement · The Reports tray and your blocks, from the very first moment",
+      "For moderators, the <strong>Reports tray</strong> adds a <strong>«Messages and profiles»</strong> tab. And if you have <strong>blocked someone</strong>, the Chat <strong>does not show their messages</strong>, not even when the app opens, while the <strong>list of blocks</strong> arrives or if it fails: with your <strong>session open</strong>, this device <strong>remembers the confirmed blocks</strong>, and forgets them when you sign out."
+    ],
+    [
+      "Improvement · The Design changelog, with no gaps",
+      "The <strong>Changelog</strong> in <a href=\"/disseny\">Design</a> has <strong>v1.2.26</strong> back and is <strong>complete</strong>, with <strong>no version gap</strong>; in <strong>lists</strong>, the <strong>bullets</strong> sit <strong>3 px</strong> further from the text."
+    ],
+    [
+      "Improvement · A safer WordPress plugin and a public channel for security reports",
+      "The <strong>plugin’s translator</strong> for WordPress only accepts requests from the <strong>same site</strong>, with a <strong>security token</strong> and a request limit; Sóc de Poble publishes <strong>security.txt</strong> and <strong>SECURITY.md</strong> for security reports, the published page no longer carries any <strong>local address</strong> in its content security policy (the one the server sends already had none) and the app keeps up to <strong>2,400 files</strong> in its offline memory."
+    ],
+    [
+      "Fix · The Chat no longer loses your place",
+      "In the <a href=\"/xat\">Chat</a>, <strong>searching within a conversation</strong> no longer jumps or kicks you out of the <strong>search box</strong>; <strong>reactions</strong> show what the <strong>server</strong> says, a message of yours from <strong>another device</strong> no longer drags you to the bottom, content loading above no longer pushes what you are reading on <strong>iPhone</strong> and the <strong>marks in the list</strong> no longer go backwards."
+    ],
+    [
+      "Fix · Translator, links and the NLnet application",
+      "With the <strong>translator</strong>, <strong>Galician</strong> comes out without <strong>strange marks</strong>, and Basque and German honestly warn about their limitations; <strong>54 internal links</strong> that led to the <strong>wrong page</strong> (the directory instead of your profile, or «The Soul of IAIA» instead of the IAIA’s own page) now lead to the <strong>right place</strong>, and the IAIA and the administration panel say the <strong>NLnet</strong> application is resolved and without funding."
+    ]
+  ],
+  "eu": [
+    "2026ko azaroaren 28a · Liburuko 149 errezetak kostu-kalkuluarekin, Egutegia Agendaren ordez eta lekua galtzera behartzen ez zaituen Txata",
+    "<strong>Sóc de Poble</strong> proiektuaren entrega honek liburuko <strong>149 errezetak</strong> maketatzen ditu <strong>kostu-kalkulu automatikoarekin</strong>, <strong>Egutegia</strong> jartzen du «Agenda» zegoen lekuan eta <strong>irisgarritasun-adierazpena</strong> lege-orrira ekartzen du. Gainera, <strong>IAIAk</strong> argi esaten du <strong>adimen artifizialeko sistema</strong> batekin ari zarela hizketan.",
+    "<strong>Weba</strong> <strong>1.2.28 bertsiora</strong> igarotzen da eta <strong>WordPress konektorea</strong> <strong>1.1.35</strong> bertsiora, <strong>WordPress.org</strong>-en argitaratuta; <strong>denden aplikazioak</strong> entrega honetan <strong>1.2.28 bertsiora (31. builda)</strong> igarotzen dira.",
+    "Bertsio honek argi esaten ditu bere <strong>mugak</strong>: <strong>irisgarritasun-adierazpenak</strong> <strong>betetze partziala</strong> aitortzen du, Fakturazioak pantailan ohartarazten du <strong>profil fiskala</strong> eta fakturak <strong>oraindik ez direla zifratuta</strong> gordetzen, itzultzaileak zintzo ohartarazten ditu <strong>euskararen eta alemanaren</strong> mugak, eta Salaketen erretiluko «Mezuak eta profilak» fitxa kronika honek egintzat ematen ez duen <strong>zerbitzariko eguneratze</strong> baten mende dago.",
+    [
+      "Berritasuna · Liburuko 149 errezetak, kostu-kalkuluarekin eta zure prezioarekin",
+      "<a href=\"/page/receptes\">Errezetak</a> atalean, <strong>liburuko 149 errezetak</strong> <strong>maketazio editorialarekin</strong> irakurtzen dira eta <strong>kostu-kalkulu automatikoa</strong> dakarte <strong>4 errazioetarako</strong>; jartzen duzun <strong>prezio propioa</strong> <strong>zure gailuan bakarrik</strong> gordetzen da, eta <strong>jakitegiko katalogoa</strong> zabaldu da."
+    ],
+    [
+      "Berritasuna · Egutegia, Agendaren eta Ekitaldien ordez",
+      "<a href=\"/calendari\">Egutegiak</a> <strong>Agenda</strong> eta <strong>Ekitaldiak</strong> ordezkatzen ditu: <strong>lehengo helbideek</strong> hara eramaten dute, eta <strong>profilen oineko</strong> <strong>«Agenda»</strong> fitxak <strong>«Egutegia»</strong> du orain izena; Egutegiaren barruan, «Agenda» oraindik <strong>ikuspegietako bat</strong> da eta «Ekitaldiak», ekitaldien iragazkia."
+    ],
+    [
+      "Berritasuna · Irisgarritasun-adierazpena eta adimen artifiziala dela esaten duen IAIA",
+      "<a href=\"/legal\">Legea eta pribatutasuna</a> orriak <strong>irisgarritasun-adierazpena</strong> dakar, <strong>Irisgarritasunaren Europako Legearen</strong> arabera, <strong>betetze partziala</strong>, <strong>neurriak</strong> eta <strong>nola erreklamatu</strong> barne; eta <strong>IAIAk</strong> argi esaten du <strong>adimen artifizialeko sistema</strong> batekin ari zarela hizketan, ez pertsona batekin, adimen artifizialaren Europako legearen 50. artikuluaren arabera."
+    ],
+    [
+      "Hobekuntza · Editatzeko arkatza eta Herrien eta profilen hautatzaileak",
+      "<strong>Fitxetan</strong>, editatzeko <strong>✏️ arkatza</strong> <strong>barra urdinean</strong> dago, <strong>KONEKTATU</strong> ondoan; <a href=\"/pobles\">Herrien</a> barrak Hormako pilula berak dakartza, <strong>Herriak · Jendea · Taldeak · Enpresak · Entitateak</strong>, eta, azpian, <strong>Herrien Sarea · Demografia</strong>; profil publikoen oinak <strong>Argitaratua · Konektatutako jendea · Entitateak · Herriak</strong> hautatzailea dakar."
+    ],
+    [
+      "Hobekuntza · Data eta zenbaketa biziak Horman, Merkatuan eta Multimedian",
+      "Orri gehiagoko eta <a href=\"/multimedia\">Multimedia</a> orriko <strong>barra laranjak</strong> <strong>azken argitalpenaren</strong> <strong>benetako ordua eta data</strong> erakusten ditu; <a href=\"/mur\">Hormaren</a> eta <a href=\"/mercat\">Merkatuaren</a> izenburuak <strong>argitalpenen</strong> <strong>zenbaki bizia</strong> esaten du, eta Hormako <strong>«Sóc de Poble»</strong> fitxa <strong>helbide berri</strong> batera igarotzen da, eta lehengo estekek ere hara eramaten dute."
+    ],
+    [
+      "Hobekuntza · Herbarioak bere liburuak ordenatzen ditu",
+      "<a href=\"/page/herbari\">Herbarioan</a>, <strong>Hazi Bankua</strong> Herbarioaren <strong>Lan-eremu</strong> bereko <strong>liburu</strong> bihurtzen da, <strong>Herriko ibilbideak</strong> <strong>katalogo</strong> bihurtzen da eta <strong>Zuhaitz Monumentalak</strong> <strong>bateratuta</strong> daude."
+    ],
+    [
+      "Hobekuntza · Ongietorria, Txatak eta CONTROL argiago",
+      "Ongietorrian, <strong>«Hizkuntza»</strong> botoia <strong>«Sartu»</strong> botoiaren gainean dago eta <a href=\"/xat\">Txataren</a> goiburuak ez du <strong>ikonoa</strong> errepikatzen; <strong>«💬 Txatak»</strong> errenkada <strong>CONTROL</strong> barrarekin lerrokatzen da, txaten menua tolesteko botoi bat du, eta «Txatak» izenburuak «Gehiago» eta «Komunitateak» atalen gezi bera darama, eta CONTROL barrak ez du «Hizkuntza» esteka (hizkuntza Txatean, sarbidean eta erabiltzailearen ikonoan aukeratzen da) eta <strong>bertsioa</strong> <strong>«Legea eta pribatutasuna»</strong> estekaren gainean erakusten du."
+    ],
+    [
+      "Hobekuntza · Salaketen erretilua eta zure blokeoak, lehen unetik",
+      "Moderatzen duenarentzat, <strong>Salaketen erretiluak</strong> <strong>«Mezuak eta profilak»</strong> fitxa estreinatzen du. Eta norbait <strong>blokeatu baduzu</strong>, Txatak <strong>ez ditu haren mezuak erakusten</strong>, ezta aplikazioa irekitzean ere, <strong>blokeoen zerrenda</strong> iristen den bitartean edo huts egiten badu: <strong>saioa irekita</strong> duzula, gailu honek <strong>baieztatutako blokeoak gogoratzen ditu</strong>, eta irtetean ahazten ditu."
+    ],
+    [
+      "Hobekuntza · Diseinuko Aldaketen erregistroa, jauzirik gabe",
+      "<a href=\"/disseny\">Diseinuko</a> <strong>Aldaketen erregistroak</strong> <strong>v1.2.26</strong> berreskuratzen du eta <strong>osorik</strong> dago, <strong>bertsio-jauzirik</strong> gabe; <strong>zerrendetan</strong>, <strong>buletak</strong> testutik <strong>3 px</strong> urrunago daude."
+    ],
+    [
+      "Hobekuntza · WordPress konektore seguruagoa eta segurtasun-abisuetarako kanal publikoa",
+      "WordPress <strong>konektorearen itzultzaileak</strong> <strong>gune bereko</strong> eskaerak bakarrik onartzen ditu, <strong>segurtasun-token</strong> batekin eta eskaera-muga batekin; Sóc de Poble proiektuak <strong>security.txt</strong> eta <strong>SECURITY.md</strong> argitaratzen ditu segurtasun-abisuetarako, argitaratutako orriak ez du <strong>tokiko helbiderik</strong> bere eduki-segurtasun politikan (zerbitzariak bidaltzen duenak ez zuen lehendik ere) eta aplikazioak <strong>2.400 fitxategi</strong> arte gordetzen ditu konexiorik gabeko memorian."
+    ],
+    [
+      "Zuzenketa · Txatak ez zaitu lekua galtzera behartzen",
+      "<a href=\"/xat\">Txatean</a>, <strong>elkarrizketa barruko bilaketak</strong> ez du jauzirik egiten ezta <strong>laukitik</strong> ateratzen ere; <strong>erreakzioek</strong> erakusten dute <strong>zerbitzariak</strong> esaten duena, <strong>beste gailu</strong> batetik bidalitako zure mezu batek ez zaitu amaierara eramaten, goian kargatzen denak ez du <strong>iPhonean</strong> irakurtzen ari zarena bultzatzen eta <strong>zerrendako markek</strong> ez dute atzera egiten."
+    ],
+    [
+      "Zuzenketa · Itzultzailea, estekak eta NLnet-erako hautagaitza",
+      "<strong>Itzultzailearekin</strong>, <strong>galegoa</strong> <strong>marka arrarorik</strong> gabe ateratzen da, eta euskarak eta alemanak zintzo ohartarazten dituzte beren mugak; <strong>orri okerrera</strong> zeramaten <strong>54 barne-estekek</strong> (direktoriora zure profilaren ordez, edo «IAIAren Arima» orrira IAIAren fitxaren ordez) <strong>leku zuzenera</strong> eramaten dute orain, eta IAIAk eta administrazio-panelak diote <strong>NLnet</strong> deialdirako hautagaitza ebatzita dagoela eta finantzaketarik gabe."
+    ]
+  ],
+  "gl": [
+    "28 de novembro de 2026 · As 149 receitas con escandallo, o Calendario en lugar da Axenda e un Chat que xa non che fai perder o sitio",
+    "Esta entrega de <strong>Sóc de Poble</strong> maqueta as <strong>149 receitas</strong> do libro cun <strong>escandallo automático</strong>, pon o <strong>Calendario</strong> onde dicía «Axenda», fai que a <strong>IAIA</strong> diga claramente que falas cun <strong>sistema de intelixencia artificial</strong> e leva a <strong>declaración de accesibilidade</strong> á páxina legal.",
+    "A <strong>web</strong> pasa á <strong>versión 1.2.28</strong> e o <strong>conector de WordPress</strong> pasa á <strong>1.1.35</strong>, publicado en <strong>WordPress.org</strong>; as <strong>aplicacións das tendas</strong> pasan nesta entrega á <strong>versión 1.2.28 (build 31)</strong>.",
+    "A versión di claramente os seus <strong>límites</strong>: a <strong>declaración de accesibilidade</strong> recoñece un <strong>cumprimento parcial</strong>, Facturación avisa en pantalla de que o <strong>perfil fiscal</strong> e as facturas aínda <strong>non se gardan cifrados</strong>, o tradutor avisa honestamente das limitacións do <strong>éuscaro e do alemán</strong>, e a lapela «Mensaxes e perfís» da Bandexa de denuncias depende dunha <strong>actualización do servidor</strong> que esta crónica non dá por feita.",
+    [
+      "Novidade · As 149 receitas do libro, con escandallo e o teu prezo",
+      "En <a href=\"/page/receptes\">Receitas</a>, as <strong>149 receitas do libro</strong> lense con <strong>maquetación editorial</strong> e levan un <strong>escandallo automático</strong> para <strong>4 racións</strong>; o <strong>prezo propio</strong> que pos gárdase <strong>só no teu dispositivo</strong>, e o <strong>catálogo da despensa</strong> ampliouse."
+    ],
+    [
+      "Novidade · O Calendario, en lugar da Axenda e dos Eventos",
+      "O <a href=\"/calendari\">Calendario</a> substitúe a <strong>Axenda</strong> e os <strong>Eventos</strong>: os <strong>enderezos de antes</strong> levan a el e a lapela <strong>«Axenda»</strong> do <strong>pé dos perfís</strong> pasa a chamarse <strong>«Calendario»</strong>; dentro do Calendario, «Axenda» segue sendo unha das <strong>vistas</strong> e «Eventos», o filtro dos actos."
+    ],
+    [
+      "Novidade · A declaración de accesibilidade e unha IAIA que di que é unha IA",
+      "A páxina <a href=\"/legal\">Legal e privacidade</a> incorpora a <strong>declaración de accesibilidade</strong> segundo a <strong>Lei Europea de Accesibilidade</strong>, co <strong>cumprimento parcial</strong>, as <strong>medidas</strong> e <strong>como reclamar</strong>; e a <strong>IAIA</strong> di claramente que falas cun <strong>sistema de intelixencia artificial</strong>, non cunha persoa, segundo o artigo 50 da lei europea de intelixencia artificial."
+    ],
+    [
+      "Mellora · O lapis de editar e os selectores de Vilas e dos perfís",
+      "Nas <strong>fichas</strong>, o <strong>lapis ✏️</strong> para editar vai na <strong>barra azul</strong>, xunto a <strong>CONECTAR</strong>; a barra de <a href=\"/pobles\">Vilas</a> leva as mesmas pílulas ca o Muro, <strong>Vilas · Xente · Grupos · Empresas · Entidades</strong>, e, debaixo, <strong>Rede de Vilas · Demografía</strong>; o pé dos perfís públicos leva o selector <strong>Publicado · Xente conectada · Entidades · Vilas</strong>."
+    ],
+    [
+      "Mellora · Datas e recontos vivos no Muro, no Mercado e en Multimedia",
+      "A <strong>barra laranxa</strong> de máis páxinas e de <a href=\"/multimedia\">Multimedia</a> di a <strong>hora e a data reais</strong> da <strong>última publicación</strong>; o título do <a href=\"/mur\">Muro</a> e do <a href=\"/mercat\">Mercado</a> di o <strong>número vivo</strong> de <strong>publicacións</strong>, e a lapela <strong>«Sóc de Poble»</strong> do Muro pasa a un <strong>enderezo novo</strong>, onde tamén levan as ligazóns de antes."
+    ],
+    [
+      "Mellora · O Herbario ordena os seus libros",
+      "No <a href=\"/page/herbari\">Herbario</a>, o <strong>Banco de Sementes</strong> pasa a ser un <strong>libro</strong> do mesmo <strong>Espazo de Traballo</strong> ca o Herbario, <strong>Rutas de pobo</strong> pasa a ser un <strong>catálogo</strong> e <strong>Árbores Monumentais</strong> queda <strong>unificado</strong>."
+    ],
+    [
+      "Mellora · Benvida, Chats e CONTROL, máis claros",
+      "Na benvida, o botón <strong>«Idioma»</strong> vai xusto enriba de <strong>«Entrar»</strong> e a cabeceira do <a href=\"/xat\">Chat</a> xa non repite a <strong>icona</strong>; a fila <strong>«💬 Chats»</strong> alíñase con <strong>CONTROL</strong>, ten un botón para pregar o menú dos chats, e o título «Chats» leva a mesma frecha ca «Máis» e «Comunidades», e a barra CONTROL xa non leva a ligazón «Idioma», que se escolle no Chat, no acceso e na icona de usuario, e mostra a <strong>versión</strong> enriba de <strong>«Legal e privacidade»</strong>."
+    ],
+    [
+      "Mellora · A Bandexa de denuncias e os teus bloqueos, desde o primeiro momento",
+      "Para quen modera, a <strong>Bandexa de denuncias</strong> estrea a lapela <strong>«Mensaxes e perfís»</strong>. E se <strong>bloqueaches a alguén</strong>, o Chat <strong>non mostra as súas mensaxes</strong> nin ao abrir a aplicación, mentres a <strong>lista de bloqueos</strong> chega ou se falla: coa <strong>sesión aberta</strong>, este dispositivo <strong>lembra os bloqueos confirmados</strong>, e esquéceos cando saes."
+    ],
+    [
+      "Mellora · O Rexistro de cambios de Deseño, sen ningún salto",
+      "O <strong>Rexistro de cambios</strong> de <a href=\"/disseny\">Deseño</a> volve ter a <strong>v1.2.26</strong> e queda <strong>completo</strong>, sen <strong>ningún salto de versión</strong>; nas <strong>listas</strong>, as <strong>viñetas</strong> quedan <strong>3 px</strong> máis separadas do texto."
+    ],
+    [
+      "Mellora · Un conector de WordPress máis seguro e unha canle pública para os avisos de seguridade",
+      "O <strong>tradutor do conector</strong> de WordPress só acepta peticións do <strong>mesmo sitio</strong>, cun <strong>testemuño de seguridade</strong> e un límite de peticións; Sóc de Poble publica <strong>security.txt</strong> e <strong>SECURITY.md</strong> para os avisos de seguridade, a páxina publicada xa non leva ningún <strong>enderezo local</strong> na súa política de seguridade de contido (a que envía o servidor xa non levaba ningún) e a aplicación garda ata <strong>2.400 ficheiros</strong> na memoria sen conexión."
+    ],
+    [
+      "Corrección · O Chat xa non che fai perder o sitio",
+      "No <a href=\"/xat\">Chat</a>, a <strong>busca dentro da conversa</strong> xa non salta nin te saca da <strong>caixa</strong>; as <strong>reaccións</strong> mostran o que di o <strong>servidor</strong>, unha mensaxe túa doutro <strong>aparello</strong> xa non te arrastra ao final, o que carga por riba xa non empurra o que les no <strong>iPhone</strong> e as <strong>marcas da lista</strong> xa non volven atrás."
+    ],
+    [
+      "Corrección · Tradutor, ligazóns e candidatura a NLnet",
+      "Co <strong>tradutor</strong>, o <strong>galego</strong> sae sen <strong>marcas estrañas</strong>, e o éuscaro e o alemán avisan honestamente das súas limitacións; <strong>54 ligazóns internas</strong> que levaban a unha <strong>páxina equivocada</strong> (ao directorio en lugar do teu perfil, ou a «A Alma da IAIA» en lugar da ficha da IAIA) agora levan ao <strong>lugar correcto</strong>, e a IAIA e o panel de administración din que a candidatura a <strong>NLnet</strong> está resolta e sen financiamento."
+    ]
+  ]
+};
+
+const fitaV1228 = (language) => {
+  const [titol, obertura, abast, avisos, ...apartats] = FITA_V1228[language];
+  return `${section("h3", titol, obertura, abast, avisos)}\n      ${apartats.map(([t, c]) => subSection(t, c)).join("\n      ")}\n\n      `;
+};
+
 /* v1.2.27 · build 30 · WP 1.1.34 (proposta auditada `proposta_fita_v1227_5l_auditada.md`, CLI Àrbitre Extrem CL-R4
    ARB-CRON-01..08, 28-11-2026) · Crònica d'obertura de /versions en les cinc llengües per a la v1.2.27: Herbari
    contrastat (117), Banc de Llavors en revisió (34/128), guia del segon pas per a administració (El meu perfil),
@@ -866,145 +1163,6 @@ const fitaV1223 = (language) => {
  return `${section('h3', titol, obertura, abast, servidor, avisos)}\n      ${apartats.map(([t, c]) => subSection(t, c)).join('\n      ')}\n\n      `;
 };
 
-/* Onada v1.2.22 (22-11-2026, nit; prompt 261122_1835, ordre del Mestre, IDEA-323 i kits R32.42 i R32.43) · La crònica de
-   la versió 1.2.22 (build 27) del repositori. Cada fet té el seu consumidor a l'arbre, i la prova
-   (pageContent.versions.test.js, describe «Onades R32.42 i R32.43») el llig:
-   · les oliveres (Codex R32.42 lot 02): src/data/patrimoni/bancLlavors.js (la font oliveres-gva-ivia i
-     VARIETATS_OLIVERA_GVA_IVIA, amb la pàgina del PDF de cada varietat i calendari null), que el Banc de Llavors pinta
-     com una categoria més (BancLlavorsWorkspaceSection.jsx, FONTS_BANC_LLAVORS);
-   · el Xat de qui arriba (IDEA-323.1): src/sections/xat/pobleAmfitrio.js (pobleDelForaster) des de
-     FakeChatOnboarding.jsx: sense sessió i sense amfitrió, cap poble. Amb sessió no canvia res (pobleDelXat), i la
-     crònica només parla de qui no té compte;
-   · un sol Mode Bancal (IDEA-323.4, DOL-31): src/config/theme.js (esModeBancal, contrastDelMode), UIContext.jsx
-     (setSeniorMode i setContrast), ControlModeSenior.jsx i textosModeSenior.js; el xip és a l'accés del Xat, al Perfil
-     (/el-meu-perfil) i a Ajustos › Aparença (també a /control, que la crònica no nomena). Les targetes (IDEA-328 v2,
-     ajust del Mestre del 22-11-2026): src/css/tokens.css ja no redefinix --sdp-accent, --sdp-accent-hover ni
-     --sdp-sobre-accent als blocs Senior i Bancal (capçalera primary-500 #ff7300 amb pedra-900, 7,12:1), i
-     src/css/diferit-mode-senior.css dona 1,25rem al subtítol i 1,125rem al paràgraf sota el títol d'1,5rem (CDP: 24 > 20 > 18 px
-     a 360 i 1440, clar i fosc);
-   · el logotip (IDEA-323.2): src/css/layout.css, max-height de 38 px (abans 26) als dos blocs ≤ 480 px, amb 8 px de
-     respir davant de les icones (Gauntlet R1, L3-02);
-   · la barra negra (IDEA-326, ajust en calent del Mestre del 22-11-2026, 20:51, i decisions de l'integrador del Gauntlet
-     R2): src/app/App.jsx (el botó de la IAIA sense el rètol nav.iaiaCurt, amb aria-label i title), src/css/utilities.css
-     (la diana sempre de 48 px, --sdp-touch, també per davall de 360 px; el ::before hi pinta un cercle de 38 px, amb inset
-     de 5 px, i de 36 px per davall de 360 px, amb inset de 6 px, sobre el fons fix --sdp-crom-control-fons; amb la IA
-     activa, el resplendor és un halo de box-shadow al voltant del cercle; la icona a 28 px, i a 26 px per davall de
-     481 px; Gauntlet R2, M1-02), src/css/layout.css (Cerca, Tema i la icona d'entrar sense sessió a 26 px per davall de
-     481 px; per damunt de 480 px es queden a 30 px, com abans, i per això la crònica diu «al mòbil»: Gauntlet R2, M1-04
-     i M5-04) i src/css/modules.css (l'avatar de la sessió a 38 px, i a 36 px per davall de 360 px a utilities.css). Amb
-     sessió, el quart botó és l'avatar, que no és una icona: per davall de 360 px fa els 36 px d'abans;
-   · el menú de l'esquerra al mòbil (IDEA-329 i IDEA-330, ajust en calent del Mestre del 22-11-2026, 22:40 i 22:48):
-     src/app/App.jsx (SidebarContent) i src/apps/plataforma/BarraApp.jsx no pinten la marca (.brand) en compacte, i
-     src/css/layout.css l'amaga dins de .sdp-dialeg-sidebar; el calaix comença per la fila de CONTROL, sense el botó
-     de plegar (.sidebar-rail-toggle, que es queda en pantalla gran), i CONTROL tanca el calaix abans de navegar a
-     /control (App.jsx). Un sol logotip visible a la closca: src/app/unLogotipALaClosca.idea329.test.jsx i la sonda
-     CDP, a 320, 360, 390, 414, 768 i 1440 px, tancat i desplegat;
-   · el Motor d'estudis (D-ATLES-MOTOR): EspecimenAtles2dMotorEstudis.jsx (DECISIONS_MESTRE) i atles2dDades.js
-     (mercat). És una proposta: cap línia del motor a src/, i la crònica ho diu en futur;
-   · una sola benvinguda (IDEA-323.3): AccesAlXat (XatSection.jsx) sense el <p> de section.xat.sessio.calEntrar;
-   · els vídeos (Codex R32.42 lot 03, client): src/sections/xat/adjuntLocal.js (per a MP4 i QuickTime, els del telèfon,
-     la guarda és incondicional; un WebM només passa per la neteja, o per l'error, amb «Amaga el lloc», i la crònica
-     diu «vídeos del telèfon»), src/data/supabase/xatMultimedia.js (comprovaVideoSenseUbicacio abans de reservar i en
-     reenviar) i src/data/xat/creaOpcionsMotorAccions.js (la còpia per a reenviar es neteja; l'original desat no es toca,
-     i la crònica diu que els que ja eren al Xat es queden com estaven). Quan el sanejador no pot acreditar un vídeo (la
-     inspecció no és completa), no s'envia: en triar-lo, si el navegador no l'ha pogut comprimir (motiuFallback), amb
-     l'avís video-no-acreditable-navegador, que ho atribuïx a l'aparell o al navegador (Gauntlet R2, M2-02); en reenviar i
-     abans de reservar, amb video-no-acreditable (Gauntlet R1, L4-04, L4-07 i L5-01). La crònica només diu que no s'envia
-     i que un avís ho diu, i els dos avisos ho diuen en les cinc llengües;
-   · les oliveres són un estudi de l'IVIA (2001, «Variedades de olivo cultivadas en la Comunidad Valenciana»), no un
-     registre, i cap fitxa porta el calendari dels 12 mesos del Banc (calendari null; Gauntlet R1, L5-06). La crònica no
-     diu què conté la font sobre els mesos: al repositori no n'hi ha cap extracte (bancLlavors.js, capçalera), i
-     calendari null només diu que no s'ha transcrit (Gauntlet R2, M5-05). La font llista l'Alfafarenca com a «Alfafara»
-     (llista i sinonimies de VARIETATS_OLIVERA_GVA_IVIA), i la crònica escriu «Alfafara (Alfafarenca)»;
-   · el Mur (Codex R32.42 lot 03, client; Gauntlet R1, L4-06, i R2, M5-03): src/sections/mur/alertesMunicipals.js
-     (vigentsDalt lleva amb esVisibleAlMur, de src/data/visibilitatMur.js, les peces amb «Mostrar també al Mur» apagat o
-     amb un flag invàlid) des de MurSection.jsx, d'on ixen totes les pestanyes del Mur («Esdeveniments» és CalendariDelMur
-     amb actesDelCalendari). Abans només es filtraven les peces de la secció mur (revisaLlista de
-     revisionsEditorialsDelNavegador.js); ara, també els actes i els productes. El flag només arriba amb el payload
-     sencer: el desa la publicació de Notes (NotesContext.jsx, ...visibilitatMur, ja a la base 76029ee56) i el llig qui és
-     membre del poble amb sessió (llig_mur_membres de 2611122200, aplicada a producció el 13-11-2026 segons
-     supabase/README.md; elementDeMurMembre de murPublic.js; els modes seed i local no es comproven ací). El visitant
-     sense compte i el compte que no és membre lligen la projecció pública (llig_mur_public, RPC6), que no porta el flag
-     (murPublic.js només el copia si el servidor el dona): continuen veient la peça al Mur, i la crònica ho diu.
-     /calendari (CalendariSection i CalendariDelPoble), el Mercat i les fitxes lligen el context sense este filtre.
-   Llei 0 (què NO diu i per què): la 1.2.22 no consta a cap botiga quan s'escriu (el build 27 naix en este worktree); el
-   connector publicat a WordPress.org és la 1.1.29 (SVN r3816946) i la 1.1.30 del repositori no s'ha publicat. Les tres
-   migracions de Codex R32.42 (acreditació de l'Ajuntament, ubicació del xat a dos decimals i visibilitat del Mur) són
-   al repositori però no s'han aplicat al servidor: la crònica no parla de cap efecte seu (ni de la RPC7 de
-   20261122160300, que donaria el flag del Mur al visitant i que el build només negocia amb VITE_SDP_MUR_VISIBILITAT=1,
-   ni dels dos decimals al servidor ni de l'Ajuntament, que sense les dades no es veu). El filtre de client del Mur no
-   en depén: ja funciona per als membres, i la crònica el conta (Correcció; Gauntlet R2, M5-03). No parla de la
-   Sentinella ni dels duplicats de public (R32.43 lots 02 i 03): no tenen cap pantalla. */
-const ENLLAC_XAT_R32_42 = '/xat';
-const ENLLAC_ATLES_R32_42 = '/disseny?categoria=atles-2d';
-export const FITA_R32_42 = {
- ca: ['22 de novembre de 2026, nit · Onades R32.42 i R32.43 · Un Xat obert a tots els pobles, un logotip que es veu i un sol Mode Bancal',
-  'Les Onades R32.42 i R32.43 de <strong>Sóc de Poble</strong> fan més <strong>clar</strong> el primer pas de qui arriba. El <strong>Xat</strong> de qui encara no té compte parla de la <strong>plataforma</strong>, el <strong>logotip</strong> es veu més gran, i la lletra gran i el <strong>màxim contrast</strong> són un sol mode.',
-  'Les aplicacions passen a la <strong>versió 1.2.22 (build 27)</strong> al <strong>repositori</strong> i, quan s’escriu esta crònica, la versió encara <strong>no consta a cap botiga</strong>. El <strong>connector de WordPress</strong> publicat a WordPress.org és la <strong>1.1.29</strong>; la 1.1.30 del repositori <strong>encara no s’ha publicat</strong>.',
-  'Quan s’escriu esta crònica, la versió <strong>no canvia res</strong> al <strong>servidor de Sóc de Poble</strong>: porta preparats tres canvis per al servidor que encara <strong>no s’han aplicat</strong>. Els <strong>avisos del xat</strong> a les aplicacions del mòbil encara <strong>no estan encesos</strong>, la <strong>política de privacitat</strong> continua en la <strong>versió 2.5</strong>, i encendre els avisos depén d’una <strong>decisió del Mestre</strong>.',
-  ['Novetat · Tres oliveres al Banc de Llavors', 'El <strong>Banc de Llavors</strong> suma una quarta font, l’estudi de la Generalitat Valenciana sobre les <strong>varietats d’olivera</strong>, amb l’<strong>Alfafara</strong> (Alfafarenca), la <strong>Blanqueta</strong> i la <strong>Villalonga</strong>. Cada fitxa diu la pàgina del document on apareix, i cap no porta el <strong>calendari dels 12 mesos</strong>.'],
-  ['Millora · El Xat de qui arriba', `Qui entra al ${enllacIntern(ENLLAC_XAT_R32_42, 'Xat')} <strong>sense compte</strong> des d’un lloc que no és de cap poble veu les <strong>tres converses</strong> del projecte: <strong>Sóc de Poble</strong>, amb Avisos, General i Beta Testers, <strong>Javi Llinares</strong> i, si no està apagada, la <strong>IAIA MarIA</strong>. La conversa d’un poble hi és quan el lloc que acull Sóc de Poble és d’<strong>eixe poble</strong>.`],
-  ['Millora · Un sol Mode Bancal', 'La <strong>Lletra gran</strong> i el contrast per al sol ara són un sol <strong>«Mode Bancal · Sol i Lletra Gran»</strong>. <strong>Un toc</strong> posa la <strong>lletra més gran</strong>, botons més amples i el <strong>màxim contrast</strong>, i un altre ho lleva tot. És a l’accés del Xat, al Perfil i a Ajustos › Aparença, on «Segons el sistema» continua seguint el <strong>contrast del telèfon</strong>. A les targetes, la capçalera conserva el taronja de la marca i el títol és més gran que el subtítol, i este, més que el text.'],
-  ['Millora · Un logotip que es veu i una barra més neta', 'A la <strong>barra negra</strong> de dalt, el <strong>logotip</strong> de Sóc de Poble es veu <strong>més gran</strong> al mòbil, i la IAIA hi és un <strong>cercle blau</strong> sense la paraula, amb el seu nom per al <strong>lector de pantalla</strong>. Al mòbil, les quatre <strong>icones</strong> de dalt també es veuen més grans, i en les pantalles més estretes el logotip es fa més menut <strong>sencer</strong>. Al mòbil, el menú de l’esquerra ja no repetix el logotip: comença per <strong>CONTROL</strong>, que també el tanca en entrar-hi, com la resta d’entrades.'],
-  ['Millora · Les decisions del Motor d’estudis', `A ${enllacIntern(ENLLAC_ATLES_R32_42, 'Disseny')}, el <strong>Motor d’estudis</strong> de l’Atles 2D diu les <strong>decisions del Mestre</strong>: <strong>qualsevol persona</strong> hi podrà posar a prova una idea, sense cap aprovació ni cap mínim de veïns, l’<strong>informe serà privat</strong> i només es compartirà si es vol, i els <strong>perfils simulats</strong> treballaran en un ordinador de Sóc de Poble, <strong>sense cap cost</strong>. Encara és una proposta, no una eina.`],
-  ['Correcció · Una sola benvinguda a l’accés del Xat', 'A l’accés del Xat, <strong>«Benvinguda a Sóc de Poble»</strong> ja <strong>no es repetix</strong> damunt dels botons <strong>«Entrar»</strong> i <strong>«Registrar-se»</strong>: la benvinguda la diu una sola vegada la <strong>targeta de dalt</strong>.'],
-  ['Correcció · Els vídeos del telèfon ixen sense el lloc a dins', 'Els <strong>vídeos del telèfon</strong> que s’envien des d’ara ixen del Xat sense el <strong>lloc</strong> on es van gravar <strong>dins del fitxer</strong>, i en <strong>reenviar</strong> un vídeo d’abans se n’envia una <strong>còpia neta</strong>; els que ja eren al Xat es queden com estaven. Si no podem <strong>comprovar</strong> que un vídeo no el porta, no s’envia i un avís ho diu.'],
-  ['Correcció · Els actes i els productes que no es mostren al Mur', 'Al Mur d’un poble, qui hi entra amb el seu <strong>compte</strong> i és <strong>membre</strong> d’eixe poble ja no hi veu cap <strong>acte</strong> ni cap <strong>producte</strong> que tinga apagat <strong>«Mostrar també al Mur»</strong>, i l’acte tampoc no ix a la pestanya «Esdeveniments». L’acte continua al <strong>Calendari</strong>, el producte al <strong>Mercat</strong>, i cadascun a la seua fitxa. Qui no té compte, o no és membre d’eixe poble, encara els veu al Mur.']],
- es: ['22 de noviembre de 2026, noche · Oleadas R32.42 y R32.43 · Un Chat abierto a todos los pueblos, un logotipo que se ve y un solo Modo Bancal',
-  'Las Oleadas R32.42 y R32.43 de <strong>Sóc de Poble</strong> hacen más <strong>claro</strong> el primer paso de quien llega. El <strong>Chat</strong> de quien todavía no tiene cuenta habla de la <strong>plataforma</strong>, el <strong>logotipo</strong> se ve más grande, y la letra grande y el <strong>máximo contraste</strong> son un solo modo.',
-  'Las aplicaciones pasan a la <strong>versión 1.2.22 (build 27)</strong> en el <strong>repositorio</strong> y, cuando se escribe esta crónica, la versión todavía <strong>no consta en ninguna tienda</strong>. El <strong>conector de WordPress</strong> publicado en WordPress.org es la <strong>1.1.29</strong>; la 1.1.30 del repositorio <strong>todavía no se ha publicado</strong>.',
-  'Cuando se escribe esta crónica, la versión <strong>no cambia nada</strong> en el <strong>servidor de Sóc de Poble</strong>: trae preparados tres cambios para el servidor que todavía <strong>no se han aplicado</strong>. Los <strong>avisos del chat</strong> en las aplicaciones del móvil todavía <strong>no están encendidos</strong>, la <strong>política de privacidad</strong> sigue en la <strong>versión 2.5</strong>, y encender los avisos depende de una <strong>decisión del Mestre</strong>.',
-  ['Novedad · Tres olivos en el Banco de Semillas', 'El <strong>Banco de Semillas</strong> suma una cuarta fuente, el estudio de la Generalitat Valenciana sobre las <strong>variedades de olivo</strong>, con la <strong>Alfafara</strong> (Alfafarenca), la <strong>Blanqueta</strong> y la <strong>Villalonga</strong>. Cada ficha dice la página del documento donde aparece, y ninguna trae el <strong>calendario de los 12 meses</strong>.'],
-  ['Mejora · El Chat de quien llega', `Quien entra en el ${enllacIntern(ENLLAC_XAT_R32_42, 'Chat')} <strong>sin cuenta</strong> desde un sitio que no es de ningún pueblo ve las <strong>tres conversaciones</strong> del proyecto: <strong>Sóc de Poble</strong>, con Avisos, General y Beta Testers, <strong>Javi Llinares</strong> y, si no está apagada, la <strong>IAIA MarIA</strong>. La conversación de un pueblo aparece cuando el sitio que acoge Sóc de Poble es de <strong>ese pueblo</strong>.`],
-  ['Mejora · Un solo Modo Bancal', 'La <strong>Letra grande</strong> y el contraste para el sol ahora son un solo <strong>«Modo Bancal · Sol y Letra Grande»</strong>. <strong>Un toque</strong> pone la <strong>letra más grande</strong>, botones más anchos y el <strong>máximo contraste</strong>, y otro lo quita todo. Está en el acceso del Chat, en el Perfil y en Ajustes › Apariencia, donde «Según el sistema» sigue el <strong>contraste del teléfono</strong>. En las tarjetas, la cabecera conserva el naranja de la marca y el título es más grande que el subtítulo, y este, más que el texto.'],
-  ['Mejora · Un logotipo que se ve y una barra más limpia', 'En la <strong>barra negra</strong> de arriba, el <strong>logotipo</strong> de Sóc de Poble se ve <strong>más grande</strong> en el móvil, y la IAIA es un <strong>círculo azul</strong> sin la palabra, con su nombre para el <strong>lector de pantalla</strong>. En el móvil, los cuatro <strong>iconos</strong> de arriba también se ven más grandes, y en las pantallas más estrechas el logotipo se reduce <strong>entero</strong>. En el móvil, el menú de la izquierda ya no repite el logotipo: empieza por <strong>CONTROL</strong>, que también lo cierra al entrar, como el resto de entradas.'],
-  ['Mejora · Las decisiones del Motor de estudios', `En ${enllacIntern(ENLLAC_ATLES_R32_42, 'Diseño')}, el <strong>Motor de estudios</strong> del Atles 2D dice las <strong>decisiones del Mestre</strong>: <strong>cualquier persona</strong> podrá poner a prueba una idea, sin ninguna aprobación ni un mínimo de vecinos, el <strong>informe será privado</strong> y solo se compartirá si se quiere, y los <strong>perfiles simulados</strong> trabajarán en un ordenador de Sóc de Poble, <strong>sin ningún coste</strong>. Todavía es una propuesta, no una herramienta. El Atles está en valenciano.`],
-  ['Corrección · Una sola bienvenida en el acceso del Chat', 'En el acceso del Chat, <strong>«Bienvenida a Sóc de Poble»</strong> ya <strong>no se repite</strong> encima de los botones <strong>«Entrar»</strong> y <strong>«Registrarse»</strong>: la bienvenida la dice una sola vez la <strong>tarjeta de arriba</strong>.'],
-  ['Corrección · Los vídeos del teléfono salen sin el lugar dentro', 'Los <strong>vídeos del teléfono</strong> que se envían desde ahora salen del Chat sin el <strong>lugar</strong> donde se grabaron <strong>dentro del archivo</strong>, y al <strong>reenviar</strong> un vídeo de antes se envía una <strong>copia limpia</strong>; los que ya estaban en el Chat se quedan como estaban. Si no podemos <strong>comprobar</strong> que un vídeo no lo lleva, no se envía y un aviso lo dice.'],
-  ['Corrección · Los actos y los productos que no se muestran en el Muro', 'En el Muro de un pueblo, quien entra con su <strong>cuenta</strong> y es <strong>miembro</strong> de ese pueblo ya no ve ningún <strong>acto</strong> ni ningún <strong>producto</strong> que tenga apagado <strong>«Mostrar también en el Muro»</strong>, y el acto tampoco sale en la pestaña «Eventos». El acto sigue en el <strong>Calendario</strong>, el producto en el <strong>Mercado</strong>, y cada uno en su ficha. Quien no tiene cuenta, o no es miembro de ese pueblo, todavía los ve en el Muro.']],
- en: ['22 November 2026, night · Waves R32.42 and R32.43 · A Chat open to every village, a logo you can see and a single Bancal Mode',
-  'Waves R32.42 and R32.43 of <strong>Sóc de Poble</strong> make the first step <strong>clearer</strong> for newcomers. The <strong>Chat</strong> of someone without an account talks about the <strong>platform</strong>, the <strong>logo</strong> is bigger, and large text and <strong>maximum contrast</strong> are a single mode.',
-  'The applications move to <strong>version 1.2.22 (build 27)</strong> in the <strong>repository</strong> and, at the time of writing, the version is <strong>not listed in any store</strong>. The <strong>WordPress connector</strong> published on WordPress.org is <strong>1.1.29</strong>; 1.1.30 in the repository <strong>has not been published yet</strong>.',
-  'At the time of writing, the version <strong>changes nothing</strong> on the <strong>Sóc de Poble server</strong>: it carries three prepared changes for the server that <strong>have not been applied</strong> yet. <strong>Chat notifications</strong> in the mobile apps are still <strong>not switched on</strong>, the <strong>privacy policy</strong> stays at <strong>version 2.5</strong>, and switching notifications on depends on <strong>the Mestre’s decision</strong>.',
-  ['New · Three olive trees in the Seed Bank', 'The <strong>Seed Bank</strong> adds a fourth source, the Generalitat Valenciana study of <strong>olive varieties</strong>, with <strong>Alfafara</strong> (Alfafarenca), <strong>Blanqueta</strong> and <strong>Villalonga</strong>. Each record gives the page of the document where it appears, and none carries the <strong>12-month calendar</strong>.'],
-  ['Improvement · The Chat for newcomers', `Anyone who enters the ${enllacIntern(ENLLAC_XAT_R32_42, 'Chat')} <strong>without an account</strong> from a site that belongs to no village sees the project’s <strong>three conversations</strong>: <strong>Sóc de Poble</strong>, with Announcements, General and Beta Testers, <strong>Javi Llinares</strong> and, unless it is switched off, <strong>IAIA MarIA</strong>. A village’s conversation appears when the site hosting Sóc de Poble belongs to <strong>that village</strong>.`],
-  ['Improvement · A single Bancal Mode', 'The <strong>Large text</strong> and the contrast for the sun are now a single <strong>«Bancal Mode · Sun & Large Text»</strong>. <strong>One tap</strong> turns on <strong>larger text</strong>, wider buttons and <strong>maximum contrast</strong>, and another turns it all off. It is at the Chat entrance, in the Profile and in Settings › Appearance, where «Follow the system» still follows the <strong>phone’s contrast</strong>. On the cards, the header keeps the brand orange and the title is larger than the subtitle, which is larger than the text.'],
-  ['Improvement · A logo you can see and a cleaner bar', 'On the <strong>black bar</strong> at the top, the Sóc de Poble <strong>logo</strong> is <strong>bigger</strong> on phones, and IAIA is a <strong>blue circle</strong> without the word, with its name for the <strong>screen reader</strong>. On phones, the four <strong>icons</strong> at the top are bigger too, and on the narrowest screens the logo shrinks <strong>as a whole</strong>. On phones, the left-hand menu no longer repeats the logo: it starts with <strong>CONTROL</strong>, which also closes it when you go in, like every other entry.'],
-  ['Improvement · The Research Engine decisions', `In ${enllacIntern(ENLLAC_ATLES_R32_42, 'Design')}, the Atles 2D <strong>Research Engine</strong> now gives <strong>the Mestre’s decisions</strong>: <strong>anyone</strong> will be able to test an idea, with no approval and no minimum number of neighbours, the <strong>report will be private</strong> and shared only if wanted, and the <strong>simulated profiles</strong> will run on a Sóc de Poble computer, <strong>at no cost</strong>. It is still a proposal, not a tool. The Atles is in Valencian.`],
-  ['Fix · A single welcome at the Chat entrance', 'At the Chat entrance, <strong>«Welcome to Sóc de Poble»</strong> <strong>no longer repeats</strong> above the <strong>«Sign in»</strong> and <strong>«Sign up»</strong> buttons: the <strong>card at the top</strong> says the welcome once.'],
-  ['Fix · Phone videos leave without the place inside', '<strong>Phone videos</strong> sent from now on leave the Chat without the <strong>place</strong> where they were recorded <strong>inside the file</strong>, and <strong>forwarding</strong> an older video sends a <strong>clean copy</strong>; the ones already in the Chat stay as they were. If we cannot <strong>check</strong> that a video does not carry it, it is not sent and a notice says so.'],
-  ['Fix · Events and products that are not shown on the Wall', 'On a village’s Wall, anyone who signs in with their <strong>account</strong> and is a <strong>member</strong> of that village no longer sees any <strong>event</strong> or <strong>product</strong> with <strong>«Also show on the Wall»</strong> switched off, and the event no longer appears in the «Events» tab either. The event stays in the <strong>Calendar</strong>, the product in the <strong>Market</strong>, and each one on its own page. Anyone without an account, or who is not a member of that village, still sees them on the Wall.']],
- eu: ['2026ko azaroaren 22a, gaua · R32.42 eta R32.43 olatuak · Herri guztietara irekitako Txata, ikusten den logotipoa eta Bankal Modu bakarra',
-  '<strong>Sóc de Poble</strong>ren R32.42 eta R32.43 olatuek <strong>argiagoa</strong> egiten dute iristen denaren lehen urratsa. Konturik ez duenaren <strong>Txatak</strong> <strong>plataformaz</strong> hitz egiten du, <strong>logotipoa</strong> handiagoa ikusten da, eta letra handia eta <strong>kontraste handiena</strong> modu bakarra dira.',
-  'Aplikazioak <strong>1.2.22 bertsiora (27. builda)</strong> igarotzen dira <strong>biltegian</strong>, eta kronika hau idazten den unean bertsio hori <strong>ez dago inongo dendatan</strong> oraindik. WordPress.org-en argitaratutako <strong>WordPress konektorea</strong> <strong>1.1.29</strong> da; biltegiko 1.1.30 <strong>ez da oraindik argitaratu</strong>.',
-  'Kronika hau idazten den unean, bertsio honek <strong>ez du ezer aldatzen</strong> <strong>Sóc de Pobleren zerbitzarian</strong>: zerbitzarirako hiru aldaketa prestatuta dakartza, oraindik <strong>aplikatu gabe</strong>. Mugikorreko aplikazioetako <strong>txateko abisuak</strong> oraindik <strong>ez daude piztuta</strong>, <strong>pribatutasun-politika</strong> <strong>2.5 bertsioan</strong> dago oraindik, eta abisuak piztea <strong>Mestreren erabakiaren</strong> menpe dago.',
-  ['Berritasuna · Hiru olibondo Hazi Bankuan', '<strong>Hazi Bankuak</strong> laugarren iturri bat gehitzen du, Generalitat Valentzianaren <strong>olibondo-barietateei</strong> buruzko azterlana, <strong>Alfafara</strong> (Alfafarenca), <strong>Blanqueta</strong> eta <strong>Villalonga</strong> barietateekin. Fitxa bakoitzak agertzen den dokumentuaren orrialdea esaten du, eta batek ere ez du <strong>12 hilabeteko egutegirik</strong>.'],
-  ['Hobekuntza · Iristen denaren Txata', `<strong>Konturik gabe</strong> eta inongo herritakoa ez den leku batetik ${enllacIntern(ENLLAC_XAT_R32_42, 'Txatera')} sartzen denak proiektuaren <strong>hiru elkarrizketak</strong> ikusten ditu: <strong>Sóc de Poble</strong>, Oharrak, Orokorra eta Beta Testers taldeekin, <strong>Javi Llinares</strong> eta, itzalita ez badago, <strong>IAIA MarIA</strong>. Herri baten elkarrizketa Sóc de Poble hartzen duen lekua <strong>herri horretakoa</strong> denean agertzen da.`],
-  ['Hobekuntza · Bankal Modu bakarra', '<strong>Letra handia</strong> eta eguzkirako kontrastea orain <strong>«Bankal Modua · Eguzkia eta Letra Handia»</strong> bakarra dira. <strong>Ukitu batek</strong> <strong>letra handiagoa</strong>, botoi zabalagoak eta <strong>kontraste handiena</strong> jartzen ditu, eta beste batek dena kentzen du. Txatera sartzeko atalean, Profilean eta Ezarpenak › Itxura atalean dago, eta han «Sistemaren arabera» aukerak <strong>telefonoaren kontrastea</strong> jarraitzen du. Txarteletan, goiburuak markaren laranja gordetzen du, eta izenburua azpititulua baino handiagoa da, eta azpititulua testua baino handiagoa.'],
-  ['Hobekuntza · Ikusten den logotipoa eta barra garbiagoa', 'Goiko <strong>barra beltzean</strong>, Sóc de Pobleren <strong>logotipoa</strong> <strong>handiagoa</strong> ikusten da mugikorrean, eta IAIA <strong>zirkulu urdin</strong> bat da hitzik gabe, bere izenarekin <strong>pantaila-irakurgailurako</strong>. Mugikorrean, goiko lau <strong>ikonoak</strong> ere handiagoak dira, eta pantaila estuenetan logotipoa <strong>osorik</strong> txikitzen da. Mugikorrean, ezkerreko menuak ez du logotipoa errepikatzen: <strong>CONTROL</strong> botoiarekin hasten da, eta hura sakatzean menua ixten da, beste sarrerekin bezala.'],
-  ['Hobekuntza · Ikerketa Motorraren erabakiak', `${enllacIntern(ENLLAC_ATLES_R32_42, 'Diseinuan')}, Atles 2Dren <strong>Ikerketa Motorrak</strong> <strong>Mestreren erabakiak</strong> esaten ditu: <strong>edonork</strong> probatu ahal izango du ideia bat, onespenik eta gutxieneko bizilagunik gabe, <strong>txostena pribatua</strong> izango da eta nahi bada bakarrik partekatuko da, eta <strong>profil simulatuak</strong> Sóc de Pobleren ordenagailu batean ibiliko dira, <strong>kosturik gabe</strong>. Proposamen bat da oraindik, ez tresna bat. Atlesa valentzieraz dago.`],
-  ['Zuzenketa · Ongietorri bakarra Txaterako sarbidean', 'Txatera sartzeko atalean, <strong>«Ongi etorri Sóc de Poblera»</strong> ez da gehiago errepikatzen <strong>«Sartu»</strong> eta <strong>«Erregistratu»</strong> botoien gainean: ongietorria behin bakarrik esaten du <strong>goiko txartelak</strong>.'],
-  ['Zuzenketa · Telefonoko bideoak lekurik gabe ateratzen dira', 'Hemendik aurrera bidaltzen diren <strong>telefonoko bideoak</strong> Txatetik ateratzen dira grabatu ziren <strong>lekua</strong> <strong>fitxategiaren barruan</strong> eraman gabe, eta lehengo bideo bat <strong>birbidaltzean</strong> <strong>kopia garbi</strong> bat bidaltzen da; Txatean zeudenak lehen bezala geratzen dira. Bideo batek lekua ez daramala <strong>egiaztatu</strong> ezin badugu, ez da bidaltzen eta abisu batek esaten du.'],
-  ['Zuzenketa · Horman erakusten ez diren ekitaldiak eta produktuak', 'Herri baten Horman, bere <strong>kontuarekin</strong> sartu eta herri horretako <strong>kide</strong> denak ez du gehiago ikusten <strong>«Erakutsi Horman ere»</strong> itzalita duen <strong>ekitaldirik</strong> edo <strong>produkturik</strong>, eta ekitaldia ez da «Ekitaldiak» atalean ere agertzen. Ekitaldiak <strong>Egutegian</strong> jarraitzen du, produktuak <strong>Merkatuan</strong>, eta bakoitzak bere fitxan. Konturik ez duenak, edo herri horretako kide ez denak, Horman ikusten ditu oraindik.']],
- gl: ['22 de novembro de 2026, noite · Ondas R32.42 e R32.43 · Un Chat aberto a todos os pobos, un logotipo que se ve e un só Modo Bancal',
-  'As Ondas R32.42 e R32.43 de <strong>Sóc de Poble</strong> fan máis <strong>claro</strong> o primeiro paso de quen chega. O <strong>Chat</strong> de quen aínda non ten conta fala da <strong>plataforma</strong>, o <strong>logotipo</strong> vese máis grande, e a letra grande e o <strong>máximo contraste</strong> son un só modo.',
-  'As aplicacións pasan á <strong>versión 1.2.22 (build 27)</strong> no <strong>repositorio</strong> e, cando se escribe esta crónica, a versión aínda <strong>non consta en ningunha tenda</strong>. O <strong>conector de WordPress</strong> publicado en WordPress.org é a <strong>1.1.29</strong>; a 1.1.30 do repositorio <strong>aínda non se publicou</strong>.',
-  'Cando se escribe esta crónica, a versión <strong>non cambia nada</strong> no <strong>servidor de Sóc de Poble</strong>: trae preparados tres cambios para o servidor que aínda <strong>non se aplicaron</strong>. Os <strong>avisos do chat</strong> nas aplicacións do móbil aínda <strong>non están acesos</strong>, a <strong>política de privacidade</strong> segue na <strong>versión 2.5</strong>, e acender os avisos depende dunha <strong>decisión do Mestre</strong>.',
-  ['Novidade · Tres oliveiras no Banco de Sementes', 'O <strong>Banco de Sementes</strong> suma unha cuarta fonte, o estudo da Generalitat Valenciana sobre as <strong>variedades de oliveira</strong>, coa <strong>Alfafara</strong> (Alfafarenca), a <strong>Blanqueta</strong> e a <strong>Villalonga</strong>. Cada ficha di a páxina do documento onde aparece, e ningunha trae o <strong>calendario dos 12 meses</strong>.'],
-  ['Mellora · O Chat de quen chega', `Quen entra no ${enllacIntern(ENLLAC_XAT_R32_42, 'Chat')} <strong>sen conta</strong> desde un sitio que non é de ningún pobo ve as <strong>tres conversas</strong> do proxecto: <strong>Sóc de Poble</strong>, con Avisos, Xeral e Beta Testers, <strong>Javi Llinares</strong> e, se non está apagada, a <strong>IAIA MarIA</strong>. A conversa dun pobo aparece cando o sitio que acolle Sóc de Poble é <strong>dese pobo</strong>.`],
-  ['Mellora · Un só Modo Bancal', 'A <strong>Letra grande</strong> e o contraste para o sol agora son un só <strong>«Modo Bancal · Sol e Letra Grande»</strong>. <strong>Un toque</strong> pon a <strong>letra máis grande</strong>, botóns máis anchos e o <strong>máximo contraste</strong>, e outro quítao todo. Está no acceso do Chat, no Perfil e en Axustes › Aparencia, onde «Segundo o sistema» segue o <strong>contraste do teléfono</strong>. Nas tarxetas, a cabeceira conserva o laranxa da marca e o título é máis grande que o subtítulo, e este, máis que o texto.'],
-  ['Mellora · Un logotipo que se ve e unha barra máis limpa', 'Na <strong>barra negra</strong> de arriba, o <strong>logotipo</strong> de Sóc de Poble vese <strong>máis grande</strong> no móbil, e a IAIA é un <strong>círculo azul</strong> sen a palabra, co seu nome para o <strong>lector de pantalla</strong>. No móbil, as catro <strong>iconas</strong> de arriba tamén se ven máis grandes, e nas pantallas máis estreitas o logotipo redúcese <strong>enteiro</strong>. No móbil, o menú da esquerda xa non repite o logotipo: comeza por <strong>CONTROL</strong>, que tamén o pecha ao entrar, como o resto de entradas.'],
-  ['Mellora · As decisións do Motor de estudos', `En ${enllacIntern(ENLLAC_ATLES_R32_42, 'Deseño')}, o <strong>Motor de estudos</strong> do Atles 2D di as <strong>decisións do Mestre</strong>: <strong>calquera persoa</strong> poderá poñer a proba unha idea, sen ningunha aprobación nin un mínimo de veciños, o <strong>informe será privado</strong> e só se compartirá se se quere, e os <strong>perfís simulados</strong> traballarán nun ordenador de Sóc de Poble, <strong>sen ningún custo</strong>. Aínda é unha proposta, non unha ferramenta. O Atles está en valenciano.`],
-  ['Corrección · Unha soa benvida no acceso do Chat', 'No acceso do Chat, <strong>«Benvida a Sóc de Poble»</strong> xa <strong>non se repite</strong> enriba dos botóns <strong>«Entrar»</strong> e <strong>«Rexistrarse»</strong>: a benvida día unha soa vez a <strong>tarxeta de arriba</strong>.'],
-  ['Corrección · Os vídeos do teléfono saen sen o lugar dentro', 'Os <strong>vídeos do teléfono</strong> que se envían desde agora saen do Chat sen o <strong>lugar</strong> onde se gravaron <strong>dentro do ficheiro</strong>, e ao <strong>reenviar</strong> un vídeo de antes envíase unha <strong>copia limpa</strong>; os que xa estaban no Chat quedan como estaban. Se non podemos <strong>comprobar</strong> que un vídeo non o leva, non se envía e un aviso dío.'],
-  ['Corrección · Os actos e os produtos que non se amosan no Muro', 'No Muro dun pobo, quen entra coa súa <strong>conta</strong> e é <strong>membro</strong> dese pobo xa non ve ningún <strong>acto</strong> nin ningún <strong>produto</strong> que teña apagado <strong>«Amosar tamén no Muro»</strong>, e o acto tampouco sae na lapela «Eventos». O acto segue no <strong>Calendario</strong>, o produto no <strong>Mercado</strong>, e cada un na súa ficha. Quen non ten conta, ou non é membro dese pobo, aínda os ve no Muro.']]
-};
-
-const fitaR32_42 = (language) => {
- const [titol, obertura, abast, migracio, ...apartats] = FITA_R32_42[language];
- return `${section('h3', titol, obertura, abast, migracio)}\n      ${apartats.map(([t, c]) => subSection(t, c)).join('\n      ')}\n\n      `;
-};
-
 /* Onada R23 + R27 (T1 · Frescor editorial i didàctica viva) · Obertura clara i divulgativa de /page/node-zero en les cinc
    llengües a data del 15 de novembre de 2026 (Onades R1–R27), pensada per al veïnat i el Mestre abans del registre
    tècnic detallat. Manté intactes els tres apartats del balanç R1–R10 i el dossier històric verificat a sota. */
@@ -1192,7 +1350,8 @@ export function aplicaDossierR10(copy) {
        versions recents es carreguen d'entrada; tot l'arxiu històric anterior (des de R32.28
        fins al 2013) viu a pageContent.versionsHistoric.js darrere d'import() sota demanda. */
     // v1.2.27 · build 30 · La crònica FITA_V1227 obri /versions; R32.41 passa a pageContent.versionsHistoric.js (Nivell 1 <= 5).
-    const fita = `${fitaV1227(language)}${fitaV1226(language)}${fitaV1224(language)}${fitaV1223(language)}${fitaR32_42(language)}`.trimEnd();
+    // v1.2.28 · build 31 · La crònica FITA_V1228 obri /versions; R32.42 i R32.43 passen a pageContent.versionsHistoric.js (Nivell 1 <= 5).
+    const fita = `${fitaV1228(language)}${fitaV1227(language)}${fitaV1226(language)}${fitaV1224(language)}${fitaV1223(language)}`.trimEnd();
     content = language === 'ca' ? { html:`\n      ${fita}` } : {
      title: ({es:'Versiones',en:'Versions',eu:'Bertsioak',gl:'Versións'})[language], subtitle:subtitolVersions(originals.versions.subtitle, language, d.version), lead:d.lead,
      html:`\n      ${fita}`, labels:[]

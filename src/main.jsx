@@ -16,9 +16,18 @@ import { llegeixConfigAmfitrio } from './config/configAmfitrio.js';
 import { fixaCarregadorLliure, fixaTraductorLliure } from './data/traductorDelLloc.js';
 import { NODE_ZERO_HTTP_ACTIU } from './data/node0/arrencadaNodeZero.js';
 
+/* v1.2.28 · IDEA-446 (P0 de producció caçat pel Mestre, 261128_2039) · El prerender
+   (tooling/seo/cos-editorial.mjs) posa a #root un sol <main data-sdp-ssr-body> amb el text de
+   lectura de la ruta. Eixe cos és per a qui llig sense JS i per als cercadors, no contingut
+   d'un amfitrió: l'arrel compta com a buida i l'SPA hi munta. Qualsevol altre contingut de
+   #root continua sent de l'amfitrió i no s'hi pinta damunt. */
+const nomesCosDeLectura = (arrel) => arrel.children.length === 1
+  && arrel.firstElementChild.tagName === 'MAIN'
+  && arrel.firstElementChild.hasAttribute('data-sdp-ssr-body');
+
 const init = async () => {
   const arrel = document.getElementById('root');
-  if (arrel && (!arrel.hasChildNodes() || arrel.innerHTML.trim() === '')) {
+  if (arrel && (!arrel.hasChildNodes() || arrel.innerHTML.trim() === '' || nomesCosDeLectura(arrel))) {
 
     /* Pla 261022_1645 (tasca 3) · El salvavides de les bessones, abans del
        primer pintat: una .webp que no arriba es torna a demanar en l'extensió
@@ -103,7 +112,11 @@ const init = async () => {
     /* Fase D (261020, tasca 4.1) · L1 · Amb una llengua d'arrencada que no és
        el valencià (la tria desada), el primer pintat espera el seu diccionari,
        com a molt ESPERA_DEL_PRIMER_PINTAT ms: cap fotograma en valencià. */
-    pintaAmbDiccionari(() => root.render(<PedraSecaEmbed config={{ ...capaDelPaquet(), ...delLloc }} isFirstInstance={true} targetNode={arrel} />));
+    /* IDEA-446 · El text de lectura es queda a la vista fins al primer pintat i ix just abans. */
+    pintaAmbDiccionari(() => {
+      if (nomesCosDeLectura(arrel)) arrel.replaceChildren();
+      root.render(<PedraSecaEmbed config={{ ...capaDelPaquet(), ...delLloc }} isFirstInstance={true} targetNode={arrel} />);
+    });
   }
 };
 

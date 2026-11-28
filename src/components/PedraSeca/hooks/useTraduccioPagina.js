@@ -69,8 +69,6 @@ export function parellDError(error) {
   }
 }
 
-export const avisDError = (error) => parellDError(error)[1];
-
 const viaLliureDisponible = () => traductorLliureDelLloc() === 'apertium' && typeof globalThis.fetch === 'function';
 
 export const traduccioDePaginesDisponible = (traductorUrl) => creaTraductor({ url: traductorUrl }).disponible || viaLliureDisponible();

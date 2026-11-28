@@ -39,7 +39,7 @@
  * Funció pura, sense React ni xarxa: la usen els dos adaptadors i la
  * interfície. Cap HTML: només text net i curt.
  */
-import { MAXIM_DRETS_DESATS, sanejaDrets } from './dretsAutor.js';
+import { sanejaDrets } from './dretsAutor.js';
 import { netejaText } from '../utils/sanitize.js';
 
 export const TIPUS_ORIGEN = Object.freeze(['connexio', 'extern']);
@@ -48,8 +48,6 @@ const CAMPS_EXTERN = Object.freeze(['titol', 'autorNom']);
 const MAXIM = 300;
 /** Llargària màxima de cada camp de text de l'origen (el títol inclòs), en caràcters de veres. */
 export const MAXIM_CAMP_ORIGEN = MAXIM;
-/** D4 · Llargària màxima dels drets de l'original: la mateixa que la columna copyright. */
-export const MAXIM_DRETS = MAXIM_DRETS_DESATS;
 
 /* Amb la bandera u, un parell ben format és un sol punt de codi (astral): la
    classe només casa els surrogates orfes, que no són text. */
@@ -222,7 +220,7 @@ export function origenPublic(origen) {
   return net;
 }
 
-/** D4 · Els drets de l'original, nets i de MAXIM_DRETS caràcters com a màxim; '' si no n'hi ha. */
+/** D4 · Els drets de l'original, nets i de MAXIM_DRETS_DESATS caràcters com a màxim; '' si no n'hi ha. */
 export function netejaDrets(valor) {
   if (typeof valor !== 'string') return '';
   return sanejaDrets(valor);

@@ -13,7 +13,6 @@ import { calculaEscandall, unitatsCompatibles } from './escandall.js';
 
 export const RACIONS_BASE_QUE_DINEM = 4;
 export const AIGUA_AIXETA = 'reb-aigua-aixeta';
-export const ORIGENS_PREU = Object.freeze(['usuari', 'comunitat', 'ia_node0', 'cataleg_base']);
 export const MOSTRES_MINIMES_COMUNITAT = 5;
 /** L'import màxim d'un preu (5.000,00 €): el mateix límit per al càlcul, el disc i el camp del preu propi. */
 export const PREU_MAXIM_CENTIMS = 500000;

@@ -93,9 +93,10 @@ export const ICONES_ESPECIMENS = Object.freeze({
     presentacio: '🧭', 'poble-virtual': '🏘️', 'xarxes-mon': '🌍', 'mapa-entitats': '📐', 'motor-estudis': '🔬'
   }),
   /* IDEA-354 (Onada v1.2.25 · Lot G3) · Registre de canvis atòmic (emojis RGI <= Unicode 13).
-     GEM-11 · v1-2-21 (Lot G9), l'Atles a tota l'amplada: el seu, com els germans. */
+     GEM-11 · v1-2-21 (Lot G9), l'Atles a tota l'amplada: el seu, com els germans.
+     IDEA-442 (v1.2.28) · v1-2-28, les receptes del llibre; v1-2-26, les pàgines de categoria i d'etiqueta. */
   'registre-de-canvis': Object.freeze({
-    conjunt: '🗂️', 'v1-2-27': '🌿', 'v1-2-25': '✨', 'v1-2-24': '🏅', 'v1-2-23': '📍', 'v1-2-22': '🫒', 'v1-2-21': '🗺️', 'v1-2-20': '📡',
+    conjunt: '🗂️', 'v1-2-28': '🍲', 'v1-2-27': '🌿', 'v1-2-26': '🏷️', 'v1-2-25': '✨', 'v1-2-24': '🏅', 'v1-2-23': '📍', 'v1-2-22': '🫒', 'v1-2-21': '🗺️', 'v1-2-20': '📡',
     historic: '📚'
   })
 });
@@ -731,9 +732,15 @@ CATALOG_ITEMS.push(
   especimen('registre-de-canvis', 'conjunt', 'Vista de conjunt', 'Estat dels canals i últimes versions', ['versions', 'canals', 'registre'],
     'Consulta en una sola pantalla l’estat en viu dels quatre canals oficials i les últimes entregues atòmiques amb blocs desplegables de millores i correccions.',
     'registre canvis changelog versions conjunt canals oficials millores correccions'),
+  especimen('registre-de-canvis', 'v1-2-28', 'v1.2.28', '28 de novembre de 2026 · Les 149 receptes del llibre amb escandall, el Calendari en lloc de l’Agenda i un Xat que ja no et fa perdre el lloc', ['versions', 'v1.2.28'],
+    'Maqueta les 149 receptes del llibre amb un escandall automàtic a 4 racions, posa «Calendari» on deia «Agenda» i «Esdeveniments», afig el llapis d’editar a les fitxes, deixa el Xat quiet mentre llegixes i reforça la seguretat del connector de WordPress.',
+    'v1.2.28 receptes escandall rebost calendari agenda esdeveniments llapis editar pobles demografia perfils herbari banc llavors iaia moderacio accessibilitat facturacio xat traductor seguretat wp 1.1.35'),
   especimen('registre-de-canvis', 'v1-2-27', 'v1.2.27', '28 de novembre de 2026 · Herbari 117 contrastat, Banc de Llavors 34 en revisió, guia del segon pas i lectura inicial', ['versions', 'v1.2.27'],
     'Integra els 117 estudis contrastats de l’Herbari i obri les 34 espècies (128 varietats) del Banc de Llavors encara en revisió, aclarix el segon pas del tauler d’administració i incorpora lectura inicial llegible.',
     'v1.2.27 herbari 117 banc llavors 34 segon pas totp lectura inicial entradeta wp 1.1.34 build 30'),
+  especimen('registre-de-canvis', 'v1-2-26', 'v1.2.26', '26 de novembre de 2026 · Pàgines de categoria i d’etiqueta per a les publicacions, amb el seu territori, i el Bloc de notes ordenat', ['versions', 'v1.2.26'],
+    'Dona una pàgina pròpia a les categories i etiquetes de les publicacions, hi posa a la vista el territori de les seues targetes, ordena el Bloc de notes amb una carpeta nova i fa més fàcils de llegir les pàgines legals, l’Índex de la Consola i la Wiki.',
+    'v1.2.26 categories etiquetes territori bloc de notes en produccio entradetes legal consola wiki habilitats xat mur wp 1.1.33'),
   especimen('registre-de-canvis', 'v1-2-25', 'v1.2.25', '25 de novembre de 2026 · Integrada en la v1.2.26 · onada v1.2.25 (Registre de canvis i teclat)', ['versions', 'v1.2.25'],
     'Esta onada no es va publicar a soles: arriba a la web i al connector amb la v1.2.26 (26 de novembre de 2026), i la crònica completa és la de la v1.2.26 a /versions.',
     'v1.2.25 registre canvis idea354 idea355 teclat integrada v1.2.26'),

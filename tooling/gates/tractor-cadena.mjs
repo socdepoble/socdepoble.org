@@ -75,6 +75,7 @@ const EXCUSES = new Map([
   ['porta:segella:update', 'Mutació manual amb reconciliació explícita i evidència; la cadena executa porta:segella en mode verificació.'],
   ['porta:consola-zero', 'Arnés pesat (vite build, Firebase Hosting local i navegador headless): es passa abans de cada desplegament web, no a cada commit (Onada R24.2, paquet de desplegament).'],
   ['porta:craft-paritat', 'Arnés pesat (servidor viu a :3340 i Chrome headless): es passa a mà abans d’un desplegament, no a cada commit (v1.2.14). Des de la v1.2.15 (Codex R32.19) l’anàlisi de cicles dona 0 en tot src/; els Page Claims necessiten el servidor viu.'],
+  ['porta:zoom-200', 'Arnés pesat amb navegador Chrome headless (CDP sobre dist/ o servidor viu, 3 perfils × 9 rutes crítiques a 200 % reflow i Mode Sènior/Bancal): es passa abans dels desplegaments web i la regressió funcional amb Chrome efímer corre a la suite primària tests/cdp-zoom-200-senior.test.mjs.'],
 ]);
 
 /**

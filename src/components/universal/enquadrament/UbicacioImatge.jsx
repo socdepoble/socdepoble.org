@@ -14,8 +14,6 @@ import { tradueix, useTraductorOpcional } from '../../PedraSeca/hooks/useTraduct
 import { omple } from '../../../config/moderacio.js';
 import { PARELL_CASELLA_GEO, errorCoordenada, precisionsTraduides, textUbicacio } from './geolocalitzacio.js';
 
-export const ETIQUETA_GEOLOCALITZA = PARELL_CASELLA_GEO[1];
-
 /* P1-22 (assalt 261101) · Els textos en parells [clau, reserva]: la reserva
    és el valencià de sempre, lletra per lletra. Fora de l'app (sense
    traductor), la reserva. `desara` el fa servir també CasellaExif. */

@@ -227,9 +227,9 @@ test('P1-23 · /ap/**: application/activity+json, CORS i Cache-Control curt, l�
   // P0-CONSOLIDACIO-3-CATEDRES: la còpia Markdown de la Wiki, en text/markdown (prova pròpia, més avall).
   // v1.2.26 (IDEA-364): i la subcarpeta de skills, amb el seu índex JSON (la mateixa prova pròpia).
   expect(hosting.headers.filter((r) => r.headers.some((h) => h.key === 'Content-Type')).map((r) => r.source ?? 'regex:webfinger'))
-    .toEqual(['/.well-known/host-meta', 'regex:webfinger', '/.well-known/nodeinfo', '/nodeinfo/2.1.json',
+    .toEqual(['/.well-known/host-meta', 'regex:webfinger', '/.well-known/nodeinfo', '/.well-known/security.txt', '/nodeinfo/2.1.json',
       '/opendata/*.jsonld', '/opendata/*.json', '/opendata/activitystreams.json', '**/*.sha256', '/md/*.md',
-      '/md/skills/*.md', '/md/skills/index.json', '/llms-full.txt', '/ap/**']);
+      '/md/skills/*.md', '/md/skills/index.json', '/llms-full.txt', '/SECURITY.md', '/ap/**']);
   // Cap redirecció (Onada v1.2.16: ja no n'hi ha cap; les de l'APK s'han retirat) ni cap reescriptura casa amb /ap/:
   // ni els camins que el build publica ni els que no hi són (Firebase hi torna el seu 404).
   for (const cami of [
@@ -455,8 +455,11 @@ test('D4 Opció B · cap esborrany de la Wiki té còpia a /md, i cada /md/*.md 
    grup sense nom, el patró de path-to-regexp és la mateixa expressió ancorada (useSEO.test.jsx, Bloc 3.5.5). Les
    rutes de l'app que només comencen igual continuen a l'SPA, com a Firebase. */
 test('D5 · Vercel: cap camí /md/… cau a la reescriptura de l’SPA; /mdx i /mur, sí', () => {
-  expect(vercel.rewrites).toHaveLength(1);
-  const [spa] = vercel.rewrites;
+  expect(vercel.rewrites.slice(0, -1).map((r) => r.destination)).toEqual([
+    '/.well-known/webfinger/socdepoble.json',
+    '/.well-known/webfinger/la-torre-de-les-macanes.json'
+  ]);
+  const spa = vercel.rewrites.at(-1);
   expect(spa.destination).toBe('/index.html');
   const casaVercel = (cami) => new RegExp(`^${spa.source}$`).test(cami);
   const slugIndex = JSON.parse(readFileSync(path.join(process.cwd(), 'public/slugIndex.json'), 'utf8'));

@@ -10,7 +10,6 @@
  *   - Correcció d'errors Reed-Solomon sobre GF(256) (polinomi 0x11d)
  */
 export const MIDA_MATRIU_QR_VEINAL = 29;
-export const MAX_BYTES_QR_VEINAL = 42;
 export const MARGE_SILENCI_QR_VEINAL = 4;
 
 const VERSIO_MINIMA_VEINAL = 3;

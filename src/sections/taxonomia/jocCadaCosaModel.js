@@ -692,17 +692,6 @@ export function moureConcepte2D(estat, concepteId, x, y) {
   };
 }
 
-export function moureCarta2D(estat, itemId, x, y) {
-  const nx = Math.max(4, Math.min(94, Math.round(x * 10) / 10));
-  const ny = Math.max(8, Math.min(90, Math.round(y * 10) / 10));
-  return {
-    ...estat,
-    items: estat.items.map((it) =>
-      it.id === itemId ? { ...it, x: nx, y: ny, posModificada: true } : it
-    ),
-  };
-}
-
 export function traureManetaPerJugar(estat, quantitat = 7) {
   const candidats = estat.items.filter((it) => it.categoryId !== 'revisar');
   if (candidats.length === 0) return estat;

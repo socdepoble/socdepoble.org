@@ -61,13 +61,3 @@ export function renderPostContent(text) {
   return renderRichText(text);
 }
 
-export function renderPageHtml(text) {
-  const html = String(text || '')
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" class="detail-content__img" />')
-    .replace(/\n\n/g, '</p><p>')
-    .replace(/\n/g, '<br />')
-    .replace(/^/, '<p>')
-    .replace(/$/, '</p>');
-
-  return sanitizeHtml(html);
-}

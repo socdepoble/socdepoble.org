@@ -55,7 +55,6 @@ export const TIPUS_AP = 'application/activity+json';
 export const TIPUS_JRD = 'application/jrd+json';
 export const REL_PERFIL = 'http://webfinger.net/rel/profile-page';
 export const REL_NODEINFO = 'http://nodeinfo.diaspora.software/ns/schema/2.1';
-export const PERFIL_NODEINFO = 'http://nodeinfo.diaspora.software/ns/schema/2.1#';
 export const TIPUS_ACTOR = Object.freeze(['Organization', 'Service', 'Application', 'Group']);
 export const TIPUS_OBJECTE = Object.freeze(['Note', 'Article', 'Event']);
 /* slug i id: els noms d'usuari que Mastodon accepta per a comptes remots

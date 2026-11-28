@@ -33,6 +33,93 @@ const FITXER_ORDRE = 'supabase/ordre_desplegament.json';
 const FITXER_EXEMPCIONS = 'supabase/exempcions_historiques.json';
 const CODIS_ESTRICTES = new Set(['A-IDEMPOTENCIA', 'A-DECLARA-IDEMPOTENT', 'A-SENSE-TRANSACCIO', 'A-SENSE-CONSULTES']);
 
+/* IDEA-401/334: lectura determinista confinada, sense alterar SQL ni estats.
+   Els descriptors i les comprovacions de pares són cooperatius: no prometen
+   una transacció del sistema de fitxers contra editors que burlen els guards. */
+function lectorProjecte(arrel) {
+  const base = fs.realpathSync.native(arrel), vistos = new Map(), llegits = new Map();
+  const fallada = (rel, operacio, causa, tipus = 'io') => {
+    const error = new Error(`${rel}: ${operacio} (${causa.code || 'EIO'}): ${causa.message}`, { cause: causa });
+    error.code = causa.code || 'EIO'; error.ioKind = tipus;
+    return error;
+  };
+  const igual = (a, b) => a.dev === b.dev && a.ino === b.ino && a.mode === b.mode;
+  const ruta = rel => {
+    if (typeof rel !== 'string' || !rel || path.isAbsolute(rel) || rel.includes('\\')
+      || rel.split('/').some(p => !p || p === '.' || p === '..')) throw new Error('Ruta de lectura no canònica dins de l’arrel');
+    return path.join(base, rel);
+  };
+  const directori = (file, rel) => {
+    let stat;
+    try { stat = fs.lstatSync(file); }
+    catch (error) { if (vistos.has(file) && error.code === 'ENOENT') throw fallada(rel, 'directori observat desaparegut', { code: 'ESTALE', message: 'lectura descartada' }); throw error; }
+    if (!stat.isDirectory() || stat.isSymbolicLink()) throw fallada(rel, 'directori no regular o amb symlink', { code: 'ENOTDIR', message: 'cal un directori físic' }, 'non-regular');
+    const anterior = vistos.get(file);
+    if (anterior && !igual(anterior, stat)) throw fallada(rel, 'identitat del directori canviada', { code: 'ESTALE', message: 'torna a observar l’arbre' });
+    vistos.set(file, stat);
+    return stat;
+  };
+  const pares = rel => {
+    const out = [[base, directori(base, rel)]];
+    let actual = base;
+    for (const part of rel.split('/').slice(0, -1)) { actual = path.join(actual, part); out.push([actual, directori(actual, rel)]); }
+    return out;
+  };
+  const revalida = (snapshot, rel) => {
+    for (const [file, stat] of snapshot) if (!igual(stat, directori(file, rel))) throw fallada(rel, 'pare substituït', { code: 'ESTALE', message: 'lectura descartada' });
+  };
+  const regular = stat => stat.isFile() && !stat.isSymbolicLink() && stat.nlink === 1;
+  const estable = (a, b) => igual(a, b) && a.size === b.size && a.mtimeMs === b.mtimeMs && a.ctimeMs === b.ctimeMs && b.nlink === 1;
+  const tanca = (fd, rel, principal) => {
+    if (fd === undefined) return;
+    try { fs.closeSync(fd); }
+    catch (error) {
+      if (!principal) throw fallada(rel, 'error tancant descriptor', error);
+      principal.closeFailed = true; principal.closeCode = error.code || 'EIO';
+      principal.message += `; tancament de descriptor fallit (${principal.closeCode})`;
+    }
+  };
+  return {
+    inventari(rel) {
+      const file = ruta(rel); let fd, principal;
+      try {
+        const snapshot = pares(rel), named = directori(file, rel);
+        fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+        if (!igual(named, fs.fstatSync(fd))) throw Object.assign(new Error('directori substituït abans d’obrir'), { code: 'ESTALE' });
+        revalida(snapshot, rel); directori(file, rel);
+        const entries = fs.readdirSync(file, { withFileTypes: true });
+        revalida(snapshot, rel); directori(file, rel);
+        return entries;
+      } catch (error) { principal = error.ioKind ? error : fallada(rel, 'inventari il·legible', error); throw principal; }
+      finally { tanca(fd, rel, principal); }
+    },
+    fitxer(rel, { optional = false, maxBytes = Infinity } = {}) {
+      const file = ruta(rel); let snapshot, named, fd, principal;
+      try { snapshot = pares(rel); named = fs.lstatSync(file); }
+      catch (error) {
+        if (optional && error.code === 'ENOENT' && !llegits.has(file)) return null;
+        throw error.ioKind ? error : fallada(rel, 'font absent o il·legible', error);
+      }
+      try {
+        if (!regular(named)) throw fallada(rel, 'fitxer no regular', { code: 'EINVAL', message: 'cap symlink, FIFO o hardlink admés' }, 'non-regular');
+        if (llegits.has(file) && !estable(llegits.get(file), named)) throw Object.assign(new Error('font ja llegida canviada'), { code: 'ESTALE' });
+        if (named.size > maxBytes) throw Object.assign(new Error(`el fitxer passa de ${maxBytes} bytes`), { code: 'EFBIG' });
+        fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+        const opened = fs.fstatSync(fd);
+        if (!regular(opened) || !estable(named, opened)) throw Object.assign(new Error('fitxer substituït abans de llegir'), { code: 'ESTALE' });
+        revalida(snapshot, rel);
+        const bytes = fs.readFileSync(fd);
+        const after = fs.fstatSync(fd), current = fs.lstatSync(file);
+        revalida(snapshot, rel);
+        if (!regular(current) || !estable(opened, after) || !estable(after, current) || bytes.length !== after.size) throw Object.assign(new Error('fitxer canviat durant la lectura'), { code: 'ESTALE' });
+        llegits.set(file, after);
+        return bytes;
+      } catch (error) { principal = error.ioKind ? error : fallada(rel, 'lectura descartada', error); throw principal; }
+      finally { tanca(fd, rel, principal); }
+    },
+  };
+}
+
 /* ───────────────────────── 1. Lèxic SQL (lineal) ───────────────────────── */
 
 function esCarId(c) {
@@ -1264,6 +1351,7 @@ const PENDENT = new Set(['absent', 'parcial_empremta', 'declarada_no_aplicada'])
 /** Informe complet (objecte serialitzable). opcions: { arrel, aplicades?, empremtes?, estricte?, ara? }. */
 export function verifica(opcions = {}) {
   const arrel = path.resolve(opcions.arrel ?? ARREL_DEL_SCRIPT);
+  const io = lectorProjecte(arrel);
   const ara = opcions.ara instanceof Date ? opcions.ara : new Date();
   const errors = [];
   const avisos = [];
@@ -1274,9 +1362,8 @@ export function verifica(opcions = {}) {
   const info = (codi, fitxer, linia, missatge) => informatius.push({ codi, fitxer, linia, missatge });
 
   // 13.1 Inventari
-  const dir = path.join(arrel, DIR_MIGRACIONS);
   let entrades = [];
-  try { entrades = fs.readdirSync(dir, { withFileTypes: true }); } catch { err('E-SENSE-MIGRACIONS', DIR_MIGRACIONS, null, 'no es pot llegir la carpeta de migracions'); }
+  try { entrades = io.inventari(DIR_MIGRACIONS); } catch (error) { err('E-SENSE-MIGRACIONS', DIR_MIGRACIONS, null, error.message); }
   const migracions = [];
   const perVersio = new Map();
   for (const e of entrades.filter((x) => x.name.endsWith('.sql')).sort((a, b) => {
@@ -1287,11 +1374,11 @@ export function verifica(opcions = {}) {
     const nom = validaNom(f, ara);
     for (const x of nom.errors) err(x.codi, fitxerDe(f), null, x.missatge);
     for (const x of nom.avisos) avis(x.codi, fitxerDe(f), null, x.missatge);
-    const st = fs.lstatSync(path.join(dir, f));
-    if (!st.isFile()) { err('E-FITXER-NO-REGULAR', fitxerDe(f), null, 'una migració ha de ser un fitxer regular (cap enllaç simbòlic)'); continue; }
     if (!nom.versio) continue;
     if (perVersio.has(nom.versio)) { err('E-DUPLICADA', fitxerDe(f), null, `versió ${nom.versio} repetida (també a ${perVersio.get(nom.versio).fitxer})`); continue; }
-    const buf = fs.readFileSync(path.join(dir, f));
+    let buf;
+    try { buf = io.fitxer(fitxerDe(f)); }
+    catch (error) { err(error.ioKind === 'non-regular' ? 'E-FITXER-NO-REGULAR' : 'E-LECTURA-MIGRACIO', fitxerDe(f), null, error.message); continue; }
     const sql = buf.toString('utf8');
     const stmts = sentencies(sql);
     const cap = capcalera(sql);
@@ -1304,10 +1391,11 @@ export function verifica(opcions = {}) {
 
   // 13.2 JSON d'ordre
   let ordreJson = { restriccions: [], portes: [], fantasmes: [], reaplicacio: [] };
-  const camiOrdre = path.join(arrel, FITXER_ORDRE);
-  if (fs.existsSync(camiOrdre)) {
-    try { ordreJson = llegixOrdre(fs.readFileSync(camiOrdre, 'utf8'), versions); } catch (e) { err('E-ORDRE-JSON', FITXER_ORDRE, null, e.message); }
-  } else avis('A-SENSE-ORDRE', FITXER_ORDRE, null, 'sense JSON d\'ordre: ordre alfabètic i capçaleres');
+  try {
+    const bytes = io.fitxer(FITXER_ORDRE, { optional: true });
+    if (bytes !== null) ordreJson = llegixOrdre(bytes.toString('utf8'), versions);
+    else avis('A-SENSE-ORDRE', FITXER_ORDRE, null, 'sense JSON d\'ordre: ordre alfabètic i capçaleres');
+  } catch (e) { err('E-ORDRE-JSON', FITXER_ORDRE, null, e.message); }
   const fantasmes = new Map(ordreJson.fantasmes.map((f) => [f.versio, f.motiu]));
 
   // 13.3 Anàlisi per migració
@@ -1332,10 +1420,9 @@ export function verifica(opcions = {}) {
   const cataleg = catalegFuncions(migracions);
 
   // 13.4 README
-  const camiReadme = path.join(arrel, FITXER_README);
   let readme = { bullets: [], taula: [], sondaVersions: new Map(), cadenes: [], blocsSql: [], consultesPerFitxer: new Map() };
-  if (fs.existsSync(camiReadme)) readme = llegixReadme(fs.readFileSync(camiReadme, 'utf8'));
-  else err('E-README-ABSENT', FITXER_README, null, 'no hi ha supabase/README.md');
+  try { readme = llegixReadme(io.fitxer(FITXER_README).toString('utf8')); }
+  catch (e) { err(e.code === 'ENOENT' ? 'E-README-ABSENT' : 'E-README-LECTURA', FITXER_README, null, e.message); }
   const vinyetes = new Set(readme.bullets.map((b) => b.fitxer));
   const files = new Map(readme.taula.map((r) => [r.fitxer, r]));
   const fitxersReals = new Set(migracions.map((m) => m.fitxer));
@@ -1572,9 +1659,9 @@ export function verifica(opcions = {}) {
   const portes = ordreJson.portes.map((p) => {
     let comprovacio = null;
     if (p.comprovacio) {
-      const cami = path.join(arrel, p.comprovacio.fitxer);
       let text = null;
-      try { if (path.relative(arrel, cami).startsWith('..')) throw new Error('fora'); text = fs.readFileSync(cami, 'utf8'); } catch { text = null; }
+      try { text = io.fitxer(p.comprovacio.fitxer, { optional: true })?.toString('utf8') ?? null; }
+      catch (e) { err('E-PORTA-CLIENT-LECTURA', p.comprovacio.fitxer, null, e.message); }
       const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const re = new RegExp(`^export const ${esc(p.comprovacio.constant)}\\s*=\\s*'${esc(p.comprovacio.valor)}'`, 'm');
       const mm = text === null ? null : re.exec(text);
@@ -1586,13 +1673,11 @@ export function verifica(opcions = {}) {
 
   // 13.14 Exempcions històriques auditades. Els avisos continuen visibles en els dos modes.
   const exempcionsHistoriques = { fitxer: FITXER_EXEMPCIONS, auditoria: null, declarades: 0, aplicades: [] };
-  const camiExempcions = path.join(arrel, FITXER_EXEMPCIONS);
-  if (fs.existsSync(camiExempcions)) {
+  {
     let manifest = null;
     try {
-      const st = fs.lstatSync(camiExempcions);
-      if (!st.isFile() || st.size > LIMIT_EVIDENCIA) throw new Error('cal un fitxer regular de fins a 1 MiB, sense enllaç simbòlic');
-      manifest = llegixExempcions(fs.readFileSync(camiExempcions, 'utf8'));
+      const bytes = io.fitxer(FITXER_EXEMPCIONS, { optional: true, maxBytes: LIMIT_EVIDENCIA });
+      if (bytes !== null) manifest = llegixExempcions(bytes.toString('utf8'));
     } catch (e) { err('E-EXEMPCIONS-JSON', FITXER_EXEMPCIONS, null, e.message); }
     if (manifest) {
       exempcionsHistoriques.auditoria = manifest.auditoria;
@@ -1775,11 +1860,11 @@ Eixida: 0 sense errors, 1 amb errors, 2 ús incorrecte.
 `;
 
 function llegixEvidencia(cami, on) {
-  let st;
-  try { st = fs.statSync(cami); } catch { throw new Error(`${on}: no existix ${cami}`); }
-  if (!st.isFile()) throw new Error(`${on}: no és un fitxer: ${cami}`);
-  if (st.size > LIMIT_EVIDENCIA) throw new Error(`${on}: ${cami} passa d'1 MB`);
-  return fs.readFileSync(cami, 'utf8');
+  // Les evidències són paths explícits de l'operador, també fora del projecte;
+  // es confinen al seu pare físic, mai s'amplia l'arrel de les fonts del projecte.
+  // No col·lapsar «symlink/..» lèxicament: el pare explícit es resol físicament.
+  try { return lectorProjecte(path.dirname(cami)).fitxer(path.basename(cami), { maxBytes: LIMIT_EVIDENCIA }).toString('utf8'); }
+  catch (error) { throw new Error(`${on}: ${error.message}`, { cause: error }); }
 }
 
 /** CLI: torna el codi d'eixida. */

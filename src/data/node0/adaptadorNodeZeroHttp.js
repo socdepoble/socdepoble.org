@@ -7,7 +7,6 @@ import { urlSegura } from '../node0Client.js';
 export const BACKEND_ID_NODE_ZERO = 'sdp-node0-http';
 export const URL_NODE_ZERO = 'https://socdepoble.cat/api/v1/node0';
 export const CONVIDAT_NODE_ZERO = '00000000-0000-4000-8000-000000000001';
-export const CAPACITATS_NODE_ZERO = Object.freeze(['salut','dadesObertes']);
 const MAX_BYTES = 2 * 1024 * 1024;
 const FORMA_UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const FORMES = Object.freeze({ core: ['towns', 'pages', 'agents'], mur: ['feedPosts', 'events', 'marketItems'], multimedia: ['mediaItems'], notes: ['notes', 'noteFolders'] });
