@@ -38,4 +38,21 @@
     min-height: 0;
     overflow: auto;
   }
+
+  /* Gauntlet v1.2.28 (C5) · A 320 px cada una de les 4 pestanyes ocupava una fila (uns 290 px fixos damunt de l'AppGrid,
+     calculat sobre el CSS): fins a 30rem la barra de l'Espai és una sola fila que es desplaça en horitzontal. El focus
+     del teclat (roving tabindex) ja porta la pestanya enfocada a la vista. */
+  @media (max-width: 30rem) {
+    .sdp-workspace-llibres--conte-columnes > .sdp-workspace-llibres__barra {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+    }
+
+    .sdp-workspace-llibres--conte-columnes > .sdp-workspace-llibres__barra > .sdp-workspace-llibres__tab {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  }
 }
