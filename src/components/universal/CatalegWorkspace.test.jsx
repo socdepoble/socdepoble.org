@@ -176,9 +176,10 @@ describe('R21.10 · T1 persistència universal de subcarpeta i fitxa activa a Ca
       muntaRuta('/page/receptes');
       // Obrim el llibre arrel per desplegar les subcarpetes i entrem a «Postres i pastes»
       fireEvent.click(screen.getByRole('button', { name: /^Què dinem\?/ }));
-      const botoPostres = screen.getByRole('button', { name: /^Postres i pastes/ });
-      fireEvent.click(botoPostres);
-      expect(botoPostres.getAttribute('aria-current')).toBe('page');
+      fireEvent.click(screen.getByRole('button', { name: /^Postres i pastes/ }));
+      /* IDEA-409 (v1.2.28) · Entrar al capítol obri la seua primera fitxa: el camí canvia i la ruta es remunta. */
+      expect(screen.getByTestId('path').textContent).toBe('/page/receptes/pastissets');
+      expect(screen.getByRole('button', { name: /^Postres i pastes/ }).getAttribute('aria-current')).toBe('page');
 
       const cosCol2 = document.querySelector('#app-grid-list .sdp-workspace-column__body');
       cosCol2.scrollTop = 320;

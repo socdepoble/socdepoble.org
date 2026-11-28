@@ -133,7 +133,8 @@ export default function NaturaPatrimoniWorkspaceSection({
     JSON.stringify([llibre.fontDoctoral?.id || llibre.id, arbre.id])))).size;
   const llibreEnllacat = llibres.find(item => item.id === llibreDemanat)
     || (llibreDemanat === 'arbres' ? llibres[0] : null);
-  const fitxaDemanada = parametres.get('fitxa');
+  /* VER-9 §4.1.3 · ?item= (els emissors antics d'Arbres) val com ?fitxa=; CatalegWorkspace els normalitza al camí. */
+  const fitxaDemanada = parametres.get('fitxa') || parametres.get('item');
   const candidates = model.items.filter(item => item.id === fitxaDemanada || item.arbre?.id === fitxaDemanada);
   // Els ids antics sense llibre només es resolen quan identifiquen un únic exemplar.
   const fitxa = llibreEnllacat ? candidates.find(item => item.llibre.id === llibreEnllacat.id)

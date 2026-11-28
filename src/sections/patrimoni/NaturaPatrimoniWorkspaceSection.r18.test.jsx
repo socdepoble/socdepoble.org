@@ -254,9 +254,13 @@ test('P116 · carpeta nativa desplega quatre filtres reals i un únic CTA porta 
   }
   expect(screen.queryByRole('button', { name: '+ Afegir catàleg', exact: true })).toBeNull();
   cleanup();
+  /* IDEA-409 (v1.2.28) · La superadministració ja no veu el «+ Afegir catàleg» duplicat: un sol «Afig Catàleg /
+     Fitxa», i el panell d'importació és dins del seu modal (Camí B). */
   munta({ sessio: { esSuperadmin: true } });
-  expect(screen.getAllByRole('button', { name: '+ Afegir catàleg', exact: true })).toHaveLength(1);
-  fireEvent.click(screen.getByRole('button', { name: '+ Afegir catàleg', exact: true }));
+  expect(screen.queryByRole('button', { name: '+ Afegir catàleg', exact: true })).toBeNull();
+  expect(screen.getAllByRole('button', { name: 'Afig Catàleg / Fitxa', exact: true })).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Afig Catàleg / Fitxa', exact: true }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Obrir panell d’importació' }, { timeout: 5000 }));
   expect(screen.getByTestId('ruta').textContent).toBe('/el-meu-perfil?vista=admin-importacio');
 });
 

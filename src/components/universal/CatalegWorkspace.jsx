@@ -108,6 +108,26 @@ function resolSeleccioDeSlug(itemSlug, categories, items) {
   return { trobat: true, categoryId: catLlibre, itemId: item.id };
 }
 
+/* IDEA-409 (v1.2.28) · Una subcarpeta és un capítol d'un llibre: una categoria amb pare (els apartats de «Què dinem?»,
+   els filtres d'un llibre d'Arbres, els usos de l'Herbari dins del seu llibre). La carpeta principal del llibre, «Tots»
+   i les categories planes no ho són. */
+export function esSubcarpetaDelCataleg(categories, categoryId) {
+  if (categoryId == null || categoryId === '__all__' || !Array.isArray(categories)) return false;
+  const cat = categories.find(c => c?.id === categoryId);
+  return Boolean(cat && cat.parentId != null);
+}
+
+/* VER-9 §4.1.3 · Les entrades de compatibilitat d'una fitxa: ?fitxa= (rutaDeFitxaCataleg) i ?item= (els emissors
+   antics d'Arbres Monumentals). La primera que hi és mana. */
+const PARAMETRES_DE_FITXA = Object.freeze(['fitxa', 'item']);
+function fitxaDeLaConsulta(searchParams) {
+  for (const clau of PARAMETRES_DE_FITXA) {
+    const valor = searchParams.get(clau);
+    if (valor) return valor;
+  }
+  return null;
+}
+
 function categoriaConteElement(categoryId, item, categories, inclouDescendents) {
   if (!categoryId || !item) return false;
   if (categoryId === '__all__') return true;
@@ -167,7 +187,7 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
   );
   const catalegQuery = searchParams.get('cataleg');
   const fitxaQuery = navegacioLlibres && Object.hasOwn(navegacioLlibres, 'fitxaInicial')
-    ? navegacioLlibres.fitxaInicial : searchParams.get('fitxa');
+    ? navegacioLlibres.fitxaInicial : fitxaDeLaConsulta(searchParams);
   const fitxaEnllacada = resolucioSlug ? resolucioSlug.itemId : fitxaQuery;
   const categoriaCatalegQuery = catalegQuery && modelAmbProjeccions.categories.some(c => c.id === catalegQuery || c.slugRuta === catalegQuery)
     ? modelAmbProjeccions.categories.find(c => c.id === catalegQuery || c.slugRuta === catalegQuery).id
@@ -239,7 +259,7 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
       if (llibreCat) cami = `${ruta}/${encodeURIComponent(llibreCat.slugRuta || llibreCat.id)}`;
     }
     const neta = new URLSearchParams(searchParams);
-    neta.delete('fitxa');
+    for (const clau of PARAMETRES_DE_FITXA) neta.delete(clau);
     neta.delete('llibre');
     /* C26-2 #6 · Cap ?cataleg= orfe darrere del camí: una sola URL per llibre i per fitxa. */
     neta.delete('cataleg');
@@ -252,18 +272,27 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
   /* C26-2 #6 (IDEA-366, «uniformitat total») · ?cataleg=<llibre>[&fitxa=<id>] només és una entrada de compatibilitat:
      amb la ruta sincronitzada, redirigix (replace) al camí únic que servix este workspace, /<biblioteca>/<llibre> o
      /<biblioteca>/<slug de la fitxa>. Un ?cataleg= que no és cap llibre del model no es toca. */
+  /* VER-9 §4.1.3 (v1.2.28) · Ni ?fitxa= ni ?item= no exigixen ?cataleg=: una fitxa del model (pel seu id, pel seu
+     slug o, si és única, per l'id del seu exemplar) també es normalitza amb replace al seu camí. Una fitxa que no és
+     al model no es toca: el workspace hi mostra l'estat de «no accessible» (R29-02-1b). */
+  const fitxaDeCompatibilitat = sincronitzaRuta && ruta && !itemSlug ? fitxaDeLaConsulta(searchParams) : null;
   useEffect(() => {
-    if (!sincronitzaRuta || !ruta || !catalegQuery || itemSlug) return;
-    const llibre = modelAmbProjeccions.categories.find(c => c.id === categoriaCatalegQuery);
-    if (!llibre) return;
-    const idFitxa = searchParams.get('fitxa');
-    const fitxa = idFitxa ? modelAmbProjeccions.items.find(x => String(x.id) === idFitxa && x.categoryIds?.includes(llibre.id)) : null;
+    if (!sincronitzaRuta || !ruta || itemSlug || (!catalegQuery && !fitxaDeCompatibilitat)) return;
+    const llibre = catalegQuery ? modelAmbProjeccions.categories.find(c => c.id === categoriaCatalegQuery) : null;
+    if (catalegQuery && !llibre) return;
+    const exemplars = modelAmbProjeccions.items.filter(x => !x.portadaLlibre);
+    const delLlibre = x => !llibre || x.categoryIds?.includes(llibre.id);
+    const perId = fitxaDeCompatibilitat ? exemplars.find(x => delLlibre(x) && String(x.id) === fitxaDeCompatibilitat) : null;
+    const perSlug = !perId && fitxaDeCompatibilitat ? exemplars.find(x => delLlibre(x) && x.slugRuta === fitxaDeCompatibilitat) : null;
+    const perArbre = !perId && !perSlug && fitxaDeCompatibilitat ? exemplars.filter(x => delLlibre(x) && x.arbre?.id === fitxaDeCompatibilitat) : [];
+    const fitxa = perId || perSlug || (perArbre.length === 1 ? perArbre[0] : null);
+    if (!fitxa && !llibre) return;
     const segment = fitxa ? (fitxa.slugRuta || String(fitxa.id)) : (llibre.slugRuta || llibre.id);
     const neta = new URLSearchParams(searchParams);
-    for (const clau of ['cataleg', 'fitxa', 'llibre']) neta.delete(clau);
+    for (const clau of ['cataleg', 'llibre', ...PARAMETRES_DE_FITXA]) neta.delete(clau);
     const qs = neta.toString();
     navega(`${ruta}/${encodeURIComponent(segment)}${qs ? `?${qs}` : ''}`, { replace: true });
-  }, [sincronitzaRuta, ruta, catalegQuery, categoriaCatalegQuery, itemSlug, modelAmbProjeccions.categories, modelAmbProjeccions.items, searchParams, navega]);
+  }, [sincronitzaRuta, ruta, catalegQuery, categoriaCatalegQuery, fitxaDeCompatibilitat, itemSlug, modelAmbProjeccions.categories, modelAmbProjeccions.items, searchParams, navega]);
 
   const teclaDeRecorregut = useRef(false);
   useEffect(() => {
@@ -279,8 +308,14 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
     doc.addEventListener('keydown', marca, true);
     return () => { doc.removeEventListener('keydown', marca, true); clearTimeout(temporitzador); };
   }, []);
+  const seleccioRef = useRef(selection);
+  seleccioRef.current = selection;
   const canviaSeleccio = useCallback((next, detall) => {
     const desDeLaPortada = detall?.reason === 'portada';
+    /* IDEA-409 · La fitxa que el workspace obri tot sol en entrar en una subcarpeta es mostra sense endur-se el focus
+       al títol de la Columna 3 (com un recorregut de fletxes): si el canvi de camí el deixa lliure, torna a la fila. */
+    const obertaPelCapitol = next?.itemId != null && next?.categoryId !== seleccioRef.current?.categoryId
+      && esSubcarpetaDelCataleg(modelAmbProjeccions.categories, next?.categoryId);
     setPortadaOberta(desDeLaPortada && next?.itemId == null);
     ultimItemLocalRef.current = next?.itemId != null ? String(next.itemId) : null;
     setSelection(next);
@@ -296,14 +331,23 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
       }
       return;
     }
-    const deRecorregut = detall?.reason === 'teclat' || teclaDeRecorregut.current;
+    const deRecorregut = detall?.reason === 'teclat' || teclaDeRecorregut.current || obertaPelCapitol;
     demana('obri', next.itemId, !deRecorregut);
   }, [demana, navegacioLlibres, searchParams, setSearchParams, modelAmbProjeccions.categories, sincronitzaRuta, ruta, sincronitzaUrl]);
   // En una llibreria es retiren les files artificials de portada: la portada s'obri des de la carpeta del llibre a la Columna 1.
   const esLlibreria = Boolean(navegacioLlibres);
-  const modelVisible = useMemo(() => esLlibreria
-    ? { ...modelAmbProjeccions, items: modelAmbProjeccions.items.filter(item => !item.portadaLlibre) } : modelAmbProjeccions,
-  [esLlibreria, modelAmbProjeccions]);
+  /* IDEA-409 (v1.2.28) · En una subcarpeta (un capítol) la tria automàtica del workspace obri la primera fitxa de la
+     llista (P1-73, en l'ordre de la Columna 2): «Plats calents» obri «Ronyons de masero». A la carpeta principal del
+     llibre, a «Tots» i a les categories planes mana la política del domini (canAutoSelect), que hi deixa la portada. */
+  const modelVisible = useMemo(() => {
+    const base = esLlibreria
+      ? { ...modelAmbProjeccions, items: modelAmbProjeccions.items.filter(item => !item.portadaLlibre) } : modelAmbProjeccions;
+    const politica = base.canAutoSelect;
+    if (!base.categories?.some(c => c?.parentId != null)) return base;
+    return { ...base, canAutoSelect: arg => (esSubcarpetaDelCataleg(base.categories, arg?.categoryId)
+      ? arg?.item?.portadaLlibre !== true
+      : typeof politica !== 'function' || politica(arg)) };
+  }, [esLlibreria, modelAmbProjeccions]);
   const tornaAInici = () => {
     setPortadaOberta(false);
     setSelection({ categoryId: '__all__', itemId: null });
@@ -321,8 +365,11 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
   const mostraPrincipal = selection.itemId != null;
   /* R21.7 · «+ Afegir catàleg» només per a superadministració. El nucli dels mòduls no veu mai la sessió
      (Model B, fronteres.test.js): és la secció amfitriona qui passa afegirCataleg={true} només si ho és. */
-  const mostraAdminImportacio = afegirCataleg === true;
+  const esSuperadminCataleg = afegirCataleg === true;
   const mostraAfigDual = permetreAfigCataleg === true;
+  /* IDEA-409 · Amb el botó uniforme «Afig Catàleg / Fitxa» (IDEA-367), el «+ Afegir catàleg» era un duplicat: el
+     modal ja porta la superadministració al panell d'importació (Camí B). Només hi queda on no hi ha el modal. */
+  const mostraAdminImportacio = esSuperadminCataleg && !mostraAfigDual;
   const obriModalAfig = () => {
     setModalAfigMuntat(true);
     setModalAfigObert(true);
@@ -358,12 +405,14 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
     ]}
     peuNavegacio={(mostraPrincipal || mostraAdminImportacio || mostraAfigDual) ? <PeuCataleg textos={textos} textosAfig={textosAfig} mostraPrincipal={mostraPrincipal}
       mostraAdminImportacio={mostraAdminImportacio} mostraAfigDual={mostraAfigDual} onObriModalAfig={obriModalAfig} onHome={tornaAInici} navega={navega} /> : null}
-    avisLlista={typeof avisLlista === 'function' ? avisLlista({
+    /* IDEA-409 · La Card de Portada (la funció avisLlista, IDEA-378) només encapçala la Columna 2 a la carpeta
+       principal del llibre i a «Tots»: mai dins d'una subcarpeta, on la llista és només la de les seues fitxes. */
+    avisLlista={typeof avisLlista === 'function' ? (esSubcarpetaDelCataleg(modelAmbProjeccions.categories, selection.categoryId) ? null : avisLlista({
       selection,
       portadaOberta,
       onObrePortada: (categoryId) => canviaSeleccio({ categoryId: categoryId ?? selection.categoryId, itemId: null }, { reason: 'portada' }),
       onTriaCategoria: (categoryId) => canviaSeleccio({ categoryId: categoryId ?? '__all__', itemId: null })
-    }) : avisLlista}
+    })) : avisLlista}
     renderItem={({ item, active, onSelect }) => {
       if (vista === 'canonica') return <DefaultItemCard item={{ ...item, image: item.imageUrl || item.image, icon: item.glyph || item.icon }}
         active={active} onSelect={onSelect} idElement={item.id} nomAccessible={item.title} imageAlt={item.imageAlt} />;
@@ -435,7 +484,7 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
                 font={font || id}
                 idioma={ui?.language || 'ca'}
                 onNavega={navega}
-                esSuperadmin={mostraAdminImportacio}
+                esSuperadmin={esSuperadminCataleg}
               />
             </Suspense>
           </BarreraDelTrosAccessori>
