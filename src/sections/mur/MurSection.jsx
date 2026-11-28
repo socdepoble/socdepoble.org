@@ -121,8 +121,13 @@ const SENSE_CARREGA = async () => false;
 const PARAMS_DEL_CALENDARI = Object.freeze(['vista', 'setmana', 'mes', 'any']);
 /* IDEA-365 (v1.2.26) · Sincronització d'URL compartible per a les pestanyes del /mur (?filtre=<slug>). */
 const CLAU_FILTRE_MUR = 'filtre';
-const SLUG_DEL_FILTRE_MUR = Object.freeze({ all: null, sdp: 'sistema', mercat: 'mercat', events: 'esdeveniments', mapa: 'mapa' });
+/* IDEA-414 (v1.2.28, decisió del Mestre 261128 00:22) · La pestanya «Sóc de Poble» és un filtre d'autor:
+   /mur?filtre=socdepoble. La categoria Sistema queda reservada (cap Card no la pinta); els slugs antics
+   (?filtre=sistema i ?filtre=sdp) continuen obrint la pestanya i la URL es reescriu amb replace: true. */
+const SLUG_DEL_FILTRE_MUR = Object.freeze({ all: null, sdp: 'socdepoble', mercat: 'mercat', events: 'esdeveniments', mapa: 'mapa' });
+const SLUGS_ANTICS_DEL_FILTRE_MUR = Object.freeze({ sistema: 'socdepoble', sdp: 'socdepoble' });
 const FILTRE_DEL_SLUG_MUR = Object.freeze({
+  socdepoble: { filterType: 'sdp', isMapOpen: false },
   sistema: { filterType: 'sdp', isMapOpen: false },
   sdp: { filterType: 'sdp', isMapOpen: false },
   mercat: { filterType: 'mercat', isMapOpen: false },
@@ -185,6 +190,11 @@ export default function MurSection() {
     setFilterType((actual) => (actual === desDeUrl.filterType ? actual : desDeUrl.filterType));
     setIsMapOpen((actual) => (actual === desDeUrl.isMapOpen ? actual : desDeUrl.isMapOpen));
   }, [filtreUrlParam]); // eslint-disable-line react-hooks/exhaustive-deps -- sincronitza només quan canvia ?filtre= a la URL
+  /* IDEA-414 · Un enllaç vell (?filtre=sistema o ?filtre=sdp) es queda en la URL canònica, sense entrada nova a l'historial. */
+  const slugCanonicDelFiltre = SLUGS_ANTICS_DEL_FILTRE_MUR[String(filtreUrlParam || '').trim().toLowerCase()] ?? null;
+  useEffect(() => {
+    if (slugCanonicDelFiltre) setSearchParams({ [CLAU_FILTRE_MUR]: slugCanonicDelFiltre }, { replace: true });
+  }, [slugCanonicDelFiltre]); // eslint-disable-line react-hooks/exhaustive-deps -- reescriu només quan arriba un slug antic
   const [filtreCasUsWp, setFiltreCasUsWp] = useState('tots');
   const [versioRevisioWp, setVersioRevisioWp] = useState(0);
   /* P0-31 / IDEA-121 · La bancada d'importació i revisió editorial viu a

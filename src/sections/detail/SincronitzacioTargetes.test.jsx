@@ -202,8 +202,9 @@ describe('lectura: «Drets d’autor» dins de «Legal i privacitat», una targe
     expect(carta.querySelector('.sp-card-author-location').textContent).toBe('La Torre de les Maçanes');
     expect(carta.querySelector('.sp-card-meta').textContent).toContain('00:00');
     expect(carta.querySelector('.sp-card-meta').textContent).toContain('30/01/26');
-    // P0-40/IDEA-167 (ordre directa del Mestre, 261107 05:23) + IDEA-365 (v1.2.26) · «Sistema» primer, Mur darrere (línia 3804), i la mare i l'etiqueta canònica (píndoles clicables).
-    expect([...carta.querySelectorAll('li.sp-card-label')].map((etiqueta) => etiqueta.textContent)).toEqual(['Sistema', 'Mur', '🎭 Cultura, Música i Llengua', 'Documentació']);
+    // P0-40/IDEA-167 (ordre directa del Mestre, 261107 05:23) + IDEA-365 (v1.2.26) · Mur, la mare i l'etiqueta canònica (píndoles clicables).
+    // v1.2.28 · IDEA-414 · «Sistema» és reservada: la dada la porta, la Card no la pinta.
+    expect([...carta.querySelectorAll('li.sp-card-label')].map((etiqueta) => etiqueta.textContent)).toEqual(['Mur', '🎭 Cultura, Música i Llengua', 'Documentació']);
     expect(carta.querySelector('.sp-card-copyright').textContent).toBe(COPYRIGHT_SDP);
     // La targeta continua portant a la seua pàgina, i la boina al perfil de Sóc de Poble (Onada 8).
     expect(carta.querySelector('a.sp-card-link-overlay').getAttribute('to')).toBe('/page/drets-autor');

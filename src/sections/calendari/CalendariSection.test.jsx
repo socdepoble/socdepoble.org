@@ -332,7 +332,9 @@ test('el recompte de cada dia diu targetes; passar de mes escriu ?vista=mes&mes=
   clica('Mes anterior');
   expect(onSoc()).toBe('/calendari?vista=mes&mes=2026-08');
   expect(titolsDeTargetes()).toEqual(['El projecte']);
-  expect(within(targeta('El projecte')).getByText('Sistema')).toBeTruthy();
+  // v1.2.28 · IDEA-414 · La categoria Sistema és reservada: la Card no en pinta la píndola; sí la de Mur.
+  expect(within(targeta('El projecte')).queryByText('Sistema')).toBeNull();
+  expect(within(targeta('El projecte')).getByText('Mur')).toBeTruthy();
 
   clica('Mes anterior');
   expect(titolsDeTargetes()).toEqual([]);

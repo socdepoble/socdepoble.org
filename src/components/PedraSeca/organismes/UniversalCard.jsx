@@ -194,7 +194,7 @@ import { tradueix, useTraductorOpcional } from '../hooks/useTraductorOpcional.js
 import { PortesTargeta, normalitzaPortes } from './PortesTargeta.jsx';
 import { fontSegura } from './marca.jsx';
 import { usePulsacioLlarga } from './pulsacioLlarga.js';
-import { rutaDePindola } from './rutaDePindola.js';
+import { esPindolaReservadaSistema, rutaDePindola } from './rutaDePindola.js';
 import { BlocTerritoriTargeta } from './BlocTerritoriTargeta.jsx';
 import {
   etiquetaAutorTargeta,
@@ -599,7 +599,8 @@ export function UniversalCard({
      (l'ordre del 261007, l'enllaç del copyright a totes les targetes, val per
      a tota obra). */
   const esPersona = objecte?.tipus === 'persona';
-  const etiquetes = !esPersona && Array.isArray(labels) ? labels.filter(Boolean) : [];
+  /* IDEA-414 (v1.2.28) · La categoria Sistema és reservada: cap Card en pinta la píndola. */
+  const etiquetes = !esPersona && Array.isArray(labels) ? labels.filter((label) => label && !esPindolaReservadaSistema(label)) : [];
   const drets = esPersona ? undefined : copyright;
   /* Gauntlet 2 · 261101 (G2-T7-02; resta de P1-22) · Els botons del peu
      («Traduir <títol>», «Comentar <títol>», «Compartir <títol>», «Ancorar

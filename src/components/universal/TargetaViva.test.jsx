@@ -48,7 +48,8 @@ test('T50 · cap «(i)» a la caputxa (sdp-universal-page §1.C): la targeta és
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(2026, 8, 28, 10, 7));
   try {
-    const { container } = render(<TargetaViva document={DOC} autor={AUTOR} etiquetes={[{ text: 'Sistema' }]} />);
+    // v1.2.28 · IDEA-414 · «Sistema» és reservada: cap Card no la pinta; l'etiqueta de prova és «Mur».
+    const { container } = render(<TargetaViva document={DOC} autor={AUTOR} etiquetes={[{ text: 'Sistema' }, { text: 'Mur' }]} />);
     expect(screen.queryByRole('button', { name: /Informació/ })).toBeNull();
     expect(container.querySelector('.sp-card-header .btn-icon-orange')).toBeNull();
     const targeta = container.querySelector('article.sp-card.sp-card--pla.sdp-targeta-viva-carta');
@@ -59,7 +60,8 @@ test('T50 · cap «(i)» a la caputxa (sdp-universal-page §1.C): la targeta és
     expect(targeta.querySelector('.sp-card-author-location').textContent).toBe('La Torre');
     expect(screen.getByRole('button', { name: 'Data i hora: 10:07: 28/09/26' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /02\/01\/26/ })).toBeNull();
-    expect(screen.getByText('Sistema')).toBeTruthy();
+    expect(screen.getByText('Mur')).toBeTruthy();
+    expect(screen.queryByText('Sistema')).toBeNull();
   } finally { vi.useRealTimers(); }
 });
 

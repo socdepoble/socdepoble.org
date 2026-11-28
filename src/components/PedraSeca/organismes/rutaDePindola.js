@@ -55,3 +55,13 @@ export function rutaDePindola(label) {
   const cls = typeof label === 'object' && typeof label.className === 'string' ? label.className : '';
   return /\bsdp-badge-(system|category)\b/.test(cls) ? `/categoria/${slug}` : `/etiqueta/${slug}`;
 }
+
+/* IDEA-414 (v1.2.28, decisió del Mestre 261128 00:22) · La categoria Sistema queda RESERVADA: cap Card
+   publicada no la pinta (ni «Sistema» ni «System», ni cap píndola que hi porte). Les dades no canvien:
+   ?category=Sistema, /categoria/sistema i la pestanya «Sóc de Poble» del /mur continuen llegint-la. */
+export function esPindolaReservadaSistema(label) {
+  if (label == null) return false;
+  const text = typeof label === 'string' ? label : label.text;
+  const slug = slugDePindola(text);
+  return slug === 'sistema' || slug === 'system' || (typeof label === 'object' && label.href === '/categoria/sistema');
+}

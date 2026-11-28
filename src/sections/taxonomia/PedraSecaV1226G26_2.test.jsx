@@ -183,14 +183,17 @@ describe('G26-2 · IDEA-365 píndoles 100 % clicables', () => {
         title="Targeta de prova"
         labels={[
           { text: 'Sistema', className: 'sdp-badge-system' },
+          { text: 'Mur', className: 'sdp-badge-system' },
           { text: 'Idees', className: 'sdp-badge-tag' }
         ]}
         copyright="CC BY-NC-SA 4.0 · Sóc de Poble"
       />
     ));
-    const sistemaLink = screen.getByRole('link', { name: 'Sistema' });
+    // v1.2.28 · IDEA-414 · «Sistema» és reservada: cap Card en pinta la píndola (rutaDePindola la continua resolent).
+    expect(screen.queryByRole('link', { name: 'Sistema' })).toBeNull();
+    const murLink = screen.getByRole('link', { name: 'Mur' });
     const ideesLink = screen.getByRole('link', { name: 'Idees' });
-    expect(sistemaLink.getAttribute('href')).toBe('/categoria/sistema');
+    expect(murLink.getAttribute('href')).toBe('/mur');
     expect(ideesLink.getAttribute('href')).toBe('/etiqueta/idees');
     expect(container.querySelectorAll('.sp-card-labels span.sp-card-label').length).toBe(0);
   });

@@ -60,11 +60,24 @@ const troba = (selector) => arrel.querySelector(selector);
 
 test('R41 · les píndoles públiques traduïdes declaren idioma propi sense traduir el cos', () => {
   pinta({ title: 'Document', body: 'Cos original en valencià', llenguaContingut: 'ca', labels: [
-    { text: 'System', className: 'sdp-badge-system', lang: 'en' },
+    { text: 'Wall', className: 'sdp-badge-system', lang: 'en' },
     { text: 'Documentation', className: 'sdp-badge-tag', lang: 'en' }
   ] });
-  expect([...arrel.querySelectorAll('.sp-card-labels > li')].map(li => [li.textContent, li.getAttribute('lang')])).toEqual([['System', 'en'], ['Documentation', 'en']]);
+  expect([...arrel.querySelectorAll('.sp-card-labels > li')].map(li => [li.textContent, li.getAttribute('lang')])).toEqual([['Wall', 'en'], ['Documentation', 'en']]);
   expect(arrel.textContent).toContain('Cos original en valencià');
+});
+
+/* v1.2.28 · IDEA-414 (decisió del Mestre 261128 00:22) · La categoria Sistema és reservada: cap Card en
+   pinta la píndola, en cap llengua ni per cap camí (text, «System», href a /categoria/sistema). La resta, igual. */
+test('IDEA-414 · cap Card no pinta la píndola reservada «Sistema»; les altres etiquetes es queden en el seu ordre', () => {
+  pinta({ title: 'Consola', labels: [
+    { text: 'Sistema', className: 'sdp-badge-system' }, { text: 'Mur', className: 'sdp-badge-system' },
+    'Sistema', { text: 'System', className: 'sdp-badge-system', lang: 'en' },
+    { text: 'Eines', className: 'sdp-badge-tag', href: '/categoria/sistema' },
+    { text: 'Documentació', className: 'sdp-badge-tag-system' }, { text: 'Sistemes de reg', className: 'sdp-badge-tag' }
+  ] });
+  expect([...arrel.querySelectorAll('.sp-card-labels > li')].map(li => li.textContent)).toEqual(['Mur', 'Documentació', 'Sistemes de reg']);
+  expect(arrel.querySelector('a[href="/categoria/sistema"]')).toBeNull();
 });
 
 test('R41 · les etiquetes orgàniques sense idioma explícit conserven text i DOM', () => {
