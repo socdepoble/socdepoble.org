@@ -725,11 +725,38 @@ export default function Conversa({
   useEffect(() => {
     const ol = llistaRef.current;
     if (!ol || typeof ResizeObserver === 'undefined') return undefined;
-    const observador = new ResizeObserver(() => {
+    /* v1.2.28 · C1 · Lluny del fons, el que creix sencer per damunt de la vista (una foto o un vídeo que acaba de
+       carregar, també els d'una pàgina d'antics) empenyia el que llegeixes. Chromium i Firefox ho compensen sols
+       (overflow-anchor); Safari i el WKWebView, no: ací es compensa només sense ancoratge natiu, per no fer-ho dues
+       vegades. Les alçades es recorden per node; la primera mesura no compensa res. */
+    const alcades = new WeakMap();
+    const ancoratgeNatiu = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('overflow-anchor', 'auto');
+    const creixementDeDalt = (entrades) => {
+      let delta = 0;
+      const dalt = ol.getBoundingClientRect().top;
+      for (const entrada of entrades || []) {
+        const node = entrada?.target;
+        if (!node || node === ol) continue;
+        const caixa = node.getBoundingClientRect();
+        const abans = alcades.get(node);
+        alcades.set(node, caixa.height);
+        if (abans == null || caixa.height === abans) continue;
+        if (caixa.bottom - (caixa.height - abans) <= dalt + MARGE_SCROLL_PX) delta += caixa.height - abans;
+      }
+      return ancoratgeNatiu ? 0 : delta;
+    };
+    const observador = new ResizeObserver((entrades) => {
+      const delta = creixementDeDalt(entrades);
       if (aBaixRef.current && noHaPujat(vistRef.current, ol)) {
         ol.scrollTop = ol.scrollHeight;
         apuntaVist(vistRef.current, ol);
-      } else actualitzaFons();
+      } else {
+        if (delta) {
+          ol.scrollTop += delta;
+          apuntaVist(vistRef.current, ol);
+        }
+        actualitzaFons();
+      }
     });
     observador.observe(ol);
     midesRef.current = { observador, observats: new Set() };
