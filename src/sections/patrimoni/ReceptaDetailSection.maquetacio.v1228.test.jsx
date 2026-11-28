@@ -7,6 +7,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from '../../app/contexts/RouterContext';
 import { RECEPTES_QUE_DINEM } from '../../data/patrimoni/queDinem.js';
 import { FONT_MAQUETACIO_QUE_DINEM, preparacioEditorialDe } from '../../data/patrimoni/queDinemEditorial.js';
+import { empremtaLinies, empremtaText } from '../../data/patrimoni/empremtaQueDinem.js';
 import ItemDetailSection from '../detail/ItemDetailSection.jsx';
 import { PaginaDeRecepta } from './ReceptaDetailSection.jsx';
 
@@ -29,7 +30,7 @@ const detall = (slug) => render(
 const textDeSegments = (segments) => segments.map((s) => s.text).join('');
 
 describe('la capa editorial (queDinemEditorial.js) sobre el text literal', () => {
-  test('les 149 receptes tenen capa i cada bloc reconstruïx el llibre lletra a lletra', () => {
+  test('les 149 receptes tenen capa; els segments cobrixen el text viu sense buits i cap negreta té espais a les vores', () => {
     expect(RECEPTES_QUE_DINEM).toHaveLength(149);
     let paragrafs = 0, negretes = 0;
     for (const r of RECEPTES_QUE_DINEM) {
@@ -62,13 +63,29 @@ describe('la capa editorial (queDinemEditorial.js) sobre el text literal', () =>
     }
   });
 
-  test('si el text no casa amb la capa (una lletra canviada, un bloc de més o un slug estrany) torna null', () => {
+  test('si el text no casa amb la capa (una lletra canviada, un text retallat, un bloc de més o un slug estrany) torna null', () => {
     const r = RECEPTES_QUE_DINEM[0];
-    const tocada = { ...r, preparacio: [{ titol: null, linies: [r.preparacio[0].linies[0].slice(0, 120)] }] };
-    expect(preparacioEditorialDe(tocada)).toBeNull();
+    const retallada = { ...r, preparacio: [{ titol: null, linies: [r.preparacio[0].linies[0].slice(0, 120)] }] };
+    expect(preparacioEditorialDe(retallada)).toBeNull();
+    // Gauntlet v1.2.28 · Una sola lletra canviada, amb la mateixa llargària i les mateixes fronteres: la capa ja no s'aplica.
+    for (const recepta of RECEPTES_QUE_DINEM) {
+      const [primer, ...resta] = recepta.preparacio;
+      const linia = primer.linies.at(-1);
+      const k = linia.search(/[a-z]/);
+      const canviada = linia.slice(0, k) + (linia[k] === 'e' ? 'a' : 'e') + linia.slice(k + 1);
+      expect(canviada.length).toBe(linia.length);
+      const tocada = { ...recepta, preparacio: [{ ...primer, linies: [...primer.linies.slice(0, -1), canviada] }, ...resta] };
+      expect(preparacioEditorialDe(tocada), recepta.slug).toBeNull();
+    }
     expect(preparacioEditorialDe({ ...r, preparacio: [...r.preparacio, { titol: null, linies: ['x'] }] })).toBeNull();
     for (const slug of ['constructor', '__proto__', 'no-existix']) expect(preparacioEditorialDe({ ...r, slug })).toBeNull();
     expect(preparacioEditorialDe(null)).toBeNull();
+  });
+
+  test('l’empremta és FNV-1a de 32 bits (vectors coneguts) i distingix línies fusionades', () => {
+    expect([empremtaText(''), empremtaText('a'), empremtaText('foobar')]).toEqual(['811c9dc5', 'e40c292c', 'bf9cf968']);
+    expect(empremtaLinies(['a', 'b'])).not.toBe(empremtaLinies(['a b']));
+    expect(empremtaLinies(['a', 2])).toBeNull();
   });
 });
 

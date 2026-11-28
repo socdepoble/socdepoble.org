@@ -11,7 +11,9 @@
  *
  * Regla: el mòdul NO copia cap text. Per a cada bloc de preparació guarda només on comença cada paràgraf (l'índex
  * de l'espai que el separa dins de `linies.join(' ')`) i quins trams van en negreta (parells [inici, fi) sobre el
- * mateix text). El text continua venint lletra a lletra de src/data/patrimoni/queDinem.js. El generador falla si
+ * mateix text), amb l'empremta de les línies del bloc (empremtaQueDinem.js: FNV-1a de 32 bits; Gauntlet v1.2.28) perquè
+ * la capa no s'aplique si el text viu canvia, encara que siga una lletra amb la mateixa llargària.
+ * El text continua venint lletra a lletra de src/data/patrimoni/queDinem.js. El generador falla si
  * cap paràgraf, sense els `**`, no reconstruïx exactament el text del llibre, si una frontera de línia original no
  * és frontera de paràgraf o si una negreta travessa un paràgraf.
  *
@@ -35,6 +37,7 @@ const EIXIDA = typeof args.eixida === 'string' ? args.eixida : 'src/data/patrimo
 const bytesFont = readFileSync(args.font);
 const font = JSON.parse(bytesFont.toString('utf8'));
 const { RECEPTES_QUE_DINEM } = await import(pathToFileURL(path.resolve('src/data/patrimoni/queDinem.js')).href);
+const { empremtaLinies } = await import(pathToFileURL(path.resolve('src/data/patrimoni/empremtaQueDinem.js')).href);
 
 const falla = (missatge) => { throw new Error(missatge); };
 if (font.esquema !== 'socdepoble.que_dinem.maquetacio_editorial.v1') falla(`Esquema inesperat: ${font.esquema}`);
@@ -84,7 +87,7 @@ for (const recepta of RECEPTES_QUE_DINEM) {
     const resultat = capaDeBloc(text, editorial.paragrafs, fronteresLinia, `${recepta.slug}#${i}`);
     paragrafsTotals += resultat[0].length + 1;
     negretesTotals += resultat[1].length / 2;
-    return resultat;
+    return [...resultat, empremtaLinies(bloc.linies)];
   });
 }
 
@@ -94,11 +97,13 @@ const modul = `/* «Què dinem?» · Capa de maquetació editorial de l'Elaborac
 
    FITXER GENERAT per tooling/patrimoni/genera-que-dinem-editorial.mjs: no l'edites a mà, torna'l a generar.
    - Font: ${path.basename(args.font)} (paquet VER-10 de Gemini), SHA-256 ${sha256}.
-   - Cap text copiat: per a cada bloc de preparació, [fronteres, negretes] sobre linies.join(' ') de queDinem.js.
+   - Cap text copiat: per a cada bloc de preparació, [fronteres, negretes, empremta] sobre linies.join(' ') de queDinem.js.
      · fronteres: l'índex de l'espai que separa dos paràgrafs (l'espai no es pinta).
      · negretes: parells [inici, fi) de trams que es pinten amb <strong>.
+     · empremta: empremtaLinies(linies) del bloc (empremtaQueDinem.js); si el text viu no hi casa, la capa no s'aplica.
    - ${RECEPTES_QUE_DINEM.length} receptes · ${paragrafsTotals} paràgrafs · ${negretesTotals} negretes. El generador comprova que cada
      paràgraf reconstruïx el text del llibre lletra a lletra i que cada línia original acaba en una frontera. */
+import { empremtaLinies } from './empremtaQueDinem.js';
 
 export const FONT_MAQUETACIO_QUE_DINEM = Object.freeze({
   fitxer: ${JSON.stringify(path.basename(args.font))},
@@ -114,7 +119,7 @@ ${cos}
 
 /** Retalla un bloc en paràgrafs de segments { text, negreta }; null si la capa no casa amb el text. */
 function paragrafsDeBloc(text, capaBloc) {
-  if (!Array.isArray(capaBloc) || capaBloc.length !== 2) return null;
+  if (!Array.isArray(capaBloc) || capaBloc.length !== 3) return null;
   const [fronteres, negretes] = capaBloc;
   if (!Array.isArray(fronteres) || !Array.isArray(negretes) || negretes.length % 2) return null;
   const limits = [];
@@ -155,6 +160,7 @@ export function preparacioEditorialDe(recepta) {
   for (let i = 0; i < capa.length; i++) {
     const bloc = recepta.preparacio[i];
     if (!Array.isArray(bloc?.linies) || bloc.linies.some((l) => typeof l !== 'string')) return null;
+    if (!Array.isArray(capa[i]) || capa[i][2] !== empremtaLinies(bloc.linies)) return null;
     const paragrafs = paragrafsDeBloc(bloc.linies.join(' '), capa[i]);
     if (!paragrafs) return null;
     blocs.push({ titol: bloc.titol ?? null, paragrafs });

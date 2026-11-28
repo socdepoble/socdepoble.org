@@ -83,6 +83,12 @@ describe('la resolució generada casa amb el llibre', () => {
     expect(resolucioDeRecepta(referencia, pa)).toBe(RESOLUCIO_QUE_DINEM['pa-rustic']);
     expect(resolucioDeRecepta(referencia, { ...pa, ingredients: pa.ingredients.slice(1) })).toBeNull();
     expect(resolucioDeRecepta(referencia, { ...pa, slug: 'constructor' })).toBeNull();
+    // Gauntlet v1.2.28 · Una lletra canviada amb el mateix recompte i la mateixa llargària: la resolució ja no casa.
+    const tocades = pa.ingredients.map((l) => (l === '20 grams de sal' ? '20 grams de sol' : l));
+    expect(tocades.filter((l, i) => l !== pa.ingredients[i])).toEqual(['20 grams de sol']);
+    expect(resolucioDeRecepta(referencia, { ...pa, ingredients: tocades })).toBeNull();
+    // Dues línies fusionades en una (mateix text unit per espai) tampoc no casen.
+    expect(resolucioDeRecepta(referencia, { ...pa, ingredients: [pa.ingredients.slice(0, 2).join(' '), ...pa.ingredients.slice(2), 'x'] })).toBeNull();
   });
 });
 

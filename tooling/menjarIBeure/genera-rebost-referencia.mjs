@@ -18,7 +18,9 @@
  *     càustica per a la gasosa d'un arrebossat o llet per a unes costelletes de porc);
  *   - passa a mil·lilitres, amb la densitat documentada del producte, les masses d'un producte que es ven per litre;
  *   - no copia els 592 productes de botiga (ja viuen a mercadona.generated.js) ni el text de les receptes;
- *   - falla si cap component no té unitats compatibles o si cap de les 149 receptes no queda calculada sencera.
+ *   - falla si cap component no té unitats compatibles o si cap de les 149 receptes no queda calculada sencera;
+ *   - escriu l'empremta de les línies d'ingredients de cada recepta (empremtaQueDinem.js; Gauntlet v1.2.28): la
+ *     resolució no s'aplica si el text viu canvia, encara que el recompte de línies siga el mateix.
  *
  * Ús:
  *   node tooling/menjarIBeure/genera-rebost-referencia.mjs --font <json> [--eixida <js>]
@@ -43,6 +45,7 @@ const font = JSON.parse(bytesFont.toString('utf8'));
 const { RECEPTES_QUE_DINEM } = await importa('src/data/patrimoni/queDinem.js');
 const { PRODUCTES_MERCADONA } = await importa('src/data/menjarIBeure/mercadona.generated.js');
 const { calculaEscandall, unitatsCompatibles } = await importa('src/data/menjarIBeure/escandall.js');
+const { empremtaLinies } = await importa('src/data/patrimoni/empremtaQueDinem.js');
 
 const falla = (missatge) => { throw new Error(missatge); };
 if (font.esquema !== 'socdepoble.rebost.cataleg_ampliat.v1') falla(`Esquema inesperat: ${font.esquema}`);
@@ -167,6 +170,7 @@ const metadades = {
   estatPreus: 'Preus de referència orientatius: el tall del catàleg de botiga conservat (2026-10-03) o una estimació de mercat 2026 del paquet VER-10. No són preus vigents.'
 };
 const cos = RECEPTES_QUE_DINEM.map((r) => `  ${JSON.stringify(r.slug)}: ${JSON.stringify(resolucio[r.slug])}`).join(',\n');
+const empremtes = RECEPTES_QUE_DINEM.map((r) => `  ${JSON.stringify(r.slug)}: ${JSON.stringify(empremtaLinies(r.ingredients.flatMap((b) => b.linies)))}`).join(',\n');
 const modul = `/* Rebost · Productes canònics de cuina i resolució de les línies d'ingredients de «Què dinem?» a 4 racions.
    v1.2.28 · C6 (IDEA-410/411, paquet VER-10).
 
@@ -175,6 +179,8 @@ const modul = `/* Rebost · Productes canònics de cuina i resolució de les lí
    - ${productes.length} productes canònics (${metadades.productesNous} nous per al Rebost; la resta casats amb el catàleg de botiga conservat).
    - ${metadades.linies} línies del llibre en ${components} components [producte, quantitat, unitat, origen] per a 4 racions;
      ${correccionsAplicades.length} correccions del trellat de consens i ${densitats.length} conversions per densitat (METADADES_REBOST_REFERENCIA).
+   - EMPREMTES_INGREDIENTS_QUE_DINEM: empremtaLinies() de les línies d'ingredients de cada recepta (empremtaQueDinem.js);
+     resolucioDeRecepta no aplica la resolució si el text viu no hi casa.
    - A 4 racions i amb el preu de referència, les 149 receptes queden calculades senceres
      (de ${minim} a ${maxim} cèntims; mitjana ${Math.round(suma / RECEPTES_QUE_DINEM.length)}).
    Es carrega amb import() des de rebostReferencia.js, darrere del literal de la Nevera: mai entra al nucli. */
@@ -188,6 +194,10 @@ ${productes.map((p) => `  ${JSON.stringify(p)}`).join(',\n')}
 
 export const RESOLUCIO_QUE_DINEM = congela({
 ${cos}
+});
+
+export const EMPREMTES_INGREDIENTS_QUE_DINEM = congela({
+${empremtes}
 });
 `;
 writeFileSync(EIXIDA, modul);

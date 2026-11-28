@@ -238,7 +238,7 @@ const DIFERITS = [
   'src/sections/patrimoni/cercaReceptes.js', 'src/sections/patrimoni/CreditsQueDinem.jsx', 'src/sections/text/pageContent.patrimoniR14.js',
   /* v1.2.28 · C6 (IDEA-410/411) · La capa de paràgrafs i negretes de l'Elaboració viatja amb la recepta; l'escandall
      automàtic, el catàleg de referència del Rebost i el preu propi viatgen amb el motor (tros diferit de la Nevera). */
-  'src/data/patrimoni/queDinemEditorial.js',
+  'src/data/patrimoni/queDinemEditorial.js', 'src/data/patrimoni/empremtaQueDinem.js',
   'src/data/menjarIBeure/rebostReferencia.generated.js', 'src/data/menjarIBeure/rebostReferencia.js',
   'src/data/menjarIBeure/escandallAutomatic.js', 'src/data/menjarIBeure/preusPropisRebost.js',
   'src/sections/patrimoni/EscandallAutomaticRecepta.jsx', 'src/sections/patrimoni/MotorHoritzontalRecepta.jsx',
