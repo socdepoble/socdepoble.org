@@ -141,12 +141,14 @@ describe('l’adaptador local (conversesLocal)', () => {
       // Les capacitats locals prèvies, push i silenci incloses, es conserven.
       // v1.2.23 · costura R32.44 · edicioPublicacionsPropies i revisionsPagines entren al contracte
       // (62 → 64) només amb camí de servidor: el node local no les declara (absències 14 → 16).
-      expect(CAPACITATS_NO_DECLARADES).toEqual(['protocolPublic','transportOAuth','ackCrdtRural','denunciesDiligents','revocacioPublicacions','administracioSessions','curadoriaCultural','iaia','xatRitme','xatAccionsMissatge','edicioPublicacionsPropies','revisionsPagines','importacioPaquetMunicipal','verificacioCorreu','recuperacioCorreu','moderacioLssi']);
+      expect(CAPACITATS_NO_DECLARADES).toEqual(['protocolPublic','transportOAuth','ackCrdtRural','denunciesDiligents','revocacioPublicacions','administracioSessions','curadoriaCultural','iaia','xatRitme','xatAccionsMissatge','edicioPublicacionsPropies','revisionsPagines','importacioPaquetMunicipal','verificacioCorreu','recuperacioCorreu','moderacioLssi','denunciesModeracio']);
       const absents = Object.keys(CAPACITATS).filter(cap => CAPACITATS[cap].every(metode => typeof a[metode] !== 'function'));
       expect(absents).toEqual(CAPACITATS_NO_DECLARADES);
       /* v1.2.25 · Costures 8 i 9 · xatCerca (67a) la declara el local amb rebuig 'sense-capacitat'.
-         v1.2.26 · C26-3 · taxonomiaPagines (68a) la declara el local (taxonomiaPaginesLocal.js): cap absència nova. */
-      expect(Object.keys(CAPACITATS)).toHaveLength(69);
+         v1.2.26 · C26-3 · taxonomiaPagines (68a) la declara el local (taxonomiaPaginesLocal.js): cap absència nova.
+         v1.2.28 · CX-2 (C3) · perfilsPublics (69a) la declara el local amb la pàgina buida: cap absència nova.
+         v1.2.28 · C1 · denunciesModeracio (70a) només té camí de servidor: absència a posta, al final. */
+      expect(Object.keys(CAPACITATS)).toHaveLength(70);
     } finally {
       await a.destroy();
     }
