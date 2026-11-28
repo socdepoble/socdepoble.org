@@ -31,7 +31,7 @@ vi.mock('../../app/contexts/UIContext', () => ({ useUIActions: () => ({ t: (_cla
 import ProfileSection from './ProfileSection.jsx';
 import { AGENTS, AGENTS_MAP, tipusDAgent } from '../../data/agentsSeed.js';
 import { filtraAgentsDelDirectori } from '../pobles/subnavigacioPoblesIGentModel.js';
-import { rutaDePerfil } from '../../config/navigation.js';
+import { rutaDAutoria } from '../../config/navigation.js';
 import { fixaBaseRecursos } from '../../config/assetResolver.js';
 import { ETIQUETA_IA } from './fitxaDePerfil.js';
 
@@ -83,7 +83,7 @@ test('R21.5 · el directori usa sdp-card-grid amb UniversalCard directa, encapç
     const boina = fitxa.querySelector('header.sp-card-header .sp-card-author');
     expect([agent.name, boina?.querySelector('.sp-card-author-name')?.textContent]).toEqual([agent.name, agent.name]);
     expect([agent.name, fitxa.querySelector('header.sp-card-header a.sp-card-author-link')?.getAttribute('href')])
-      .toEqual([agent.name, rutaDePerfil(tipusDAgent(agent), agent.id)]);
+      .toEqual([agent.name, rutaDAutoria({ tipus: tipusDAgent(agent), id: agent.id })]); // v1.2.28 · VER-9: la regla única
     expect([agent.name, boina?.querySelector('.sp-card-author-location')?.textContent]).toEqual([agent.name, agent.town_name]);
     expect([agent.name, boina?.querySelector('img.sp-card-avatar')?.getAttribute('src')]).toEqual([agent.name, agent.avatar_url]);
     expect([agent.name, boina?.querySelector('.sp-card-avatar--fallback')]).toEqual([agent.name, null]);
@@ -141,7 +141,7 @@ test('la targeta d’una persona porta el seu nom i poble a la barra taronja, se
   fireEvent.click(fitxaPepa.querySelector('.sp-card-link-overlay'));
   expect(mocks.navigate).toHaveBeenLastCalledWith('/gent/pepa', expect.anything());
   fireEvent.click(fitxaSdp.querySelector('.sp-card-link-overlay'));
-  expect(mocks.navigate).toHaveBeenLastCalledWith(`/empresa/${AGENTS_MAP.SOCDEPOBLE.id}`, expect.anything());
+  expect(mocks.navigate).toHaveBeenLastCalledWith('/socdepoble', expect.anything()); // v1.2.28 · VER-9: la ruta neta del pilot
 });
 
 test('sense avatar, la barra taronja conserva nom i poble amb la silueta de qui no té foto; un poble en blanc no crea línia buida', () => {

@@ -241,7 +241,7 @@ test('T43 · CONNECTAR d’una entitat afig organitzacio=ID per al lent d’admi
   await screen.findByRole('heading', { level: 1, name: 'Sóc de Poble' });
   fireEvent.click(screen.getByRole('button', { name: 'Connectar' }));
   expect(destiDe(mocks.navigate.mock.calls.at(-1)[0]).params).toEqual({
-    item_id: 'socdepoble', title: 'Sóc de Poble', sectionId: 'perfil', objecte: 'entitat', ruta: '/empresa/socdepoble', organitzacio: 'socdepoble'
+    item_id: 'socdepoble', title: 'Sóc de Poble', sectionId: 'perfil', objecte: 'entitat', ruta: '/socdepoble', organitzacio: 'socdepoble'
   });
 });
 
@@ -289,7 +289,9 @@ test('T63.2 · la IAIA (o una persona) no té xat públic: «En públic» desact
   await screen.findByRole('heading', { level: 1, name: 'Pepa' });
   expect(via(persona.container, PUBLIC).getAttribute('aria-disabled')).toBe('true');
   fireEvent.click(via(persona.container, PRIVAT));
-  expect(mocks.navigate.mock.calls).toEqual([['/xat?amb=u-1']]);
+  /* v1.2.28 · VER-9 (Onada 2.2) · La ruta del mock (/perfil/<id>) és un àlies per a una persona: la
+     normalització en fa un replace a part; ací només compten els clics. */
+  expect(mocks.navigate.mock.calls.filter(([, opcions]) => opcions?.replace !== true)).toEqual([['/xat?amb=u-1']]);
   expect(mocks.toast).not.toHaveBeenCalled();
 });
 
@@ -314,7 +316,7 @@ test('Onada 8 · la boina de la fitxa porta a la fitxa mateixa, per la seua ruta
   mocks.load.mockResolvedValue(ENTITAT);
   const pilot = render(<PerfilPublicSection agents={mocks.agents} />);
   await screen.findByRole('heading', { level: 1, name: 'Sóc de Poble' });
-  expect(pilot.container.querySelector('section.bar-orange .sp-card-author').getAttribute('href')).toBe('/empresa/socdepoble');
+  expect(pilot.container.querySelector('section.bar-orange .sp-card-author').getAttribute('href')).toBe('/socdepoble'); // v1.2.28 · VER-9
 });
 
 test('T63.2 · «En públic» d’una entitat obri el xat comú de la seua pàgina; «Escriu-li al xat» continua sent el directe', async () => {
@@ -325,7 +327,7 @@ test('T63.2 · «En públic» d’una entitat obri el xat comú de la seua pàgi
   await screen.findByRole('heading', { level: 1, name: 'Sóc de Poble' });
   fireEvent.click(via(container, PUBLIC));
   expect(destiDe(mocks.navigate.mock.calls.at(-1)[0])).toEqual({
-    ruta: '/xat', params: { sobre: 'entitat:socdepoble', titol: 'Sóc de Poble', ruta: '/empresa/socdepoble' }
+    ruta: '/xat', params: { sobre: 'entitat:socdepoble', titol: 'Sóc de Poble', ruta: '/socdepoble' }
   });
   fireEvent.click(screen.getByRole('button', { name: 'Escriu-li al xat' }));
   expect(mocks.navigate).toHaveBeenLastCalledWith('/xat?amb=socdepoble');

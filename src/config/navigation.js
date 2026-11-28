@@ -3,7 +3,7 @@
    SECTION_ITEM_LOOKUPS, getSectionItems i findSectionItem, i cap pantalla,
    eina ni prova no els cridava. La llavor arriba a l'app per appSeed.js. */
 import {
-  CLAUS_FUNDACIONALS, ENTITAT_PILOT_ID, ENTITAT_PILOT_SLUG, ENTITATS_SEED, clauFundacional, esIAIA
+  CLAUS_FUNDACIONALS, ENTITAT_PILOT_ID, ENTITAT_PILOT_SLUG, ENTITATS_SEED, IAIA_ID, PERSONA_PILOT, clauFundacional, esIAIA
 } from '../data/identitatsSeed.js';
 import {
   esRutaInterna, objecteDePagina, rutaConnectarObjecte, rutaXatDePagina, TIPUS_OBJECTE, tipusDeSeccio
@@ -163,8 +163,10 @@ export const RUTA_PROJECTE = PAGE_ROUTE_MAP.projecte;
 
 /** Onada 8 (261009) · El perfil públic de l'entitat pilot, pel seu slug
  *  declarat: on porta la boina de Sóc de Poble. DEFAULT_AUTHOR.href
- *  (UniversalUtils.js) l'escriu en literal; una prova en fixa la igualtat. */
-export const RUTA_PERFIL_PROJECTE = rutaDePerfil('entitat', ENTITAT_PILOT_SLUG);
+ *  (UniversalUtils.js) l'escriu en literal; una prova en fixa la igualtat.
+ *  v1.2.28 · VER-9 (Onada 2) · La seua ruta neta, /socdepoble
+ *  (RUTES_CANONIQUES): /empresa/socdepoble n'és un àlies. */
+export const RUTA_PERFIL_PROJECTE = RUTES_CANONIQUES[ENTITAT_PILOT_SLUG];
 
 /* Tots els identificadors amb què signa l'entitat pilot (identitatsSeed.js). */
 const IDS_DEL_PROJECTE = new Set([
@@ -315,28 +317,43 @@ export const esEntitatDelProjecte = (identitat) => TIPUS_DECLARATS_D_ENTITAT.has
 export const coneixIdRemotDelProjecte = () => IDS_REMOTS_DEL_PROJECTE.size > 0;
 
 /**
+ * v1.2.28 · VER-9 (Onada 2; ordre del Mestre) · La regla ÚNICA de l'adreça
+ * pública d'una identitat ({ tipus, id }): la ruta neta d'una identitat del
+ * Mestre o de la IAIA (rutaCanonicaDePerfil: pels ids de la llavor o pels
+ * remots declarats, IDS_REMOTS_FUNDACIONALS) o, per a la resta, la de la seua
+ * família (rutaDePerfil) amb `clau`. `clau` és l'id si qui crida no n'ha
+ * validat cap altra: config/metadadesDePerfil.js hi passa el slug quan pot ser
+ * clau pública (clauPublicaDePerfil). Mai emet el prefix /entitats/. Pura.
+ * L'adreça canònica no es dona mai per un slug (revisió adversarial del
+ * Gauntlet 261016, encàrrec C): un UUID remot registrat pel slug, sense
+ * declarar, només el reconeix la boina (rutaDAutoria, davall).
+ */
+export const rutaPublicaDePerfil = (perfil, clau = perfil?.id) => rutaCanonicaDePerfil(perfil)
+  || rutaDePerfil(perfil?.tipus, clau);
+
+/**
  * Ruta de la pàgina de qui signa ({ tipus, id }): RUTA_PERFIL_PROJECTE per a
  * l'entitat pilot (pels ids de la llavor o pel remot que ha tornat el
- * backend), rutaDePerfil per a la resta, o null si no se sap qui és.
+ * backend), rutaPublicaDePerfil per a la resta, o null si no se sap qui és.
  * Onada 8 (261009) · El pilot va al seu perfil pel slug declarat, el mateix
  * en llavor i en remot: abans anava a /projecte.
+ * v1.2.28 · VER-9 (Onada 2) · La resta, per la regla única: Javi a
+ * /javillinares, Rentonar a /rentonar i la IAIA a /iaia, no als àlies.
  */
 export function rutaDAutoria(autor) {
   const id = autor?.id == null ? '' : String(autor.id);
   if (!id) return null;
-  if (esAutorDelProjecte(autor)) return RUTA_PERFIL_PROJECTE;
-  return rutaDePerfil(autor.tipus, id);
+  return esAutorDelProjecte(autor) ? RUTA_PERFIL_PROJECTE : rutaPublicaDePerfil(autor);
 }
 
 /** Ruta de la pàgina de qui signa una publicació, o null si no se sap qui és. */
 export const rutaDePerfilDAutor = (item) => rutaDAutoria(autorDe(item));
 
 /* Marató 2230 · Al Mercat, la boina obri el perfil públic de qui ven,
-   també quan és l'entitat pilot. Mai se substituïx per una pàgina editorial. */
-export function rutaDePerfilPublicDAutor(item) {
-  const autor = autorDe(item);
-  return autor ? rutaDePerfil(autor.tipus, autor.id) : null;
-}
+   també quan és l'entitat pilot. Mai se substituïx per una pàgina editorial.
+   v1.2.28 · VER-9 (Onada 2) · Des de l'Onada 8 el perfil del pilot és la seua
+   boina: és la mateixa regla que rutaDePerfilDAutor (rutaPublicaDePerfil). */
+export const rutaDePerfilPublicDAutor = rutaDePerfilDAutor;
 
 /* ── T43 (ordre del Mestre, 260928) · L'objecte connectable ──────────────
    Un sol model per a tots els «Connectar»: un descriptor pur
@@ -397,23 +414,34 @@ export function objecteDePerfil(perfil) {
   if (!id) return null;
   const tipus = TIPUS_DE_PERFIL.has(perfil.tipus) ? perfil.tipus
     : (['empresa', 'ajuntament', 'city_hall'].includes(perfil.tipus) ? 'entitat' : 'persona');
+  /* v1.2.28 · VER-9 (Onada 2) · La ruta, la pública (rutaPublicaDePerfil). */
   return {
-    tipus, id, titol: text(perfil.nom || perfil.name), seccio: 'perfil', ruta: rutaDePerfil(perfil.kind === 'city_hall' || perfil.tipus === 'ajuntament' || perfil.tipus === 'city_hall' ? 'ajuntament' : tipus, id), autor: null,
+    tipus, id, titol: text(perfil.nom || perfil.name), seccio: 'perfil', ruta: rutaPublicaDePerfil({ tipus: perfil.kind === 'city_hall' || perfil.tipus === 'ajuntament' || perfil.tipus === 'city_hall' ? 'ajuntament' : tipus, id }), autor: null,
     ...marcaDelProjecte({ tipus, id })
   };
 }
 
-/* La inversa exacta de rutaDePerfil: el prefix que ella escriu per a cada tipus. */
-const TIPUS_DE_PREFIX = Object.freeze({ gent: 'persona', empresa: 'entitat', ajuntament: 'entitat', grup: 'grup', perfil: 'ia' });
+/* La inversa exacta de rutaDePerfil: el prefix que ella escriu per a cada tipus.
+   v1.2.28 · VER-9 (Onada 2) · Més /entitats/, l'àlies de /empresa/ (App.jsx). */
+const TIPUS_DE_PREFIX = Object.freeze({ gent: 'persona', empresa: 'entitat', entitats: 'entitat', ajuntament: 'entitat', grup: 'grup', perfil: 'ia' });
 
 /**
  * T63.2 · El descriptor d'un perfil a partir de la ruta que en fa rutaDePerfil
  * (/gent/:id, /empresa/:id, /grup/:id, /perfil/:id), o null si no n'és cap.
  * Només val per a rutes fetes amb rutaDePerfil (el directori): a la fitxa
  * pública el prefix és orientatiu i l'id pot ser un slug.
+ * v1.2.28 · VER-9 (Onada 2) · I per a les rutes netes (/javillinares,
+ * /socdepoble, /rentonar, /iaia): el descriptor de la seua identitat. La
+ * `ruta` del descriptor és sempre la pública (objecteDePerfil).
  */
 export function objecteDeRutaDePerfil(ruta, nom = '') {
-  const trossos = /^\/(gent|empresa|grup|ajuntament|perfil)\/([^/?#]+)$/.exec(typeof ruta === 'string' ? ruta : '');
+  const neta = Object.keys(RUTES_CANONIQUES).find((clau) => RUTES_CANONIQUES[clau] === ruta);
+  if (neta || ruta === RUTA_FITXA_IAIA) {
+    const entitat = ENTITATS_SEED.find((e) => e.slug === neta);
+    return objecteDePerfil(entitat ? { tipus: entitat.kind === 'group' ? 'grup' : 'entitat', id: entitat.id, nom }
+      : { tipus: neta ? 'persona' : 'ia', id: neta ? PERSONA_PILOT.id : IAIA_ID, nom });
+  }
+  const trossos = /^\/(gent|empresa|entitats|grup|ajuntament|perfil)\/([^/?#]+)$/.exec(typeof ruta === 'string' ? ruta : '');
   if (!trossos) return null;
   let id;
   try { id = decodeURIComponent(trossos[2]); } catch { return null; }
@@ -448,11 +476,15 @@ export const resolveItemPath = (item) => {
     return `/page/${encodeURIComponent(String(item.slug))}`;
   }
 
+  /* v1.2.28 · VER-9 (Onada 2) · Un perfil, per la regla única
+     (rutaPublicaDePerfil): /socdepoble, /javillinares o /rentonar abans que
+     el prefix de la seua família. Els mateixos tipus que abans. */
   const type = String(item.type || '').toLowerCase();
-  if (['agent', 'person', 'user', 'profile', 'gent'].includes(type)) return `/gent/${encodeURIComponent(String(item.id))}`;
-  if (['empresa', 'official', 'entitat', 'entity', 'organization'].includes(type)) return `/empresa/${encodeURIComponent(String(item.id))}`;
-  if (['ajuntament', 'cityhall', 'townhall'].includes(type)) return `/ajuntament/${encodeURIComponent(String(item.id))}`;
-  if (['grup', 'group'].includes(type)) return `/grup/${encodeURIComponent(String(item.id))}`;
+  const tipus = ['agent', 'person', 'user', 'profile', 'gent'].includes(type) ? 'persona'
+    : ['empresa', 'official', 'entitat', 'entity', 'organization'].includes(type) ? 'entitat'
+      : ['ajuntament', 'cityhall', 'townhall'].includes(type) ? 'ajuntament'
+        : ['grup', 'group'].includes(type) ? 'grup' : null;
+  if (tipus) return rutaPublicaDePerfil({ tipus, id: String(item.id) });
 
   const sectionId = item?.sectionId;
   if (!sectionId || item?.id == null) return null;

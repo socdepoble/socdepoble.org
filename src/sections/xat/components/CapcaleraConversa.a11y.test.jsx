@@ -58,7 +58,7 @@ describe('CapcaleraConversa.a11y · Ronda 13 (WCAG 2.1.3 Teclat, Entitats, ARIA 
           entitatNom: 'Associació El Rentonar',
           altres: [{ id: 'el-rentonar', tipus: 'entitat', nom: 'Associació El Rentonar' }]
         },
-        hrefEsperat: '/empresa/el-rentonar'
+        hrefEsperat: '/rentonar' // v1.2.28 · VER-9: àlies 'el-rentonar' de Rentonar
       },
       {
         fil: {

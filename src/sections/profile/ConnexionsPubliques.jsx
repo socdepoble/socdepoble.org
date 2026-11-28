@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Interruptor } from '../../components/PedraSeca/index.js';
 import { useSessioOpcional } from '../../app/contexts/SessionContext.jsx';
 import { entradaSessio } from '../../data/identitat.js';
+import { rutaDAutoria } from '../../config/navigation.js';
 import * as port from '../../data/backendPort.js';
 import { abastDe } from '../pobles/useEntitatsDelPoble.js';
 import { ambitDeConnexions, connexionsPotserDisponibles, esErrorNoDisponibleConnexions, recordaSiNoDisponibles } from '../connectar/sondaConnexions.js';
@@ -48,7 +49,9 @@ const tipusValid = tipus => ['persona', 'entitat', 'poble'].includes(tipus);
 const clauDe = fila => `${fila.tipus}:${fila.id}`;
 export function rutaDeConnexio(fila) {
   if (!tipusValid(fila?.tipus) || typeof fila.id !== 'string' || !fila.id.trim()) return null;
-  return `/${fila.tipus === 'persona' ? 'gent' : fila.tipus === 'entitat' ? 'entitats' : 'pobles'}/${encodeURIComponent(fila.id)}`;
+  /* v1.2.28 · VER-9 (Onada 2) · Una persona o una entitat, per la regla única
+     (rutaDAutoria: /javillinares, /socdepoble, /rentonar…); mai l'àlies /entitats/. */
+  return fila.tipus === 'poble' ? `/pobles/${encodeURIComponent(fila.id)}` : rutaDAutoria({ tipus: fila.tipus, id: fila.id });
 }
 
 /* El canvi de sessió, subjecte o backend buida la vista en el mateix render.

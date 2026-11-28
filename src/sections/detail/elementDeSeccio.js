@@ -509,8 +509,11 @@ export function useOriginalDeConnexio(origen) {
   const { t } = useUIActions();
   const ruta = origen?.ruta;
   /* Només si l'origen no ve de cap secció: una ruta no pot fer passar un
-     element de secció que no hi és per una pàgina. */
-  const senseSeccio = !section;
+     element de secció que no hi és per una pàgina.
+     v1.2.28 · VER-9 (Onada 2) · Ni un perfil (origen.objecte 'ia', 'persona',
+     'entitat'…): des que el descriptor porta la ruta pública, la IAIA és a
+     /iaia, una ruta vella del manifest (paginaDeText.js), i no és cap pàgina. */
+  const senseSeccio = !section && (!origen?.objecte || origen.objecte === 'pagina');
   const pagina = useMemo(
     () => (senseSeccio ? paginaDeRuta(ruta, { pageCopy, pages }) : null),
     [senseSeccio, ruta, pageCopy, pages]

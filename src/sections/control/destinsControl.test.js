@@ -494,13 +494,14 @@ describe('destinsControl · les targetes i on porta cada porta', () => {
       location: 'La Torre de les Maçanes',
       // Onada 8 (261009, front 8C) · El logo de la llavor és el PNG (abans, l'SVG).
       avatarUrl: '/assets/system/ui/logo-socdepoble-cuadrat-verd-256x256.png',
-      authorHref: '/empresa/socdepoble'
+      authorHref: '/socdepoble' // v1.2.28 · VER-9
     });
     expect(AUTORIA_SOCDEPOBLE.authorHref).toBe(RUTA_PERFIL_PROJECTE);
     expect(AUTORIA_SOCDEPOBLE.authorHref).not.toContain('/xat');
     expect(AUTORIA_SOCDEPOBLE.authorHref).not.toContain(encodeURIComponent(IAIA_ID));
-    expect(camiDe(AUTORIA_SOCDEPOBLE.authorHref).startsWith('empresa/')).toBe(true);
-    expect(fontApp.includes('<Route path="empresa/:agentId"')).toBe(true);
+    /* v1.2.28 · VER-9 (Onada 2) · La ruta neta del pilot, una de RUTES_CANONIQUES que App.jsx munta. */
+    expect(camiDe(AUTORIA_SOCDEPOBLE.authorHref)).toBe('socdepoble');
+    expect(fontApp.includes('Object.entries(RUTES_CANONIQUES).map(')).toBe(true);
     expect(Object.isFrozen(AUTORIA_SOCDEPOBLE)).toBe(true);
   });
 

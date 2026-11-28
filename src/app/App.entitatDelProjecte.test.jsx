@@ -89,7 +89,8 @@ const cridesDelPilot = (espia) => espia.mock.calls.filter(([clau]) => clau === E
 
 test('/mercat, entrant directament: cada boina porta al perfil de l’autor real; una sola crida del pilot', async () => {
   await munta('/mercat', async ({ container, loadPerfilPublic }) => {
-    await waitFor(() => expect(boinaDeLaTargeta(container, PRODUCTE_PILOT.title)).toBe(`/empresa/${UUID_PILOT}`));
+    /* v1.2.28 · VER-9 (Onada 2) · El perfil públic del pilot és la seua ruta neta (/socdepoble), també al Mercat. */
+    await waitFor(() => expect(boinaDeLaTargeta(container, PRODUCTE_PILOT.title)).toBe('/socdepoble'), { timeout: 5000 });
     expect(boinaDeLaTargeta(container, PRODUCTE_ALTRA.title)).toBe(`/empresa/${UUID_ALTRA}`);
     expect(cridesDelPilot(loadPerfilPublic)).toBe(1);
     expect(loadPerfilPublic.mock.calls.every(([clau]) => clau === ENTITAT_PILOT_SLUG)).toBe(true);
@@ -98,7 +99,7 @@ test('/mercat, entrant directament: cada boina porta al perfil de l’autor real
 
 test('/mercat/:id, entrant directament: la barra taronja del detall porta al perfil de l’autor', async () => {
   await munta(`/mercat/${PRODUCTE_PILOT.id}`, async ({ container, loadPerfilPublic }) => {
-    await waitFor(() => expect(autoriaDeLaBarra(container)).toBe(`/empresa/${UUID_PILOT}`));
+    await waitFor(() => expect(autoriaDeLaBarra(container)).toBe('/socdepoble'), { timeout: 5000 }); // v1.2.28 · VER-9
     expect(cridesDelPilot(loadPerfilPublic)).toBe(1);
   });
 });

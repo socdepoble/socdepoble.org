@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useSessioOpcional } from '../../app/contexts/SessionContext.jsx';
 import { entradaSessio } from '../../data/identitat.js';
+import { rutaDAutoria } from '../../config/navigation.js';
 import { Taula } from '../../components/PedraSeca';
 import * as port from '../../data/backendPort.js';
 /* L'abast del backend (endpoint, poble i mode): una configuració nova amb el
@@ -142,7 +143,8 @@ export function GentQueEtSegueix({ config = null, t: traductor = null, locale: l
       <ul aria-labelledby={titolId}>
         {seguidors.map((seguidor) => (
           <li key={clauDeFila(seguidor)}>
-            <a href={`/${seguidor.tipus === 'entitat' ? 'entitats' : 'gent'}/${encodeURIComponent(seguidor.id)}`}>{seguidor.nom || t('section.perfil.seguidors.senseNom', 'Sense nom')}</a>
+            {/* v1.2.28 · VER-9 (Onada 2) · La ruta pública (rutaDAutoria); mai l'àlies /entitats/. */}
+            <a href={rutaDAutoria({ tipus: seguidor.tipus === 'entitat' ? 'entitat' : 'persona', id: seguidor.id })}>{seguidor.nom || t('section.perfil.seguidors.senseNom', 'Sense nom')}</a>
             {' · '}<span>{seguidor.direccio === 'mutua'
               ? t('section.perfil.connexions.mutua', 'Connexió mútua')
               : seguidor.direccio === 'sortint'

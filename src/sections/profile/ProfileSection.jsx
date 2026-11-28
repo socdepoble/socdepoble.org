@@ -6,7 +6,7 @@ import { dataDElement, encapcalamentDeTargeta } from '../../components/universal
 import { useUIActions } from '../../app/contexts/UIContext';
 import { useNavigate, useSearchParams } from '../../app/contexts/RouterContext';
 import { useSEO } from '../../hooks/useSEO';
-import { objecteDePerfil, rutaConnectarPerfil, rutaDePerfil, rutaXatDePagina } from '../../config/navigation.js';
+import { objecteDePerfil, rutaConnectarPerfil, rutaDAutoria, rutaXatDePagina } from '../../config/navigation.js';
 import { AGENTS_MAP, tipusDAgent } from '../../data/agentsSeed.js';
 import { ETIQUETA_IA, TEXTOS_FITXA_PERFIL } from './fitxaDePerfil.js';
 import { resolRecursPropi } from '../../config/assetResolver.js';
@@ -109,7 +109,7 @@ export default function ProfileSection({ agents = [] }) {
       <div className="sdp-card-grid" onKeyDown={gestionaTeclaGraella}>
         {agentsVisibles.map((agent, index) => {
           const tipus = tipusDAgent(agent);
-          const ruta = rutaDePerfil(tipus, agent.id);
+          const ruta = rutaDAutoria({ tipus, id: agent.id }); // v1.2.28 · VER-9: /socdepoble, /javillinares, /iaia
           const objecte = objecteDePerfil({ tipus, id: agent?.id, nom: agent?.name }) || undefined;
           const poble = pobleNormalitzat(agent);
           const capcalera = encapcalamentDeTargeta(agent, { author: agent.name, location: poble, t });

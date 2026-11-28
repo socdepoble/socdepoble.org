@@ -49,7 +49,7 @@ test('dues targetes de doble acció estàndard: boina de socdepoble, contingut d
     expect(targeta.className).toBe('sp-card');
     /* Derogat per l'ordre del Mestre del 261004 (prompt 261004_0515): abans '/xat?amb=socdepoble' (W4-09).
        Onada 8 (261009) · Ja no /projecte: el perfil públic de Sóc de Poble. */
-    expect(targeta.querySelector('a.sp-card-author-link').getAttribute('href')).toBe('/empresa/socdepoble');
+    expect(targeta.querySelector('a.sp-card-author-link').getAttribute('href')).toBe('/socdepoble');
     expect(within(targeta).getByRole('heading', { level: 3 }).textContent).toBe(PAGE_COPY[clau].title);
     expect(targeta.querySelector('p.sp-card-text').textContent).toBe(PAGE_COPY[clau].lead);
     expect(targeta.querySelector('.sp-card-body').lastElementChild.className).toBe('sp-card-portes');
@@ -58,7 +58,7 @@ test('dues targetes de doble acció estàndard: boina de socdepoble, contingut d
   expect(mur.querySelector('img.sp-card-media').getAttribute('alt')).toBe('');
   /* Onada 8 (261009; revisió R3 derogada) · Entre la boina i les portes, els drets. */
   expect(within(mur).getAllByRole('link').map((enllac) => enllac.getAttribute('href'))).toEqual([
-    '/empresa/socdepoble', RUTA_DRETS_AUTOR, '/notes', '/page/publicar_mur'
+    '/socdepoble', RUTA_DRETS_AUTOR, '/notes', '/page/publicar_mur'
   ]);
   expect(within(mapa).getByRole('button', { name: 'Publicar al Mapa (en obres)' }).getAttribute('aria-disabled')).toBe('true');
   /* Ordre del Mestre (261007) · L'emoji XL al quadrat, en lloc de la icona
@@ -133,7 +133,7 @@ test('les portes de la mostra naveguen amb el router; PortesTargeta sola pinta l
   fireEvent.click(screen.getByRole('group', { name: 'Targetes de doble acció de mostra' }).querySelector('a.sp-card-author-link'));
   /* Derogat per l'ordre del Mestre del 261004 (prompt 261004_0515): abans '/xat?amb=socdepoble'.
      Onada 8 (261009) · Ja no /projecte: el perfil públic de Sóc de Poble. */
-  expect(ubicacio()).toBe('/empresa/socdepoble');
+  expect(ubicacio()).toBe('/socdepoble');
   cleanup();
   const arrel = pinta();
   const soles = [...arrel.querySelectorAll('.sp-card-portes')].find((portes) => !portes.closest('article'));

@@ -23,8 +23,10 @@ describe('la ruta del projecte', () => {
   /* Onada 8 (261009) · La boina de Sóc de Poble és el seu perfil, pel slug
      declarat; DEFAULT_AUTHOR l'escriu en literal i ací se'n fixa la igualtat. */
   test('Onada 8 · RUTA_PERFIL_PROJECTE és el perfil de l’entitat pel slug declarat, i DEFAULT_AUTHOR hi porta', () => {
-    expect(RUTA_PERFIL_PROJECTE).toBe('/empresa/socdepoble');
-    expect(RUTA_PERFIL_PROJECTE).toBe(rutaDePerfil('entitat', ENTITAT_PILOT_SLUG));
+    /* v1.2.28 · VER-9 (Onada 2) · La ruta neta del slug declarat; /empresa/socdepoble n'és un àlies. */
+    expect(RUTA_PERFIL_PROJECTE).toBe('/socdepoble');
+    expect(RUTA_PERFIL_PROJECTE).toBe(`/${ENTITAT_PILOT_SLUG}`);
+    expect(esRutaDelProjecte(rutaDePerfil('entitat', ENTITAT_PILOT_SLUG))).toBe(true);
     expect(DEFAULT_AUTHOR.href).toBe(RUTA_PERFIL_PROJECTE);
     expect(RUTA_PERFIL_PROJECTE).not.toBe(RUTA_PROJECTE);
   });
@@ -44,7 +46,8 @@ describe('la ruta del projecte', () => {
     ]) {
       const ruta = rutaDAutoria(autor);
       expect([autor, ruta === RUTA_PROJECTE, ruta.startsWith('/xat')]).toEqual([autor, false, false]);
-      expect([autor, /^\/(empresa|gent|grup|perfil)\//.test(ruta)]).toEqual([autor, true]);
+      /* v1.2.28 · VER-9 · Un perfil: el d'una família o la ruta neta de l'entitat pilot. */
+      expect([autor, /^\/(?:(?:empresa|gent|grup|perfil)\/|socdepoble$)/.test(ruta)]).toEqual([autor, true]);
     }
   });
 
@@ -80,9 +83,11 @@ describe('rutaDAutoria', () => {
   });
 
   test('el Javi (persona pilot) va al seu perfil, i cap dels seus àlies porta al projecte', () => {
-    expect(rutaDAutoria({ tipus: 'persona', id: 'javillinares' })).toBe('/gent/javillinares');
+    /* v1.2.28 · VER-9 (Onada 2) · Tots els seus àlies, a la seua ruta neta. */
+    expect(rutaDAutoria({ tipus: 'persona', id: 'javillinares' })).toBe('/javillinares');
     for (const alies of PERSONA_PILOT.alies) {
-      expect(rutaDAutoria({ tipus: 'persona', id: alies })).toBe(rutaDePerfil('persona', alies));
+      expect(rutaDAutoria({ tipus: 'persona', id: alies })).toBe('/javillinares');
+      expect(rutaDAutoria({ tipus: 'persona', id: alies })).not.toBe(RUTA_PERFIL_PROJECTE);
     }
   });
 
@@ -115,7 +120,7 @@ describe('rutaDePerfilDAutor passa per rutaDAutoria', () => {
   test('una publicació signada per l’entitat pilot porta al seu perfil; una del Javi, al seu', () => {
     expect(rutaDePerfilDAutor({ author_org_id: 'soc-de-poble_official' })).toBe(RUTA_PERFIL_PROJECTE);
     expect(rutaDePerfilDAutor({ authorOrgId: ENTITAT_PILOT_ID })).toBe(RUTA_PERFIL_PROJECTE);
-    expect(rutaDePerfilDAutor({ ownerUserId: 'javillinares' })).toBe('/gent/javillinares');
+    expect(rutaDePerfilDAutor({ ownerUserId: 'javillinares' })).toBe('/javillinares'); // v1.2.28 · VER-9
     expect(rutaDePerfilDAutor({ author_entity_id: 'forn' })).toBe('/empresa/forn');
   });
 

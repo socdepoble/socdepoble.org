@@ -7,7 +7,7 @@ import { useSessioOpcional } from '../../app/contexts/SessionContext.jsx';
 import { ajustosPersona, ajustosOrganitzacio, usePerfilOpcional } from './PerfilContext.jsx';
 import DetallAjust from './DetallAjust.jsx';
 import { BlocPerfil as Bloc } from './BlocPerfil.jsx';
-import { rutaDAutoria, rutaDePerfil } from '../../config/navigation.js';
+import { rutaDAutoria } from '../../config/navigation.js';
 import { useAutodesament } from '../../data/autodesament/useAutodesament.js';
 import { documentDeFitxa, menaDeFitxa } from './perfilCamps.js';
 import { ENTITATS_FITXA } from './perfilEscriptor.js';
@@ -65,8 +65,9 @@ import { textosEntitatsCompte } from './i18nEntitatsCompte.js';
    ═══════════════════════════════════════════════════════════════════ */
 
 function rutaDeLaFitxa(identitat) {
-  if (identitat.mena === 'persona') return rutaDePerfil('persona', identitat.dades?.id);
-  if (identitat.mena === 'agent') return rutaDePerfil('ia', identitat.id);
+  /* v1.2.28 · VER-9 (Onada 2) · rutaDAutoria: la regla única (rutaPublicaDePerfil). */
+  if (identitat.mena === 'persona') return rutaDAutoria({ tipus: 'persona', id: identitat.dades?.id });
+  if (identitat.mena === 'agent') return rutaDAutoria({ tipus: 'ia', id: identitat.id });
   return rutaDAutoria({ tipus: identitat.mena === 'grup' ? 'grup' : 'entitat', id: identitat.id });
 }
 

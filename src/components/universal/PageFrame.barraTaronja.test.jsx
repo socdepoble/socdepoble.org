@@ -46,7 +46,7 @@ describe('261004 · la barra taronja es pinta en tots els modes de chrome', () =
     expect(barra(container)).not.toBeNull();
     expect(barra(container).getAttribute('aria-label')).toBe('Autoria i data');
     expect(autor(container).tagName).toBe('A');
-    expect(autor(container).getAttribute('href')).toBe('/empresa/socdepoble');
+    expect(autor(container).getAttribute('href')).toBe('/socdepoble'); // v1.2.28 · VER-9
     expect(autor(container).getAttribute('href')).toBe(DEFAULT_AUTHOR.href);
     expect(autor(container).querySelector('img.sp-card-avatar').getAttribute('src')).toBe(LOGO);
     expect(autor(container).querySelector('.sp-card-author-name').textContent).toBe('Sóc de Poble');

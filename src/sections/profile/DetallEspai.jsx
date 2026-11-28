@@ -16,7 +16,7 @@ import { tradueix, useTraductorOpcional } from '../../components/PedraSeca/hooks
 import { ESTATS_APLICACIO } from './aplicacions.js';
 import { TEXTOS_EIXIR_PER_LLENGUA, llenguaDelTraductor } from './perfilModel.js';
 import { BlocPerfil as Bloc } from './BlocPerfil.jsx';
-import { RUTA_PERFIL_PROJECTE, rutaDePerfil } from '../../config/navigation.js';
+import { RUTA_PERFIL_PROJECTE, rutaDAutoria } from '../../config/navigation.js';
 import { pobleDeFitxa } from './fitxaDePerfil.js';
 import ControlModeSenior from '../../components/universal/ControlModeSenior.jsx';
 import ControlModeHumaPur from '../../components/universal/ControlModeHumaPur.jsx';
@@ -52,7 +52,7 @@ const autoriaDeLaPersona = (persona) => ({
   authorName: persona?.nom || 'El meu compte',
   authorAvatar: persona?.avatar || '',
   authorLocation: pobleDeFitxa(persona),
-  authorHref: rutaDePerfil('persona', persona?.dades?.id),
+  authorHref: rutaDAutoria({ tipus: 'persona', id: persona?.dades?.id }), // v1.2.28 · VER-9: /javillinares
 });
 
 import { textDelMotiu } from '../../apps/plataforma/PortalApps.jsx';

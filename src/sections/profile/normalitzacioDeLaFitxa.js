@@ -1,0 +1,47 @@
+/**
+ * normalitzacioDeLaFitxa.js — v1.2.28 · VER-9 (Onada 2.2; informe
+ * informe_ver9_caca_fantasmes_v1228.md §4.2.2) · On porta la barra
+ * d'adreces una fitxa pública ja resolta que s'ha obert per un àlies.
+ *
+ * Llei d'Enllaços Eterna: cap URL compartida es trenca. La fitxa s'obri per
+ * on s'obriga (App.jsx munta sis famílies prefixades i quatre rutes netes) i,
+ * resolta, la SPA reescriu l'adreça amb replace (cap entrada nova a
+ * l'historial) cap a:
+ *   · la ruta neta, si la identitat en té (rutaPublicaDePerfil d'un sol tram:
+ *     /socdepoble, /javillinares, /rentonar, /iaia): /empresa/socdepoble,
+ *     /empresa/soc-de-poble, /gent/0001, /gent/javillinares, /grup/rentonar,
+ *     /grup/el-rentonar, /perfil/iaia-maria, /perfil/<id de la IAIA>…;
+ *   · des d'una família que només és àlies (/entitats/, i /perfil/ d'una
+ *     fitxa que no és IA), la família pròpia amb la MATEIXA clau: la clau és
+ *     la que ja s'ha resolt, i un slug només és únic dins d'un poble (canviar
+ *     un UUID per un slug podria obrir una altra fitxa en un altre poble).
+ * Qualsevol altra ruta es queda com és: la canònica ja la declara el <head>.
+ * Pur: cap React ni xarxa.
+ */
+import { rutaDePerfil } from '../../config/navigation.js';
+import { rutaPublicaDePerfil } from '../../config/metadadesDePerfil.js';
+
+/* Les famílies que App.jsx accepta però que cap emissor no ha d'escriure. */
+const FAMILIES_ALIES = new Set(['entitats', 'perfil']);
+
+const descodifica = (tros) => {
+  try { return decodeURIComponent(tros); } catch { return null; }
+};
+
+/**
+ * La ruta cap on s'ha de normalitzar `pathname` (sense consulta ni fragment)
+ * per a la fitxa `perfil`, o null si ja és bona o no es pot saber.
+ * `rutaPublica` és la de la fitxa (rutaPublicaDePerfil), si ja es té.
+ */
+export function rutaDeNormalitzacio(pathname, perfil, rutaPublica = rutaPublicaDePerfil(perfil)) {
+  const trossos = /^\/([^/?#]+)\/([^/?#]+)\/?$/.exec(typeof pathname === 'string' ? pathname : '');
+  if (!trossos || !perfil || typeof rutaPublica !== 'string' || !rutaPublica.startsWith('/')) return null;
+  const [, familia, clauCodificada] = trossos;
+  let desti = null;
+  if (!rutaPublica.slice(1).includes('/')) desti = rutaPublica;
+  else if (FAMILIES_ALIES.has(familia) && !(familia === 'perfil' && perfil.tipus === 'ia')) {
+    const clau = descodifica(clauCodificada);
+    desti = clau ? rutaDePerfil(perfil.kind === 'city_hall' ? 'ajuntament' : perfil.tipus, clau) : null;
+  }
+  return desti && desti !== pathname ? desti : null;
+}

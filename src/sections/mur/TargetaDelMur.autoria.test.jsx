@@ -58,7 +58,7 @@ describe('T6 · la boina del Mur porta a la pàgina de qui signa', () => {
     const [sistema] = targetesDeSistema(PAGE_COPY);
     expect(sistema.isSystem).toBe(true);
     expect(boina(sistema)).toEqual({ primer: true, nom: 'Sóc de Poble', href: RUTA_PERFIL_PROJECTE });
-    expect(RUTA_PERFIL_PROJECTE).toBe('/empresa/socdepoble');
+    expect(RUTA_PERFIL_PROJECTE).toBe('/socdepoble'); // v1.2.28 · VER-9
     expect(RUTA_PERFIL_PROJECTE).not.toBe(RUTA_PROJECTE);
   });
 
@@ -68,7 +68,7 @@ describe('T6 · la boina del Mur porta a la pàgina de qui signa', () => {
   });
 
   test('el Javi, al seu perfil; l’entitat pilot, al seu, per identificador', () => {
-    expect(boina(MAC)).toMatchObject({ nom: 'Javi Llinares', href: '/gent/javillinares' });
+    expect(boina(MAC)).toMatchObject({ nom: 'Javi Llinares', href: '/javillinares' });
     expect(boina(SAMARRETA)).toMatchObject({ nom: 'Sóc de Poble', href: RUTA_PERFIL_PROJECTE });
     expect(boina({ id: 'f', type: 'post', title: 'Pa', author_name: 'Forn', author_org_id: 'forn' })).toMatchObject({ href: '/empresa/forn' });
   });
@@ -89,7 +89,7 @@ describe('T6 · la boina del Mur porta a la pàgina de qui signa', () => {
      queia el quadrat verd de DEFAULT_AUTHOR. */
   test('un acte: la persona que el signa, al seu perfil; el sistema, al de Sóc de Poble', () => {
     const acteDeLaPilot = { id: 'e1', type: 'event', title: 'Ball', date: '2026-11-14', author_name: 'Javi', owner_user_id: 'javillinares' };
-    expect(boina(acteDeLaPilot)).toMatchObject({ nom: PERSONA_PILOT.nom, href: '/gent/javillinares' });
+    expect(boina(acteDeLaPilot)).toMatchObject({ nom: PERSONA_PILOT.nom, href: '/javillinares' });
     expect(PERSONA_PILOT.nom).toBe('Javi Llinares');
     cleanup();
     const avatar = render(<TargetaDelMur item={acteDeLaPilot} />).container.querySelector('header.sp-card-header img.sp-card-avatar');
@@ -113,7 +113,7 @@ describe('T6 · la boina del Mur porta a la pàgina de qui signa', () => {
   });
 
   test('rutaDeLaBoinaDelMur: qui signa mana; després, el sistema i la reserva', () => {
-    expect(rutaDeLaBoinaDelMur({ isSystem: true, author_name: 'Javi', owner_user_id: 'javillinares' })).toBe('/gent/javillinares');
+    expect(rutaDeLaBoinaDelMur({ isSystem: true, author_name: 'Javi', owner_user_id: 'javillinares' })).toBe('/javillinares');
     expect(rutaDeLaBoinaDelMur({ isSystem: true })).toBe(RUTA_PERFIL_PROJECTE);
     expect(rutaDeLaBoinaDelMur({})).toBe(RUTA_PERFIL_PROJECTE);
     expect(rutaDeLaBoinaDelMur({ seller: 'Pepa' })).toBeUndefined();

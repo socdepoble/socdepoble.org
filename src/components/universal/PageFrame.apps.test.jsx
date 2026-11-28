@@ -156,7 +156,7 @@ describe('T6 · l’autor per defecte enllaça al perfil de Sóc de Poble', () =
   test('sense nom propi: «Sóc de Poble» i un enllaç al seu perfil', () => {
     const { container } = render(<PageFrame chrome="context" title="Pàgina" />);
     expect(autor(container).tagName).toBe('A');
-    expect(autor(container).getAttribute('href')).toBe('/empresa/socdepoble');
+    expect(autor(container).getAttribute('href')).toBe('/socdepoble'); // v1.2.28 · VER-9
     expect(autor(container).getAttribute('href')).toBe(DEFAULT_AUTHOR.href);
     expect(autor(container).querySelector('.sp-card-author-name').textContent).toBe(DEFAULT_AUTHOR.name);
   });

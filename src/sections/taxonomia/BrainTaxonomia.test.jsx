@@ -80,7 +80,7 @@ test('renom simulat usa UniversalCard real en 375/1440 i deixa immutables les fo
       const frame = screen.getByTitle(`UniversalCard a ${amplaria} px · ${etapa}`);
       expect(frame.getAttribute('width')).toBe(String(amplaria));
       expect(frame.contentDocument.querySelectorAll('.sp-card')).toHaveLength(1);
-      expect(frame.contentDocument.querySelector('.sp-card-author-link').getAttribute('href')).toBe('/empresa/socdepoble');
+      expect(frame.contentDocument.querySelector('.sp-card-author-link').getAttribute('href')).toBe('/socdepoble'); // v1.2.28 · VER-9
       expect(within(frame.contentDocument.body).getByText(etapa === 'Després' ? '💻 Tecnologia Lliure' : dades.nodes.find((node) => node.id === idCategoriaBrain('tecnologia-lliure')).label)).toBeTruthy();
       expect(frame.contentDocument.querySelector('[inert]')).toBeTruthy();
     }

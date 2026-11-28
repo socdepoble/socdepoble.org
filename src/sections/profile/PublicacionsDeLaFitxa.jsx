@@ -27,7 +27,7 @@ import { useMur } from '../mur/MurContext';
 import { FalladaDeLHistoric, VistaPublicacionsDeLActor } from '../mur/PublicacionsDeLActor.jsx';
 import { SECCIONS_DE_LA_FITXA, teAparador, usePublicacionsDeLaFitxa } from './usePublicacionsDeLaFitxa.js';
 /* IDEA-25 (marató 261101_2143, B4) · La fitxa d'una connexió sense ruta interna: la ruta pública del seu tipus. */
-import { rutaDePerfil } from '../../config/navigation.js';
+import { rutaDAutoria } from '../../config/navigation.js';
 
 const senseTraduccio = (_clau, reserva) => reserva;
 
@@ -89,7 +89,8 @@ const rutaInterna = (ruta) => (typeof ruta === 'string' && /^\/(?!\/)/.test(ruta
 const TIPUS_AMB_FITXA = new Set(['persona', 'entitat', 'empresa', 'grup', 'ia']);
 const rutaDeLaFitxa = (item) => {
   const tipus = item.tipus || 'entitat';
-  return TIPUS_AMB_FITXA.has(tipus) ? rutaDePerfil(tipus, item.id) : null;
+  /* v1.2.28 · VER-9 (Onada 2) · La ruta pública (rutaDAutoria). */
+  return TIPUS_AMB_FITXA.has(tipus) ? rutaDAutoria({ tipus, id: item.id }) : null;
 };
 
 function AparadorAmbDades({ perfil, textos, connectats = null }) {

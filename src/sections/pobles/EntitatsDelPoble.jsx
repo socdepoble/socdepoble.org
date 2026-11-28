@@ -23,7 +23,7 @@ import { Carregant } from '../../components/PedraSeca/atoms/estats.jsx';
 import { GraellaTargetes } from '../../components/PedraSeca/organismes/GraellaTargetes.jsx';
 import { PortaDePagina } from '../../components/PedraSeca/organismes/PortesTargeta.jsx';
 import { SlotErrorBoundary } from '../../components/universal/workspace/SlotErrorBoundary.jsx';
-import { objecteDePerfil, rutaConnectarPerfil, rutaDePerfil, rutaXatDePagina } from '../../config/navigation.js';
+import { objecteDePerfil, rutaConnectarPerfil, rutaDAutoria, rutaXatDePagina } from '../../config/navigation.js';
 import { resolRecursPropi } from '../../config/assetResolver.js';
 import { useResolvedAsset } from '../../hooks/useResolvedAsset.js';
 import { esMitjaOpac } from '../../utils/mitjaOpac.js';
@@ -45,6 +45,8 @@ function useTraductor() {
 function TargetaDeLEntitat({ fila, textos, t, navigate }) {
   const tipus = tipusDeKind(fila.kind);
   const perfil = { tipus, id: fila.id, nom: fila.name };
+  /* v1.2.28 · VER-9 (Onada 2) · La ruta pública: /socdepoble i /rentonar per l'UUID declarat. */
+  const ruta = rutaDAutoria(perfil);
   const connectar = rutaConnectarPerfil(perfil);
   const desti = rutaXatDePagina(objecteDePerfil(perfil));
   const poble = typeof fila.town_name === 'string' ? fila.town_name.trim() : '';
@@ -76,7 +78,7 @@ function TargetaDeLEntitat({ fila, textos, t, navigate }) {
      graella és secundari, gran i a l'ample com sempre. */
   return (
     <UniversalCard
-      mainHref={rutaDePerfil(tipus, fila.id)}
+      mainHref={ruta}
       imageUrl={imatgeTargeta}
       videoUrl={videoHero || undefined}
       title={fila.name}
@@ -84,9 +86,9 @@ function TargetaDeLEntitat({ fila, textos, t, navigate }) {
       body={fila.description || undefined}
       labels={[textos.tipus[fila.kind] || textos.tipus.entity]}
       {...capcalera}
-      authorHref={rutaDePerfil(tipus, fila.id)}
+      authorHref={ruta}
       avatarUrl={fila.logo_url || undefined}
-      onMainClick={(event) => { event.preventDefault(); navigate(rutaDePerfil(tipus, fila.id), {}); }}
+      onMainClick={(event) => { event.preventDefault(); navigate(ruta, {}); }}
       onConnect={connectar ? () => navigate(connectar) : undefined}
       accio={desti ? <PortaDePagina porta={{ id: 'xat-de-l-entitat', verb: verbXat, nom: nomPortaXat, desti, varietat: 'secundari' }} varietat="secundari" /> : null}
       etiquetesAmbAccio

@@ -131,7 +131,7 @@ describe('T6 · la boina de l’acte', () => {
     expect([nomDeLAutor(), enllacDeLAutor()]).toEqual(['Sóc de Poble', DEFAULT_AUTHOR.href]);
     pinta({ id: 'r', title: 'Sense autor', date: '2026-11-14' });
     expect([nomDeLAutor(), enllacDeLAutor()]).toEqual(['Sóc de Poble', DEFAULT_AUTHOR.href]);
-    expect(DEFAULT_AUTHOR.href).toBe('/empresa/socdepoble');
+    expect(DEFAULT_AUTHOR.href).toBe('/socdepoble'); // v1.2.28 · VER-9
   });
 
   test('una persona o una entitat porta a la seua pàgina; un nom sense identitat, sense enllaç', () => {

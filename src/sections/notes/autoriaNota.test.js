@@ -188,7 +188,7 @@ test('T65 · una nota normal continua signant qui l’escriu: «Veí» sense ses
 /* Onada 8 (261009) · «La pàgina del projecte» és ara el perfil de Sóc de
    Poble (RUTA_PERFIL_PROJECTE), mai /projecte. */
 test('261007 · la benvinguda i la còpia de prova porten al perfil de Sóc de Poble, signe qui signe', () => {
-  expect(RUTA_PERFIL_PROJECTE).toBe('/empresa/socdepoble');
+  expect(RUTA_PERFIL_PROJECTE).toBe('/socdepoble'); // v1.2.28 · VER-9
   expect(rutaDAutoriaDeNota({ notaId: 'n1', currentUser: PEPA })).toBe(RUTA_PERFIL_PROJECTE);
   expect(rutaDAutoriaDeNota({ notaId: ID_COPIA_PROVA })).toBe(RUTA_PERFIL_PROJECTE);
   expect(rutaDAutoriaDeNota({ notaId: ID_COPIA_PROVA, actor: { tipus: 'entitat', id: 'O', nom: 'Forn' }, actorId: 'O', currentUser: PEPA }))

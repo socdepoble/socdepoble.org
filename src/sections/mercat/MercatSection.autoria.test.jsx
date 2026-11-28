@@ -42,7 +42,7 @@ import { EVENTS } from '../mur/eventsContent.js';
 import { PERSONA_PILOT, autoriaSeed } from '../../data/identitatsSeed.js';
 import { desaSessio, esborraSessio, usuariDeSessio } from '../../data/identitat.js';
 import { createLocalPerfilsAdapter } from '../../data/localPerfils.js';
-import { autorDe, rutaDePerfil } from '../../config/navigation.js';
+import { autorDe, rutaDAutoria } from '../../config/navigation.js';
 import { DEFAULT_AUTHOR, FORASTER } from '../../components/universal/UniversalUtils.js';
 
 /* Onada 8 (261009) · El logo de l'entitat a la llavor és el PNG (abans, l'SVG). */
@@ -99,7 +99,7 @@ test('Mur: la targeta del Mac Mini porta la mateixa boina que al Mercat', () => 
 
 test('Detall: la barra taronja del Mac Mini signa amb «Javi Llinares» i la seua foto', () => {
   const pagina = paginaDElement(buildMercatDetailSectionMeta({ marketItems: MARKET_ITEMS, t }), MAC);
-  expect(pagina).toMatchObject({ authorName: 'Javi Llinares', authorAvatar: PERSONA_PILOT.avatar, authorHref: '/gent/javillinares' });
+  expect(pagina).toMatchObject({ authorName: 'Javi Llinares', authorAvatar: PERSONA_PILOT.avatar, authorHref: '/javillinares' });
   const barra = render(<BarraTaronja authorName={pagina.authorName} authorAvatar={pagina.authorAvatar} authorLocation="" />).container;
   expect(barra.querySelector('.sp-card-author-name').textContent).toBe('Javi Llinares');
   expect(barra.querySelector('img.sp-card-avatar').getAttribute('src')).toBe(PERSONA_PILOT.avatar);
@@ -107,7 +107,7 @@ test('Detall: la barra taronja del Mac Mini signa amb «Javi Llinares» i la seu
 
 test('Detall: l’enllaç de la boina porta a un perfil de veres, amb sessió i sense, amb la mateixa foto', () => {
   const pagina = paginaDElement(buildMercatDetailSectionMeta({ marketItems: MARKET_ITEMS, t }), MAC);
-  const clau = pagina.authorHref.replace(/^\/gent\//, '');
+  const clau = decodeURIComponent(pagina.authorHref.split('/').at(-1)); // v1.2.28 · VER-9: /javillinares
   const perfils = createLocalPerfilsAdapter();
   const senseSessio = perfils.loadPerfilPublic(clau, null);
   const ambSessio = perfils.loadPerfilPublic(clau, { id: '11111111-2222-4333-8444-555555555555', user_metadata: {} });
@@ -167,7 +167,7 @@ test('Mercat i detall: cada boina obri el perfil públic del venedor pel seu ide
   const seccio = buildMercatDetailSectionMeta({ marketItems: MARKET_ITEMS, t });
   for (const item of [MAC, SAMARRETA]) {
     const autor = autorDe(item);
-    const ruta = rutaDePerfil(autor.tipus, autor.id);
+    const ruta = rutaDAutoria(autor); // v1.2.28 · VER-9: la regla única (/javillinares, /socdepoble)
     const targeta = targetaDe(arrel, item.title);
     expect(targeta.querySelector('.sp-card-header a')?.getAttribute('href')).toBe(ruta);
     expect(paginaDElement(seccio, item).authorHref).toBe(ruta);
@@ -231,18 +231,18 @@ test.each([23, { url: '/assets/proves/avatar.webp' }])('Gauntlet 261016 · avata
   const targeta = targetaDe(render(<MercatSection />).container, item.title);
   expect(boinaDe(targeta)).toEqual({ nom: 'Javi Llinares', avatar: PERSONA_PILOT.avatar });
   expect(targeta.querySelector('.sp-card-header .sp-card-avatar--fallback')).toBeNull();
-  expect(targeta.querySelector('.sp-card-header a')?.getAttribute('href')).toBe('/gent/javillinares');
+  expect(targeta.querySelector('.sp-card-header a')?.getAttribute('href')).toBe('/javillinares');
 });
 
 test('Gauntlet 261016 · un avatar opac de la pilot (sdp-media://) dona pas a la seua foto del perfil', () => {
   const avatar = 'sdp-media://mitjans/T/U/avatars/logo-socdepoble-carnaval.webp';
   const props = propsDeTargetaDeProducte({ id: 'avatar-opac', title: 'Foto pròpia', author_id: 'javillinares', author_avatar: avatar });
-  expect(props).toMatchObject({ author: 'Javi Llinares', authorHref: '/gent/javillinares', avatarUrl: PERSONA_PILOT.avatar });
+  expect(props).toMatchObject({ author: 'Javi Llinares', authorHref: '/javillinares', avatarUrl: PERSONA_PILOT.avatar });
 });
 
 test.each([LOGO, '/assets/system/ui/logo-socdepoble-cuadrat-verd.svg'])('Gauntlet 261016 · avatar amb la marca real %s es substituïx per la foto pilot', (avatar) => {
   expect(propsDeTargetaDeProducte({ id: 'avatar-marca', title: 'Foto de la pilot', author_id: 'javillinares', author_avatar: avatar }))
-    .toMatchObject({ author: 'Javi Llinares', authorHref: '/gent/javillinares', avatarUrl: PERSONA_PILOT.avatar });
+    .toMatchObject({ author: 'Javi Llinares', authorHref: '/javillinares', avatarUrl: PERSONA_PILOT.avatar });
 });
 
 test('Gauntlet 261016 · una altra foto declarada per a la pilot també dona pas a la del perfil', () => {

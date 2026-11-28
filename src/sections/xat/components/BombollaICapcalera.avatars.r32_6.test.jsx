@@ -141,8 +141,8 @@ describe('R32.6 · Lot 02 (P0-120) · Avatars sempre visibles i clicables en Bom
     expect(caraIaia?.getAttribute('aria-hidden')).toBe('true');
 
     const caraEntitat = items[1].querySelector('a.sdp-xat-bombolla__cara--enllac');
-    // Mai filtra l'usuariId de l'operador: usa l'entitat del fil (/empresa/socdepoble)
-    expect(caraEntitat?.getAttribute('href')).toBe('/empresa/socdepoble');
+    // Mai filtra l'usuariId de l'operador: usa l'entitat del fil (v1.2.28 · VER-9: /socdepoble)
+    expect(caraEntitat?.getAttribute('href')).toBe('/socdepoble');
     expect(caraEntitat?.getAttribute('href')).not.toContain('operador-ocult');
 
     fireEvent.click(caraIaia);

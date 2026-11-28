@@ -636,7 +636,7 @@ describe('canal privat de temps real', () => {
 
 describe('mode seed (localXat)', () => {
   /* T63.1 · La Pàgina Universal d'on naix la comunitat: el perfil públic de l'entitat pilot. */
-  const SUBJECTE = { tipus: 'entitat', id: 'socdepoble', ruta: '/empresa/socdepoble', titol: 'Sóc de Poble' };
+  const SUBJECTE = { tipus: 'entitat', id: 'socdepoble', ruta: '/socdepoble', titol: 'Sóc de Poble' }; // v1.2.28 · VER-9: xatSeed emet la ruta pública
   // Onada 8 (261009) · El logo de l'entitat a la llavor és el PNG (abans, l'SVG).
   const LOGO = '/assets/system/ui/logo-socdepoble-cuadrat-verd-256x256.png';
   const TIPUS_DE_LA_LLAVOR = ['canal', 'comunitat', 'grup', 'grup', 'iaia'];

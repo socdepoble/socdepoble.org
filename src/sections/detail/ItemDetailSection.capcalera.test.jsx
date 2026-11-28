@@ -95,7 +95,7 @@ afterEach(cleanup);
 describe('l’entitat del projecte (per identificador): el seu logotip, cap avatar', () => {
   test('/mercat/samarreta-socdepoble', () => {
     const container = pinta('mercat', llavor(MARKET_ITEMS, 'samarreta-socdepoble'));
-    expect(boina(container)).toBe('/empresa/socdepoble');
+    expect(boina(container)).toBe('/socdepoble'); // v1.2.28 · VER-9
     expect(fills(container).slice(0, 3)).toEqual(['IMG.page-title-logo light-only', 'IMG.page-title-logo dark-only', 'H1.']);
     expect(capcalera(container).querySelector('img').getAttribute('src')).toBe(LOGO_NEGRE_PNG);
     expect(container.querySelector('.page-title-avatar')).toBeNull();
@@ -113,7 +113,7 @@ describe('una persona: el seu avatar redó, mai el logotip de Sóc de Poble', ()
   test('/mercat/mac-mini-m4 de la llavor (signa una persona per author_id)', () => {
     const mac = llavor(MARKET_ITEMS, 'mac-mini-m4');
     const container = pinta('mercat', mac);
-    expect(boina(container)).toMatch(/^\/gent\//);
+    expect(boina(container)).toBe('/javillinares'); // v1.2.28 · VER-9: la persona pilot, a la seua ruta neta
     expect(fills(container).slice(0, 2)).toEqual(['DIV.page-title-avatar', 'H1.']);
     expect(container.querySelector('.page-title-logo')).toBeNull();
     const img = capcalera(container).querySelector('img.page-title-avatar__imatge');
@@ -140,7 +140,7 @@ describe('una persona: el seu avatar redó, mai el logotip de Sóc de Poble', ()
       id: 'mac-mini-m4', title: 'Mac Mini Apple M4, 24/512GB', seller: 'Javi Llinares', author_name: 'Javi Llinares',
       author_id: 'javillinares', avatar_url: QUADRAT_VERD, created_at: '2026-02-15T12:00:00.000Z'
     });
-    expect(boina(container)).toBe('/gent/javillinares');
+    expect(boina(container)).toBe('/javillinares'); // v1.2.28 · VER-9
     expect(container.querySelector('.page-title-logo')).toBeNull();
     expect(fills(container).slice(0, 2)).toEqual(['DIV.page-title-avatar', 'H1.']);
     expect(capcalera(container).querySelector('img.page-title-avatar__imatge').getAttribute('src')).toBe(PERSONA_PILOT.avatar);

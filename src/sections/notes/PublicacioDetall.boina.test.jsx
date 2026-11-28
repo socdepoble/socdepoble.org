@@ -82,7 +82,7 @@ describe('T6 · la barra taronja de PublicacioDetall porta a la pàgina de qui s
      de la seua pàgina, encara que l'element diga «Javi». */
   test('una persona, al seu perfil; l’entitat pilot, al projecte; una altra entitat, al seu perfil', () => {
     expect(barra({ id: 'mac', title: 'Mac', author_name: 'Javi', owner_user_id: 'javillinares' }, 'mercat'))
-      .toEqual({ nom: 'Javi Llinares', href: '/gent/javillinares' });
+      .toEqual({ nom: 'Javi Llinares', href: '/javillinares' });
     cleanup();
     expect(barra({ id: 'samarreta', title: 'Samarreta', seller: 'Sóc de Poble', author_entity_id: 'socdepoble' }, 'mercat'))
       .toEqual({ nom: 'Sóc de Poble', href: RUTA_PERFIL_PROJECTE });
@@ -115,7 +115,7 @@ describe('T6 · la barra taronja de PublicacioDetall porta a la pàgina de qui s
   });
 
   test('rutaDeLaBarraDeLaPublicacio: qui signa mana; després, la reserva', () => {
-    expect(rutaDeLaBarraDeLaPublicacio({ author_name: 'Javi', owner_user_id: 'javillinares' })).toBe('/gent/javillinares');
+    expect(rutaDeLaBarraDeLaPublicacio({ author_name: 'Javi', owner_user_id: 'javillinares' })).toBe('/javillinares');
     expect(rutaDeLaBarraDeLaPublicacio({})).toBe(RUTA_PERFIL_PROJECTE);
     expect(rutaDeLaBarraDeLaPublicacio({ seller: 'Pepa' })).toBeUndefined();
     expect(rutaDeLaBarraDeLaPublicacio({ author_name: 'Pepa' })).toBeUndefined();

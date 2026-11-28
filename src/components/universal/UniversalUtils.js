@@ -90,12 +90,13 @@ export { MARQUES_SVG_ANTIGUES };
    mòdul que llig estes utilitats i obriria la porta a un cicle d'importació.
    Una prova en fixa la igualtat.
    Onada 8 (261009) · Derogat el /projecte: la boina porta al perfil públic de
-   l'entitat, RUTA_PERFIL_PROJECTE ('/empresa/socdepoble'). /projecte continua
-   sent la pàgina editorial del projecte, però ja no és cap boina. */
+   l'entitat, RUTA_PERFIL_PROJECTE. /projecte continua sent la pàgina
+   editorial del projecte, però ja no és cap boina.
+   v1.2.28 · VER-9 (Onada 2) · La ruta neta, '/socdepoble'. */
 export const DEFAULT_AUTHOR = {
   name: 'Sóc de Poble',
   location: 'La Torre de les Maçanes',
-  href: '/empresa/socdepoble',
+  href: '/socdepoble',
   get avatarUrl() { return resolveAsset(MARQUES.avatar); },
   /* Norma del Mestre, 261004 (prompt 261004_1108, logotips) · El logotip de
      pàgina de l'entitat: el rectangular, negre per al tema clar i blanc per
@@ -115,13 +116,18 @@ export const DEFAULT_AUTHOR = {
    editorial del projecte (RUTA_PROJECTE de config/navigation.js), escrita en
    literal pel mateix motiu que DEFAULT_AUTHOR.href. Hi ha HTML desat amb
    data-autor-ruta="/projecte" (targetes incrustades) i cap pàgina no ha de
-   perdre el logotip per això. */
-const RUTA_DEL_PROJECTE_ANTIGA = '/projecte';
+   perdre el logotip per això.
+   v1.2.28 · VER-9 (Onada 2) · I els àlies del seu perfil d'abans de la ruta
+   neta: '/empresa/socdepoble' (la boina fins a la v1.2.27, desada a HTML i a
+   dades) i '/entitats/socdepoble'. Taula d'àlies: l'única llista que els pot
+   escriure (la sentinella VER-9 ho vigila). */
+const RUTES_DEL_PROJECTE = new Set([DEFAULT_AUTHOR.href, '/empresa/socdepoble', '/entitats/socdepoble', '/projecte']);
 
 /** Cert si la ruta d'una boina és la de Sóc de Poble: la del seu perfil
- *  (DEFAULT_AUTHOR.href) o la d'abans ('/projecte'). Fa d'identitat: el
- *  logotip de la capçalera i la signatura de les targetes incrustades. */
-export const esRutaDelProjecte = (ruta) => ruta === DEFAULT_AUTHOR.href || ruta === RUTA_DEL_PROJECTE_ANTIGA;
+ *  (DEFAULT_AUTHOR.href), un àlies seu o la d'abans ('/projecte'). Fa
+ *  d'identitat: el logotip de la capçalera i la signatura de les targetes
+ *  incrustades. */
+export const esRutaDelProjecte = (ruta) => RUTES_DEL_PROJECTE.has(ruta);
 
 /* Relleu 261007 («Límits» §5) · Les guardes de l'avatar i de la marca de la
    capçalera, una sola còpia. Abans vivien repetides a PageFrame.jsx (que no

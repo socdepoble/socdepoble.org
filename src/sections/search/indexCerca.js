@@ -16,7 +16,8 @@ import { isSafeAsset } from '../../components/universal/UniversalUtils.js';
 import { normalizeSearchText, stripMarkdownImages } from '../../config/contentHelpers.js';
 import { llevaScriptsIEstils } from '../../config/llevaScriptsIEstils.js';
 import {
-  getSectionItemPath, resolveItemPath, resolvePageSlugPath, RUTA_FITXA_IAIA, RUTES_CANONIQUES, rutaDePerfil
+  getSectionItemPath, resolveItemPath, resolvePageSlugPath, RUTA_FITXA_IAIA, RUTES_CANONIQUES, rutaDAutoria, rutaDePerfil,
+  rutaPublicaDePerfil
 } from '../../config/navigation.js';
 import { tipusDAgent } from '../../data/agentsSeed.js';
 import {
@@ -414,8 +415,10 @@ export function extracteDeResultat(resultat, llistaFitxes = [], max = 200) {
    clau canònica (clauCanonica). /gent/0001 i /empresa/socdepoble obrin la
    mateixa fitxa: la canònica és l'adreça neta. Cap altra fitxa canvia. */
 const esLaIAIA = (perfil, id) => perfil === 'ia' && esIAIA(id);
+/* v1.2.28 · VER-9 (Onada 2) · La reserva, la regla única (rutaDAutoria):
+   també l'entitat pilot pel seu UUID remot registrat. */
 const rutaDeLaFitxa = (perfil, id) => RUTES_CANONIQUES[clauCanonica(perfil, id)]
-  || (esLaIAIA(perfil, id) ? RUTA_FITXA_IAIA : rutaDePerfil(perfil, id));
+  || (esLaIAIA(perfil, id) ? RUTA_FITXA_IAIA : rutaDAutoria({ tipus: perfil, id }));
 
 /**
  * Ordre del Mestre (261019 21:34, punt 9: «una sola fitxa canònica al graf
@@ -638,7 +641,8 @@ export function deOrganitzacio(org, opcions = {}) {
     poble,
     dataEditorial: org?.created_at,
     avatar: { src: org?.logo_url, llavor: id },
-    href: RUTES_CANONIQUES[canonica] || rutaDePerfil('entitat', clauDeRutaDOrganitzacio(org, opcions.tenantActiu)),
+    /* v1.2.28 · VER-9 (Onada 2) · La regla única, amb la clau del poble actiu. */
+    href: RUTES_CANONIQUES[canonica] || rutaPublicaDePerfil({ tipus: 'entitat', id }, clauDeRutaDOrganitzacio(org, opcions.tenantActiu)),
     data: org?.updated_at || org?.created_at,
     canonica
   });

@@ -12,7 +12,7 @@
    <head> estàtic. */
 import { CAP_SOCIAL_BASE, primeraImatgeSocial } from './imatgeSocial.js';
 import { LIMIT_DESCRIPCIO, LIMIT_TITOL, textPla } from './metadadesSocials.js';
-import { RUTA_FITXA_IAIA, rutaCanonicaDePerfil, rutaDePerfil } from './navigation.js';
+import { RUTA_FITXA_IAIA, rutaPublicaDePerfil as rutaPublicaAmbClau } from './navigation.js';
 import {
   AGENTS_IA_SEED, ENTITAT_PILOT_SLUG, ENTITATS_SEED, IDS_REMOTS_FUNDACIONALS, PERSONA_PILOT
 } from '../data/identitatsSeed.js';
@@ -87,10 +87,13 @@ export function clauPublicaDePerfil(perfil) {
  * pública (rutaDePerfil: /empresa/<slug>, /grup/<slug>, /gent/<id>,
  * /perfil/<id>). La resta d'adreces que el Router accepta per a la mateixa
  * fitxa (els altres prefixos, l'id) en són àlies. null sense id.
+ * v1.2.28 · VER-9 (Onada 2) · La regla és la de config/navigation.js
+ * (rutaPublicaDePerfil, la mateixa per a boines, descriptors i Cerca); ací
+ * només s'hi afig la clau pública validada pel padró (clauPublicaDePerfil).
  */
 export function rutaPublicaDePerfil(perfil) {
   if (!perfil || typeof perfil !== 'object') return null;
-  return rutaCanonicaDePerfil(perfil) || rutaDePerfil(perfil.tipus, clauPublicaDePerfil(perfil));
+  return rutaPublicaAmbClau(perfil, clauPublicaDePerfil(perfil));
 }
 
 /** El @type de schema.org d'una fitxa: Person, Organization o, per a una IA, SoftwareApplication. */

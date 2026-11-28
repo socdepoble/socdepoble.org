@@ -30,7 +30,7 @@
 import { BENVINGUDA_IAIA, ENTITAT_PILOT_ID, IAIA_ID, PERSONA_PILOT, entitatSeed } from './identitatsSeed.js';
 import { AGENTS_MAP } from './agentsSeed.js';
 import { ID_FIL_BETA_TESTERS_LLAVOR } from './xatsPerDefecte.js';
-import { rutaDePerfil } from '../config/navigation.js';
+import { rutaDAutoria } from '../config/navigation.js';
 
 const DIA_MS = 86400000;
 
@@ -88,7 +88,7 @@ export const XAT_SEED_MEMBRES = Object.freeze([
 /* La Pàgina Universal d'on naix la comunitat: el perfil públic de l'entitat
    pilot, amb la mateixa ruta que fa servir la resta de l'app. */
 const SUBJECTE_ENTITAT = Object.freeze({
-  tipus: 'entitat', id: ENTITAT, ruta: rutaDePerfil('entitat', ENTITAT), titol: PILOT.name
+  tipus: 'entitat', id: ENTITAT, ruta: rutaDAutoria({ tipus: 'entitat', id: ENTITAT }), titol: PILOT.name
 });
 
 const idMissatge = (n) => `a1b2c3d4-0000-4000-8000-${String(n).padStart(12, '0')}`;

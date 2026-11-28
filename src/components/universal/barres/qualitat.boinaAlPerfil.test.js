@@ -139,7 +139,7 @@ describe('Onada 8 · la boina porta al perfil, mai al xat ni a /projecte', () =>
      igualtat de les rutes la fixa navigation.autoria.test.js. Ací, el literal
      que la boina de Sóc de Poble porta a la font. */
   test('DEFAULT_AUTHOR.href és el perfil de l’entitat, i cap literal de boina és /projecte', () => {
-    expect(senseComentaris(llig('src/components/universal/UniversalUtils.js'))).toMatch(/href: '\/empresa\/socdepoble',/);
+    expect(senseComentaris(llig('src/components/universal/UniversalUtils.js'))).toMatch(/href: '\/socdepoble',/); // v1.2.28 · VER-9: la ruta neta
     const literalVell = new RegExp(['\\b(author', 'Href|getAuthor', 'Href)\\b\\s*[:=]\\s*\\{?\\s*[\'"`]\\/pro', 'jecte[\'"`]'].join(''));
     const vells = codiDe('src').filter((ruta) => literalVell.test(senseComentaris(llig(ruta))));
     expect(vells).toEqual([]);

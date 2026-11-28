@@ -35,13 +35,13 @@ test('esdeveniment de l’agenda i producte del Mercat', () => {
 test('persona, entitat, grup i IA: ruta del perfil públic, sense autor inventat', () => {
   expect(objecteDePerfil({ tipus: 'persona', id: 'u1', nom: 'Pepa' }))
     .toEqual({ tipus: 'persona', id: 'u1', titol: 'Pepa', seccio: 'perfil', ruta: '/gent/u1', autor: null });
-  expect(objecteDePerfil({ tipus: 'entitat', id: 'socdepoble', nom: 'Sóc de Poble' }).ruta).toBe('/empresa/socdepoble');
+  expect(objecteDePerfil({ tipus: 'entitat', id: 'socdepoble', nom: 'Sóc de Poble' }).ruta).toBe('/socdepoble'); // v1.2.28 · VER-9: la ruta pública
   expect(objecteDePerfil({ tipus: 'grup', id: 'g1', nom: 'Colla' }).ruta).toBe('/grup/g1');
   expect(objecteDePerfil({ tipus: 'ia', id: 'iaia', nom: 'IAIA' }).ruta).toBe('/perfil/iaia');
   expect(objecteDePerfil({ tipus: 'desconegut', id: 'x', name: 'X' }).tipus).toBe('persona');
   expect(objecteDePerfil({ tipus: 'persona', nom: 'Sense id' })).toBeNull();
   const ruta = rutaConnectarObjecte(objecteDePerfil({ tipus: 'entitat', id: 'socdepoble', nom: 'Sóc de Poble' }), { organitzacio: 'socdepoble' });
-  expect(params(ruta)).toEqual({ item_id: 'socdepoble', title: 'Sóc de Poble', sectionId: 'perfil', objecte: 'entitat', ruta: '/empresa/socdepoble', organitzacio: 'socdepoble' });
+  expect(params(ruta)).toEqual({ item_id: 'socdepoble', title: 'Sóc de Poble', sectionId: 'perfil', objecte: 'entitat', ruta: '/socdepoble', organitzacio: 'socdepoble' }); // v1.2.28 · VER-9
 });
 
 /* Poliment T43 · la fitxa pública i el directori fan el mateix camí: una

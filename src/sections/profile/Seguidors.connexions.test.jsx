@@ -21,7 +21,7 @@ test('unix les dues direccions amb fitxes clicables i distinció mútua', async 
   render(<GentQueEtSegueix visor="javi" />);
   expect((await screen.findByRole('link', { name: 'Carmen' })).getAttribute('href')).toBe('/gent/carmen');
   expect(screen.getAllByText('Carmen')).toHaveLength(1);
-  expect(screen.getByRole('link', { name: 'Oli de La Torre' }).getAttribute('href')).toBe('/entitats/oli');
+  expect(screen.getByRole('link', { name: 'Oli de La Torre' }).getAttribute('href')).toBe('/empresa/oli'); // v1.2.28 · VER-9: mai l'àlies /entitats/
   expect(screen.getByText('Connexió mútua')).toBeTruthy();
   expect(screen.getByText('T’hi has connectat')).toBeTruthy();
 });

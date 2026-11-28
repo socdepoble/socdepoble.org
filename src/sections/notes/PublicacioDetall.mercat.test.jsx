@@ -143,7 +143,7 @@ describe('Esmena 3 · la Samarreta al lector del MAS, com la seua pàgina', () =
     const element = samarreta();
     const container = pinta(element);
     /* Onada 8 (261009) · El perfil de Sóc de Poble, ja no /projecte. */
-    expect(RUTA_PERFIL_PROJECTE).toBe('/empresa/socdepoble');
+    expect(RUTA_PERFIL_PROJECTE).toBe('/socdepoble'); // v1.2.28 · VER-9
     expect(barra(container)).toEqual({ nom: 'Sóc de Poble', href: RUTA_PERFIL_PROJECTE });
     expect(container.querySelector('.sdp-badge-system').textContent).toBe('Mercat');
     expect(container.textContent).toContain('© Sóc de Poble');

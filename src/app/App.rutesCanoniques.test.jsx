@@ -134,8 +134,11 @@ test.each([
   });
 });
 
-/* La forma que emeten les connexions d'una entitat és la que ací s'obri. */
-test('rutaDeConnexio d’una entitat emet /entitats/<id>, el prefix de l’àlies', () => {
-  expect(rutaDeConnexio({ tipus: 'entitat', id: ENTITAT_PILOT_ID })).toBe(`/entitats/${ENTITAT_PILOT_ID}`);
-  expect(rutaDeConnexio({ tipus: 'persona', id: 'javi' })).toBe('/gent/javi');
+/* v1.2.28 · VER-9 (Onada 2) · Les connexions ja no emeten l'àlies /entitats/<id>: la regla única
+   (rutaDAutoria). /entitats/:id continua obrint la fitxa (Llei d'Enllaços Eterna). */
+test('rutaDeConnexio emet la ruta pública: mai l’àlies /entitats/', () => {
+  expect(rutaDeConnexio({ tipus: 'entitat', id: ENTITAT_PILOT_ID })).toBe('/socdepoble');
+  expect(rutaDeConnexio({ tipus: 'entitat', id: 'forn' })).toBe('/empresa/forn');
+  expect(rutaDeConnexio({ tipus: 'persona', id: 'javi' })).toBe('/javillinares');
+  expect(rutaDeConnexio({ tipus: 'persona', id: 'pepa' })).toBe('/gent/pepa');
 });

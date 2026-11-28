@@ -45,7 +45,7 @@ import { segmentaEnllacos, segmentaRutesDeLaWiki } from '../enllacos.js';
 import { ubicacioDeMissatge, urlMapaUbicacio } from '../ubicacioMitjaUI.js';
 import { segmentaNegreta } from '../negreta.js';
 import { textDErrorDelXat } from '../errorsXat.js';
-import { RUTA_PERFIL_PROPI, rutaCanonicaDePerfil, rutaDAutoria, rutaDePerfil } from '../../../config/navigation.js';
+import { RUTA_PERFIL_PROPI, rutaCanonicaDePerfil, rutaDAutoria } from '../../../config/navigation.js';
 import { esIAIA } from '../../../data/identitatsSeed.js';
 import { CARA_DE_LA_IAIA } from '../../../data/xatsPerDefecte.js';
 import TargetaLlistaComu from './TargetaLlistaComu.jsx';
@@ -136,7 +136,7 @@ function dadesAutorDeMissatge(missatge, triable, t, entitatId = null) {
   const rutaEntitat = esEntitat && entitatId != null && String(entitatId) !== ''
     ? rutaDAutoria({ tipus: 'entitat', id: entitatId })
     : null;
-  const ruta = !triable ? (esEntitat ? rutaEntitat : (fitxaDeLaIA || rutaDePerfil(tipus, missatge.usuariId))) : null;
+  const ruta = !triable ? (esEntitat ? rutaEntitat : (fitxaDeLaIA || rutaDAutoria({ tipus, id: missatge.usuariId }))) : null;
   /* Gauntlet R22 (xat-07) · Una entitat pren el color del seu nom, mai el de qui l'opera. */
   const llavor = llavorDAutor(missatge, nom);
   const classeTo = CLASSES_COLOR_AUTOR[toDeLlavor(llavor) % CLASSES_COLOR_AUTOR.length];

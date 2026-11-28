@@ -129,7 +129,8 @@ test('xat-flux-04 · en remot, la fitxa pròpia d’una persona no porta «Escri
   await screen.findByRole('heading', { level: 1, name: 'Pepa' });
   expect(screen.queryByRole('button', { name: ESCRIU })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Edita la fitxa' }));
-  expect(mocks.navigate.mock.calls).toEqual([['/el-meu-perfil']]);
+  /* v1.2.28 · VER-9 (Onada 2.2) · /perfil/<id> d'una persona es normalitza amb un replace a part; ací, els clics. */
+  expect(mocks.navigate.mock.calls.filter(([, opcions]) => opcions?.replace !== true)).toEqual([['/el-meu-perfil']]);
 });
 
 test('xat-flux-04 · la fitxa d’una altra persona continua portant el directe', async () => {

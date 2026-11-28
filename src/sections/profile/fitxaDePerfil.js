@@ -1,4 +1,4 @@
-import { RUTA_PERFIL_PROJECTE, rutaDAutoria, rutaDePerfil } from '../../config/navigation.js';
+import { RUTA_PERFIL_PROJECTE, rutaDAutoria } from '../../config/navigation.js';
 import { ENTITAT_PILOT_SLUG, POBLE_FUNDACIONAL, clauFundacional } from '../../data/identitatsSeed.js';
 import { DEFAULT_AUTHOR, esRutaDelProjecte } from '../../components/universal/UniversalUtils.js';
 import { esFontImatgePropia } from '../../utils/sanitize.js';
@@ -88,8 +88,9 @@ export function slugDEntitat(identitat) {
  */
 export function rutaDeFitxaPublica(identitat) {
   const mena = identitat?.mena;
-  if (mena === 'persona') return rutaDePerfil('persona', identitat.dades?.id);
-  if (mena === 'agent') return rutaDePerfil('ia', identitat.id);
+  /* v1.2.28 · VER-9 (Onada 2) · rutaDAutoria: la regla única (rutaPublicaDePerfil). */
+  if (mena === 'persona') return rutaDAutoria({ tipus: 'persona', id: identitat.dades?.id });
+  if (mena === 'agent') return rutaDAutoria({ tipus: 'ia', id: identitat.id });
   if (identitat?.id != null && slugDEntitat(identitat) === ENTITAT_PILOT_SLUG) return RUTA_PERFIL_PROJECTE;
   return rutaDAutoria({ tipus: mena === 'grup' ? 'grup' : 'entitat', id: identitat?.id });
 }

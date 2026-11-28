@@ -127,7 +127,7 @@ describe('EspecimenPage · el bloc del títol: avatar o logotip', () => {
     ]);
     expect(figura.querySelector('.page-title-avatar')).toBeNull();
     /* Onada 8 (261009) · La boina porta al perfil públic de Sóc de Poble, mai a /projecte. */
-    expect(within(figura.querySelector('section.bar-orange')).getByRole('link', { name: /Sóc de Poble/ }).getAttribute('href')).toBe('/empresa/socdepoble');
+    expect(within(figura.querySelector('section.bar-orange')).getByRole('link', { name: /Sóc de Poble/ }).getAttribute('href')).toBe('/socdepoble'); // v1.2.28 · VER-9
   });
 
   it('el contracte documenta avatarAutor al costat de logoEntitat i senseLogo', () => {

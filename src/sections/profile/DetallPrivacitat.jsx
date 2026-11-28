@@ -13,7 +13,7 @@ import {
 } from '../../data/backendPort.js';
 import { VisibilitatConnexions } from './ConnexionsPubliques.jsx';
 import { BlocPerfil as Bloc } from './BlocPerfil.jsx';
-import { rutaDePerfil } from '../../config/navigation.js';
+import { rutaDAutoria } from '../../config/navigation.js';
 import { pobleDeFitxa } from './fitxaDePerfil.js';
 import { useModeracio } from '../../components/PedraSeca/hooks/moderacioDePoble.js';
 import { tradueix, useTraductorOpcional } from '../../components/PedraSeca/hooks/useTraductorOpcional.js';
@@ -768,7 +768,7 @@ export function DetallPrivacitat({
         authorName: identitat.nom,
         authorAvatar: identitat.avatar || '',
         authorLocation: pobleDeFitxa(identitat),
-        authorHref: rutaDePerfil('persona', dades?.id),
+        authorHref: rutaDAutoria({ tipus: 'persona', id: dades?.id }), // v1.2.28 · VER-9: /javillinares
       }}
     >
       <div ref={arrelPerfilRef} className="perfil-compte">

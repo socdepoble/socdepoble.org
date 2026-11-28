@@ -69,7 +69,8 @@ test('l’espècimen 7 té la mateixa anatomia que la TargetaConsola: boina, cos
   // Onada 8 (261009) · L'avatar és el PNG de 256x256 (abans, l'SVG).
   expect(boina(especimen)).toEqual(boinaReal);
   expect(boinaReal).toEqual({
-    autor: '/empresa/socdepoble', nom: 'Sóc de Poble', poble: 'La Torre de les Maçanes',
+    autor: '/socdepoble', nom: 'Sóc de Poble', // v1.2.28 · VER-9
+ poble: 'La Torre de les Maçanes',
     avatar: '/assets/system/ui/logo-socdepoble-cuadrat-verd-256x256.png', pastilla: ['TIME', '01:42', '26/09/26']
   });
   expect(especimen.querySelector('.sp-card-header time.btn-date-time').getAttribute('datetime')).toBe('2026-09-26T01:42:00');

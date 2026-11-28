@@ -216,9 +216,10 @@ export function rutaDAutoriaDeNota({ notaId, actor, actorId, agents, currentUser
   const signant = triaSignant({ notaId, actor, actorId, agents, currentUser, dataMode });
   if (signant.via === 'benvinguda' || signant.via === 'oficial') return RUTA_PERFIL_PROJECTE;
   if (signant.via === 'entitat') return rutaDAutoria({ tipus: 'entitat', id: actor.id });
-  if (signant.via === 'agent') return rutaDePerfil('ia', signant.agent.id);
+  /* v1.2.28 · VER-9 (Onada 2) · rutaDAutoria: la regla única (rutaPublicaDePerfil). */
+  if (signant.via === 'agent') return rutaDAutoria({ tipus: 'ia', id: signant.agent.id });
   if (signant.via === 'pilot') return RUTA_PERSONA_PILOT;
-  return currentUser?.id == null ? null : rutaDePerfil('persona', currentUser.id);
+  return currentUser?.id == null ? null : rutaDAutoria({ tipus: 'persona', id: currentUser.id });
 }
 
 /**

@@ -18,7 +18,7 @@ describe('autoriaDe', () => {
       avatar: '/assets/system/ui/logo-socdepoble-cuadrat-verd-256x256.png',
       href: RUTA_PERFIL_PROJECTE
     });
-    expect(boina.href).toBe('/empresa/socdepoble');
+    expect(boina.href).toBe('/socdepoble'); // v1.2.28 · VER-9
     /* La ruta és la de rutaDAutoria per a eixe identificador: una sola font per a tot Sóc de Poble. */
     expect(boina.href).toBe(rutaDAutoria(ENTITAT_PROJECTE));
     expect(Object.isFrozen(boina)).toBe(true);

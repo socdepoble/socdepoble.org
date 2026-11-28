@@ -56,7 +56,7 @@ import { Alerta, Boto, Carregant } from '../../components/PedraSeca/index.js';
 import { compartix, urlPerCompartir, useUbicacioApp } from '../../components/PedraSeca/hooks/useAccions.js';
 import { useModeracio } from '../../components/PedraSeca/hooks/moderacioDePoble.js';
 import { DialegCarpeta } from '../../components/universal/classificacio/DialegCarpeta.jsx';
-import { rutaDePerfil } from '../../config/navigation.js';
+import { rutaDAutoria } from '../../config/navigation.js';
 import { renderRichText } from '../detail/detailRichText.jsx';
 import { paginaDElement, useOriginalDeConnexio } from '../detail/elementDeSeccio.js';
 import { propsDePaginaDeText, rutaVigentDePagina } from '../text/paginaDeText.js';
@@ -252,7 +252,8 @@ export function ConnexioDetall({ nota }) {
      l'autor que recorda l'origen; sense cap, la barra no en posa cap (mai
      «Sóc de Poble» ni el Foraster per defecte). */
   const signatura = signaturaDeCaiguda(origen);
-  const rutaSignatura = signatura?.ruta || (signatura ? rutaDePerfil(origen.autorTipus, origen.autorId) : null);
+  /* v1.2.28 · VER-9 (Onada 2) · La ruta pública de qui signa (rutaDAutoria). */
+  const rutaSignatura = signatura?.ruta || (signatura ? rutaDAutoria({ tipus: origen.autorTipus, id: origen.autorId }) : null);
   /* Gauntlet 261016 (Bloc 3; Directiva de Dignitat Humana, pla 261015_1900)
      · Una connexió a una PERSONA no porta la píndola del tipus: una persona
      no es categoritza. Mana el tipus de l'objecte representat (origen.objecte,

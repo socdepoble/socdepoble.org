@@ -196,10 +196,11 @@ describe('Rentonar, la segona entitat de la llavor (Front 3)', () => {
 
   it('«Comentar» de /grup/rentonar obri un grup pla de la pàgina, sense comunitat ni Avisos, on es pot escriure', async () => {
     const objecte = objecteDePerfil(fitxa());
-    expect(objecte).toMatchObject({ tipus: 'grup', id: 'rentonar', titol: 'Rentonar', ruta: '/grup/rentonar' });
-    expect(rutaXatDePagina(objecte)).toBe('/xat?sobre=grup:rentonar&titol=Rentonar&ruta=%2Fgrup%2Frentonar');
+    /* v1.2.28 · VER-9 (Onada 2) · La ruta del descriptor és la pública (/rentonar); la clau del xat no canvia. */
+    expect(objecte).toMatchObject({ tipus: 'grup', id: 'rentonar', titol: 'Rentonar', ruta: '/rentonar' });
+    expect(rutaXatDePagina(objecte)).toBe('/xat?sobre=grup:rentonar&titol=Rentonar&ruta=%2Frentonar');
     /* El descriptor que XatSection en trau (objecteDeSobre) i passa a obriFilDePagina. */
-    const obert = await localXat.obriFilDePagina({ tipus: 'grup', id: 'rentonar', titol: 'Rentonar', ruta: '/grup/rentonar' }, SEED);
+    const obert = await localXat.obriFilDePagina({ tipus: 'grup', id: 'rentonar', titol: 'Rentonar', ruta: '/rentonar' }, SEED);
     expect(obert.fils).toHaveLength(1);
     const [grup] = obert.fils;
     expect(obert.filId).toBe(grup.id);

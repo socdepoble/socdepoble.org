@@ -86,7 +86,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, BellOff, Building2, MoreVertical, Search, X } from 'lucide-react';
 import { Link } from '../../../app/contexts/RouterContext';
-import { RUTA_PERFIL_PROPI, rutaDePerfil } from '../../../config/navigation.js';
+import { RUTA_PERFIL_PROPI, rutaDAutoria } from '../../../config/navigation.js';
 import { useCapaEnrere } from '../../../components/PedraSeca/hooks/useCapaEnrere.js';
 import { AvatarFil } from './FilaConversa.jsx';
 import { RUTA_DE_LA_IAIA, rutaCanonicaDelXat } from '../actorsDelXat.js';
@@ -184,7 +184,7 @@ export function resolRutaPerfilCapcalera(fil, { canals = null, contrapartReserva
   const tipusCru = contrapart.tipus || (fil.esIA ? 'ia' : 'persona');
   const tipus = tipusCru === 'iaia' ? 'ia' : tipusCru;
   const canonicaSintetica = rutaCanonicaDelXat({ ...fil, tipus: fil.tipus || 'directe', altres: [{ ...contrapart, id, tipus }] });
-  return canonicaSintetica || rutaDePerfil(tipus, id);
+  return canonicaSintetica || rutaDAutoria({ tipus, id }); // v1.2.28 · VER-9
 }
 
 /* xat-ux-a11y-02 (T7a, 261104) · El focus s'ha perdut: el control que el tenia

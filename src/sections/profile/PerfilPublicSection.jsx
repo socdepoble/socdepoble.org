@@ -63,6 +63,8 @@ import {
 /* P0-SEO-UNIVERSAL · El head de la fitxa (títol, descripció, imatge, adreça
    canònica i indexació): la mateixa regla que escriu el prerender. */
 import { indexDePerfil, metadadesDePerfil, rutaPublicaDePerfil } from '../../config/metadadesDePerfil.js';
+/* v1.2.28 · VER-9 (Onada 2.2) · La normalització de l'adreça d'una fitxa oberta per un àlies. */
+import { rutaDeNormalitzacio } from './normalitzacioDeLaFitxa.js';
 import { opcionsDeLaImatgeSocial } from '../../config/opcionsImatgeSocial.js';
 /* El propietari del head (seoHead) diu si el document en porta un de servit pel prerender. */
 import { hiHaHeadServit } from '../../hooks/seoHead.js';
@@ -403,7 +405,7 @@ export default function PerfilPublicSection({ agents = AGENTS_BUITS, id = null }
   const { t } = useUIActions();
   const { externalConfig } = useUIState();
   const navigate = useNavigate();
-  const { search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const registre = new URLSearchParams(search).get(PARAM_REGISTRE_PUBLICADOR);
   const tipusIdAcreditat = esTipusIdAcreditat(registre) ? registre : undefined;
   const { perfil, carregant, senseResposta, reintenta } = usePerfilPublic(agentId, { agents, tipusIdAcreditat });
@@ -452,6 +454,16 @@ export default function PerfilPublicSection({ agents = AGENTS_BUITS, id = null }
     index: perfil ? indexDePerfil(perfil, rutaPublica) : (carregant && hiHaHeadServit()),
     ...(rutaPublica ? { canonical: urlCanonica(rutaPublica) } : {})
   });
+
+  /* v1.2.28 · VER-9 (Onada 2.2) · Resolta la fitxa, un àlies (/empresa/socdepoble,
+     /gent/0001, /entitats/<id>, /perfil/iaia-maria, /grup/el-rentonar…) passa a
+     la seua adreça amb replace, sense perdre ?consulta ni #fragment. Mai a una
+     ruta neta (`id`: ja és la seua) ni en el registre d'un publicador
+     (tipusIdAcreditat: la clau ha de ser l'UUID de la consulta). */
+  const rutaNormalitzada = perfil && id == null && !tipusIdAcreditat ? rutaDeNormalitzacio(pathname, perfil, rutaPublica) : null;
+  useEffect(() => {
+    if (rutaNormalitzada) navigate(`${rutaNormalitzada}${search ? `?${search}` : ''}${hash || ''}`, { replace: true });
+  }, [rutaNormalitzada, search, hash, navigate]);
 
   /* T63.2 · Mentre carrega o si no el troba, encara no sabem qui és (el prefix
      de la ruta és orientatiu i l'id pot ser un slug): cap xat, ni el comú de la
@@ -833,7 +845,7 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
          triada (DTO PerfilPublic.emoticona) o la cel·la buida. Mai la ploma.
          Onada 8 (261009) · «Un clic a QUALSEVOL boina taronja porta SEMPRE al
          perfil públic»: la boina de la fitxa porta a la fitxa mateixa, per la
-         seua ruta canònica (rutaDAutoria: el pilot, a /empresa/socdepoble).
+         seua ruta canònica (rutaDAutoria: el pilot, a /socdepoble des de la v1.2.28).
          Abans no era cap enllaç.
          Prompt 261014_0400 (ordre del Mestre, tasca 4: «Quan l'usuari actua
          com a Sóc de Poble, la barra taronja ha de carregar automàticament
@@ -846,7 +858,8 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
         authorName: perfil.nom,
         authorAvatar: esElProjecte ? DEFAULT_AUTHOR.avatarUrl : (perfil.avatar || ''),
         authorLocation: poble, emoticona: perfil.emoticona || '',
-        authorHref: rutaDAutoria({ tipus: perfil.tipus, id: perfil.id }),
+        /* v1.2.28 · VER-9 (Onada 2) · L'adreça pública de la fitxa (rutaPublicaDePerfil). */
+        authorHref: rutaPublicaDePerfil(perfil),
         ...(videoPropi ? {
           heroComponent: (
             <div className="sdp-hero-video">
