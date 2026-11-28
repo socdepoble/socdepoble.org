@@ -94,6 +94,20 @@ describe('escandall automàtic a la pàgina de la recepta', () => {
     expect(document.activeElement).toBe(zona.getByRole('button', { name: nom }));
   });
 
+  it('Gauntlet v1.2.28 · un import de més de 5.000 € diu el límit, no que el dispositiu no ha pogut desar', async () => {
+    const zona = await obri();
+    fireEvent.click(zona.getByRole('button', { name: 'Canvia el teu preu de Farina de força de blat' }));
+    const panell = within(zona.getByRole('group', { name: 'El teu preu de Farina de força de blat' }));
+    fireEvent.change(panell.getByLabelText('Import pagat per Farina de força de blat (€)'), { target: { value: '6000' } });
+    fireEvent.click(panell.getByRole('button', { name: 'Guarda el meu preu' }));
+    expect(panell.getByText('L’import màxim és de 5.000,00 €.')).toBeTruthy();
+    expect(panell.queryByText(/No s’ha pogut desar/)).toBeNull();
+    expect(getVal(CLAU_PREUS_PROPIS)).toBeNull();
+    fireEvent.change(panell.getByLabelText('Import pagat per Farina de força de blat (€)'), { target: { value: '5000' } });
+    fireEvent.click(panell.getByRole('button', { name: 'Guarda el meu preu' }));
+    expect(getVal(CLAU_PREUS_PROPIS).preus['reb-farina-forca']).toMatchObject({ importCentims: 500000 });
+  });
+
   it('Gauntlet v1.2.28 · canviar la base del llibre no reescala les quantitats estimades (~), que ja són per a 4', async () => {
     const zona = await obri('caragols-amb-tomaca');
     const abans = total(zona);

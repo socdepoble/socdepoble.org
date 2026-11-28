@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { Accions, Alerta, Boto, Camp, CampText, Fila, Interruptor, Pila, Selector, Superficie } from '../../components/PedraSeca/index.js';
-import { quantitatEscalada } from '../../data/menjarIBeure/escandallAutomatic.js';
+import { PREU_MAXIM_CENTIMS, quantitatEscalada } from '../../data/menjarIBeure/escandallAutomatic.js';
 
 /* v1.2.28 · C6 (IDEA-410/411, paquet VER-10) · La capçalera instantània de l'escandall d'una recepta de «Què dinem?»
    (les racions, 4 per defecte, les porta el control de MotorHoritzontalRecepta): cost total i per ració, i una fila per ingredient amb la quantitat escalada,
@@ -9,6 +9,7 @@ import { quantitatEscalada } from '../../data/menjarIBeure/escandallAutomatic.js
    i només amb les dades que li passa MotorHoritzontalRecepta: ni llig la xarxa ni escriu res pel seu compte. */
 
 const euros = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
+const eurosAmbMilers = (c) => euros(c).replace(/\B(?=(\d{3})+,)/g, '.');
 const nombre = (n) => String(n).replace('.', ',');
 const UNITATS_DE = Object.freeze({ kg: ['g', 'kg'], l: ['ml', 'cl', 'l'], u: ['u'] });
 const ETIQUETA_ORIGEN = Object.freeze({
@@ -43,6 +44,8 @@ function PreuPropi({ component, preuActual, onDesa, onOblida, onTanca }) {
   const desa = () => {
     const importCentims = lligImport(importText), quantitat = lligQuantitat(quantitatText);
     if (importCentims == null || quantitat == null) { setError('Escriu l’import en euros (p. ex. 1,45) i la quantitat que vas comprar.'); return; }
+    /* Gauntlet v1.2.28 · El camp admet 4 xifres senceres; el límit del preu és de 5.000 €, i es diu com a tal. */
+    if (importCentims > PREU_MAXIM_CENTIMS) { setError(`L’import màxim és de ${eurosAmbMilers(PREU_MAXIM_CENTIMS)}.`); return; }
     if (!onDesa(component.producteId, { importCentims, quantitat, unitat })) { setError('No s’ha pogut desar el preu en este dispositiu.'); return; }
     onTanca();
   };

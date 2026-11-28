@@ -15,8 +15,10 @@ export const RACIONS_BASE_QUE_DINEM = 4;
 export const AIGUA_AIXETA = 'reb-aigua-aixeta';
 export const ORIGENS_PREU = Object.freeze(['usuari', 'comunitat', 'ia_node0', 'cataleg_base']);
 export const MOSTRES_MINIMES_COMUNITAT = 5;
+/** L'import màxim d'un preu (5.000,00 €): el mateix límit per al càlcul, el disc i el camp del preu propi. */
+export const PREU_MAXIM_CENTIMS = 500000;
 const racionsValides = (v) => Number.isSafeInteger(v) && v >= 1 && v <= 10000;
-const preuValid = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 500000;
+const preuValid = (v) => Number.isSafeInteger(v) && v >= 0 && v <= PREU_MAXIM_CENTIMS;
 
 /** Un preu propi desat: import pagat per un format comprat (500 g, 1 l, 6 u…), sense passar per decimals. */
 export function preuPropiValid(preu, unitatProducte) {
