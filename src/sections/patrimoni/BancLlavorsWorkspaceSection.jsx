@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useFullDiferit } from '../../config/fullDiferit.js';
+import { lazyRoute } from '../../apps/plataforma/lazyRoute.js';
 import cssWorkspaceLlibres from '../../css/diferit-workspace-llibres.css?inline';
 import CatalegWorkspace from '../../components/universal/CatalegWorkspace.jsx';
 import { UniversalPage } from '../../components/universal/UniversalPage';
@@ -25,8 +26,9 @@ import { traductorPatrimoni } from './textosPatrimoni.js';
 
 const CalendariAgricolaLlavorsView = lazy(() => import('./CalendariAgricolaLlavorsView.jsx'));
 /* IDEA-407/408 (v1.2.28 · C5) · L'Herbari és el primer Llibre de l'Espai de Treball: el seu tros només es baixa quan
-   el llibre és l'actiu (/page/herbari). */
-const HerbariWorkspaceSection = lazy(() => import('./HerbariWorkspaceSection.jsx'));
+   el llibre és l'actiu (/page/herbari). És el contingut principal d'eixa ruta: passa per lazyRoute (Gauntlet v1.2.28),
+   i si no arriba la barrera de la ruta rep un LazyRouteError, com quan PageDetailSection el carregava directament. */
+const HerbariWorkspaceSection = lazyRoute(() => import('./HerbariWorkspaceSection.jsx'));
 const PouDeLaNeuAnatomiaCard = lazy(() => import('../../components/patrimoni/PouDeLaNeuAnatomiaCard.jsx'));
 
 /* IDEA-407/408 (v1.2.28 · C5) · L'Espai de Treball únic de l'Herbari: l'Herbari de La Torre i el Banc de Llavors són
