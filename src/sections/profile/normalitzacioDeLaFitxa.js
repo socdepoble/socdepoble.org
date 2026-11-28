@@ -11,6 +11,10 @@
  *     /socdepoble, /javillinares, /rentonar, /iaia): /empresa/socdepoble,
  *     /empresa/soc-de-poble, /gent/0001, /gent/javillinares, /grup/rentonar,
  *     /grup/el-rentonar, /perfil/iaia-maria, /perfil/<id de la IAIA>…;
+ *     Gauntlet v1.2.28 · però mai una organització (entitat o grup) oberta per
+ *     UUID: /socdepoble i /rentonar la busquen pel slug dins del poble actiu, i
+ *     l'UUID pot ser d'un altre poble (la regla de baix). /javillinares i /iaia
+ *     sí, perquè es resolen per id;
  *   · des d'una família que només és àlies (/entitats/, i /perfil/ d'una
  *     fitxa que no és IA), la família pròpia amb la MATEIXA clau: la clau és
  *     la que ja s'ha resolt, i un slug només és únic dins d'un poble (canviar
@@ -22,7 +26,7 @@
  * Pur: cap React ni xarxa.
  */
 import { rutaDePerfil } from '../../config/navigation.js';
-import { rutaPublicaDePerfil } from '../../config/metadadesDePerfil.js';
+import { FORMA_UUID, rutaPublicaDePerfil } from '../../config/metadadesDePerfil.js';
 
 /* Les famílies que App.jsx accepta però que cap emissor no ha d'escriure. */
 const FAMILIES_ALIES = new Set(['entitats', 'perfil']);
@@ -43,10 +47,11 @@ export function rutaDeNormalitzacio(pathname, perfil, rutaPublica = rutaPublicaD
   const trossos = /^\/([^/?#]+)\/([^/?#]+)\/?$/.exec(typeof pathname === 'string' ? pathname : '');
   if (!trossos || !perfil || typeof rutaPublica !== 'string' || !rutaPublica.startsWith('/')) return null;
   const [, familia, clauCodificada] = trossos;
+  const clau = descodifica(clauCodificada);
+  const organitzacioPerUuid = (perfil.tipus === 'entitat' || perfil.tipus === 'grup') && FORMA_UUID.test(clau ?? '');
   let desti = null;
-  if (!rutaPublica.slice(1).includes('/')) desti = rutaPublica;
+  if (!rutaPublica.slice(1).includes('/') && !organitzacioPerUuid) desti = rutaPublica;
   else if (esFamiliaDAlies(familia, perfil)) {
-    const clau = descodifica(clauCodificada);
     desti = clau ? rutaDePerfil(perfil.kind === 'city_hall' ? 'ajuntament' : perfil.tipus, clau) : null;
   }
   return desti && desti !== pathname ? desti : null;
