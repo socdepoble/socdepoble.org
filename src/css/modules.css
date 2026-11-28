@@ -861,8 +861,9 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
    · Capa `components` de primer nivell: es declara després de `legacy`,
      així guanya el reinici i la regla global de :focus-visible sense
      !important. Primer inquilí de la migració de capes (Fase 2 · pas 5).
-   · L'estat actiu penja de [aria-pressed="true"]. No hi ha classe
-     --active: sense ARIA no hi ha aspecte d'actiu.
+   · L'estat actiu penja de [aria-pressed="true"] (o, d'un desplegable,
+     de [aria-expanded="true"]). No hi ha classe --active: sense ARIA no hi
+     ha aspecte d'actiu.
    · Actiu: blau de control (--sdp-accio-control) amb text blanc
      (--sdp-sobre-accio): 9,21:1, AAA.
    · Llei de Vida: cada opció fa com a mínim --sdp-touch d'alt.        */
@@ -908,6 +909,7 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
   /* AAA (Q1, 261004): el blanc de 16px sobre --sdp-accio només feia 3,87:1;
      sobre --sdp-accio-control fa 9,21:1, en clar i en fosc. */
   .sdp-pindola__opcio[aria-pressed="true"],
+  .sdp-pindola__opcio[aria-expanded="true"],
   .sdp-pindola__opcio[aria-current="page"] {
     background: var(--sdp-accio-control);
     color: var(--sdp-sobre-accio);

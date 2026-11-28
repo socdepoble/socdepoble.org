@@ -42,6 +42,28 @@ test('a /poblacio, Pobles i Demografia són les premudes; la Xarxa s’hi desple
   expect(mocks.navigate).toHaveBeenLastCalledWith('/pobles');
 });
 
+/* v1.2.28 · C4 · Gauntlet (P2 ×2 · aria-pressed="false" amb el panell obert a /poblacio; desplegable sense
+   aria-expanded) · «Xarxa de Pobles» és un desplegable: aria-expanded diu si el panell és obert i aria-controls on
+   és, a /poblacio i a /pobles; Demografia, la pàgina on s'és, continua sent la premuda de /poblacio. */
+test('Xarxa de Pobles anuncia l’estat del panell amb aria-expanded i aria-controls, també a /poblacio', () => {
+  for (const actiu of ['poblacio', 'pobles']) {
+    const { container, unmount } = render(<SubnavigacioPoblesIGent actiu={actiu} pobles={POBLES_80} />);
+    const xarxa = () => within(segona()).getByRole('button', { name: 'Xarxa de Pobles' });
+    expect(xarxa().getAttribute('aria-expanded')).toBe('false');
+    expect(xarxa().hasAttribute('aria-pressed')).toBe(false);
+    fireEvent.click(xarxa());
+    const panell = container.querySelector('nav.sdp-xarxa-pobles');
+    expect(xarxa().getAttribute('aria-expanded')).toBe('true');
+    expect(panell.id).not.toBe('');
+    expect(xarxa().getAttribute('aria-controls')).toBe(panell.id);
+    expect(premudes(segona())).toEqual(actiu === 'poblacio' ? ['Demografia'] : []);
+    fireEvent.click(xarxa());
+    expect(container.querySelector('nav.sdp-xarxa-pobles')).toBeNull();
+    expect(xarxa().getAttribute('aria-expanded')).toBe('false');
+    unmount();
+  }
+});
+
 test('~80 pobles: tres demarcacions plegades, cada poble a la seua comarca, i el cercador els troba sense accents', () => {
   const { container } = render(<SubnavigacioPoblesIGent actiu="pobles" pobles={POBLES_80} />);
   fireEvent.click(within(segona()).getByRole('button', { name: 'Xarxa de Pobles' }));

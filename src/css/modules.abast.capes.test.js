@@ -282,7 +282,7 @@ test('contracte de moviment reduït: escala i desplaçament d’aparició neutre
 /* ═══ Fase E · AAA, sòl de lletra, sòl tàctil i Bancal ═══ */
 
 test('AAA · la píndola premuda pinta blanc sobre --sdp-accio-control, a 7:1 o més en clar i en fosc', () => {
-  const PREMUDA = '.sdp-pindola__opcio[aria-pressed="true"], .sdp-pindola__opcio[aria-current="page"]';
+  const PREMUDA = '.sdp-pindola__opcio[aria-pressed="true"], .sdp-pindola__opcio[aria-expanded="true"], .sdp-pindola__opcio[aria-current="page"]';
   expect(valorDe(PREMUDA, 'background')).toBe('var(--sdp-accio-control)');
   expect(valorDe(PREMUDA, 'color')).toBe('var(--sdp-sobre-accio)');
   for (const tema of [CLAR, TEMA_FOSC]) expect(contrast(tema, '--sdp-sobre-accio', '--sdp-accio-control')).toBeGreaterThanOrEqual(7);

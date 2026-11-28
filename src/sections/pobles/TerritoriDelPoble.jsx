@@ -21,7 +21,7 @@ const casaAmb = (poble, consulta) => [titolVisiblePoble(poble), poble?.name, pob
    «Xarxa de Pobles» de la barra secundària (SubnavigacioPoblesIGent). Dalt, el cercador (nom, comarca o
    província); sense consulta, l'arbre de sempre: Xarxa de Pobles → demarcació → comarca → poble → pedania, amb les
    demarcacions plegables (oberta d'eixida si només n'hi ha una amb pobles). */
-export function ArbreTerritorial({ pobles, t, textos = {} }) {
+export function ArbreTerritorial({ pobles, t, textos = {}, id }) {
   const [cerca, setCerca] = useState('');
   const idCerca = useId();
   const llista = useMemo(() => (Array.isArray(pobles) ? pobles : []), [pobles]);
@@ -34,7 +34,7 @@ export function ArbreTerritorial({ pobles, t, textos = {} }) {
   const ambPobles = arbre.filter((provincia) => provincia.comarques.length > 0).length;
   const xarxa = textos.xarxa || t('section.pobles.xarxa', 'Xarxa de Pobles');
   return (
-    <nav className="sdp-xarxa-pobles" aria-label={t('section.pobles.territori', 'Territori')}>
+    <nav id={id} className="sdp-xarxa-pobles" aria-label={t('section.pobles.territori', 'Territori')}>
       <div className="sdp-xarxa-pobles__arbre">
         <div className="sdp-camp">
           <label className="sdp-camp__etiqueta" htmlFor={idCerca}>{textos.cerca || 'Cerca un poble'}</label>

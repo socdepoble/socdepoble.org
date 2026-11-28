@@ -14,7 +14,7 @@
  *  - La purga del directori (IA, personatges històrics) és la de sempre (subnavigacioPoblesIGentModel.js).
  * Les rutes no canvien: /pobles, /perfil, /perfil?tipus=persona i /poblacio continuen obrint el mateix.
  */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate } from '../../app/contexts/RouterContext';
 import { PillToggle } from '../../components/PedraSeca/molecules/PillToggle.jsx';
 import { ArbreTerritorial } from './TerritoriDelPoble.jsx';
@@ -42,6 +42,7 @@ export default function SubnavigacioPoblesIGent({
 }) {
   const navigate = useNavigate();
   const [xarxaOberta, setXarxaOberta] = useState(false);
+  const idXarxa = useId();
   const demanada = String(idioma || 'ca').toLowerCase().split('-')[0];
   /* C6-05 (R16b) · Les 5 llengües de la interfície; qualsevol altra, en valencià. */
   const codiIdioma = Object.hasOwn(TEXTOS_SUBNAV_POBLES_GENT, demanada) ? demanada : 'ca';
@@ -79,15 +80,21 @@ export default function SubnavigacioPoblesIGent({
         />
       </nav>
       {ambTerritori ? (
+        /* v1.2.28 · C4 · Gauntlet · «Xarxa de Pobles» és un desplegable (aria-expanded i aria-controls, també a
+           /poblacio, on abans deia aria-pressed="false" amb el panell obert); la premuda és la pàgina: Demografia. */
         <PillToggle
           etiqueta={textos.ariaTerritori}
-          valor={actiu === 'poblacio' ? 'demografia' : (xarxaOberta && ambXarxa ? 'xarxa' : null)}
+          valor={actiu === 'poblacio' ? 'demografia' : null}
           onCanvi={triaSecundaria}
-          opcions={OPCIONS_SECUNDARIES.map((opcio) => ({ valor: opcio, text: textos[TEXT_DE_LA_SECUNDARIA[opcio]] }))}
+          opcions={OPCIONS_SECUNDARIES.map((opcio) => ({
+            valor: opcio,
+            text: textos[TEXT_DE_LA_SECUNDARIA[opcio]],
+            ...(opcio === 'xarxa' && ambXarxa ? { expanded: xarxaOberta, controls: idXarxa } : {})
+          }))}
         />
       ) : null}
       {ambXarxa && xarxaOberta ? (
-        <ArbreTerritorial pobles={pobles} t={t} textos={{ cerca: textos.cercaPoble, senseResultats: textos.senseResultats, xarxa: textos.xarxa }} />
+        <ArbreTerritorial id={idXarxa} pobles={pobles} t={t} textos={{ cerca: textos.cercaPoble, senseResultats: textos.senseResultats, xarxa: textos.xarxa }} />
       ) : null}
     </div>
   );

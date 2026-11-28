@@ -58,3 +58,17 @@ test('la icona és decorativa', () => {
   });
   expect(arrel.querySelector('.sdp-pindola__icona').getAttribute('aria-hidden')).toBe('true');
 });
+
+/* v1.2.28 · C4 · Gauntlet · Una opció desplegable porta aria-expanded (i aria-controls quan és oberta) en lloc
+   d'aria-pressed; la resta, el DOM de sempre. */
+test('una opció amb `expanded` és un desplegable: aria-expanded i aria-controls, sense aria-pressed', () => {
+  const amb = (expanded) => [{ valor: 'xarxa', text: 'Xarxa', expanded, controls: 'panell' }, { valor: 'dades', text: 'Dades' }];
+  pinta({ valor: 'dades', opcions: amb(false) });
+  expect(botons().map((b) => [b.getAttribute('aria-expanded'), b.getAttribute('aria-controls'), b.getAttribute('aria-pressed')]))
+    .toEqual([['false', null, null], [null, null, 'true']]);
+  cleanup();
+  arrel = document.createElement('div');
+  pinta({ valor: null, opcions: amb(true) });
+  expect(botons().map((b) => [b.getAttribute('aria-expanded'), b.getAttribute('aria-controls'), b.getAttribute('aria-pressed')]))
+    .toEqual([['true', 'panell', null], [null, null, 'false']]);
+});

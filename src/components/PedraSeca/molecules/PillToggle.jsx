@@ -16,6 +16,10 @@
  *    decidix (el Mapa del Mur es plega tornant a polsar-lo).
  *  · Actiu = blau (--sdp-accio) amb text blanc (--sdp-sobre-accio). (El taronja
  *    passa a ser secundari, per petició del Mestre)
+ *  · v1.2.28 · C4 · Gauntlet · Una opció pot ser un desplegable (`expanded`,
+ *    booleà, i `controls`, l'id del que desplega): porta aria-expanded (i
+ *    aria-controls quan és obert) en lloc d'aria-pressed, i l'estat obert es
+ *    pinta igual, des de [aria-expanded="true"]. Sense `expanded`, el DOM de sempre.
  */
 export function gestionaTeclaPindoles(e, vertical = false) {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -52,7 +56,9 @@ export function PillToggle({
           type="button"
           disabled={disabled}
           className="sdp-pindola__opcio"
-          aria-pressed={opcio.valor === valor ? 'true' : 'false'}
+          {...(typeof opcio.expanded === 'boolean'
+            ? { 'aria-expanded': opcio.expanded ? 'true' : 'false', 'aria-controls': opcio.expanded ? opcio.controls : undefined }
+            : { 'aria-pressed': opcio.valor === valor ? 'true' : 'false' })}
           onClick={() => onCanvi?.(opcio.valor)}
         >
           {opcio.icona ? <span className="sdp-pindola__icona" aria-hidden="true">{opcio.icona}</span> : null}

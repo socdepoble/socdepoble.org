@@ -428,13 +428,15 @@ test('IDEA-404 · la barra secundària desplega la Xarxa de Pobles (cercador i t
   const { container } = render(<PoblesSection />);
   const segona = screen.getByRole('group', { name: 'Territori i dades del poble' });
   expect(segona.classList.contains('sdp-pindola')).toBe(true);
-  expect(within(segona).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')]))
-    .toEqual([['Xarxa de Pobles', 'false'], ['Demografia', 'false']]);
+  /* Gauntlet · La Xarxa és un desplegable (aria-expanded i aria-controls), no un commutador. */
+  expect(within(segona).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed'), b.getAttribute('aria-expanded')]))
+    .toEqual([['Xarxa de Pobles', null, 'false'], ['Demografia', 'false', null]]);
   expect(container.querySelector('nav.sdp-xarxa-pobles')).toBeNull();
   fireEvent.click(within(segona).getByRole('button', { name: 'Xarxa de Pobles' }));
-  expect(within(segona).getByRole('button', { name: 'Xarxa de Pobles' }).getAttribute('aria-pressed')).toBe('true');
+  expect(within(segona).getByRole('button', { name: 'Xarxa de Pobles' }).getAttribute('aria-expanded')).toBe('true');
   const xarxa = container.querySelector('nav.sdp-xarxa-pobles');
   expect(xarxa).not.toBeNull();
+  expect(within(segona).getByRole('button', { name: 'Xarxa de Pobles' }).getAttribute('aria-controls')).toBe(xarxa.id);
   const cerca = within(xarxa).getByRole('searchbox', { name: 'Cerca un poble' });
   fireEvent.change(cerca, { target: { value: 'maçanes' } });
   expect(within(xarxa).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/pobles/la-torre-de-les-macanes']);
