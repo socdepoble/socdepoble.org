@@ -85,8 +85,12 @@ const RUTA_LECTURA_PUBLICA = /^\/(?:mur|mercat|pobles|calendari)(?:\/[a-z0-9][a-
    té 560 trossos amb empremta i 16.802.988 B de JS: passava de la meitat dels
    sostres de 261101 (600 i 16 MiB). Ara 1.500 entrades i 48 MiB (el build cap
    dins de la meitat de cada un, amb marge); sw.test.js ho comprova i l'arnés
-   tooling/gates/consola-zero.mjs mesura cada build nou amb la mateixa regla. */
-const MAXIM_RECURSOS = 1500;
+   tooling/gates/consola-zero.mjs mesura cada build nou amb la mateixa regla.
+   v1.2.28 · El build de producció de la v1.2.27 (261128, a3aee4848) en té 855
+   trossos amb empremta i 23.264.108 B: passava de la meitat de les 1.500
+   entrades (Consola Zero, pressupost-sw), no de la dels 48 MiB. Ara 2.400
+   entrades; els bytes no canvien, i la memòria continua acotada a 48 MiB. */
+const MAXIM_RECURSOS = 2400;
 const MAXIM_BYTES = 48 * 1024 * 1024;
 /* La mida desada viatja a la clau (una capçalera de la petició guardada):
    keys() la torna d'una tirada i la resposta es guarda intacta. */

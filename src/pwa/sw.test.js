@@ -379,7 +379,7 @@ describe('memòries: neteja i poda (pures)', () => {
 
   test('els sostres: més entrades que chunks té un build i més del doble del seu JS', () => {
     // 261101: 354 chunks amb empremta i 7,1 MB de JS per build.
-    expect(api.MAXIM_RECURSOS).toBe(1500);
+    expect(api.MAXIM_RECURSOS).toBe(2400);
     expect(api.MAXIM_BYTES).toBe(48 * 1024 * 1024);
     expect(api.MAXIM_RECURSOS).toBeGreaterThan(354);
     expect(api.MAXIM_BYTES).toBeGreaterThan(2 * 7131819);
@@ -395,11 +395,18 @@ describe('memòries: neteja i poda (pures)', () => {
      del build viu abans d'hora. L'arnés Consola Zero (tooling/gates/
      consola-zero.mjs) mesura cada build nou amb la mateixa regla. */
   const BUILD_DE_REFERENCIA = Object.freeze({ data: '261114_0327', trossos: 560, bytes: 16802988 });
+  const BUILD_V1227 = Object.freeze({ data: '261128_1735', trossos: 855, bytes: 23264108 });
   test('R24 · P-C: el build de referència cap dins de la meitat de cada sostre (la regla del comentari)', () => {
     expect(BUILD_DE_REFERENCIA.trossos).toBeLessThanOrEqual(api.MAXIM_RECURSOS / 2);
     expect(BUILD_DE_REFERENCIA.bytes).toBeLessThanOrEqual(api.MAXIM_BYTES / 2);
     // El comentari de sw.js porta les xifres del build de referència: si canvien, es canvien als dos llocs.
     expect(CODI).toMatch(/261114[^\n]*\n?[^\n]*560 trossos/);
+    // v1.2.28 · El build de producció de la v1.2.27 (855 trossos, 23.264.108 B) també hi cap: Consola Zero el
+    // va trobar per damunt de la meitat de les 1.500 entrades d'abans, i el comentari de sw.js en porta les xifres.
+    expect(BUILD_V1227.trossos).toBeLessThanOrEqual(api.MAXIM_RECURSOS / 2);
+    expect(BUILD_V1227.bytes).toBeLessThanOrEqual(api.MAXIM_BYTES / 2);
+    expect(BUILD_V1227.trossos).toBeGreaterThan(1500 / 2);
+    expect(CODI).toMatch(/855\s*\n?[^\n]*trossos amb empremta i 23\.264\.108 B/);
   });
 });
 
