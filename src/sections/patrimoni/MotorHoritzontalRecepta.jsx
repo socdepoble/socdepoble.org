@@ -97,6 +97,9 @@ export default function MotorHoritzontalRecepta({ recepta }) {
   const automatic = useMemo(() => (resolucio && racionsConfirmades
     ? escandallAutomatic({ resolucio, productes: referencia.perId, racions, racionsBase, preusPropis, aiguaEmbotellada })
     : null), [resolucio, referencia, racions, racionsBase, preusPropis, aiguaEmbotellada, racionsConfirmades]);
+  /* Gauntlet v1.2.28 · Mentre arriba el catàleg de referència, la llista del llibre encara no sap quines línies són
+     aigua d'aixeta o estris: la compra espera (un instant) per a no traslladar-la sencera o filtrada segons quan es prem. */
+  const esperantReferencia = Boolean(recepta.editorial) && ingredients === recepta.ingredients && !referencia && !sensereferencia;
   const canviaRacions = (valor) => { if (racionsValides(valor)) setRacions(valor); };
   const resultat = useMemo(() => racionsConfirmades ? escandallRecepta(receptaDeTreball, { racions, racionsBase, seleccions, productes, compresParroquia }) : null, [receptaDeTreball, racions, racionsBase, seleccions, productes, compresParroquia, racionsConfirmades]);
   const tarifes = useMemo(() => tarifesCompraParroquia(compresParroquia), [compresParroquia]);
@@ -170,7 +173,7 @@ export default function MotorHoritzontalRecepta({ recepta }) {
       {!resultat && <p>Sense revisar: les seleccions de producte encara no formen una revisió de la recepta.</p>}
       <p>• Ingredient · T Traça · ? Sense revisar. Cal revisar les etiquetes dels productes i la preparació del plat.</p>
       <ul>{Object.entries(resultat?.alergens || {}).map(([id, cell]) => <li key={id}>{cell.simbol} {NOMS_ALERGENS[id]}: {({ ingredient: 'ingredient declarat', traca: 'traça declarada', absent: 'absència revisada', desconegut: 'sense revisar' })[cell.estat]}</li>)}</ul>
-      <Accions><Boto disabled={!neveraDisponible || !racionsConfirmades || !ingredients.length} onClick={() => { if (!neveraDisponible) return; try { const draft = creaEsborranyTrasllat(...perALaCompra(receptaDeTreball, { racions, racionsBase, seleccions }, automatic)); navigate(`/app/nevera/llista/casa?recepta=${encodeURIComponent(recepta.slug)}&racions=${racions}`, { state: { trasllatRecepta: draft } }); } catch (e) { setError(e.message); } }}>Prepara la compra al Rebost</Boto>{barDisponible && <Link className="sdp-boto sdp-boto--secundari" to="/app/bar/escandalls">Obri els escandalls d’El Bar</Link>}</Accions>
+      <Accions><Boto disabled={!neveraDisponible || !racionsConfirmades || !ingredients.length || esperantReferencia} onClick={() => { if (!neveraDisponible || esperantReferencia) return; try { const draft = creaEsborranyTrasllat(...perALaCompra(receptaDeTreball, { racions, racionsBase, seleccions }, automatic)); navigate(`/app/nevera/llista/casa?recepta=${encodeURIComponent(recepta.slug)}&racions=${racions}`, { state: { trasllatRecepta: draft } }); } catch (e) { setError(e.message); } }}>Prepara la compra al Rebost</Boto>{barDisponible && <Link className="sdp-boto sdp-boto--secundari" to="/app/bar/escandalls">Obri els escandalls d’El Bar</Link>}</Accions>
       {!neveraDisponible && <p>La compra al Rebost no està disponible ací. {textDelMotiu(nevera?.motiu || 'no-compilada')} Pots continuar calculant el cost de la recepta.</p>}
       <h4>Llavors i herbari</h4>
       <p>Les coincidències de noms són pistes per a consultar les fonts. No acrediten identitat botànica ni comestibilitat.</p>

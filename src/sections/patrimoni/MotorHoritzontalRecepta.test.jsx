@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, useLocation } from '../../app/contexts/RouterContext.jsx';
-import MotorHoritzontalRecepta from './MotorHoritzontalRecepta.jsx';
+import MotorHoritzontalRecepta, { MotorDeReceptaEditorial } from './MotorHoritzontalRecepta.jsx';
+import { OBRA_QUE_DINEM, RECEPTES_QUE_DINEM } from '../../data/patrimoni/queDinem.js';
 import { ProveidorPlataforma } from '../../apps/plataforma/PlataformaContext.jsx';
 import { CLAU_PREFERENCIES, _reiniciaPreferencies, desaAppApagada } from '../../apps/plataforma/preferenciesApps.js';
 import { delVal } from '../../config/storage.js';
@@ -10,9 +11,16 @@ const amfitrio = vi.hoisted(() => ({ config: {} }));
 vi.mock('../../app/contexts/UIContext', async orig => ({ ...await orig(), useUIState: () => ({ externalConfig: amfitrio.config }) }));
 vi.mock('../../data/menjarIBeure/mercadona.js', () => ({ carregaMercadona: async () => ({ productes: [{ id: 'mer-farina', nom: 'Farina', marca: 'Prova', preuUnitari: 1.5, preuUnitariCentims: 150, unitatPreuUnitari: 'kg' }] }) }));
 vi.mock('../../data/menjarIBeure/horitzontal.js', async () => ({ ...await vi.importActual('../../data/menjarIBeure/horitzontal.js'), carregaConnexionsCulturals: async () => ({ llavors: [], plantes: [] }) }));
+/* Gauntlet v1.2.28 · El catàleg de referència del Rebost es pot deixar «carregant» (una promesa que no acaba). */
+const referencia = vi.hoisted(() => ({ pendent: false }));
+vi.mock('../../data/menjarIBeure/rebostReferencia.js', async () => {
+  const real = await vi.importActual('../../data/menjarIBeure/rebostReferencia.js');
+  return { ...real, carregaReferenciaRebost: () => (referencia.pendent ? new Promise(() => {}) : real.carregaReferenciaRebost()) };
+});
 afterEach(() => {
   cleanup();
   amfitrio.config = {};
+  referencia.pendent = false;
   delVal(CLAU_PREFERENCIES); _reiniciaPreferencies();
 });
 function Ubicacio() { const { state } = useLocation(); return <div data-testid="draft">{JSON.stringify(state)}</div>; }
@@ -53,6 +61,17 @@ describe('Real Pedra Seca controls and recipe flow', () => {
       expect(prepara.disabled, value).toBe(true);
       expect(screen.getByRole('status').textContent).not.toContain('Cost total:');
     }
+    expect(screen.getByTestId('draft').textContent).toBe('null');
+  });
+  it('Gauntlet v1.2.28 · while the reference catalogue loads, a book recipe cannot be sent to the Rebost unfiltered', async () => {
+    referencia.pendent = true;
+    const pa = RECEPTES_QUE_DINEM.find((r) => r.slug === 'pa-rustic');
+    render(<MemoryRouter rutaInicial="/receptes/pa-rustic"><ProveidorPlataforma><MotorDeReceptaEditorial recepta={pa} obra={OBRA_QUE_DINEM} /><Ubicacio /></ProveidorPlataforma></MemoryRouter>);
+    await screen.findAllByRole('option', { name: /Farina · Prova/ });
+    expect(screen.getByText('Preparant els preus de referència…')).toBeTruthy();
+    const prepara = screen.getByRole('button', { name: 'Prepara la compra al Rebost' });
+    expect(prepara.disabled).toBe(true);
+    fireEvent.click(prepara);
     expect(screen.getByTestId('draft').textContent).toBe('null');
   });
   it('local quotes expose normalized kg/l/u choices', async () => {
