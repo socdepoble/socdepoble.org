@@ -80,4 +80,24 @@ describe('v1.2.28 · cerca dins de la conversa estable', () => {
     expect(cercaMissatgesConversa(llista, 'hola!')).toEqual(['b']);
     expect(cercaMissatgesConversa(llista, 'AIGUA')).toEqual(['a']);
   });
+
+  /* Gauntlet v1.2.28 · Les fitxes de la llista ([a-z0-9]) deixaven buida una consulta feta d'emojis o d'un alfabet no
+     llatí, i la cerca dins de la conversa (abans, una subcadena plegada) ja no trobava res. */
+  test('troba emojis, alfabets no llatins i signes sols, com abans', () => {
+    const llista = [
+      { id: 'e', text: 'Tomaques 🍅 de l’hort' },
+      { id: 'c', text: 'Привіт, сусіде!' },
+      { id: 'r', text: 'مرحبا يا جار' },
+      { id: 'b', text: 'Bandera 🇪🇸 al balcó?' },
+      { id: 'l', text: 'Cal portar tomaca' }
+    ];
+    expect(cercaMissatgesConversa(llista, '🍅')).toEqual(['e']);
+    expect(cercaMissatgesConversa(llista, 'привіт')).toEqual(['c']);
+    expect(cercaMissatgesConversa(llista, 'ПРИВІТ сусіде')).toEqual(['c']);
+    expect(cercaMissatgesConversa(llista, 'مرحبا')).toEqual(['r']);
+    expect(cercaMissatgesConversa(llista, '🇪🇸')).toEqual(['b']);
+    expect(cercaMissatgesConversa(llista, '?')).toEqual(['b']);
+    /* Una consulta mixta no ignora l'emoji: «🍅 tomaques» no casa amb «tomaca» sense tomata. */
+    expect(cercaMissatgesConversa(llista, '🍅 tomaques')).toEqual(['e']);
+  });
 });

@@ -11,18 +11,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, CircleX, Search, X } from 'lucide-react';
 import { useFullDiferit } from '../../../config/fullDiferit.js';
-import { fitxes, plega } from '../../search/indexCerca.js';
+import { plega } from '../../search/indexCerca.js';
 import cssV1225 from '../../../css/diferit-xat-v1225.css?inline';
 import { textXatV1225 } from '../i18nVistesXatV1225.js';
 
 const CAP = Object.freeze([]);
 const noop = () => {};
 
+/* Gauntlet v1.2.28 · Les paraules de la consulta amb qualsevol lletra, marca, xifra o pictograma (emojis, ciríl·lic,
+   àrab, grec…): les fitxes de la llista ([a-z0-9]) les deixaven buides. Sense cap paraula així (una bandera, «?»), la
+   consulta plegada sencera, com a subcadena: el que feia la cerca dins de la conversa abans de la v1.2.28. */
+const RE_FORA_DE_PARAULA = /[^\p{L}\p{M}\p{N}\p{Extended_Pictographic}]+/u;
+function paraulesDeLaConsulta(consulta) {
+  const plegada = plega(consulta);
+  const paraules = [...new Set(plegada.split(RE_FORA_DE_PARAULA).filter(Boolean))];
+  return paraules.length ? paraules : (plegada ? [plegada] : []);
+}
+
 /** Cerca pura sobre els missatges d'una conversa; retorna IDs del més recent al més antic.
  * v1.2.28 · C1 · Per paraules i totes alhora, com la cerca de la llista (cercaXat.js · fitxes), i mai en els avisos
  * de sistema (no tenen bombolla on saltar). */
 export function cercaMissatgesConversa(missatges, consulta) {
-  const llista = fitxes(String(consulta ?? ''));
+  const llista = paraulesDeLaConsulta(String(consulta ?? ''));
   if (!llista.length) return [];
   const trobats = [];
   for (let i = (missatges?.length || 0) - 1; i >= 0; i -= 1) {
