@@ -77,6 +77,23 @@ describe('escandall automàtic a la pàgina de la recepta', () => {
     expect(getVal(CLAU_PREUS_PROPIS)).toBeNull();
   });
 
+  it('Gauntlet v1.2.28 · en tancar el panell del preu propi (Cancel·la, Guarda, Torna), el focus torna al ✏️ de la fila', async () => {
+    const zona = await obri();
+    const nom = 'Canvia el teu preu de Farina de força de blat';
+    const prem = (boto) => { boto.focus(); fireEvent.click(boto); };
+    prem(zona.getByRole('button', { name: nom }));
+    prem(zona.getByRole('button', { name: 'Cancel·la' }));
+    expect(document.activeElement).toBe(zona.getByRole('button', { name: nom }));
+    prem(zona.getByRole('button', { name: nom }));
+    fireEvent.change(zona.getByLabelText('Import pagat per Farina de força de blat (€)'), { target: { value: '1,50' } });
+    prem(zona.getByRole('button', { name: 'Guarda el meu preu' }));
+    expect(zona.queryByRole('group', { name: 'El teu preu de Farina de força de blat' })).toBeNull();
+    expect(document.activeElement).toBe(zona.getByRole('button', { name: nom }));
+    prem(zona.getByRole('button', { name: nom }));
+    prem(zona.getByRole('button', { name: 'Torna al preu orientatiu' }));
+    expect(document.activeElement).toBe(zona.getByRole('button', { name: nom }));
+  });
+
   it('Gauntlet v1.2.28 · canviar la base del llibre no reescala les quantitats estimades (~), que ja són per a 4', async () => {
     const zona = await obri('caragols-amb-tomaca');
     const abans = total(zona);

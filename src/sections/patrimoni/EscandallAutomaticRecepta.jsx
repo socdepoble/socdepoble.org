@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Accions, Alerta, Boto, Camp, CampText, Fila, Interruptor, Pila, Selector, Superficie } from '../../components/PedraSeca/index.js';
 import { quantitatEscalada } from '../../data/menjarIBeure/escandallAutomatic.js';
 
@@ -66,6 +66,10 @@ function PreuPropi({ component, preuActual, onDesa, onOblida, onTanca }) {
 }
 
 function FilaComponent({ clau, component, racions, preusPropis, editant, setEditant, onDesa, onOblida }) {
+  /* Gauntlet v1.2.28 (WCAG 2.4.3) · El panell es desmunta amb el botó que té el focus: abans, el focus torna al ✏️
+     de la mateixa fila (Boto no passa ref; el ✏️ és l'únic botó de la fila amb aria-expanded). */
+  const filaRef = useRef(null);
+  const tanca = () => { setEditant(null); filaRef.current?.querySelector('button[aria-expanded]')?.focus(); };
   /* Gauntlet v1.2.28 · Cada component porta la seua base: la del llibre o, si la quantitat és estimada, 4 racions. */
   const quantitat = `${component.origenQuantitat === 'estimada' ? '~ ' : ''}${nombre(quantitatEscalada(component.quantitat, racions, component.racionsBase))} ${component.unitat}`;
   if (component.estri) return <li>{component.producte.nom} · <strong>0,00 €</strong> · Estri (no suma al cost)</li>;
@@ -73,12 +77,12 @@ function FilaComponent({ clau, component, racions, preusPropis, editant, setEdit
   const obert = editant === clau;
   const propi = preusPropis && Object.hasOwn(preusPropis, component.producteId) ? preusPropis[component.producteId] : null;
   return (
-    <li>
+    <li ref={filaRef}>
       <Fila gap={2}>
         <span>{quantitat} · {component.producte.nom} · {preuAplicat(component)} · {ETIQUETA_ORIGEN[component.preu.origen]} · <strong>{component.costCents == null ? 'Pendent' : euros(component.costCents)}</strong></span>
         <Boto varietat="fantasma" aria-expanded={obert} aria-label={`Canvia el teu preu de ${component.producte.nom}`} onClick={() => setEditant(obert ? null : clau)}>✏️</Boto>
       </Fila>
-      {obert && <PreuPropi component={component} preuActual={propi} onDesa={onDesa} onOblida={onOblida} onTanca={() => setEditant(null)} />}
+      {obert && <PreuPropi component={component} preuActual={propi} onDesa={onDesa} onOblida={onOblida} onTanca={tanca} />}
     </li>
   );
 }
