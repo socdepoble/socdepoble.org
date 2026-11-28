@@ -62,7 +62,10 @@ function useAbast({ tipus, id, config, visor }) {
     ? JSON.stringify([tipus, String(id), abastDe(config), sessio?.currentUser?.id ?? null, entradaSessio(), visor]) : null;
 }
 
-export function ConnexionsPubliques({ tipus, id, config = {}, visor = null, revisio = 0, t = reserva }) {
+/* v1.2.28 · C3 (PeuDeLaFitxa.jsx) · `nomesTipus` ('persona' | 'entitat' | 'poble'), opcional: només les files d'eixe
+   tipus, de la mateixa lectura (canviar-lo no torna a demanar res); `titol`, opcional, el títol de la llista. Sense
+   cap dels dos, el bloc de sempre. */
+export function ConnexionsPubliques({ tipus, id, config = {}, visor = null, revisio = 0, t = reserva, nomesTipus = null, titol: titolPropi = null }) {
   const titol = useId();
   const clau = useAbast({ tipus, id, config, visor: JSON.stringify([visor, revisio]) });
   const configRef = useRef(config); configRef.current = config;
@@ -85,12 +88,13 @@ export function ConnexionsPubliques({ tipus, id, config = {}, visor = null, revi
   if (!clau) return null;
   const actual = resultat.clau === clau ? resultat : { estat: 'carregant', files: [] };
   if (actual.estat === 'callat') return null;
-  const files = [...new Map(actual.files.filter(fila => rutaDeConnexio(fila)).map(fila => [clauDe(fila), fila])).values()];
+  const files = [...new Map(actual.files.filter(fila => rutaDeConnexio(fila) && (!tipusValid(nomesTipus) || fila.tipus === nomesTipus))
+    .map(fila => [clauDe(fila), fila])).values()];
   return (
     <section aria-labelledby={titol}>
-      <h3 id={titol}>{tipus === 'poble'
+      <h3 id={titol}>{titolPropi || (tipus === 'poble'
         ? t('section.perfil.connexions.poble', 'Veïnat, empreses i entitats connectades al poble')
-        : t('section.perfil.connexions.publiques', 'Connexions públiques')}</h3>
+        : t('section.perfil.connexions.publiques', 'Connexions públiques'))}</h3>
       {actual.estat === 'carregant' ? <p>{t('section.perfil.connexions.carregant', 'Carregant les connexions…')}</p>
         : actual.estat === 'error' ? <p className="sdp-camp__error">{t('section.perfil.connexions.error', 'No s’han pogut llegir les connexions. Torna-ho a provar.')}</p>
           : files.length ? <ul>{files.map(fila => (

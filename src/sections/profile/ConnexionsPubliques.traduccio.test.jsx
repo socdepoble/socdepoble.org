@@ -89,7 +89,10 @@ test.each(['privada', 'publica'])('entitat pública administrada: global %s, con
   const texts = fetch.mock.calls.map(([, options]) => options?.body?.get?.('q') || '').join('\n');
   expect(fetch).toHaveBeenCalled();
   expect(texts).toContain('Entitat Pública');
-  if (visibilitat === 'publica') expect(texts).toContain('VeinaPublicaLMN');
-  else expect(texts).not.toContain('VeinaPublicaLMN');
+  /* v1.2.28 · C3 (PeuDeLaFitxa) · Les connexions públiques són ara pestanyes del peu, fora de l'article com l'aparador:
+     cap nom de connexió, ni públic ni privat, viatja al motor (abans la pública hi entrava). La llista pública continua
+     visible al peu. */
+  expect(texts).not.toContain('VeinaPublicaLMN');
+  if (visibilitat === 'publica') expect(container.querySelector('.sdp-pagina-peu')?.textContent ?? '').toContain('VeinaPublicaLMN');
   expect(texts).not.toContain('VeinaPrivadaZQX');
 });

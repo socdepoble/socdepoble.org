@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
    els de PerfilPublicSection.test.jsx, més el Mur. */
 const mocks = vi.hoisted(() => ({
   id: 'forn', navigate: vi.fn(), load: vi.fn(), seo: vi.fn(), toast: vi.fn(), config: {},
-  identitat: { memberships: [], actor: null, setActor: vi.fn() }, xat: { senseSessio: false }, mur: null
+  identitat: { memberships: [], actor: null, setActor: vi.fn() }, xat: { senseSessio: false }, mur: null, connexions: []
 }));
 vi.mock('../xat/XatContext', () => ({ useXat: () => mocks.xat }));
 vi.mock('../mur/MurContext', () => ({ useMur: () => mocks.mur }));
@@ -29,7 +29,11 @@ vi.mock('../../app/contexts/UIContext', () => ({
 }));
 vi.mock('@/components/universal/NotificationContext.jsx', () => ({ useToast: () => ({ showToast: mocks.toast }) }));
 vi.mock('../../hooks/useSEO', () => ({ useSEO: (opcions) => mocks.seo(opcions) }));
-vi.mock('../../data/backendPort.js', () => ({ teCapacitat: () => true, loadPerfilPublic: mocks.load }));
+vi.mock('../../data/backendPort.js', () => ({
+  teCapacitat: () => true, loadPerfilPublic: mocks.load,
+  /* v1.2.28 · C3 · Les connexions públiques són ara pestanyes del peu (PeuDeLaFitxa). */
+  connexionsPubliquesDe: async () => mocks.connexions, membresIEntitatsConnectadesDe: async () => mocks.connexions
+}));
 vi.mock('../../host.js', () => ({ quanLlest: async () => {} }));
 import PerfilPublicSection from './PerfilPublicSection.jsx';
 
@@ -50,10 +54,14 @@ beforeEach(() => {
   };
 });
 
+/* v1.2.28 · C3 · Amb les connexions al peu, la regió es diu «Publicacions i connexions de …» i l'aparador és la
+   pestanya «Publicat» del PillToggle (PerfilPublicSection.peuPestanyes.test.jsx); «El que publica …» continua sent
+   el nom de les pestanyes Mur, Mercat i Agenda. */
 test('P1-11 · al peu de la fitxa d’una entitat, «El que publica …» amb les pestanyes Mur, Mercat i Agenda', async () => {
   render(<PerfilPublicSection />);
   expect(await screen.findByRole('heading', { level: 1, name: 'Forn de la Torre' })).toBeTruthy();
-  const regio = screen.getByRole('region', { name: 'El que publica Forn de la Torre' });
+  const regio = screen.getByRole('region', { name: 'Publicacions i connexions de Forn de la Torre' });
+  expect(within(regio).getByRole('tablist', { name: 'El que publica Forn de la Torre' })).toBeTruthy();
   /* Revisió adversarial 261024 · Al peu de PageFrame, FORA de l'article: ni l'Índex ni la traducció el recullen. */
   expect(regio.classList.contains('sdp-pagina-peu')).toBe(true);
   expect(regio.closest('article')).toBeNull();
@@ -72,7 +80,7 @@ test('P1-11 · la fitxa d’una IA no porta aparador', async () => {
   mocks.load.mockResolvedValue(IAIA);
   render(<PerfilPublicSection />);
   expect(await screen.findByRole('heading', { level: 1, name: 'IAIA MarIA' })).toBeTruthy();
-  expect(screen.queryByRole('region', { name: /^El que publica/ })).toBeNull();
+  expect(screen.queryByRole('region', { name: /^El que publica|^Publicacions i connexions/ })).toBeNull();
   /* Cap regió de peu buida. */
   expect(document.querySelector('.sdp-pagina-peu')).toBeNull();
   expect(screen.queryAllByRole('tab')).toEqual([]);

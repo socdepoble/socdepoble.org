@@ -15,7 +15,7 @@
  *   · Un homònim d'un altre poble, obert pel seu UUID, no rep ni la URL
  *     canònica ni el poble del Mestre (clauFundacional estricta).
  */
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
@@ -60,7 +60,7 @@ vi.mock('../../host.js', () => ({ quanLlest: async () => {} }));
 vi.mock('../../components/universal/UniversalPage', () => ({
   UniversalPage: (props) => {
     m.renders.push(props);
-    return <><header className="page-title"><h1>{props.title}</h1></header>{m.ambCos ? props.children : null}</>;
+    return <><header className="page-title"><h1>{props.title}</h1></header>{m.ambCos ? props.children : null}{m.ambCos ? props.peuDePagina : null}</>;
   }
 }));
 import PerfilPublicSection from './PerfilPublicSection.jsx';
@@ -174,6 +174,8 @@ test('D-R24.2-3 · /javillinares mostra avatar/portada vigents i consulta les co
     hero_url: '/assets/portada-vigent.webp', bio: 'Biografia vigent', lema: 'Lema vigent', town_name: 'Poble vigent', is_public: true }]);
   m.connexions.mockResolvedValue([{ tipus: 'entitat', id: UUID_SDP, nom: 'Connexió vigent' }]);
   render(<PerfilPublicSection id="javillinares" />);
+  /* v1.2.28 · C3 · Les connexions són al peu, en pestanyes per tipus de fila: una entitat, a «Entitats». */
+  fireEvent.click(await screen.findByRole('button', { name: 'Entitats' }));
   expect(await screen.findByRole('link', { name: 'Connexió vigent' })).toBeTruthy();
   const props = darrer('Perfil remot vigent');
   expect(props).toMatchObject({ heroImage: '/assets/portada-vigent.webp', subtitle: 'Biografia vigent', lead: 'Lema vigent' });

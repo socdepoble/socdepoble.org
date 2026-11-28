@@ -96,9 +96,11 @@ import useNivellIaia from '../realitat/useNivellIaia.js';
 import { PAGE_COPY } from '../text/pageContent.js';
 /* T6b (IDEA-14; decisió del Mestre, 261024) · «Veïnat connectat amb tu» (abans «Gent que et seguix»; P1-11, G1945-04), a la fitxa pròpia d'una persona. */
 import { GentQueEtSegueix } from './Seguidors.jsx';
-import { ConnexionsPubliques, VisibilitatConnexions } from './ConnexionsPubliques.jsx';
+import { VisibilitatConnexions } from './ConnexionsPubliques.jsx';
 /* P1-11 (pla 261024_2230, T5B-02) · L'aparador de la fitxa (Mur, Mercat i Agenda). */
-import { PublicacionsDeLaFitxa, textosDeLAparador, useHiHaMur } from './PublicacionsDeLaFitxa.jsx';
+import { useHiHaMur } from './PublicacionsDeLaFitxa.jsx';
+/* v1.2.28 · C3 (IDEA-412) · El peu amb les pestanyes del PillToggle: Publicat · Gent connectada · Entitats · Pobles. */
+import { PeuDeLaFitxa, etiquetaDelPeuDeLaFitxa, peuAmbConnexions } from './PeuDeLaFitxa.jsx';
 import { teAparador } from './usePublicacionsDeLaFitxa.js';
 import {
   altAvatarPerfilPublic,
@@ -799,6 +801,8 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
      el veïnat connectat amb ella («Esta llista només la veus tu»): Traduir no
      hi envia res (el botó avisa). La fitxa que veuen els altres es traduïx. */
   const ambVeinatConnectat = esPersona && perfil.propietari && esDeQuiMira;
+  /* v1.2.28 · C3 · Les pestanyes de connexions del peu: com el bloc d'abans, mai a la fitxa pròpia (hi va el veïnat connectat). */
+  const ambConnexionsAlPeu = !ambVeinatConnectat && peuAmbConnexions(perfil, externalConfig);
   /* Gauntlet 261030 (Fase 3, TC3.2; traduir-contingut-de-membres) · I només
      una fitxa pública (DTO `publicat`: is_public de la persona, visibility
      'public' de l'organització): la d'una entitat només per als membres, o
@@ -909,8 +913,13 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
          Una IA no en porta, ni una peça fora del Mur de l'App: cap regió
          buida. Cap botó de seguir: la relació passa per «Connectar»
          (onConnect, /connectar). */
-      peuDePagina={ambAparador ? <PublicacionsDeLaFitxa perfil={perfil} t={t} /> : null}
-      etiquetaPeuDePagina={ambAparador ? textosDeLAparador(perfil.nom || '', t).regio : undefined}
+      /* v1.2.28 · C3 (pla 261128_0115 §BLOC C2; IDEA-412) · El peu porta ara, a més de l'aparador, les connexions
+         públiques que abans anaven dins de l'article, en pestanyes del PillToggle (PeuDeLaFitxa.jsx). */
+      peuDePagina={ambAparador || ambConnexionsAlPeu ? (
+        <PeuDeLaFitxa perfil={perfil} t={t} idioma={llenguaDelText} ambAparador={ambAparador} ambConnexions={ambConnexionsAlPeu}
+          config={externalConfig} visor={visor} revisioConnexions={revisioConnexions} />
+      ) : null}
+      etiquetaPeuDePagina={etiquetaDelPeuDeLaFitxa({ perfil, ambAparador, ambConnexions: ambConnexionsAlPeu, idioma: llenguaDelText, t })}
     >
       {/* Ordre del Mestre (261021) · Botó centrat amb respiració sota el lema, seguit de l'avís */}
       {ambAccions ? (
@@ -993,10 +1002,10 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
         <GentQueEtSegueix config={externalConfig} t={t} locale={locale} visor={visor} />
         <VisibilitatConnexions tipus="persona" id={perfil.id} config={externalConfig} t={t} visor={visor} />
       </> : null}
-      {['persona', 'entitat', 'grup'].includes(perfil.tipus) && !ambVeinatConnectat ? <>
-        <ConnexionsPubliques revisio={revisioConnexions} tipus={perfil.tipus === 'persona' ? 'persona' : 'entitat'} id={perfil.id} config={externalConfig} t={t} visor={visor} />
-        {administra ? <VisibilitatConnexions onCanvi={() => setRevisioConnexions(n => n + 1)} tipus="entitat" id={perfil.id} config={externalConfig} t={t} visor={visor} /> : null}
-      </> : null}
+      {/* v1.2.28 · C3 · Les connexions públiques són ara al peu (PeuDeLaFitxa); ací només en queda la visibilitat per a qui administra. */}
+      {['persona', 'entitat', 'grup'].includes(perfil.tipus) && !ambVeinatConnectat && administra ? (
+        <VisibilitatConnexions onCanvi={() => setRevisioConnexions(n => n + 1)} tipus="entitat" id={perfil.id} config={externalConfig} t={t} visor={visor} />
+      ) : null}
       {potNotificarLssi ? (
         <div className="sdp-alerta__accions sdp-alerta__accions--centrades">
           <Boto varietat="fantasma" icona={Flag} onClick={obriDenunciaLssi}>
