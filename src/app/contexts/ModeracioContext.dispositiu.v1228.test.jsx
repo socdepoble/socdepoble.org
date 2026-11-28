@@ -32,7 +32,7 @@ import { VERSIO_NORMES_CONVIVENCIA } from '../../data/contracte.js';
 import { STORAGE_PREFIX, getVal, setVal } from '../../config/storage.js';
 import { backendScope } from '../../config/backendConfig.js';
 import {
-  CLAU_BLOQUEJOS_AL_DISPOSITIU, MAXIM_BLOQUEJOS_AL_DISPOSITIU, desaBloquejosAlDispositiu, llegeixBloquejosAlDispositiu,
+  CLAU_BLOQUEJOS_AL_DISPOSITIU, LIMIT_BYTES_BLOQUEJOS_AL_DISPOSITIU, MAXIM_BLOQUEJOS_AL_DISPOSITIU, desaBloquejosAlDispositiu, llegeixBloquejosAlDispositiu,
   oblidaBloquejosAlDispositiu
 } from '../../config/bloquejosAlDispositiu.js';
 
@@ -193,7 +193,9 @@ describe('MOD-UGC-01 · el record del dispositiu: forma tancada, fitat i oblidat
     desaBloquejosAlDispositiu(ambit, ['persona:b', 'persona:a', 'persona:a', 'x:y']);
     expect(entrada()).toEqual({ ambit, claus: ['persona:a', 'persona:b'] });
     desaBloquejosAlDispositiu(ambit, Array.from({ length: MAXIM_BLOQUEJOS_AL_DISPOSITIU + 5 }, (_, i) => `persona:p${i}`));
-    expect(entrada().claus).toHaveLength(MAXIM_BLOQUEJOS_AL_DISPOSITIU);
+    /* v1.2.28 · BOOTSTRAP (10 KB síncrons) · Fitat al sostre del servidor i, abans, al de bytes. */
+    expect(entrada().claus.length).toBeLessThanOrEqual(MAXIM_BLOQUEJOS_AL_DISPOSITIU);
+    expect(new TextEncoder().encode(JSON.stringify(entrada())).length).toBeLessThanOrEqual(LIMIT_BYTES_BLOQUEJOS_AL_DISPOSITIU);
   });
 
   test('l’oblit de l’eixida esborra el de qui ix i conserva el d’una altra persona', () => {
