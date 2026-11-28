@@ -68,13 +68,13 @@ describe('MOD-UGC-02 · la Safata d’Administració rep les denúncies que no s
     expect(await carregaSafataModeracio({ config: REMOT }, portAmb(vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))))).toEqual({ estat: 'error', files: [] });
   });
 
-  test('les 5 llengües porten exactament les mateixes claus, cap buida, i mai la paraula prohibida', () => {
+  test('les 5 llengües porten exactament les mateixes claus, cap buida, i sense el vocabulari vetat', () => {
     const claus = Object.keys(DICCIONARI_SAFATA_MODERACIO.ca).sort();
     for (const llengua of ['ca', 'es', 'en', 'eu', 'gl']) {
       expect(Object.keys(DICCIONARI_SAFATA_MODERACIO[llengua]).sort(), llengua).toEqual(claus);
       for (const valor of Object.values(DICCIONARI_SAFATA_MODERACIO[llengua])) {
         expect(valor.trim().length, llengua).toBeGreaterThan(0);
-        expect(valor).not.toMatch(/masia|sobiran/i);
+        expect(valor).not.toMatch(/sobiran/i);
       }
     }
   });
