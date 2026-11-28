@@ -35,7 +35,7 @@ async function mount(route) {
   await waitFor(() => expect(document.querySelectorAll('.sdp-card-grid > .sp-card').length).toBeGreaterThan(0));
   return vista;
 }
-const pindoles = () => screen.getByRole('group', { name: 'Directori de pobles i gent' });
+const pindoles = () => within(screen.getByRole('navigation', { name: 'Directori de pobles i gent' })).getByRole('group');
 test('el filtre de Gent viu a la URL, conserva la resta i sobreviu a una nova càrrega', async () => {
   const view = await mount('/perfil?referencia=publica');
   fireEvent.click(within(pindoles()).getByRole('button', { name: 'Gent' }));

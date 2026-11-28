@@ -76,9 +76,9 @@ export default function SubnavigacioPoblesIGent({
 
   return (
     <div className="sdp-subnav-pobles-gent-contenidor">
+      {/* v1.2.28 · C4 · Gauntlet · El nom és del landmark: el grup de dins no el repetix (cap etiqueta). */}
       <nav aria-label={textos.ariaNav}>
         <PillToggle
-          etiqueta={textos.ariaNav}
           valor={pindolaPrincipalDe(actiu, filtreActiu)}
           onCanvi={triaPrincipal}
           opcions={OPCIONS_PRINCIPALS.map(opcioPrincipal)}

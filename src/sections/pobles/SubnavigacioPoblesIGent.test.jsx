@@ -67,6 +67,20 @@ test('Xarxa de Pobles anuncia l’estat del panell amb aria-expanded i aria-cont
   }
 });
 
+/* v1.2.28 · C4 · Gauntlet (nit) · El nom del landmark no es repetix al grup de dins: el lector no anuncia dues
+   vegades seguides «Directori de pobles i gent» abans de la primera píndola. */
+test('el grup de píndoles de dins del nav no repetix el nom accessible del nav', () => {
+  for (const [actiu, idioma] of [['pobles', 'ca'], ['perfil', 'es']]) {
+    const { unmount } = render(<SubnavigacioPoblesIGent actiu={actiu} idioma={idioma} pobles={[]} onCanviaFiltre={actiu === 'perfil' ? vi.fn() : null} />);
+    const nav = screen.getByRole('navigation');
+    const grup = within(nav).getByRole('group');
+    expect(nav.getAttribute('aria-label')).toBeTruthy();
+    expect(grup.getAttribute('aria-label')).not.toBe(nav.getAttribute('aria-label'));
+    expect(grup.hasAttribute('aria-labelledby')).toBe(false);
+    unmount();
+  }
+});
+
 test('~80 pobles: tres demarcacions plegades, cada poble a la seua comarca, i el cercador els troba sense accents', () => {
   const { container } = render(<SubnavigacioPoblesIGent actiu="pobles" pobles={POBLES_80} />);
   fireEvent.click(within(segona()).getByRole('button', { name: 'Xarxa de Pobles' }));

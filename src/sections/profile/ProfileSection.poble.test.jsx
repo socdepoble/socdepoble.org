@@ -281,7 +281,7 @@ const TOTS_ELS_TITOLS = Object.freeze(['Oli de La Torre', 'Rentonar', 'Sóc de P
 test('IDEA-404 · el directori porta el PillToggle de Pobles, Gent, Grups, Empreses i Entitats (sense emojis ni IA) i filtra per classe', async () => {
   const { container } = await munta();
   const subnav = screen.getByRole('navigation', { name: 'Directori de pobles i gent' });
-  const grup = within(subnav).getByRole('group', { name: 'Directori de pobles i gent' });
+  const grup = within(subnav).getByRole('group');
   expect(grup.classList.contains('sdp-pindola')).toBe(true);
   expect(within(subnav).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])).toEqual([['Pobles', '/pobles', null]]);
   expect(subnav.querySelector('[aria-hidden="true"]')).toBeNull();
@@ -323,7 +323,7 @@ test('IDEA-404 · el ?tipus= de la URL (també els fins i els àlies) filtra el 
     m.params = `tipus=${tipus}`;
     const vista = await munta();
     expect([tipus, titols(vista.container)]).toEqual([tipus, esperats]);
-    const premudes = pindolesDe(screen.getByRole('group', { name: 'Directori de pobles i gent' })).filter(([, premut]) => premut === 'true');
+    const premudes = pindolesDe(within(screen.getByRole('navigation', { name: 'Directori de pobles i gent' })).getByRole('group')).filter(([, premut]) => premut === 'true');
     expect([tipus, premudes.map(([text]) => text)]).toEqual([tipus, premuda ? [premuda] : []]);
     cleanup();
   }
@@ -357,7 +357,7 @@ test('C6-05 + IDEA-404 · en castellà, les cinc píndoles, la cerca i el tipus 
   m.language = 'es';
   const { container } = await munta();
   expect(screen.getByRole('navigation', { name: 'Directorio de pueblos y gente' })).toBeTruthy();
-  expect(pindolesDe(screen.getByRole('group', { name: 'Directorio de pueblos y gente' })).map(([text]) => text))
+  expect(pindolesDe(within(screen.getByRole('navigation', { name: 'Directorio de pueblos y gente' })).getByRole('group')).map(([text]) => text))
     .toEqual(['Pueblos', 'Gente', 'Grupos', 'Empresas', 'Entidades']);
   expect(screen.getByRole('searchbox', { name: 'Buscar en el directorio' })).toBeTruthy();
   expect(targeta(container, 'Ajuntament de Benilloba').querySelector('.sp-card-subtitle').textContent).toBe('Ayuntamiento');
@@ -365,7 +365,7 @@ test('C6-05 + IDEA-404 · en castellà, les cinc píndoles, la cerca i el tipus 
   m.language = 'fr';
   await munta();
   expect(screen.getByRole('navigation', { name: 'Directori de pobles i gent' })).toBeTruthy();
-  expect(pindolesDe(screen.getByRole('group', { name: 'Directori de pobles i gent' })).map(([text]) => text))
+  expect(pindolesDe(within(screen.getByRole('navigation', { name: 'Directori de pobles i gent' })).getByRole('group')).map(([text]) => text))
     .toEqual(['Pobles', 'Gent', 'Grups', 'Empreses', 'Entitats']);
   expect(screen.getByRole('searchbox', { name: 'Cerca al directori' })).toBeTruthy();
 });
