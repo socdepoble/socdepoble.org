@@ -15,6 +15,7 @@
    seu motiu; si una excepció ja no conté el literal, la prova ho diu. */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { parse } from '@babel/parser';
 import { describe, expect, test } from 'vitest';
 
 const ARREL = process.cwd();
@@ -57,18 +58,39 @@ function fonts(dir) {
   return eixida;
 }
 
-/* Els comentaris fora: els de bloc (també els de JSX) i les línies que comencen per dues barres. */
-const senseComentaris = (codi) => codi.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, '');
+/* Els comentaris fora (de bloc, de JSX i de línia), per les posicions que en dona el parser.
+   Gauntlet v1.2.28 · Abans era una expressió regular que no sabia de cadenes: un '/*' dins d'un literal
+   ('image/*') obria un comentari fals fins al '*' + '/' següent, i eixe codi no es mirava mai. */
+const OPCIONS_PARSER = Object.freeze({ sourceType: 'module', plugins: ['jsx'], errorRecovery: true });
+const senseComentaris = (codi) => {
+  let eixida = '';
+  let des = 0;
+  for (const { start, end } of parse(codi, OPCIONS_PARSER).comments) {
+    eixida += `${codi.slice(des, start)} `;
+    des = end;
+  }
+  return eixida + codi.slice(des);
+};
+
+/* Els noms dels patrons que el codi (sense comentaris) escriu. */
+const patronsDelCodi = (codi) => {
+  const net = senseComentaris(codi);
+  return PATRONS.filter(([, patro]) => patro.test(net)).map(([nom]) => nom);
+};
 
 function troballes() {
   const llista = [];
   for (const cami of fonts(SRC)) {
     const rel = relative(ARREL, cami);
     if (ignorada(rel)) continue;
-    const codi = senseComentaris(readFileSync(cami, 'utf8'));
-    for (const [nom, patro] of PATRONS) {
-      if (patro.test(codi)) llista.push({ fitxer: rel.split(sep).join('/'), patro: nom });
+    const fitxer = rel.split(sep).join('/');
+    let noms;
+    try {
+      noms = patronsDelCodi(readFileSync(cami, 'utf8'));
+    } catch (error) {
+      noms = [`no es pot analitzar: ${error.message}`];
     }
+    for (const patro of noms) llista.push({ fitxer, patro });
   }
   return llista;
 }
@@ -98,5 +120,12 @@ describe('VER-9 · Onada 2.4 · sentinella de rutes fantasma', () => {
     ];
     for (const cas of nets) expect(PATRONS.some(([, patro]) => patro.test(cas)), cas).toBe(false);
     expect(senseComentaris("/* '/empresa/socdepoble' */ const a = 1;\n  // '/entitats/x'\nconst b = 'https://x';")).not.toMatch(/socdepoble|entitats/);
+    expect(senseComentaris("const c = 1; // '/entitats/x'\nconst d = <a>{/* '/grup/el-rentonar' */}</a>;")).not.toMatch(/entitats|rentonar/);
+  });
+
+  test('un \'/*\' dins d\'una cadena no amaga el codi que el seguix (Gauntlet v1.2.28)', () => {
+    expect(patronsDelCodi("const a = 'image/*';\nconst r = '/empresa/socdepoble';\n/* x */")).toEqual(['/empresa/socdepoble']);
+    expect(patronsDelCodi("function tria(accept = 'image/*') { return `/entitats/${accept}`; }\n/* x */")).toEqual(['/entitats/']);
+    expect(patronsDelCodi('const e = <input accept="image/*" />;\nconst f = \'/grup/el-rentonar\';\n/* x */')).toEqual(['/grup/el-rentonar']);
   });
 });
