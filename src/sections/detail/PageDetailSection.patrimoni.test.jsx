@@ -6,6 +6,8 @@ vi.mock('../text/TextSection',()=>({default:({children})=><article>{children}</a
 vi.mock('../control/PublicarDeLaPagina.jsx',()=>({PublicarDeLaPagina:({clau})=><button>Publicar {clau}</button>}));
 vi.mock('./InstalaLaPwa.jsx',()=>({InstalaLaPwa:()=>null,useInstalacioDeLaPagina:()=>null}));
 vi.mock('../patrimoni/HerbariWorkspaceSection.jsx',()=>({default:({children})=><section>Visor herbari lazy<article>{children}</article></section>}));
+/* v1.2.28 · C5 (IDEA-407/408) · /page/herbari obri l'Espai de Treball de l'Herbari, que hi munta el llibre de l'Herbari. */
+vi.mock('../patrimoni/EspaiHerbariSection.jsx',()=>({default:({children})=><section>Visor herbari lazy<article>{children}</article></section>}));
 vi.mock('../text/AparadorFediversity.jsx',()=>({default:()=><section>Demostrador real Karpathy lazy</section>}));
 vi.mock('../../app/contexts/ProveidorProjeccionsCataleg.jsx',()=>({default:({children})=><>{children}</>}));
 import PageDetailSection from'./PageDetailSection.jsx';

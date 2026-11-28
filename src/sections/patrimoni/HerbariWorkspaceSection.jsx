@@ -6,7 +6,10 @@ import { usePublicadorsRegistrats } from '../../hooks/usePublicadorsRegistrats.j
 import { useSEO } from '../../hooks/useSEO';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { useSessioOpcional } from '../../app/contexts/SessionContext.jsx';
-import { useRouter } from '../../app/contexts/RouterContext.jsx';
+import { Link, useRouter } from '../../app/contexts/RouterContext.jsx';
+import { llibresDelBancDeLlavors } from '../../data/patrimoni/bancLlavors.js';
+import { varietatsDeLaFitxaHerbari } from '../../data/patrimoni/baseUniversalEspecies.js';
+import { textosBibliotecaAgricola } from './i18nBibliotecaAgricola.js';
 import { resolRutaCataleg } from '../../data/patrimoni/catalegsMultipoble.js';
 import TextSection from '../text/TextSection';
 import FitxaHerbari from './FitxaHerbari.jsx';
@@ -47,6 +50,29 @@ function PaginaPresentacioHerbari({ item, onClose, children }) {
       </div>
       {children}
     </UniversalPage>
+  );
+}
+
+/* IDEA-407/408 (v1.2.28 · C5) · Una de les 4 espècies compartides de la Base Universal (alfàbega, julivert, olivera i
+   panís) porta a les seues varietats del Llibre «Banc de Llavors», pel camí canònic de cada fitxa. Les altres 113, res. */
+function VarietatsAlBancDeLlavors({ idFitxa, llengua }) {
+  const varietats = useMemo(() => {
+    const ids = varietatsDeLaFitxaHerbari(idFitxa);
+    if (!ids.length) return [];
+    const fitxes = llibresDelBancDeLlavors().flatMap(llibre => llibre.items.filter(item => item !== llibre.presentacio));
+    return ids.map(id => fitxes.find(fitxa => fitxa.id === id)).filter(Boolean);
+  }, [idFitxa]);
+  if (!varietats.length) return null;
+  const titol = textosBibliotecaAgricola(llengua).varietatsAlBanc;
+  return (
+    <section className="sdp-cataleg-workspace__fitxa" aria-label={titol}>
+      <h3>{titol}</h3>
+      <ul>
+        {varietats.map(fitxa => (
+          <li key={fitxa.id}><Link to={fitxa.href}><span lang="ca">{fitxa.nom}</span></Link> (<i>{fitxa.nomCientific}</i>)</li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -153,6 +179,7 @@ export default function HerbariWorkspaceSection({
           return (
             <PaginaFitxaHerbari key={item.id} item={item} textos={textos} onClose={onClose}>
               {fitxa(item)}
+              <VarietatsAlBancDeLlavors idFitxa={item.id} llengua={language} />
               {children}
             </PaginaFitxaHerbari>
           );

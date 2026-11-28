@@ -11,7 +11,9 @@ import { presentacioDeLaFont } from '../../data/patrimoni/catalegsMultipoble.js'
 import { useSessioOpcional } from '../../app/contexts/SessionContext.jsx';
 import { useLaminesBotaniquesNode0 } from './useLaminesBotaniquesNode0.js';
 import { useEstudiUniversitariLlavors } from './useEstudiUniversitariLlavors.js';
-import { useRouter } from '../../app/contexts/RouterContext';
+import { Link, useNavigate, useRouter } from '../../app/contexts/RouterContext';
+import { ESPECIES_HERBARI_LA_TORRE_117 } from '../../data/patrimoni/herbariLaTorre117.js';
+import { baseUniversalEspecies, fitxaHerbariDeLaVarietat } from '../../data/patrimoni/baseUniversalEspecies.js';
 import { useUIActions, useUIStateOpcional } from '../../app/contexts/UIContext';
 import TextSection from '../text/TextSection';
 import { Fitxa, FitxaDeLaFont } from './BancLlavorsSection.jsx';
@@ -22,9 +24,16 @@ import { textosPatrimoniA11y } from './i18nPatrimoniA11y.js';
 import { traductorPatrimoni } from './textosPatrimoni.js';
 
 const CalendariAgricolaLlavorsView = lazy(() => import('./CalendariAgricolaLlavorsView.jsx'));
+/* IDEA-407/408 (v1.2.28 · C5) · L'Herbari és el primer Llibre de l'Espai de Treball: el seu tros només es baixa quan
+   el llibre és l'actiu (/page/herbari). */
+const HerbariWorkspaceSection = lazy(() => import('./HerbariWorkspaceSection.jsx'));
 const PouDeLaNeuAnatomiaCard = lazy(() => import('../../components/patrimoni/PouDeLaNeuAnatomiaCard.jsx'));
 
+/* IDEA-407/408 (v1.2.28 · C5) · L'Espai de Treball únic de l'Herbari: l'Herbari de La Torre i el Banc de Llavors són
+   dos Llibres del mateix espai (amb el Calendari i el Pou de la Neu), sobre la Base Universal de 147 espècies
+   (baseUniversalEspecies.js). Cada llibre de catàleg conserva el seu camí: /page/herbari i /page/banc-de-llavors. */
 const LLIBRES_IDS = Object.freeze([
+  { id: 'herbari', emoji: '🌿', clauText: 'llibreHerbari', ruta: '/page/herbari' },
   { id: 'llavors', emoji: '🌱', clauText: 'llibreLlavors' },
   { id: 'calendari', emoji: '🍅', clauText: 'llibreCalendari' },
   { id: 'anatomia', emoji: '🧊', clauText: 'llibreAnatomia' }
@@ -49,10 +58,31 @@ function useConsultaDelRouter() {
    la pestanya (`llibreLlavors`, una funció del total) no porta cap xifra escrita a mà. */
 export const TOTAL_FITXES_BANC_LLAVORS = FONTS_BANC_LLAVORS.reduce((suma, font) => suma + entradesDelCataleg(font.id).length, 0);
 
-/* El rètol d'un llibre: una cadena, o una funció del total de fitxes. */
+/* El rètol d'un llibre: una cadena, o una funció del total de fitxes (les de l'Herbari per al seu llibre). */
 export function rotolDelLlibre(txBib, clauText) {
   const rotol = txBib?.[clauText];
-  return typeof rotol === 'function' ? rotol(TOTAL_FITXES_BANC_LLAVORS) : rotol;
+  if (typeof rotol !== 'function') return rotol;
+  return rotol(clauText === 'llibreHerbari' ? ESPECIES_HERBARI_LA_TORRE_117.length : TOTAL_FITXES_BANC_LLAVORS);
+}
+
+/* El camí d'un llibre de l'Espai quan la persona hi passa des d'un altre camí: l'Herbari, al seu; el Banc i els seus
+   llibres germans, al del Banc (amb ?llibre= per al Calendari i el Pou de la Neu, que no tenen camí propi). */
+function camiDelLlibre(id) {
+  const llibre = LLIBRES_IDS.find((l) => l.id === id);
+  if (llibre?.ruta) return llibre.ruta;
+  return id === 'llavors' ? '/page/banc-de-llavors' : `/page/banc-de-llavors?llibre=${encodeURIComponent(id)}`;
+}
+
+/* La pestanya que ha de rebre el focus després de canviar de camí: el canvi remunta l'espai (una clau per pàgina a
+   PageDetailSection) i, sense això, el focus cauria al <main>. Viu al mòdul, no a l'emmagatzematge. */
+let pestanyaPerEnfocar = null;
+
+function useNavegaSegur() {
+  try {
+    return useNavigate();
+  } catch {
+    return null;
+  }
 }
 
 /* v1.2.22 · Gauntlet R2 (M4-04) · Els elements del Workspace, purs (la prova els passa per filterWorkspaceItems). La cerca
@@ -81,7 +111,8 @@ export function elementsDelBancDeLlavors(cataleg = null, etiquetaLamina = '') {
 
 function llibreDeConsulta(search, defecte = 'llavors') {
   const valor = new URLSearchParams(search || '').get('llibre');
-  return LLIBRES_IDS.some((l) => l.id === valor) ? valor : defecte;
+  /* L'Herbari no s'obri amb ?llibre=: té el seu camí (/page/herbari). */
+  return LLIBRES_IDS.some((l) => l.id === valor && !l.ruta) ? valor : defecte;
 }
 
 function PontSeleccioVarietat({ varietatId, itemActualId, onTriaItem, onConsumit }) {
@@ -165,6 +196,20 @@ function PaginaPresentacioLlibreLlavors({ item, tr, language, onClose, children 
   );
 }
 
+/* IDEA-407/408 (v1.2.28 · C5) · Una varietat d'una de les 4 espècies compartides (alfàbega, julivert, olivera i panís)
+   porta a la fitxa de la seua espècie a l'Herbari, dins del mateix Espai de Treball. Les altres no pinten res. */
+function EspecieALHerbari({ idVarietat, titol }) {
+  const idHerbari = fitxaHerbariDeLaVarietat(idVarietat);
+  const fitxa = idHerbari ? ESPECIES_HERBARI_LA_TORRE_117.find((e) => e.id === idHerbari) : null;
+  if (!fitxa) return null;
+  return (
+    <section className="sdp-cataleg-workspace__fitxa" aria-label={titol}>
+      <h3>{titol}</h3>
+      <p><Link to={`/page/herbari/${encodeURIComponent(fitxa.id)}`}><span lang="ca">{fitxa.nomValencia}</span> (<i>{fitxa.nomCientific}</i>)</Link></p>
+    </section>
+  );
+}
+
 /* INT-3 · La font literal continua visible mentre es carrega l’estudi. Cada resposta pertany a la selecció. */
 export function FitxaLlavorsUniversitaria(props) {
   const dades = useEstudiUniversitariLlavors(props.entrada?.id);
@@ -191,7 +236,28 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
   const [varietatPendent, setVarietatPendent] = useState(null);
   const arrelRef = useRef(null);
   const tablistRef = useRef(null);
+  const navega = useNavegaSegur();
+  const base = baseUniversalEspecies();
   useFullDiferit(arrelRef, 'workspace-llibres', cssWorkspaceLlibres);
+
+  useEffect(() => {
+    if (pestanyaPerEnfocar !== llibreActiu) return;
+    pestanyaPerEnfocar = null;
+    tablistRef.current?.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+  }, [llibreActiu]);
+
+  /* Activar un llibre: dins del mateix camí, el canvi és local (com sempre); entre l'Herbari i el Banc, el llibre
+     nou porta el seu camí i la seua pàgina, de manera que la URL diu sempre quin llibre és obert. */
+  const activaLlibre = (id) => {
+    const alCamiDeLHerbari = llibreActiu === 'herbari';
+    const creuaCami = navega && id !== llibreActiu && (id === 'herbari' || alCamiDeLHerbari);
+    if (!creuaCami) {
+      setLlibreActiu(id);
+      return;
+    }
+    pestanyaPerEnfocar = id;
+    navega(camiDelLlibre(id));
+  };
 
   useEffect(() => {
     setTabFocusId(llibreActiu);
@@ -260,7 +326,7 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
               tabIndex={ambStop ? 0 : -1}
               className="sdp-workspace-llibres__tab"
               onFocus={() => setTabFocusId(llibre.id)}
-              onClick={() => setLlibreActiu(llibre.id)}
+              onClick={() => activaLlibre(llibre.id)}
             >
               <span className="sdp-fitxa-emoji-xl" aria-hidden="true">{llibre.emoji}</span>
               <span>{rotolDelLlibre(txBib, llibre.clauText)}</span>
@@ -268,6 +334,9 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
           );
         })}
       </div>
+      <p className="sdp-workspace-llibres__base">
+        {txBib.baseUniversal({ total: base.total, herbari: base.totalHerbari, banc: base.totalBanc, compartides: base.compartides.length })}
+      </p>
 
       <div
         id={`${baseId}-panel-${llibreActiu}`}
@@ -275,6 +344,14 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
         aria-labelledby={`${baseId}-tab-${llibreActiu}`}
         className="sdp-workspace-llibres__cos"
       >
+        {llibreActiu === 'herbari' ? (
+          <Suspense fallback={<p role="status">{txBib.carregantHerbari}</p>}>
+            <HerbariWorkspaceSection page={page} accioPrincipal={accioPrincipal} itemSlug={itemSlug} sincronitzaRuta={sincronitzaRuta}>
+              {children}
+            </HerbariWorkspaceSection>
+          </Suspense>
+        ) : null}
+
         {llibreActiu === 'llavors' ? (
           <CatalegWorkspace
             id="banc-llavors-p069"
@@ -341,6 +418,7 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
                         llengua={language}
                       />
                     </div>
+                    <EspecieALHerbari idVarietat={entrada.id} titol={txBib.especieALHerbari} />
                     <section className="sdp-cataleg-workspace__font" key={item.font.id}>
                       <h3>{item.font.autoria}</h3>
                       <FitxaDeLaFont font={item.font} tr={tr} llengua={language} />

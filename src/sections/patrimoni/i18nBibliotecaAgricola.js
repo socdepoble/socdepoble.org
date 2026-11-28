@@ -17,6 +17,11 @@ export function codiLlenguaBibliotecaAgricola(language = 'ca') {
 
 const DICCIONARI_BIBLIOTECA_AGRICOLA = Object.freeze({
   ca: Object.freeze({
+    llibreHerbari: (n) => `Herbari de La Torre (${n} fitxes)`,
+    baseUniversal: ({ total, herbari, banc, compartides }) => `Espai de Treball de l’Herbari · ${total} espècies úniques: ${herbari} de l’Herbari i ${banc} del Banc de Llavors (${compartides} compartides).`,
+    varietatsAlBanc: 'Varietats d’esta espècie al Banc de Llavors',
+    especieALHerbari: 'Esta espècie a l’Herbari de La Torre',
+    carregantHerbari: 'Carregant l’Herbari de La Torre…',
     llibreLlavors: (n) => `Catàleg del Banc de Llavors (${n} fitxes)`,
     llibreCalendari: 'Calendari Agrícola i Tomaques',
     llibreAnatomia: 'Anatomia Rural · Pou de la Neu 3D',
@@ -76,6 +81,11 @@ const DICCIONARI_BIBLIOTECA_AGRICOLA = Object.freeze({
     alergensPendent: 'Declaració específica dels 14 al·lèrgens pendent de consolidació i validació humana.',
   }),
   es: Object.freeze({
+    llibreHerbari: (n) => `Herbario de La Torre (${n} fichas)`,
+    baseUniversal: ({ total, herbari, banc, compartides }) => `Espacio de Trabajo del Herbario · ${total} especies únicas: ${herbari} del Herbario y ${banc} del Banco de Semillas (${compartides} compartidas).`,
+    varietatsAlBanc: 'Variedades de esta especie en el Banco de Semillas',
+    especieALHerbari: 'Esta especie en el Herbario de La Torre',
+    carregantHerbari: 'Cargando el Herbario de La Torre…',
     llibreLlavors: (n) => `Catálogo del Banco de Semillas (${n} fichas)`,
     llibreCalendari: 'Calendario Agrícola y Tomates',
     llibreAnatomia: 'Anatomía Rural · Pozo de Nieve 3D',
@@ -135,6 +145,11 @@ const DICCIONARI_BIBLIOTECA_AGRICOLA = Object.freeze({
     alergensPendent: 'Declaración específica de los 14 alérgenos pendiente de consolidación y validación humana.',
   }),
   en: Object.freeze({
+    llibreHerbari: (n) => `La Torre Herbarium (${n} records)`,
+    baseUniversal: ({ total, herbari, banc, compartides }) => `Herbarium Workspace · ${total} unique species: ${herbari} from the Herbarium and ${banc} from the Seed Bank (${compartides} shared).`,
+    varietatsAlBanc: 'Varieties of this species in the Seed Bank',
+    especieALHerbari: 'This species in the La Torre Herbarium',
+    carregantHerbari: 'Loading the La Torre Herbarium…',
     llibreLlavors: (n) => `Seed Bank Catalogue (${n} records)`,
     llibreCalendari: 'Agricultural Calendar & Tomatoes',
     llibreAnatomia: 'Rural Anatomy · 3D Icehouse',
@@ -194,6 +209,11 @@ const DICCIONARI_BIBLIOTECA_AGRICOLA = Object.freeze({
     alergensPendent: 'Specific declaration of the 14 allergens pending consolidation and human validation.',
   }),
   eu: Object.freeze({
+    llibreHerbari: (n) => `La Torreko Herbarioa (${n} fitxa)`,
+    baseUniversal: ({ total, herbari, banc, compartides }) => `Herbarioaren lan-eremua · ${total} espezie bakar: ${herbari} Herbariotik eta ${banc} Hazi Bankutik (${compartides} partekatuak).`,
+    varietatsAlBanc: 'Espezie honen barietateak Hazi Bankuan',
+    especieALHerbari: 'Espezie hau La Torreko Herbarioan',
+    carregantHerbari: 'La Torreko Herbarioa kargatzen…',
     llibreLlavors: (n) => `Hazi Bankuaren Katalogoa (${n} fitxa)`,
     llibreCalendari: 'Nekazaritza Egutegia eta Tomateak',
     llibreAnatomia: 'Landa Anatomia · 3D Elurzuloa',
@@ -253,6 +273,11 @@ const DICCIONARI_BIBLIOTECA_AGRICOLA = Object.freeze({
     alergensPendent: '14 alergenoen adierazpen espezifikoa bateratzearen eta giza balioztatzearen zain.',
   }),
   gl: Object.freeze({
+    llibreHerbari: (n) => `Herbario de La Torre (${n} fichas)`,
+    baseUniversal: ({ total, herbari, banc, compartides }) => `Espazo de Traballo do Herbario · ${total} especies únicas: ${herbari} do Herbario e ${banc} do Banco de Sementes (${compartides} compartidas).`,
+    varietatsAlBanc: 'Variedades desta especie no Banco de Sementes',
+    especieALHerbari: 'Esta especie no Herbario de La Torre',
+    carregantHerbari: 'Cargando o Herbario de La Torre…',
     llibreLlavors: (n) => `Catálogo do Banco de Sementes (${n} fichas)`,
     llibreCalendari: 'Calendario Agrícola e Tomates',
     llibreAnatomia: 'Anatomía Rural · Pozo da Neve 3D',

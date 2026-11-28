@@ -34,7 +34,8 @@ const PublicarMapaExempleShowcase = lazyRoute(() => import('./PublicarMapaShowca
    ruta, amb «Recarrega l’aplicació»; un accessori (l'aparador, la guia, el panell de traspàs, la targeta
    del WhatsApp) va dins de BarreraDelTrosAccessori i, si no arriba, la pàgina es queda sense ell. */
 const WORKSPACES_PATRIMONI = {
-  herbari: lazyRoute(() => import('../patrimoni/HerbariWorkspaceSection.jsx')),
+  /* IDEA-407/408 (v1.2.28 · C5) · L'Herbari i el Banc de Llavors són dos Llibres del mateix Espai de Treball. */
+  herbari: lazyRoute(() => import('../patrimoni/EspaiHerbariSection.jsx')),
   'banc-de-llavors': lazyRoute(() => import('../patrimoni/BancLlavorsWorkspaceSection.jsx')),
   'arbres-monumentals': lazyRoute(() => import('../patrimoni/NaturaPatrimoniWorkspaceSection.jsx')),
   receptes: lazyRoute(() => import('../patrimoni/ReceptesWorkspaceSection.jsx'))

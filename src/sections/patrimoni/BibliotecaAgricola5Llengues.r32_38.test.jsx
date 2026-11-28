@@ -90,7 +90,7 @@ describe('Onada R32.38 · Lot 02 · Biblioteca Agrícola i Calendari Agrícola e
     }
   );
 
-  test('BancLlavorsWorkspaceSection traduïx els 3 llibres en les 5 llengües i aplica roving tabindex amb ArrowRight/ArrowLeft/Home/End', () => {
+  test('BancLlavorsWorkspaceSection traduïx els 4 llibres de l’Espai de l’Herbari en les 5 llengües i aplica roving tabindex amb ArrowRight/ArrowLeft/Home/End', () => {
     ui.language = 'eu';
     const txEu = textosBibliotecaAgricola('eu');
     render(
@@ -99,26 +99,32 @@ describe('Onada R32.38 · Lot 02 · Biblioteca Agrícola i Calendari Agrícola e
       </MemoryRouter>
     );
 
+    /* v1.2.28 · C5 (IDEA-407/408) · L'Herbari de La Torre és el primer llibre de l'Espai de Treball; a
+       /page/banc-de-llavors el llibre obert continua sent el Banc de Llavors. */
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((tab) => tab.textContent.trim())).toEqual([
+      `🌿${txEu.llibreHerbari(117)}`,
       `🌱${txEu.llibreLlavors(TOTAL_FITXES)}`,
       `🍅${txEu.llibreCalendari}`,
       `🧊${txEu.llibreAnatomia}`,
     ]);
-    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, 0, -1, -1]);
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
 
-    tabs[0].focus();
-    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(tabs[1]);
-    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, 0, -1]);
-    // Selecció per activació: moure el focus amb fletxa encara no activa el tros diferit
-    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
-
-    fireEvent.keyDown(tabs[1], { key: 'End' });
+    tabs[1].focus();
+    fireEvent.keyDown(tabs[1], { key: 'ArrowRight' });
     expect(document.activeElement).toBe(tabs[2]);
-    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, 0]);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, 0, -1]);
+    // Selecció per activació: moure el focus amb fletxa encara no activa el tros diferit
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
 
-    fireEvent.keyDown(tabs[2], { key: 'Home' });
+    fireEvent.keyDown(tabs[2], { key: 'End' });
+    expect(document.activeElement).toBe(tabs[3]);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, -1, 0]);
+
+    fireEvent.keyDown(tabs[3], { key: 'Home' });
     expect(document.activeElement).toBe(tabs[0]);
+    fireEvent.keyDown(tabs[0], { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(tabs[3]);
   });
 });
