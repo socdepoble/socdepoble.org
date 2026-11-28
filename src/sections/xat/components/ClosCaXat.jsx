@@ -3,9 +3,11 @@
  * (IDEA-327 v2 · Onada R32.46): un AppGridShell amb el rail esquerre simplificat,
  * sense fila superior «⚙️ Menú» ni icones separades `[|>]` / `[<|]`.
  *
- *   · Capçalera clicable unificada (`BotoTitolSeccioXat`): `[Icona + Nom de la secció activa + ▸]`
- *     (`💬 Xats ▸`, `👥 Comunitats ▸`, `📞 Telefonades ▸`, `🖼️ Contingut multimèdia ▸`),
+ *   · Capçalera clicable unificada (`BotoTitolSeccioXat`): `[Nom de la secció activa + ▸]`
+ *     (`Xats ▸`, `Comunitats ▸`, `Telefonades ▸`, `Contingut multimèdia ▸`),
  *     que desplega el menú lateral cap a la dreta i el torna a plegar (`◂` obert).
+ *     v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · Sense icona: el rail ja
+ *     pinta la mateixa al costat, i la paraula sola no la duplica mai.
  *   · Fila explícita «⚙️ Ajustos del xat» en les 5 llengües dins del menú lateral,
  *     que obri `FullAjustos`.
  *   · Peu esquerre amb l'avatar i nom de la identitat activa (`Javi`, `Sóc de Poble`,
@@ -720,7 +722,10 @@ function SeccioRail({ etiqueta, obert, actual = false, onAlterna, t, children })
 
 /* ───────────── Capçalera clicable amb nom de secció i fletxa `▸` / `◂` ───────────── */
 
-export function BotoTitolSeccioXat({ titol, etiqueta, icona: Icona = MessageCircle }) {
+/* v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · Només la paraula i la fletxa: la icona
+   taronja duplicava, pegada, la del rail («💬 💬 Xats»). La fletxa es queda, és l'únic senyal visible
+   que el títol desplega el rail (aria-expanded ho diu al lector). */
+export function BotoTitolSeccioXat({ titol, etiqueta }) {
   const { mida, panellObert, setPanellObert } = useAppGrid();
   const closcaCtx = useContext(ClosCaXatContext);
   const ref = useRef(null);
@@ -784,7 +789,6 @@ export function BotoTitolSeccioXat({ titol, etiqueta, icona: Icona = MessageCirc
       data-obri-columna=""
       onClick={alterna}
     >
-      {Icona ? <Icona size={24} aria-hidden="true" focusable="false" /> : null}
       <span className="app-grid-col-header__titol">{textVisible}</span>
       <span className="sdp-xat-titol-seccio__fletxa" aria-hidden="true">{obert ? '◂' : '▸'}</span>
     </button>
@@ -792,6 +796,6 @@ export function BotoTitolSeccioXat({ titol, etiqueta, icona: Icona = MessageCirc
 }
 
 /** Àlies de compatibilitat per a consumidors interns dels tests del Xat. */
-export function BotoObriRail({ etiqueta, titol, icona = MessageCircle }) {
-  return <BotoTitolSeccioXat titol={titol ?? etiqueta} icona={icona} />;
+export function BotoObriRail({ etiqueta, titol }) {
+  return <BotoTitolSeccioXat titol={titol ?? etiqueta} />;
 }

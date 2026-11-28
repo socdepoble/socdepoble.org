@@ -115,22 +115,31 @@ test.each(ICONES_ACTIVES)('T62b · %s pinta la icona amb --sdp-crom-seleccio-tex
 });
 
 /* ── T62b · Marcador blanc de 3px (decisió del Mestre, 260928) ──
-   A la cel·la activa de C1 i de C2, un pseudo-element a l'inici de línia
-   amb el token de text de la selecció: l'estat no depén només del color
-   (WCAG 1.4.1). No pot desplaçar res: la regla de la cel·la activa només
-   guanya `position: relative`, i ni ella ni el marcador toquen coixí,
-   marge, amplària de la cel·la ni vora; cap ombra. */
-const MARCADORS = [
+   A la cel·la activa de C1 i de C2, un pseudo-element amb el token de text
+   de la selecció: l'estat no depén només del color (WCAG 1.4.1). No pot
+   desplaçar res: la regla de la cel·la activa només guanya
+   `position: relative`, i ni ella ni el marcador toquen coixí, marge,
+   amplària de la cel·la ni vora; cap ombra.
+   v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · A C1 (la fila
+   desplegada) continua a l'inici de línia. A C2 (el quadrat del rail plegat)
+   la barra lateral de la vora de fora (-2px) feia una franja blanca entre la
+   barra principal i el blau, com si al quadrat li faltaren 4–5 px: ara és un
+   traç de 3px centrat davall de la icona, dins del blau, que no toca cap
+   paret. Coherent a tots els rails plegats (Xat i UniversalWorkspace). */
+const MARCADORS_FILA = [
   { nom: 'C1', cella: '.sdp-workspace-nav-item[aria-current="page"]', inici: '0' },
-  { nom: 'C2', cella: '.sdp-workspace-rail__boto[aria-current="page"]', inici: '-2px' },
-  { nom: 'C2 documents', cella: '.sdp-workspace-rail--documents .sdp-workspace-rail__boto[aria-current="true"]', inici: '-2px' },
 ];
+const MARCADORS_RAIL = [
+  { nom: 'C2', cella: '.sdp-workspace-rail__boto[aria-current="page"]' },
+  { nom: 'C2 documents', cella: '.sdp-workspace-rail--documents .sdp-workspace-rail__boto[aria-current="true"]' },
+];
+const MARCADORS = [...MARCADORS_FILA, ...MARCADORS_RAIL];
 /* La cel·la no pot canviar res que moga el contingut; el marcador, que és
    absolut, pot tindre la seua amplària, però cap coixí, marge, vora ni ombra. */
 const NO_DESPLACEN = /^(padding|padding-[\w-]+|margin|margin-[\w-]+|width|min-width|max-width|inline-size|border|border-width|border-[\w-]*-width|gap|box-shadow|display)$/;
 const NO_AL_MARCADOR = /^(padding|padding-[\w-]+|margin|margin-[\w-]+|border|border-[\w-]+|box-shadow|outline)$/;
 
-test.each(MARCADORS)('T62b · $nom · la cel·la activa porta el marcador blanc de 3px a l’inici de línia', ({ cella, inici }) => {
+test.each(MARCADORS_FILA)('T62b · $nom · la cel·la activa porta el marcador blanc de 3px a l’inici de línia', ({ cella, inici }) => {
   const marcador = regles(modules).filter((r) => r.selectors.includes(`${cella}::before`)).map((r) => r.cos);
   expect(marcador.length, `falta ${cella}::before`).toBeGreaterThan(0);
   const cos = marcador.join(';');
@@ -140,6 +149,28 @@ test.each(MARCADORS)('T62b · $nom · la cel·la activa porta el marcador blanc 
   expect(declara(cos, 'inset-inline-start', inici)).toBe(true);
   expect(declara(cos, 'inset-block', inici)).toBe(true);
   expect(declara(cos, 'background', 'var(--sdp-crom-seleccio-text)')).toBe(true);
+  expect(cos).not.toMatch(/box-shadow|--sdp-accent|--sdp-crom-actiu/);
+  const base = regles(modules).filter((r) => r.selectors.includes(cella)).map((r) => r.cos);
+  expect(base.some((c) => declara(c, 'position', 'relative')), `${cella} { position: relative }`).toBe(true);
+});
+
+test.each(MARCADORS_RAIL)('C8-a · $nom · el quadrat actiu va de paret a paret: el marcador és un traç blanc de 3px davall de la icona, dins del blau', ({ cella }) => {
+  const marcador = regles(modules).filter((r) => r.selectors.includes(`${cella}::before`)).map((r) => r.cos);
+  expect(marcador.length, `falta ${cella}::before`).toBeGreaterThan(0);
+  const cos = marcador.join(';');
+  expect(declara(cos, 'content', "''")).toBe(true);
+  expect(declara(cos, 'position', 'absolute')).toBe(true);
+  expect(declara(cos, 'background', 'var(--sdp-crom-seleccio-text)')).toBe(true);
+  /* Un traç, no una barra: 3px d'alt, centrat (24px, la icona) i a 4px del fons de la cel·la. */
+  expect(declara(cos, 'block-size', '3px')).toBe(true);
+  expect(declara(cos, 'inset-inline', 'calc(50% - var(--sdp-space-3))')).toBe(true);
+  expect(declara(cos, 'inset-block-end', 'var(--sdp-space-1)')).toBe(true);
+  /* Cap paret: ni barra a l'inici de línia ni cap desplaçament negatiu cap a la vora de fora. */
+  const props = declaracions(cos).map(([p]) => p);
+  expect(props).not.toContain('inset-inline-start');
+  expect(props).not.toContain('inset-block');
+  expect(props).not.toContain('inline-size');
+  expect(cos).not.toMatch(/:\s*-\d|calc\(\s*-/);
   expect(cos).not.toMatch(/box-shadow|--sdp-accent|--sdp-crom-actiu/);
   const base = regles(modules).filter((r) => r.selectors.includes(cella)).map((r) => r.cos);
   expect(base.some((c) => declara(c, 'position', 'relative')), `${cella} { position: relative }`).toBe(true);
@@ -336,7 +367,10 @@ const COMENTARIS = [
   { on: 'tokens.css · marcador i columna', text: BLOC_SELECCIO, tema: CLAR, a: '--sdp-crom-seleccio-text', b: NAV, diu: '11,20:1' },
   { on: 'tokens.css · marcador i rail', text: BLOC_SELECCIO, tema: CLAR, a: '--sdp-crom-seleccio-text', b: RAIL, diu: '16,10:1' },
   { on: 'modules.css · marcador C1', text: BLOC_MARCADOR, tema: CLAR, a: '--sdp-crom-seleccio-text', b: NAV, diu: '11,20:1' },
-  { on: 'modules.css · marcador C2', text: BLOC_MARCADOR_RAIL, tema: CLAR, a: '--sdp-crom-seleccio-text', b: RAIL, diu: '16,10:1' },
+  /* v1.2.28 · C8-a (IDEA-419) · El traç de C2 viu dins del blau: el seu parell és el de la cel·la, i el
+     blau contra el rail (2,24:1, per davall de 3:1) és el motiu de conservar-lo (WCAG 1.4.1 i 1.4.11). */
+  { on: 'modules.css · marcador C2', text: BLOC_MARCADOR_RAIL, tema: CLAR, a: '--sdp-crom-seleccio-text', b: '--sdp-crom-seleccio-fons', diu: '7,20:1' },
+  { on: 'modules.css · marcador C2 (per què)', text: BLOC_MARCADOR_RAIL, tema: CLAR, a: '--sdp-crom-seleccio-fons', b: RAIL, diu: '2,24:1' },
   { on: 'mostrari · marcador sobre la cel·la', text: filaDe(especimen, 'Marcador blanc sobre blau 600'), tema: CLAR, a: '--sdp-crom-seleccio-text', b: '--sdp-crom-seleccio-fons', diu: '7,20:1' },
   { on: 'mostrari · marcador i columna', text: filaDe(especimen, 'Marcador blanc contra la columna (grafit 700)'), tema: CLAR, a: '--sdp-crom-seleccio-text', b: NAV, diu: '11,20:1' },
   { on: 'mostrari · marcador i rail', text: filaDe(especimen, 'Marcador blanc contra el rail plegat (carbó 800)'), tema: CLAR, a: '--sdp-crom-seleccio-text', b: RAIL, diu: '16,10:1' },

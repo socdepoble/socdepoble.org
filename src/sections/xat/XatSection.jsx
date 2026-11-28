@@ -80,7 +80,7 @@
  * missatgeria.
  */
 import { Component, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Archive, ArrowLeft, CircleX, MessageCircle, Plus, Search, Users, X } from 'lucide-react';
+import { Archive, ArrowLeft, CircleX, MessageCircle, Plus, Search, X } from 'lucide-react';
 import { useLocation, useNavigate, useParams, useSearchParams } from '../../app/contexts/RouterContext';
 import NotFoundPage from '../../pages/NotFoundPage';
 import AppGridColumn from '../../components/layout/AppGridColumn.jsx';
@@ -2022,7 +2022,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
             <button ref={tornaFitxaRef} type="button" className="sdp-xat-icona" onClick={tornaDeLaComunitat} aria-label={etiquetaTornaConverses} title={etiquetaTornaConverses}>
               <ArrowLeft size={24} aria-hidden="true" focusable="false" />
             </button>
-            <BotoTitolSeccioXat titol={t('section.xat.comunitats.titol', 'Comunitats')} icona={Users} />
+            <BotoTitolSeccioXat titol={t('section.xat.comunitats.titol', 'Comunitats')} />
           </>
         )}
       />
@@ -2044,7 +2044,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
             >
               <ArrowLeft size={24} aria-hidden="true" focusable="false" />
             </button>
-            <BotoTitolSeccioXat titol={t(TEXTOS_ARXIVA.safata[0], TEXTOS_ARXIVA.safata[1])} icona={Archive} />
+            <BotoTitolSeccioXat titol={t(TEXTOS_ARXIVA.safata[0], TEXTOS_ARXIVA.safata[1])} />
           </>
         )}
       />
@@ -2081,7 +2081,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
         onObriFil={obriFilDeLaVista}
         onObriComunitat={obriComunitatDeLaVista}
         onNova={() => showToast(t('section.xat.vista.comunitats.nova', "Les comunitats naixen de la Pàgina Universal d'una entitat o d'un poble: obri la seua pàgina i prem «Comentar»."), 'info')}
-        esquerra={<BotoTitolSeccioXat titol={titolVista || t('section.xat.rail.comunitats', 'Comunitats')} icona={Users} />}
+        esquerra={<BotoTitolSeccioXat titol={titolVista || t('section.xat.rail.comunitats', 'Comunitats')} />}
         carregant={status !== 'ready' && !threads.length}
         locale={locale}
         t={t}
@@ -2093,7 +2093,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
       <MultimediaDeLaClosca
         titol={titolVista}
         icona={entradaVista.Icona}
-        esquerra={<BotoTitolSeccioXat titol={titolVista} icona={entradaVista.Icona} />}
+        esquerra={<BotoTitolSeccioXat titol={titolVista} />}
         fils={threads}
         missatgesPerFil={getThreadMessages}
         configAdjunts={externalConfig}
@@ -2108,7 +2108,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
       <DestacatsDeLaClosca
         titol={titolVista}
         icona={entradaVista.Icona}
-        esquerra={<BotoTitolSeccioXat titol={titolVista} icona={entradaVista.Icona} />}
+        esquerra={<BotoTitolSeccioXat titol={titolVista} />}
         fils={threads}
         missatgesPerFil={getThreadMessages}
         missatgesDestacats={missatgesDestacats}
@@ -2131,7 +2131,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
         {...textos}
         titol={titolVista}
         icona={entradaVista.Icona}
-        esquerra={<BotoTitolSeccioXat titol={titolVista} icona={entradaVista.Icona} />}
+        esquerra={<BotoTitolSeccioXat titol={titolVista} />}
         onEnConstruccio={() => showToast(avisInert, 'info')}
         t={t}
       />
@@ -2409,7 +2409,7 @@ function CapcaleraLlista({
   return (
     <AppGridColumn
       esDark={true}
-      esquerra={<BotoTitolSeccioXat titol={titol} icona={MessageCircle} />}
+      esquerra={<BotoTitolSeccioXat titol={titol} />}
     >
       <button
         ref={refLupa}

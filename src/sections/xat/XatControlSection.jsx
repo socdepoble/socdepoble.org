@@ -100,14 +100,13 @@ export default function XatControlSection() {
     description: t('section.xatcontrol.subtitle')
   });
 
-  /* La capçalera de la columna porta el mateix dibuix que l'entrada del rail
-     que hi ha dut (CircleDashed, «Novetats»): el que toques és el que s'obri
-     (ordre del Mestre, 260927). */
+  /* v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · La capçalera de la columna és
+     només la paraula: cap capçalera de la 2a columna del Xat duplica la icona del rail. */
   const middleColumn = (
     <aside className="sdp-workspace-column" aria-label={titol}>
       <AppGridColumn
         esDark={true}
-        esquerra={<BotoTitolSeccioXat titol={titol} icona={CircleDashed} />}
+        esquerra={<BotoTitolSeccioXat titol={titol} />}
       />
       <FilaSegona />
       <div className="sdp-workspace-column__body">

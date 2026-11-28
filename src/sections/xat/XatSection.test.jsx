@@ -2675,20 +2675,19 @@ test('en mode estret primer es veu la llista i, amb conversa, la conversa', asyn
   expect(screen.getByRole('button', { name: 'Torna a la llista' })).toBeTruthy();
 });
 
-/* El que toques és el que s'obri (ordre del Mestre, 260927): la capçalera de
-   la columna central del Control porta el mateix dibuix que l'entrada que hi
-   duia, i no la roda de configuració. D16: «Novetats» ja no és al rail (la
-   targeta «Ajustos del xat» del Panell de Control porta el mateix dibuix); la
-   capçalera conserva la icona de l'entrada, que ENTRADES_RAIL conserva amagada. */
-test('la capçalera del Control del xat porta la icona de «Novetats» (CircleDashed), que ja no és al rail', () => {
+/* D16: «Novetats» ja no és al rail (la targeta «Ajustos del xat» del Panell de
+   Control porta el seu dibuix). v1.2.28 · C8-a (IDEA-419, ordre del Mestre
+   261128_0233) · Cap capçalera de la 2a columna del Xat porta icona: la del
+   Control del xat, tampoc (abans CircleDashed, ordre del 260927), ni la roda. */
+test('la capçalera del Control del xat és només la paraula: ni CircleDashed ni la roda', () => {
   mocks.threadId = null;
   render(<XatControlSection />);
   const rail = document.getElementById('app-grid-sidebar');
   expect(within(rail).queryByRole('button', { name: 'Novetats' })).toBeNull();
   const columna = screen.getByRole('complementary', { name: 'Control del xat' });
-  const capcalera = columna.querySelector('.sdp-xat-titol-seccio svg');
-  expect(capcalera).toBeTruthy();
-  expect(capcalera.getAttribute('class')).toMatch(/circle-dashed/);
+  const titol = columna.querySelector('.sdp-xat-titol-seccio');
+  expect(titol.querySelector('.app-grid-col-header__titol').textContent).toBe('Control del xat');
+  expect(titol.querySelector('svg')).toBeNull();
   expect(columna.querySelector('.app-grid-col-header .lucide-settings')).toBeNull();
 });
 
@@ -2850,7 +2849,10 @@ test.each([
   const columna = screen.getByRole('complementary', { name: titol });
   const capcalera = columna.querySelector('.app-grid-col-header');
   expect(within(capcalera).getByText(titol)).toBeTruthy();
-  expect(capcalera.querySelector(`svg.${icona}`)).toBeTruthy();
+  /* v1.2.28 · C8-a (IDEA-419) · La icona de la vista és al rail (l'entrada activa), no al títol. */
+  expect(capcalera.querySelector(`svg.${icona}`)).toBeNull();
+  expect(capcalera.querySelector('.sdp-xat-titol-seccio svg')).toBeNull();
+  expect(document.getElementById('app-grid-sidebar').querySelector(`svg.${icona}`)).toBeTruthy();
   const cos = within(columna).getByRole('region', { name: 'En construcció' });
   expect(cos.textContent).toContain(avis);
   /* Cap control fa res: aria-disabled i, en prémer-los, el toast. */
@@ -2929,11 +2931,12 @@ test('T5 · ?vista=multimedia: Enllaços amb dades reals, i el botó de la conve
   render(<XatSection />);
   const columna = screen.getByRole('complementary', { name: 'Contingut multimèdia' });
   /* Verificació «xat» (261004) · La fila de títol que munta XatSection, com feia la fila
-     `multimedia` del test.each de 3B abans de T5: el títol i la seua icona (Image de lucide,
-     l'entrada del rail a ClosCaXat), dins del plec del títol i no entre les accions. */
+     `multimedia` del test.each de 3B abans de T5: el títol dins del plec i no entre les accions.
+     v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · Sense la icona (Image de lucide):
+     ja la pinta l'entrada del rail a ClosCaXat. */
   const capcalera = columna.querySelector('.app-grid-col-header');
   expect(capcalera.querySelector('.app-grid-col-header__titol').textContent).toBe('Contingut multimèdia');
-  expect(capcalera.querySelectorAll('.sdp-xat-titol-seccio svg.lucide-image')).toHaveLength(1);
+  expect(capcalera.querySelectorAll('.sdp-xat-titol-seccio svg')).toHaveLength(0);
   expect(capcalera.querySelector('.app-grid-col-header__accions svg.lucide-image')).toBeNull();
   /* Fitxers, per defecte: EstatBuit + Alerta canònics (v1.2.25). */
   expect(within(columna).getByRole('region', { name: 'Fitxers' }).textContent)

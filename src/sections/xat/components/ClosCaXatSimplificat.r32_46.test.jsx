@@ -2,8 +2,9 @@
  * ClosCaXatSimplificat.r32_46.test.jsx — Verificació d'extrem a extrem de
  * IDEA-327 v2 (Ronda G2 · R32.46):
  *   1. Zero botons separats `[|>]` / `[<|]` i zero fila superior «⚙️ Menú» al rail.
- *   2. Capçalera clicable `[Icona + Nom de secció + ▸/◂]` en les 5 llengües
+ *   2. Capçalera clicable `[Nom de secció + ▸/◂]` en les 5 llengües
  *      (`Xats`, `Chats`, `Chats`, `Txatak`, `Chats`), i només `🔍` i `+` a la dreta.
+ *      v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · Sense icona: el rail ja la pinta.
  *   3. Fila explícita «⚙️ Ajustos del xat» (5 llengües) dins del menú lateral
  *      obrint `FullAjustos`.
  *   4. Peu esquerre amb l'avatar i nom de la identitat activa (`Javi`,
@@ -198,6 +199,9 @@ describe('IDEA-327 v2 (R32.46) · ClosCaXat simplificat', () => {
     expect(botoTitol.querySelector('.app-grid-col-header__titol')?.textContent).toBe(titolEsperat);
     expect(botoTitol.querySelector('.sdp-xat-titol-seccio__fletxa')?.textContent).toBe('▸');
     expect(botoTitol.getAttribute('aria-expanded')).toBe('false');
+    /* v1.2.28 · C8-a (IDEA-419) · Només la paraula i la fletxa: cap icona que duplique la del rail. */
+    expect(botoTitol.querySelector('svg')).toBeNull();
+    expect(botoTitol.textContent).toBe(`${titolEsperat}▸`);
 
     /* Desplega cap a la dreta: fletxa passa a `◂` i es veu la fila explícita d'Ajustos del xat. */
     fireEvent.click(botoTitol);

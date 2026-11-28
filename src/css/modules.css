@@ -3877,16 +3877,15 @@ details[open] summary.accordion-header svg:last-child {
   .sdp-xat-nova:focus-visible { outline: 2px solid var(--sdp-crom-focus); outline-offset: 2px; }
   /* P2-CDP-CONTRAST-XAT (v1.2.26, kit G26-4) · El títol clicable «Xats ▸»
      pinta el text en --sdp-crom-text, el blanc: 16,10:1 sobre el Carbó 800
-     de --sdp-workspace-fila1-fons, la fila on viu. La icona va en
-     --sdp-crom-actiu-fons, el taronja del cànon: 5,91:1 sobre el mateix fons
-     (AA, no AAA). L'únic .sdp-xat-obri-rail (BotoObriRail, ClosCaXat.jsx)
-     també porta .sdp-xat-titol-seccio, i el text li ve de la regla d'eixa
-     classe: la regla de color pròpia era redundant i s'ha retirat (Lot C1-3).
-     El selector de la icona es queda perquè declara la classe, que és el
-     ganxo del focus de ClosCaXat (tractor-vocabulari, classe-forastera, i
-     Tractor Pedra Seca, LLEI_01_CLASSE_ORFENA). */
-  .sdp-xat .sdp-xat-obri-rail > svg,
-  .sdp-xat .sdp-xat-titol-seccio > svg { color: var(--sdp-crom-actiu-fons); }
+     de --sdp-workspace-fila1-fons, la fila on viu. L'únic .sdp-xat-obri-rail
+     (BotoObriRail, ClosCaXat.jsx) també porta .sdp-xat-titol-seccio, i el
+     text li ve de la regla d'eixa classe (Lot C1-3).
+     v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · Fora la icona
+     taronja (5,91:1, AA) que duplicava la del rail: el títol és només la
+     paraula i la fletxa. .sdp-xat-obri-rail, el ganxo del focus de ClosCaXat,
+     es declara ara a la regla del mateix botó (tractor-vocabulari,
+     classe-forastera, i Tractor Pedra Seca, LLEI_01_CLASSE_ORFENA). */
+  .sdp-xat .sdp-xat-obri-rail,
   .sdp-xat .sdp-xat-titol-seccio {
     display: inline-flex;
     align-items: center;
@@ -7839,19 +7838,28 @@ details[open] summary.accordion-header svg:last-child {
     background: var(--sdp-crom-seleccio-fons);
     color: var(--sdp-crom-seleccio-text);
   }
-  /* T62b · El mateix marcador blanc de 3px que la fila desplegada
-     (.sdp-workspace-nav-item[aria-current="page"]::before): a l'inici de
-     línia de la cel·la, sense tocar-ne el coixí ni l'amplària. La cel·la
-     porta una vora de 2px del color del fons i el pseudo-element es
-     posiciona dins d'ella: els -2px el porten a la vora de fora, de dalt a
-     baix. Contra el rail plegat fa 16,10:1 (tokens.css). */
+  /* T62b · El marcador blanc de 3px de la cel·la activa (l'estat no depén
+     només del color, WCAG 1.4.1: el blau contra el rail plegat fa 2,24:1,
+     per davall dels 3:1 de WCAG 1.4.11), sense tocar-ne el coixí ni
+     l'amplària.
+     v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · El quadrat va
+     de paret a paret. Abans era una barra a l'inici de línia, a la vora de
+     fora (-2px, de dalt a baix): entre la barra principal i el blau feia una
+     franja blanca, i amb l'anell de :focus-visible semblava que al quadrat
+     li faltaren 4–5 px i s'haguera desplaçat. Ara és un traç de 3px centrat
+     davall de la icona (24px, l'amplària de la icona) i a 4px del fons,
+     dins del blau, sense tocar cap paret: sobre la cel·la fa 7,20:1
+     (tokens.css). La fila desplegada (.sdp-workspace-nav-item) conserva la
+     barra a l'inici de línia. És la mateixa cel·la a tots els rails plegats
+     (el Xat i UniversalWorkspace), i el canvi és de tots: un sol joc de
+     regles. */
   .sdp-workspace-rail__boto[aria-current="page"]::before,
   .sdp-workspace-rail--documents .sdp-workspace-rail__boto[aria-current="true"]::before {
     content: '';
     position: absolute;
-    inset-block: -2px;
-    inset-inline-start: -2px;
-    inline-size: 3px;
+    inset-block-end: var(--sdp-space-1);
+    inset-inline: calc(50% - var(--sdp-space-3));
+    block-size: 3px;
     background: var(--sdp-crom-seleccio-text);
     pointer-events: none;
   }
