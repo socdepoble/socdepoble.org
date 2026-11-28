@@ -116,7 +116,9 @@ describe('Onada R28 · UX responsive 360-1440 i contrast WCAG AAA', () => {
     const netComp = senseComentaris(components);
     const netMod = senseComentaris(modules);
     expect(netComp).toMatch(/:where\(\.sp-card-body\) > \.sp-card-labels \.sp-card-label\s*\{[^}]*max-inline-size:\s*100%;[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*break-word;/);
-    expect(netMod).toMatch(/\.sdp-xarxa-pobles__desplegable:not\(\[open\]\) > \.sdp-xarxa-pobles__arbre\s*\{\s*display:\s*none;\s*\}/);
+    /* v1.2.28 · C4 · IDEA-404 · El <details> propi de la Xarxa de Pobles (i la seua esmena WebKit) ja no existix: la
+       Xarxa la desplega la píndola de la barra secundària, i el seu CSS mort se n'ha anat. */
+    expect(netMod).not.toContain('.sdp-xarxa-pobles__desplegable');
     expect(netMod).toMatch(/:where\(\.cms-preview, \.content-wrapper\) :where\(a, code\)\s*\{\s*overflow-wrap:\s*break-word;\s*\}/);
     expect(senseComentaris(base)).not.toContain('cms-preview) :where(a, code)');
   });

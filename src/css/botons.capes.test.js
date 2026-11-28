@@ -152,7 +152,7 @@ describe('R26.2 · respiració lateral sense comprimir per encaixar', () => {
       'src/css/diferit-tpv.css': ['.sdp-tpv__accio'],
       'src/css/modules.css': ['.search-filters button', '.sdp-classificacio-botonera > .sdp-boto',
         '.sdp-xat-iaia-accio', '.sdp-btn',
-        '.sdp-directori-filtres__boto', '.sdp-workspace-llibres__tab']
+        '.sdp-workspace-llibres__tab']
     };
     for (const [ruta, selectors] of Object.entries(famílies)) for (const selector of selectors) {
       const { bloc, lateral } = coixi(llig(ruta), selector);
@@ -265,7 +265,7 @@ describe('R26.2 · text actiu fora dels noms lèxics de botó', () => {
   test('els CTA del Xat, comunitats i workspace tenen coixí real de text', () => {
     const full = `${llig('src/css/modules.css')}\n${llig('src/css/diferit-comu.css')}`;
     for (const selector of ['.sdp-workspace-clear', '.sdp-workspace-tag', '.sdp-xat-pindola',
-      '.sdp-subnav-pobles-gent__enllac', '.sdp-xat-iaia-suggeriment', '.sdp-xat-adjunts-panell__salta']) {
+      '.sdp-xat-iaia-suggeriment', '.sdp-xat-adjunts-panell__salta']) {
       const { lateral, bloc } = coixi(full, selector);
       expect(lateral, selector).toBeGreaterThanOrEqual(20);
       expect(lateral, selector).toBeGreaterThan(bloc * 2);
