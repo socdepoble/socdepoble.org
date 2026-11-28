@@ -124,14 +124,16 @@ describe('clauFundacional, estricta: només identificadors declarats', () => {
     expect(clauFundacional({ tipus: 'persona', id: AGENTS_MAP.JAVI.id, slug: null })).toBe(PERSONA_PILOT.slug);
   });
 
-  test('en remot, només amb l’id del servidor que declara la llavor; hui només el de la persona pilot (R24.2)', () => {
+  test('en remot, només amb l’id del servidor que declara la llavor (R24.2; v1.2.28 · VER-9, les dues entitats)', () => {
     expect(Object.keys(IDS_REMOTS_FUNDACIONALS)).toEqual(CLAUS_FUNDACIONALS);
     expect(Object.isFrozen(IDS_REMOTS_FUNDACIONALS)).toBe(true);
     for (const ids of Object.values(IDS_REMOTS_FUNDACIONALS)) expect(Object.isFrozen(ids)).toBe(true);
-    /* R21.2-F01 · el Mestre declara l'UUID del seu compte de producció (14-11-2026); les entitats, cap. */
+    /* R21.2-F01 · el Mestre declara l'UUID del seu compte de producció (14-11-2026).
+       v1.2.28 · VER-9 (Onada 1) · Les entitats, el de copub_actor_oficial (2611111735:247-248),
+       que ja era el seu àlies de llavor. */
     expect(IDS_REMOTS_FUNDACIONALS[PERSONA_PILOT.slug]).toEqual(['c7cc745b-2c54-4739-b9c1-add751aac3c4']);
-    expect(IDS_REMOTS_FUNDACIONALS[ENTITAT_PILOT_SLUG]).toEqual([]);
-    expect(IDS_REMOTS_FUNDACIONALS[ENTITAT_RENTONAR_SLUG]).toEqual([]);
+    expect(IDS_REMOTS_FUNDACIONALS[ENTITAT_PILOT_SLUG]).toEqual(['a240e870-4aef-4d92-b138-e8b4e2f2123a']);
+    expect(IDS_REMOTS_FUNDACIONALS[ENTITAT_RENTONAR_SLUG]).toEqual(['b2c87505-53b1-4108-902f-2313e77b9968']);
     expect(clauFundacional({ tipus: 'persona', id: 'c7cc745b-2c54-4739-b9c1-add751aac3c4', slug: null })).toBe(PERSONA_PILOT.slug);
     expect(clauFundacional({ tipus: 'persona', id: 'C7CC745B-2C54-4739-B9C1-ADD751AAC3C4', slug: 'un-altre' })).toBe(PERSONA_PILOT.slug);
     /* L'UUID de la persona no fa d'entitat ni de grup. */

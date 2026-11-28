@@ -51,7 +51,7 @@ import { MISSATGES_TITULAR, errorDeTitular, titularDelContracte } from '../contr
 import { llistaBloquejos } from './moderacio.js';
 import { emojiSol } from '../../utils/emoji.js';
 import { corresponPerfilAcreditat, esTipusIdAcreditat } from '../copublicacio.js';
-import { fundacionalDeLaClau, IDS_REMOTS_FUNDACIONALS, PERSONA_PILOT } from '../identitatsSeed.js';
+import { esIAIA, fundacionalDeLaClau, IDS_REMOTS_FUNDACIONALS, PERSONA_PILOT } from '../identitatsSeed.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MODES_LOCALS = new Set(['seed', 'local']);
@@ -202,6 +202,12 @@ async function personaRemota(id, config) {
 
 async function llegixPerfilRemot(clau, tenantId, config) {
   const { tipusIdAcreditat } = config;
+  /* v1.2.28 · VER-9 (Onada 1; IDEA-400) · La IAIA MarIA no viu a cap taula
+     (D12): el seu UUID mai es llig com una fila de profiles. Producció en
+     guarda una d'heretada amb eixe id i, amb sessió, perfil_public la tornava
+     com una persona (@veina-3). Null, cap petició: la fitxa la pinta el paquet
+     (perfilsDelPaquet.js · ambReservaDelPaquet). */
+  if (esIAIA(clau.toLowerCase())) return null;
   const filtreSlug = `slug=eq.${encodeURIComponent(clau)}${tenantId ? `&tenant_id=eq.${encodeURIComponent(tenantId)}` : ''}`;
   try {
     /* D-R24.2-3 · Un àlies declarat de la persona fundacional nomena el seu

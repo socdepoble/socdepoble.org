@@ -92,6 +92,12 @@ describe('P0-110 · /page/publicar_mapa amb MapaFotografic lazyRoute, UniversalC
     // D3 del Mestre (acta 261112_1400) · La grafia de la font primària WP 619, la mateixa al subtítol i als drets.
     expect(exemple.textContent).toContain('Pedro Ferrer Rodriguez');
     expect(exemple.textContent).not.toContain('Rodríguez');
+    // v1.2.28 · VER-9 (Onada 1) · La boina va a /rentonar (no a /grup/el-rentonar, que no resolia) i la targeta,
+    // a la fitxa del Llorer pel camí que sincronitza el Workspace (el ?item= no el llegia ningú).
+    const hrefs = [...exemple.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('/rentonar');
+    expect(hrefs).toContain('/page/arbres-monumentals/arbre-10-llorer-de-villa-maria');
+    expect(hrefs.filter((h) => h.includes('?item=') || h.startsWith('/grup/el-rentonar'))).toEqual([]);
 
     const botoGeo = screen.getByRole('button', { name: /Vore al mapa:.*Llorer de Villa María/i });
     fireEvent.click(botoGeo);

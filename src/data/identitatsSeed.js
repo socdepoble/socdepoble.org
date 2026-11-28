@@ -135,8 +135,11 @@ export const ENTITATS_SEED = Object.freeze([Object.freeze({
   /* Identificadors amb què la llavor signa contingut de l'entitat pilot.
      Ordre del Mestre (261007) · Amb el slug declarat 'socdepoble', slug i id
      són el mateix text: el Set en deixa una sola entrada i no en perd cap si
-     un dia tornen a ser distints. */
-  alies: Object.freeze([...new Set(['soc-de-poble_official', ENTITAT_PILOT_SLUG, ENTITAT_PILOT_ID, 'a240e870-4aef-4d92-b138-e8b4e2f2123a'])]),
+     un dia tornen a ser distints.
+     v1.2.28 · VER-9 (Onada 1) · 'soc-de-poble', el slug d'abans del 261007
+     (metadadesDePerfil.js ja el reservava): /empresa/soc-de-poble pintava
+     «Perfil no trobat» i ara obri la fitxa i es normalitza a /socdepoble. */
+  alies: Object.freeze([...new Set(['soc-de-poble_official', ENTITAT_PILOT_SLUG, ENTITAT_PILOT_ID, 'a240e870-4aef-4d92-b138-e8b4e2f2123a', 'soc-de-poble'])]),
   /* Membres amb rol declarat. T63.1 (decisió del Mestre, 260928): cap persona
      inventada, de manera que la llavor no en declara cap i hi mana qui té
      sessió (regla del mode seed, `rolALEntitat`). */
@@ -167,7 +170,10 @@ export const ENTITATS_SEED = Object.freeze([Object.freeze({
   copyright: '',
   visibility: 'public',
   town_name: POBLE_FUNDACIONAL,
-  alies: Object.freeze([ENTITAT_RENTONAR_SLUG, 'b2c87505-53b1-4108-902f-2313e77b9968']),
+  /* v1.2.28 · VER-9 (Onada 1) · 'el-rentonar', la clau que emetia
+     /page/publicar_mapa (RUTA_PERFIL_RENTONAR d'abans): /grup/el-rentonar
+     obri la fitxa i es normalitza a /rentonar. */
+  alies: Object.freeze([ENTITAT_RENTONAR_SLUG, 'b2c87505-53b1-4108-902f-2313e77b9968', 'el-rentonar']),
   /* Cap propietària implícita (regla del mode seed): qui té sessió no
      l'administra per tindre-la, i qualsevol altra persona només hi entra
      connectant-s'hi (localPerfils · reclamaOrganitzacio). El xat de la llavor
@@ -262,12 +268,18 @@ export const CLAUS_FUNDACIONALS = Object.freeze([PERSONA_PILOT.slug, ENTITAT_PIL
    vegada al xat (esLaIdentitatDAjuda) i la fila remota amb eixe UUID es
    reconeix com la persona pilot (clauFundacional: adreça canònica
    /javillinares). En remot, /javillinares encara pinta la fitxa del paquet:
-   carregar-hi la fila del servidor queda pendent (decisió D-R24.2). Les
-   dues entitats continuen sense cap UUID declarat. */
+   carregar-hi la fila del servidor queda pendent (decisió D-R24.2).
+   v1.2.28 · VER-9 (Onada 1) · Les dues entitats declaren l'UUID que el
+   repositori ja fixa com el de la seua organització oficial al servidor:
+   supabase/migrations/2611111735_copublicacio_registrada.sql:247-248
+   (private.copub_actor_oficial: 'socdepoble' i 'rentonar' sobre
+   public.organizations), el mateix que ja porta l'àlies de cada entitat
+   (ENTITATS_SEED, dalt). Cap UUID nou: és la mateixa dada, declarada on la
+   busca la regla de les identitats fundacionals. */
 export const IDS_REMOTS_FUNDACIONALS = Object.freeze({
   [PERSONA_PILOT.slug]: Object.freeze(['c7cc745b-2c54-4739-b9c1-add751aac3c4']),
-  [ENTITAT_PILOT_SLUG]: Object.freeze([]),
-  [ENTITAT_RENTONAR_SLUG]: Object.freeze([])
+  [ENTITAT_PILOT_SLUG]: Object.freeze(['a240e870-4aef-4d92-b138-e8b4e2f2123a']),
+  [ENTITAT_RENTONAR_SLUG]: Object.freeze(['b2c87505-53b1-4108-902f-2313e77b9968'])
 });
 
 /* El tipus de perfil públic (PerfilPublic.tipus) de cada `kind` del padró. */

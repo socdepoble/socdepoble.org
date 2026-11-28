@@ -14,7 +14,14 @@
 
 export const AUTORIA_RENTONAR = 'Associació El Rentonar';
 export const ESTUDI_TECNIC_RENTONAR = 'Pedro Ferrer Rodríguez';
-export const RUTA_PERFIL_RENTONAR = '/grup/el-rentonar';
+/* v1.2.28 · VER-9 (Onada 1) · La fitxa pública d'El Rentonar viu a la seua
+   ruta neta, /rentonar (RUTES_CANONIQUES de config/navigation.js), com a
+   llibresArbresMonumentals.js. La d'abans, '/grup/el-rentonar', no resolia cap
+   identitat («Perfil no trobat»); ara és un àlies (identitatsSeed.js) que la
+   fitxa pública normalitza a /rentonar. Cada fitxa d'arbre porta el camí que
+   sincronitza el Workspace (/page/arbres-monumentals/<arbreId>): el ?item=
+   d'abans no el llegia ningú i deixava la persona a la portada del catàleg. */
+export const RUTA_PERFIL_RENTONAR = '/rentonar';
 export const AVATAR_RENTONAR = '/assets/uploads/grup/el-rentonar/avatars/logo-rentonar-socdepoble-1600-c.webp';
 export const COPYRIGHT_RENTONAR_ARBRES = 'CC BY-NC-SA 4.0 · Associació El Rentonar · Estudi tècnic: Pedro Ferrer Rodríguez';
 
@@ -43,7 +50,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Populus alba',
     lat: 38.609295,
     lng: -0.420501,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-01-albers-blancs-del-pont',
+    rutaCanonica: '/page/arbres-monumentals/arbre-01-albers-blancs-del-pont',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -56,7 +63,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Arbutus unedo',
     lat: 38.600756,
     lng: -0.426224,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-02-alborc-del-xipreret',
+    rutaCanonica: '/page/arbres-monumentals/arbre-02-alborc-del-xipreret',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -69,7 +76,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Quercus rotundifolia',
     lat: 38.600886,
     lng: -0.415913,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-03-carrasca-de-la-foia-blanca',
+    rutaCanonica: '/page/arbres-monumentals/arbre-03-carrasca-de-la-foia-blanca',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -82,7 +89,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Quercus rotundifolia',
     lat: 38.59782,
     lng: -0.375253,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-04-carrasca-de-la-zurca',
+    rutaCanonica: '/page/arbres-monumentals/arbre-04-carrasca-de-la-zurca',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -95,7 +102,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Quercus rotundifolia',
     lat: 38.597137,
     lng: -0.377406,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-05-carrasca-de-nofre',
+    rutaCanonica: '/page/arbres-monumentals/arbre-05-carrasca-de-nofre',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -108,7 +115,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Quercus rotundifolia',
     lat: 38.598647,
     lng: -0.408047,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-06-carrasca-del-buitre',
+    rutaCanonica: '/page/arbres-monumentals/arbre-06-carrasca-del-buitre',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -121,7 +128,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Quercus rotundifolia',
     lat: 38.603924,
     lng: -0.411277,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-07-carrasca-del-moral',
+    rutaCanonica: '/page/arbres-monumentals/arbre-07-carrasca-del-moral',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -134,7 +141,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Fraxinus ornus',
     lat: 38.616122,
     lng: -0.39042,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-08-fleixos-del-barranc-d-horta',
+    rutaCanonica: '/page/arbres-monumentals/arbre-08-fleixos-del-barranc-d-horta',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -147,7 +154,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Juniperus oxycedrus',
     lat: 38.600747,
     lng: -0.399958,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-09-ginebre-de-mitja-orella',
+    rutaCanonica: '/page/arbres-monumentals/arbre-09-ginebre-de-mitja-orella',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -160,7 +167,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Laurus nobilis',
     lat: 38.608122,
     lng: -0.421325,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-10-llorer-de-villa-maria',
+    rutaCanonica: '/page/arbres-monumentals/arbre-10-llorer-de-villa-maria',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -173,7 +180,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Ulmus minor',
     lat: 38.606792,
     lng: -0.418935,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-11-oms-de-la-placa-de-l-esglesia',
+    rutaCanonica: '/page/arbres-monumentals/arbre-11-oms-de-la-placa-de-l-esglesia',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -186,7 +193,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Pinus halepensis',
     lat: 38.624963,
     lng: -0.40905,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-12-pi-de-la-foia-boix',
+    rutaCanonica: '/page/arbres-monumentals/arbre-12-pi-de-la-foia-boix',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -199,7 +206,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Pinus halepensis',
     lat: 38.593517,
     lng: -0.421112,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-13-pi-del-mas-de-pipa',
+    rutaCanonica: '/page/arbres-monumentals/arbre-13-pi-del-mas-de-pipa',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -212,7 +219,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Pinus halepensis',
     lat: 38.613886,
     lng: -0.413942,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-14-pi-del-pla-verd',
+    rutaCanonica: '/page/arbres-monumentals/arbre-14-pi-del-pla-verd',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -225,7 +232,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Pinus halepensis',
     lat: 38.586674,
     lng: -0.427845,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-15-pi-dels-arrendaors',
+    rutaCanonica: '/page/arbres-monumentals/arbre-15-pi-dels-arrendaors',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -238,7 +245,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Quercus faginea',
     lat: 38.596942,
     lng: -0.376692,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-16-roures-de-nofre',
+    rutaCanonica: '/page/arbres-monumentals/arbre-16-roures-de-nofre',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -251,7 +258,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Cupressus sempervirens',
     lat: 38.604485,
     lng: -0.417474,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-17-xiprer-de-la-foia',
+    rutaCanonica: '/page/arbres-monumentals/arbre-17-xiprer-de-la-foia',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -264,7 +271,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Cupressus sempervirens',
     lat: 38.608019,
     lng: -0.418515,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-18-xiprers-del-calvari',
+    rutaCanonica: '/page/arbres-monumentals/arbre-18-xiprers-del-calvari',
     desti: 'arbres-monumentals'
   }),
   Object.freeze({
@@ -277,7 +284,7 @@ export const ITEMS_CATALEG_ARBRES_RENTONAR_WP = Object.freeze([
     especieCientifica: 'Cupressus sempervirens',
     lat: 38.609832,
     lng: -0.417896,
-    rutaCanonica: '/page/arbres-monumentals?item=arbre-19-xiprers-del-cementeri',
+    rutaCanonica: '/page/arbres-monumentals/arbre-19-xiprers-del-cementeri',
     desti: 'arbres-monumentals'
   })
 ]);

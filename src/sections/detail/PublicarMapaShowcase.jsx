@@ -155,7 +155,7 @@ export function PublicarMapaExempleShowcase() {
           title={textos.cardTitle}
           subtitle={textos.cardSubtitle}
           body={textos.cardBody}
-          mainHref="/page/arbres-monumentals?item=arbre-10-llorer-de-villa-maria"
+          mainHref={llorer.rutaCanonica}
           copyright={DRETS_CATALEG_ARBRES}
           labels={[
             { text: textos.etiqueta1, href: '/mapa' },
