@@ -381,6 +381,13 @@ test('C8-c · la frase del Mode Bancal: regles al full diferit, just damunt del 
   expect(valorProfund(FRASE_SENIOR, 'font-size', diferit)).toBe('clamp(1.25rem, 1.18rem + 0.35vw, 1.4375rem)');
 });
 
+/* v1.2.28 · C8 Gauntlet · Des de C8-c l'accés porta la frase del Mode Bancal: cap comentari de modules.css no pot
+   dir encara, en present, que no en porta cap (el del bloc apaïsat, max-height: 500px, ho deia). */
+test('C8 Gauntlet · cap comentari de modules.css diu que l’accés ja no porta cap frase', () => {
+  const comentaris = readFileSync(resolve(process.cwd(), 'src/css/modules.css'), 'utf8').match(/\/\*[\s\S]*?\*\//g) || [];
+  expect(comentaris.map(net).filter((c) => c.includes('L\'accés ja no porta cap frase'))).toEqual([]);
+});
+
 test('C8-c · al DOM viu, la frase casa amb les seues regles i la Sènior només amb l’arrel Sènior', () => {
   const acces = muntaAcces();
   const frase = acces.firstElementChild;

@@ -6154,7 +6154,10 @@ details[open] summary.accordion-header svg:last-child {
   :where(.sdp-root.is-compact) .app-grid-shell .sdp-xat-cos--amb-peu .sdp-xat-vista-comunitats { padding-bottom: var(--sdp-space-4); }
   /* En una pantalla baixa (≤ 500 px d'alt, un mòbil apaïsat), compacte: menys
      coixí. Els missatges conserven l'espai. Les dos píndoles ja comparteixen
-     fila sempre (261026). IDEA-323.3 (v1.2.22) · L'accés ja no porta cap frase. */
+     fila sempre (261026). IDEA-323.3 (v1.2.22) · L'accés deixà de portar la
+     frase de benvinguda (v1.2.28 · C8-c · Ja no: ara porta la frase del Mode
+     Bancal, .sdp-xat-acces__bancal, al full diferit-mode-senior.css, i tres
+     files; ací no es compacta). */
   @media (max-height: 500px) {
     .sdp-alerta.sdp-xat-acces { padding: var(--sdp-space-2) var(--sdp-space-3); }
     :where(.sdp-root.is-compact) .app-grid-shell .sdp-xat-llista__peu--acces > .sdp-xat-acces {
