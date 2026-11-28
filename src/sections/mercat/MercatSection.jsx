@@ -90,8 +90,9 @@ export default function MercatSection() {
       {/* Gauntlet 261030 (Fase 3, TC3.2) · Traduir només si tots els
           productes són públics: un del veïnat (només per als membres)
           l'apaga (traduccio/visibilitatTraduible.js). */}
-      {/* v1.2.28 · C3 (IDEA-395, Llei Fractal) · A la barra taronja, la data real de l'últim producte publicat. */}
-      <UniversalPage traduccio={totsPublics(sortedMarketItems)} {...dataUltimaPublicacio(sortedMarketItems)} accioPrincipal={<PortaDePagina porta={portaPublicar} />}>
+      {/* v1.2.28 · C3 (IDEA-395, Llei Fractal) · A la barra taronja, la data real de l'últim producte publicat.
+          Gauntlet v1.2.28 · Dels productes que la pàgina pinta: mai una fitxa d'àmbit tancada que la llista amaga. */}
+      <UniversalPage traduccio={totsPublics(sortedMarketItems)} {...dataUltimaPublicacio(productes)} accioPrincipal={<PortaDePagina porta={portaPublicar} />}>
         {status === 'loading' ? <Carregant etiqueta={t('section.mercat.carregant', 'Carregant els productes…')} /> : null}
         {status === 'error'
           ? <EstatErrorDades titol={t('section.mercat.error', 'No s’ha pogut carregar el Mercat')} error={error} onReintenta={refresh} />

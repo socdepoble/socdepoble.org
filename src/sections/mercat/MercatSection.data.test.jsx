@@ -99,3 +99,21 @@ test('v1.2.28 · la barra taronja del Mercat porta la data de l’últim product
   expect(buit.container.querySelector('section.bar-orange')).not.toBeNull();
   expect(buit.container.querySelector('section.bar-orange .btn-date-time')).toBeNull();
 });
+
+/* Gauntlet v1.2.28 · La barra comptava tots els productes carregats, també les fitxes d'àmbit tancades que la llista no
+   pinta: tancar-ne una hui posava a la barra una data que cap targeta de la pàgina no porta. Ara, els productes visibles. */
+test('la barra taronja del Mercat no compta una fitxa tancada que la pàgina no pinta', async () => {
+  const { dataUltimaPublicacio } = await import('../../components/universal/dataUltimaPublicacio.js');
+  const VISIBLE = { id: 'mel-nov', type: 'market', title: 'Mel de novembre', created_at: '2026-11-01T09:00:00.000Z' };
+  const TANCADA = { id: 'oli-tancat', type: 'market', title: 'Oli tancat', ambit: 'mercat', estat: 'tancat', dades: { preu: '3 €' },
+    created_at: '2026-10-20T09:00:00.000Z', updated_at: '2026-11-28T09:00:00.000Z' };
+  mocks.mur = { status: 'ready', sortedMarketItems: [TANCADA, VISIBLE] };
+  const { container } = render(<MercatSection />);
+  expect(targetaDe(container, 'Oli tancat')).toBeUndefined();
+  const esperada = dataUltimaPublicacio([VISIBLE]);
+  const deLaTancada = dataUltimaPublicacio([TANCADA]);
+  expect(esperada.date).not.toBe(deLaTancada.date);
+  const pindola = container.querySelector('section.bar-orange .btn-date-time');
+  expect(pindola.textContent).toContain(esperada.date);
+  expect(pindola.textContent).not.toContain(deLaTancada.date);
+});
