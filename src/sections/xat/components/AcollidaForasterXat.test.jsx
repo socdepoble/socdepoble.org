@@ -64,6 +64,14 @@ describe('IDEA-313 · el model', () => {
     }
   });
 
+  /* v1.2.28 · C8-b (IDEA-420, ordre del Mestre 261128_0238) · El botó «Idioma» de la targeta diu el mateix
+     que l'entrada «Idioma» de la barra principal (nav.idioma) en cada llengua: un sol nom per a la mateixa porta. */
+  test('«Idioma» és el rètol de nav.idioma en cada llengua', () => {
+    for (const llengua of LLENGUES_BENVINGUDA_FORASTER) {
+      expect(TEXTOS_BENVINGUDA_FORASTER[llengua].idioma, llengua).toBe(DICCIONARIS[llengua]['nav.idioma']);
+    }
+  });
+
   test('una llengua desconeguda o una variant regional recauen bé', () => {
     expect(textosBenvingudaForaster('fr')).toBe(TEXTOS_BENVINGUDA_FORASTER.ca);
     expect(textosBenvingudaForaster(undefined)).toBe(TEXTOS_BENVINGUDA_FORASTER.ca);
@@ -122,7 +130,8 @@ describe('IDEA-313 · la targeta', () => {
     expect(paragrafs).toEqual([linia1, linia2]);
     expect(regio.querySelector('strong').textContent).toBe(tx.emfasi);
     const botons = within(regio).getAllByRole('button');
-    expect(botons.map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual([tx.tanca, entrar]);
+    /* v1.2.28 · C8-b (IDEA-420) · «Idioma» just damunt d'«Entrar». */
+    expect(botons.map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual([tx.tanca, tx.idioma, entrar]);
     /* Zero soroll: ni insígnia, ni frase defensiva, ni desplegable, ni llista de passos, ni poble cablejat. */
     expect(regio.querySelector('ol, ul, [aria-expanded]')).toBeNull();
     expect(regio.textContent).not.toMatch(/Mode Foraster|inventad|Amaga els passos|La Torre|IAIA/);
@@ -135,6 +144,39 @@ describe('IDEA-313 · la targeta', () => {
     expect(onNavega).toHaveBeenCalledTimes(1);
     expect(onNavega).toHaveBeenCalledWith(rutaDEntrada({ tornar: '/xat?vista=' }));
     expect(onNavega.mock.calls[0][0]).toMatch(/^\/registre\?/);
+  });
+
+  /* v1.2.28 · C8-b (IDEA-420, ordre del Mestre 261128_0238) · Dins de la targeta i JUST DAMUNT del botó blau
+     «Entrar», el botó «🌐 Idioma» de sempre (el Boto secundari amb el globus del calaix d'identitats i la mateixa
+     porta de la barra principal, /traduccions): qui arriba de fora posa la web en la seua llengua abans d'entrar. */
+  test('«Idioma» va just damunt d’«Entrar», dins de la targeta, i porta a /traduccions per la navegació que rep', () => {
+    const onNavega = vi.fn();
+    render(<AcollidaForasterXat idioma="ca" onNavega={onNavega} />);
+    const regio = screen.getByRole('region', { name: TEXTOS_BENVINGUDA_FORASTER.ca.titol });
+    const idioma = within(regio).getByRole('button', { name: 'Idioma' });
+    const entrar = within(regio).getByRole('button', { name: 'Entrar' });
+    expect(idioma.nextElementSibling).toBe(entrar);
+    expect(idioma.parentElement.classList.contains('sdp-foraster-xat__accions')).toBe(true);
+    expect([...idioma.classList]).toEqual(['sdp-boto', 'sdp-boto--secundari']);
+    expect(idioma.querySelector('svg.lucide-globe')).toBeTruthy();
+    fireEvent.click(idioma);
+    expect(onNavega).toHaveBeenCalledTimes(1);
+    expect(onNavega).toHaveBeenCalledWith('/traduccions');
+    /* La targeta no es tanca ni es recorda tancada. */
+    expect(benvingudaForasterTancada()).toBe(false);
+  });
+
+  test.each(LLENGUES_BENVINGUDA_FORASTER)('en «%s», «Idioma» parla la llengua de la targeta', (llengua) => {
+    render(<AcollidaForasterXat idioma={llengua} onNavega={() => {}} />);
+    expect(screen.getByRole('button', { name: DICCIONARIS[llengua]['nav.idioma'] })).toBeTruthy();
+  });
+
+  test('sense onNavega, «Idioma» tampoc no navega', () => {
+    const abans = window.location.href;
+    render(<AcollidaForasterXat idioma="ca" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Idioma' }));
+    expect(window.location.href).toBe(abans);
+    expect(screen.getByRole('region', { name: TEXTOS_BENVINGUDA_FORASTER.ca.titol })).toBeTruthy();
   });
 
   test('la ✕ la tanca, ho recorda i no deixa cap pastilla; el focus passa al control següent', () => {

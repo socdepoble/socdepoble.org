@@ -81,6 +81,11 @@ test('L1-08 · Pedra Seca: cap ombra a la targeta (la vora ja separa), títol a 
 test('L1-08 · l’«Entrar» continua centrat i de 48 px', () => {
   expect(valor('.sdp-foraster-xat__accions', 'display')).toBe('flex');
   expect(valor('.sdp-foraster-xat__accions', 'justify-content')).toBe('center');
+  /* v1.2.28 · C8-b (IDEA-420) · «Idioma» damunt d'«Entrar»: la fila és una columna centrada, amb el buit dels botons. */
+  expect(valor('.sdp-foraster-xat__accions', 'flex-direction')).toBe('column');
+  expect(valor('.sdp-foraster-xat__accions', 'align-items')).toBe('center');
+  expect(valor('.sdp-foraster-xat__accions', 'gap')).toBe('var(--sdp-space-2)');
+  expect(valor('.sdp-foraster-xat__accions', 'flex-wrap')).toBeNull();
   expect(valor('.sdp-foraster-xat__entrar', 'min-height')).toBe('var(--sdp-touch)');
   expect(valor('.sdp-foraster-xat__entrar', 'text-align')).toBe('center');
   expect(valor('.sdp-foraster-xat__entrar', 'justify-content')).toBe('center');

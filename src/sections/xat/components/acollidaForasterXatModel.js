@@ -13,6 +13,9 @@
  * de cada diccionari («Tanca la cerca», «Cerrar la búsqueda», «Close search», «Itxi bilaketa»,
  * «Pechar a busca»); una prova en vigila el verb.
  * Llei de Poble: cap poble cablejat.
+ * v1.2.28 · C8-b (IDEA-420, ordre del Mestre 261128_0238) · `idioma`, el rètol del botó «🌐 Idioma» de
+ * la targeta (just damunt d'«Entrar»): el mateix de `nav.idioma`, l'entrada «Idioma» de la barra principal,
+ * en cada diccionari; una prova en vigila la coincidència.
  */
 import { delVal, getVal, setVal } from '../../../config/storage.js';
 
@@ -30,6 +33,7 @@ export const TEXTOS_BENVINGUDA_FORASTER = Object.freeze({
     linia1: 'Passeja al teu ritme, com a foraster pots veure qualsevol informació pública.',
     linia2: 'Entra quan vulgues CONNECTAR amb la teua gent, o treballar en privat.',
     emfasi: 'CONNECTAR',
+    idioma: 'Idioma',
     entrar: 'Entrar',
     tanca: 'Tanca la benvinguda',
   }),
@@ -38,6 +42,7 @@ export const TEXTOS_BENVINGUDA_FORASTER = Object.freeze({
     linia1: 'Pasea a tu ritmo, como forastero puedes ver cualquier información pública.',
     linia2: 'Entra cuando quieras CONECTAR con tu gente, o trabajar en privado.',
     emfasi: 'CONECTAR',
+    idioma: 'Idioma',
     entrar: 'Entrar',
     tanca: 'Cerrar la bienvenida',
   }),
@@ -46,6 +51,7 @@ export const TEXTOS_BENVINGUDA_FORASTER = Object.freeze({
     linia1: 'Stroll at your own pace, as a guest you can view any public information.',
     linia2: 'Sign in whenever you want to CONNECT with your people, or work in private.',
     emfasi: 'CONNECT',
+    idioma: 'Language',
     entrar: 'Sign in',
     tanca: 'Close welcome',
   }),
@@ -54,6 +60,7 @@ export const TEXTOS_BENVINGUDA_FORASTER = Object.freeze({
     linia1: 'Ibili zure erritmoan, kanpotar gisa edozein informazio publiko ikus dezakezu.',
     linia2: 'Sartu zure jendearekin KONEKTATU nahi duzunean, edo pribatuan lan egiteko.',
     emfasi: 'KONEKTATU',
+    idioma: 'Hizkuntza',
     entrar: 'Sartu',
     tanca: 'Itxi ongietorria',
   }),
@@ -62,6 +69,7 @@ export const TEXTOS_BENVINGUDA_FORASTER = Object.freeze({
     linia1: 'Pasea ao teu ritmo, como forasteiro podes ver calquera información pública.',
     linia2: 'Entra cando queiras CONECTAR coa túa xente, ou traballar en privado.',
     emfasi: 'CONECTAR',
+    idioma: 'Idioma',
     entrar: 'Entrar',
     tanca: 'Pechar a benvida',
   }),

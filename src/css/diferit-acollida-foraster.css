@@ -64,10 +64,14 @@
     font-weight: 800;
   }
 
+  /* v1.2.28 · C8-b (IDEA-420, ordre del Mestre 261128_0238) · «🌐 Idioma» (el Boto secundari) just damunt
+     d'«Entrar»: una columna centrada, amb el buit de 8px entre els dos botons. */
   .sdp-foraster-xat__accions {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: var(--sdp-space-2);
     margin-block-start: var(--sdp-space-3);
   }
 
