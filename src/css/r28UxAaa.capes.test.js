@@ -123,6 +123,16 @@ describe('Onada R28 · UX responsive 360-1440 i contrast WCAG AAA', () => {
     expect(senseComentaris(base)).not.toContain('cms-preview) :where(a, code)');
   });
 
+  /* v1.2.28 · C4 · Gauntlet (P2) · Dins del contenidor flex en columna i centrat de la barra de Pobles
+     (.sdp-subnav-pobles-gent-contenidor), la Xarxa sense ample propi s'encongia al contingut i canviava d'ample en
+     escriure o plegar: el nav porta l'ample de sempre (min(100%, 42rem)) i l'arbre l'ompli. */
+  test('el panell de la Xarxa de Pobles té ample propi (min(100%, 42rem)) dins de la barra centrada', () => {
+    const netMod = senseComentaris(modules);
+    expect(netMod).toMatch(/\.sdp-subnav-pobles-gent-contenidor\s*\{[^}]*align-items:\s*center;/);
+    expect(netMod).toMatch(/\.sdp-xarxa-pobles\s*\{[^}]*inline-size:\s*min\(100%,\s*42rem\);/);
+    expect(netMod).toMatch(/\.sdp-xarxa-pobles__arbre\s*\{[^}]*inline-size:\s*100%;/);
+  });
+
   test('cap <Boto> en src/ usa una varietat inexistent fora del catàleg canònic de Boto.jsx', () => {
     const VALIDES = new Set(['primari', 'secundari', 'accent', 'perill', 'fantasma']);
     const males = [];
