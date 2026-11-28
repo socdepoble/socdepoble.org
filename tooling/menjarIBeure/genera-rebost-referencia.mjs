@@ -64,7 +64,12 @@ const CORRECCIONS = [
   ['bajoques-al-chilindron', '2 bajoques (pebreres) roges grans', [['reb-pebrot-roig', 400, 'g', 'mesura_casolana']], 'Pebrot roig, no verd: 2 unitats de 200 g.'],
   ['bajoques-farcides', 'Bajoques roges', [['reb-pebrot-roig', 250, 'g', 'estimacio_4_racions']], 'Pebrot roig, no verd (es conserva la quantitat estimada).'],
   ['arnadi', 'Sucre (la meitat del pes de la pasta de carabassa)', [['reb-sucre', 300, 'g', 'estimacio_4_racions']], 'La proposta hi posava carabassa: és sucre, la meitat dels 600 g de carabassa.'],
-  ['cocotets-de-tomaca-o-de-verdura', 'Un poquet de sucre', [['reb-sucre', 15, 'g', 'estimacio_4_racions']], '«Un poquet» no són 150 g: una cullerada.']
+  ['cocotets-de-tomaca-o-de-verdura', 'Un poquet de sucre', [['reb-sucre', 15, 'g', 'estimacio_4_racions']], '«Un poquet» no són 150 g: una cullerada.'],
+  /* Gauntlet v1.2.28 · El catàleg ja té el producte de la línia i la proposta n'hi posava un altre. */
+  ['mullador-de-vedella', 'Trossos de vedella', [['reb-vedella-guisar', 350, 'g', 'estimacio_4_racions']], 'La proposta hi posava ossos per a caldo («trOSSOS»): és vedella per a guisar.'],
+  ['olla-de-carn', '1 tros de vedella, que es diu “peixet”', [['reb-vedella-guisar', 200, 'g', 'mesura_casolana']], 'La proposta hi posava ossos per a caldo: el «peixet» és vedella per a guisar.'],
+  ['canelons-d-espinacs', 'Beixamel (farina, oli, llet, nous moscades)', [['reb-beixamel', 500, 'ml', 'estimacio_4_racions']], 'La proposta hi posava només 60 ml d’oli: és la beixamel sencera (mig litre per a 4).'],
+  ['carinyitos', '1/4 (250 grams) de coco molt (o d’ametla, d’avellanes, de nous, etc.)', [['reb-coco-ratllat', 250, 'g', 'explicita_llibre']], 'La proposta hi posava ametla, que el llibre dona com a alternativa: el primer ingredient és el coco.']
 ];
 
 /* ---------- Productes ---------- */

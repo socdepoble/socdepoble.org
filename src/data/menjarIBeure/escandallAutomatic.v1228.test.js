@@ -14,6 +14,7 @@ const productes = new Map(PRODUCTES_REBOST_REFERENCIA.map((p) => [p.id, p]));
 const linies = (r) => r.ingredients.flatMap((b) => b.linies);
 const perSlug = (slug) => RECEPTES_QUE_DINEM.find((r) => r.slug === slug);
 const calcula = (slug, opcions = {}) => escandallAutomatic({ resolucio: RESOLUCIO_QUE_DINEM[slug], productes, ...opcions });
+const components = (slug, literal) => RESOLUCIO_QUE_DINEM[slug][linies(perSlug(slug)).indexOf(literal)].map(([id]) => id);
 afterEach(() => { delVal(CLAU_PREUS_PROPIS); });
 
 describe('la resolució generada casa amb el llibre', () => {
@@ -34,16 +35,25 @@ describe('la resolució generada casa amb el llibre', () => {
   });
 
   test('les correccions del trellat de consens hi són (cap sosa càustica en un arrebossat, cap llet per costelletes)', () => {
-    const components = (slug, literal) => RESOLUCIO_QUE_DINEM[slug][linies(perSlug(slug)).indexOf(literal)].map(([id]) => id);
     expect(components('calamars-arrebossats', 'Llimonada (gasosa)')).toEqual(['reb-gasosa']);
     expect(components('calamars-xicotets-arrebossats', 'Llimonada (gasosa)')).toEqual(['reb-gasosa']);
     expect(components('arros-al-forn', 'Costelletes de porc')).toEqual(['reb-costella-porc']);
     expect(components('arros-al-forn', '2 botifarres de ceba')).toEqual(['reb-botifarra-ceba']);
     expect(components('arros-negre', '4 gots grans de caldo de peix (el doble que d’arròs)')).toEqual(['reb-caldo-peix']);
     expect(components('mones-de-pasqua', '200 gr. de mantega (n’hi ha qui fa servir oli)')).toEqual(['reb-mantega']);
-    expect(METADADES_REBOST_REFERENCIA.correccions).toHaveLength(10);
+    expect(METADADES_REBOST_REFERENCIA.correccions).toHaveLength(14);
     const ambSosa = RECEPTES_QUE_DINEM.filter((r) => RESOLUCIO_QUE_DINEM[r.slug].flat().some(([id]) => id === 'reb-sosa-alimentaria')).map((r) => r.slug);
     expect(ambSosa).toEqual(['olives-mancanelles-en-sosa']);
+  });
+
+  test('Gauntlet v1.2.28 · la vedella, la beixamel i el coco del llibre tenen el seu producte (no ossos, oli ni ametla)', () => {
+    expect(components('mullador-de-vedella', 'Trossos de vedella')).toEqual(['reb-vedella-guisar']);
+    expect(components('olla-de-carn', '1 tros de vedella, que es diu “peixet”')).toEqual(['reb-vedella-guisar']);
+    expect(components('olla-de-carn', '1 os de pota de vedella')).toEqual(['reb-ossos-vedella']);
+    expect(components('canelons-d-espinacs', 'Beixamel (farina, oli, llet, nous moscades)')).toEqual(['reb-beixamel']);
+    expect(components('carinyitos', '1/4 (250 grams) de coco molt (o d’ametla, d’avellanes, de nous, etc.)')).toEqual(['reb-coco-ratllat']);
+    const usats = new Set(Object.values(RESOLUCIO_QUE_DINEM).flat(2).map(([id]) => id));
+    expect(['reb-beixamel', 'reb-vedella-guisar'].filter((id) => !usats.has(id))).toEqual([]);
   });
 
   test('el carregador diferit porta el literal de la Nevera i torna la resolució només si les línies casen', async () => {
