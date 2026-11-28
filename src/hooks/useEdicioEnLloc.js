@@ -250,8 +250,11 @@ export function useEdicioEnLloc({
   const onEdit = useCallback(() => {
     if (!resolucio || typeof navigate !== 'function') return;
 
+    /* v1.2.28 · C4 · IDEA-412 · El router propi dona `search` sense «?» (RouterContext · useLocation): sense
+       posar-l'hi, el retorn d'una pàgina amb consulta era «/wikidepobleitem=…». Un «?» que ja hi siga no es dobla. */
+    const consulta = String(location?.search || '').replace(/^\?/, '');
     const camiActual = location?.pathname
-      ? `${location.pathname}${location.search || ''}${location.hash || ''}`
+      ? `${location.pathname}${consulta ? `?${consulta}` : ''}${location.hash || ''}`
       : '';
     const retorn = camiActual && esRutaInterna(camiActual) ? camiActual : '';
 

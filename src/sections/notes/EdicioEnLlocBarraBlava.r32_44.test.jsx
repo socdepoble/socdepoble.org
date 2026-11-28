@@ -325,6 +325,31 @@ describe('R32.44 · Lot 03 · Botó Editar a BarraBlava, canvi d’identitat i 2
     );
   });
 
+  /* v1.2.28 · C4 · IDEA-412 (llapis ✏️ universal) · [DEFECTE] El router propi dona `search` sense «?»
+     (RouterContext · useLocation: searchParams.toString()): el retorn d'una pàgina amb consulta es feia enganxant
+     ruta i consulta («/wikidepobleitem=…»), una adreça que no existix. Ara porta el «?» (i no en dobla cap). */
+  test('el retorn del llapis conserva la consulta de la pàgina amb el seu «?», també si el router ja el porta', () => {
+    function SondaPagina() {
+      const res = useEdicioEnLloc({ tipus: 'pagina', pageKey: 'projecte' });
+      return res.editarVisible ? <button type="button" onClick={res.onEdit}>Editar</button> : null;
+    }
+    estatProva.currentUser = { id: '0001', full_name: 'Javi Llinares' };
+    estatProva.actor = { tipus: 'entitat', id: 'socdepoble', nom: 'Sóc de Poble', slug: 'socdepoble' };
+    estatProva.actorType = 'entitat';
+    estatProva.actorId = 'socdepoble';
+    estatProva.memberships = [{ id: 'socdepoble', slug: 'socdepoble', name: 'Sóc de Poble', role: 'owner' }];
+    for (const search of ['item=el_projecte', '?item=el_projecte']) {
+      estatProva.navigate.mockClear();
+      estatProva.pathname = '/wikidepoble';
+      estatProva.search = search;
+      const { unmount } = render(<SondaPagina />);
+      fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+      const desti = new URLSearchParams(estatProva.navigate.mock.calls[0][0].split('?')[1]);
+      expect([search, desti.get('retorn')]).toEqual([search, '/wikidepoble?item=el_projecte']);
+      unmount();
+    }
+  });
+
   test('UniversalWorkspace amb columnesInicials={left:true,middle:true} + forcaColumnesInicials arrenca amb 2 rails desplegables en 1 clic, i PublicacioEditable retorna a retorn', async () => {
     const originalWidth = window.innerWidth;
     const prevClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
