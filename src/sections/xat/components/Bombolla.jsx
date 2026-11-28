@@ -78,7 +78,7 @@ const CLASSES_COLOR_AUTOR = Object.freeze([
 ]);
 
 /**
- * Normalitza reaccions d'un missatge (array d'agregats `{ emoji, quants, meua }`,
+ * Normalitza reaccions d'un missatge (array d'agregats `{ emoji, quants | total, meua }`,
  * llista de files `{ emoji, usuari_id }` o mapa `{ emoji: [...] | number }`) en
  * una llista ordenada `[{ emoji, quants, meua }]`. Pura.
  */
@@ -87,10 +87,11 @@ export function normalitzaReaccions(font, meuId = null) {
   const jo = meuId != null && String(meuId) !== '' ? String(meuId) : null;
   if (Array.isArray(font)) {
     if (font.length === 0) return CAP_REACCIO;
-    if (font[0] && typeof font[0] === 'object' && typeof font[0].quants === 'number') {
+    /* v1.2.28 · C1 · El port (xatAccionsMissatge) porta els agregats com `{ emoji, total, meua }`. */
+    if (font[0] && typeof font[0] === 'object' && typeof (font[0].quants ?? font[0].total) === 'number') {
       const netes = font
-        .filter((r) => r && typeof r.emoji === 'string' && r.emoji && r.quants > 0)
-        .map((r) => ({ emoji: r.emoji, quants: r.quants, meua: Boolean(r.meua) }));
+        .map((r) => (r && typeof r === 'object' ? { emoji: r.emoji, quants: r.quants ?? r.total, meua: Boolean(r.meua) } : null))
+        .filter((r) => r && typeof r.emoji === 'string' && r.emoji && r.quants > 0);
       return netes.length ? netes : CAP_REACCIO;
     }
     const perEmoji = new Map();

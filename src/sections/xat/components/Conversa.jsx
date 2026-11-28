@@ -1340,6 +1340,12 @@ export default function Conversa({
     if (!msg || msg.id == null || !emoji) return;
     const id = String(msg.id);
     const { actorLlista: actor, usuariAdjunts: uidAdj, onAlternaReaccio: cb } = araRef.current;
+    /* v1.2.28 · C1 · Amb el motor d'accions, l'optimista i el confirmat arriben projectats a msg.reaccions (una per
+       persona, com el servidor): una còpia local els tapava per sempre, fins a tornar a entrar a la conversa. */
+    if (typeof cb === 'function') {
+      cb(msg, emoji);
+      return;
+    }
     const meuId = actor?.id ?? uidAdj ?? null;
     setReaccionsLocals((previs) => {
       const actual = previs.has(id)
@@ -1358,7 +1364,6 @@ export default function Conversa({
       nous.set(id, seguent);
       return nous;
     });
-    cb?.(msg, emoji);
   }, []);
 
   const alternaDestacat = useCallback((msg, nouEstat) => {
