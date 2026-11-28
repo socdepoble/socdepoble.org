@@ -1,5 +1,5 @@
 /* v1.2.28 · Carril C5 · IDEA-407/408 · L'Espai de Treball únic de l'Herbari: el Llibre «Herbari de La Torre» i el Llibre
-   «Banc de Llavors» comparteixen pestanyes i la Base Universal de 147 espècies; /page/herbari obri el primer i
+   «Banc de Llavors» comparteixen pestanyes i la Base Universal de 147 fitxes d’espècie; /page/herbari obri el primer i
    /page/banc-de-llavors continua obrint el segon. Les 4 espècies compartides s'enllacen en els dos sentits. */
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -58,13 +58,13 @@ const munta = (rutaInicial) => render(
 const fitxesDeLaLlista = () => document.querySelectorAll('#app-grid-list .sdp-gestor-fitxa');
 
 describe('Espai de Treball únic de l’Herbari', () => {
-  test('/page/herbari obri el Llibre de l’Herbari (117) dins de l’Espai, amb la Base Universal de 147 espècies', async () => {
+  test('/page/herbari obri el Llibre de l’Herbari (117) dins de l’Espai, amb la Base Universal de 147 fitxes d’espècie', async () => {
     munta('/page/herbari');
     const pestanyes = screen.getAllByRole('tab');
     expect(pestanyes).toHaveLength(4);
     expect(pestanyes[0].getAttribute('aria-selected')).toBe('true');
     expect(pestanyes[0].textContent).toContain('Herbari de La Torre (117 fitxes)');
-    expect(screen.getByText(/147 espècies úniques: 117 de l’Herbari i 34 del Banc de Llavors \(4 compartides\)/)).toBeTruthy();
+    expect(screen.getByText(/147 fitxes d’espècie: 117 fitxes de l’Herbari i 34 espècies del Banc de Llavors \(4 compartides\)/)).toBeTruthy();
     await screen.findByRole('button', { name: /^Olivera/ }, { timeout: 5000 });
     expect(fitxesDeLaLlista()).toHaveLength(117);
   });

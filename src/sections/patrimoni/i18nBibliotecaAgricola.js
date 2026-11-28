@@ -18,7 +18,7 @@ export function codiLlenguaBibliotecaAgricola(language = 'ca') {
 const DICCIONARI_BIBLIOTECA_AGRICOLA = Object.freeze({
   ca: Object.freeze({
     llibreHerbari: (n) => `Herbari de La Torre (${n} fitxes)`,
-    baseUniversal: ({ total, herbari, banc, compartides }) => `Espai de Treball de l’Herbari · ${total} espècies úniques: ${herbari} de l’Herbari i ${banc} del Banc de Llavors (${compartides} compartides).`,
+    baseUniversal: ({ total, herbari, banc, compartides }) => `Espai de Treball de l’Herbari · ${total} fitxes d’espècie: ${herbari} fitxes de l’Herbari i ${banc} espècies del Banc de Llavors (${compartides} compartides).`,
     varietatsAlBanc: 'Varietats d’esta espècie al Banc de Llavors',
     especieALHerbari: 'Esta espècie a l’Herbari de La Torre',
     carregantHerbari: 'Carregant l’Herbari de La Torre…',
@@ -82,7 +82,7 @@ const DICCIONARI_BIBLIOTECA_AGRICOLA = Object.freeze({
   }),
   es: Object.freeze({
     llibreHerbari: (n) => `Herbario de La Torre (${n} fichas)`,
-    baseUniversal: ({ total, herbari, banc, compartides }) => `Espacio de Trabajo del Herbario · ${total} especies únicas: ${herbari} del Herbario y ${banc} del Banco de Semillas (${compartides} compartidas).`,
+    baseUniversal: ({ total, herbari, banc, compartides }) => `Espacio de Trabajo del Herbario · ${total} fichas de especie: ${herbari} fichas del Herbario y ${banc} especies del Banco de Semillas (${compartides} compartidas).`,
     varietatsAlBanc: 'Variedades de esta especie en el Banco de Semillas',
     especieALHerbari: 'Esta especie en el Herbario de La Torre',
     carregantHerbari: 'Cargando el Herbario de La Torre…',
@@ -146,7 +146,7 @@ const DICCIONARI_BIBLIOTECA_AGRICOLA = Object.freeze({
   }),
   en: Object.freeze({
     llibreHerbari: (n) => `La Torre Herbarium (${n} records)`,
-    baseUniversal: ({ total, herbari, banc, compartides }) => `Herbarium Workspace · ${total} unique species: ${herbari} from the Herbarium and ${banc} from the Seed Bank (${compartides} shared).`,
+    baseUniversal: ({ total, herbari, banc, compartides }) => `Herbarium Workspace · ${total} species records: ${herbari} Herbarium records and ${banc} Seed Bank species (${compartides} shared).`,
     varietatsAlBanc: 'Varieties of this species in the Seed Bank',
     especieALHerbari: 'This species in the La Torre Herbarium',
     carregantHerbari: 'Loading the La Torre Herbarium…',
@@ -210,7 +210,7 @@ const DICCIONARI_BIBLIOTECA_AGRICOLA = Object.freeze({
   }),
   eu: Object.freeze({
     llibreHerbari: (n) => `La Torreko Herbarioa (${n} fitxa)`,
-    baseUniversal: ({ total, herbari, banc, compartides }) => `Herbarioaren lan-eremua · ${total} espezie bakar: ${herbari} Herbariotik eta ${banc} Hazi Bankutik (${compartides} partekatuak).`,
+    baseUniversal: ({ total, herbari, banc, compartides }) => `Herbarioaren lan-eremua · ${total} espezie-fitxa: ${herbari} fitxa Herbariotik eta ${banc} espezie Hazi Bankutik (${compartides} partekatuak).`,
     varietatsAlBanc: 'Espezie honen barietateak Hazi Bankuan',
     especieALHerbari: 'Espezie hau La Torreko Herbarioan',
     carregantHerbari: 'La Torreko Herbarioa kargatzen…',
@@ -274,7 +274,7 @@ const DICCIONARI_BIBLIOTECA_AGRICOLA = Object.freeze({
   }),
   gl: Object.freeze({
     llibreHerbari: (n) => `Herbario de La Torre (${n} fichas)`,
-    baseUniversal: ({ total, herbari, banc, compartides }) => `Espazo de Traballo do Herbario · ${total} especies únicas: ${herbari} do Herbario e ${banc} do Banco de Sementes (${compartides} compartidas).`,
+    baseUniversal: ({ total, herbari, banc, compartides }) => `Espazo de Traballo do Herbario · ${total} fichas de especie: ${herbari} fichas do Herbario e ${banc} especies do Banco de Sementes (${compartides} compartidas).`,
     varietatsAlBanc: 'Variedades desta especie no Banco de Sementes',
     especieALHerbari: 'Esta especie no Herbario de La Torre',
     carregantHerbari: 'Cargando o Herbario de La Torre…',

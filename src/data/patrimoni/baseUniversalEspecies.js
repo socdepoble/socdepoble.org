@@ -7,7 +7,8 @@ export { EQUIVALENCIES_DE_BINOMI, binomiDeLEspecie } from './binomiBotanic.js';
 /**
  * IDEA-407/408 (v1.2.28 · carril C5) · La Base Universal d'espècies de l'Espai de Treball de l'Herbari: el Llibre
  * «Herbari de La Torre» (117 fitxes) i el Llibre «Banc de Llavors» (128 varietats de 34 espècies) sobre un sol índex de
- * 147 espècies úniques (117 + 34 − 4 compartides). Només és estructura: no afig cap dada botànica, ni cap nom, ni cap
+ * 147 fitxes d'espècie (117 + 34 − 4 compartides; no són 147 espècies úniques: l'Herbari repetix Ficus carica en la
+ * bacorera i la figuera, Gauntlet v1.2.28). Només és estructura: no afig cap dada botànica, ni cap nom, ni cap
  * fitxa. Cada espècie del Banc s'identifica pel seu binomi (binomiBotanic.js) tal com el donen les fonts; cada fitxa de
  * l'Herbari és una espècie de la base (les seues 117 entrades ja hi compten els tàxons infraespecífics), i una espècie
  * del Banc és compartida quan el seu binomi és exactament el nom científic d'una fitxa de l'Herbari. Sense les dues
