@@ -830,8 +830,10 @@ describe('la factura en tres preguntes (Prompt 261014_1605, G1)', RECORREGUT, ()
     munta();
     await configura();
     // On es guarden de veres: el llibre i el perfil són a l'IndexedDB d'este navegador (portIndexedDB, magatzemPerfil).
+    // v1.2.28 · Consell 360° (Z P1, Dola P0, Mistral): el perfil fiscal i el llibre no són al Cofre (fase 2 pendent,
+    // seguretat_execucio.md); mentrestant, la frase de dalt ho diu en pantalla.
     expect(screen.getByText('Factura des d’este ordinador, amb connexió o sense. Les factures i les dades de l’empresa es guarden en este '
-      + 'navegador, i no ixen d’ací.')).toBeTruthy();
+      + 'navegador, i no ixen d’ací. Encara no es guarden xifrades: qui obri este navegador amb la teua sessió de l’ordinador les pot llegir.')).toBeTruthy();
     const tecnics = desplegable('Detalls tècnics (cadena local i AEAT — no Verifactu)');
     expect(tecnics.open).toBe(false);
     expect(within(tecnics).getByText(/^Cada esborrany de factura entra al registre local encadenat a l’anterior/)).toBeTruthy();
