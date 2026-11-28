@@ -69,9 +69,10 @@ export default function MercatSection() {
   const config = {
     title: t('section.mercat.kicker', 'Mercat'),
     /* v1.2.28 · IDEA-402 · Amb el Mercat carregat, l'H2 diu quantes publicacions es veuen (el mateix
-       nombre que la pestanya Mercat del /mur); mentre carrega o falla, el rètol de sempre. */
+       nombre que la pestanya Mercat del /mur), amb «+» si encara n'hi ha per carregar (Gauntlet);
+       mentre carrega o falla, el rètol de sempre. */
     subtitle: status === 'ready'
-      ? <ComptadorDePublicacions quantes={productes.length} language={language} />
+      ? <ComptadorDePublicacions quantes={productes.length} language={language} mes={hiHaMes('mercat')} />
       : t('section.mercat.title', 'Productes i intercanvis'),
     lead: t('section.mercat.subtitle', 'Explora els productes i les ofertes disponibles.'),
     chrome: "feed",

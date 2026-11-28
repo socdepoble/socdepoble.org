@@ -363,13 +363,24 @@ export default function MurSection() {
     [allItems, categoryFilter]
   );
 
+  /* Decisió 4 · hiHaMes ja inclou teCapacitat('paginacioSeccions'): un
+     backend sense la capacitat no en té cap i el botó no ix. Si la càrrega
+     falla, l'avís és el de sempre (EstatErrorDades) i «Torna-ho a provar»
+     torna a demanar la mateixa pàgina.
+     Relleu 261008 (revisió adversarial) · Només la de les seccions que han
+     fallat: amb «Mostrar tot», les que sí que han carregat no avancen una
+     pàgina més sense que la persona ho haja demanat. */
+  const seccionsVisibles = SECCIONS_DEL_FILTRE[filterType] || [];
+  const seccionsAmbMes = seccionsVisibles.filter((seccio) => hiHaMes(seccio));
+
   const config = {
     title: t('section.mur.kicker', 'Mur'),
     /* v1.2.28 · IDEA-402 · Amb el Mur carregat, l'H2 diu quantes publicacions es veuen amb el filtre actiu
-       (les targetes de la graella, displayedItems); mentre carrega o falla, el rètol de sempre. */
+       (les targetes de la graella, displayedItems), amb «+» si alguna secció de la vista en té més per carregar
+       (Gauntlet); mentre carrega o falla, el rètol de sempre. */
     subtitle: estatMur === 'loading' || estatMur === 'error'
       ? t('section.mur.title', 'Publicacions recents')
-      : <ComptadorDePublicacions quantes={displayedItems.length} language={language} />,
+      : <ComptadorDePublicacions quantes={displayedItems.length} language={language} mes={seccionsAmbMes.length > 0} />,
     lead: t('section.mur.subtitle', 'Explora el mur públic a través de les diferents vistes: llista, calendari i mapa.'),
     chrome: "feed",
     showLogos: true,
@@ -382,15 +393,6 @@ export default function MurSection() {
   const textPublicar = t('section.mur.publicar', 'Publicar al Mur');
   const portaPublicar = { id: 'publicar', verb: textPublicar, nom: textPublicar, desti: RUTA_PUBLICAR_MUR, varietat: 'primari' };
 
-  /* Decisió 4 · hiHaMes ja inclou teCapacitat('paginacioSeccions'): un
-     backend sense la capacitat no en té cap i el botó no ix. Si la càrrega
-     falla, l'avís és el de sempre (EstatErrorDades) i «Torna-ho a provar»
-     torna a demanar la mateixa pàgina.
-     Relleu 261008 (revisió adversarial) · Només la de les seccions que han
-     fallat: amb «Mostrar tot», les que sí que han carregat no avancen una
-     pàgina més sense que la persona ho haja demanat. */
-  const seccionsVisibles = SECCIONS_DEL_FILTRE[filterType] || [];
-  const seccionsAmbMes = seccionsVisibles.filter((seccio) => hiHaMes(seccio));
   const carregantMesSeccions = seccionsVisibles.some((seccio) => carregantMes(seccio));
   const errorDeMes = seccionsVisibles.map((seccio) => errorMes(seccio)).find(Boolean) || null;
   const mostraMes = () => Promise.all(seccionsAmbMes.map((seccio) => carregaMes(seccio)));

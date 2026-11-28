@@ -74,9 +74,12 @@ const PUBLICACIONS = Object.freeze({
   gl: Object.freeze(['gl-ES', 'publicación', 'publicacións']),
 });
 
-export function comptadorDePublicacions(quantes, language = 'ca') {
+/* Gauntlet v1.2.28 · Amb `mes` (queden pàgines per carregar: el tall de 50 per secció), el nombre és el de
+   les carregades, no el total, i porta «+» («50+ publicacions»): el client no sap el total. */
+export function comptadorDePublicacions(quantes, language = 'ca', mes = false) {
   const codi = codiLlenguaMur(language);
   const [locale, una, moltes] = PUBLICACIONS[codi];
   const n = Number.isFinite(quantes) && quantes > 0 ? Math.floor(quantes) : 0;
+  if (mes === true) return { codi, text: `${n.toLocaleString(locale)}+ ${moltes}` };
   return { codi, text: `${n.toLocaleString(locale)} ${n === 1 ? una : moltes}` };
 }

@@ -115,3 +115,37 @@ test('el número porta el format de la llengua i cap valor brut no el trenca', (
   for (const brut of [undefined, null, -3, Number.NaN, 'x']) expect(comptadorDePublicacions(brut, 'ca').text).toBe('0 publicacions');
   expect(comptadorDePublicacions(2, 'va').codi).toBe('ca');
 });
+
+/* Gauntlet v1.2.28 · Amb «Mostra més» (hiHaMes: el tall de 50 per secció), el nombre és el de les publicacions
+   carregades, no el total: l'H2 ho diu amb «+» («50+ publicacions»), i torna al nombre exacte quan no n'hi ha més. */
+test('/mercat: amb més pàgines per carregar, l’H2 no diu el carregat com si fóra el total', () => {
+  mocks.mur = { ...mocks.mur, hiHaMes: (seccio) => seccio === 'mercat' };
+  const { container } = render(<MercatSection />);
+  expect(targetes(container)).toBe(2);
+  expect(h2(container).textContent).not.toBe('2 publicacions');
+  expect(h2(container).textContent).toBe('2+ publicacions');
+});
+
+test('/mur: el «+» només a la vista amb seccions que en tenen més', () => {
+  mocks.mur = { ...mocks.mur, hiHaMes: (seccio) => seccio === 'mercat' };
+  const { container } = render(<MurSection />);
+  const tot = targetes(container);
+  expect(h2(container).textContent).toBe(`${tot}+ publicacions`);
+  fireEvent.click(screen.getByRole('button', { name: 'Mercat' }));
+  expect(h2(container).textContent).toBe('2+ publicacions');
+  // La pestanya Sóc de Poble no pagina: el nombre és exacte.
+  fireEvent.click(screen.getByRole('button', { name: 'Sóc de Poble' }));
+  expect(h2(container).textContent).toBe(`${targetes(container)} publicacions`);
+});
+
+test.each([
+  ['ca', '12.345+ publicacions'],
+  ['es', '12.345+ publicaciones'],
+  ['en', '12,345+ posts'],
+  ['eu', '12.345+ argitalpen'],
+  ['gl', '12.345+ publicacións']
+])('en %s, el «+» porta el plural i el format de la llengua', (language, text) => {
+  expect(comptadorDePublicacions(12345, language, true).text).toBe(text);
+  expect(comptadorDePublicacions(1, language, true).text).toMatch(/^1\+ /);
+  expect(comptadorDePublicacions(12345, language, false).text).toBe(text.replace('+', ''));
+});
