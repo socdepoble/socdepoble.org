@@ -272,6 +272,23 @@ describe('IDEA-313 · la targeta', () => {
     }
   });
 
+  /* v1.2.28 · C8 Gauntlet · Des de C8-b la targeta porta «🌐 Idioma» just damunt d'«Entrar»: la descripció
+     de l'espècimen, la fila d'onNavega del contracte i la fitxa del manifest de /disseny ho han de dir. */
+  test('l’espècimen de /disseny i la seua fitxa del manifest documenten «Idioma» damunt d’«Entrar»', () => {
+    const idioma = TEXTOS_BENVINGUDA_FORASTER.ca.idioma;
+    render(<EspecimenAcollidaForasterXat />);
+    const descripcio = document.querySelector('#acollida-foraster-xat > p')?.textContent ?? '';
+    expect(descripcio).toContain(`«🌐 ${idioma}»`);
+    expect(descripcio).toContain('/traduccions');
+    expect(descripcio.indexOf(`«🌐 ${idioma}»`)).toBeLessThan(descripcio.indexOf('«Entrar»'));
+    const filaNavega = [...document.querySelectorAll('#acollida-foraster-xat tbody tr')]
+      .find((fila) => fila.querySelector('code')?.textContent === 'AcollidaForasterXat.onNavega');
+    expect(filaNavega?.textContent ?? '').toContain(`ni «${idioma}» ni «Entrar» naveguen`);
+    const manifest = readFileSync(resolve(process.cwd(), 'src/sections/disseny/cataleg/manifest.js'), 'utf8');
+    const fitxa = manifest.split('\n').find((linia) => linia.includes("especimen('retroalimentacio', 'acollida-foraster-xat'")) ?? '';
+    expect(fitxa).toContain(`«🌐 ${idioma}»`);
+  });
+
   /* v1.2.17 · Gauntlet R1 (L1-06) · Sense onNavega, «Entrar» no navega: dins d'un amfitrió (WordPress,
      Sollutia) una navegació del document trauria la persona de la pàgina. */
   test('sense onNavega, «Entrar» no fa res: ni navega ni tanca la targeta', () => {

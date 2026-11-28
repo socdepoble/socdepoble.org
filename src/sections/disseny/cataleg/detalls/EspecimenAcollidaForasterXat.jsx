@@ -1,7 +1,9 @@
 /* v1.2.17 (IDEA-313) · Espècimen viu de la benvinguda del Foraster a /xat: el literal del Mestre
    (261121 16:03) en les 5 llengües, amb la ✕ que la tanca i la recorda i un sol «Entrar».
    v1.2.17 · Gauntlet R1 (L1-04) · La mostra va amb recorda={false}: la seua ✕ no llig ni escriu la clau
-   de la targeta real del Xat (l'estat és només en memòria). */
+   de la targeta real del Xat (l'estat és només en memòria).
+   v1.2.28 · C8 Gauntlet · Des de C8-b (IDEA-420) la targeta porta «🌐 Idioma» (cap a /traduccions) just damunt
+   d'«Entrar»: la descripció i la fila d'onNavega ho diuen. */
 import { useState } from 'react';
 import { Especimen } from '../Especimen.jsx';
 import { AcollidaForasterXat } from '../../../xat/components/AcollidaForasterXat.jsx';
@@ -27,11 +29,11 @@ export default function EspecimenAcollidaForasterXat() {
       id="acollida-foraster-xat"
       nom="Benvinguda del Foraster al Xat"
       fitxer="src/sections/xat/components/AcollidaForasterXat.jsx"
-      descripcio="La targeta que veu qui aterra a /xat sense sessió (l’arrel canònica /): el títol, les dues línies del Mestre (IDEA-313) amb CONNECTAR destacat, un sol «Entrar» i una ✕ que la tanca i ho recorda en aquest dispositiu, sense deixar cap pastilla."
+      descripcio="La targeta que veu qui aterra a /xat sense sessió (l’arrel canònica /): el títol, les dues línies del Mestre (IDEA-313) amb CONNECTAR destacat, «🌐 Idioma» (cap a /traduccions) just damunt d’un sol «Entrar» i una ✕ que la tanca i ho recorda en aquest dispositiu, sense deixar cap pastilla."
       contracte={[
         ['AcollidaForasterXat.idioma', "'ca' | 'es' | 'en' | 'eu' | 'gl'", "'ca'", 'La llengua de la interfície (XatWorkspace la passa); una de desconeguda recau en valencià.'],
         ['AcollidaForasterXat.tornar', 'string', "'/xat'", 'On torna «Entrar» (rutaDEntrada): la ruta del Xat amb la seua consulta.'],
-        ['AcollidaForasterXat.onNavega', '(ruta) => void | null', 'null', 'La navegació del router; sense, «Entrar» no navega (dins d’un amfitrió no trau ningú de la pàgina).'],
+        ['AcollidaForasterXat.onNavega', '(ruta) => void | null', 'null', 'La navegació del router; sense, ni «Idioma» ni «Entrar» naveguen (dins d’un amfitrió no trau ningú de la pàgina).'],
         ['AcollidaForasterXat.recorda', 'boolean', 'true', 'Si la ✕ es recorda en aquest dispositiu; amb false (aquesta mostra), el tancament és només en memòria i no toca la clau de la targeta real.'],
       ]}
       a11y={[
