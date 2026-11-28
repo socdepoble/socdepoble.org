@@ -11,26 +11,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, CircleX, Search, X } from 'lucide-react';
 import { useFullDiferit } from '../../../config/fullDiferit.js';
-import { plega } from '../../search/indexCerca.js';
+import { fitxes, plega } from '../../search/indexCerca.js';
 import cssV1225 from '../../../css/diferit-xat-v1225.css?inline';
 import { textXatV1225 } from '../i18nVistesXatV1225.js';
 
 const CAP = Object.freeze([]);
 const noop = () => {};
 
-/** Cerca pura sobre els missatges d'una conversa; retorna IDs del més recent al més antic. */
+/** Cerca pura sobre els missatges d'una conversa; retorna IDs del més recent al més antic.
+ * v1.2.28 · C1 · Per paraules i totes alhora, com la cerca de la llista (cercaXat.js · fitxes), i mai en els avisos
+ * de sistema (no tenen bombolla on saltar). */
 export function cercaMissatgesConversa(missatges, consulta) {
-  const plegat = plega(String(consulta ?? '').trim());
-  if (!plegat) return [];
+  const llista = fitxes(String(consulta ?? ''));
+  if (!llista.length) return [];
   const trobats = [];
   for (let i = (missatges?.length || 0) - 1; i >= 0; i -= 1) {
     const m = missatges[i];
-    if (!m || m.id == null || m.esborrat || m.esborratAl || m.bloquejat || m.amagat) continue;
+    if (!m || m.id == null || m.tipus === 'sistema' || m.esborrat || m.esborratAl || m.bloquejat || m.amagat) continue;
     if (m.seguretat?.xifrat && m.seguretat?.verificat !== true) continue;
     const text = [m.text, m.author, m.autorNom, m.metadades?.adjunt?.nom, m.metadades?.llista?.titol]
       .filter(Boolean)
       .join(' ');
-    if (plega(text).includes(plegat)) trobats.push(String(m.id));
+    const plegat = plega(text);
+    if (llista.every((f) => plegat.includes(f))) trobats.push(String(m.id));
   }
   return trobats;
 }
@@ -52,7 +55,9 @@ export default function BarraCercaConversa({
   useFullDiferit(arrelRef, 'xat-v1225', cssV1225);
 
   const [consulta, setConsulta] = useState('');
-  const [index, setIndex] = useState(0);
+  /* v1.2.28 · C1 · El cursor és l'id del resultat triat, no la posició: un missatge nou, un ✓✓ o una reacció fan una
+     llista nova i, per posició, tornaven a saltar (i a moure la conversa) o canviaven de missatge. null: el més recent. */
+  const [idActiu, setIdActiu] = useState(null);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -80,29 +85,33 @@ export default function BarraCercaConversa({
   }, [missatges, consulta, cercadorExtern, resultatsExterns]);
 
   const total = coincidencies.length;
-  const indexActiu = total > 0 ? Math.min(index, total - 1) : 0;
+  const posicio = idActiu == null ? -1 : coincidencies.indexOf(idActiu);
+  const indexActiu = posicio >= 0 ? posicio : 0;
+  const objectiu = total > 0 ? coincidencies[indexActiu] : null;
   const enfocaSaltRef = useRef(false);
+  const ultimSaltRef = useRef(null);
 
+  /* Només salta quan canvia el missatge triat; el primer queda fixat com a cursor. */
   useEffect(() => {
-    if (total > 0) {
-      const enfoca = enfocaSaltRef.current;
-      enfocaSaltRef.current = false;
-      onVesAlMissatge(coincidencies[indexActiu], { enfoca });
-    }
-  }, [coincidencies, indexActiu, total, onVesAlMissatge]);
+    if (objectiu == null) { ultimSaltRef.current = null; return; }
+    if (ultimSaltRef.current === objectiu) return;
+    ultimSaltRef.current = objectiu;
+    const enfoca = enfocaSaltRef.current;
+    enfocaSaltRef.current = false;
+    onVesAlMissatge(objectiu, { enfoca });
+    setIdActiu(objectiu);
+  }, [objectiu, onVesAlMissatge]);
 
-  const vesAnterior = () => {
+  /* Els botons ↑/↓ porten el focus a la bombolla; Enter des del camp el deixa al camp (enfoca: false). */
+  const ves = (pas, enfoca) => {
     if (!total) return;
-    enfocaSaltRef.current = true;
-    if (total === 1) onVesAlMissatge(coincidencies[0], { enfoca: true });
-    else setIndex((i) => (i + 1) % total);
+    const desti = coincidencies[(indexActiu + pas + total) % total];
+    if (desti === objectiu) { onVesAlMissatge(desti, { enfoca }); return; }
+    enfocaSaltRef.current = enfoca;
+    setIdActiu(desti);
   };
-  const vesSeguent = () => {
-    if (!total) return;
-    enfocaSaltRef.current = true;
-    if (total === 1) onVesAlMissatge(coincidencies[0], { enfoca: true });
-    else setIndex((i) => (i - 1 + total) % total);
-  };
+  const vesAnterior = (enfoca = true) => ves(1, enfoca);
+  const vesSeguent = (enfoca = true) => ves(-1, enfoca);
 
   const estat = consulta.trim()
     ? (errorExtern
@@ -142,12 +151,12 @@ export default function BarraCercaConversa({
           autoComplete="off"
           value={consulta}
           placeholder={textXatV1225(idioma, 'cercaConversa.placeholder')}
-          onChange={(e) => { setConsulta(e.target.value); setIndex(0); }}
+          onChange={(e) => { setConsulta(e.target.value); setIdActiu(null); }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              if (e.shiftKey) vesSeguent();
-              else vesAnterior();
+              if (e.shiftKey) vesSeguent(false);
+              else vesAnterior(false);
             }
           }}
         />
@@ -157,7 +166,7 @@ export default function BarraCercaConversa({
             className="sdp-xat-icona"
             aria-label={textXatV1225(idioma, 'cercaConversa.neteja')}
             title={textXatV1225(idioma, 'cercaConversa.neteja')}
-            onClick={() => { setConsulta(''); setIndex(0); inputRef.current?.focus(); }}
+            onClick={() => { setConsulta(''); setIdActiu(null); inputRef.current?.focus(); }}
           >
             <CircleX size={18} aria-hidden="true" focusable="false" />
           </button>
@@ -173,7 +182,7 @@ export default function BarraCercaConversa({
           aria-label={textXatV1225(idioma, 'cercaConversa.anterior')}
           title={textXatV1225(idioma, 'cercaConversa.anterior')}
           disabled={total === 0}
-          onClick={vesAnterior}
+          onClick={() => vesAnterior(true)}
         >
           <ChevronUp size={20} aria-hidden="true" focusable="false" />
         </button>
@@ -183,7 +192,7 @@ export default function BarraCercaConversa({
           aria-label={textXatV1225(idioma, 'cercaConversa.seguent')}
           title={textXatV1225(idioma, 'cercaConversa.seguent')}
           disabled={total === 0}
-          onClick={vesSeguent}
+          onClick={() => vesSeguent(true)}
         >
           <ChevronDown size={20} aria-hidden="true" focusable="false" />
         </button>
