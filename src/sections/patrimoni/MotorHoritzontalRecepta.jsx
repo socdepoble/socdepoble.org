@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from '../../app/contexts/RouterContext';
 import { useUIStateOpcional } from '../../app/contexts/UIContext.jsx';
-import { Accions, Alerta, AreaText, Boto, Camp, CampText, Pila, Selector } from '../../components/PedraSeca/index.js';
+import { Accions, Alerta, AreaText, Boto, Camp, CampText, Fila, Pila, Selector } from '../../components/PedraSeca/index.js';
 import { textosPatrimoniA11y } from './i18nPatrimoniA11y.js';
 import { useAppAvaluada } from '../../apps/plataforma/PlataformaContext.jsx';
 import { textDelMotiu } from '../../apps/plataforma/PortalApps.jsx';
@@ -11,6 +11,10 @@ import { NOMS_ALERGENS } from '../../data/menjarIBeure/allergens.js';
 import { carregaCatalegParroquia, catalegParroquiaDisponible } from '../../data/menjarIBeure/parroquia.js';
 import { tarifesCompraParroquia } from '../../data/menjarIBeure/compresParroquia.js';
 import { adaptaReceptaEditorial } from '../../data/menjarIBeure/receptaEditorial.js';
+import { carregaReferenciaRebost, resolucioDeRecepta } from '../../data/menjarIBeure/rebostReferencia.js';
+import { RACIONS_BASE_QUE_DINEM, escandallAutomatic } from '../../data/menjarIBeure/escandallAutomatic.js';
+import { desaPreuPropi, llegeixPreusPropis, oblidaPreuPropi } from '../../data/menjarIBeure/preusPropisRebost.js';
+import EscandallAutomaticRecepta from './EscandallAutomaticRecepta.jsx';
 
 const racionsValides = valor => Number.isSafeInteger(valor) && valor >= 1 && valor <= 10000;
 const lligRacions = valor => valor === '' ? null : Number(valor);
@@ -27,6 +31,16 @@ const nomProducteVisible = (nom) => (
     ? nom.replace(PATRO_MARCA_GRAN_SUPERFICIE, '').replace(/\s{2,}/g, ' ').trim()
     : ''
 );
+
+/** v1.2.28 · C6 · L'aigua d'aixeta i els estris del llibre no van a la llista de la compra (les seleccions es
+ * reindexen amb les línies que queden). Sense escandall automàtic, es trasllada la llista sencera com fins ara. */
+function perALaCompra(recepta, opcions, automatic) {
+  const fora = new Set((automatic?.linies || []).filter((l) => l.gratuita).map((l) => l.index));
+  if (!fora.size || fora.size >= recepta.ingredients.length) return [recepta, opcions];
+  const queden = recepta.ingredients.map((_, i) => i).filter((i) => !fora.has(i));
+  const seleccions = Object.fromEntries(queden.map((i, j) => [j, opcions.seleccions[i]]).filter(([, s]) => s));
+  return [{ ...recepta, ingredients: queden.map((i) => recepta.ingredients[i]) }, { ...opcions, seleccions }];
+}
 
 /** Onada R15 (P1-02) · L'entrada des de /receptes/:slug: la fitxa del llibre i la seua obra. L'adaptació per al
  * càlcul viatja amb el motor, en el tros diferit, i no al de la pàgina pública. */
@@ -47,19 +61,32 @@ export default function MotorHoritzontalRecepta({ recepta }) {
   const [productes, setProductes] = useState([]);
   const [cultura, setCultura] = useState(null);
   const [error, setError] = useState('');
-  const [racions, setRacions] = useState(null);
-  const [racionsBase, setRacionsBase] = useState(null);
+  /* v1.2.28 · C6 (IDEA-410/411) · Cap camp obligatori: 4 racions per defecte (el llibre no les fixa) i escandall
+     automàtic amb preus de referència des del primer moment. Les racions es poden canviar en un toc. */
+  const [racions, setRacions] = useState(RACIONS_BASE_QUE_DINEM);
+  const [racionsBase, setRacionsBase] = useState(RACIONS_BASE_QUE_DINEM);
   const [seleccions, setSeleccions] = useState({});
   const [cerca, setCerca] = useState('');
   const [compresParroquia, setCompresParroquia] = useState(null);
+  const [referencia, setReferencia] = useState(null);
+  const [sensereferencia, setSenseReferencia] = useState(false);
+  const [preusPropis, setPreusPropis] = useState(() => llegeixPreusPropis());
+  const [aiguaEmbotellada, setAiguaEmbotellada] = useState(false);
   useEffect(() => {
     let actiu = true;
     Promise.all([carregaMercadona(), carregaConnexionsCulturals()]).then(([cat, cult]) => {
       if (actiu) { setProductes(cat.productes); setCultura(cult); }
     }).catch(() => { if (actiu) setError('No s’han pogut carregar les fonts. Torna a obrir la recepta.'); });
+    carregaReferenciaRebost().then((ref) => { if (actiu) setReferencia(ref); }).catch(() => { if (actiu) setSenseReferencia(true); });
     return () => { actiu = false; };
   }, []);
   const racionsConfirmades = racionsValides(racions) && racionsValides(racionsBase);
+  /* L'escandall automàtic només val per a la llista del llibre: si la persona la reescriu, queda el detallat. */
+  const resolucio = ingredients === recepta.ingredients ? resolucioDeRecepta(referencia, recepta) : null;
+  const automatic = useMemo(() => (resolucio && racionsConfirmades
+    ? escandallAutomatic({ resolucio, productes: referencia.perId, racions, racionsBase, preusPropis, aiguaEmbotellada })
+    : null), [resolucio, referencia, racions, racionsBase, preusPropis, aiguaEmbotellada, racionsConfirmades]);
+  const canviaRacions = (valor) => { if (racionsValides(valor)) setRacions(valor); };
   const resultat = useMemo(() => racionsConfirmades ? escandallRecepta(receptaDeTreball, { racions, racionsBase, seleccions, productes, compresParroquia }) : null, [receptaDeTreball, racions, racionsBase, seleccions, productes, compresParroquia, racionsConfirmades]);
   const tarifes = useMemo(() => tarifesCompraParroquia(compresParroquia), [compresParroquia]);
   const connexions = useMemo(() => candidatsCulturals(ingredients, cultura || {}), [ingredients, cultura]);
@@ -70,17 +97,30 @@ export default function MotorHoritzontalRecepta({ recepta }) {
   return <section aria-label={txPat.escandallConnexionsReceptaAria}>
     <Pila gap={4}>
       <h3>Escandall de la recepta</h3>
-      <p>Tria un producte per a cada ingredient, confirma la quantitat i indica la minva. Els preus del catàleg base són orientatius i servixen per a estimar la cistella a la botiga del teu poble.</p>
       <p>Cost de compra domèstica amb impostos inclosos.{barDisponible && ' Per al marge empresarial utilitza els escandalls del Bar i confirma la base fiscal de la compra.'}</p>
-      <p>Indica les racions originals i les que vols preparar abans de calcular. El llibre no les fixa per a totes les receptes.</p>
+      <Fila gap={2} align="end">
+        <Boto aria-label="Una ració menys" disabled={!racionsValides(racions - 1)} onClick={() => canviaRacions(racions - 1)}>−</Boto>
+        <Camp etiqueta="Racions que vols preparar"><CampText tipus="number" min="1" max="10000" inputMode="numeric" value={racions ?? ''} onChange={(e) => setRacions(lligRacions(e.target.value))} /></Camp>
+        <Boto aria-label="Una ració més" disabled={!racionsValides((racions ?? 0) + 1)} onClick={() => canviaRacions((racions ?? 0) + 1)}>+</Boto>
+      </Fila>
+      <p>{racionsBase === RACIONS_BASE_QUE_DINEM ? 'El llibre no fixa les racions: calculem sobre 4 racions per defecte.' : `Calculem sobre les ${racionsBase ?? '…'} racions que has indicat per a la recepta original.`}</p>
       {error && <Alerta to="error">{error}</Alerta>}
+      {automatic
+        ? <EscandallAutomaticRecepta ingredients={ingredients} resultat={automatic} aiguaEmbotellada={aiguaEmbotellada} onAiguaEmbotellada={setAiguaEmbotellada}
+            preusPropis={preusPropis} onDesaPreu={(id, preu) => { const nous = desaPreuPropi(id, preu); if (nous) setPreusPropis(nous); return Boolean(nous); }}
+            onOblidaPreu={(id) => setPreusPropis(oblidaPreuPropi(id))} />
+        : <p>{ingredients !== recepta.ingredients ? 'Has canviat la llista d’ingredients: el càlcul automàtic només val per a la del llibre; tria els productes a l’escandall detallat.'
+          : sensereferencia ? 'Els preus de referència no estan disponibles ací: tria els productes a l’escandall detallat.'
+            : !racionsConfirmades ? 'Indica un nombre de racions d’1 a 10.000.'
+              : referencia ? 'Esta recepta no té càlcul automàtic: tria els productes a l’escandall detallat.' : 'Preparant els preus de referència…'}</p>}
+      <details><summary>Escandall detallat: productes de botiga, pressupostos i minves</summary><Pila gap={4}>
+      <p>Tria un producte per a cada ingredient, confirma la quantitat i indica la minva. Els preus del catàleg base són orientatius i servixen per a estimar la cistella a la botiga del teu poble.</p>
       <details><summary>Revisa o desglossa els ingredients</summary><Pila gap={3}>
         <p>Una línia per ingredient. Si el text original n’ajunta diversos, separa’ls i conserva les quantitats de la font. Canviar la llista descarta les seleccions de producte anteriors.</p>
         <Camp etiqueta="Ingredients de treball, un per línia"><AreaText value={textIngredients} maxLength={6000} onChange={(e) => setTextIngredients(e.target.value)} /></Camp>
         <Accions><Boto disabled={!textIngredients.trim()} onClick={() => { setIngredients(textIngredients.split('\n').map((x) => x.trim()).filter(Boolean)); setSeleccions({}); }}>Actualitza els ingredients</Boto></Accions>
       </Pila></details>
       <Camp etiqueta="Racions de la recepta original"><CampText tipus="number" min="1" max="10000" value={racionsBase ?? ''} onChange={(e) => setRacionsBase(lligRacions(e.target.value))} /></Camp>
-      <Camp etiqueta="Racions que vols preparar"><CampText tipus="number" min="1" max="10000" value={racions ?? ''} onChange={(e) => setRacions(lligRacions(e.target.value))} /></Camp>
       <Camp etiqueta="Busca productes al catàleg de rebost"><CampText value={cerca} onChange={(e) => setCerca(e.target.value)} /></Camp>
       {ingredients.map((text, index) => {
         const mesura = mesuraIngredient(text), choice = seleccions[index] || {};
@@ -113,11 +153,12 @@ export default function MotorHoritzontalRecepta({ recepta }) {
         </Pila></details>;
       })}
       <p role="status">{!racionsConfirmades ? 'Confirma les racions originals i les que vols preparar; el cost encara no està calculat.' : !ingredients.length ? 'La transcripció dels ingredients està pendent; encara no es pot calcular cap cost total.' : resultat.estat === 'complet' ? `Cost total: ${euros(resultat.costTotalCents)}. Cost per ració: ${euros(resultat.costRacioCents)}.` : `Subtotal conegut: ${euros(resultat.costParcialCents)}. ${resultat.pendents} ingredients pendents; el cost total encara no es pot calcular.`}</p>
+      </Pila></details>
       <h4>Al·lèrgens</h4>
       {!resultat && <p>Sense revisar: les seleccions de producte encara no formen una revisió de la recepta.</p>}
       <p>• Ingredient · T Traça · ? Sense revisar. Cal revisar les etiquetes dels productes i la preparació del plat.</p>
       <ul>{Object.entries(resultat?.alergens || {}).map(([id, cell]) => <li key={id}>{cell.simbol} {NOMS_ALERGENS[id]}: {({ ingredient: 'ingredient declarat', traca: 'traça declarada', absent: 'absència revisada', desconegut: 'sense revisar' })[cell.estat]}</li>)}</ul>
-      <Accions><Boto disabled={!neveraDisponible || !racionsConfirmades || !ingredients.length} onClick={() => { if (!neveraDisponible) return; try { const draft = creaEsborranyTrasllat(receptaDeTreball, { racions, racionsBase, seleccions }); navigate(`/app/nevera/llista/casa?recepta=${encodeURIComponent(recepta.slug)}&racions=${racions}`, { state: { trasllatRecepta: draft } }); } catch (e) { setError(e.message); } }}>Prepara la compra al Rebost</Boto>{barDisponible && <Link className="sdp-boto sdp-boto--secundari" to="/app/bar/escandalls">Obri els escandalls d’El Bar</Link>}</Accions>
+      <Accions><Boto disabled={!neveraDisponible || !racionsConfirmades || !ingredients.length} onClick={() => { if (!neveraDisponible) return; try { const draft = creaEsborranyTrasllat(...perALaCompra(receptaDeTreball, { racions, racionsBase, seleccions }, automatic)); navigate(`/app/nevera/llista/casa?recepta=${encodeURIComponent(recepta.slug)}&racions=${racions}`, { state: { trasllatRecepta: draft } }); } catch (e) { setError(e.message); } }}>Prepara la compra al Rebost</Boto>{barDisponible && <Link className="sdp-boto sdp-boto--secundari" to="/app/bar/escandalls">Obri els escandalls d’El Bar</Link>}</Accions>
       {!neveraDisponible && <p>La compra al Rebost no està disponible ací. {textDelMotiu(nevera?.motiu || 'no-compilada')} Pots continuar calculant el cost de la recepta.</p>}
       <h4>Llavors i herbari</h4>
       <p>Les coincidències de noms són pistes per a consultar les fonts. No acrediten identitat botànica ni comestibilitat.</p>

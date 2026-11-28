@@ -42,18 +42,23 @@ describe('Canonical editorial detail with an explicit calculation layer', () => 
     expect(r.lamina).toMatch(/^\/assets\/uploads\//);
     expect(JSON.parse(screen.getByTestId('ubicacio').textContent)).toMatchObject({ pathname: '/receptes/pa-rustic', state: null });
   });
-  it('calculates only explicit servings/product/yield and transfers only after the requested action', async () => {
+  /* v1.2.28 · C6 (IDEA-410/411, ordre del Mestre T4.3) · En obrir el motor, l'escandall automàtic a 4 racions ja hi és,
+     sense cap camp; el detallat (producte, minva) continua igual, i la compra deixa fora l'aigua d'aixeta. */
+  it('shows the automatic 4-serving cost at once, keeps the detailed layer and transfers only after the requested action', async () => {
     const original = JSON.stringify(RECEPTES_QUE_DINEM[0]);
     const { container } = munta();
     const ingredientsHTML = container.querySelector('[data-bloc="ingredients"]').innerHTML;
     const notesHTML = container.querySelector('[data-bloc="notes"]').innerHTML;
     fireEvent.click(screen.getByRole('button', { name: 'Calcula i prepara la compra' }));
     const motor = within(await screen.findByRole('region', { name: 'Escandall i connexions de la recepta' }));
+    const automatic = within(await motor.findByRole('region', { name: 'Escandall automàtic de la recepta' }));
+    expect(automatic.getByText(/Cost aproximat total:/).textContent).toBe('Cost aproximat total: 1,61 € · Cost per ració: 0,40 € / ració');
+    expect(automatic.getByText(/ingredients calculats/).textContent).toContain('4 de 4 ingredients calculats · 1 sense cost (aigua d’aixeta o estri)');
     await within(motor.getByLabelText('Producte per a 1 kg de farina de força')).findByRole('option', { name: /Farina · Fixture/ });
     expect(m.carrega).toHaveBeenCalledTimes(1);
     const compra = motor.getByRole('button', { name: 'Prepara la compra al Rebost' });
-    expect(compra.disabled).toBe(true);
-    expect(motor.getByLabelText('Racions de la recepta original').value).toBe('');
+    expect(compra.disabled).toBe(false);
+    expect(motor.getByLabelText('Racions de la recepta original').value).toBe('4');
     fireEvent.change(motor.getByLabelText('Racions de la recepta original'), { target: { value: '4' } });
     fireEvent.change(motor.getByLabelText('Racions que vols preparar'), { target: { value: '2' } });
     fireEvent.change(motor.getByLabelText('Producte per a 1 kg de farina de força'), { target: { value: 'farina-font' } });
@@ -69,7 +74,8 @@ describe('Canonical editorial detail with an explicit calculation layer', () => 
     const location = JSON.parse(screen.getByTestId('ubicacio').textContent);
     expect(location.pathname).toBe('/app/nevera/llista/casa');
     expect(location.state.trasllatRecepta).toMatchObject({ slug: 'pa-rustic', racions: 2, racionsBase: 4 });
-    expect(location.state.trasllatRecepta.linies).toHaveLength(4);
+    // L'aigua d'aixeta (700 ml) no es compra: queden farina, llevat i sal.
+    expect(location.state.trasllatRecepta.linies.map((l) => l.text)).toEqual(['1 kg de farina de força', '25 grams de llevat fresc', '20 grams de sal']);
     expect(location.state.trasllatRecepta.linies[0]).toMatchObject({ text: '1 kg de farina de força', quantitat: 1, unitat: 'kg' });
     expect(JSON.stringify(location.state)).not.toMatch(/preu|costTotal|font fiscal/);
   });

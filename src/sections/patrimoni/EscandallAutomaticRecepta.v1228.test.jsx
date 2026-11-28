@@ -1,0 +1,90 @@
+/* v1.2.28 · C6 (IDEA-410/411, paquet VER-10) · La capa visible de l'escandall automàtic dins de /receptes/:slug:
+   racions en un toc, preu propi en línia (desat al dispositiu i restablible), aigua d'aixeta ↔ embotellada. */
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter, Route, Routes } from '../../app/contexts/RouterContext';
+import { delVal, getVal } from '../../config/storage.js';
+import { escandallAutomatic } from '../../data/menjarIBeure/escandallAutomatic.js';
+import { CLAU_PREUS_PROPIS } from '../../data/menjarIBeure/preusPropisRebost.js';
+import { PRODUCTES_REBOST_REFERENCIA, RESOLUCIO_QUE_DINEM } from '../../data/menjarIBeure/rebostReferencia.generated.js';
+import ReceptaDetailSection from './ReceptaDetailSection.jsx';
+
+const m = vi.hoisted(() => ({ carrega: vi.fn(), cultura: vi.fn() }));
+vi.mock('../../app/contexts/UIContext', async (orig) => ({
+  ...await orig(), useUIState: () => ({ externalConfig: {} }), useUIActions: () => ({ t: (_clau, reserva) => reserva, language: 'ca' })
+}));
+vi.mock('../../components/universal/NotificationContext.jsx', () => ({ useToast: () => ({ showToast() {} }) }));
+vi.mock('../../hooks/useSEO.js', () => ({ useSEO() {} }));
+vi.mock('../../data/menjarIBeure/mercadona.js', () => ({ carregaMercadona: m.carrega }));
+vi.mock('../../data/menjarIBeure/horitzontal.js', async (orig) => ({ ...await orig(), carregaConnexionsCulturals: m.cultura }));
+beforeEach(() => {
+  m.carrega.mockReset().mockResolvedValue({ productes: [] });
+  m.cultura.mockReset().mockResolvedValue({ llavors: [], plantes: [] });
+});
+afterEach(() => { cleanup(); delVal(CLAU_PREUS_PROPIS); vi.unstubAllGlobals(); });
+
+const productes = new Map(PRODUCTES_REBOST_REFERENCIA.map((p) => [p.id, p]));
+const euros = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
+const esperat = (opcions) => escandallAutomatic({ resolucio: RESOLUCIO_QUE_DINEM['pa-rustic'], productes, ...opcions });
+const obri = async () => {
+  render(<MemoryRouter rutaInicial="/receptes/pa-rustic"><Routes><Route path="/receptes/:itemId" element={<ReceptaDetailSection />} /></Routes></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button', { name: 'Calcula i prepara la compra' }));
+  return within(await screen.findByRole('region', { name: 'Escandall automàtic de la recepta' }));
+};
+const total = (zona) => zona.getByText(/Cost aproximat total:/).textContent;
+
+describe('escandall automàtic a la pàgina de la recepta', () => {
+  it('sense tocar res: cost total i per ració, una fila per ingredient amb origen i l’aigua d’aixeta a 0 €', async () => {
+    const xarxa = vi.fn(() => { throw new Error('XARXA_NO_ESPERADA'); }); vi.stubGlobal('fetch', xarxa);
+    const zona = await obri();
+    expect(total(zona)).toBe('Cost aproximat total: 1,61 € · Cost per ració: 0,40 € / ració');
+    expect(zona.getByText(/Farina de força de blat · 1,35 €\/kg · 📋 Orientatiu/)).toBeTruthy();
+    expect(zona.getByText(/700 ml · Aigua \(aixeta o font\)/).textContent).toContain('💧 Aigua d’aixeta');
+    expect(screen.getByText('El llibre no fixa les racions: calculem sobre 4 racions per defecte.')).toBeTruthy();
+    expect(xarxa).not.toHaveBeenCalled();
+    expect(getVal(CLAU_PREUS_PROPIS)).toBeNull();
+  });
+
+  it('racions en un toc: + i − recalculen a l’instant amb aritmètica exacta', async () => {
+    const zona = await obri();
+    fireEvent.click(screen.getByRole('button', { name: 'Una ració més' }));
+    const e5 = esperat({ racions: 5 });
+    expect(total(zona)).toBe(`Cost aproximat total: ${euros(e5.costTotalCents)} · Cost per ració: ${euros(e5.costRacioCents)} / ració`);
+    expect(zona.getByText(/875 ml · Aigua/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Una ració menys' }));
+    expect(total(zona)).toBe('Cost aproximat total: 1,61 € · Cost per ració: 0,40 € / ració');
+  });
+
+  it('el preu propi s’escriu en línia, es desa al dispositiu, recalcula i es pot restablir', async () => {
+    const zona = await obri();
+    fireEvent.click(zona.getByRole('button', { name: 'Canvia el teu preu de Farina de força de blat' }));
+    const panell = within(zona.getByRole('group', { name: 'El teu preu de Farina de força de blat' }));
+    fireEvent.change(panell.getByLabelText('Import pagat per Farina de força de blat (€)'), { target: { value: 'tres' } });
+    fireEvent.click(panell.getByRole('button', { name: 'Guarda el meu preu' }));
+    expect(panell.getByText(/Escriu l’import en euros/)).toBeTruthy();
+    expect(getVal(CLAU_PREUS_PROPIS)).toBeNull();
+    fireEvent.change(panell.getByLabelText('Import pagat per Farina de força de blat (€)'), { target: { value: '3,20' } });
+    fireEvent.change(panell.getByLabelText('Quantitat comprada de Farina de força de blat'), { target: { value: '500' } });
+    fireEvent.change(panell.getByLabelText('Unitat de la quantitat comprada de Farina de força de blat'), { target: { value: 'g' } });
+    fireEvent.click(panell.getByRole('button', { name: 'Guarda el meu preu' }));
+    const propi = esperat({ preusPropis: { 'reb-farina-forca': { importCentims: 320, quantitat: 500, unitat: 'g' } } });
+    expect(total(zona)).toBe(`Cost aproximat total: ${euros(propi.costTotalCents)} · Cost per ració: ${euros(propi.costRacioCents)} / ració`);
+    expect(zona.getByText(/Farina de força de blat · 3,20 € per 500 g · ✏️ El teu preu/).textContent).toMatch(/· 6,40 €$/);
+    expect(getVal(CLAU_PREUS_PROPIS).preus['reb-farina-forca']).toMatchObject({ importCentims: 320, quantitat: 500, unitat: 'g' });
+    fireEvent.click(zona.getByRole('button', { name: 'Canvia el teu preu de Farina de força de blat' }));
+    fireEvent.click(zona.getByRole('button', { name: 'Torna al preu orientatiu' }));
+    expect(total(zona)).toBe('Cost aproximat total: 1,61 € · Cost per ració: 0,40 € / ració');
+    expect(getVal(CLAU_PREUS_PROPIS)).toBeNull();
+  });
+
+  it('aigua d’aixeta (0,00 €) ↔ aigua embotellada (0,35 €/l) amb un interruptor', async () => {
+    const zona = await obri();
+    const interruptor = zona.getByRole('switch', { name: 'Compta l’aigua embotellada (0,35 €/l)' });
+    expect(interruptor.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(interruptor);
+    expect(total(zona)).toBe(`Cost aproximat total: ${euros(esperat({ aiguaEmbotellada: true }).costTotalCents)} · Cost per ració: 0,46 € / ració`);
+    expect(zona.getByText(/Aigua mineral natural embotellada · 0,35 €\/l/)).toBeTruthy();
+    fireEvent.click(interruptor);
+    expect(total(zona)).toBe('Cost aproximat total: 1,61 € · Cost per ració: 0,40 € / ració');
+  });
+});

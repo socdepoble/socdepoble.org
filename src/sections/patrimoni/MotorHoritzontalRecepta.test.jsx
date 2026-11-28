@@ -35,14 +35,19 @@ describe('Real Pedra Seca controls and recipe flow', () => {
     expect(screen.getByLabelText('Quantitat original de 100 g de farina').value).toBe('');
     expect(screen.getByRole('status').textContent).toContain('ingredients pendents');
   });
-  it('never invents servings and disables transfer until both are explicit valid integers', async () => {
+  /* v1.2.28 · C6 (IDEA-410/411, ordre del Mestre T4.3) · Cap camp obligatori: el llibre no fixa les racions i el motor
+     calcula sobre 4 per defecte, amb la nota que ho diu. Unes racions invàlides continuen desactivant el trasllat. */
+  it('defaults to 4 servings with an honest note, enables transfer at once and disables it on invalid servings', async () => {
     munta(); await screen.findByRole('option', { name: /Farina · Prova/ });
-    expect(screen.getByLabelText('Racions de la recepta original').value).toBe('');
-    expect(screen.getByLabelText('Racions que vols preparar').value).toBe('');
+    expect(screen.getByLabelText('Racions de la recepta original').value).toBe('4');
+    expect(screen.getByLabelText('Racions que vols preparar').value).toBe('4');
+    expect(screen.getByText('El llibre no fixa les racions: calculem sobre 4 racions per defecte.')).toBeTruthy();
     const prepara = screen.getByRole('button', { name: 'Prepara la compra al Rebost' });
-    expect(prepara.disabled).toBe(true);
-    expect(screen.getByRole('status').textContent).toContain('Confirma les racions');
-    confirmaRacions(); expect(prepara.disabled).toBe(false);
+    expect(prepara.disabled).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Una ració més' }));
+    expect(screen.getByLabelText('Racions que vols preparar').value).toBe('5');
+    fireEvent.click(screen.getByRole('button', { name: 'Una ració menys' }));
+    expect(screen.getByLabelText('Racions que vols preparar').value).toBe('4');
     for (const value of ['', '0', '1.5', '10001']) {
       fireEvent.change(screen.getByLabelText('Racions de la recepta original'), { target: { value } });
       expect(prepara.disabled, value).toBe(true);
