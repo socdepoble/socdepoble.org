@@ -1,322 +1,350 @@
 /**
- * R21.5 + Gauntlet 261016 · El directori públic `/perfil` (`Gent i Entitats`)
- * renderitza una reixeta responsiva `sdp-card-grid` amb `UniversalCard` directa
- * (`article.sp-card`), barra taronja completa (avatar + nom enllaçat + poble real +
- * píndola de calendari amb data), Dignitat Humana per a persones (zero etiquetes
- * comercials ni drets), subnavegació centrada amb 3 filtres (`Tots · Persones · Entitats i Grups`)
- * i exclusió d'IA, animals i bots/personatges ficticis obsolets (`11111111-*`), llevat de la
- * IAIA MarIA canònica, l'única IA del Mas.
- *
- * Gauntlet 261016 (Bloc 3; ordre del Mestre: les IA «no com a humans») i Gauntlet R21
- * (regressio_ui_xat-04, honestedat_textos-03) · La targeta de la IAIA MarIA porta la marca
- * d'IA (ETIQUETA_IA, «Intel·ligència artificial»), mai l'etiqueta interna del catàleg
- * («MASTER») ni una d'humana del contingut remot («GENT»).
+ * R21.5 + Gauntlet 261016 → v1.2.28 · C3 (IDEA-403, VER-9 §2.3 i §4.3.3) · El directori viu de /perfil
+ * («Gent i Entitats»): reixeta `sdp-card-grid` amb `UniversalCard` directa i barra taronja completa (avatar, nom
+ * enllaçat a la ruta canònica, poble real i píndola de data), ara amb les dades REALS del port neutral
+ * (listPublicOrganizations + listPublicProfiles), mai el catàleg congelat de CoreContentContext.agents ni cap
+ * preloadedItem. Sense la IAIA (IDEA-403: ordre del Mestre, 261128; abans la targeta de la IAIA portava la marca
+ * d'IA dins del directori). El tipus real de l'entitat (kind), mai el «role: 'Empresa'» del catàleg.
  */
 import React from 'react';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ navigate: vi.fn(), language: 'ca' }));
+const m = vi.hoisted(() => ({
+  navigate: vi.fn(), language: 'ca', params: null,
+  caps: new Set(['directoriEntitats', 'perfilsPublics']),
+  orgs: vi.fn(), persones: vi.fn()
+}));
 vi.mock('../../app/contexts/RouterContext', () => ({
-  useNavigate: () => mocks.navigate,
-  useSearchParams: () => React.useState(() => new URLSearchParams()),
+  useNavigate: () => m.navigate,
+  useSearchParams: () => React.useState(() => new URLSearchParams(m.params || '')),
   Link: ({ to, children, ...rest }) => React.createElement('a', { href: to, ...rest }, children)
 }));
 vi.mock('@/components/universal/NotificationContext.jsx', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
-/* P0-SEO-UNIVERSAL (13-11-2026) · El directori registra ara el seu head (useSEO amb el títol i el subtítol que
-   pinta): ací se simula, com a les proves de la fitxa pública. La paritat amb el prerender, a coberturaSocial.test.js. */
+vi.mock('../../components/universal/NotificationContext.jsx', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
+/* P0-SEO-UNIVERSAL (13-11-2026) · El directori registra el seu head (useSEO); ací se simula. */
 vi.mock('../../hooks/useSEO', () => ({ useSEO: () => {} }));
-vi.mock('../../app/contexts/UIContext', () => ({ useUIActions: () => ({ t: (_clau, reserva) => reserva, language: mocks.language }) }));
+vi.mock('../../app/contexts/UIContext', () => ({
+  useUIActions: () => ({ t: (_clau, reserva) => reserva, language: m.language }),
+  useUIState: () => ({ language: m.language })
+}));
+vi.mock('../../data/backendPort.js', async (original) => ({
+  ...(await original()),
+  teCapacitat: (cap) => m.caps.has(cap),
+  listPublicOrganizations: (...args) => m.orgs(...args),
+  listPublicProfiles: (...args) => m.persones(...args)
+}));
+vi.mock('../../app/contexts/CoreContentContext', () => ({
+  useCoreContent: () => { throw new Error('El directori no llig mai el catàleg congelat de CoreContentContext'); }
+}));
 
-import ProfileSection from './ProfileSection.jsx';
-import { AGENTS, AGENTS_MAP, tipusDAgent } from '../../data/agentsSeed.js';
-import { filtraAgentsDelDirectori } from '../pobles/subnavigacioPoblesIGentModel.js';
-import { rutaDAutoria } from '../../config/navigation.js';
+import ProfileSection, { PAS_TARGETES_DIRECTORI } from './ProfileSection.jsx';
+import { AGENTS } from '../../data/agentsSeed.js';
+import { IAIA_ID, POBLE_FUNDACIONAL } from '../../data/identitatsSeed.js';
 import { fixaBaseRecursos } from '../../config/assetResolver.js';
-import { ETIQUETA_IA } from './fitxaDePerfil.js';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
+import { capturaConsultaPerfilsPublics, paginaPerfilsDeFiles } from '../../data/perfilsPublics.js';
+
+const ORGS = Object.freeze([
+  { id: '3073b933-69fc-4c3e-80dc-b0df9c6b8391', slug: 'olidelatorre', name: 'Oli de La Torre', kind: 'company', town_name: POBLE_FUNDACIONAL,
+    logo_url: '/assets/uploads/brain/oli_de_la_torre_logo.webp', description: 'Almàssera', created_at: '2026-10-12T09:30:00Z', updated_at: '2026-10-12T09:30:00Z' },
+  { id: 'rentonar', slug: 'rentonar', name: 'Rentonar', kind: 'group', town_name: POBLE_FUNDACIONAL, lema: 'Natura i Patrimoni',
+    created_at: '2026-09-08T00:00:00Z', updated_at: '2026-09-08T00:00:00Z' },
+  { id: 'socdepoble', slug: 'socdepoble', name: 'Sóc de Poble', kind: 'company', town_name: POBLE_FUNDACIONAL,
+    logo_url: '/assets/system/ui/logo-socdepoble-cuadrat-verd-256x256.png', created_at: '2026-09-08T00:00:00Z', updated_at: '2026-11-20T18:45:00+01:00' },
+  { id: '9b2f0c2e-0000-4aaa-8bbb-000000000001', slug: 'ajuntament-benilloba', name: 'Ajuntament de Benilloba', kind: 'city_hall',
+    town_name: 'Benilloba', created_at: '2026-11-01T08:00:00Z', updated_at: '2026-11-01T08:00:00Z' }
+]);
+/* Les files de la RPC (kit SQL CX-1), en l'ordre del servidor (username, id). El port les torna com a pàgina del
+   contracte CX-2 ({ elements, complete, nextCursor }) amb el DTO neutral (pagina, amb les funcions de perfilsPublics.js). */
+const PERSONES = Object.freeze([
+  { id: 'c7cc745b-2c54-4739-b9c1-add751aac3c4', full_name: 'Javi Llinares', username: 'javillinares', avatar_url: '/assets/fotos/javi-llinares-perfil-1200px.jpg',
+    town_name: POBLE_FUNDACIONAL, lema: 'Coordine el Projecte Sóc de Poble.', bio: null, icon: null, created_at: '2026-09-08T00:00:00Z' },
+  { id: '5d0f1c2e-1111-4a4a-8b8b-000000000002', full_name: 'Pepa Ferrer', username: 'pepaferrer', avatar_url: '/assets/pepa.webp',
+    town_name: 'Benilloba', lema: 'Fornera de llenya', bio: null, icon: null, created_at: '2026-11-15T10:00:00Z' }
+]);
+const pagina = (files, opcions = {}) => paginaPerfilsDeFiles(files, capturaConsultaPerfilsPublics({ limit: 24, ...opcions }));
+
+const targetes = (arrel) => [...arrel.querySelectorAll('.sdp-card-grid > article.sp-card')];
+const targeta = (arrel, nom) => targetes(arrel).find((a) => a.querySelector('.sp-card-title')?.textContent === nom);
+const titols = (arrel) => targetes(arrel).map((a) => a.querySelector('.sp-card-title').textContent);
+const etiquetesDe = (fitxa) => [...fitxa.querySelectorAll('.sp-card-labels > li')].map((li) => li.textContent);
+const munta = async (props = {}) => {
+  const vista = render(<ProfileSection {...props} />);
+  await waitFor(() => expect(vista.container.querySelector('.sdp-carregant')).toBeNull());
+  return vista;
+};
 
 afterEach(cleanup);
-beforeEach(() => { vi.clearAllMocks(); mocks.language = 'ca'; });
-
-const targeta = (arrel, nom) => [...arrel.querySelectorAll('article.sp-card')].find((a) => a.querySelector('.sp-card-title')?.textContent === nom);
-const etiquetesDe = (fitxa) => [...fitxa.querySelectorAll('.sp-card-labels > li')].map((li) => li.textContent);
-
-const IA_DE_PROVA = Object.freeze({
-  id: 'assistent-de-prova', name: 'Assistent de prova', role: 'Rol de prova', type: 'AI', tag: 'GENT',
-  town_name: 'Benilloba', avatar_url: '/assets/prova/assistent.webp'
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.language = 'ca';
+  m.params = null;
+  m.caps = new Set(['directoriEntitats', 'perfilsPublics']);
+  m.orgs.mockImplementation(async () => ORGS);
+  m.persones.mockImplementation(async () => pagina(PERSONES));
 });
-const ANIMAL_DE_PROVA = Object.freeze({
-  ...IA_DE_PROVA, id: 'animal-de-prova', name: 'Animal de prova', type: 'ANIMAL', avatar_url: '/assets/prova/animal.webp'
-});
-const BOT_FICTICI_REMOT = Object.freeze({
-  id: '11111111-1111-4111-a111-000000000003',
-  personaKey: 'CAPATAS',
-  name: 'Andreu Soler',
-  type: 'PERSON',
-  role: 'Capatàs agrícola',
-  town_name: 'La Torre de les Maçanes'
-});
-const PERSONATGES_OBSOLETS_NOM = Object.freeze([
-  { id: 'rem-nano', name: 'Nano Banana', type: 'PERSON', town_name: 'Alcoi' },
-  { id: 'rem-pepica', name: 'Pepica la Vall', type: 'PERSON', town_name: 'Cocentaina' },
-  { id: 'rem-gall', name: 'Marc (El Gall)', type: 'ANIMAL', town_name: 'Penàguila' }
-]);
 
-test('R21.5 · el directori usa sdp-card-grid amb UniversalCard directa, encapçalament Gent i Entitats i barra taronja completa (avatar + nom + poble + data)', () => {
-  const { container } = render(<ProfileSection agents={AGENTS} />);
+test('v1.2.28 · carrega en paral·lel les entitats i les persones del port, amb la mateixa consulta i el sostre de cada capacitat', async () => {
+  await munta();
+  expect(m.orgs).toHaveBeenCalledTimes(1);
+  expect(m.persones).toHaveBeenCalledTimes(1);
+  expect(m.orgs.mock.calls[0][0]).toMatchObject({ consulta: '', limit: 500 });
+  expect(m.persones.mock.calls[0][0]).toMatchObject({ cerca: null, limit: 24 });
+  expect(m.persones.mock.calls[0][0]).not.toHaveProperty('consulta');
+  expect(m.orgs.mock.calls[0][0].signal).toBeInstanceOf(AbortSignal);
+});
+
+test('R21.5 · reixeta sdp-card-grid amb UniversalCard directa, encapçalament Gent i Entitats i barra taronja completa', async () => {
+  const { container } = await munta();
   expect(screen.getByRole('heading', { level: 1, name: 'Gent i Entitats' })).toBeTruthy();
   expect(screen.getByText('Directori de persones, entitats i col·lectius d’este poble')).toBeTruthy();
   expect(container.textContent).not.toMatch(/\bagents\b/i);
-
-  const graella = container.querySelector('.sdp-card-grid');
-  expect(graella).not.toBeNull();
   expect(container.querySelector('.feed-grid')).toBeNull();
-  const targetes = [...graella.children];
-  expect(targetes.length).toBeGreaterThan(0);
-  expect(targetes.every((el) => el.matches('article.sp-card'))).toBe(true);
-
-  const humansIEntitats = AGENTS;
-  expect(targetes).toHaveLength(humansIEntitats.length);
-
-  for (const agent of humansIEntitats) {
-    const fitxa = targeta(container, agent.name);
-    const boina = fitxa.querySelector('header.sp-card-header .sp-card-author');
-    expect([agent.name, boina?.querySelector('.sp-card-author-name')?.textContent]).toEqual([agent.name, agent.name]);
-    expect([agent.name, fitxa.querySelector('header.sp-card-header a.sp-card-author-link')?.getAttribute('href')])
-      .toEqual([agent.name, rutaDAutoria({ tipus: tipusDAgent(agent), id: agent.id })]); // v1.2.28 · VER-9: la regla única
-    expect([agent.name, boina?.querySelector('.sp-card-author-location')?.textContent]).toEqual([agent.name, agent.town_name]);
-    expect([agent.name, boina?.querySelector('img.sp-card-avatar')?.getAttribute('src')]).toEqual([agent.name, agent.avatar_url]);
-    expect([agent.name, boina?.querySelector('.sp-card-avatar--fallback')]).toEqual([agent.name, null]);
-  }
-
-  /* La targeta de Sóc de Poble sempre porta poble real i píndola de calendari amb data (fins i tot si una fila antiga duia town_name: 'Sóc de Poble' i sense created_at). */
-  const fitxaSdp = targeta(container, AGENTS_MAP.SOCDEPOBLE.name);
-  expect(fitxaSdp.querySelector('.sp-card-author-location')?.textContent).toBe(AGENTS_MAP.SOCDEPOBLE.town_name);
-  const pindolaData = fitxaSdp.querySelector('header.sp-card-header .btn-date-time');
-  expect(pindolaData).not.toBeNull();
-  expect(pindolaData.textContent).toContain('08/09/26');
+  /* Primer les organitzacions (per nom, l'ordre del servidor) i després les persones (de més nova a més vella). */
+  expect(titols(container)).toEqual(['Oli de La Torre', 'Rentonar', 'Sóc de Poble', 'Ajuntament de Benilloba', 'Javi Llinares', 'Pepa Ferrer']);
+  const pepa = targeta(container, 'Pepa Ferrer');
+  const boina = pepa.querySelector('header.sp-card-header .sp-card-author');
+  expect(boina.querySelector('.sp-card-author-name').textContent).toBe('Pepa Ferrer');
+  expect(boina.querySelector('.sp-card-author-location').textContent).toBe('Benilloba');
+  expect(boina.querySelector('img.sp-card-avatar').getAttribute('src')).toBe('/assets/pepa.webp');
+  expect(pepa.querySelector('header.sp-card-header .btn-date-time').textContent).toContain('15/11/26');
 });
 
-test('R21.5 · si una fila antiga porta town_name "Sóc de Poble" o created_at explícit, la barra taronja normalitza el poble i mostra la data', () => {
-  const sdpAntiga = {
-    ...AGENTS_MAP.SOCDEPOBLE,
-    town_name: 'Sóc de Poble'
-  };
-  const entitatAmbData = {
-    id: 'coop-oli',
-    name: 'Cooperativa d’Oli',
-    type: 'COMPANY',
-    role: 'Almàssera',
-    tag: 'AGRICULTURA',
-    town_name: 'Benilloba',
-    created_at: '2026-10-12T09:30:00Z'
-  };
-  const { container } = render(<ProfileSection agents={[sdpAntiga, entitatAmbData]} />);
-
-  const fitxaSdp = targeta(container, sdpAntiga.name);
-  expect(fitxaSdp.querySelector('.sp-card-author-location')?.textContent).toBe(AGENTS_MAP.SOCDEPOBLE.town_name);
-  expect(fitxaSdp.querySelector('header.sp-card-header .btn-date-time')?.textContent).toContain('08/09/26');
-
-  const fitxaCoop = targeta(container, 'Cooperativa d’Oli');
-  expect(fitxaCoop.querySelector('.sp-card-author-location')?.textContent).toBe('Benilloba');
-  expect(fitxaCoop.querySelector('header.sp-card-header .btn-date-time')?.textContent).toContain('12/10/26');
+test('cada targeta porta a la ruta canònica ÚNICA de la fitxa, sense cap preloadedItem', async () => {
+  const { container } = await munta();
+  const hrefDe = (nom) => targeta(container, nom).querySelector('header.sp-card-header a.sp-card-author-link').getAttribute('href');
+  expect(hrefDe('Sóc de Poble')).toBe('/socdepoble');
+  expect(hrefDe('Rentonar')).toBe('/rentonar');
+  expect(hrefDe('Oli de La Torre')).toBe('/empresa/olidelatorre');
+  expect(hrefDe('Ajuntament de Benilloba')).toBe('/ajuntament/ajuntament-benilloba');
+  expect(hrefDe('Javi Llinares')).toBe('/javillinares');
+  expect(hrefDe('Pepa Ferrer')).toBe('/gent/5d0f1c2e-1111-4a4a-8b8b-000000000002');
+  fireEvent.click(targeta(container, 'Sóc de Poble').querySelector('.sp-card-link-overlay'));
+  expect(m.navigate).toHaveBeenLastCalledWith('/socdepoble');
+  fireEvent.click(targeta(container, 'Pepa Ferrer').querySelector('.sp-card-link-overlay'));
+  expect(m.navigate).toHaveBeenLastCalledWith('/gent/5d0f1c2e-1111-4a4a-8b8b-000000000002');
+  for (const crida of m.navigate.mock.calls) expect(crida[1]?.state?.preloadedItem).toBeUndefined();
 });
 
-/* Directiva de Dignitat Humana (pla 261015_1900) · El poble és l'única
-   localització d'una persona: la seua targeta el porta a la barra taronja i
-   continua sense categories comercials ni drets. */
-test('la targeta d’una persona porta el seu nom i poble a la barra taronja, sense categories ni drets, i navega a /gent; una entitat navega a /empresa', () => {
-  const persona = { id: 'pepa', name: 'Pepa', type: 'PERSON', role: 'Fornera', tag: 'Veïna', town_name: 'Benilloba', avatar_url: '/assets/pepa.png' };
-  const { container } = render(<ProfileSection agents={[persona, AGENTS_MAP.SOCDEPOBLE]} />);
-  const fitxaPepa = targeta(container, 'Pepa');
-  expect(fitxaPepa.querySelector('.sp-card-author-name')?.textContent).toBe('Pepa');
-  expect(fitxaPepa.querySelector('.sp-card-author-location')?.textContent).toBe('Benilloba');
-  expect(etiquetesDe(fitxaPepa)).toEqual([]);
-  expect(fitxaPepa.querySelector('.sp-card-labels')).toBeNull();
-  expect(fitxaPepa.querySelector('.sp-card-copyright')).toBeNull();
-
-  const fitxaSdp = targeta(container, AGENTS_MAP.SOCDEPOBLE.name);
-  expect(etiquetesDe(fitxaSdp)).toEqual([AGENTS_MAP.SOCDEPOBLE.tag]);
-
-  fireEvent.click(fitxaPepa.querySelector('.sp-card-link-overlay'));
-  expect(mocks.navigate).toHaveBeenLastCalledWith('/gent/pepa', expect.anything());
-  fireEvent.click(fitxaSdp.querySelector('.sp-card-link-overlay'));
-  expect(mocks.navigate).toHaveBeenLastCalledWith('/socdepoble', expect.anything()); // v1.2.28 · VER-9: la ruta neta del pilot
+test('el tipus real de l’entitat (kind) és el subtítol; una persona no porta cap categoria ni drets (Dignitat Humana)', async () => {
+  const { container } = await munta();
+  const subtitol = (nom) => targeta(container, nom).querySelector('.sp-card-subtitle')?.textContent ?? null;
+  expect(subtitol('Sóc de Poble')).toBe('Empresa');
+  expect(subtitol('Rentonar')).toBe('Grup');
+  expect(subtitol('Ajuntament de Benilloba')).toBe('Ajuntament');
+  expect(subtitol('Pepa Ferrer')).toBeNull();
+  const pepa = targeta(container, 'Pepa Ferrer');
+  expect(etiquetesDe(pepa)).toEqual([]);
+  expect(pepa.querySelector('.sp-card-copyright')).toBeNull();
+  expect(container.textContent).not.toContain('ENTITAT');
 });
 
-test('sense avatar, la barra taronja conserva nom i poble amb la silueta de qui no té foto; un poble en blanc no crea línia buida', () => {
-  const senseFoto = { id: 'pepa', name: 'Pepa', type: 'PERSON', town_name: 'Benilloba' };
-  const pobleBlanc = { id: 'joan', name: 'Joan', type: 'PERSON', town_name: '   ' };
-  const { container } = render(<ProfileSection agents={[senseFoto, pobleBlanc]} />);
-  const boinaPepa = targeta(container, 'Pepa').querySelector('.sp-card-author');
-  expect(boinaPepa.querySelector('.sp-card-author-name')?.textContent).toBe('Pepa');
-  expect(boinaPepa.querySelector('.sp-card-author-location')?.textContent).toBe('Benilloba');
-  expect(boinaPepa.querySelector('img')).toBeNull();
-  expect(boinaPepa.querySelector('.sp-card-avatar--fallback')).not.toBeNull();
-
-  const boinaJoan = targeta(container, 'Joan').querySelector('.sp-card-author');
-  expect(boinaJoan.querySelector('.sp-card-author-name')?.textContent).toBe('Joan');
-  expect(boinaJoan.querySelector('.sp-card-author-location').textContent).toBe('Poble no indicat');
+test('IDEA-403 · la IAIA no ix mai al directori, encara que una font la porte', async () => {
+  /* Una pàgina que porta la IAIA és invàlida per al contracte CX-2 (DIRECTORI_INVALID): ni ella ni cap altra persona
+     d'eixa pàgina es pinta; les entitats es veuen i la part de persones diu que ara no es pot mostrar. */
+  const iaia = { elements: [...pagina(PERSONES).elements, { tipus: 'persona', id: IAIA_ID, usuari: 'iaia-maria', nom: 'IAIA MarIA', avatar: '',
+    poble: '', lema: '', bio: '', emoticona: '', creat: '2026-11-27T10:00:00Z', publicat: true, esIA: false }], complete: true, nextCursor: null };
+  m.persones.mockImplementation(async () => iaia);
+  const { container } = await munta({ agents: AGENTS });
+  expect(titols(container)).not.toContain('IAIA MarIA');
+  expect(titols(container)).toContain('Sóc de Poble');
+  expect(screen.getByText('Ara mateix no es poden mostrar les persones del directori.')).toBeTruthy();
+  expect(container.textContent).not.toMatch(/IAIA MarIA|Intel·ligència artificial|MASTER/);
 });
 
-/* Gauntlet 261016 (Bloc 3; ordre del Mestre: els personatges ANIMAL i els agents
-   són IA «no com a humans», «preservant la seua fitxa») · Al directori, la targeta
-   d'una IA porta la marca d'IA (ETIQUETA_IA), mai l'etiqueta del catàleg: la IAIA
-   del paquet diu «MASTER» i una còpia remota hi pot portar «GENT». La fitxa no
-   canvia. Una entitat continua amb la seua etiqueta; una persona, sense cap.
-   Expectativa restaurada (Gauntlet R21, regressio_ui_xat-04): R21.5 l'havia
-   retirada i la targeta pintava «MASTER». */
-test('Gauntlet 261016 · la targeta de la IAIA MarIA porta la marca d’IA, mai «MASTER» ni «GENT»', () => {
-  expect(AGENTS_MAP.IAIA.tag).toBe('MASTER');
-  expect(tipusDAgent(AGENTS_MAP.IAIA)).toBe('ia');
-  const { container } = render(<ProfileSection agents={AGENTS} />);
-  expect(etiquetesDe(targeta(container, AGENTS_MAP.IAIA.name))).toEqual([ETIQUETA_IA]);
-  expect(ETIQUETA_IA).toBe('Intel·ligència artificial');
-  expect(container.textContent).not.toContain('MASTER');
-  expect(etiquetesDe(targeta(container, AGENTS_MAP.SOCDEPOBLE.name))).toEqual([AGENTS_MAP.SOCDEPOBLE.tag]);
-  expect(etiquetesDe(targeta(container, AGENTS_MAP.JAVI.name))).toEqual([]);
+test('sense la capacitat perfilsPublics, només les entitats i cap error ni cap crida de persones', async () => {
+  m.caps = new Set(['directoriEntitats']);
+  const { container } = await munta();
+  expect(m.persones).not.toHaveBeenCalled();
+  expect(titols(container)).toEqual(['Oli de La Torre', 'Rentonar', 'Sóc de Poble', 'Ajuntament de Benilloba']);
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test('el filtre Persones, sense directori de persones, ho diu honestament; sense cap capacitat, el buit', async () => {
+  m.caps = new Set(['directoriEntitats']);
+  m.params = 'tipus=persona';
+  await munta();
+  expect(screen.getByRole('status').textContent).toBe('El directori de persones encara no està disponible en este servidor.');
   cleanup();
-
-  const iaiaRemota = { ...AGENTS_MAP.IAIA, tag: 'GENT' };
-  const remot = render(<ProfileSection agents={[iaiaRemota]} />).container;
-  expect(etiquetesDe(targeta(remot, AGENTS_MAP.IAIA.name))).toEqual([ETIQUETA_IA]);
-  expect(remot.textContent).not.toContain('GENT');
+  m.caps = new Set();
+  m.params = null;
+  m.orgs.mockClear();
+  await munta();
+  expect(screen.getByRole('status').textContent).toBe('Encara no hi ha ningú al directori públic.');
+  expect(m.orgs).toHaveBeenCalledTimes(0);
 });
 
-/* Ordre del Mestre (261021, pla 261021_0015 §12) i P0-72 / IDEA-203 (ordre del
-   Mestre del 09-11-2026: «només la IAIA MarIA com a IA») · Al directori del
-   paquet, l'única targeta amb la marca d'IA és la de la IAIA MarIA. */
-test('P0-72 · al directori del paquet, l’única targeta d’IA és la de la IAIA MarIA', () => {
-  const { container } = render(<ProfileSection agents={AGENTS} />);
-  const ambMarcaDIA = [...container.querySelectorAll('article.sp-card')]
-    .filter((fitxa) => etiquetesDe(fitxa).includes(ETIQUETA_IA))
-    .map((fitxa) => fitxa.querySelector('.sp-card-title').textContent);
-  expect(ambMarcaDIA).toEqual(['IAIA MarIA']);
+test('una fallada de les organitzacions ensenya l’error amb «Torna-ho a provar» i el reintent torna a demanar', async () => {
+  m.caps = new Set(['directoriEntitats']);
+  m.orgs.mockImplementationOnce(async () => { throw Object.assign(new Error('500'), { status: 500 }); });
+  const { container } = await munta();
+  expect(container.textContent).toContain('No s’ha pogut carregar el directori');
+  fireEvent.click(screen.getByRole('button', { name: /Torna-ho a provar/i }));
+  await waitFor(() => expect(titols(container)).toContain('Sóc de Poble'));
+  expect(m.orgs).toHaveBeenCalledTimes(2);
 });
 
-/* T5 (261001) · Abans ho guardava UniversalCard.recursos.test.jsx sobre
-   SectionItemCard, retirada en R21 (Tractor Pedra Seca, LLEI_08): amb base de
-   recursos (el connector de WordPress), la foto de la targeta del directori penja
-   del paquet, mai d'un '/assets/…' sense resoldre. */
-test('T5 · amb base de recursos, la foto de la IAIA al directori penja del paquet', () => {
-  const PAQUET = 'https://wp.example/wp-content/plugins/socdepoble-enxufe/dist';
-  fixaBaseRecursos(PAQUET);
+test('IDEA-395 · la barra taronja porta la data real de l’última alta o canvi del directori, mai una inventada', async () => {
+  const { container } = await munta();
+  const esperada = dataUltimaPublicacio([{ updated_at: '2026-11-20T18:45:00+01:00' }]);
+  const pindola = container.querySelector('section.bar-orange .btn-date-time');
+  expect(esperada.date).toBe('20/11/26');
+  expect(pindola.textContent).toContain(esperada.date);
+  cleanup();
+  const senseDates = (fila) => Object.fromEntries(Object.entries(fila).filter(([clau]) => clau !== 'created_at' && clau !== 'updated_at'));
+  m.orgs.mockImplementation(async () => ORGS.map(senseDates));
+  m.persones.mockImplementation(async () => pagina(PERSONES.map((fila) => ({ ...fila, created_at: null }))));
+  const buit = await munta();
+  expect(dataUltimaPublicacio([])).toEqual({ time: '', date: '', dateTime: '' });
+  expect(buit.container.querySelector('section.bar-orange')).not.toBeNull();
+  expect(buit.container.querySelector('section.bar-orange .btn-date-time')).toBeNull();
+});
+
+test('la cerca filtra al client (plegant accents) i viatja al servidor quan la persona para d’escriure', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   try {
-    const { container } = render(<ProfileSection agents={[AGENTS_MAP.IAIA]} />);
-    const fitxa = targeta(container, AGENTS_MAP.IAIA.name);
-    expect(AGENTS_MAP.IAIA.avatar_url.startsWith('/assets/')).toBe(true);
-    expect(fitxa.querySelector('img.sp-card-media').getAttribute('src')).toBe(`${PAQUET}${AGENTS_MAP.IAIA.avatar_url}`);
-    expect(container.querySelectorAll('img[src^="/assets/"]')).toHaveLength(0);
+    const { container } = await munta();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Cerca al directori' }), { target: { value: 'almassera' } });
+    expect(titols(container)).toEqual(['Oli de La Torre']);
+    await act(async () => { vi.advanceTimersByTime(350); });
+    await waitFor(() => expect(m.orgs).toHaveBeenLastCalledWith(expect.objectContaining({ consulta: 'almassera' }), expect.anything()));
+    expect(m.persones).toHaveBeenLastCalledWith(expect.objectContaining({ cerca: 'almassera' }), expect.anything());
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Cerca al directori' }), { target: { value: 'ningú-així' } });
+    expect(screen.getByRole('status').textContent).toBe('Cap persona ni entitat del directori coincidix amb la cerca.');
   } finally {
-    fixaBaseRecursos('/');
+    vi.useRealTimers();
   }
 });
 
-test('R21.6 · no entren IA/animals o IDs històrics acreditats; un nom o prefix coincident no esborra una persona real', () => {
-  expect(tipusDAgent(IA_DE_PROVA)).toBe('ia');
-  expect(tipusDAgent(ANIMAL_DE_PROVA)).toBe('ia');
-
-  const barreja = [
-    ...AGENTS,
-    IA_DE_PROVA,
-    ANIMAL_DE_PROVA,
-    BOT_FICTICI_REMOT,
-    ...PERSONATGES_OBSOLETS_NOM
-  ];
-  const filtrats = filtraAgentsDelDirectori(barreja, 'tots');
-  expect(filtrats.filter((a) => tipusDAgent(a) === 'ia').map((a) => a.id)).toEqual([AGENTS_MAP.IAIA.id]);
-  expect(filtrats.map((a) => a.name)).toContain('IAIA MarIA');
-  expect(filtrats.map((a) => a.name)).not.toContain('Andreu Soler');
-  expect(filtrats.map((a) => a.name)).toContain('Nano Banana');
-  expect(filtrats.map((a) => a.name)).toContain('Pepica la Vall');
-  expect(filtrats.map((a) => a.name)).not.toContain('Marc (El Gall)');
-  expect(filtraAgentsDelDirectori(barreja, 'ia')).toEqual([]);
-
-  const { container } = render(<ProfileSection agents={barreja} />);
-  const titols = [...container.querySelectorAll('article.sp-card .sp-card-title')].map((el) => el.textContent);
-  expect(titols).toContain(AGENTS_MAP.JAVI.name);
-  expect(titols).toContain(AGENTS_MAP.SOCDEPOBLE.name);
-  expect(titols).toContain('IAIA MarIA');
-  expect(titols).not.toContain('Assistent de prova');
-  expect(titols).not.toContain('Animal de prova');
-  expect(titols).not.toContain('Andreu Soler');
-  expect(titols).toContain('Nano Banana');
+test('«Mostra més» descobrix la tanda següent i demana la pàgina següent de persones amb el nextCursor opac del port', async () => {
+  const lletres = 'abcdefghijklmnopqrstuvwxyz';
+  const files = Array.from({ length: 49 }, (_, i) => ({
+    id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, full_name: `Veïna ${lletres[Math.floor(i / 26)]}${lletres[i % 26]}`,
+    username: `veinat-${String(i + 1).padStart(3, '0')}`, avatar_url: null, town_name: 'Benilloba', lema: null, bio: null, icon: null,
+    created_at: '2026-11-27T10:00:00Z'
+  }));
+  const primera = pagina(files.slice(0, 25));
+  expect(primera.complete).toBe(false);
+  const segona = pagina(files.slice(24, 25), { cursor: primera.nextCursor });
+  m.persones.mockImplementationOnce(async () => primera).mockImplementationOnce(async () => segona);
+  m.orgs.mockImplementation(async () => []);
+  const { container } = await munta();
+  expect(targetes(container)).toHaveLength(PAS_TARGETES_DIRECTORI);
+  fireEvent.click(screen.getByRole('button', { name: 'Mostra més' }));
+  await waitFor(() => expect(m.persones).toHaveBeenCalledTimes(2));
+  expect(m.persones.mock.calls[1][0]).toMatchObject({ cursor: primera.nextCursor, limit: 24, cerca: null });
+  await waitFor(() => expect(targetes(container)).toHaveLength(25));
+  expect(screen.queryByRole('button', { name: 'Mostra més' })).toBeNull();
 });
 
-test('la regla UI conserva literalment les persones/entitats reals addicionals del contracte SQL R21.5', () => {
-  const reals = [
-    { id: 'real-andreu', name: 'Andreu Soler', type: 'PERSON', personaKey: 'CAPATAS', town_name: 'Alcoi' },
-    { id: 'real-vicent', name: 'Vicent Ferris', type: 'PERSON', personaKey: 'AGRONOM', extra: { preserva: true } },
-    { id: 'real-pepica', name: 'Pepica la Vall', type: 'PERSON' },
-    { id: '11111111-1234-4000-8000-000000000099', name: 'Persona real amb prefix coincident', type: 'PERSON' },
-    { id: 'entitat-real', name: 'Entitat real', type: 'COMPANY', personaKey: 'ACOMPANYANT' }
-  ];
-  const legacy = { id: '11111111-1111-4111-A111-000000000003', name: 'Nom canviat', type: 'PERSON' };
-  expect(filtraAgentsDelDirectori([...reals, ...reals, legacy, { id: 'unknown-bot', name: 'Bot', type: '\u00a0ai\ufeff' }], 'tots'))
-    .toEqual([...reals, ...reals]);
+test('arbitratge CX-2 · un error del directori de persones no tomba /perfil: entitats visibles, avís sobri i reintent', async () => {
+  m.persones.mockImplementationOnce(async () => { throw Object.assign(new Error('RPC absent'), { status: 404 }); });
+  const errors = vi.spyOn(console, 'error');
+  try {
+    const { container } = await munta();
+    expect(titols(container)).toEqual(['Oli de La Torre', 'Rentonar', 'Sóc de Poble', 'Ajuntament de Benilloba']);
+    const avis = screen.getByText('Ara mateix no es poden mostrar les persones del directori.').closest('.sdp-alerta');
+    expect(avis.classList.contains('sdp-alerta--avis')).toBe(true);
+    expect(container.querySelector('.sdp-alerta--error')).toBeNull();
+    fireEvent.click(within(avis).getByRole('button', { name: 'Torna-ho a provar' }));
+    await waitFor(() => expect(titols(container)).toContain('Pepa Ferrer'));
+    expect(screen.queryByText('Ara mateix no es poden mostrar les persones del directori.')).toBeNull();
+    expect(errors).not.toHaveBeenCalled();
+  } finally {
+    errors.mockRestore();
+  }
 });
 
-/* v1.2.28 · C4 · IDEA-404 (ordre del Mestre, 261127_2236) · Deroga R16-X1 i R21.5 (tres enllaços amb emojis i
-   la fila Tots · Persones · Entitats i Grups): el <PillToggle> del Mur amb Pobles · Gent · Grups · Empreses ·
-   Entitats, sense emojis. Les quatre de persones i organitzacions filtren /perfil (?tipus=); tornar a prémer la
-   premuda torna a «tots». Al directori no hi ha barra secundària (Xarxa de Pobles · Demografia és de Pobles). */
+/* v1.2.28 · C4 · IDEA-404 (ordre del Mestre, 261127_2236) sobre les dades del port (C3) · Deroga R16-X1 i R21.5 (tres
+   enllaços amb emojis i la fila Tots · Persones · Entitats i Grups): el <PillToggle> del Mur amb Pobles · Gent · Grups ·
+   Empreses · Entitats, sense emojis. Les quatre de persones i organitzacions filtren /perfil (?tipus=); tornar a prémer la
+   premuda torna a «tots»; Pobles porta a /pobles. Al directori no hi ha barra secundària (Xarxa de Pobles · Demografia és
+   de Pobles) ni cap píndola d'IA. */
 const pindolesDe = (grup) => within(grup).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')]);
+const TOTS_ELS_TITOLS = Object.freeze(['Oli de La Torre', 'Rentonar', 'Sóc de Poble', 'Ajuntament de Benilloba', 'Javi Llinares', 'Pepa Ferrer']);
 
-test('IDEA-404 · el directori porta el PillToggle de Pobles, Gent, Grups, Empreses i Entitats i filtra per classe (sense IA)', () => {
-  const mostra = [
-    { id: 'pepa', name: 'Pepa', type: 'PERSON', role: 'Fornera', town_name: 'Benilloba', publicat: true },
-    { id: 'forn', name: 'Forn de la Plaça', type: 'COMPANY', role: 'Forn', tag: 'Comerç', town_name: 'Benilloba', publicat: true },
-    { id: 'colla', name: 'Colla del Rentonar', type: 'COMPANY', kind: 'group', town_name: 'Benilloba', publicat: true },
-    { id: 'ajuntament', name: 'Ajuntament de Benilloba', type: 'COMPANY', kind: 'city_hall', town_name: 'Benilloba', publicat: true },
-    { ...AGENTS_MAP.SOCDEPOBLE, publicat: true },
-    { id: 'iaia', name: 'IAIA MarIA', type: 'AI', role: 'Matriarca', tag: 'TECNOLOGIA', town_name: 'La Torre de les Maçanes', publicat: true },
-    { id: 'ocult', name: 'Perfil Ocult', type: 'PERSON', role: 'Privat', town_name: 'Benilloba', publicat: false },
-    { id: 'privat', name: 'Perfil Privat', type: 'COMPANY', role: 'Privat', town_name: 'Benilloba', visibility: 'private' }
-  ];
-  const { container } = render(<ProfileSection agents={mostra} />);
+test('IDEA-404 · el directori porta el PillToggle de Pobles, Gent, Grups, Empreses i Entitats (sense emojis ni IA) i filtra per classe', async () => {
+  const { container } = await munta();
   const subnav = screen.getByRole('navigation', { name: 'Directori de pobles i gent' });
   const grup = within(subnav).getByRole('group', { name: 'Directori de pobles i gent' });
   expect(grup.classList.contains('sdp-pindola')).toBe(true);
   expect(within(subnav).queryAllByRole('link')).toEqual([]);
   expect(subnav.querySelector('[aria-hidden="true"]')).toBeNull();
   expect(pindolesDe(grup)).toEqual([['Pobles', 'false'], ['Gent', 'false'], ['Grups', 'false'], ['Empreses', 'false'], ['Entitats', 'false']]);
+  expect(within(grup).queryByRole('button', { name: /\bIA\b/i })).toBeNull();
   expect(screen.queryByRole('group', { name: 'Territori i dades del poble' })).toBeNull();
   expect(screen.queryByRole('group', { name: 'Filtra el directori per tipus' })).toBeNull();
-
-  const titols = () => [...container.querySelectorAll('article.sp-card .sp-card-title')].map((el) => el.textContent);
-  expect(titols()).toEqual(['Pepa', 'Forn de la Plaça', 'Colla del Rentonar', 'Ajuntament de Benilloba', AGENTS_MAP.SOCDEPOBLE.name]);
+  expect(titols(container)).toEqual(TOTS_ELS_TITOLS);
   const prem = (nom) => fireEvent.click(within(grup).getByRole('button', { name: nom }));
 
   prem('Gent');
   expect(within(grup).getByRole('button', { name: 'Gent' }).getAttribute('aria-pressed')).toBe('true');
-  expect(titols()).toEqual(['Pepa']);
+  expect(titols(container)).toEqual(['Javi Llinares', 'Pepa Ferrer']);
   prem('Grups');
-  expect(titols()).toEqual(['Colla del Rentonar']);
-  prem('Empreses');
-  expect(titols()).toEqual(['Forn de la Plaça']);
-  /* Sóc de Poble, l'entitat del projecte, és a Entitats (l'exemple del Mestre), amb els ajuntaments. */
-  prem('Entitats');
-  expect(titols()).toEqual(['Ajuntament de Benilloba', AGENTS_MAP.SOCDEPOBLE.name]);
+  expect(titols(container)).toEqual(['Rentonar']);
   /* Tornar a prémer la premuda torna a «tots». */
-  prem('Entitats');
+  prem('Grups');
   expect(pindolesDe(grup).every(([, premut]) => premut === 'false')).toBe(true);
-  expect(titols()).toHaveLength(5);
+  expect(titols(container)).toEqual(TOTS_ELS_TITOLS);
   /* Pobles no filtra: porta a /pobles. */
   prem('Pobles');
-  expect(mocks.navigate).toHaveBeenLastCalledWith('/pobles');
+  expect(m.navigate).toHaveBeenLastCalledWith('/pobles');
 });
 
-test('C6-05 + IDEA-404 · amb la interfície en castellà, les cinc píndoles ixen en castellà', () => {
-  mocks.language = 'es';
-  render(<ProfileSection agents={[{ id: 'pepa', name: 'Pepa', type: 'PERSON', town_name: 'Benilloba' }]} />);
-  const grup = screen.getByRole('group', { name: 'Directorio de pueblos y gente' });
-  expect(pindolesDe(grup).map(([text]) => text)).toEqual(['Pueblos', 'Gente', 'Grupos', 'Empresas', 'Entidades']);
+test('IDEA-404 · el ?tipus= de la URL (també els fins i els àlies) filtra el directori i prem la píndola del seu tipus, o cap', async () => {
+  for (const [tipus, esperats, premuda] of [
+    ['grup', ['Rentonar'], 'Grups'],
+    ['ajuntament', ['Ajuntament de Benilloba'], null],
+    ['gent', ['Javi Llinares', 'Pepa Ferrer'], 'Gent'],
+    ['invalid', TOTS_ELS_TITOLS, null]
+  ]) {
+    m.params = `tipus=${tipus}`;
+    const vista = await munta();
+    expect([tipus, titols(vista.container)]).toEqual([tipus, esperats]);
+    const premudes = pindolesDe(screen.getByRole('group', { name: 'Directori de pobles i gent' })).filter(([, premut]) => premut === 'true');
+    expect([tipus, premudes.map(([text]) => text)]).toEqual([tipus, premuda ? [premuda] : []]);
+    cleanup();
+  }
 });
 
-test('C6-05 · una llengua que la interfície no servix cau en valencià', () => {
-  mocks.language = 'fr';
-  render(<ProfileSection agents={[]} />);
+test('l’entitat porta «Anar al xat» secundari i la persona no; el Connectar porta a /connectar', async () => {
+  const { container } = await munta();
+  const forn = targeta(container, 'Oli de La Torre');
+  const boto = within(forn).getByRole('link', { name: 'Anar al xat Oli de La Torre' });
+  expect(boto.classList.contains('sdp-boto--secundari')).toBe(true);
+  expect(boto.getAttribute('href')).toMatch(/^\/xat\?sobre=entitat:3073b933/);
+  expect(within(targeta(container, 'Pepa Ferrer')).queryByRole('link', { name: /^Anar al xat/ })).toBeNull();
+});
+
+test('T5 · amb base de recursos, el logotip d’una entitat del paquet penja del paquet', async () => {
+  const PAQUET = 'https://wp.example/wp-content/plugins/socdepoble-enxufe/dist';
+  fixaBaseRecursos(PAQUET);
+  try {
+    m.persones.mockImplementation(async () => pagina([]));
+    m.orgs.mockImplementation(async () => [ORGS[2]]);
+    const { container } = await munta();
+    const fitxa = targeta(container, 'Sóc de Poble');
+    expect(fitxa.querySelector('img.sp-card-media').getAttribute('src')).toBe(`${PAQUET}${ORGS[2].logo_url}`);
+    expect(container.querySelectorAll('img[src^="/assets/"]')).toHaveLength(0);
+  } finally {
+    fixaBaseRecursos('/');
+  }
+});
+
+test('C6-05 + IDEA-404 · en castellà, les cinc píndoles, la cerca i el tipus d’entitat ixen en castellà; una llengua que no es servix, en valencià', async () => {
+  m.language = 'es';
+  const { container } = await munta();
+  expect(screen.getByRole('navigation', { name: 'Directorio de pueblos y gente' })).toBeTruthy();
+  expect(pindolesDe(screen.getByRole('group', { name: 'Directorio de pueblos y gente' })).map(([text]) => text))
+    .toEqual(['Pueblos', 'Gente', 'Grupos', 'Empresas', 'Entidades']);
+  expect(screen.getByRole('searchbox', { name: 'Buscar en el directorio' })).toBeTruthy();
+  expect(targeta(container, 'Ajuntament de Benilloba').querySelector('.sp-card-subtitle').textContent).toBe('Ayuntamiento');
+  cleanup();
+  m.language = 'fr';
+  await munta();
   expect(screen.getByRole('navigation', { name: 'Directori de pobles i gent' })).toBeTruthy();
   expect(pindolesDe(screen.getByRole('group', { name: 'Directori de pobles i gent' })).map(([text]) => text))
     .toEqual(['Pobles', 'Gent', 'Grups', 'Empreses', 'Entitats']);
+  expect(screen.getByRole('searchbox', { name: 'Cerca al directori' })).toBeTruthy();
 });

@@ -5,7 +5,7 @@ import '../../../tests/helpers/diccionaris.js';
 import { MemoryRouter } from '../../app/contexts/RouterContext.jsx';
 import { UIProvider } from '../../app/contexts/UIContext.jsx';
 import { carregaDiccionari, createTranslator } from '../../config/i18n.js';
-import { AGENTS, AGENTS_MAP } from '../../data/agentsSeed.js';
+import { AGENTS_MAP } from '../../data/agentsSeed.js';
 import DocumentacioHistoricaRentonar from './DocumentacioHistoricaRentonar.jsx';
 import ProfileSection from './ProfileSection.jsx';
 import {
@@ -17,13 +17,15 @@ import { EntitatsDelPoble } from '../pobles/EntitatsDelPoble.jsx';
 
 const m = vi.hoisted(() => ({
   caps: new Set(['directoriEntitats']),
-  llista: vi.fn()
+  llista: vi.fn(),
+  persones: vi.fn(async () => [])
 }));
 
 vi.mock('../../data/backendPort.js', async (original) => ({
   ...(await original()),
   teCapacitat: (cap) => m.caps.has(cap),
-  listPublicOrganizations: (...args) => m.llista(...args)
+  listPublicOrganizations: (...args) => m.llista(...args),
+  listPublicProfiles: (...args) => m.persones(...args)
 }));
 
 vi.mock('@/components/universal/NotificationContext.jsx', () => ({
@@ -144,21 +146,32 @@ describe('Onada R32.10 · Lot 03 · Poliment d’usabilitat i 5 llengües en les
     expect(rentonar.querySelector('.sp-card-subtitle')?.textContent).toBe('Natura i Patrimoni');
   });
 
-  test('al directori públic (/perfil), la targeta de Javi Llinares no duplica el poble com a subtítol i les entitats tenen porta de xat amb nom propi', () => {
+  /* v1.2.28 · C3 · El directori llig el port (entitats i persones reals), no el catàleg AGENTS. */
+  test('al directori públic (/perfil), la targeta de Javi Llinares no duplica el poble com a subtítol i les entitats tenen porta de xat amb nom propi', async () => {
     preparaMatchMedia();
+    const { createLocalPerfilsAdapter } = await import('../../data/localPerfils.js');
+    const local = createLocalPerfilsAdapter();
+    m.caps = new Set(['directoriEntitats', 'perfilsPublics']);
+    m.llista.mockResolvedValueOnce(local.listPublicOrganizations());
+    /* La pàgina del contracte CX-2 amb el compte remot de la persona pilot (el padró local no publica persones). */
+    m.persones.mockResolvedValueOnce({ elements: [{ tipus: 'persona', id: 'c7cc745b-2c54-4739-b9c1-add751aac3c4', usuari: 'javillinares',
+      nom: AGENTS_MAP.JAVI.name, avatar: '', poble: 'La Torre de les Maçanes', lema: '', bio: '', emoticona: '', creat: null,
+      publicat: true, esIA: false }], complete: true, nextCursor: null });
     const { container } = render(
       <UIProvider initialLanguage="ca">
         <MemoryRouter initialEntries={['/perfil']}>
-          <ProfileSection agents={AGENTS} />
+          <ProfileSection />
         </MemoryRouter>
       </UIProvider>
     );
 
+    expect(await screen.findByRole('heading', { name: AGENTS_MAP.JAVI.name })).toBeTruthy();
     const targetaJavi = [...container.querySelectorAll('article.sp-card')].find(
       (c) => c.querySelector('.sp-card-title')?.textContent === AGENTS_MAP.JAVI.name
     );
     expect(targetaJavi.querySelector('.sp-card-author-location')?.textContent).toBe('La Torre de les Maçanes');
     expect(targetaJavi.querySelector('.sp-card-subtitle')).toBeNull();
     expect(screen.getByRole('link', { name: `Anar al xat ${AGENTS_MAP.SOCDEPOBLE.name}` })).toBeTruthy();
+    m.caps = new Set(['directoriEntitats']);
   });
 });

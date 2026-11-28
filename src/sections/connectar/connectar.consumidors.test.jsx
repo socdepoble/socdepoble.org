@@ -21,6 +21,18 @@ vi.mock('../../app/contexts/UIContext', async original => ({ ...await original()
 vi.mock('../../hooks/useSEO', () => ({ useSEO: () => {} }));
 vi.mock('../../app/contexts/CoreContentContext', () => ({ useCoreContent: () => mocks.core }));
 vi.mock('../mur/MurContext', () => ({ useMur: () => mocks.mur }));
+/* v1.2.28 · C3 · El directori (/perfil) llig el port neutral, no el catàleg de CoreContentContext. */
+vi.mock('../../data/backendPort.js', async (original) => ({
+  ...(await original()),
+  teCapacitat: (cap) => cap === 'directoriEntitats' || cap === 'perfilsPublics',
+  listPublicOrganizations: async () => [{ id: 'socdepoble', slug: 'socdepoble', name: 'Sóc de Poble', kind: 'company' }],
+  /* La pàgina del contracte CX-2 (perfilsPublics.js): mai la IAIA. */
+  listPublicProfiles: async () => ({ elements: [{ tipus: 'persona', id: 'c7cc745b-2c54-4739-b9c1-add751aac3c4', usuari: 'javillinares',
+    nom: 'Javi', avatar: '', poble: '', lema: '', bio: '', emoticona: '', creat: null, publicat: true, esIA: false },
+  { tipus: 'persona', id: '5d0f1c2e-1111-4a4a-8b8b-000000000002', usuari: 'pepa',
+    nom: 'Pepa', avatar: '', poble: '', lema: '', bio: '', emoticona: '', creat: null, publicat: true, esIA: false }],
+  complete: true, nextCursor: null })
+}));
 import PoblesSection from '../pobles/PoblesSection.jsx';
 import MurSection from '../mur/MurSection.jsx';
 import ProfileSection from '../profile/ProfileSection.jsx';
@@ -63,15 +75,17 @@ test('Mur: l’agenda es connecta com a esdeveniment i un avís del sistema com 
   expect(connecta('Pàgina projecte')).toEqual({ item_id: 'projecte', title: 'Pàgina projecte', objecte: 'pagina', ruta: '/projecte' });
 });
 
-test('directori: persona, entitat i IA amb el seu tipus i la ruta del perfil públic', () => {
-  render(<ProfileSection agents={[
-    { id: '0001', name: 'Javi', type: 'PERSON' },
-    { id: 'socdepoble', name: 'Sóc de Poble', type: 'COMPANY' },
-    { id: '11111111-1a1a-0000-0000-000000000000', name: 'IAIA MarIA', type: 'AI' }
-  ]} />);
-  /* v1.2.28 · VER-9 (Onada 2) · La ruta del descriptor és la pública (rutaPublicaDePerfil). */
-  expect(connecta('Javi')).toEqual({ item_id: '0001', title: 'Javi', sectionId: 'perfil', objecte: 'persona', ruta: '/javillinares' });
+/* v1.2.28 · C3 (IDEA-403) · La IAIA ja no és al directori de Gent i Entitats (té /iaia i el Xat). */
+test('directori: persona i entitat amb el seu tipus i la ruta del perfil públic; la IAIA no hi és', async () => {
+  render(<ProfileSection />);
+  await screen.findByRole('button', { name: 'Connectar amb Pepa' });
+  expect(connecta('Pepa')).toEqual({ item_id: '5d0f1c2e-1111-4a4a-8b8b-000000000002', title: 'Pepa', sectionId: 'perfil', objecte: 'persona',
+    ruta: '/gent/5d0f1c2e-1111-4a4a-8b8b-000000000002' });
+  /* v1.2.28 · VER-9 (Onada 2) · La ruta del descriptor és la pública (rutaPublicaDePerfil): la persona pilot, amb
+     l'UUID declarat, porta a /javillinares, i Sóc de Poble a /socdepoble. */
+  expect(connecta('Javi')).toEqual({ item_id: 'c7cc745b-2c54-4739-b9c1-add751aac3c4', title: 'Javi', sectionId: 'perfil', objecte: 'persona',
+    ruta: '/javillinares' });
   // Poliment T43 · el mateix camí que la fitxa pública: una entitat porta organitzacio=ID.
   expect(connecta('Sóc de Poble')).toMatchObject({ objecte: 'entitat', ruta: '/socdepoble', organitzacio: 'socdepoble' });
-  expect(connecta('IAIA MarIA')).toMatchObject({ objecte: 'ia', ruta: '/iaia' });
+  expect(screen.queryByRole('button', { name: 'Connectar amb IAIA MarIA' })).toBeNull();
 });

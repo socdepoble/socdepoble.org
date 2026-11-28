@@ -1,85 +1,128 @@
+import { useEffect, useState } from 'react';
 import { UniversalPage } from '../../components/universal/UniversalPage';
-import { UniversalCard } from '../../components/PedraSeca';
+import { Alerta, Boto, Carregant, UniversalCard, UniversalSearch } from '../../components/PedraSeca';
 import { PortaDePagina } from '../../components/PedraSeca/organismes/PortesTargeta.jsx';
 import { gestionaTeclaGraella } from '../../components/universal/workspace/navegacioTeclat.js';
-import { dataDElement, encapcalamentDeTargeta } from '../../components/universal/editorial.js';
+import { encapcalamentDeTargeta } from '../../components/universal/editorial.js';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { useNavigate, useSearchParams } from '../../app/contexts/RouterContext';
 import { useSEO } from '../../hooks/useSEO';
-import { objecteDePerfil, rutaConnectarPerfil, rutaDAutoria, rutaXatDePagina } from '../../config/navigation.js';
-import { AGENTS_MAP, tipusDAgent } from '../../data/agentsSeed.js';
-import { ETIQUETA_IA, TEXTOS_FITXA_PERFIL } from './fitxaDePerfil.js';
+import { useResolvedAsset } from '../../hooks/useResolvedAsset.js';
+import { objecteDePerfil, rutaConnectarPerfil, rutaXatDePagina } from '../../config/navigation.js';
 import { resolRecursPropi } from '../../config/assetResolver.js';
+import { esMitjaOpac } from '../../utils/mitjaOpac.js';
 import { fontVideoPropia } from '../../utils/sanitize.js';
+import { EstatErrorDades } from '../mur/EstatErrorDades.jsx';
 import SubnavigacioPoblesIGent from '../pobles/SubnavigacioPoblesIGent.jsx';
-import { TIPUS_DEL_DIRECTORI, encapcalamentDirectoriGent, filtraAgentsDelDirectori, tipusDelDirectoriDe } from '../pobles/subnavigacioPoblesIGentModel.js';
+import { encapcalamentDirectoriGent } from '../pobles/subnavigacioPoblesIGentModel.js';
+import {
+  entradesDelDirectori, filtraDirectori, filtreAmbPersones, filtreDelDirectori, textosDelDirectoriGent
+} from './directoriGentModel.js';
+import { useDirectoriGent } from './useDirectoriGent.js';
 
-/* Technical catalogue fallback, from the same source as the repaired server.
-   This is not a person's birth date or legal incorporation date. */
-const DATA_FUNDACIONAL_SDP = AGENTS_MAP.SOCDEPOBLE.created_at;
+/* Les targetes que es pinten de cop; «Mostra més» n'afig altres tantes. */
+export const PAS_TARGETES_DIRECTORI = 24;
+/* La consulta viatja al servidor quan la persona para d'escriure. */
+const REBOT_CERCA_MS = 300;
 
-function pobleNormalitzat(agent) {
-  const cru = typeof agent?.town_name === 'string' ? agent.town_name.trim() : '';
-  if (cru === 'Sóc de Poble') return AGENTS_MAP.SOCDEPOBLE.town_name;
-  if (!cru && agent?.id === AGENTS_MAP.SOCDEPOBLE.id) return AGENTS_MAP.SOCDEPOBLE.town_name;
-  return cru;
-}
-
-/* Gauntlet 261016 (Bloc 3; ordre del Mestre: les IA «no com a humans») i
-   Gauntlet R21 (regressio_ui_xat-04, honestedat_textos-03) · L'etiqueta de la
-   targeta del directori: per a una IA (tipusDAgent 'ia'; al directori, només la
-   IAIA MarIA) la marca d'IA de la seua fitxa, ETIQUETA_IA («Intel·ligència
-   artificial», en la llengua de la interfície), mai l'etiqueta interna del
-   catàleg («MASTER») ni una d'humana que porte el contingut remot («GENT»). Una
-   persona no en porta cap (Dignitat Humana); una entitat, la seua. */
-function etiquetesDeTargeta(agent, tipus, t) {
-  if (tipus === 'ia') return [t(TEXTOS_FITXA_PERFIL.ia[0], ETIQUETA_IA)];
-  return tipus !== 'persona' && agent?.tag ? [agent.tag] : [];
-}
-
-function dataDeTargetaDirectori(agent) {
-  const directa = dataDElement(agent);
-  if (directa.date || directa.time) return directa;
-  if (agent?.id === AGENTS_MAP.SOCDEPOBLE.id) {
-    return dataDElement({ created_at: DATA_FUNDACIONAL_SDP });
-  }
-  return directa;
+/**
+ * Una targeta del directori. Persona: Dignitat Humana (cap etiqueta ni categoria; el poble a la barra taronja).
+ * Entitat o grup: el tipus real de la fila (kind: Empresa, Entitat, Grup o Ajuntament, en la llengua de la
+ * interfície), mai el «role: 'Empresa'» del catàleg congelat, i el botó secundari «Anar al xat» (PS-07).
+ * El vídeo de capçalera d'una entitat, com a EntitatsDelPoble (R22.1): una referència opaca es resol pel port.
+ */
+function TargetaDelDirectori({ entrada, textos, t, navigate }) {
+  const { tipus, id, nom, ruta } = entrada;
+  const esPersona = tipus === 'persona';
+  const capcalera = encapcalamentDeTargeta(entrada.fila, { author: nom, location: entrada.poble, t });
+  const videoCru = entrada.heroVideo;
+  const videoDelPort = useResolvedAsset(esMitjaOpac(videoCru) ? videoCru.replace(/^sdp-media:/i, 'sdp-media:') : '');
+  const videoHero = videoCru ? fontVideoPropia(esMitjaOpac(videoCru) ? videoDelPort : resolRecursPropi(videoCru)) : null;
+  const imatge = videoHero ? (resolRecursPropi(entrada.hero || entrada.avatar) || undefined) : (entrada.avatar || entrada.hero || undefined);
+  const perfil = { tipus, id, nom, kind: entrada.kind };
+  const objecte = objecteDePerfil(perfil) || undefined;
+  const connectar = rutaConnectarPerfil(perfil);
+  const verbXat = t('section.xat.anarAlXat', 'Anar al xat');
+  const desti = esPersona ? null : rutaXatDePagina(objecteDePerfil(perfil));
+  const portaXat = desti
+    ? <PortaDePagina porta={{ id: 'xat-de-l-entitat', verb: verbXat, nom: `${verbXat} ${nom}`, desti, varietat: 'secundari' }} varietat="secundari" />
+    : null;
+  return (
+    <UniversalCard
+      author={capcalera.author}
+      authorHref={ruta || undefined}
+      avatarUrl={entrada.avatar || undefined}
+      location={capcalera.location}
+      date={capcalera.date}
+      time={capcalera.time}
+      dateTime={capcalera.dateTime}
+      imageUrl={imatge}
+      videoUrl={videoHero || undefined}
+      imageAlt={nom}
+      title={nom}
+      subtitle={esPersona ? undefined : textos.tipus[entrada.kind] || textos.tipus.entity}
+      body={(esPersona ? entrada.lema || entrada.bio : entrada.bio || entrada.lema) || ''}
+      labels={[]}
+      accio={portaXat}
+      etiquetesAmbAccio
+      mainHref={ruta || undefined}
+      onMainClick={ruta ? (e) => { e.preventDefault(); navigate(ruta); } : undefined}
+      hasFooter={true}
+      showTranslate={true}
+      showComment={true}
+      showShare={true}
+      showConnect={true}
+      objecte={objecte}
+      onConnect={connectar ? () => navigate(connectar) : undefined}
+    />
+  );
 }
 
 /**
- * R21.5 · El directori de persones, entitats i col·lectius d’este poble (/perfil).
- * Reixeta responsiva `sdp-card-grid` amb `UniversalCard` directa (1/2/3 columnes
- * segons `@container`), barra taronja completa (avatar + nom + poble + data),
- * enquadrament 1:1, Dignitat Humana per a persones i botó secundari «Anar al xat»
- * per a entitats (`PS-07`). La purga exclou els personatges històrics i conserva la IAIA canònica.
+ * R21.5 → v1.2.28 · C3 (IDEA-403, VER-9 §2.3 i §4.3.3) · El directori viu de persones, entitats i col·lectius
+ * (/perfil, «Gent i Entitats»). Les dades són les reals del port neutral, en paral·lel: les organitzacions
+ * públiques (listPublicOrganizations) i, si el node la té, les persones públiques (listPublicProfiles). Ja no
+ * llig el catàleg congelat de CoreContentContext (agents, setembre de 2026) ni passa cap preloadedItem a la
+ * fitxa: cada targeta porta a la ruta canònica única de la fitxa (rutaDeLEntrada). La IAIA no hi és: és una IA,
+ * no una persona ni una entitat del poble (IDEA-403; té /iaia i el Xat).
+ * Cerca (al servidor i plegada al client), filtre per tipus (?tipus=, directoriGentModel.js), «Mostra més» i,
+ * a la barra taronja, la data real de l'última alta o canvi del directori (Llei Fractal, IDEA-395).
  */
-export default function ProfileSection({ agents = [] }) {
+export default function ProfileSection() {
   const { t, language } = useUIActions();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  /* v1.2.28 · C4 · IDEA-404 · Gent, Grups, Empreses i Entitats (persona, grup, empresa, entitat) a ?tipus=. */
-  const filtreTipus = tipusDelDirectoriDe(params.get('tipus'));
+  const filtre = filtreDelDirectori(params.get('tipus'));
+  const [cerca, setCerca] = useState('');
+  const [consulta, setConsulta] = useState('');
+  const [visibles, setVisibles] = useState(PAS_TARGETES_DIRECTORI);
+  const textos = textosDelDirectoriGent(language);
+
+  useEffect(() => {
+    const neta = cerca.trim();
+    if (neta === consulta) return undefined;
+    const rellotge = setTimeout(() => { setConsulta(neta); setVisibles(PAS_TARGETES_DIRECTORI); }, REBOT_CERCA_MS);
+    return () => clearTimeout(rellotge);
+  }, [cerca, consulta]);
+
+  const directori = useDirectoriGent({ consulta });
+  const entrades = filtraDirectori(entradesDelDirectori(directori.entitats, directori.persones), { filtre, consulta: cerca });
+  const mostrades = entrades.slice(0, visibles);
+  const hiHaMes = entrades.length > visibles || (filtreAmbPersones(filtre) && directori.hiHaMesPersones);
+
   const canviaFiltreTipus = (valor) => {
     const next = new URLSearchParams(params);
-    if (TIPUS_DEL_DIRECTORI.includes(valor)) next.set('tipus', valor);
-    else next.delete('tipus');
+    const canonic = filtreDelDirectori(valor);
+    if (canonic === 'tots') next.delete('tipus');
+    else next.set('tipus', canonic);
+    setVisibles(PAS_TARGETES_DIRECTORI);
     if (next.toString() !== params.toString()) setParams(next, { replace: false });
   };
-  const agentsVisibles = filtraAgentsDelDirectori(agents, filtreTipus);
-
-  const connecta = (agent, tipus) => {
-    const ruta = rutaConnectarPerfil({ tipus, id: agent?.id, nom: agent?.name });
-    return ruta ? () => navigate(ruta) : undefined;
-  };
-
-  const portaDelXat = (agent, tipus) => {
-    if (tipus !== 'entitat' && tipus !== 'grup') return null;
-    const desti = rutaXatDePagina(objecteDePerfil({ tipus, id: agent?.id, nom: agent?.name }));
-    const verbXat = t('section.xat.anarAlXat', 'Anar al xat');
-    const nomPorta = agent?.name ? `${verbXat} ${agent.name}` : verbXat;
-    return desti
-      ? <PortaDePagina porta={{ id: 'xat-de-l-entitat', verb: verbXat, nom: nomPorta, desti, varietat: 'secundari' }} varietat="secundari" />
-      : null;
+  const mostraMes = () => {
+    setVisibles((valor) => valor + PAS_TARGETES_DIRECTORI);
+    if (entrades.length <= visibles + PAS_TARGETES_DIRECTORI && filtreAmbPersones(filtre)) return directori.carregaMesPersones();
+    return undefined;
   };
 
   const reservesCap = encapcalamentDirectoriGent(language);
@@ -94,74 +137,65 @@ export default function ProfileSection({ agents = [] }) {
      mateixes claus (tooling/seo/build-social-manifest.mjs · LLISTA_DEL_DIRECTORI). */
   useSEO({ title: titol, description: subtitol });
 
+  /* Arbitratge de l'integrador (CX-2) · Un error del directori de persones no tomba /perfil: les entitats es veuen i
+     la part de persones porta un avís sobri amb «Torna-ho a provar», sense cap error a la consola. */
+  const avisPersones = directori.errorPersones && filtreAmbPersones(filtre) ? (
+    <Alerta to="avis" titol={textos.errorPersones} accions={(
+      <Boto onClick={directori.refresh}>{t('common.reintenta', 'Torna-ho a provar')}</Boto>
+    )} />
+  ) : null;
+  let cos;
+  if (directori.estat === 'loading') {
+    cos = <Carregant etiqueta={t('loading.content', 'Carregant contingut...')} />;
+  } else if (directori.estat === 'error' && !entrades.length) {
+    cos = <EstatErrorDades titol={textos.error} error={directori.error} onReintenta={directori.refresh} />;
+  } else if (!entrades.length && avisPersones) {
+    cos = avisPersones;
+  } else if (!entrades.length) {
+    const missatge = cerca.trim() ? textos.senseResultats
+      : filtre === 'persona' && !directori.tePersones ? textos.sensePersones : textos.buit;
+    cos = <p role="status" className="sdp-paragraf-centrat">{missatge}</p>;
+  } else {
+    cos = (
+      <>
+        <div className="sdp-card-grid" onKeyDown={gestionaTeclaGraella}>
+          {mostrades.map((entrada) => (
+            <TargetaDelDirectori key={entrada.clau} entrada={entrada} textos={textos} t={t} navigate={navigate} />
+          ))}
+        </div>
+        {avisPersones}
+        {hiHaMes ? (
+          <div className="sdp-camp sdp-camp--centrat">
+            <Boto carregant={directori.carregantMes} onClick={mostraMes}>{t('section.mur.loadMore', 'Mostra més')}</Boto>
+          </div>
+        ) : null}
+      </>
+    );
+  }
+
   return (
     <UniversalPage
       title={titol}
       subtitle={subtitol}
       chrome="system"
       showLogos={true}
+      {...dataUltimaPublicacio(entrades.map((entrada) => entrada.fila))}
     >
       <SubnavigacioPoblesIGent
         actiu="perfil"
         idioma={language}
-        filtreActiu={filtreTipus}
+        filtreActiu={filtre}
         onCanviaFiltre={canviaFiltreTipus}
       />
-      <div className="sdp-card-grid" onKeyDown={gestionaTeclaGraella}>
-        {agentsVisibles.map((agent, index) => {
-          const tipus = tipusDAgent(agent);
-          const ruta = rutaDAutoria({ tipus, id: agent.id }); // v1.2.28 · VER-9: /socdepoble, /javillinares, /iaia
-          const objecte = objecteDePerfil({ tipus, id: agent?.id, nom: agent?.name }) || undefined;
-          const poble = pobleNormalitzat(agent);
-          const capcalera = encapcalamentDeTargeta(agent, { author: agent.name, location: poble, t });
-          const rolNet = typeof agent?.role === 'string' ? agent.role.trim() : '';
-          const subtitolTargeta = rolNet && rolNet !== String(capcalera.location || '').trim() ? agent.role : undefined;
-          const fontData = dataDeTargetaDirectori(agent);
-          const data = fontData.date ? fontData : capcalera;
-          const excerpt = agent.short_bio || agent.lema || agent.type || '';
-          const labels = etiquetesDeTargeta(agent, tipus, t);
-          const videoHero = typeof agent?.hero_video_url === 'string' && agent.hero_video_url.trim()
-            ? fontVideoPropia(resolRecursPropi(agent.hero_video_url))
-            : null;
-          const imatgeTargeta = videoHero
-            ? (resolRecursPropi(agent.hero_url || agent.avatar_url) || agent.avatar_url)
-            : agent.avatar_url;
-
-          return (
-            <UniversalCard
-              key={`${agent.id}-${index}`}
-              author={capcalera.author}
-              authorHref={ruta || undefined}
-              avatarUrl={agent.avatar_url || undefined}
-              location={capcalera.location}
-              date={data.date}
-              time={data.time}
-              dateTime={data.dateTime}
-              imageUrl={imatgeTargeta}
-              videoUrl={videoHero || undefined}
-              imageAlt={agent.name}
-              title={agent.name}
-              subtitle={subtitolTargeta}
-              body={excerpt}
-              labels={labels}
-              accio={portaDelXat(agent, tipus)}
-              etiquetesAmbAccio
-              mainHref={ruta || undefined}
-              onMainClick={ruta ? (e) => {
-                e.preventDefault();
-                navigate(ruta, { state: { preloadedItem: agent } });
-              } : undefined}
-              hasFooter={true}
-              showTranslate={true}
-              showComment={true}
-              showShare={true}
-              showConnect={true}
-              objecte={objecte}
-              onConnect={connecta(agent, tipus)}
-            />
-          );
-        })}
+      <div className="sdp-camp sdp-camp--centrat">
+        <UniversalSearch
+          value={cerca}
+          onChange={(event) => setCerca(event.target.value)}
+          placeholder={textos.cercaPlaceholder}
+          ariaLabel={textos.cercaEtiqueta}
+        />
       </div>
+      {cos}
     </UniversalPage>
   );
 }

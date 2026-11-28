@@ -1,11 +1,12 @@
 import React from 'react';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn(),
   navigate: vi.fn(),
   params: new URLSearchParams(),
+  directori: [],
 }));
 
 vi.mock('./runtime.js', () => ({
@@ -34,6 +35,13 @@ vi.mock('../../hooks/useSEO', () => ({ useSEO: () => {} }));
 vi.mock('../../app/contexts/UIContext', () => ({
   useUIActions: () => ({ t: (_, alt) => alt, language: 'ca' }),
   useUIState: () => ({ externalConfig: {} }),
+}));
+/* v1.2.28 · C3 (IDEA-403) · El directori (/perfil) llig les files reals del port (listPublicOrganizations):
+   ací, la fila d'organization_directory amb el vídeo de capçalera. */
+vi.mock('../backendPort.js', async (original) => ({
+  ...(await original()),
+  teCapacitat: (cap) => cap === 'directoriEntitats',
+  listPublicOrganizations: async () => mocks.directori,
 }));
 
 import { admetVideoDeCapcalera, fitxaDeLectura, documentDeFitxa, valorPerDesar } from '../../sections/profile/perfilCamps.js';
@@ -184,22 +192,18 @@ describe('R22.1 · Peça 2 · Vídeo Principal + Portada: camps, DTO, updateOrga
     ).rejects.toBeInstanceOf(ErrorColumnaAbsent);
   });
 
-  test('ProfileSection i TargetaViva pinten el reproductor <video poster={hero_url} controls playsInline preload="none"> a la UniversalCard', () => {
-    const dir = render(
-      <ProfileSection
-        agents={[{
-          id: ORG_ID,
-          name: 'Entitat sintètica',
-          type: 'COMPANY',
-          tag: 'EMPRESA',
-          role: 'Productora',
-          town_name: 'Poble sintètic',
-          avatar_url: '/assets/avatars/avatar-corporatiu-quadrat.png',
-          hero_url: PORTADA_PROPIA,
-          hero_video_url: VIDEO_PROPI,
-        }]}
-      />,
-    );
+  test('ProfileSection i TargetaViva pinten el reproductor <video poster={hero_url} controls playsInline preload="none"> a la UniversalCard', async () => {
+    mocks.directori = [{
+      id: ORG_ID,
+      name: 'Entitat sintètica',
+      kind: 'company',
+      town_name: 'Poble sintètic',
+      logo_url: '/assets/avatars/avatar-corporatiu-quadrat.png',
+      hero_url: PORTADA_PROPIA,
+      hero_video_url: VIDEO_PROPI,
+    }];
+    const dir = render(<ProfileSection />);
+    await waitFor(() => expect(dir.container.querySelector('.sp-card-media-container--video > video.sp-card-media--video')).toBeTruthy());
     const videoDirectori = dir.container.querySelector('.sp-card-media-container--video > video.sp-card-media--video');
     expect(videoDirectori).toBeTruthy();
     expect(videoDirectori.getAttribute('src')).toBe(VIDEO_PROPI);
