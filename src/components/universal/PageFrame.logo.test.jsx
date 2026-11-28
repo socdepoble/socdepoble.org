@@ -336,7 +336,9 @@ describe('b) la via d’excepció (senseLogo), només per ordre del Mestre', () 
      filtre que PageFrame.barraTaronja.test.jsx: compta el codi, no la
      documentació (comentaris i cadenes de prosa, com la fila de la taula del
      contracte d'EspecimenPage), i sí una clau entre cometes. */
-  const AUTORITZADES = [];
+  /* v1.2.28 · C5 · Ordre del Mestre (prompt 261128_0115, T4.2, aprovat 261128_0109): «Hero 16:9 amb foto antiga
+     original sense escut verd gegant» a la portada unificada d'Arbres Monumentals; l'autoria continua a la barra taronja. */
+  const AUTORITZADES = ['src/sections/patrimoni/NaturaPatrimoniWorkspaceSection.jsx'];
   const MECANISME = ['src/components/universal/PageFrame.jsx', 'src/components/universal/UniversalPage.jsx'];
   const ARREL_SRC = path.join(process.cwd(), 'src');
   const fitxers = (dir) => readdirSync(dir).flatMap((nom) => {

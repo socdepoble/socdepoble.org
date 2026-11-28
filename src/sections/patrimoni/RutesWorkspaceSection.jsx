@@ -110,7 +110,8 @@ export default function RutesWorkspaceSection({ page = null, accioPrincipal = nu
       renderDetail={({ item, onClose }) => {
         if (item?.ruta) return <PaginaDeRuta key={item.id} item={item} conjunt={conjunt} tr={tr} onClose={onClose} />;
         const consulta = <RutesDePobleSection conjunt={conjunt} ambAfig={false} />;
-        if (!page) return <UniversalPage title={titolLlibre} llenguaDelContingut="ca">{consulta}{children}</UniversalPage>;
+        /* Integració v1.2.28 · IDEA-23 (barra sencera amb CONNECTAR): també la caiguda sense pàgina de text porta la barra. */
+        if (!page) return <UniversalPage chrome="full" title={titolLlibre} llenguaDelContingut="ca">{consulta}{children}</UniversalPage>;
         return (
           <TextSection page={page} pageKey="rutes-de-poble" accioPrincipal={accioPrincipal}>
             {consulta}
