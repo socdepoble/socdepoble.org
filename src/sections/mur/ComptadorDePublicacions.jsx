@@ -9,5 +9,6 @@ import { comptadorDePublicacions } from './i18nMurA11y.js';
 
 export function ComptadorDePublicacions({ quantes, language = 'ca' }) {
   const { codi, text } = comptadorDePublicacions(quantes, language);
-  return <span className="sdp-comptador-publicacions" aria-live="polite" aria-atomic="true" lang={codi}>{text}</span>;
+  // Cap classe pròpia: el vocabulari CSS no en té cap i l'H2 ja porta l'estil canònic.
+  return <span aria-live="polite" aria-atomic="true" lang={codi}>{text}</span>;
 }
