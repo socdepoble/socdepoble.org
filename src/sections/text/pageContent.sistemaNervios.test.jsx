@@ -57,16 +57,20 @@ describe('R32.9 · sistema nerviós canònic a la Wiki', () => {
   /* P0-ANDROID-PUSH (v1.2.16) · B6 (prompt 261121_0216, T2.2; blueprint [VA2-4]) · Fora la
      maquinària interna del Mur: el capítol passa a `mur: false` (versió 1.2.1, `updated` amb l'hora
      de `date`) i ja no es projecta al Mur (wikiAlMur.js); el llibre i la foto es queden. */
-  it('conserva foto, dates i totes les fonts originals, i ja no es projecta al Mur (B6, v1.2.16)', () => {
+  /* v1.2.28 · C3 (pla 261128_0115 §BLOC C2: «pàgines institucionals que faltaven al Mur, com
+     sistema_nervios_skills_i_repositoris») · Revertix B6: el capítol torna a `mur: true` a la font
+     (frontmatter) i es projecta al Mur amb les categories de G27-7 (wikiAlMur.js); dates i versió es
+     conserven perquè el contingut no canvia. Decisió marcada per al Mestre a l'informe del carril C3. */
+  it('conserva foto, dates i totes les fonts originals, i torna a projectar-se al Mur (v1.2.28, revertix B6)', () => {
     const item = wikiManifest.items.find((i) => i.id === 'sistema_nervios_skills_i_repositoris');
     expect(item.image).toBe('/assets/ui/plugins/sistema_nervios_vinyeta.jpg');
     expect(item.imageAlt.length).toBeGreaterThan(40);
     expect(item.attributes.date).toBe('2026-11-17T00:14:00+01:00');
     expect(item.attributes.updated).toBe('2026-11-21T03:48:00+01:00');
     expect(item.attributes.version).toBe('1.2.1');
-    expect(item.attributes.mur).toBe(false);
-    expect(item.mur).toBe(false);
-    expect(wikiManifest.items.filter((i) => i.mur === true || i.attributes?.mur === true).map((i) => i.id)).toEqual([]);
+    expect(item.attributes.mur).toBe(true);
+    expect(item.mur).toBe(true);
+    expect(wikiManifest.items.filter((i) => i.mur === true || i.attributes?.mur === true).map((i) => i.id)).toEqual(['sistema_nervios_skills_i_repositoris']);
     expect(item.content).not.toMatch(/^\| /m);
     for (const url of ['https://github.com/github/spec-kit',
       'https://github.com/google/elephant-goldfish-model',
@@ -85,15 +89,18 @@ describe('R32.9 · sistema nerviós canònic a la Wiki', () => {
   });
 });
 
-describe('P0-ANDROID-PUSH (v1.2.16) · B6 · el Mur, sense la maquinària interna', () => {
-  it('la projecció de la Wiki al Mur (wikiAlMur.js) conserva el capítol com a candidat ocult i no en pinta cap', () => {
+/* v1.2.28 · C3 (pla 261128_0115 §BLOC C2) · B6 revertit: la pàgina institucional del sistema nerviós torna al Mur.
+   El superadmin la pot continuar amagant des de la Wiki (interruptor del Mur, desat al navegador). */
+describe('v1.2.28 · C3 · el sistema nerviós torna al Mur (revertix B6, v1.2.16)', () => {
+  it('la projecció de la Wiki al Mur (wikiAlMur.js) pinta el capítol, i només este', () => {
     const files = preparaCapitolsWiki(wikiManifest.items, extreuEditorial);
     const fila = files.find((f) => f.wikiId === 'sistema_nervios_skills_i_repositoris');
-    // Candidat ocult: el superadmin el pot tornar a activar des de la Wiki sense recàrrega.
     expect(fila, 'el capítol continua al catàleg de candidats').toBeDefined();
-    expect(fila.mostrarAlMur).toBe(false);
-    expect(esVisibleAlMur(fila)).toBe(false);
-    expect(files.filter(esVisibleAlMur).map((f) => f.wikiId)).toEqual([]);
+    expect(fila.mostrarAlMur).toBe(true);
+    expect(esVisibleAlMur(fila)).toBe(true);
+    expect(files.filter(esVisibleAlMur).map((f) => f.wikiId)).toEqual(['sistema_nervios_skills_i_repositoris']);
+    /* La data de la targeta és la real del contingut (updated del frontmatter), no la del canvi de visibilitat. */
+    expect(fila.publish_date).toBe('2026-11-21T03:48:00+01:00');
   });
 });
 

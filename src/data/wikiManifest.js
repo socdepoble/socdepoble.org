@@ -2731,7 +2731,7 @@ export const wikiManifest = {
       "updated": "2026-11-21T03:48:00+01:00",
       "version": "1.2.1",
       "revisions": 8,
-      "mur": false,
+      "mur": true,
       "origenEditorial": {
         "date": "frontmatter",
         "updated": "frontmatter",
@@ -2746,7 +2746,7 @@ export const wikiManifest = {
         "date": "2026-11-17T00:14:00+01:00",
         "updated": "2026-11-21T03:48:00+01:00",
         "version": "1.2.1",
-        "mur": false,
+        "mur": true,
         "tags": [
           "saber",
           "skills",

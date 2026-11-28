@@ -4407,7 +4407,8 @@ describe('Onades R32.7, R32.8 i R32.9 · Crònica d’obertura en les cinc lleng
     // projecta al Mur. La crònica R32.7, R32.8 i R32.9 és història; l'interruptor i la projecció continuen al codi.
     expect(llegix('src/data/backendPort.js')).toContain("const { completaMurAmbWiki } = await import('./wikiAlMur.js');");
     expect(llegix('src/data/wikiAlMur.js')).toContain("mostrarAlMur: typeof item.mur === 'boolean' ? item.mur : a.mur === true");
-    expect(llegix('_wiki_de_poble/02_saber/sistema_nervios_skills_i_repositoris.md')).toMatch(/^mur: false$/m);
+    // v1.2.28 · C3 (pla 261128_0115 §BLOC C2) · B6 revertit: el sistema nerviós torna al Mur (mur: true a la font).
+    expect(llegix('_wiki_de_poble/02_saber/sistema_nervios_skills_i_repositoris.md')).toMatch(/^mur: true$/m);
     expect(resolvePageSlugPath('sistema-nervios')).toBe('/wikidepoble?item=sistema_nervios_skills_i_repositoris');
     // Les columnes plegades: per espai, només després d'una acció manual, al navegador.
     const columnes = llegix('src/components/universal/workspace/columnesPlegades.js');
@@ -5985,7 +5986,8 @@ describe('Onades R32.21–R32.24 · Crònica d’obertura en les cinc llengües:
     expect(llegix('src/sections/detail/QuadreAssistenciaEsdeveniment.jsx')).toContain('tx.actePassat');
     // El Xat de mostra sense no llegits, i el Mur sense el capítol del sistema nerviós.
     expect(llegix('src/sections/xat/components/FakeChatOnboarding.jsx')).not.toMatch(/noLlegits: [1-9]/);
-    expect(llegix('_wiki_de_poble/02_saber/sistema_nervios_skills_i_repositoris.md')).toMatch(/^mur: false$/m);
+    // v1.2.28 · C3 (pla 261128_0115 §BLOC C2) · B6 revertit: el sistema nerviós torna al Mur (mur: true a la font).
+    expect(llegix('_wiki_de_poble/02_saber/sistema_nervios_skills_i_repositoris.md')).toMatch(/^mur: true$/m);
     // Els kits a la pantalla: el mapa del Mur, el menú «Traduir», la Nevera, la Salut i l'Arbre.
     const mapa = llegix('src/sections/mur/MapaFotografic.jsx');
     expect(mapa).toContain("className: 'sdp-mapa-diana'");
