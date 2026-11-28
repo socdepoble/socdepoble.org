@@ -4,6 +4,7 @@ import cssLlistesEscalables from '../../css/diferit-llistes-escalables.css?inlin
 import { adoptaEstilsTaulellFeed } from '../../components/universal/estilsTaulellFeed.js';
 import { gestionaTeclaGraella } from '../../components/universal/workspace/navegacioTeclat.js';
 import { UniversalPage } from '../../components/universal/UniversalPage';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { ContentProvider } from '../../components/universal/ContentProvider';
 
 import { useSEO } from '../../hooks/useSEO';
@@ -88,7 +89,8 @@ export default function MercatSection() {
       {/* Gauntlet 261030 (Fase 3, TC3.2) · Traduir només si tots els
           productes són públics: un del veïnat (només per als membres)
           l'apaga (traduccio/visibilitatTraduible.js). */}
-      <UniversalPage traduccio={totsPublics(sortedMarketItems)} accioPrincipal={<PortaDePagina porta={portaPublicar} />}>
+      {/* v1.2.28 · C3 (IDEA-395, Llei Fractal) · A la barra taronja, la data real de l'últim producte publicat. */}
+      <UniversalPage traduccio={totsPublics(sortedMarketItems)} {...dataUltimaPublicacio(sortedMarketItems)} accioPrincipal={<PortaDePagina porta={portaPublicar} />}>
         {status === 'loading' ? <Carregant etiqueta={t('section.mercat.carregant', 'Carregant els productes…')} /> : null}
         {status === 'error'
           ? <EstatErrorDades titol={t('section.mercat.error', 'No s’ha pogut carregar el Mercat')} error={error} onReintenta={refresh} />

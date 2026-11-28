@@ -19,6 +19,7 @@
  */
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { UniversalPage } from '../../components/universal/UniversalPage';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { ContentProvider } from '../../components/universal/ContentProvider';
 import { adoptaFullDiferit } from '../../config/fullDiferit.js';
 import cssLlistesEscalables from '../../css/diferit-llistes-escalables.css?inline';
@@ -233,7 +234,8 @@ export default function SeccioVertical({ ambit }) {
   return (
     <ContentProvider initialConfig={config}>
       {/* Traduir només si totes les fitxes són públiques (visibilitatTraduible.js). */}
-      <UniversalPage traduccio={totsPublics(items)} accioPrincipal={<PortaDePagina porta={portaPublicar} />}>
+      {/* v1.2.28 · C3 (IDEA-395, Llei Fractal) · A la barra taronja, la data real de l'última fitxa de l'àmbit. */}
+      <UniversalPage traduccio={totsPublics(items)} {...dataUltimaPublicacio(items)} accioPrincipal={<PortaDePagina porta={portaPublicar} />}>
         {puntEnllacat ? (
           <div className="sdp-mapa-vertical-visor" data-testid="mapa-vertical-punt-enllacat">
             <Suspense fallback={<Carregant etiqueta={tr(textos.carregant)} />}>

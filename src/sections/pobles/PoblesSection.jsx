@@ -7,6 +7,7 @@ const adoptaEstilsLlistesEscalables = (node) => {
   if (node) adoptaFullDiferit(node, 'llistes-escalables', cssLlistesEscalables);
 };
 import { UniversalPage } from '../../components/universal/UniversalPage';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { UniversalCard } from '../../components/universal/../PedraSeca';
 import { PortaDePagina } from '../../components/PedraSeca/organismes/PortesTargeta.jsx';
 import { getSectionItemPath, objecteDe, rutaConnectarObjecte, rutaXatDePagina } from '../../config/navigation';
@@ -88,6 +89,8 @@ export default function PoblesSection() {
       lead={t('section.pobles.subtitle', 'Explora els pobles i el seu context territorial.')}
       chrome="system"
       showLogos={true}
+      /* v1.2.28 · C3 (IDEA-395) · La data real de l'última publicació pública dels pobles, la mateixa que ordena la llista. */
+      {...dataUltimaPublicacio(pobles.map((poble) => ({ created_at: poble._ultimaPublicacioPublica })))}
     >
       {/* v1.2.28 · C4 · IDEA-404 · La Xarxa de Pobles (cercador i territori) es desplega des de la barra secundària. */}
       <SubnavigacioPoblesIGent actiu="pobles" idioma={language} pobles={poblesVisibles} t={t} />

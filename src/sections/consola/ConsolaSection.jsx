@@ -590,6 +590,8 @@ export default function ConsolaSection() {
   if (deTaxonomia) {
     return ambIdioma(
       <UniversalPage title={PAGINA_BRAIN_TAXONOMIA.title} subtitle={PAGINA_BRAIN_TAXONOMIA.subtitle} lead={PAGINA_BRAIN_TAXONOMIA.lead}
+        /* v1.2.28 · C3 (IDEA-395) · La data de la Consola, com les pàgines germanes (la taxonomia no en porta cap de pròpia). */
+        topBarData={dataHoraDeBarra({ creat: dataDelCopy() })}
         chrome="system" nivellMaxIndex={6} traduccio={false} llenguaDelContingut="ca">
         <div ref={cim}>
           <MollaPa className="sdp-molla--panell" passos={[{ etiqueta: copy.title, a: RUTA_CONSOLA }, { etiqueta: PAGINA_BRAIN_TAXONOMIA.title }]} />

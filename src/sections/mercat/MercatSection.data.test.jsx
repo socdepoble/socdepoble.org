@@ -83,3 +83,19 @@ test('la pastilla del Mercat és la mateixa que la del producte al Mur i porta a
   expect(desti).toMatch(/^\/calendari(\?|$)/);
   expect(desti).toBe(destiDelClic(delMur));
 });
+
+/* v1.2.28 · C3 (IDEA-395, Llei Fractal) · La barra taronja del Mercat porta la data real de l'últim producte publicat
+   (dataUltimaPublicacio, com el Mur); sense cap data, cap pastilla a la barra. */
+test('v1.2.28 · la barra taronja del Mercat porta la data de l’últim producte, i cap sense dates', async () => {
+  const { dataUltimaPublicacio } = await import('../../components/universal/dataUltimaPublicacio.js');
+  mocks.mur = { status: 'ready', sortedMarketItems: [OLI, MEL, SENSE_DATA] };
+  const { container } = render(<MercatSection />);
+  const esperada = dataUltimaPublicacio([OLI, MEL, SENSE_DATA]);
+  expect(esperada.date).toBe(dataHoraDeBarra({ creat: MEL.created_at }).date);
+  expect(container.querySelector('section.bar-orange .btn-date-time').textContent).toContain(esperada.date);
+  cleanup();
+  mocks.mur = { status: 'ready', sortedMarketItems: [SENSE_DATA] };
+  const buit = render(<MercatSection />);
+  expect(buit.container.querySelector('section.bar-orange')).not.toBeNull();
+  expect(buit.container.querySelector('section.bar-orange .btn-date-time')).toBeNull();
+});

@@ -111,7 +111,12 @@ test('T2 · la pastilla diu la publicació en hora local i porta al Calendari d�
   mocks.mur.feedPosts = [{ id: 'publicacio', poble_id: 'la-torre-de-les-macanes', created_at: '2026-08-20T08:00:00Z' }];
   render(<PoblesSection />);
   // La Torre: created_at «2026-08-20T08:00:00.000Z» → 10:00 a València.
-  const boto = screen.getByRole('button', { name: '10:00 20/08/26 · Obri el calendari d’eixe mes' });
+  /* v1.2.28 · C3 (IDEA-395) · La barra taronja de /pobles porta ara la mateixa data (l'última publicació pública):
+     dos botons amb el mateix nom, el de la barra i el de la targeta. */
+  const botons = screen.getAllByRole('button', { name: '10:00 20/08/26 · Obri el calendari d’eixe mes' });
+  expect(botons).toHaveLength(2);
+  expect(botons.filter((b) => b.closest('section.bar-orange'))).toHaveLength(1);
+  const boto = botons.find((b) => b.closest('article'));
   boto.click();
   expect(mocks.navigate).toHaveBeenCalledWith('/calendari?mes=2026-08');
 });

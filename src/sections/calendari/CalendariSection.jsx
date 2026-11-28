@@ -94,6 +94,7 @@ import { adoptaEstilsTaulellFeed } from '../../components/universal/estilsTaulel
 import { useCoreContent } from '../../app/contexts/CoreContentContext';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { UniversalPage } from '../../components/universal/UniversalPage';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { ContentProvider } from '../../components/universal/ContentProvider';
 import {
   Alerta, Boto, BotoPantallaCompleta, Carregant, PantallaCompleta, usePantallaCompleta
@@ -382,9 +383,12 @@ export default function CalendariSection() {
 
   return (
     <ContentProvider initialConfig={config}>
+      {/* v1.2.28 · C3 (IDEA-395, Llei Fractal) · A la barra taronja, la data real de l'última publicació del
+          calendari: un acte compta per la seua publicació, mai pel dia en què se celebra (dataUltimaPublicacio). */}
       <UniversalPage
         layout="contained"
         objecte={paginaCalendari}
+        {...dataUltimaPublicacio(targetes)}
         traduccio={traduible}
         accioPrincipal={<PortaDePagina porta={portaPublicar} />}
       >

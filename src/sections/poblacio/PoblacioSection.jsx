@@ -1,6 +1,7 @@
  
 import { useMemo } from 'react';
 import { UniversalPage } from '../../components/universal/UniversalPage';
+import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { useSEO } from '../../hooks/useSEO';
 import { Link } from '../../app/contexts/RouterContext';
 import { useCoreContent } from '../../app/contexts/CoreContentContext';
@@ -43,6 +44,8 @@ export default function PoblacioSection() {
       lead={t('section.poblacio.lead')}
       chrome="system"
       showLogos={true}
+      /* v1.2.28 · C3 (IDEA-395) · La data real de l'última alta o canvi de les fitxes de poble que dona les xifres. */
+      {...dataUltimaPublicacio(sortedByPopulation)}
     >
       {/* v1.2.28 · C4 · IDEA-404 · Demografia és la segona píndola de la barra secundària; la Xarxa s'hi desplega igual. */}
       <SubnavigacioPoblesIGent actiu="poblacio" idioma={language} pobles={Array.isArray(sortedTowns) ? sortedTowns : []} t={t} />
