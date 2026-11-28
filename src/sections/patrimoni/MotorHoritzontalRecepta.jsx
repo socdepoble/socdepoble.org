@@ -113,15 +113,15 @@ export default function MotorHoritzontalRecepta({ recepta }) {
       <h3>Escandall de la recepta</h3>
       <p>Cost de compra domèstica amb impostos inclosos.{barDisponible && ' Per al marge empresarial utilitza els escandalls del Bar i confirma la base fiscal de la compra.'}</p>
       <Fila gap={2} align="end">
-        <Boto aria-label="Una ració menys" disabled={!racionsValides(racions - 1)} onClick={() => canviaRacions(racions - 1)}>−</Boto>
+        <Boto aria-label={txPat.racioMenysAria} disabled={!racionsValides(racions - 1)} onClick={() => canviaRacions(racions - 1)}>−</Boto>
         <Camp etiqueta="Racions que vols preparar"><CampText tipus="number" min="1" max="10000" inputMode="numeric" value={racions ?? ''} onChange={(e) => setRacions(lligRacions(e.target.value))} /></Camp>
-        <Boto aria-label="Una ració més" disabled={!racionsValides((racions ?? 0) + 1)} onClick={() => canviaRacions((racions ?? 0) + 1)}>+</Boto>
+        <Boto aria-label={txPat.racioMesAria} disabled={!racionsValides((racions ?? 0) + 1)} onClick={() => canviaRacions((racions ?? 0) + 1)}>+</Boto>
       </Fila>
       {/* Gauntlet v1.2.28 · Amb una base no vàlida no es diu «Calculem sobre les 0 racions»: l'avís de davall nomena el camp. */}
       {racionsValides(racionsBase) && <p>{racionsBase === RACIONS_BASE_QUE_DINEM ? 'El llibre no fixa les racions: calculem sobre 4 racions per defecte.' : `Calculem sobre les ${racionsBase} racions que has indicat per a la recepta original; les quantitats estimades (~) són per a 4 racions.`}</p>}
       {error && <Alerta to="error">{error}</Alerta>}
       {automatic
-        ? <EscandallAutomaticRecepta ingredients={ingredients} resultat={automatic} aiguaEmbotellada={aiguaEmbotellada} onAiguaEmbotellada={setAiguaEmbotellada}
+        ? <EscandallAutomaticRecepta txPat={txPat} ingredients={ingredients} resultat={automatic} aiguaEmbotellada={aiguaEmbotellada} onAiguaEmbotellada={setAiguaEmbotellada}
             producteEmbotellat={referencia.perId.get(referencia.perId.get(AIGUA_AIXETA)?.alternativaEmbotelladaId) ?? null}
             preusPropis={preusPropis} onDesaPreu={(id, preu) => { const nous = desaPreuPropi(id, preu); if (nous) setPreusPropis(nous); return Boolean(nous); }}
             onOblidaPreu={(id) => setPreusPropis(oblidaPreuPropi(id))} />

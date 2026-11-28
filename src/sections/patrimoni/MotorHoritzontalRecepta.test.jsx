@@ -7,8 +7,12 @@ import { ProveidorPlataforma } from '../../apps/plataforma/PlataformaContext.jsx
 import { CLAU_PREFERENCIES, _reiniciaPreferencies, desaAppApagada } from '../../apps/plataforma/preferenciesApps.js';
 import { delVal } from '../../config/storage.js';
 /* La configuració de l'amfitrió que veu useContextApps (externalConfig.apps): buida per defecte. */
-const amfitrio = vi.hoisted(() => ({ config: {} }));
-vi.mock('../../app/contexts/UIContext', async orig => ({ ...await orig(), useUIState: () => ({ externalConfig: amfitrio.config }) }));
+const amfitrio = vi.hoisted(() => ({ config: {}, language: null }));
+vi.mock('../../app/contexts/UIContext', async orig => {
+  const real = await orig();
+  return { ...real, useUIState: () => ({ externalConfig: amfitrio.config }),
+    useUIStateOpcional: () => { const estat = real.useUIStateOpcional(); return amfitrio.language ? { ...estat, language: amfitrio.language } : estat; } };
+});
 vi.mock('../../data/menjarIBeure/mercadona.js', () => ({ carregaMercadona: async () => ({ productes: [{ id: 'mer-farina', nom: 'Farina', marca: 'Prova', preuUnitari: 1.5, preuUnitariCentims: 150, unitatPreuUnitari: 'kg' }] }) }));
 vi.mock('../../data/menjarIBeure/horitzontal.js', async () => ({ ...await vi.importActual('../../data/menjarIBeure/horitzontal.js'), carregaConnexionsCulturals: async () => ({ llavors: [], plantes: [] }) }));
 /* Gauntlet v1.2.28 · El catàleg de referència del Rebost es pot deixar «carregant» (una promesa que no acaba). */
@@ -20,6 +24,7 @@ vi.mock('../../data/menjarIBeure/rebostReferencia.js', async () => {
 afterEach(() => {
   cleanup();
   amfitrio.config = {};
+  amfitrio.language = null;
   referencia.pendent = false;
   delVal(CLAU_PREFERENCIES); _reiniciaPreferencies();
 });
@@ -87,6 +92,15 @@ describe('Real Pedra Seca controls and recipe flow', () => {
     fireEvent.change(screen.getByLabelText('Racions que vols preparar'), { target: { value: '' } });
     expect(screen.getByText('Indica un nombre de racions d’1 a 10.000.')).toBeTruthy();
     expect(screen.queryByText(avis)).toBeNull();
+  });
+  it('Gauntlet v1.2.28 · the new accessible names follow the interface language (5 languages)', async () => {
+    amfitrio.language = 'es';
+    const pa = RECEPTES_QUE_DINEM.find((r) => r.slug === 'pa-rustic');
+    render(<MemoryRouter rutaInicial="/receptes/pa-rustic"><ProveidorPlataforma><MotorDeReceptaEditorial recepta={pa} obra={OBRA_QUE_DINEM} /></ProveidorPlataforma></MemoryRouter>);
+    await screen.findByRole('region', { name: 'Escandallo automático de la receta' });
+    expect(screen.getByRole('button', { name: 'Una ración menos' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Una ración más' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cambia tu precio de Farina de força de blat' })).toBeTruthy();
   });
   it('local quotes expose normalized kg/l/u choices', async () => {
     munta(); await screen.findByRole('option', { name: /Farina · Prova/ });

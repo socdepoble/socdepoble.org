@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { Accions, Alerta, Boto, Camp, CampText, Fila, Interruptor, Pila, Selector, Superficie } from '../../components/PedraSeca/index.js';
 import { PREU_MAXIM_CENTIMS, preuDeProducte, quantitatEscalada } from '../../data/menjarIBeure/escandallAutomatic.js';
+import { formataAltArbreA11y, textosPatrimoniA11y } from './i18nPatrimoniA11y.js';
 
 /* v1.2.28 · C6 (IDEA-410/411, paquet VER-10) · La capçalera instantània de l'escandall d'una recepta de «Què dinem?»
    (les racions, 4 per defecte, les porta el control de MotorHoritzontalRecepta): cost total i per ració, i una fila per ingredient amb la quantitat escalada,
@@ -68,7 +69,7 @@ function PreuPropi({ component, preuActual, onDesa, onOblida, onTanca }) {
   );
 }
 
-function FilaComponent({ clau, component, racions, preusPropis, editant, setEditant, onDesa, onOblida }) {
+function FilaComponent({ txPat, clau, component, racions, preusPropis, editant, setEditant, onDesa, onOblida }) {
   /* Gauntlet v1.2.28 (WCAG 2.4.3) · El panell es desmunta amb el botó que té el focus: abans, el focus torna al ✏️
      de la mateixa fila (Boto no passa ref; el ✏️ és l'únic botó de la fila amb aria-expanded). */
   const filaRef = useRef(null);
@@ -83,21 +84,21 @@ function FilaComponent({ clau, component, racions, preusPropis, editant, setEdit
     <li ref={filaRef}>
       <Fila gap={2}>
         <span>{quantitat} · {component.producte.nom} · {preuAplicat(component)} · {ETIQUETA_ORIGEN[component.preu.origen]} · <strong>{component.costCents == null ? 'Pendent' : euros(component.costCents)}</strong></span>
-        <Boto varietat="fantasma" aria-expanded={obert} aria-label={`Canvia el teu preu de ${component.producte.nom}`} onClick={() => setEditant(obert ? null : clau)}>✏️</Boto>
+        <Boto varietat="fantasma" aria-expanded={obert} aria-label={formataAltArbreA11y(txPat.canviaPreuPropiAriaPlantilla, { nom: component.producte.nom })} onClick={() => setEditant(obert ? null : clau)}>✏️</Boto>
       </Fila>
       {obert && <PreuPropi component={component} preuActual={propi} onDesa={onDesa} onOblida={onOblida} onTanca={tanca} />}
     </li>
   );
 }
 
-export default function EscandallAutomaticRecepta({ ingredients, resultat, aiguaEmbotellada, onAiguaEmbotellada, producteEmbotellat = null, preusPropis, onDesaPreu, onOblidaPreu }) {
+export default function EscandallAutomaticRecepta({ txPat = textosPatrimoniA11y('ca'), ingredients, resultat, aiguaEmbotellada, onAiguaEmbotellada, producteEmbotellat = null, preusPropis, onDesaPreu, onOblidaPreu }) {
   const [editant, setEditant] = useState(null);
   /* Gauntlet v1.2.28 · El preu de l'aigua embotellada ix del producte del catàleg de referència (o del preu propi), no d'un literal. */
   const preuEmbotellat = producteEmbotellat ? preuAplicat({ producte: producteEmbotellat, preu: preuDeProducte(producteEmbotellat, { preusPropis }) }) : null;
   const { racions } = resultat;
   const r = resultat.recomptes;
   return (
-    <section aria-label="Escandall automàtic de la recepta">
+    <section aria-label={txPat.escandallAutomaticAria}>
       <Pila gap={4}>
         <h4>Cost aproximat de la recepta</h4>
         <Superficie eleva={1}>
@@ -124,7 +125,7 @@ export default function EscandallAutomaticRecepta({ ingredients, resultat, aigua
               {' · '}<strong>{linia.costCents == null ? 'Pendent' : euros(linia.costCents)}</strong>
               <ul>
                 {linia.components.map((component, k) => (
-                  <FilaComponent key={`${linia.index}-${k}`} clau={`${linia.index}-${k}`} component={component} racions={racions} preusPropis={preusPropis}
+                  <FilaComponent key={`${linia.index}-${k}`} txPat={txPat} clau={`${linia.index}-${k}`} component={component} racions={racions} preusPropis={preusPropis}
                     editant={editant} setEditant={setEditant} onDesa={onDesaPreu} onOblida={onOblidaPreu} />
                 ))}
               </ul>
