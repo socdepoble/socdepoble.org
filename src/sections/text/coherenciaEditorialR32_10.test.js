@@ -72,7 +72,8 @@ describe('Onada R32.10 · Lot 04 · Coherència Editorial Viva en 5 llengües i 
 
         // 2. Columnes plegades persistents (enllaços als espais en columnes)
         expect(loc.html, `${clau}.${lang} -> enllaç /notes`).toContain('href="/notes"');
-        expect(loc.html, `${clau}.${lang} -> enllaç /perfil`).toContain('href="/perfil"');
+        /* v1.2.28 · VER-9 (§4.4.4) · Les columnes viuen al Perfil propi, /el-meu-perfil (no al directori /perfil). */
+        expect(loc.html, `${clau}.${lang} -> enllaç /el-meu-perfil`).toContain('href="/el-meu-perfil"');
 
         // 3. Geolocalització rural amb «Amaga el lloc»
         expect(complet, `${clau}.${lang} -> Amaga el lloc`).toContain(AMAGA_EL_LLOC[lang]);

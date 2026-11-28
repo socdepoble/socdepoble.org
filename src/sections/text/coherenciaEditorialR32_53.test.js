@@ -21,7 +21,7 @@ const TERMES_ESPERATS = Object.freeze({
 });
 
 const RUTES_REQUERIDES = [
-  '/perfil',
+  '/el-meu-perfil', // v1.2.28 · VER-9 (§4.4.4): els ajustos del Mode 100 % Humà viuen al Perfil propi
   '/control',
   '/plugin/tpv',
   '/plugin/rebost',

@@ -40,7 +40,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PAGE_COPY } from '../../src/sections/text/pageContent.js';
 import { APP_SEED } from '../../src/data/appSeed.js';
-import { getSectionItemPath, resolvePageSlugPath } from '../../src/config/navigation.js';
+import { RUTA_PERFIL_PROPI, getSectionItemPath, resolvePageSlugPath } from '../../src/config/navigation.js';
 import { SECTIONS } from '../../src/config/sections.js';
 import { pageKeyDeRuta } from '../../src/sections/text/paginaDeText.js';
 import { IDS_PAGINES, paginaConsola } from '../../src/sections/consola/consolaPagines.js';
@@ -52,9 +52,14 @@ const ATRIBUTS_T8 = { a: ['href', 'target', 'rel'], img: ['src', 'alt', 'width',
 /* Les rutes que l'app servix: les seccions i les seues subrutes, el tauler i
    les nou pàgines de la Consola (/consola/*) i les pàgines de text de
    /page/:slug que es resolen (App.jsx, PageDetailSection). */
+/* v1.2.28 · VER-9 (§4.4.4; ordre del Mestre) · I el Perfil de qui té sessió
+   (/el-meu-perfil, App.jsx · RequireAuth; sense sessió, /registre amb la
+   tornada): és on viuen el Mode Sènior, el Mode Bancal, el Mode 100 % Humà i
+   les columnes que expliquen les pàgines. No és cap secció per decisió del
+   Mestre (T61, sections.js), però l'app la servix. */
 const RUTES_VIVES = new Set([
   ...SECTIONS.flatMap((seccio) => [seccio.path, ...(seccio.subrutes ?? [])]),
-  '/consola', ...IDS_PAGINES.map((id) => paginaConsola(id).ruta)
+  '/consola', ...IDS_PAGINES.map((id) => paginaConsola(id).ruta), RUTA_PERFIL_PROPI
 ]);
 /* Un àlies de /page pot acabar en una publicació orgànica. Verifiquem el
    destí real contra recursos de la llavor, mai una excepció per slug ni un

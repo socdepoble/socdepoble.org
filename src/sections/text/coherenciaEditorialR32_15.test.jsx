@@ -15,7 +15,7 @@ import { TEXTOS_MODE_SENIOR } from '../../config/textosModeSenior.js';
 const LLENGUES = ['ca', 'es', 'en', 'eu', 'gl'];
 const PAGINES_R32_15 = ['disseny', 'node-zero', 'fediversity'];
 const RUTES_FITES_R32_15 = [
-  '/perfil',
+  '/el-meu-perfil', // v1.2.28 · VER-9 (§4.4.4): el Mode Bancal i el Mode Sènior viuen al Perfil propi
   '/control',
   '/plugin/avisador',
   '/wikidepoble',
