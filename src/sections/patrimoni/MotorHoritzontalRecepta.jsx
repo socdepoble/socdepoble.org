@@ -32,6 +32,14 @@ const nomProducteVisible = (nom) => (
     : ''
 );
 
+/** v1.2.28 · C6 · Els productes nous del Rebost (rebostReferencia.generated.js) amb la forma dels de botiga. */
+function productesNousDelRebost(referencia) {
+  return (referencia?.productes || []).filter((p) => p.nou && p.tipus !== 'estri').map((p) => ({
+    id: p.id, nom: p.nom, marca: '', preuUnitari: p.preuUnitariCentims / 100, preuUnitariCentims: p.preuUnitariCentims,
+    unitatPreuUnitari: p.unitatPreuUnitari, font: 'reb', tall: p.tall
+  }));
+}
+
 /** v1.2.28 · C6 · L'aigua d'aixeta i els estris del llibre no van a la llista de la compra (les seleccions es
  * reindexen amb les línies que queden). Sense escandall automàtic, es trasllada la llista sencera com fins ara. */
 function perALaCompra(recepta, opcions, automatic) {
@@ -58,7 +66,7 @@ export default function MotorHoritzontalRecepta({ recepta }) {
   const [ingredients, setIngredients] = useState(recepta.ingredients);
   const [textIngredients, setTextIngredients] = useState(recepta.ingredients.join('\n'));
   const receptaDeTreball = useMemo(() => ({ ...recepta, ingredients }), [recepta, ingredients]);
-  const [productes, setProductes] = useState([]);
+  const [productesBotiga, setProductesBotiga] = useState([]);
   const [cultura, setCultura] = useState(null);
   const [error, setError] = useState('');
   /* v1.2.28 · C6 (IDEA-410/411) · Cap camp obligatori: 4 racions per defecte (el llibre no les fixa) i escandall
@@ -75,11 +83,14 @@ export default function MotorHoritzontalRecepta({ recepta }) {
   useEffect(() => {
     let actiu = true;
     Promise.all([carregaMercadona(), carregaConnexionsCulturals()]).then(([cat, cult]) => {
-      if (actiu) { setProductes(cat.productes); setCultura(cult); }
+      if (actiu) { setProductesBotiga(cat.productes); setCultura(cult); }
     }).catch(() => { if (actiu) setError('No s’han pogut carregar les fonts. Torna a obrir la recepta.'); });
     carregaReferenciaRebost().then((ref) => { if (actiu) setReferencia(ref); }).catch(() => { if (actiu) setSenseReferencia(true); });
     return () => { actiu = false; };
   }, []);
+  /* v1.2.28 · C6 · El catàleg de rebost del selector: els productes de botiga i els productes nous del Rebost (oli,
+     sal, conill, sèpia, botifarres…), sense els estris; tots amb el seu preu de referència orientatiu. */
+  const productes = useMemo(() => [...productesBotiga, ...productesNousDelRebost(referencia)], [productesBotiga, referencia]);
   const racionsConfirmades = racionsValides(racions) && racionsValides(racionsBase);
   /* L'escandall automàtic només val per a la llista del llibre: si la persona la reescriu, queda el detallat. */
   const resolucio = ingredients === recepta.ingredients ? resolucioDeRecepta(referencia, recepta) : null;

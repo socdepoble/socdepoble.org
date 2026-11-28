@@ -88,3 +88,24 @@ describe('escandall automàtic a la pàgina de la recepta', () => {
     expect(total(zona)).toBe('Cost aproximat total: 1,61 € · Cost per ració: 0,40 € / ració');
   });
 });
+
+/* (c) · El catàleg de rebost del selector detallat: els productes de botiga (ací, un de prova) i els 109 productes nous
+   del Rebost que no són estris (110 nous menys «Estri o recipient de cuina»): 592 + 109 = 701 opcions de producte reals. */
+describe('catàleg ampliat del Rebost a l’escandall detallat', () => {
+  it('ofereix els productes nous del Rebost, sense estris ni marques, i calcula amb el seu preu de referència', async () => {
+    m.carrega.mockResolvedValue({ productes: [{ id: 'mer-farina', nom: 'Farina', marca: 'Prova', preuUnitari: 1.5, preuUnitariCentims: 150, unitatPreuUnitari: 'kg' }] });
+    await obri();
+    const selector = screen.getByLabelText('Producte per a 20 grams de sal');
+    await within(selector).findByRole('option', { name: 'Sal comuna fina · 0.45 €/ kg' });
+    const valors = [...selector.options].map((o) => o.value);
+    const nous = PRODUCTES_REBOST_REFERENCIA.filter((p) => p.nou && p.tipus !== 'estri').map((p) => p.id);
+    expect(nous).toHaveLength(109);
+    expect(nous.every((id) => valors.includes(id))).toBe(true);
+    expect(valors).toContain('mer-farina');
+    expect(valors).not.toContain('reb-estri-cuina');
+    fireEvent.change(screen.getByLabelText('Racions de la recepta original'), { target: { value: '4' } });
+    fireEvent.change(selector, { target: { value: 'reb-sal-fina' } });
+    fireEvent.change(screen.getByLabelText('Minva en percentatge de 20 grams de sal'), { target: { value: '0' } });
+    expect(screen.getByRole('status').textContent).toContain('Subtotal conegut: 0,01 €');
+  });
+});
