@@ -41,7 +41,7 @@ describe('la resolució generada casa amb el llibre', () => {
     expect(components('arros-al-forn', '2 botifarres de ceba')).toEqual(['reb-botifarra-ceba']);
     expect(components('arros-negre', '4 gots grans de caldo de peix (el doble que d’arròs)')).toEqual(['reb-caldo-peix']);
     expect(components('mones-de-pasqua', '200 gr. de mantega (n’hi ha qui fa servir oli)')).toEqual(['reb-mantega']);
-    expect(METADADES_REBOST_REFERENCIA.correccions).toHaveLength(14);
+    expect(METADADES_REBOST_REFERENCIA.correccions).toHaveLength(20);
     const ambSosa = RECEPTES_QUE_DINEM.filter((r) => RESOLUCIO_QUE_DINEM[r.slug].flat().some(([id]) => id === 'reb-sosa-alimentaria')).map((r) => r.slug);
     expect(ambSosa).toEqual(['olives-mancanelles-en-sosa']);
   });
@@ -54,6 +54,19 @@ describe('la resolució generada casa amb el llibre', () => {
     expect(components('carinyitos', '1/4 (250 grams) de coco molt (o d’ametla, d’avellanes, de nous, etc.)')).toEqual(['reb-coco-ratllat']);
     const usats = new Set(Object.values(RESOLUCIO_QUE_DINEM).flat(2).map(([id]) => id));
     expect(['reb-beixamel', 'reb-vedella-guisar'].filter((id) => !usats.has(id))).toEqual([]);
+  });
+
+  test('Gauntlet v1.2.28 · «un poc de sucre» no són 150 g ni el sagí d’untar un motle 100 g', () => {
+    const grossos = [];
+    for (const r of RECEPTES_QUE_DINEM) {
+      linies(r).forEach((literal, i) => {
+        for (const [id, quantitat] of RESOLUCIO_QUE_DINEM[r.slug][i]) {
+          if (id === 'reb-sucre' && /\bpoc|\bpoquet/i.test(literal) && quantitat > 30) grossos.push(`${r.slug}: ${literal} (${quantitat} g)`);
+          if (id === 'reb-sagi-porc' && /motle/i.test(literal) && quantitat > 15) grossos.push(`${r.slug}: ${literal} (${quantitat} g)`);
+        }
+      });
+    }
+    expect(grossos).toEqual([]);
   });
 
   test('el carregador diferit porta el literal de la Nevera i torna la resolució només si les línies casen', async () => {

@@ -69,7 +69,14 @@ const CORRECCIONS = [
   ['mullador-de-vedella', 'Trossos de vedella', [['reb-vedella-guisar', 350, 'g', 'estimacio_4_racions']], 'La proposta hi posava ossos per a caldo («trOSSOS»): és vedella per a guisar.'],
   ['olla-de-carn', '1 tros de vedella, que es diu “peixet”', [['reb-vedella-guisar', 200, 'g', 'mesura_casolana']], 'La proposta hi posava ossos per a caldo: el «peixet» és vedella per a guisar.'],
   ['canelons-d-espinacs', 'Beixamel (farina, oli, llet, nous moscades)', [['reb-beixamel', 500, 'ml', 'estimacio_4_racions']], 'La proposta hi posava només 60 ml d’oli: és la beixamel sencera (mig litre per a 4).'],
-  ['carinyitos', '1/4 (250 grams) de coco molt (o d’ametla, d’avellanes, de nous, etc.)', [['reb-coco-ratllat', 250, 'g', 'explicita_llibre']], 'La proposta hi posava ametla, que el llibre dona com a alternativa: el primer ingredient és el coco.']
+  ['carinyitos', '1/4 (250 grams) de coco molt (o d’ametla, d’avellanes, de nous, etc.)', [['reb-coco-ratllat', 250, 'g', 'explicita_llibre']], 'La proposta hi posava ametla, que el llibre dona com a alternativa: el primer ingredient és el coco.'],
+  /* Gauntlet v1.2.28 · El mateix criteri que «un poquet de sucre»: les estimacions grosses d'«un poc» i d'untar un motle. */
+  ['ous-farcits', 'Un poc de sucre per a corregir el sofregit', [['reb-sucre', 15, 'g', 'estimacio_4_racions']], '«Un poc» per a corregir l’acidesa no són 150 g: una cullerada.'],
+  ['cocotets-de-tomaca-o-de-verdura', 'Un poc de sucre per a corregir', [['reb-sucre', 15, 'g', 'estimacio_4_racions']], '«Un poc» per a corregir l’acidesa no són 150 g: una cullerada.'],
+  ['pastis-de-galetes', 'Un poc de sucre (per al flam)', [['reb-sucre', 30, 'g', 'estimacio_4_racions']], '«Un poc» per a un flam de dues tasses de llet no són 150 g: dues cullerades.'],
+  ['fabiola-de-coco', 'Un poc de sagí (mantega de porc per untar el motle)', [['reb-sagi-porc', 10, 'g', 'estimacio_4_racions']], 'Untar un motle no són 100 g de sagí: una nou.'],
+  ['tortell-de-nous-i-ametles', 'Sagí (per a refregar el motle)', [['reb-sagi-porc', 10, 'g', 'estimacio_4_racions']], 'Refregar un motle no són 100 g de sagí: una nou.'],
+  ['bescuit-d-ametla', 'Sagí (per a refregar el motle)', [['reb-sagi-porc', 10, 'g', 'estimacio_4_racions']], 'Refregar un motle no són 100 g de sagí: una nou.']
 ];
 
 /* ---------- Productes ---------- */

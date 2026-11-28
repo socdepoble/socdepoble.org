@@ -5,9 +5,9 @@
    - Font: cataleg_rebost_ampliat_preus_referencia.json, SHA-256 4b3304b19b7acb887bb1ddd713bbc14a8363f179655a1a2b12c99ae78fd6cf87.
    - 176 productes canònics (110 nous per al Rebost; la resta casats amb el catàleg de botiga conservat).
    - 926 línies del llibre en 948 components [producte, quantitat, unitat, origen] per a 4 racions;
-     14 correccions del trellat de consens i 1 conversions per densitat (METADADES_REBOST_REFERENCIA).
+     20 correccions del trellat de consens i 1 conversions per densitat (METADADES_REBOST_REFERENCIA).
    - A 4 racions i amb el preu de referència, les 149 receptes queden calculades senceres
-     (de 65 a 2852 cèntims; mitjana 601).
+     (de 65 a 2852 cèntims; mitjana 600).
    Es carrega amb import() des de rebostReferencia.js, darrere del literal de la Nevera: mai entra al nucli. */
 const congela = (valor) => { if (valor && typeof valor === 'object') { Object.values(valor).forEach(congela); Object.freeze(valor); } return valor; };
 
@@ -82,14 +82,39 @@ export const METADADES_REBOST_REFERENCIA = congela({
       "motiu": "Pebrot roig, no verd: 2 unitats de 200 g."
     },
     {
+      "slug": "ous-farcits",
+      "linia": "Un poc de sucre per a corregir el sofregit",
+      "motiu": "«Un poc» per a corregir l’acidesa no són 150 g: una cullerada."
+    },
+    {
       "slug": "mones-de-pasqua",
       "linia": "200 gr. de mantega (n’hi ha qui fa servir oli)",
       "motiu": "La proposta hi posava oli en grams: el llibre diu mantega."
     },
     {
       "slug": "cocotets-de-tomaca-o-de-verdura",
+      "linia": "Un poc de sucre per a corregir",
+      "motiu": "«Un poc» per a corregir l’acidesa no són 150 g: una cullerada."
+    },
+    {
+      "slug": "cocotets-de-tomaca-o-de-verdura",
       "linia": "Un poquet de sucre",
       "motiu": "«Un poquet» no són 150 g: una cullerada."
+    },
+    {
+      "slug": "fabiola-de-coco",
+      "linia": "Un poc de sagí (mantega de porc per untar el motle)",
+      "motiu": "Untar un motle no són 100 g de sagí: una nou."
+    },
+    {
+      "slug": "tortell-de-nous-i-ametles",
+      "linia": "Sagí (per a refregar el motle)",
+      "motiu": "Refregar un motle no són 100 g de sagí: una nou."
+    },
+    {
+      "slug": "bescuit-d-ametla",
+      "linia": "Sagí (per a refregar el motle)",
+      "motiu": "Refregar un motle no són 100 g de sagí: una nou."
     },
     {
       "slug": "carinyitos",
@@ -100,6 +125,11 @@ export const METADADES_REBOST_REFERENCIA = congela({
       "slug": "arnadi",
       "linia": "Sucre (la meitat del pes de la pasta de carabassa)",
       "motiu": "La proposta hi posava carabassa: és sucre, la meitat dels 600 g de carabassa."
+    },
+    {
+      "slug": "pastis-de-galetes",
+      "linia": "Un poc de sucre (per al flam)",
+      "motiu": "«Un poc» per a un flam de dues tasses de llet no són 150 g: dues cullerades."
     }
   ],
   "conversionsPerDensitat": [
@@ -396,7 +426,7 @@ export const RESOLUCIO_QUE_DINEM = congela({
   "mullador-de-pesols-amb-conill": [[["reb-conill",750,"g","estimada"]],[["reb-fetge-conill-porc",400,"g","estimada"]],[["reb-pesols",100,"g","casolana"]],[["reb-all-sec",18,"g","casolana"]],[["reb-ametla-molta",5,"g","casolana"]],[["reb-ous",4,"u","casolana"]],[["reb-julivert-fresc",15,"g","estimada"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-sal-fina",5,"g","estimada"]]],
   "mongetes": [[["reb-fesols-cuits",400,"g","casolana"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-sal-fina",5,"g","estimada"]]],
   "fesols-estofats": [[["reb-fesols-cuits",570,"g","casolana"]],[["reb-llorer",1.5,"g","casolana"]],[["reb-carlota",180,"g","casolana"],["reb-ceba",250,"g","casolana"],["reb-creilla",180,"g","casolana"],["reb-api",50,"g","casolana"],["reb-bajoqueta",150,"g","estimada"],["reb-pesols",50,"g","casolana"]],[["reb-xoric",150,"g","casolana"]],[["reb-ossos-cuixot",360,"g","casolana"]],[["reb-pollastre-cuixes-aletes",270,"g","casolana"]],[["reb-pilotes-dacsa",400,"g","casolana"]],[["reb-tomaca-crua-triturada",400,"g","casolana"]],[["reb-pebre-roig-dolc",5,"g","estimada"]],[["reb-caldo-carn-pastilla",30,"g","casolana"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-sal-fina",5,"g","estimada"]]],
-  "ous-farcits": [[["reb-ous",6,"u","llibre"]],[["reb-tomaca-crua-triturada",400,"g","casolana"]],[["reb-ceba",60,"g","casolana"]],[["reb-tonyina-conserva",160,"g","casolana"]],[["reb-vinagre",15,"ml","casolana"]],[["reb-maonesa",120,"g","estimada"]],[["reb-sucre",150,"g","estimada"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-sal-fina",5,"g","estimada"]]],
+  "ous-farcits": [[["reb-ous",6,"u","llibre"]],[["reb-tomaca-crua-triturada",400,"g","casolana"]],[["reb-ceba",60,"g","casolana"]],[["reb-tonyina-conserva",160,"g","casolana"]],[["reb-vinagre",15,"ml","casolana"]],[["reb-maonesa",120,"g","estimada"]],[["reb-sucre",15,"g","estimada"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-sal-fina",5,"g","estimada"]]],
   "sopetes": [[["reb-pa-poble",250,"g","estimada"]],[["reb-cafe-molt",30,"g","estimada"]],[["reb-llet-condensada",150,"g","estimada"]]],
   "roses-amb-mel": [[["reb-roses-blat-moro",150,"g","estimada"]],[["reb-mel",150,"g","estimada"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-canella-pols",4,"g","estimada"]]],
   "figues-seques": [[["reb-figues-seques",400,"g","estimada"]],[["reb-aigua-aixeta",500,"ml","aigua"]],[["reb-farina-blat",250,"g","estimada"]]],
@@ -407,14 +437,14 @@ export const RESOLUCIO_QUE_DINEM = congela({
   "carabassa-al-forn": [[["reb-carabassa",1200,"g","casolana"]]],
   "bunyols-de-carabassa": [[["reb-carabassa",300,"g","casolana"]],[["reb-farina-forca",750,"g","llibre"]],[["reb-llevat-fresc",50,"g","casolana"]],[["reb-oli-oliva-verge-extra",2500,"ml","llibre"]],[["reb-estri-cuina",1,"u","estri"]],[["reb-estri-cuina",1,"u","estri"]],[["reb-estri-cuina",1,"u","estri"]]],
   "bunyols-de-vent-o-de-pessic": [[["reb-farina-blat",250,"g","llibre"]],[["reb-llevat-quimic",16,"g","casolana"]],[["reb-llet",200,"ml","casolana"]],[["reb-ous",1,"u","llibre"]],[["reb-llima",120,"g","casolana"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-sucre",80,"g","estimada"],["reb-canella-pols",4,"g","estimada"]]],
-  "cocotets-de-tomaca-o-de-verdura": [[["reb-llet",200,"ml","casolana"]],[["reb-cervesa",200,"ml","casolana"]],[["reb-oli-oliva-verge-extra",200,"ml","casolana"]],[["reb-farina-blat",250,"g","estimada"]],[["reb-tomaca-crua-triturada",400,"g","casolana"]],[["reb-sucre",150,"g","estimada"]],[["reb-tonyina-conserva",160,"g","casolana"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-sal-fina",5,"g","estimada"]],[["reb-oli-oliva-verge-extra",240,"ml","casolana"]],[["reb-aigua-aixeta",240,"ml","aigua"]],[["reb-vinagre",15,"ml","casolana"]],[["reb-ous",1,"u","llibre"]],[["reb-sucre",15,"g","estimada"]],[["reb-farina-blat",250,"g","estimada"]],[["reb-espinacs",250,"g","casolana"],["reb-bledes",250,"g","casolana"]],[["reb-all-sec",24,"g","estimada"]],[["reb-pinyons",30,"g","estimada"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-sal-fina",5,"g","estimada"]]],
+  "cocotets-de-tomaca-o-de-verdura": [[["reb-llet",200,"ml","casolana"]],[["reb-cervesa",200,"ml","casolana"]],[["reb-oli-oliva-verge-extra",200,"ml","casolana"]],[["reb-farina-blat",250,"g","estimada"]],[["reb-tomaca-crua-triturada",400,"g","casolana"]],[["reb-sucre",15,"g","estimada"]],[["reb-tonyina-conserva",160,"g","casolana"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-sal-fina",5,"g","estimada"]],[["reb-oli-oliva-verge-extra",240,"ml","casolana"]],[["reb-aigua-aixeta",240,"ml","aigua"]],[["reb-vinagre",15,"ml","casolana"]],[["reb-ous",1,"u","llibre"]],[["reb-sucre",15,"g","estimada"]],[["reb-farina-blat",250,"g","estimada"]],[["reb-espinacs",250,"g","casolana"],["reb-bledes",250,"g","casolana"]],[["reb-all-sec",24,"g","estimada"]],[["reb-pinyons",30,"g","estimada"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-sal-fina",5,"g","estimada"]]],
   "crema-per-a-farcir": [[["reb-ous",3,"u","llibre"]],[["reb-llima",120,"g","estimada"],["reb-canella-pols",4,"g","estimada"]],[["reb-sucre",45,"g","casolana"]],[["reb-llet",200,"ml","casolana"]],[["reb-mido-blat-moro",15,"g","casolana"]]],
   "pastissos-de-fullada": [[["reb-pasta-fullada",250,"g","estimada"]],[["reb-crema-pastelera",350,"g","estimada"]]],
-  "fabiola-de-coco": [[["reb-coco-ratllat",250,"g","llibre"]],[["reb-sucre",250,"g","llibre"]],[["reb-ous",8,"u","llibre"]],[["reb-sagi-porc",100,"g","estimada"]],[["reb-sucre",500,"g","llibre"]],[["reb-aigua-aixeta",250,"ml","aigua"]],[["reb-farina-blat",100,"g","llibre"]],[["reb-herbero",15,"ml","casolana"]]],
-  "tortell-de-nous-i-ametles": [[["reb-ous",6,"u","llibre"]],[["reb-farina-blat",200,"g","llibre"]],[["reb-ametla-molta",250,"g","llibre"]],[["reb-nous",250,"g","llibre"]],[["reb-sucre",250,"g","llibre"]],[["reb-llevat-quimic",16,"g","casolana"]],[["reb-sagi-porc",100,"g","estimada"]],[["reb-caramel-liquid",40,"g","estimada"]]],
+  "fabiola-de-coco": [[["reb-coco-ratllat",250,"g","llibre"]],[["reb-sucre",250,"g","llibre"]],[["reb-ous",8,"u","llibre"]],[["reb-sagi-porc",10,"g","estimada"]],[["reb-sucre",500,"g","llibre"]],[["reb-aigua-aixeta",250,"ml","aigua"]],[["reb-farina-blat",100,"g","llibre"]],[["reb-herbero",15,"ml","casolana"]]],
+  "tortell-de-nous-i-ametles": [[["reb-ous",6,"u","llibre"]],[["reb-farina-blat",200,"g","llibre"]],[["reb-ametla-molta",250,"g","llibre"]],[["reb-nous",250,"g","llibre"]],[["reb-sucre",250,"g","llibre"]],[["reb-llevat-quimic",16,"g","casolana"]],[["reb-sagi-porc",10,"g","estimada"]],[["reb-caramel-liquid",40,"g","estimada"]]],
   "mantegades": [[["reb-oli-oliva-verge-extra",240,"ml","casolana"]],[["reb-sagi-porc",200,"g","casolana"]],[["reb-ous",2,"u","llibre"]],[["reb-llima",120,"g","estimada"]],[["reb-canella-pols",4,"g","estimada"]],[["reb-farina-blat",250,"g","estimada"]],[["reb-sucre",220,"g","casolana"]]],
   "magdalenes": [[["reb-farina-blat",500,"g","llibre"]],[["reb-sucre",500,"g","llibre"]],[["reb-ous",4,"u","llibre"]],[["reb-gasificant-llimonada",12,"g","casolana"]],[["reb-llima",120,"g","estimada"],["reb-canella-pols",4,"g","estimada"]],[["reb-llet",240,"ml","casolana"]],[["reb-oli-oliva-verge-extra",240,"ml","casolana"]]],
-  "bescuit-d-ametla": [[["reb-ous",5,"u","llibre"]],[["reb-sucre",75,"g","casolana"]],[["reb-llet",600,"ml","casolana"]],[["reb-herbero",100,"ml","casolana"]],[["reb-ametla-molta",250,"g","llibre"]],[["reb-ametla-molta",30,"g","casolana"]],[["reb-margarina",100,"g","llibre"]],[["reb-sagi-porc",100,"g","estimada"]],[["reb-llima",120,"g","casolana"]]],
+  "bescuit-d-ametla": [[["reb-ous",5,"u","llibre"]],[["reb-sucre",75,"g","casolana"]],[["reb-llet",600,"ml","casolana"]],[["reb-herbero",100,"ml","casolana"]],[["reb-ametla-molta",250,"g","llibre"]],[["reb-ametla-molta",30,"g","casolana"]],[["reb-margarina",100,"g","llibre"]],[["reb-sagi-porc",10,"g","estimada"]],[["reb-llima",120,"g","casolana"]]],
   "bambes": [[["reb-farina-blat",1,"kg","llibre"]],[["reb-ous",4,"u","llibre"]],[["reb-llet",500,"ml","llibre"]],[["reb-oli-oliva-verge-extra",160,"ml","casolana"]],[["reb-sucre",250,"g","llibre"]],[["reb-llevat-fresc",50,"g","casolana"]]],
   "flam-d-ametla": [[["reb-ous",6,"u","llibre"]],[["reb-sucre",400,"g","casolana"]],[["reb-llet",600,"ml","casolana"]],[["reb-ametla-molta",120,"g","casolana"]],[["reb-galetes-maria",144,"g","casolana"]],[["reb-llima",120,"g","estimada"]],[["reb-canella-rama",4,"g","estimada"]]],
   "carquinyols-de-bescuit": [[["reb-ous",6,"u","llibre"]],[["reb-farina-blat",500,"g","llibre"]],[["reb-sucre",500,"g","llibre"]],[["reb-ametla-molta",500,"g","llibre"]],[["reb-llima",120,"g","casolana"]]],
@@ -432,7 +462,7 @@ export const RESOLUCIO_QUE_DINEM = congela({
   "panellets-de-tots-sants": [[["reb-ametla-molta",250,"g","llibre"]],[["reb-sucre",50,"g","llibre"]],[["reb-ous",1,"u","llibre"]],[["reb-aigua-aixeta",500,"ml","aigua"]],[["reb-pinyons",30,"g","estimada"]]],
   "arrop-i-talladetes": [[["reb-most-raim",2000,"ml","estimada"]],[["reb-carabassa",600,"g","estimada"]],[["reb-sucre",150,"g","estimada"]]],
   "arnadi": [[["reb-carabassa",600,"g","estimada"]],[["reb-moniato",500,"g","estimada"]],[["reb-sucre",300,"g","estimada"]],[["reb-llima",120,"g","estimada"]],[["reb-canella-pols",4,"g","estimada"]],[["reb-ametla-molta",200,"g","estimada"]],[["reb-pinyons",30,"g","estimada"]]],
-  "pastis-de-galetes": [[["reb-carlota",500,"g","llibre"]],[["reb-sucre",250,"g","llibre"]],[["reb-coco-ratllat",250,"g","llibre"]],[["reb-flam-sobre",1,"u","llibre"]],[["reb-llet",480,"ml","casolana"]],[["reb-sucre",150,"g","estimada"]],[["reb-xocolate-pols",150,"g","casolana"]],[["reb-galetes-maria",400,"g","casolana"]],[["reb-cafe-molt",30,"g","estimada"]]],
+  "pastis-de-galetes": [[["reb-carlota",500,"g","llibre"]],[["reb-sucre",250,"g","llibre"]],[["reb-coco-ratllat",250,"g","llibre"]],[["reb-flam-sobre",1,"u","llibre"]],[["reb-llet",480,"ml","casolana"]],[["reb-sucre",30,"g","estimada"]],[["reb-xocolate-pols",150,"g","casolana"]],[["reb-galetes-maria",400,"g","casolana"]],[["reb-cafe-molt",30,"g","estimada"]]],
   "gelat-de-vainilla": [[["reb-ous",6,"u","llibre"]],[["reb-llet",1,"l","llibre"]],[["reb-sucre",250,"g","llibre"]],[["reb-canella-rama",4,"g","casolana"]],[["reb-llima",120,"g","estimada"]]],
   "xurros": [[["reb-farina-blat",250,"g","llibre"]],[["reb-aigua-aixeta",250,"ml","aigua"]],[["reb-oli-oliva-verge-extra",60,"ml","estimada"]],[["reb-estri-cuina",1,"u","estri"]]],
   "coquetes-fregides": [[["reb-farina-blat",0.5,"kg","llibre"]],[["reb-aigua-aixeta",250,"ml","aigua"]],[["reb-oli-oliva-verge-extra",100,"ml","casolana"]],[["reb-llevat-fresc",5,"g","casolana"]],[["reb-sal-fina",5,"g","estimada"]]],
