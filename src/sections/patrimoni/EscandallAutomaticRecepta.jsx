@@ -47,7 +47,10 @@ function PreuPropi({ component, preuActual, onDesa, onOblida, onTanca }) {
     if (importCentims == null || quantitat == null) { setError('Escriu l’import en euros (p. ex. 1,45) i la quantitat que vas comprar.'); return; }
     /* Gauntlet v1.2.28 · El camp admet 4 xifres senceres; el límit del preu és de 5.000 €, i es diu com a tal. */
     if (importCentims > PREU_MAXIM_CENTIMS) { setError(`L’import màxim és de ${eurosAmbMilers(PREU_MAXIM_CENTIMS)}.`); return; }
-    if (!onDesa(component.producteId, { importCentims, quantitat, unitat })) { setError('No s’ha pogut desar el preu en este dispositiu.'); return; }
+    /* Codex CX-3 (P2) · El dispositiu desa com a molt 10 KB de preus propis: quan n'hi ha massa, es diu així. */
+    const desat = onDesa(component.producteId, { importCentims, quantitat, unitat });
+    if (desat === 'capacitat') { setError('Este dispositiu ja guarda tots els preus propis que hi caben. Oblida’n algun per a desar-ne un altre.'); return; }
+    if (desat !== true) { setError('No s’ha pogut desar el preu en este dispositiu.'); return; }
     onTanca();
   };
   return (

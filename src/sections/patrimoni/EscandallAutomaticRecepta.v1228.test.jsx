@@ -142,6 +142,17 @@ describe('interruptor de l’aigua embotellada', () => {
     render(<EscandallAutomaticRecepta ingredients={pa.ingredients.flatMap((b) => b.linies)} resultat={resultat} aiguaEmbotellada={false}
       onAiguaEmbotellada={() => {}} preusPropis={preusPropis} producteEmbotellat={embotellada} onDesaPreu={() => true} onOblidaPreu={() => {}} />);
   };
+  it('Codex CX-3 (P2) · quan el dispositiu ja no hi cap més preus propis, ho diu i no tanca el panell', () => {
+    const resultat = escandallAutomatic({ resolucio: RESOLUCIO_QUE_DINEM['pa-rustic'], productes });
+    render(<EscandallAutomaticRecepta ingredients={pa.ingredients.flatMap((b) => b.linies)} resultat={resultat} aiguaEmbotellada={false}
+      onAiguaEmbotellada={() => {}} preusPropis={{}} producteEmbotellat={productes.get('reb-aigua-mineral')} onDesaPreu={() => 'capacitat'} onOblidaPreu={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Canvia el teu preu de Farina de força de blat' }));
+    const panell = within(screen.getByRole('group', { name: 'El teu preu de Farina de força de blat' }));
+    fireEvent.change(panell.getByLabelText('Import pagat per Farina de força de blat (€)'), { target: { value: '1,45' } });
+    fireEvent.click(panell.getByRole('button', { name: 'Guarda el meu preu' }));
+    expect(panell.getByText('Este dispositiu ja guarda tots els preus propis que hi caben. Oblida’n algun per a desar-ne un altre.')).toBeTruthy();
+    expect(panell.queryByText(/No s’ha pogut desar/)).toBeNull();
+  });
   it('amb un producte embotellat de 50 cèntims, l’etiqueta diu 0,50 €/l', () => {
     munta(50);
     expect(screen.getByRole('switch', { name: 'Compta l’aigua embotellada (0,50 €/l)' })).toBeTruthy();

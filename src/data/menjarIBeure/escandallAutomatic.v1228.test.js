@@ -6,7 +6,7 @@ import { RECEPTES_QUE_DINEM } from '../patrimoni/queDinem.js';
 import { delVal, getVal, setVal } from '../../config/storage.js';
 import { unitatsCompatibles } from './escandall.js';
 import { AIGUA_AIXETA, escandallAutomatic, preuDeProducte, quantitatEscalada } from './escandallAutomatic.js';
-import { CLAU_PREUS_PROPIS, desaPreuPropi, llegeixPreusPropis, oblidaPreuPropi } from './preusPropisRebost.js';
+import { CLAU_PREUS_PROPIS, LIMIT_BYTES_PREUS_PROPIS, bytesDelRegistrePreusPropis, desaPreuPropi, llegeixPreusPropis, motiuSiNoEsPotDesarPreuPropi, oblidaPreuPropi } from './preusPropisRebost.js';
 import { METADADES_REBOST_REFERENCIA, PRODUCTES_REBOST_REFERENCIA, RESOLUCIO_QUE_DINEM } from './rebostReferencia.generated.js';
 import { carregaReferenciaRebost, resolucioDeRecepta } from './rebostReferencia.js';
 
@@ -182,6 +182,26 @@ describe('cascada de preus: usuari → poble (k ≥ 5) → Node 0 → base', () 
     expect(oblidaPreuPropi('reb-farina-forca')).toEqual({});
     expect(getVal(CLAU_PREUS_PROPIS)).toBeNull();
     expect(calcula('pa-rustic', { preusPropis: llegeixPreusPropis() }).costTotalCents).toBe(161);
+  });
+
+  test('Codex CX-3 (P2) · el registre síncron mai passa de 10 KB (BOOTSTRAP): quan no hi cap, no es desa i diu «capacitat»', () => {
+    const preu = { importCentims: 145, quantitat: 1, unitat: 'kg' };
+    const llarg = (i) => `mer-${'producte-de-nom-molt-llarg-'.repeat(3)}${i}`;
+    let desats = 0;
+    for (let i = 0; i < 300; i += 1) {
+      if (!desaPreuPropi(llarg(i), preu)) break;
+      desats += 1;
+    }
+    expect(desats).toBeGreaterThan(40);
+    expect(desats).toBeLessThan(300);
+    const registre = getVal(CLAU_PREUS_PROPIS);
+    expect(bytesDelRegistrePreusPropis(registre.preus)).toBeLessThanOrEqual(LIMIT_BYTES_PREUS_PROPIS);
+    expect(new TextEncoder().encode(JSON.stringify(registre)).length).toBeLessThanOrEqual(10240);
+    expect(motiuSiNoEsPotDesarPreuPropi(llarg(999), preu)).toBe('capacitat');
+    expect(desaPreuPropi(llarg(999), preu)).toBeNull();
+    /* Canviar un preu que ja hi és continua funcionant amb el registre ple. */
+    expect(desaPreuPropi(llarg(0), { importCentims: 150, quantitat: 1, unitat: 'kg' })[llarg(0)].importCentims).toBe(150);
+    expect(motiuSiNoEsPotDesarPreuPropi('reb-farina-forca', { importCentims: -1, quantitat: 1, unitat: 'kg' })).toBe('invalid');
   });
 
   test('el disc no admet preus estranys ni claus fora del Rebost', () => {
