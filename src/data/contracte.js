@@ -986,8 +986,10 @@ export const LIMIT_DADES_OBERTES = 5000;
    Onada v1.2.24 · App Store pública sense TestFlight i deute zero (prompt i pla 261124_1323) · Versió unificada 1.2.24
    amb el build 29: la pàgina de Reconeixements primera al Mur, «Elimina per a tothom» sense límit d'hora al Xat,
    compartir que sempre respon, la benvinguda sense rètol de proves (App Review 2.1a), els kits de Codex R32.74 i
-   R32.78 i de Gemini R32.75, R32.79, R32.81 i R32.85b, i el connector WordPress 1.1.32. */
-export const VERSIO_CLIENT_NATIU = 29;
+   R32.78 i de Gemini R32.75, R32.79, R32.81 i R32.85b, i el connector WordPress 1.1.32.
+   v1.2.27 · Tancament coordinat (build 30 · connector WordPress 1.1.34): Herbari 117 contrastat, Banc de Llavors 34 en revisió,
+   guia TOTP 3 passos per a administració i lectura inicial sense JS. */
+export const VERSIO_CLIENT_NATIU = 30;
 
 export const CONTRACTE_BACKEND = Object.freeze([
   ...CONTRACTE_NUCLI,

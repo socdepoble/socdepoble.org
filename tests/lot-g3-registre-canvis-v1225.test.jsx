@@ -37,7 +37,7 @@ describe('Lot G3 · IDEA-354 · Simetria 5 llengües i catàleg /disseny', () =>
     }
   });
 
-  test('la categoria registre-de-canvis i els 8 espècimens atòmics existixen al manifest de /disseny', () => {
+  test('la categoria registre-de-canvis i els 9 espècimens atòmics existixen al manifest de /disseny', () => {
     expect(CATALOG_CATEGORIES.find((c) => c.id === 'registre-de-canvis')).toMatchObject({
       id: 'registre-de-canvis',
       label: 'Registre de canvis',
@@ -46,6 +46,7 @@ describe('Lot G3 · IDEA-354 · Simetria 5 llengües i catàleg /disseny', () =>
     const itemsRc = CATALOG_ITEMS.filter((i) => i.categoryIds[0] === 'registre-de-canvis');
     expect(itemsRc.map((i) => i.id)).toEqual([
       'registre-de-canvis-conjunt',
+      'registre-de-canvis-v1-2-27',
       'registre-de-canvis-v1-2-25',
       'registre-de-canvis-v1-2-24',
       'registre-de-canvis-v1-2-23',

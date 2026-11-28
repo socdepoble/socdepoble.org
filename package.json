@@ -1,6 +1,6 @@
 {
   "name": "socdepoble-react",
-  "version": "1.2.26",
+  "version": "1.2.27",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": [

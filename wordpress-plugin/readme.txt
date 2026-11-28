@@ -4,7 +4,7 @@ Tags: community, village, social network, embed, municipal
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.33
+Stable tag: 1.1.34
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
@@ -162,6 +162,10 @@ Si no queda cap altra còpia activa del connector, `uninstall.php` esborra els a
 
 == Changelog ==
 
+= 1.1.34 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.27 de Sóc de Poble, la que explica la seua pàgina «Versions»: els 117 estudis botànics contrastats de l'Herbari, l'obertura de les 34 fitxes del Banc de Llavors en revisió, la guia del segon pas per a qui administra el Mas i lectura inicial llegible sense programes afegits.
+* **Nucli, Xat i perímetre:** el paquet d'arrencada del connector s'ha alleugerit sense canviar res a la pantalla, «Entradeta» i «Desfés l'enganxat» polixen el Bloc de notes, les dates dels llistats són reals i el Xat i les identitats guanyen fiabilitat.
+
 = 1.1.33 =
 * **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.26 de Sóc de Poble, la que explica la seua pàgina «Versions»: les categories i etiquetes de les publicacions tenen la seua pàgina, a eixes pàgines les targetes que tenen territori el porten en text clicable i les que signa Sóc de Poble porten el seu avatar i el mateix poble que al Mur.
 * **Lectura i Bloc de notes:** les entradetes es lligen netes, sense marques d'escriptura, el Bloc de notes té la carpeta «En producció», el botó que maqueta la targeta no toca el cos del text, i la pàgina legal i l'Índex de la Consola es lligen de dalt a baix.
@@ -264,6 +268,9 @@ Cinc idiomes integrats als ajustos, pestanyes accessibles, lletra de 17px i guia
 * **Codi font i construcció documentats:** Instruccions reproduïbles pas a pas per generar el paquet `dist/` des del repositori públic.
 
 == Upgrade Notice ==
+
+= 1.1.34 =
+Visor al dia amb la versió 1.2.27 de Sóc de Poble: Herbari contrastat amb 117 estudis, Banc de Llavors obert amb 34 espècies en revisió, guia del segon pas d'administració, lectura inicial llegible i nucli del connector més lleuger.
 
 = 1.1.33 =
 Visor al dia amb la versió 1.2.26 de Sóc de Poble: pàgines per a les categories i etiquetes de les publicacions, el territori de les seues targetes en text clicable, la carpeta «En producció» al Bloc de notes i entradetes netes.

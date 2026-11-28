@@ -117,6 +117,98 @@ export const TEXTOS_REGISTRE_CANVIS = Object.freeze({
 
 export const VERSIONS_REGISTRE = Object.freeze([
   Object.freeze({
+    id: 'v1-2-27',
+    itemId: 'registre-de-canvis-v1-2-27',
+    versio: 'v1.2.27',
+    data: Object.freeze({
+      ca: '28 de novembre de 2026',
+      es: '28 de noviembre de 2026',
+      en: '28 November 2026',
+      eu: '2026ko azaroaren 28a',
+      gl: '28 de novembro de 2026'
+    }),
+    titol: Object.freeze({
+      ca: 'Herbari 117 contrastat i Banc de Llavors 34 en revisió, guia del segon pas d’administració i lectura inicial sense programes afegits',
+      es: 'Herbario 117 contrastado y Banco de Semillas 34 en revisión, guía del segundo paso de administración y lectura inicial sin programas añadidos',
+      en: 'Cross-checked Herbarium 117 and Seed Bank 34 under review, two-step administration guide and initial reading without extra programs',
+      eu: 'Kontrastatutako 117ko Herbarioa eta berrikuspeneko 34ko Hazi Bankua, administrazioko bigarren urratsaren gida eta hasierako irakurketa',
+      gl: 'Herbario 117 contrastado e Banco de Sementes 34 en revisión, guía do segundo paso de administración e lectura inicial sen programas engadidos'
+    }),
+    resum: Object.freeze({
+      ca: 'Integra els 117 estudis contrastats de l’Herbari i obri les 34 espècies (128 varietats) del Banc de Llavors encara en revisió, aclarix el segon pas del tauler d’administració, incorpora lectura inicial llegible i reforça nucli, Xat i connector WordPress.',
+      es: 'Integra los 117 estudios contrastados del Herbario y abre las 34 especies (128 variedades) del Banco de Semillas aún en revisión, aclara el segundo paso del tablero de administración, incorpora lectura inicial legible y refuerza núcleo, Chat y conector WordPress.',
+      en: 'Integrates the 117 cross-checked Herbarium studies and opens the 34 Seed Bank species (128 varieties) under review, clarifies two-step security for the administration board, adds initial readable text and hardens core, Chat and the WordPress plugin.',
+      eu: 'Herbarioaren 117 azterketa kontrastatuak integratzen ditu eta Hazi Bankuaren 34 espezieak (128 barietate) berrikuspenean irekitzen ditu, administrazio-taulako bigarren urratsa argitzen du, hasierako irakurketa gehitzen du eta nukleoa, Txata zein WordPress konektorea sendotzen ditu.',
+      gl: 'Integra os 117 estudos contrastados do Herbario e abre as 34 especies (128 variedades) do Banco de Sementes aínda en revisión, aclara o segundo paso do taboleiro de administración, incorpora lectura inicial lexible e reforza núcleo, Chat e conector WordPress.'
+    }),
+    abast: Object.freeze({
+      ca: 'Lliurament coordinat: web 1.2.27, connector WordPress 1.1.34 publicat a WordPress.org i aplicacions de botigues 1.2.27 (build 30). La comprovació al servidor del segon pas i les migracions noves pendents no es donen per aplicades en esta crònica.',
+      es: 'Entrega coordinada: web 1.2.27, conector WordPress 1.1.34 publicado en WordPress.org y aplicaciones de tiendas 1.2.27 (build 30). La comprobación en servidor del segundo paso y las nuevas migraciones pendientes no se dan por aplicadas en esta crónica.',
+      en: 'Coordinated release: website 1.2.27, WordPress plugin 1.1.34 published on WordPress.org and store apps 1.2.27 (build 30). Server-side second-factor enforcement and pending server updates are not assumed applied in this entry.',
+      eu: 'Entrega koordinatua: weba 1.2.27, WordPress konektorea 1.1.34 WordPress.org-en argitaratuta eta denden aplikazioak 1.2.27 (30. builda). Bigarren urratsaren zerbitzariko egiaztapena eta zain dauden eguneratzeak ez dira aplikatutzat ematen sarrera honetan.',
+      gl: 'Entrega coordinada: web 1.2.27, conector WordPress 1.1.34 publicado en WordPress.org e aplicacións de tendas 1.2.27 (build 30). A comprobación no servidor do segundo paso e as actualizacións pendentes non se dan por aplicadas nesta entrada.'
+    }),
+    millores: Object.freeze({
+      ca: Object.freeze([
+        'Herbari i Banc de Llavors: 117 fitxes contrastades (114 amb carrusel fotogràfic amb autoria i llicència) + 34 espècies (128 varietats) obertes en revisió, amb banda superior en plantes de toxicitat mortal, alta o d’algun òrgan.',
+        'Administració a El meu perfil: guia en 3 passos del segon pas en 5 llengües per a qui administra el Mas, botó de còpia amb reserva manual i aïllament en canviar de compte.',
+        'Lectura inicial: les pàgines principals del portal, els articles propis del Mur i les 117 fitxes de l’Herbari (amb la transcripció de la font) servixen text llegible dins l’arxiu inicial.',
+        'Editor, dates i classificacions: «Entradeta» en valencià, botó «Desfés l’enganxat», data real de l’última publicació vigent, llistes polides a /disseny i un sol control d’edició de classificacions.'
+      ]),
+      es: Object.freeze([
+        'Herbario y Banco de Semillas: 117 fichas contrastadas (114 con carrusel fotográfico con autoría y licencia) + 34 especies (128 variedades) abiertas en revisión, con banda superior en plantas de toxicidad mortal, alta o de algún órgano.',
+        'Administración en Mi perfil: guía en 3 pasos del segundo paso en 5 lenguas para quien administra el Mas, botón de copia con respaldo manual y aislamiento al cambiar de cuenta.',
+        'Lectura inicial: las páginas principales del portal, los artículos propios del Muro y las 117 fichas del Herbario (con la transcripción de la fuente) sirven texto legible en el archivo inicial.',
+        'Editor, fechas y clasificaciones: «Entradilla» conservada en castellano, botón «Deshacer el pegado», fecha real de última publicación vigente, listas pulidas en /disseny y control único de clasificaciones.'
+      ]),
+      en: Object.freeze([
+        'Herbarium & Seed Bank: 117 cross-checked records (114 with credited photo carousel) + 34 species (128 varieties) opened under review, with a top alert banner on plants with deadly, high or organ-specific toxicity.',
+        'Administration in My profile: 3-step two-step security guide in 5 languages for whoever manages el Mas, copy button with manual fallback and clean isolation across account switches.',
+        'Initial reading: main portal pages, Sóc de Poble Wall articles and all 117 Herbarium records (with source transcription) carry readable text in their initial document.',
+        'Editor, dates & classifications: «Standfirst» preserved, «Undo paste» button, real latest-post dates, tidier /disseny lists and a single classification editor control.'
+      ]),
+      eu: Object.freeze([
+        'Herbarioa eta Hazi Bankua: 117 fitxa kontrastatu (114 egiletza eta lizentziadun argazki-karruselarekin) + 34 espezie (128 barietate) berrikuspenean irekita, toxikotasun hilgarri, handi edo organoko landareetan goiko zerrendarekin.',
+        'Administrazioa Nire profilan: bigarren urratsaren 3 urratseko gida 5 hizkuntzetan el Mas kudeatzen duenarentzat, eskuzko aukeradun kopiatzeko botoia eta kontu-aldaketako isolamendua.',
+        'Hasierako irakurketa: atariko orri nagusiek, Hormako artikulu propioek eta Herbarioko 117 fitxek (iturriaren transkripzioarekin) testu irakurgarria dakarte hasierako fitxategian.',
+        'Editorea, datak eta sailkapenak: «Sarrera» gordeta, «Desegin itsatsitakoa» botoia, azken argitalpenaren benetako data, /disseny zerrenda garbiagoak eta sailkapen-kontrol bakarra.'
+      ]),
+      gl: Object.freeze([
+        'Herbario e Banco de Sementes: 117 fichas contrastadas (114 con carrusel fotográfico con autoría e licenza) + 34 especies (128 variedades) abertas en revisión, con banda superior en plantas de toxicidade mortal, alta ou dalgún órgano.',
+        'Administración no Meu perfil: guía en 3 pasos do segundo paso en 5 linguas para quen administra el Mas, botón de copia con respaldo manual e illamento ao cambiar de conta.',
+        'Lectura inicial: as páxinas principais do portal, os artigos propios do Muro e as 117 fichas do Herbario (coa transcrición da fonte) serven texto lexible no arquivo inicial.',
+        'Editor, datas e clasificacións: «Entradiña» conservada en galego, botón «Desfacer o pegado», data real da última publicación vixente, listas pulidas en /disseny e control único de clasificacións.'
+      ])
+    }),
+    correccions: Object.freeze({
+      ca: Object.freeze([
+        'Nucli i identitats: 18 correccions del Gauntlet (pertinences sense caure a persona, neteja d’eixida, protecció d’esborranys, avís en lliscar per recarregar i «Elimina per a tothom» en fils oberts).',
+        'Banc de Llavors i Xat: pestanyes dels tres llibres sempre visibles sense solapament i títol accessible en mòbil estret al Xat.',
+        'Connector WordPress i perímetre: paquet d’arrencada alleugerit (-10,9 KB), paquet públic anterior amb comprovació neta (revisió privada pendent), retirada d’adreces locals en producció i 0 avisos de compilació a la Nevera.'
+      ]),
+      es: Object.freeze([
+        'Núcleo e identidades: 18 correcciones del Gauntlet (pertenencias sin caer a persona, limpieza de salida, protección de borradores, aviso al deslizar para recargar y «Eliminar para todos» en hilos abiertos).',
+        'Banco de Semillas y Chat: pestañas de los tres libros siempre visibles sin solapamiento y título accesible en móvil estrecho en el Chat.',
+        'Conector WordPress y perímetro: paquete de arranque aligerado (-10,9 KB), paquete público anterior con comprobación limpia (revisión privada pendiente), retirada de direcciones locales en producción y 0 avisos de compilación en la Despensa.'
+      ]),
+      en: Object.freeze([
+        'Core & identities: 18 Gauntlet fixes (memberships stay bound to organisation, clean sign-out, safer drafts, pull-to-refresh confirmation and «Delete for everyone» on open threads).',
+        'Seed Bank & Chat: three book tabs remain visible without overlap and narrow-screen Chat exposes an accessible top-level heading.',
+        'WordPress plugin & perimeter: lighter startup bundle (-10.9 KB), earlier public package checked clean (private review pending), local test hosts removed from production headers and 0 build warnings in Pantry.'
+      ]),
+      eu: Object.freeze([
+        'Nukleoa eta nortasunak: Gauntlet-en 18 zuzenketa (erakundeak ez dira kontu pertsonalera erortzen, irteera garbia, zirriborro babestuak, berritzeko irristatze-abisua eta «Ezabatu guztiontzat» hari irekietan).',
+        'Hazi Bankua eta Txata: hiru liburuen fitxak beti bistan gainjarri gabe eta pantaila estuko Txatean goiburu irisgarria.',
+        'WordPress konektorea eta perimetroa: abiarazte-pakete arinagoa (-10,9 KB), aurreko pakete publikoa egiaztatuta (berrikuspen pribatua zain), ekoizpeneko goiburuetatik proba-helbideak kenduta eta 0 abisu Jakitegian.'
+      ]),
+      gl: Object.freeze([
+        'Núcleo e identidades: 18 correccións do Gauntlet (pertenzas sen caer a persoa, limpeza de saída, protección de borradores, aviso ao deslizar para recargar e «Eliminar para todos» en fíos abertos).',
+        'Banco de Sementes e Chat: lapelas dos tres libros sempre visibles sen solapamento e título accesible en móbil estreito no Chat.',
+        'Conector WordPress e perímetro: paquete de arranque alixeirado (-10,9 KB), paquete público anterior comprobado limpo (revisión privada pendente), retirada de enderezos locais en produción e 0 avisos de compilación na Despensa.'
+      ])
+    })
+  }),
+  Object.freeze({
     id: 'v1-2-25',
     itemId: 'registre-de-canvis-v1-2-25',
     versio: 'v1.2.25',

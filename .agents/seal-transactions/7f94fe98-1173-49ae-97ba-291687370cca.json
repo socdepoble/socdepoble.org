@@ -1,0 +1,23 @@
+{
+  "session": "40a07e63-a776-4369-84eb-c90ac0280f73",
+  "operationId": "frontissa-aprova",
+  "planHash": "af0e042140a9d66d7f76e6c826b3fc58840bb86ac0c5a857b509ea537fa06ba7",
+  "beforeSeal": "3a28a571c74fe8edf97e4a6a60addc4e1cd2f33ba63eacaa9f89fa1a42d88ea2",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "versions",
+  "actor": "Mestre Javi Llinares",
+  "reason": "Tancament v1.2.27 (build 30 · WP 1.1.34): FITA_V1227 auditada en 5 llengues i rotacio R32.41 autoritzada pel Mestre via Reflex",
+  "acceptaRetall": false,
+  "id": "7f94fe98-1173-49ae-97ba-291687370cca",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "84987c7e8108c8e8d29a0c478dae76907700ad9da4e8ec2279e648185d5da764",
+      "after": "ff8b72d3182b34e7a3ae28cf95610033c3789cfb4e2b683c9a17ba6c4cb4ca5e"
+    }
+  ],
+  "claim": "40a07e63-a776-4369-84eb-c90ac0280f73:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}

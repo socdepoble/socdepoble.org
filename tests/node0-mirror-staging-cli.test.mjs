@@ -27,8 +27,9 @@ test('canonical source manifest pins all current files and contains no hidden LA
   // v1.2.25 · Costures 8 i 9 (Claude) · contracte.js afig la capacitat opcional xatCerca (tres noms i el seu comentari; cap camí ni secret nou): el pin passa d'a91a52… a 67bb9b… (amb el comentari de CLA-06: ordre del més nou al més antic i `seguent` = cursor del més antic).
   // v1.2.26 · C26-3 (IDEA-375) · contracte.js afig la capacitat opcional taxonomiaPagines (dos noms i el seu comentari; cap camí ni secret nou): el pin passa de 67bb9b… a 61ca3f… (R2-2).
   // v1.2.26 · G26-4 (IDEA-374) · drets/llicencies.js canvia quatre «usa/usar» per «fa servir/fer servir» en text visible (cap camí, codi ni secret nou): el seu pin del manifest passa de 114677… a 511b85….
+  // v1.2.27 · pujada de versió (ordre del Mestre 261128) · VERSIO_CLIENT_NATIU 29 → 30 (cap camí ni secret nou): el pin passa de 61ca3f… a 5d1ed5….
   for(const [source,pin] of Object.entries({
-    'src/data/contracte.js':'61ca3fab3b962a6da5341b2f498ac4d90d75075a65de4f86df74e008c39ddd79',
+    'src/data/contracte.js':'5d1ed52f4f5406a0e1e5cec35a9399331de4445461daec91f557944c8ec5cfc7',
     'src/data/contracteAvisos.js':'9d8ee9cc8af5f3cb811ecfa345828ee165375972f3a70f83a8617371301cf5b2',
     'src/data/contracteConnexions.js':'547b1f339dbedc867ba1d0989f3d0b6407b7bd1901d72d017c0c06a5eb82cc17',
     'src/data/contracteOrganitzacions.js':'c6ac84378a30ab0bb9a8771839f2fb5c305764e6e9bd743835653524000b8c3e',

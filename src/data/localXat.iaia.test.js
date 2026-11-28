@@ -71,7 +71,8 @@ describe('el directe amb la IAIA és la fila «IAIA MarIA» de la llista', () =>
 
   it('llavor · al que la Wiki pública no sap, la IAIA contesta amb la seua frase «en proves»', async () => {
     const filId = await localXat.creaFilDirecte(IAIA_ID, null, SEED);
-    await localXat.enviaMissatge(filId, { id: 'm-1', text: 'Com esborre el meu compte?' }, SEED);
+    // v1.2.27: FITA_V1227 ja esmenta «compte» i «esborrat» a /versions; provem una pregunta realment absent de la Wiki pública.
+    await localXat.enviaMissatge(filId, { id: 'm-1', text: 'Quin temps farà dimarts que ve a Saturn?' }, SEED);
     await esperaLaIAIA();
     const missatges = await localXat.loadMissatges(filId, SEED);
     expect(missatges.at(-1)).toMatchObject({ usuariId: IAIA_ID, esIA: true, text: RESPOSTA_IAIA });

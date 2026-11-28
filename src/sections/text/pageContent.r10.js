@@ -365,6 +365,209 @@ const enllacIntern = (ruta, text) => `<a href="${ruta}">${text}</a>`;
    del Mestre. La política de privacitat continua en la 2.5 (VERSIO_POLITICA_PRIVACITAT; la 2.6 de 2611080440 no
    està aplicada) i encara no descriu «Amaga el lloc» ni els adjunts del Xat (legalContent.js): posar-la al dia és una
    decisió del Mestre pendent, i la crònica ho diu. */
+/* v1.2.27 · build 30 · WP 1.1.34 (proposta auditada `proposta_fita_v1227_5l_auditada.md`, CLI Àrbitre Extrem CL-R4
+   ARB-CRON-01..08, 28-11-2026) · Crònica d'obertura de /versions en les cinc llengües per a la v1.2.27: Herbari
+   contrastat (117), Banc de Llavors en revisió (34/128), guia del segon pas per a administració (El meu perfil),
+   lectura inicial sense JS, Entradeta/Desfés l'enganxat/dates reals/control únic de classificacions i 18 correccions.
+   Rotació IDEA-332: R32.41 passa intacta a pageContent.versionsHistoric.js perquè Nivell 1 conserve <= 5 fites. */
+export const FITA_V1227 = {
+  "ca": [
+    "28 de novembre de 2026 · Herbari contrastat, obertura del Banc de Llavors en revisió, guia del segon pas i lectura inicial",
+    "Esta entrega de <strong>Sóc de Poble</strong> completa les fitxes de l’<strong>Herbari</strong> amb <strong>estudis botànics contrastats</strong> per l’equip i obri les <strong>34 fitxes</strong> del <strong>Banc de Llavors</strong>, encara en revisió, aclarix el <strong>segon pas d’administració</strong> i servix un <strong>text llegible</strong> sense programes afegits.",
+    "La <strong>web</strong> passa a la <strong>versió 1.2.27</strong> i el <strong>connector de WordPress</strong> passa a la <strong>1.1.34</strong>, publicat a WordPress.org amb el <strong>paquet anterior</strong> comprovat; les <strong>aplicacions de les botigues</strong> passen en este lliurament a la <strong>versió 1.2.27 (build 30)</strong>.",
+    "Els <strong>avisos del xat</strong> al mòbil continuen <strong>apagats de sèrie</strong>, la <strong>política de privacitat</strong> es manté en la <strong>versió 2.5</strong> i les <strong>precaucions menors</strong> dels estudis encara no es mostren a la fitxa; la <strong>comprovació al servidor</strong> del segon pas i els canvis sobre baixes amb adjunts protegits, fils de publicacions retirades, consentiment sense adreça no comprovada i quotes depenen d’una <strong>actualització pendent</strong> que esta crònica no dona per fet.",
+    [
+      "Novetat · Estudi botànic contrastat, fotos i avisos visibles a l’Herbari",
+      "En <a href=\"/page/herbari\">l’Herbari</a>, cada una de les <strong>117 fitxes</strong> carrega només quan l’obris el seu <strong>estudi botànic contrastat</strong> i obert a <strong>revisió humana</strong>, fins a <strong>tres fotografies</strong> amb <strong>autoria i llicència</strong>, una <strong>banda superior d’avís</strong> en les plantes amb toxicitat mortal, alta o d’algun òrgan i la <strong>portada al capdamunt</strong>; sense captura vàlida queden sense imatge."
+    ],
+    [
+      "Novetat · El Banc de Llavors obert amb 34 espècies i 128 varietats en revisió",
+      "Al <a href=\"/page/banc-de-llavors\">Banc de Llavors</a>, les <strong>128 varietats</strong> dels <strong>tres llibres</strong> s’enllacen amb <strong>34 fitxes botàniques</strong> pendents de revisió final de l’equip i humana, amb <strong>alertes alimentàries visibles</strong> per a llavors crues, faves o guixes, i les <strong>tres pestanyes</strong> superiors es mantenen <strong>sempre a la vista</strong> sense quedar mai <strong>tapades per la fitxa</strong>."
+    ],
+    [
+      "Novetat · Guia planera del segon pas per a qui administra el Mas",
+      "Per a qui administra <strong>el Mas</strong>, a <a href=\"/el-meu-perfil\">El meu perfil</a> el <strong>segon pas de seguretat</strong> s’explica ara en <strong>tres passos clars</strong> en les <strong>cinc llengües</strong>: el demana el <strong>tauler d’administració</strong>, incorpora un botó per a <strong>copiar la clau secreta</strong> amb reserva manual i separa les dades en <strong>canviar de compte</strong>."
+    ],
+    [
+      "Novetat · Lectura inicial de les pàgines públiques sense programes afegits",
+      "Les <strong>pàgines principals del portal</strong>, els articles de <strong>Sóc de Poble</strong> al <a href=\"/mur\">Mur</a> i les <strong>117 fitxes de l’Herbari</strong> porten ara un <strong>text llegible</strong> dins de l’<strong>arxiu inicial</strong> de cada adreça (a les fitxes, la transcripció de la font; a les publicacions del veïnat, el títol i l’entradeta), per a <strong>cercadors i lectors senzills</strong> sense cap <strong>programa afegit</strong>."
+    ],
+    [
+      "Millora · «Entradeta», «Desfés l’enganxat» i dates reals als llistats",
+      "Al <a href=\"/notes\">Bloc de notes</a>, el camp del primer paràgraf unifica el nom <strong>«Entradeta»</strong> i estrena el botó <strong>«Desfés l’enganxat»</strong> per a recuperar el text anterior; les <strong>pàgines de categoria, comarca i poble</strong> mostren la <strong>data real</strong> de l’última publicació vigent, i les <strong>llistes</strong> del <strong>Registre de canvis</strong> a <a href=\"/disseny\">Disseny</a> guanyen <strong>marge i claredat</strong>."
+    ],
+    [
+      "Millora · Edició ordenada de classificacions a les pàgines de sistema",
+      "Per a qui administra <strong>el Mas</strong>, totes les <strong>pàgines de sistema</strong> compartixen ara un <strong>sol control</strong> carregat només quan fa falta per a revisar <strong>categories i etiquetes</strong> sense esborrar les <strong>píndoles vigents</strong> ni mostrar <strong>canvis locals a tercers</strong>, mantenint coherents adreces de classificació com <a href=\"/categoria/mon-rural\">Món Rural</a> i la <strong>píndola de versió</strong>."
+    ],
+    [
+      "Correcció · Identitats, esborranys i Xat més fiables en qualsevol pantalla",
+      "Una <strong>fallada de lectura</strong> ja no fa caure una <strong>entitat</strong> a compte personal ni mescla dades en canviar d’usuari; <strong>lliscar per a recarregar</strong> avisa si tens canvis pendents, els <strong>esborranys</strong> es guarden amb més seguretat i al <a href=\"/xat\">Xat</a> la pantalla estreta anuncia el <strong>títol als lectors</strong>, mentre l’<strong>esborrat per a tothom</strong> arriba a qui ja tenia el <strong>missatge obert</strong>."
+    ],
+    [
+      "Correcció · Connector més lleuger, perímetre reforçat i transparència",
+      "El <strong>paquet d’arrencada</strong> del connector s’ha <strong>alleugerit</strong> sense canviar res a la pantalla, el <strong>paquet públic anterior</strong> manté les comprovacions del directori netes mentre la <strong>revisió privada</strong> continua pendent, els arxius del <strong>perímetre públic</strong> retiren adreces de prova i els <strong>límits de seguretat</strong> s’alineen amb la <strong>transparència</strong> de <a href=\"/legal\">Legal i privacitat</a>."
+    ]
+  ],
+  "es": [
+    "28 de noviembre de 2026 · Herbario contrastado, apertura del Banco de Semillas en revisión, guía del segundo paso y lectura inicial",
+    "Esta entrega de <strong>Sóc de Poble</strong> completa las fichas del <strong>Herbario</strong> con <strong>estudios botánicos contrastados</strong> por el equipo y abre las <strong>34 fichas</strong> del <strong>Banco de Semillas</strong>, aún en revisión, aclara el <strong>segundo paso de administración</strong> y sirve un <strong>texto legible</strong> sin programas añadidos.",
+    "La <strong>web</strong> pasa a la <strong>versión 1.2.27</strong> y el <strong>conector de WordPress</strong> pasa a la <strong>1.1.34</strong>, publicado en WordPress.org con el <strong>paquete anterior</strong> comprobado; las <strong>aplicaciones de las tiendas</strong> pasan en esta entrega a la <strong>versión 1.2.27 (build 30)</strong>.",
+    "Los <strong>avisos del chat</strong> en el móvil siguen <strong>apagados de serie</strong>, la <strong>política de privacidad</strong> se mantiene en la <strong>versión 2.5</strong> y las <strong>precauciones menores</strong> de los estudios aún no se muestran en la ficha; la <strong>comprobación en el servidor</strong> del segundo paso y los cambios sobre bajas con adjuntos protegidos, hilos de publicaciones retiradas, consentimiento sin dirección no comprobada y cuotas dependen de una <strong>actualización pendiente</strong> que esta crónica no da por hecho.",
+    [
+      "Novedad · Estudio botánico contrastado, fotos y avisos visibles en el Herbario",
+      "En el <a href=\"/page/herbari\">Herbario</a>, cada una de las <strong>117 fichas</strong> carga solo cuando la abres su <strong>estudio botánico contrastado</strong> y abierto a <strong>revisión humana</strong>, hasta <strong>tres fotografías</strong> con <strong>autoría y licencia</strong>, una <strong>banda superior de aviso</strong> en las plantas con toxicidad mortal, alta o de algún órgano y la <strong>portada arriba</strong>; sin captura válida quedan sin imagen."
+    ],
+    [
+      "Novedad · El Banco de Semillas abierto con 34 especies y 128 variedades en revisión",
+      "En el <a href=\"/page/banc-de-llavors\">Banco de Semillas</a>, las <strong>128 variedades</strong> de los <strong>tres libros</strong> se enlazan con <strong>34 fichas botánicas</strong> pendientes de revisión final del equipo y humana, con <strong>alertas alimentarias visibles</strong> para semillas crudas, habas o almortas, y las <strong>tres pestañas</strong> superiores se mantienen <strong>siempre a la vista</strong> sin quedar nunca <strong>tapadas por la ficha</strong>."
+    ],
+    [
+      "Novedad · Guía sencilla del segundo paso para quien administra el Mas",
+      "Para quien administra <strong>el Mas</strong>, en <a href=\"/el-meu-perfil\">Mi perfil</a> el <strong>segundo paso de seguridad</strong> se explica ahora en <strong>tres pasos claros</strong> en las <strong>cinco lenguas</strong>: lo pide el <strong>tablero de administración</strong>, añade un botón para <strong>copiar la clave secreta</strong> con respaldo manual y separa los datos al <strong>cambiar de cuenta</strong>."
+    ],
+    [
+      "Novedad · Lectura inicial de las páginas públicas sin programas añadidos",
+      "Las <strong>páginas principales del portal</strong>, los artículos de <strong>Sóc de Poble</strong> en el <a href=\"/mur\">Muro</a> y las <strong>117 fichas del Herbario</strong> llevan ahora un <strong>texto legible</strong> dentro del <strong>archivo inicial</strong> de cada dirección (en las fichas, la transcripción de la fuente; en las publicaciones vecinales, el título y la entradilla), para <strong>buscadores y lectores sencillos</strong> sin ningún <strong>programa añadido</strong>."
+    ],
+    [
+      "Mejora · «Entradilla», «Deshacer el pegado» y fechas reales en los listados",
+      "En el <a href=\"/notes\">Bloc de notas</a>, el campo del primer párrafo conserva <strong>«Entradilla»</strong> en castellano y estrena el botón <strong>«Deshacer el pegado»</strong> para recuperar el texto anterior; las <strong>páginas de categoría, comarca y pueblo</strong> muestran la <strong>fecha real</strong> de la última publicación vigente, y las <strong>listas</strong> del <strong>Registro de cambios</strong> en <a href=\"/disseny\">Diseño</a> ganan <strong>margen y claridad</strong>."
+    ],
+    [
+      "Mejora · Edición ordenada de clasificaciones en las páginas de sistema",
+      "Para quien administra <strong>el Mas</strong>, todas las <strong>páginas de sistema</strong> comparten ahora un <strong>solo control</strong> cargado solo cuando hace falta para revisar <strong>categorías y etiquetas</strong> sin borrar las <strong>píldoras vigentes</strong> ni mostrar <strong>cambios locales a terceros</strong>, manteniendo coherentes direcciones de clasificación como <a href=\"/categoria/mon-rural\">Mundo Rural</a> y la <strong>píldora de versión</strong>."
+    ],
+    [
+      "Corrección · Identidades, borradores y Chat más fiables en cualquier pantalla",
+      "Un <strong>fallo de lectura</strong> ya no hace caer una <strong>entidad</strong> a cuenta personal ni mezcla datos al cambiar de usuario; <strong>deslizar para recargar</strong> avisa si hay cambios pendientes, los <strong>borradores</strong> se guardan con más seguridad y en el <a href=\"/xat\">Chat</a> la pantalla estrecha anuncia el <strong>título a los lectores</strong>, mientras el <strong>borrado para todos</strong> llega a quien tenía el <strong>mensaje abierto</strong>."
+    ],
+    [
+      "Corrección · Conector más ligero, perímetro reforzado y transparencia",
+      "El <strong>paquete de arranque</strong> del conector se ha <strong>aligerado</strong> sin cambiar nada en pantalla, el <strong>paquete público anterior</strong> mantiene limpias las comprobaciones del directorio mientras la <strong>revisión privada</strong> sigue pendiente, los archivos del <strong>perímetro público</strong> retiran direcciones de prueba y los <strong>límites de seguridad</strong> siguen la <strong>transparencia</strong> de <a href=\"/legal\">Legal y privacidad</a>."
+    ]
+  ],
+  "en": [
+    "28 November 2026 · Cross-checked Herbarium, Seed Bank opened under review, two-step administration guide and initial reading",
+    "This release of <strong>Sóc de Poble</strong> completes the <strong>Herbarium</strong> records with <strong>cross-checked botanical studies</strong> by the team and opens the <strong>34 records</strong> of the <strong>Seed Bank</strong>, still under review, clarifies the <strong>two-step administration check</strong> and serves <strong>readable text</strong> without extra programs.",
+    "The <strong>website</strong> moves to <strong>version 1.2.27</strong> and the <strong>WordPress plugin</strong> moves to <strong>1.1.34</strong>, published on WordPress.org with the <strong>earlier package</strong> checked; the <strong>store apps</strong> move in this release to <strong>version 1.2.27 (build 30)</strong>.",
+    "<strong>Chat notifications</strong> on mobile remain <strong>off by default</strong>, the <strong>privacy policy</strong> stays at <strong>version 2.5</strong> and the <strong>minor precautions</strong> in the studies are not yet shown on the card; <strong>server verification</strong> for the second step and changes for account deletions with protected attachments, threads of withdrawn posts, consent logging without unverified address and quotas depend on a <strong>pending update</strong> that this chronicle does not take for granted.",
+    [
+      "New · Cross-checked botanical study, photos and visible warnings in the Herbarium",
+      "In the <a href=\"/page/herbari\">Herbarium</a>, each of the <strong>117 records</strong> loads on demand its <strong>cross-checked botanical study</strong> open to <strong>human review</strong>, up to <strong>three photographs</strong> with <strong>credit and licence</strong>, a <strong>top warning banner</strong> on plants with deadly, high or organ-specific toxicity and the <strong>cover at the top</strong>; plants without a valid capture remain without images."
+    ],
+    [
+      "New · The Seed Bank opened with 34 species and 128 varieties under review",
+      "In the <a href=\"/page/banc-de-llavors\">Seed Bank</a>, the <strong>128 varieties</strong> across the <strong>three books</strong> link to <strong>34 botanical records</strong> awaiting final team and human review, with <strong>visible food-safety alerts</strong> for raw beans, broad beans or grass pea, and the <strong>three top tabs</strong> remain <strong>always in view</strong> without ever being <strong>covered by the record</strong>."
+    ],
+    [
+      "New · Plain-language two-step guide for whoever manages el Mas",
+      "For whoever manages <strong>el Mas</strong>, in <a href=\"/el-meu-perfil\">My profile</a> <strong>two-step security</strong> is now explained in <strong>three clear steps</strong> across all <strong>five languages</strong>: the <strong>administration board</strong> requests it, a button lets you <strong>copy the secret key</strong> with manual fallback and data clears when <strong>switching accounts</strong>."
+    ],
+    [
+      "New · Initial readable text on public pages without extra programs",
+      "The <strong>main portal pages</strong>, the <strong>Sóc de Poble</strong> articles on the <a href=\"/mur\">Wall</a> and the <strong>117 Herbarium records</strong> now carry <strong>readable text</strong> inside the <strong>initial file</strong> of each address (source transcription on Herbarium records; title and standfirst on neighbour posts), serving <strong>search engines and simple readers</strong> without any <strong>extra program</strong>."
+    ],
+    [
+      "Improvement · «Standfirst», «Undo paste» and real dates in listings",
+      "In the <a href=\"/notes\">Notebook</a>, the opening-paragraph field keeps <strong>«Standfirst»</strong> in English and adds an <strong>«Undo paste»</strong> button to restore earlier text; the <strong>category, county and village pages</strong> show the <strong>real date</strong> of the latest current post, and the <strong>lists</strong> of the <strong>Changelog</strong> in <a href=\"/disseny\">Design</a> gain <strong>breathing room and clarity</strong>."
+    ],
+    [
+      "Improvement · Tidy classification editing on system pages",
+      "For whoever manages <strong>el Mas</strong>, every <strong>system page</strong> now shares a <strong>single control</strong> loaded only when needed to review <strong>categories and tags</strong> without erasing <strong>existing pills</strong> or exposing <strong>local drafts to others</strong>, keeping classification addresses such as <a href=\"/categoria/mon-rural\">Rural World</a> and the <strong>version pill</strong> consistent."
+    ],
+    [
+      "Fix · More reliable identities, drafts and Chat on every screen",
+      "A <strong>read failure</strong> no longer drops an <strong>organisation</strong> back to a personal account or mixes data when switching users; <strong>pull to refresh</strong> warns before discarding unsaved work, <strong>drafts</strong> save more reliably and in the <a href=\"/xat\">Chat</a> narrow screens announce the <strong>heading to screen readers</strong> while <strong>delete for everyone</strong> reaches <strong>open threads</strong>."
+    ],
+    [
+      "Fix · Lighter plugin startup, stronger perimeter and honest checks",
+      "The plugin’s <strong>startup bundle</strong> has been <strong>trimmed</strong> without changing anything on screen, the <strong>earlier public package</strong> keeps clean directory checks while the <strong>private review</strong> stays open, the <strong>public perimeter</strong> drops local test hosts and <strong>security limits</strong> stay aligned with the <strong>transparency</strong> set out in <a href=\"/legal\">Legal and privacy</a>."
+    ]
+  ],
+  "eu": [
+    "2026ko azaroaren 28a · Kontrastatutako Herbarioa, Hazi Bankua berrikuspenean irekita, bigarren urratsaren gida eta hasierako irakurketa",
+    "<strong>Sóc de Poble</strong> proiektuaren entrega honek <strong>Herbarioaren</strong> fitxak osatzen ditu taldeak <strong>kontrastatutako azterketa botanikoekin</strong> eta <strong>Hazi Bankuaren</strong> <strong>34 fitxak</strong> irekitzen ditu, oraindik berrikuspenean, <strong>administrazioko bigarren urratsa</strong> argitzen du eta <strong>testu irakurgarria</strong> ematen du programa gehigarririk gabe.",
+    "<strong>Weba</strong> <strong>1.2.27 bertsiora</strong> igarotzen da eta <strong>WordPress konektorea</strong> <strong>1.1.34</strong> bertsiora, WordPress.org-en argitaratuta <strong>aurreko paketea</strong> egiaztatuta; <strong>denden aplikazioak</strong> entrega honetan <strong>1.2.27 bertsiora (30. builda)</strong> igarotzen dira.",
+    "Mugikorreko <strong>txataren abisuak</strong> berez <strong>itzalita</strong> daude oraindik, <strong>pribatutasun-politika</strong> <strong>2.5 bertsioan</strong> mantentzen da eta ikerketetako <strong>kontu txikiak</strong> ez dira oraindik fitxan erakusten; bigarren urratsaren <strong>zerbitzariko egiaztapena</strong> eta eranskin babestudun bajak, kendutako argitalpenen hariak, egiaztatu gabeko helbiderik gabeko baimena zein kuotak kronika honek egintzat ematen ez duen <strong>eguneratze baten mende</strong> daude.",
+    [
+      "Berritasuna · Azterketa botaniko kontrastatua, argazkiak eta abisu ikusgarriak Herbarioan",
+      "<a href=\"/page/herbari\">Herbarioan</a>, <strong>117 fitxa</strong> bakoitzak irekitzean bakarrik kargatzen ditu bere <strong>azterketa botaniko kontrastatua</strong> eta <strong>giza berrikuspenari</strong> irekia, <strong>egiletza eta lizentzia</strong> duten <strong>hiru argazki</strong> arte, toxikotasun hilgarri, handi edo organoko arriskua duten landareetan <strong>goiko abisu-zerrenda</strong> eta <strong>azala goialdean</strong>; argazki baliodunik gabe irudirik gabe geratzen dira."
+    ],
+    [
+      "Berritasuna · Hazi Bankua irekita 34 espezie eta 128 barietaterekin berrikuspenean",
+      "<a href=\"/page/banc-de-llavors\">Hazi Bankuan</a>, <strong>hiru liburuetako</strong> <strong>128 barietateak</strong> taldearen eta gizakien azken berrikuspenaren zain dauden <strong>34 fitxa botanikorekin</strong> lotzen dira, babarrun gordin, baba edo almortentzako <strong>elikadura-alerta ikusgarriekin</strong>, eta goiko <strong>hiru fitxak</strong> <strong>beti bistan</strong> mantentzen dira fitxak sekula <strong>estali gabe</strong>."
+    ],
+    [
+      "Berritasuna · Bigarren urratsaren gida erraza el Mas kudeatzen duenarentzat",
+      "<strong>el Mas</strong> kudeatzen duenarentzat, <a href=\"/el-meu-perfil\">Nire profila</a> atalean <strong>bigarren segurtasun-urratsa</strong> <strong>hiru urrats argitan</strong> azaltzen da <strong>bost hizkuntzetan</strong>: <strong>administrazio-taulak</strong> eskatzen du, <strong>gako sekretua kopiatzeko</strong> botoia gehitzen du eskuzko aukerarekin eta datuak bereizten ditu <strong>kontuz aldatzean</strong>."
+    ],
+    [
+      "Berritasuna · Orri publikoen hasierako irakurketa programa gehigarririk gabe",
+      "<strong>Atariko orri nagusiek</strong>, <a href=\"/mur\">Hormako</a> <strong>Sóc de Poble</strong> artikuluek eta <strong>Herbarioko 117 fitxek</strong> <strong>testu irakurgarria</strong> dakarte orain helbide bakoitzaren <strong>hasierako fitxategian</strong> (fitxetan, iturriaren transkripzioa; auzotarren argitalpenetan, izenburua eta sarrera), <strong>bilatzaile eta irakurgailu sinpleentzat</strong> inolako <strong>programa gehigarririk</strong> gabe."
+    ],
+    [
+      "Hobekuntza · «Sarrera», «Desegin itsatsitakoa» eta benetako datak zerrendetan",
+      "<a href=\"/notes\">Koadernoan</a>, lehen paragrafoaren eremuak <strong>«Sarrera»</strong> gordetzen du euskaraz eta <strong>«Desegin itsatsitakoa»</strong> botoia estreinatzen du aurreko testua berreskuratzeko; <strong>kategoria, eskualde eta herri orriek</strong> indarreko azken argitalpenaren <strong>benetako data</strong> erakusten dute, eta <a href=\"/disseny\">Diseinuko</a> <strong>Aldaketen erregistroko</strong> <strong>zerrendek</strong> <strong>marjina eta argitasuna</strong> irabazten dituzte."
+    ],
+    [
+      "Hobekuntza · Sailkapenen edizio ordenatua sistemako orrietan",
+      "<strong>el Mas</strong> kudeatzen duenarentzat, <strong>sistemako orri</strong> guztiek <strong>kontrol bakarra</strong> partekatzen dute behar denean bakarrik kargatua, <strong>kategoriak eta etiketak</strong> berrikusteko <strong>indarreko pilulak</strong> ezabatu gabe eta <strong>tokiko aldaketak</strong> besteei erakutsi gabe, <a href=\"/categoria/mon-rural\">Landa mundua</a> bezalako helbideak eta <strong>bertsio-pilula</strong> koherente mantenduz."
+    ],
+    [
+      "Zuzenketa · Nortasunak, zirriborroak eta Txata fidagarriagoak edozein pantailatan",
+      "<strong>Irakurketa-akats</strong> batek ez du gehiago <strong>erakunde</strong> bat kontu pertsonalera jaisten ezta daturik nahasten erabiltzailez aldatzean; <strong>berritzeko irristatzeak</strong> abisatzen du gordetzeke dauden aldaketak badaude, <strong>zirriborroak</strong> seguruago gordetzen dira eta <a href=\"/xat\">Txatean</a> pantaila estuak <strong>izenburua irakurgailuei</strong> iragartzen die eta <strong>guztiontzako ezabaketa</strong> <strong>irekitako harietara</strong> iristen da."
+    ],
+    [
+      "Zuzenketa · Konektore arinagoa, perimetro sendotua eta gardentasuna",
+      "Konektorearen <strong>abiarazte-paketea</strong> <strong>arindu</strong> da pantailan ezer aldatu gabe, <strong>aurreko pakete publikoak</strong> direktorioko egiaztapen garbiak gordetzen ditu <strong>berrikuspen pribatua</strong> zabalik dagoen bitartean, <strong>perimetro publikoak</strong> proba-helbideak kentzen ditu eta <strong>segurtasun-mugak</strong> <a href=\"/legal\">Legea eta pribatutasuna</a> orriko <strong>gardentasunarekin</strong> lerrokatuta daude."
+    ]
+  ],
+  "gl": [
+    "28 de novembro de 2026 · Herbario contrastado, apertura do Banco de Sementes en revisión, guía do segundo paso e lectura inicial",
+    "Esta entrega de <strong>Sóc de Poble</strong> completa as fichas do <strong>Herbario</strong> con <strong>estudos botánicos contrastados</strong> polo equipo e abre as <strong>34 fichas</strong> do <strong>Banco de Sementes</strong>, aínda en revisión, aclara o <strong>segundo paso de administración</strong> e serve un <strong>texto lexible</strong> sen programas engadidos.",
+    "A <strong>web</strong> pasa á <strong>versión 1.2.27</strong> e o <strong>conector de WordPress</strong> pasa á <strong>1.1.34</strong>, publicado en WordPress.org co <strong>paquete anterior</strong> comprobado; as <strong>aplicacións das tendas</strong> pasan nesta entrega á <strong>versión 1.2.27 (build 30)</strong>.",
+    "Os <strong>avisos do chat</strong> no móbil seguen <strong>apagados de serie</strong>, a <strong>política de privacidade</strong> mantense na <strong>versión 2.5</strong> e as <strong>precaucións menores</strong> dos estudos aínda non se amosan na ficha; a <strong>comprobación no servidor</strong> do segundo paso e os cambios sobre baixas con anexos protexidos, fíos de publicacións retiradas, consentimento sen enderezo non comprobado e cotas dependen dunha <strong>actualización pendente</strong> que esta crónica non dá por feito.",
+    [
+      "Novidade · Estudo botánico contrastado, fotos e avisos visibles no Herbario",
+      "No <a href=\"/page/herbari\">Herbario</a>, cada unha das <strong>117 fichas</strong> carga só cando a abres o seu <strong>estudo botánico contrastado</strong> e aberto a <strong>revisión humana</strong>, ata <strong>tres fotografías</strong> con <strong>autoría e licenza</strong>, unha <strong>banda superior de aviso</strong> nas plantas con toxicidade mortal, alta ou dalgún órgano e a <strong>portada arriba</strong>; sen captura válida quedan sen imaxe."
+    ],
+    [
+      "Novidade · O Banco de Sementes aberto con 34 especies e 128 variedades en revisión",
+      "No <a href=\"/page/banc-de-llavors\">Banco de Sementes</a>, as <strong>128 variedades</strong> dos <strong>tres libros</strong> líganse con <strong>34 fichas botánicas</strong> pendentes de revisión final do equipo e humana, con <strong>alertas alimentarias visibles</strong> para sementes crúas, fabas ou chícharos de raposo, e as <strong>tres lapelas</strong> superiores mantéñense <strong>sempre á vista</strong> sen quedar nunca <strong>tapadas pola ficha</strong>."
+    ],
+    [
+      "Novidade · Guía sinxela do segundo paso para quen administra el Mas",
+      "Para quen administra <strong>el Mas</strong>, en <a href=\"/el-meu-perfil\">O meu perfil</a> o <strong>segundo paso de seguridade</strong> explícase agora en <strong>tres pasos claros</strong> nas <strong>cinco linguas</strong>: pídeo o <strong>taboleiro de administración</strong>, engade un botón para <strong>copiar a chave secreta</strong> con respaldo manual e separa os datos ao <strong>cambiar de conta</strong>."
+    ],
+    [
+      "Novidade · Lectura inicial das páxinas públicas sen programas engadidos",
+      "As <strong>páxinas principais do portal</strong>, os artigos de <strong>Sóc de Poble</strong> no <a href=\"/mur\">Muro</a> e as <strong>117 fichas do Herbario</strong> levan agora un <strong>texto lexible</strong> dentro do <strong>arquivo inicial</strong> de cada enderezo (nas fichas, a transcrición da fonte; nas publicacións veciñais, o título e a entradiña), para <strong>buscadores e lectores sinxelos</strong> sen ningún <strong>programa engadido</strong>."
+    ],
+    [
+      "Mellora · «Entradiña», «Desfacer o pegado» e datas reais nas listaxes",
+      "No <a href=\"/notes\">Caderno de notas</a>, o campo do primeiro parágrafo conserva <strong>«Entradiña»</strong> en galego e estrea o botón <strong>«Desfacer o pegado»</strong> para recuperar o texto anterior; as <strong>páxinas de categoría, comarca e vila</strong> amosan a <strong>data real</strong> da última publicación vixente, e as <strong>listas</strong> do <strong>Rexistro de cambios</strong> en <a href=\"/disseny\">Deseño</a> gañan <strong>marxe e claridade</strong>."
+    ],
+    [
+      "Mellora · Edición ordenada de clasificacións nas páxinas de sistema",
+      "Para quen administra <strong>el Mas</strong>, todas as <strong>páxinas de sistema</strong> comparten agora un <strong>só control</strong> cargado só cando cómpre para revisar <strong>categorías e etiquetas</strong> sen borrar as <strong>pílulas vixentes</strong> nin amosar <strong>cambios locais a terceiros</strong>, mantendo coherentes enderezos de clasificación coma <a href=\"/categoria/mon-rural\">Mundo Rural</a> e a <strong>pílula de versión</strong>."
+    ],
+    [
+      "Corrección · Identidades, borradores e Chat máis fiables en calquera pantalla",
+      "Un <strong>fallo de lectura</strong> xa non fai caer unha <strong>entidade</strong> a conta persoal nin mestura datos ao cambiar de usuario; <strong>deslizar para recargar</strong> avisa se hai cambios pendentes, os <strong>borradores</strong> gárdanse con máis seguridade e no <a href=\"/xat\">Chat</a> a pantalla estreita anuncia o <strong>título aos lectores</strong>, mentres o <strong>borrado para todos</strong> chega a quen tiña a <strong>mensaxe aberta</strong>."
+    ],
+    [
+      "Corrección · Conector máis lixeiro, perímetro reforzado e transparencia",
+      "O <strong>paquete de arranque</strong> do conector foi <strong>alixeirado</strong> sen cambiar nada na pantalla, o <strong>paquete público anterior</strong> mantén limpas as comprobacións do directorio mentres a <strong>revisión privada</strong> segue pendente, os arquivos do <strong>perímetro público</strong> retiran enderezos de proba e os <strong>límites de seguridade</strong> seguen a <strong>transparencia</strong> de <a href=\"/legal\">Legal e privacidade</a>."
+    ]
+  ]
+};
+
+const fitaV1227 = (language) => {
+  const [titol, obertura, abast, avisos, ...apartats] = FITA_V1227[language];
+  return `${section("h3", titol, obertura, abast, avisos)}\n      ${apartats.map(([t, c]) => subSection(t, c)).join("\n      ")}\n\n      `;
+};
+
 /* v1.2.26 · Opció A (ordre del Mestre, 26-11-2026 17:47; prompt 261126_1748, T2) · Crònica d'obertura de /versions en les
    cinc llengües per a la v1.2.25 i la v1.2.26 (web i connector WordPress 1.1.33; les aplicacions de les botigues continuen en la
    1.2.24, build 29). Cada fet té el seu consumidor a l'arbre (pageContent.versions.test.js, describe «v1.2.26»). No diu res de
@@ -802,108 +1005,6 @@ const fitaR32_42 = (language) => {
  return `${section('h3', titol, obertura, abast, migracio)}\n      ${apartats.map(([t, c]) => subSection(t, c)).join('\n      ')}\n\n      `;
 };
 
-/* Onada v1.2.21 (22-11-2026, vesprada; pla 261122_1502, ordre del Mestre i IDEA-319) · La crònica de la versió 1.2.21
-   (build 26) del repositori: els sis kits de la recepta R32.41 (Codex R32.36 i Gemini R32.35b, R32.37, R32.38, R32.39 i
-   R32.40, amb les costures i la dieta del full del Xat), el preu del Mur amb el formatador del Mercat (L3-05) i la
-   maquetació canònica de l'Atles 2D. Cada fet té el seu consumidor a l'arbre, i la prova (pageContent.versions.test.js,
-   describe «Onada R32.41») el llig:
-   · l'Atles a tota l'amplada (IDEA-319): src/css/diferit-atles-2d.css (cap --sdp-measure ni dues columnes, prosa amb la
-     mida de cos) i les cinc pàgines EspecimenAtles2d*.jsx (seccions en h3, fitxes en h4). Les pàgines només són en
-     valencià, i fora del valencià la crònica ho diu;
-   · el Xat en una pantalla estreta (R32.35b lot 01, DOL-29): src/css/diferit-mode-senior.css, @media (max-width: 359px),
-     amb la costura de R32.41 (cap regla per a les files del Xat, [VA2-20]);
-   · el Mode Bancal (R32.35b lot 01, DOL-31): src/css/tokens.css (SEL_BANCAL i SEL_BANCAL_FOSC). La crònica no diu que
-     siga més fàcil de trobar: continua a Ajustos (DOL-31 continua obert per eixa part);
-   · la benvinguda (R32.35b lot 02, DOL-04, DOL-13 i DOL-56): ConnectarSection.jsx (avís informatiu), navegadorIncrustat.js
-     (cap «403» a la vista) i FitxaComunitat.jsx amb i18nFitxaComunitatForaster.js;
-   · el TPV del Bar (R32.38 lot 01, DOL-51): src/apps/bar/vistes/modelCartaWorkspace.js (declaraNivellInicialEspai) i els
-     rètols obriTpv i obriCaixa d'i18nBar.js;
-   · la porta del Calendari Agrícola (R32.37 lot 01 i R32.38 lot 02, DOL-38): src/apps/plataforma/RutaApps.jsx i
-     src/sections/patrimoni/i18nBibliotecaAgricola.js (els rètols dels tres llibres en cinc llengües; les fitxes de les
-     varietats continuen en valencià, i la crònica ho diu). No parla de l'olivera, que encara no hi és;
-   · el mateix preu (R32.36 lot 03 i L3-05): src/sections/mercat/variacionsDeProducte.js (preuInicialDelProducte) des de
-     targetaDeProducte.js i src/sections/mur/TargetaDelMur.jsx; a la fitxa només si el producte té variants
-     (detailSectionMeta.jsx munta CompraDelProducte amb variacions; Gauntlet R1, L4-03);
-   · el micròfon (R32.40 lot 01): src/sections/xat/adjuntLocal.js (aturaRecorderSegur i resolAmbChunksAcumulatsOError).
-     Només quan el telèfon ja havia tallat la gravació i stop() falla: si el sistema llança un error de gravació
-     (onerror), la nota es perd com abans, i la crònica no ho promet (Gauntlet R1, L4-01).
-   Llei 0 (què NO diu i per què): la 1.2.21 no consta a cap botiga quan s'escriu (el build 26 naix en este worktree); el
-   connector publicat a WordPress.org és la 1.1.28 (SVN r3816118) i la 1.1.29 del repositori no s'ha publicat. Cap canvi
-   al servidor ni cap migració nova; els avisos del xat a les apps continuen apagats i la política és la 2.5. No parla
-   dels límits de lectura del connector (R32.36 lot 01, ho diu el seu readme), de les notes importades de WordPress
-   (R32.36 lot 02), de les rutes de la porta (lot 04), dels noms per al lector de pantalla (R32.37, R32.39 i R32.35b
-   lot 03) ni de les denúncies (R32.40 lot 02): no tenen una pantalla nova que es puga contar sense termes tècnics. */
-const ENLLAC_XAT_R32_41 = '/xat';
-/* Gauntlet R2 (Lcronica-09) · L'apartat de l'Atles porta a la categoria de l'Atles, no a la portada de Disseny. */
-const ENLLAC_ATLES_R32_41 = '/disseny?categoria=atles-2d';
-export const FITA_R32_41 = {
- ca: ['22 de novembre de 2026, vesprada · Onada R32.41 · Les pàgines de l’Atles a tota l’amplada, un accés al Xat que cap en pantalles estretes i el mateix preu al Mur i al Mercat',
-  'L’Onada R32.41 de <strong>Sóc de Poble</strong> fa més <strong>fàcil de llegir</strong> i de <strong>tocar</strong> el que es veu a la pantalla. Les pàgines de l’<strong>Atles 2D</strong> es lligen a <strong>tota l’amplada</strong>, l’accés del Xat <strong>cap</strong> en els mòbils més estrets i un producte té el <strong>mateix preu</strong> al Mur i al Mercat.',
-  'Les aplicacions passen a la <strong>versió 1.2.21 (build 26)</strong> al <strong>repositori</strong> i, quan s’escriu esta crònica, la versió encara <strong>no consta a cap botiga</strong>. El <strong>connector de WordPress</strong> publicat a WordPress.org és la <strong>1.1.28</strong>; la 1.1.29 del repositori <strong>encara no s’ha publicat</strong>.',
-  'Quan s’escriu esta crònica, la versió <strong>no canvia res</strong> al <strong>servidor de Sóc de Poble</strong>. Els <strong>avisos del xat</strong> a les aplicacions del mòbil encara <strong>no estan encesos</strong>, la <strong>política de privacitat</strong> continua en la <strong>versió 2.5</strong>, i encendre els avisos depén d’una <strong>decisió del Mestre</strong>.',
-  ['Millora · Les pàgines de l’Atles, a tota l’amplada', `A ${enllacIntern(ENLLAC_ATLES_R32_41, 'Disseny')}, les <strong>cinc pàgines</strong> de l’<strong>Atles 2D</strong> es lligen de <strong>punta a punta</strong> de la pàgina, amb la <strong>lletra de sempre</strong> i cada apartat amb un <strong>títol clar</strong>. Ja no queda <strong>mitja pàgina buida</strong> al costat del text.`],
-  ['Millora · El Mode Bancal es nota al sol', 'El <strong>Mode Bancal</strong>, pensat per a llegir a <strong>ple sol</strong>, ara <strong>es nota</strong>: el text i les vores guanyen <strong>contrast</strong> en el <strong>tema clar</strong> i en el <strong>fosc</strong>.'],
-  ['Millora · Una benvinguda més amable', 'Qui encara <strong>no té compte</strong> rep a <strong>Connectar</strong> una <strong>benvinguda</strong>, no un avís que el fa tirar arrere. Quan Sóc de Poble s’obri <strong>dins d’una altra aplicació</strong> i no es pot entrar amb un compte extern, l’avís ho explica en <strong>paraules planeres</strong>. I la fitxa d’una comunitat del Xat ja no li diu que pertany a <strong>grups</strong> on no és: li ofereix <strong>entrar o registrar-se</strong>.'],
-  ['Correcció · Entrar al Xat en una pantalla estreta', `En els mòbils més <strong>estrets</strong>, els botons <strong>«Entrar»</strong> i <strong>«Registrar-se»</strong> de l’accés al ${enllacIntern(ENLLAC_XAT_R32_41, 'Xat')} ja no queden <strong>tapats</strong> per la <strong>barra de baix</strong>, tampoc amb la <strong>Lletra gran</strong>.`],
-  ['Correcció · El TPV del Bar, a mà en una pantalla estreta', 'En un mòbil <strong>estret</strong>, el <strong>Bar</strong> obri amb <strong>«Obri el TPV»</strong> i <strong>«Obri la caixa»</strong> a la vista, sense el <strong>calaix</strong> de la carta damunt.'],
-  ['Correcció · El Calendari Agrícola té porta', 'L’adreça del <strong>Calendari Agrícola</strong> ja <strong>no es perd</strong> en una aplicació que no existix: porta al calendari del <strong>Banc de Llavors</strong>, amb els rètols dels <strong>tres llibres</strong> en <strong>cinc llengües</strong> i el contingut de les fitxes en valencià.'],
-  ['Correcció · El mateix preu al Mur, a la llista i a la fitxa', 'Un producte del <strong>Mercat</strong> mostra el <strong>mateix preu</strong> al <strong>Mur</strong> i a la <strong>llista</strong> i, si té variants, també a la <strong>fitxa</strong>: el de la primera <strong>variant</strong> que no està esgotada, amb coma decimal, com «15,00 €».'],
-  ['Correcció · El micròfon es tanca encara que el telèfon talle la gravació', 'Si en aturar una <strong>gravació de veu</strong> del Xat el telèfon ja l’havia <strong>tallada</strong>, el <strong>micròfon</strong> <strong>es tanca</strong> igualment i es guarda la <strong>veu</strong> que ja s’havia recollit.']],
- es: ['22 de noviembre de 2026, tarde · Oleada R32.41 · Las páginas del Atles a todo lo ancho, un acceso al Chat que cabe en pantallas estrechas y el mismo precio en el Muro y en el Mercado',
-  'La Oleada R32.41 de <strong>Sóc de Poble</strong> hace que lo que se ve en pantalla sea más <strong>fácil de leer</strong> y de <strong>tocar</strong>. Las páginas del <strong>Atles 2D</strong> se leen a <strong>todo lo ancho</strong>, el acceso del Chat <strong>cabe</strong> en los móviles más estrechos y un producto tiene el <strong>mismo precio</strong> en el Muro y en el Mercado.',
-  'Las aplicaciones pasan a la <strong>versión 1.2.21 (build 26)</strong> en el <strong>repositorio</strong> y, cuando se escribe esta crónica, la versión todavía <strong>no consta en ninguna tienda</strong>. El <strong>conector de WordPress</strong> publicado en WordPress.org es la <strong>1.1.28</strong>; la 1.1.29 del repositorio <strong>todavía no se ha publicado</strong>.',
-  'Cuando se escribe esta crónica, la versión <strong>no cambia nada</strong> en el <strong>servidor de Sóc de Poble</strong>. Los <strong>avisos del chat</strong> en las aplicaciones del móvil todavía <strong>no están encendidos</strong>, la <strong>política de privacidad</strong> sigue en la <strong>versión 2.5</strong>, y encender los avisos depende de una <strong>decisión del Mestre</strong>.',
-  ['Mejora · Las páginas del Atles, a todo lo ancho', `En ${enllacIntern(ENLLAC_ATLES_R32_41, 'Diseño')}, las <strong>cinco páginas</strong> del <strong>Atles 2D</strong> se leen de <strong>punta a punta</strong> de la página, con la <strong>letra de siempre</strong> y cada apartado con un <strong>título claro</strong>. Ya no queda <strong>media página vacía</strong> junto al texto. Las cinco páginas están en valenciano.`],
-  ['Mejora · El modo Bancal se nota al sol', 'El <strong>modo Bancal</strong>, pensado para leer a <strong>pleno sol</strong>, ahora <strong>se nota</strong>: el texto y los bordes ganan <strong>contraste</strong> en el <strong>tema claro</strong> y en el <strong>oscuro</strong>.'],
-  ['Mejora · Una bienvenida más amable', 'Quien todavía <strong>no tiene cuenta</strong> recibe en <strong>Conectar</strong> una <strong>bienvenida</strong>, no un aviso que lo frena. Cuando Sóc de Poble se abre <strong>dentro de otra aplicación</strong> y no se puede entrar con una cuenta externa, el aviso lo explica con <strong>palabras sencillas</strong>. Y la ficha de una comunidad del Chat ya no le dice que pertenece a <strong>grupos</strong> donde no está: le ofrece <strong>entrar o registrarse</strong>.'],
-  ['Corrección · Entrar al Chat en una pantalla estrecha', `En los móviles más <strong>estrechos</strong>, los botones <strong>«Entrar»</strong> y <strong>«Registrarse»</strong> del acceso al ${enllacIntern(ENLLAC_XAT_R32_41, 'Chat')} ya no quedan <strong>tapados</strong> por la <strong>barra de abajo</strong>, ni siquiera con la <strong>Letra grande</strong>.`],
-  ['Corrección · El TPV del Bar, a mano en una pantalla estrecha', 'En un móvil <strong>estrecho</strong>, el <strong>Bar</strong> abre con <strong>«Abrir el TPV»</strong> y <strong>«Abrir la caja»</strong> a la vista, sin el <strong>cajón</strong> de la carta encima.'],
-  ['Corrección · El Calendario Agrícola tiene puerta', 'La dirección del <strong>Calendario Agrícola</strong> ya <strong>no se pierde</strong> en una aplicación que no existe: lleva al calendario del <strong>Banco de Semillas</strong>, con los rótulos de sus <strong>tres libros</strong> en <strong>cinco lenguas</strong> y el <strong>contenido de las fichas</strong> en valenciano.'],
-  ['Corrección · El mismo precio en el Muro, en la lista y en la ficha', 'Un producto del <strong>Mercado</strong> muestra el <strong>mismo precio</strong> en el <strong>Muro</strong> y en la <strong>lista</strong> y, si tiene variantes, también en la <strong>ficha</strong>: el de la primera <strong>variante</strong> que no está agotada, con coma decimal, como «15,00 €».'],
-  ['Corrección · El micrófono se cierra aunque el teléfono corte la grabación', 'Si al detener una <strong>grabación de voz</strong> del Chat el teléfono ya la había <strong>cortado</strong>, el <strong>micrófono</strong> <strong>se cierra</strong> igualmente y se guarda la <strong>voz</strong> que ya se había recogido.']],
- en: ['22 November 2026, afternoon · Wave R32.41 · Atles pages at full width, a Chat entrance that fits narrow screens and the same price on the Wall and in the Market',
-  'Wave R32.41 of <strong>Sóc de Poble</strong> makes what you see on screen <strong>easier to read</strong> and <strong>to tap</strong>. The <strong>Atles 2D</strong> pages read at <strong>full width</strong>, the Chat entrance <strong>fits</strong> on the narrowest phones and a product shows the <strong>same price</strong> on the Wall and in the Market.',
-  'The applications move to <strong>version 1.2.21 (build 26)</strong> in the <strong>repository</strong> and, at the time of writing, the version is <strong>not listed in any store</strong>. The <strong>WordPress connector</strong> published on WordPress.org is <strong>1.1.28</strong>; 1.1.29 in the repository <strong>has not been published yet</strong>.',
-  'At the time of writing, the version <strong>changes nothing</strong> on the <strong>Sóc de Poble server</strong>. <strong>Chat notifications</strong> in the mobile apps are still <strong>not switched on</strong>, the <strong>privacy policy</strong> stays at <strong>version 2.5</strong>, and switching notifications on depends on <strong>the Mestre’s decision</strong>.',
-  ['Improvement · The Atles pages, at full width', `In ${enllacIntern(ENLLAC_ATLES_R32_41, 'Design')}, the <strong>five pages</strong> of the <strong>Atles 2D</strong> read from <strong>edge to edge</strong> of the page, with the <strong>usual type size</strong> and a <strong>clear title</strong> for each section. The text no longer leaves <strong>half the page empty</strong>. The five pages are in Valencian.`],
-  ['Improvement · Bancal mode is easy to notice in the sun', '<strong>Bancal mode</strong>, made for reading outdoors in <strong>full sun</strong>, is now <strong>easy to notice</strong>: text and borders gain <strong>contrast</strong> in the <strong>light theme</strong> and in the <strong>dark</strong> one.'],
-  ['Improvement · A warmer welcome', 'Anyone who <strong>has no account</strong> yet gets a <strong>welcome</strong> in <strong>Connect</strong>, not a warning that holds them back. When Sóc de Poble opens <strong>inside another app</strong> and signing in with an outside account is not possible, the notice explains it in <strong>plain words</strong>. And a Chat community card no longer says they belong to <strong>groups</strong> they are not in: it offers to <strong>sign in or sign up</strong>.'],
-  ['Fix · Getting into the Chat on a narrow screen', `On the <strong>narrowest</strong> phones, the <strong>«Sign in»</strong> and <strong>«Sign up»</strong> buttons at the ${enllacIntern(ENLLAC_XAT_R32_41, 'Chat')} entrance are no longer <strong>covered</strong> by the <strong>bottom bar</strong>, not even with <strong>Large text</strong>.`],
-  ['Fix · The Bar POS, at hand on a narrow screen', 'On a <strong>narrow</strong> phone, the Bar opens with <strong>«Open POS»</strong> and <strong>«Open register»</strong> in view, without the menu <strong>drawer</strong> on top.'],
-  ['Fix · The Agricultural Calendar has a way in', 'The <strong>Agricultural Calendar</strong> address <strong>no longer gets lost</strong> in an app that does not exist: it leads to the <strong>Seed Bank</strong> calendar, with the labels of its <strong>three books</strong> in <strong>five languages</strong> and the <strong>content of the records</strong> in Valencian.'],
-  ['Fix · The same price on the Wall, in the list and on the product page', 'A <strong>Market</strong> product shows the <strong>same price</strong> on the <strong>Wall</strong> and in the <strong>list</strong> and, if it has variants, also on its <strong>page</strong>: that of the first <strong>variant</strong> not sold out, with a decimal comma, such as «15,00 €».'],
-  ['Fix · The microphone closes even if the phone cuts the recording', 'If the phone had already <strong>cut off</strong> a <strong>voice recording</strong> in the Chat when it is stopped, the <strong>microphone</strong> <strong>still closes</strong> and the <strong>voice</strong> already captured is kept.']],
- eu: ['2026ko azaroaren 22a, arratsaldea · R32.41 olatua · Atleseko orriak zabalera osoan, pantaila estuetan kabitzen den Txaterako sarbidea eta prezio bera Horman eta Merkatuan',
-  '<strong>Sóc de Poble</strong>ren R32.41 olatuak pantailan ikusten dena <strong>irakurtzeko</strong> eta <strong>ukitzeko</strong> errazagoa egiten du. <strong>Atles 2D</strong>ren orriak <strong>zabalera osoan</strong> irakurtzen dira, Txatera sartzeko atala mugikor estuenetan ere <strong>kabitzen da</strong>, eta produktu batek <strong>prezio bera</strong> du Horman eta Merkatuan.',
-  'Aplikazioak <strong>1.2.21 bertsiora (26. builda)</strong> igarotzen dira <strong>biltegian</strong>, eta kronika hau idazten den unean bertsio hori <strong>ez dago inongo dendatan</strong> oraindik. WordPress.org-en argitaratutako <strong>WordPress konektorea</strong> <strong>1.1.28</strong> da; biltegiko 1.1.29 <strong>ez da oraindik argitaratu</strong>.',
-  'Kronika hau idazten den unean, bertsio honek <strong>ez du ezer aldatzen</strong> <strong>Sóc de Pobleren zerbitzarian</strong>. Mugikorreko aplikazioetako <strong>txateko abisuak</strong> oraindik <strong>ez daude piztuta</strong>, <strong>pribatutasun-politika</strong> <strong>2.5 bertsioan</strong> dago oraindik, eta abisuak piztea <strong>Mestreren erabakiaren</strong> menpe dago.',
-  ['Hobekuntza · Atles orriak, zabalera osoan', `${enllacIntern(ENLLAC_ATLES_R32_41, 'Diseinuan')}, <strong>Atles 2D</strong>ren <strong>bost orriak</strong> orriaren <strong>ertz batetik bestera</strong> irakurtzen dira, <strong>ohiko letrarekin</strong> eta atal bakoitza <strong>izenburu argi</strong> batekin. Testuaren ondoan ez da gehiago <strong>orri erdi hutsik</strong> geratzen. Bost orriak valentzieraz daude.`],
-  ['Hobekuntza · Bancal modua eguzkitan nabaritzen da', '<strong>Bancal modua</strong>, <strong>eguzki betean</strong> irakurtzeko pentsatua, orain <strong>nabaritzen da</strong>: testuak eta ertzek <strong>kontrastea</strong> irabazten dute gai argian eta ilunean.'],
-  ['Hobekuntza · Harrera atseginagoa', 'Oraindik <strong>konturik ez</strong> duenak <strong>harrera</strong> jasotzen du <strong>Konektatu</strong> atalean, ez atzera botatzen duen abisu bat. Sóc de Poble <strong>beste aplikazio baten barruan</strong> irekitzen denean eta kanpoko kontu batekin ezin denean sartu, abisuak <strong>hitz errazez</strong> azaltzen du. Eta Txateko komunitate baten fitxak ez dio gehiago esaten kide ez den <strong>taldeetakoa</strong> dela: <strong>sartzea edo erregistratzea</strong> eskaintzen dio.'],
-  ['Zuzenketa · Txatera sartzea pantaila estu batean', `Mugikor estuenetan, ${enllacIntern(ENLLAC_XAT_R32_41, 'Txatera')} sartzeko <strong>«Sartu»</strong> eta <strong>«Erregistratu»</strong> botoiak ez ditu gehiago <strong>beheko barrak</strong> estaltzen, ezta <strong>Letra handia</strong> erabiltzean ere.`],
-  ['Zuzenketa · Tabernako TPVa eskura pantaila estu batean', 'Mugikor <strong>estu</strong> batean, Taberna <strong>«Ireki TPV»</strong> eta <strong>«Ireki kutxa»</strong> agerian dituela irekitzen da, kartaren <strong>tiradera</strong> gainean izan gabe.'],
-  ['Zuzenketa · Nekazaritza Egutegiak atea du', '<strong>Nekazaritza Egutegiaren</strong> helbidea <strong>ez da gehiago galtzen</strong> existitzen ez den aplikazio batean: <strong>Hazi Bankuaren</strong> egutegira darama; haren <strong>hiru liburuen</strong> errotuluak <strong>bost hizkuntzetan</strong> daude, eta fitxen edukia valentzieraz.'],
-  ['Zuzenketa · Prezio bera Horman, zerrendan eta fitxan', 'Merkatuko produktu batek <strong>prezio bera</strong> erakusten du <strong>Horman</strong> eta <strong>zerrendan</strong>, eta <strong>aldaerak</strong> baditu, baita <strong>fitxan</strong> ere: agortuta ez dagoen lehen aldaeraren prezioa, koma hamartarrarekin, «15,00 €» bezala.'],
-  ['Zuzenketa · Mikrofonoa itxi egiten da telefonoak grabazioa eteten badu ere', 'Txateko <strong>ahots-grabazio</strong> bat gelditzean telefonoak jada eten bazuen, <strong>mikrofonoa</strong> <strong>itxi egiten da</strong> hala ere, eta ordura arte jasotako <strong>ahotsa</strong> gordetzen da.']],
- gl: ['22 de novembro de 2026, tarde · Onda R32.41 · As páxinas do Atles a todo o ancho, un acceso ao Chat que cabe en pantallas estreitas e o mesmo prezo no Muro e no Mercado',
-  'A Onda R32.41 de <strong>Sóc de Poble</strong> fai máis <strong>doado de ler</strong> e de <strong>tocar</strong> o que se ve na pantalla. As páxinas do <strong>Atles 2D</strong> lense a <strong>todo o ancho</strong>, o acceso do Chat <strong>cabe</strong> nos móbiles máis estreitos e un produto ten o <strong>mesmo prezo</strong> no Muro e no Mercado.',
-  'As aplicacións pasan á <strong>versión 1.2.21 (build 26)</strong> no <strong>repositorio</strong> e, cando se escribe esta crónica, a versión aínda <strong>non consta en ningunha tenda</strong>. O <strong>conector de WordPress</strong> publicado en WordPress.org é a <strong>1.1.28</strong>; a 1.1.29 do repositorio <strong>aínda non se publicou</strong>.',
-  'Cando se escribe esta crónica, a versión <strong>non cambia nada</strong> no <strong>servidor de Sóc de Poble</strong>. Os <strong>avisos do chat</strong> nas aplicacións do móbil aínda <strong>non están acesos</strong>, a <strong>política de privacidade</strong> segue na <strong>versión 2.5</strong>, e acender os avisos depende dunha <strong>decisión do Mestre</strong>.',
-  ['Mellora · As páxinas do Atles, a todo o ancho', `En ${enllacIntern(ENLLAC_ATLES_R32_41, 'Deseño')}, as <strong>cinco páxinas</strong> do <strong>Atles 2D</strong> lense de <strong>punta a punta</strong> da páxina, coa <strong>letra de sempre</strong> e cada apartado cun <strong>título claro</strong>. Xa non queda <strong>media páxina baleira</strong> ao lado do texto. As cinco páxinas están en valenciano.`],
-  ['Mellora · O modo Bancal nótase ao sol', 'O <strong>modo Bancal</strong>, pensado para ler fóra a <strong>pleno sol</strong>, agora <strong>nótase</strong> de verdade: o texto e os bordos gañan <strong>contraste</strong> no <strong>tema claro</strong> e no <strong>escuro</strong>.'],
-  ['Mellora · Unha benvida máis amable', 'Quen aínda <strong>non ten conta</strong> recibe en <strong>Conectar</strong> unha <strong>benvida</strong>, non un aviso que o frea. Cando Sóc de Poble se abre <strong>dentro doutra aplicación</strong> e non se pode entrar cunha conta externa, o aviso explícao con <strong>palabras sinxelas</strong>. E a ficha dunha comunidade do Chat xa non lle di que pertence a <strong>grupos</strong> onde non está: ofrécelle <strong>entrar ou rexistrarse</strong>.'],
-  ['Corrección · Entrar no Chat nunha pantalla estreita', `Nos móbiles máis <strong>estreitos</strong>, os botóns <strong>«Entrar»</strong> e <strong>«Rexistrarse»</strong> do acceso ao ${enllacIntern(ENLLAC_XAT_R32_41, 'Chat')} xa non quedan <strong>tapados</strong> pola <strong>barra de abaixo</strong>, nin sequera coa <strong>Letra grande</strong>.`],
-  ['Corrección · O TPV do Bar, a man nunha pantalla estreita', 'Nun móbil <strong>estreito</strong>, o Bar abre con <strong>«Abrir o TPV»</strong> e <strong>«Abrir a caixa»</strong> á vista, sen o <strong>caixón</strong> da carta enriba.'],
-  ['Corrección · O Calendario Agrícola ten porta', 'O enderezo do <strong>Calendario Agrícola</strong> xa <strong>non se perde</strong> nunha aplicación que non existe: leva ao calendario do <strong>Banco de Sementes</strong>, cos rótulos dos seus <strong>tres libros</strong> en <strong>cinco linguas</strong> e o contido das fichas en valenciano.'],
-  ['Corrección · O mesmo prezo no Muro, na lista e na ficha', 'Un produto do <strong>Mercado</strong> amosa o <strong>mesmo prezo</strong> no <strong>Muro</strong> e na <strong>lista</strong> e, se ten variantes, tamén na <strong>ficha</strong>: o da primeira <strong>variante</strong> que non está esgotada, con coma decimal, como «15,00 €».'],
-  ['Corrección · O micrófono péchase aínda que o teléfono corte a gravación', 'Se ao deter unha <strong>gravación de voz</strong> do Chat o teléfono xa a <strong>cortara</strong>, o <strong>micrófono</strong> <strong>péchase</strong> igualmente e gárdase a <strong>voz</strong> que xa se recollera.']]
-};
-
-const fitaR32_41 = (language) => {
- const [titol, obertura, abast, migracio, ...apartats] = FITA_R32_41[language];
- return `${section('h3', titol, obertura, abast, migracio)}\n      ${apartats.map(([t, c]) => subSection(t, c)).join('\n      ')}\n\n      `;
-};
-
 /* Onada R23 + R27 (T1 · Frescor editorial i didàctica viva) · Obertura clara i divulgativa de /page/node-zero en les cinc
    llengües a data del 15 de novembre de 2026 (Onades R1–R27), pensada per al veïnat i el Mestre abans del registre
    tècnic detallat. Manté intactes els tres apartats del balanç R1–R10 i el dossier històric verificat a sota. */
@@ -1086,7 +1187,8 @@ export function aplicaDossierR10(copy) {
     /* Onada v1.2.23 · IDEA-332 (Opció A) · Nivell 1 lleuger de /versions: només les últimes
        versions recents es carreguen d'entrada; tot l'arxiu històric anterior (des de R32.28
        fins al 2013) viu a pageContent.versionsHistoric.js darrere d'import() sota demanda. */
-    const fita = `${fitaV1226(language)}${fitaV1224(language)}${fitaV1223(language)}${fitaR32_42(language)}${fitaR32_41(language)}`.trimEnd();
+    // v1.2.27 · build 30 · La crònica FITA_V1227 obri /versions; R32.41 passa a pageContent.versionsHistoric.js (Nivell 1 <= 5).
+    const fita = `${fitaV1227(language)}${fitaV1226(language)}${fitaV1224(language)}${fitaV1223(language)}${fitaR32_42(language)}`.trimEnd();
     content = language === 'ca' ? { html:`\n      ${fita}` } : {
      title: ({es:'Versiones',en:'Versions',eu:'Bertsioak',gl:'Versións'})[language], subtitle:subtitolVersions(originals.versions.subtitle, language, d.version), lead:d.lead,
      html:`\n      ${fita}`, labels:[]

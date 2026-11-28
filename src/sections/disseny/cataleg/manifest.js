@@ -95,7 +95,7 @@ export const ICONES_ESPECIMENS = Object.freeze({
   /* IDEA-354 (Onada v1.2.25 · Lot G3) · Registre de canvis atòmic (emojis RGI <= Unicode 13).
      GEM-11 · v1-2-21 (Lot G9), l'Atles a tota l'amplada: el seu, com els germans. */
   'registre-de-canvis': Object.freeze({
-    conjunt: '🗂️', 'v1-2-25': '✨', 'v1-2-24': '🏅', 'v1-2-23': '📍', 'v1-2-22': '🫒', 'v1-2-21': '🗺️', 'v1-2-20': '📡',
+    conjunt: '🗂️', 'v1-2-27': '🌿', 'v1-2-25': '✨', 'v1-2-24': '🏅', 'v1-2-23': '📍', 'v1-2-22': '🫒', 'v1-2-21': '🗺️', 'v1-2-20': '📡',
     historic: '📚'
   })
 });
@@ -731,6 +731,9 @@ CATALOG_ITEMS.push(
   especimen('registre-de-canvis', 'conjunt', 'Vista de conjunt', 'Estat dels canals i últimes versions', ['versions', 'canals', 'registre'],
     'Consulta en una sola pantalla l’estat en viu dels quatre canals oficials i les últimes entregues atòmiques amb blocs desplegables de millores i correccions.',
     'registre canvis changelog versions conjunt canals oficials millores correccions'),
+  especimen('registre-de-canvis', 'v1-2-27', 'v1.2.27', '28 de novembre de 2026 · Herbari 117 contrastat, Banc de Llavors 34 en revisió, guia del segon pas i lectura inicial', ['versions', 'v1.2.27'],
+    'Integra els 117 estudis contrastats de l’Herbari i obri les 34 espècies (128 varietats) del Banc de Llavors encara en revisió, aclarix el segon pas del tauler d’administració i incorpora lectura inicial llegible.',
+    'v1.2.27 herbari 117 banc llavors 34 segon pas totp lectura inicial entradeta wp 1.1.34 build 30'),
   especimen('registre-de-canvis', 'v1-2-25', 'v1.2.25', '25 de novembre de 2026 · Integrada en la v1.2.26 · onada v1.2.25 (Registre de canvis i teclat)', ['versions', 'v1.2.25'],
     'Esta onada no es va publicar a soles: arriba a la web i al connector amb la v1.2.26 (26 de novembre de 2026), i la crònica completa és la de la v1.2.26 a /versions.',
     'v1.2.25 registre canvis idea354 idea355 teclat integrada v1.2.26'),
