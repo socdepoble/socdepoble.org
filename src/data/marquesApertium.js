@@ -15,11 +15,14 @@
  *    se sap distingir la seua de la del motor i no es toca;
  *  · mai dins d'una etiqueta HTML (atributs, href="#ancora") ni d'una entitat
  *    («&#39;», «&#x27;»), ni enmig d'una paraula, d'un correu o d'una URL.
+ * Gauntlet v1.2.28 · Els signes de l'original es busquen amb la mateixa frontera
+ * esquerra que les marques: l'@ d'un correu (nom@domini) i el # d'un fragment
+ * d'URL (/#seccio) no compten com a «signe davant d'una paraula».
  * Sense lookbehind: la línia base és Safari 16.0 (BASELINE).
  */
 const RE_PRPERS = /([ \t]?)[#@*]prpers(?![\p{L}\p{N}_])([ \t]?)/gu;
 const RE_MARCA = /(^|[^\p{L}\p{M}\p{N}&_/#@*])([#@*]+)(?=\p{L})/gu;
-const RE_SIGNE_DE_L_ORIGINAL = /(^|[^&])([#@*])(?=\p{L})/gu;
+const RE_SIGNE_DE_L_ORIGINAL = /(^|[^\p{L}\p{M}\p{N}&_/#@*])([#@*]+)(?=\p{L})/gu;
 const RE_ETIQUETA_HTML = /(<[^>]*>)/;
 
 function netejaTros(tros, usats) {
@@ -40,7 +43,7 @@ function netejaTros(tros, usats) {
 export function netejaMarquesApertium(traduit, original = '', format = 'text') {
   const text = String(traduit);
   if (!/[#@*]/.test(text)) return text;
-  const usats = new Set([...String(original).matchAll(RE_SIGNE_DE_L_ORIGINAL)].map((coincidencia) => coincidencia[2]));
+  const usats = new Set([...String(original).matchAll(RE_SIGNE_DE_L_ORIGINAL)].flatMap((coincidencia) => [...coincidencia[2]]));
   if (format !== 'html') return netejaTros(text, usats);
   return text.split(RE_ETIQUETA_HTML).map((tros, index) => (index % 2 ? tros : netejaTros(tros, usats))).join('');
 }

@@ -722,6 +722,21 @@ test('IDEA-415 · una etiqueta, un usuari, un correu o una URL de l’original e
   expect(netejaMarquesApertium('Sense marques', 'Sense marques')).toBe('Sense marques');
 });
 
+/* Gauntlet v1.2.28 · L'@ d'un correu i el # d'un fragment d'URL de l'original no són «un signe davant d'una
+   paraula»: no desactiven la neteja de les marques del motor en tot el bloc (la mateixa frontera que RE_MARCA). */
+test('IDEA-415 · un correu o un #fragment de l’original no salven les marques del motor del mateix bloc', () => {
+  expect(netejaMarquesApertium('Escribe a nom@dominio.org ou ven ao @muíño', 'Escriu a nom@domini.org o vine al molí'))
+    .toBe('Escribe a nom@dominio.org ou ven ao muíño');
+  expect(netejaMarquesApertium('Escribe a info@poble.gal sobre o @muíño', 'Escriu a info@poble.cat sobre el molí'))
+    .toBe('Escribe a info@poble.gal sobre o muíño');
+  expect(netejaMarquesApertium('Le https://x.org/#seccion e #que vai', 'Llig https://x.org/#seccio i que vaig'))
+    .toBe('Le https://x.org/#seccion e que vai');
+  // Una etiqueta o un usuari de veritat a l'original continuen protegint el seu signe.
+  expect(netejaMarquesApertium('Escribe a @javi ou ven ao @muíño', 'Escriu a @javi o vine al molí'))
+    .toBe('Escribe a @javi ou ven ao @muíño');
+  expect(netejaMarquesApertium('(#Festa) #que', '(#Festa) que')).toBe('(#Festa) #que');
+});
+
 test('IDEA-415 · MyMemory no passa per la neteja d’Apertium (el seu text no porta eixes marques)', async () => {
   const { traductor } = amb({ mymemory: (p) => ambMotor({ responseData: { translatedText: '#etiketa' }, responseStatus: 200 }, p.get('q')) });
   expect((await traductor.tradueix(['#etiqueta'], 'EU')).traduccions).toEqual(['#etiketa']);
