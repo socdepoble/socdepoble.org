@@ -72,9 +72,12 @@ test('una àncora fora d’Activitat queda intacta i el document nou queda viu',
 });
 test('l’informe usa l’arrel de l’eina quan cwd és una subcarpeta o un altre lloc',t=>{
  const root=fixture(t); dirty(root);
- for (const f of ['tooling/gates/porta-olivera.mjs','tooling/lib/arrel.mjs','tooling/lib/tool-dialect.mjs','tooling/lib/markdown-prose.mjs','tooling/lib/document-section-scanner.mjs','tooling/lib/document-link-scanners.mjs','.agents/AGENTS.md']) {
+ // v1.2.28 · Kit diürn de Codex: porta-olivera llig el rebut amb tooling/documental/core.mjs (paritat amb plantilla-viva),
+ // que porta frontmatter.mjs i js-yaml; la còpia de l'eina les inclou, com la de les eines despullades de més avall.
+ for (const f of ['tooling/gates/porta-olivera.mjs','tooling/lib/arrel.mjs','tooling/lib/tool-dialect.mjs','tooling/lib/markdown-prose.mjs','tooling/lib/document-section-scanner.mjs','tooling/lib/document-link-scanners.mjs','tooling/documental/core.mjs','tooling/wiki/lib/frontmatter.mjs','.agents/AGENTS.md']) {
   fs.mkdirSync(path.dirname(path.join(root,f)),{recursive:true});fs.copyFileSync(path.join(REPO,f),path.join(root,f));
  }
+ if (!fs.existsSync(path.join(root,'node_modules'))) fs.symlinkSync(fs.realpathSync(path.join(REPO,'node_modules')),path.join(root,'node_modules'),'dir');
  const env={...process.env};delete env.SDP_ARREL;
  for (const cwd of [path.join(root,'_wiki_de_poble'),os.tmpdir()]) {
   const p=spawnSync(process.execPath,[path.join(root,'tooling/gates/porta-olivera.mjs'),'--informe'],{cwd,env,encoding:'utf8',timeout:10000});
