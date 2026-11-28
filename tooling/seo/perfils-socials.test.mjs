@@ -35,11 +35,13 @@ test('les identitats del paquet sense remot: les quatre adreces netes amb la dad
     ['/javillinares', 'Javi Llinares', 'paquet', 'Person'], ['/rentonar', 'Rentonar', 'paquet', 'Organization'], ['/socdepoble', 'Sóc de Poble', 'paquet', 'Organization']]);
   for (const [clau, ruta] of [['0001', '/javillinares'], ['javi', '/javillinares'], ['javi-llinares', '/javillinares'], ['javillinares', '/javillinares'],
     ['socdepoble', '/socdepoble'], ['soc-de-poble_official', '/socdepoble'], [PILOT, '/socdepoble'], ['rentonar', '/rentonar'], [RENTONAR, '/rentonar'],
-    ['iaia-maria', '/iaia'], [IAIA_ID, '/iaia']]) for (const familia of FAMILIES) assert.equal(destiDe(r, `/${familia}/${clau}`), ruta, `/${familia}/${clau}`);
+    ['iaia-maria', '/iaia'], [IAIA_ID, '/iaia'],
+    // v1.2.28 · VER-9 (Onada 1) · Els àlies nous de la llavor: el slug d'abans de Sóc de Poble i el que emetia /page/publicar_mapa.
+    ['soc-de-poble', '/socdepoble'], ['el-rentonar', '/rentonar']]) for (const familia of FAMILIES) assert.equal(destiDe(r, `/${familia}/${clau}`), ruta, `/${familia}/${clau}`);
   // Oli de La Torre no té fitxa del paquet: sense remot, cap camí.
   for (const cami of ['/empresa/olidelatorre', `/empresa/${OLI}`]) assert.equal(destiDe(r, cami), undefined);
   // Les claus només reservades no són cap adreça.
-  for (const cami of ['/empresa/soc-de-poble', '/perfil/iaia', '/gent/iaia']) assert.equal(destiDe(r, cami), undefined, cami);
+  for (const cami of ['/perfil/iaia', '/gent/iaia']) assert.equal(destiDe(r, cami), undefined, cami);
 });
 
 test('amb la fila remota de l’id declarat, l’adreça neta porta la dada del servidor (com a l’app); la llavor, només de reserva', () => {
