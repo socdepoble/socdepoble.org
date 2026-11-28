@@ -6,6 +6,7 @@ import {
   filtraDirectori, filtreAmbPersones, filtreDelDirectori, rutaDeLEntrada, textosDelDirectoriGent
 } from './directoriGentModel.js';
 import { IAIA_ID } from '../../data/identitatsSeed.js';
+import { CLASSE_DEL_KIND, KIND_PER_DEFECTE, classeDelDirectori } from '../pobles/subnavigacioPoblesIGentModel.js';
 
 test('ruta canònica única: les identitats del Mestre per la neta, la resta per la família i la clau pública', () => {
   expect(rutaDeLEntrada({ tipus: 'entitat', id: 'socdepoble', slug: 'socdepoble', kind: 'company' })).toBe('/socdepoble');
@@ -21,7 +22,10 @@ test('ruta canònica única: les identitats del Mestre per la neta, la resta per
 test('entrades: el tipus real de la fila, cap entrada sense id o nom, i mai la IAIA', () => {
   expect(entradaDOrganitzacio({ id: 'g', name: 'Colla', kind: 'group' })).toMatchObject({ tipus: 'grup', kind: 'group' });
   expect(entradaDOrganitzacio({ id: 'a', name: 'Ajuntament', kind: 'city_hall' })).toMatchObject({ tipus: 'entitat', kind: 'city_hall' });
-  expect(entradaDOrganitzacio({ id: 'z', name: 'Rara', kind: 'altra' })).toMatchObject({ kind: 'entity' });
+  /* Decisió 2 de l'integrador · Una organització sense kind declarat (o amb un de desconegut) pren el kind per defecte
+     del padró, 'company' (src/data/organizations.js: `input.kind ?? 'company'`), com classeDelDirectori (Empreses). */
+  expect(entradaDOrganitzacio({ id: 'z', name: 'Rara', kind: 'altra' })).toMatchObject({ tipus: 'entitat', kind: 'company' });
+  expect(entradaDOrganitzacio({ id: 's', name: 'Sense tipus' })).toMatchObject({ tipus: 'entitat', kind: 'company' });
   expect(entradaDOrganitzacio({ id: '', name: 'Sense id' })).toBeNull();
   expect(entradaDOrganitzacio({ id: 'n', name: '  ' })).toBeNull();
   /* El DTO neutral de CX-2 (nom, avatar, poble, creat), mai les columnes crues de la RPC. */
@@ -47,7 +51,8 @@ test('filtres de tipus i consulta plegada (accents, majúscules, punt volat)', (
   );
   const noms = (opcions) => filtraDirectori(entrades, opcions).map((e) => e.nom);
   expect(noms({ filtre: 'persona' })).toEqual(['Pepa Col·lell']);
-  expect(noms({ filtre: 'entitat' })).toEqual(['Forn', 'Colla', 'Ajuntament de Sella', 'Associació']);
+  /* Decisió 2 de l'integrador · Entitats és la classe disjunta (entity i city_hall), ja no «totes les organitzacions». */
+  expect(noms({ filtre: 'entitat' })).toEqual(['Ajuntament de Sella', 'Associació']);
   expect(noms({ filtre: 'empresa' })).toEqual(['Forn']);
   expect(noms({ filtre: 'grup' })).toEqual(['Colla']);
   expect(noms({ filtre: 'ajuntament' })).toEqual(['Ajuntament de Sella']);
@@ -55,6 +60,36 @@ test('filtres de tipus i consulta plegada (accents, majúscules, punt volat)', (
   expect(noms({ consulta: 'associacio' })).toEqual(['Associació']);
   expect(noms({ consulta: 'collell' })).toEqual(['Pepa Col·lell']);
   expect(noms({ consulta: 'sella ajuntament' })).toEqual(['Ajuntament de Sella']);
+});
+
+test('decisió 2 de l’integrador · Gent, Grups, Empreses i Entitats són classes disjuntes i les dona classeDelDirectori (C4), una sola font', () => {
+  const entrades = entradesDelDirectori([
+    { id: 'oli', slug: 'oli', name: 'Oli de La Torre', kind: 'company' },
+    { id: 'colla', slug: 'colla', name: 'Colla', kind: 'group' },
+    { id: 'coop', slug: 'coop', name: 'Cooperativa', kind: 'entity' },
+    { id: 'ajt', slug: 'ajuntament-sella', name: 'Ajuntament de Sella', kind: 'city_hall' },
+    /* Sóc de Poble, l'entitat del projecte (l'exemple del Mestre), és a Entitats encara que el padró diga company:
+       pel slug declarat i per l'UUID remot declarat (IDS_REMOTS_FUNDACIONALS), amb un altre slug. */
+    { id: 'a240e870-4aef-4d92-b138-e8b4e2f2123a', slug: 'soc-de-poble', name: 'Sóc de Poble', kind: 'company' },
+    { id: 'sense', slug: 'sense', name: 'Sense tipus' }
+  ], [{ id: 'p', nom: 'Pepa' }]);
+  const noms = (filtre) => filtraDirectori(entrades, { filtre }).map((e) => e.nom);
+  expect(noms('persona')).toEqual(['Pepa']);
+  expect(noms('grup')).toEqual(['Colla']);
+  expect(noms('empresa')).toEqual(['Oli de La Torre', 'Sense tipus']);
+  expect(noms('entitat')).toEqual(['Cooperativa', 'Ajuntament de Sella', 'Sóc de Poble']);
+  /* ajuntament continua com a filtre fi (dins d'Entitats). */
+  expect(noms('ajuntament')).toEqual(['Ajuntament de Sella']);
+  expect(noms('tots')).toHaveLength(7);
+  /* Cada fitxa és en una sola classe, i és la de classeDelDirectori. */
+  for (const entrada of entrades) {
+    const classes = ['persona', 'grup', 'empresa', 'entitat'].filter((filtre) => noms(filtre).includes(entrada.nom));
+    expect([entrada.nom, classes]).toEqual([entrada.nom, [classeDelDirectori(entrada)]]);
+  }
+  /* La taula de kinds és la de C4: cap taula paral·lela al model del directori. */
+  expect(KIND_PER_DEFECTE).toBe('company');
+  expect(CLASSE_DEL_KIND[KIND_PER_DEFECTE]).toBe('empresa');
+  expect(Object.keys(CLASSE_DEL_KIND).sort()).toEqual(['city_hall', 'company', 'entity', 'group']);
 });
 
 test('filtreDelDirectori accepta els àlies de la subnavegació i torna «tots» per a la resta', () => {

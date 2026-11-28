@@ -283,8 +283,14 @@ test('IDEA-404 · el directori porta el PillToggle de Pobles, Gent, Grups, Empre
   expect(titols(container)).toEqual(['Javi Llinares', 'Pepa Ferrer']);
   prem('Grups');
   expect(titols(container)).toEqual(['Rentonar']);
+  /* Decisió 2 de l'integrador · Classes disjuntes: Sóc de Poble, l'entitat del projecte, és a Entitats (l'exemple del
+     Mestre), amb els ajuntaments, encara que el padró diga company; Empreses no la repetix. */
+  prem('Empreses');
+  expect(titols(container)).toEqual(['Oli de La Torre']);
+  prem('Entitats');
+  expect(titols(container)).toEqual(['Sóc de Poble', 'Ajuntament de Benilloba']);
   /* Tornar a prémer la premuda torna a «tots». */
-  prem('Grups');
+  prem('Entitats');
   expect(pindolesDe(grup).every(([, premut]) => premut === 'false')).toBe(true);
   expect(titols(container)).toEqual(TOTS_ELS_TITOLS);
   /* Pobles no filtra: porta a /pobles. */
@@ -295,6 +301,8 @@ test('IDEA-404 · el directori porta el PillToggle de Pobles, Gent, Grups, Empre
 test('IDEA-404 · el ?tipus= de la URL (també els fins i els àlies) filtra el directori i prem la píndola del seu tipus, o cap', async () => {
   for (const [tipus, esperats, premuda] of [
     ['grup', ['Rentonar'], 'Grups'],
+    ['empresa', ['Oli de La Torre'], 'Empreses'],
+    ['entitat', ['Sóc de Poble', 'Ajuntament de Benilloba'], 'Entitats'],
     ['ajuntament', ['Ajuntament de Benilloba'], null],
     ['gent', ['Javi Llinares', 'Pepa Ferrer'], 'Gent'],
     ['invalid', TOTS_ELS_TITOLS, null]

@@ -4,14 +4,18 @@
  * targeta, amb la ruta canònica única, el tipus real de l'entitat (kind) i sense la IAIA. Sense React ni xarxa
  * (separat de ProfileSection.jsx per la puresa de Fast Refresh, com subnavigacioPoblesIGentModel.js).
  *
- * Filtres per tipus (?tipus=): '' o 'tots'; 'persona' (àlies 'gent'); 'entitat' (totes les organitzacions, el
- * «Entitats i Grups» de la subnavegació); i els fins 'grup', 'empresa' i 'ajuntament' (kind group, company i
- * city_hall), perquè la píndola de la subnavegació (carril C4, IDEA-396/397) els puga emetre sense tocar ací.
+ * Filtres per tipus (?tipus=): '' o 'tots'; i les quatre classes DISJUNTES de les píndoles de C4 (IDEA-404): 'persona'
+ * (Gent, àlies 'gent'), 'grup' (kind group), 'empresa' (kind company) i 'entitat' (kind entity o city_hall, i Sóc de
+ * Poble encara que el padró diga company). 'ajuntament' (kind city_hall) es manté com a filtre fi, dins d'Entitats.
+ * v1.2.28 · Integració C3 × C4 (decisió 2 de l'integrador) · La classificació té UNA sola font: classeDelDirectori i
+ * CLASSE_DEL_KIND de pobles/subnavigacioPoblesIGentModel.js. Una organització sense kind declarat (o amb un de
+ * desconegut) pren KIND_PER_DEFECTE, el de l'alta del padró ('company', src/data/organizations.js): és a Empreses.
  */
 import { normalitzaUnicodeAmbLimit } from '../../utils/normalitzaUnicodeSegura.js';
 import { rutaCanonicaDePerfil, rutaDePerfil } from '../../config/navigation.js';
 import { clauPublicaDePerfil } from '../../config/metadadesDePerfil.js';
 import { IAIA_ID } from '../../data/identitatsSeed.js';
+import { CLASSE_DEL_KIND, KIND_PER_DEFECTE, classeDelDirectori } from '../pobles/subnavigacioPoblesIGentModel.js';
 
 export const TEXTOS_DIRECTORI_GENT = Object.freeze({
   ca: Object.freeze({
@@ -81,7 +85,7 @@ export const filtreAmbPersones = (filtre) => filtre === 'tots' || filtre === 'pe
 const textNet = (valor) => (typeof valor === 'string' ? valor.trim() : '');
 const plega = (valor) => normalitzaUnicodeAmbLimit(String(valor ?? ''), 'NFKD').replace(/\p{M}/gu, '')
   .replace(/[·‧∙]/g, '').toLowerCase();
-const KINDS = Object.freeze(['company', 'entity', 'group', 'city_hall']);
+const KINDS = Object.freeze(Object.keys(CLASSE_DEL_KIND));
 
 /** La ruta canònica ÚNICA d'una fitxa: la neta d'una identitat del Mestre o la de la seua família. */
 export function rutaDeLEntrada({ tipus, id, slug = null, kind = null }) {
@@ -94,7 +98,7 @@ export function entradaDOrganitzacio(fila) {
   const id = fila?.id == null ? '' : String(fila.id).trim();
   const nom = textNet(fila?.name);
   if (!id || !nom) return null;
-  const kind = KINDS.includes(fila.kind) ? fila.kind : 'entity';
+  const kind = KINDS.includes(fila.kind) ? fila.kind : KIND_PER_DEFECTE;
   const tipus = kind === 'group' ? 'grup' : 'entitat';
   const slug = textNet(fila.slug) || null;
   return {
@@ -138,14 +142,12 @@ export function entradesDelDirectori(organitzacions = [], persones = []) {
   return entrades;
 }
 
+/* Decisió 2 de l'integrador · Les classes de les píndoles són disjuntes i les dona classeDelDirectori (una sola font);
+   'ajuntament' és el filtre fi del kind city_hall. */
 const casaAmbElFiltre = (entrada, filtre) => {
   if (filtre === 'tots') return true;
-  if (filtre === 'persona') return entrada.tipus === 'persona';
-  if (filtre === 'entitat') return entrada.tipus !== 'persona';
-  if (filtre === 'grup') return entrada.kind === 'group';
-  if (filtre === 'empresa') return entrada.kind === 'company';
   if (filtre === 'ajuntament') return entrada.kind === 'city_hall';
-  return false;
+  return classeDelDirectori(entrada) === filtre;
 };
 
 /** Les entrades del filtre de tipus i de la consulta (cada paraula, plegada, al nom, al poble, al lema o a la bio). */

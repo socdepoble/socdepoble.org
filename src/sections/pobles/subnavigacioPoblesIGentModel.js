@@ -5,7 +5,7 @@
  */
 import { tipusDAgent } from '../../data/agentsSeed.js';
 import { esAgentFicticiLegacy } from '../../data/catalegAgents.js';
-import { ENTITAT_PILOT_ID, ENTITAT_PILOT_SLUG } from '../../data/identitatsSeed.js';
+import { ENTITAT_PILOT_ID, ENTITAT_PILOT_SLUG, IDS_REMOTS_FUNDACIONALS, esIdRemotDe } from '../../data/identitatsSeed.js';
 
 export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
   ca: Object.freeze({
@@ -147,9 +147,15 @@ export const rutaDelDirectori = (pindola) => `${RUTA_DIRECTORI}?tipus=${TIPUS_DE
 /* v1.2.28 · C4 · IDEA-404 · La classe d'una fitxa del directori, amb el que ja porten les dades: el `kind` del padró
    (company, group, entity, city_hall: organizations.js i supabase/perfils.js), el `tipus` del PerfilPublic o el
    `type` del catàleg (tipusDAgent). Sóc de Poble, l'entitat del projecte, és a Entitats (l'exemple del Mestre);
-   una organització sense tipus declarat, a Empreses, el `kind` per defecte del padró. */
-const CLASSE_DEL_KIND = Object.freeze({ company: 'empresa', group: 'grup', entity: 'entitat', city_hall: 'entitat' });
-const esLEntitatDelProjecte = (agent) => String(agent?.id ?? '') === ENTITAT_PILOT_ID || agent?.slug === ENTITAT_PILOT_SLUG;
+   una organització sense tipus declarat, a Empreses, el `kind` per defecte del padró.
+   v1.2.28 · Integració C3 × C4 (decisió 2 de l'integrador) · Esta és l'ÚNICA taula de classes del directori: el model
+   de /perfil (profile/directoriGentModel.js) la reutilitza per al filtre i per al kind per defecte. KIND_PER_DEFECTE
+   és el de l'alta (src/data/organizations.js: `input.kind ?? 'company'`; la columna és NOT NULL al servidor,
+   2609080000). Sóc de Poble també es reconeix per l'UUID remot declarat (IDS_REMOTS_FUNDACIONALS). */
+export const CLASSE_DEL_KIND = Object.freeze({ company: 'empresa', group: 'grup', entity: 'entitat', city_hall: 'entitat' });
+export const KIND_PER_DEFECTE = 'company';
+const esLEntitatDelProjecte = (agent) => String(agent?.id ?? '') === ENTITAT_PILOT_ID || agent?.slug === ENTITAT_PILOT_SLUG
+  || esIdRemotDe(ENTITAT_PILOT_SLUG, agent?.id, IDS_REMOTS_FUNDACIONALS);
 export function classeDelDirectori(agent) {
   if (!agent || typeof agent !== 'object') return null;
   const kind = typeof agent.kind === 'string' ? agent.kind.toLowerCase() : '';
@@ -158,9 +164,9 @@ export function classeDelDirectori(agent) {
   if (esLEntitatDelProjecte(agent)) return 'entitat';
   if (Object.hasOwn(CLASSE_DEL_KIND, kind)) return CLASSE_DEL_KIND[kind];
   if (tipus === 'grup') return 'grup';
-  if (tipus === 'entitat') return 'empresa';
+  if (tipus === 'entitat') return CLASSE_DEL_KIND[KIND_PER_DEFECTE];
   const delCataleg = tipusDAgent(agent);
-  return delCataleg === 'entitat' ? 'empresa' : delCataleg;
+  return delCataleg === 'entitat' ? CLASSE_DEL_KIND[KIND_PER_DEFECTE] : delCataleg;
 }
 
 export function esPersonatgeObsoletOIA(agent) {
