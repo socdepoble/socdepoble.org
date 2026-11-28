@@ -45,7 +45,7 @@ const NOMS_FORA_DE_LA_BARRA = {
   consola: 'Consola',
   'control-xat': 'Control del xat',
   'el-meu-perfil': 'El meu perfil',
-  events: 'Agenda',
+  events: 'Calendari', /* v1.2.28 · C4 · Gauntlet · IDEA-412: el nom de la secció dels actes. */
   iaia: 'Perfil',
   realitat: 'Realitat',
   registre: 'Entrar o crear compte',

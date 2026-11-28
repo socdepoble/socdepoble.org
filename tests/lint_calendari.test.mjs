@@ -146,6 +146,17 @@ test('taxonomia: la píndola del Mur diu «Calendari», conserva el valor intern
   assert.doesNotMatch(mur, /'Esdeveniments'\)/);
 });
 
+/* v1.2.28 · C4 · Gauntlet (nit) · IDEA-412: el nom de la secció dels actes és «Calendari» també al tauler de
+   telemetria (el nom de la secció `events`) i a l'ajuda de l'ordre «Targeta» de l'editor. */
+test('taxonomia: el tauler de telemetria i l’ajuda de l’ordre «Targeta» diuen «Calendari», no «Agenda»', () => {
+  const tauler = llig('src/sections/text/taulerTelemetriaModel.js');
+  assert.doesNotMatch(tauler, /events: 'Agenda'/);
+  assert.match(tauler, /events: 'Calendari'/);
+  const ordres = llig('src/components/universal/richText/extensions/index.js');
+  assert.doesNotMatch(ordres, /l’Agenda|l'Agenda/);
+  assert.match(ordres, /el Mercat, el Calendari o un poble/);
+});
+
 /* Onada 6 (prompt 261009_0230, punt 1) · El Mur i /calendari munten el MATEIX
    calendari (CalendariDelPoble). CalendariMur.jsx i la seua prova queden sense
    cap importador (els esborra el Mestre, com AgendaMur): esta porta no en

@@ -342,7 +342,7 @@ export function creaOrdres({
   const ordreTargeta = {
     id: 'targeta',
     titol: 'Targeta',
-    ajuda: 'Incrusta una targeta del Mur, el Mercat, l’Agenda o un poble',
+    ajuda: 'Incrusta una targeta del Mur, el Mercat, el Calendari o un poble',
     paraules: ['targeta', 'card', 'incrustar', 'fitxa'],
     executa: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).run();

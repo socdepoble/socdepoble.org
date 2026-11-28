@@ -307,7 +307,7 @@ test.each([
   ['/plugin/*', "Fitxes d'eines"],
   ['/app', 'Apps'],
   ['/app/*', 'Apps (una pàgina de dins)'],
-  ['/events/*', 'Agenda (una pàgina de dins)'],
+  ['/events/*', 'Calendari (una pàgina de dins)'],
   ['/legal', 'Legal i privacitat']
 ])('rànquing: %s es diu «%s», sense «Visita a:»', (ruta, nom) => {
   expect(nomDeSeccio(ruta)).toBe(nom);
@@ -631,7 +631,7 @@ test.each([
   ['/traduccions', 'Visita a: Traduccions i llengua'],
   ['/registre', 'Visita a: Entrar o crear compte'],
   ['/login', 'Visita a: Entrar o crear compte'],
-  ['/events/acte-de-prova', 'Visita a: Agenda (una pàgina de dins, sense dir quina)'],
+  ['/events/acte-de-prova', 'Visita a: Calendari (una pàgina de dins, sense dir quina)'],
   ['/fediversity', 'Visita a: Candidatura Europea NLnet · NGI Fediversity'],
   ['/descarregues', 'Visita a: Descàrregues i Aplicacions'],
   ['/skills', 'Visita a: Wiki de Poble'],
