@@ -54,9 +54,11 @@
       border-color: var(--sdp-vora-control);
       color: var(--sdp-text-titol);
     }
+    /* Gauntlet v1.2.28 · La vora de hover (0,3,1) guanyava la del triat (0,3,0): ací (0,4,1) es torna a fixar. */
     .sdp-recepta__quadrats button.sp-card-calendar-badge[aria-pressed="true"]:hover,
     .sdp-recepta__quadrats button.sp-card-calendar-badge[aria-selected="true"]:hover {
       background-color: var(--sdp-accio-subtil);
+      border-color: var(--sdp-accio);
       color: var(--sdp-accio-text);
     }
   }
@@ -109,6 +111,11 @@
     }
     .sdp-recepta__quadrats .sp-card-calendar-badge[aria-pressed="true"],
     .sdp-recepta__quadrats .sp-card-calendar-badge[aria-selected="true"] {
+      border-color: Highlight;
+    }
+    /* Gauntlet v1.2.28 · Amb colors forçats la vora Highlight és l'única marca del triat: el hover no la pot tapar. */
+    .sdp-recepta__quadrats button.sp-card-calendar-badge[aria-pressed="true"]:hover,
+    .sdp-recepta__quadrats button.sp-card-calendar-badge[aria-selected="true"]:hover {
       border-color: Highlight;
     }
   }

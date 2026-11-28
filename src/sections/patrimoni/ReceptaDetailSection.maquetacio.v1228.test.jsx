@@ -140,4 +140,11 @@ describe('quadres d’icones blancs i arredonits (diferit-receptes.css)', () => 
     expect(quadrat).not.toMatch(/border-radius: 0|border: none|--sdp-fons-app|padding/);
     expect(css).toMatch(/forced-colors: active\)[\s\S]*border: 2px solid ButtonText;/);
   });
+
+  test('Gauntlet v1.2.28 · en passar el ratolí pel quadre triat, la vora continua sent la d’acció (Highlight amb colors forçats)', () => {
+    // La vora de hover (0,3,1) guanyava la del triat (0,3,0): la regla «triat + hover» (0,4,1) la torna a fixar.
+    expect(regla('.sdp-recepta__quadrats button.sp-card-calendar-badge[aria-selected="true"]:hover')).toMatch(/border-color: var\(--sdp-accio\);/);
+    const forcats = css.slice(css.indexOf('@media (forced-colors: active)'));
+    expect(forcats).toMatch(/button\.sp-card-calendar-badge\[aria-selected="true"\]:hover \{\s*border-color: Highlight;/);
+  });
 });
