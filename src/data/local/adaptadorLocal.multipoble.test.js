@@ -43,9 +43,12 @@ test('el local conserva les capacitats declarades, les setze absències explíci
      mètode nou a la llista de baix, i dos casos més al kit (253 → 255). */
   /* v1.2.26 · C26-1 #12 (IDEA-365, decisió D2 de l'integrador) · Un cas del nucli: appendSectionSubmissionNetworkOnly
      rebutja categoriesSistema buida sense publicar (255 → 256). Cap capacitat ni absència nova. */
-  expect(Object.keys(CAPACITATS)).toHaveLength(69);
-  expect(Object.values(CAPACITATS).flat().filter(m => typeof a[m] !== 'function')).toEqual(['prefixMitjansPublics','classificaCamiMitja','esReferenciaMitjaPrivada','normalitzaVerificacioRecuperacio','urlAutoritzacioGoogle','bescanviaCodiOAuth','confirmaCapturaCrdtRural','registraDenunciaDiligent','revisaDenunciaDiligent','llistaDenunciesDiligents','revocaPublicacioMur','drenaRevocacionsMur','encuaRevocacioNotaMur','adminResumSessionsDispositius','adminLlistaSessionsDispositius','estatCuradoriaCultural','llistaAportacionsCulturals','enviaAportacioCultural','revisaAportacioCultural','consultaIAIA','loadRitmeXat','actualitzaPresenciaXat','carregaAccionsMissatges','alternaReaccio','alternaDestacat','alternaFixat','eliminaPerAMi','eliminaPerATothom','desaPublicacioPropia','llistaRevisionsPagina','desaRevisioPagina','restauraRevisioPagina','importaMunicipiOpenData','confirmaCorreu','reenviaVerificacioCorreu','demanaRestablimentCorreu','restablixContrasenyaAmbCorreu','registraDenunciaPublica','adminSafataDenuncies','adminRevisaDenuncia']);
-  expect(CASOS).toHaveLength(259);
+  /* v1.2.28 · CX-2 (C3) · perfilsPublics (69a): el local la declara amb la pàgina buida; cap absència nova i tres
+     casos més (256 → 259). C1 (MOD-UGC-02) · denunciesModeracio (70a): absent en local, un mètode i un cas més
+     (259 → 260; integració v1.2.28). */
+  expect(Object.keys(CAPACITATS)).toHaveLength(70);
+  expect(Object.values(CAPACITATS).flat().filter(m => typeof a[m] !== 'function')).toEqual(['prefixMitjansPublics','classificaCamiMitja','esReferenciaMitjaPrivada','normalitzaVerificacioRecuperacio','urlAutoritzacioGoogle','bescanviaCodiOAuth','confirmaCapturaCrdtRural','registraDenunciaDiligent','revisaDenunciaDiligent','llistaDenunciesDiligents','revocaPublicacioMur','drenaRevocacionsMur','encuaRevocacioNotaMur','adminResumSessionsDispositius','adminLlistaSessionsDispositius','estatCuradoriaCultural','llistaAportacionsCulturals','enviaAportacioCultural','revisaAportacioCultural','consultaIAIA','loadRitmeXat','actualitzaPresenciaXat','carregaAccionsMissatges','alternaReaccio','alternaDestacat','alternaFixat','eliminaPerAMi','eliminaPerATothom','desaPublicacioPropia','llistaRevisionsPagina','desaRevisioPagina','restauraRevisioPagina','importaMunicipiOpenData','confirmaCorreu','reenviaVerificacioCorreu','demanaRestablimentCorreu','restablixContrasenyaAmbCorreu','registraDenunciaPublica','adminSafataDenuncies','adminRevisaDenuncia','llistaDenunciesModeracio']);
+  expect(CASOS).toHaveLength(260);
   for (const plataforma of ['ios', 'android', 'web', '', null, {}]) expect(await a.versioMinimaClient(plataforma, { dataMode: 'remote', supabaseUrl: 'https://fora.invalid' })).toBeNull();
 });
 

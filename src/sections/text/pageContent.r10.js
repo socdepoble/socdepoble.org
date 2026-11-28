@@ -1118,7 +1118,7 @@ const ruralPage = (row) => ({ title: row[0], subtitle: row[1], lead: row[2], htm
 // executable kit and actual adapter by pageContent.fediversity.test.js.
 /* R21 COMMIT 5 · Amb R21.1 v1+v2 integrats, revocacioPublicacions és al contracte i l'adaptador local no l'oferix
    (CAPACITATS_NO_DECLARADES): 10 absents i 33 casos omesos en local. */
-const CAPACITATS_ABSENTS_LOCALS = Object.freeze(['protocolPublic', 'transportOAuth', 'ackCrdtRural', 'denunciesDiligents', 'revocacioPublicacions', 'administracioSessions', 'curadoriaCultural', 'iaia', 'xatRitme','xatAccionsMissatge','edicioPublicacionsPropies','revisionsPagines','importacioPaquetMunicipal', 'verificacioCorreu', 'recuperacioCorreu', 'moderacioLssi']);
+const CAPACITATS_ABSENTS_LOCALS = Object.freeze(['protocolPublic', 'transportOAuth', 'ackCrdtRural', 'denunciesDiligents', 'revocacioPublicacions', 'administracioSessions', 'curadoriaCultural', 'iaia', 'xatRitme','xatAccionsMissatge','edicioPublicacionsPropies','revisionsPagines','importacioPaquetMunicipal', 'verificacioCorreu', 'recuperacioCorreu', 'moderacioLssi', 'denunciesModeracio']);
 const INVENTARI_CONTRACTE = Object.freeze({
   nucli: CONTRACTE_NUCLI.length,
   capacitats: Object.keys(CAPACITATS).length,
@@ -1132,10 +1132,12 @@ const INVENTARI_CONTRACTE = Object.freeze({
      v1.2.26 · C26-1 #12 (IDEA-365, decisió D2 de l'integrador) · Un cas més del nucli: appendSectionSubmissionNetworkOnly
      rebutja categoriesSistema buida sense publicar: 256. No és de cap capacitat absent: casosAbsents no canvia.
      v1.2.28 · C3 + CX-2 (IDEA-403; arbitratge de l'integrador) · La 69a capacitat, perfilsPublics (listPublicProfiles,
-     contracte de Codex CX-2), porta tres casos més: 259. */
-  casos: 259,
+     contracte de Codex CX-2), porta tres casos més: 259.
+     v1.2.28 · C1 (MOD-UGC-02) · La 70a capacitat, denunciesModeracio (llistaDenunciesModeracio, 193 → 194 mètodes en
+     integrar-la després de CX-2), porta un cas més al kit (260), absent en local (casosAbsents de 48 a 49). */
+  casos: 260,
   oferides: Object.keys(CAPACITATS).length - CAPACITATS_ABSENTS_LOCALS.length,
-  casosAbsents: 48,
+  casosAbsents: 49,
   absents: CAPACITATS_ABSENTS_LOCALS
 });
 const I = INVENTARI_CONTRACTE;

@@ -879,7 +879,17 @@ export const CAPACITATS = Object.freeze({
      consentit: pàgina buida. Cap RPC absent o error es convertix en buit.
      Sollutia continua sent una frontissa GET de recursos municipals: no
      implementa esta capacitat ni substituïx el padró de Sóc de Poble. */
-  perfilsPublics: Object.freeze(['listPublicProfiles'])
+  perfilsPublics: Object.freeze(['listPublicProfiles']),
+  /* v1.2.28 · C1 (MOD-UGC-02) · La Safata de moderació: només lectura, al final perquè cap índex de l'ABI no es moga
+     (integració v1.2.28: després de perfilsPublics de C3/CX-2, índex 193).
+       llistaDenunciesModeracio({ estat = 'pendent', limit = 50 }, config) → Promise<Fila[]>, la més antiga primer.
+     estat: 'pendent' | 'revisada' | 'retirada' | 'desestimada'; limit: enter de 1 a 100 (TypeError abans del transport).
+     Fila: { id, tenantId, objecteTipus, objecteId, autorTipus, autorId, filId, motiu, detall, estat, creatAl, revisadaAl }:
+     les denúncies de missatges, persones, entitats i peces no públiques (les públiques són de denunciesDiligents).
+     Mai qui denuncia ni l'empremta d'IP. Només superadmin amb AAL2 (el servidor ho exigix, 20261128030000, NO
+     aplicada). Rebutja amb `code` 'MODERACIO_DENUNCIES_NO_DISPONIBLE' (fora de remot o sense la migració) o
+     'MODERACIO_DENUNCIES_SENSE_PERMIS' (42501). L'adaptador local no l'oferix. */
+  denunciesModeracio: Object.freeze(['llistaDenunciesModeracio'])
 });
 
 /* Pla 261022_1955 (T1) · El sostre de listPublicOrganizations: una sola font per

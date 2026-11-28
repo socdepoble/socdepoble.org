@@ -65,7 +65,10 @@ test('oracle comprova el cursor respecte de l’última fila',()=>{
  expect(falles(p)).toEqual([]);expect(falles(incoherent)).not.toEqual([]);
 });
 test('capacitat opcional al final, identitat del retorn i backend substituïble',async()=>{
- expect(CONTRACTE_BACKEND).toHaveLength(193);expect(CONTRACTE_BACKEND.at(-1)).toBe('listPublicProfiles');
+ /* Integració v1.2.28 · C1 hi afig denunciesModeracio després de perfilsPublics: listPublicProfiles conserva l'índex 192
+    i cap ordinal anterior es mou; el que ve darrere és només la capacitat de C1. */
+ expect(CONTRACTE_BACKEND).toHaveLength(194);expect(CONTRACTE_BACKEND.indexOf('listPublicProfiles')).toBe(192);
+ expect(CONTRACTE_BACKEND.slice(192)).toEqual(['listPublicProfiles','llistaDenunciesModeracio']);
  expect(CAPACITATS.perfilsPublics).toEqual(['listPublicProfiles']);
  const nucli=Object.fromEntries(CONTRACTE_NUCLI.map(k=>[k,()=>null]));
  port.setBackendImplementation(nucli);expect(port.teCapacitat('perfilsPublics')).toBe(false);

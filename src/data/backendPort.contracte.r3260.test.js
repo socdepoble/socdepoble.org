@@ -207,6 +207,9 @@ const ABI = Object.freeze([
   "actualitzaTaxonomiaPagina",
   "lligTaxonomiaPagina",
   "listPublicProfiles",
+  // v1.2.28 · C1 (MOD-UGC-02) · denunciesModeracio afig un nom al final sense moure cap índex: després de
+  // listPublicProfiles (CX-2, 192), a l'índex 193 (integració v1.2.28).
+  "llistaDenunciesModeracio",
 ]);
 // Excepcions: 11 wrappers especials i els dos delegats PURE de portabilitat.
 const CUSTOM = Object.freeze({
@@ -292,9 +295,10 @@ async function checkForwarding(api, name) {
   }
 }
 
-test('ABI CX-2: 193 noms, 180 bindings i 13 excepcions, preservant els 187 noms de C10 en el mateix ordre', () => {
-  expect(ABI).toHaveLength(193); expect(GENERIC).toHaveLength(180);
-  expect(ABI.slice(187)).toEqual(['cercaMissatgesFil', 'cercaMissatgesFilPaginada', 'carregaMissatgeFilPerId', 'actualitzaTaxonomiaPagina', 'lligTaxonomiaPagina', 'listPublicProfiles']); expect(Object.keys(CUSTOM)).toHaveLength(13);
+test('ABI v1.2.28 (CX-2 + C1): 194 noms, 181 bindings i 13 excepcions, preservant els 187 noms de C10 en el mateix ordre', () => {
+  expect(ABI).toHaveLength(194); expect(GENERIC).toHaveLength(181);
+  expect(ABI.slice(187)).toEqual(['cercaMissatgesFil', 'cercaMissatgesFilPaginada', 'carregaMissatgeFilPerId', 'actualitzaTaxonomiaPagina', 'lligTaxonomiaPagina', 'listPublicProfiles', 'llistaDenunciesModeracio']); expect(Object.keys(CUSTOM)).toHaveLength(13);
+  expect(ABI.indexOf('listPublicProfiles')).toBe(192); expect(ABI.indexOf('llistaDenunciesModeracio')).toBe(193);
   assertAbi(contract.CONTRACTE_BACKEND, mapperOf(parseSource(readSource())));
   expect(Object.keys(port).sort()).toEqual([...ABI, ...HELPERS].sort());
 });

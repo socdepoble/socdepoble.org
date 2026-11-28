@@ -84,8 +84,10 @@ describe('opcions de la factoria', () => {
        i el node local les deixa a posta entre les absències, a continuació de xatAccionsMissatge. */
     /* v1.2.25 · Costures 8 i 9 · xatCerca (67a) la declara el local amb rebuig 'sense-capacitat': no és cap absència.
        v1.2.26 · C26-3 · taxonomiaPagines (68a) la declara el local (taxonomiaPaginesLocal.js): tampoc no és cap absència. */
-    expect(Object.keys(CAPACITATS)).toHaveLength(69);
-    expect(CAPACITATS_NO_DECLARADES).toEqual(['protocolPublic','transportOAuth','ackCrdtRural','denunciesDiligents','revocacioPublicacions','administracioSessions','curadoriaCultural','iaia','xatRitme','xatAccionsMissatge','edicioPublicacionsPropies','revisionsPagines','importacioPaquetMunicipal','verificacioCorreu','recuperacioCorreu','moderacioLssi']);
+    /* v1.2.28 · CX-2 (C3) · perfilsPublics (69a) la declara el local amb la pàgina buida: no és cap absència.
+       v1.2.28 · C1 (MOD-UGC-02) · denunciesModeracio (70a) només té camí de servidor: absència a posta, al final. */
+    expect(Object.keys(CAPACITATS)).toHaveLength(70);
+    expect(CAPACITATS_NO_DECLARADES).toEqual(['protocolPublic','transportOAuth','ackCrdtRural','denunciesDiligents','revocacioPublicacions','administracioSessions','curadoriaCultural','iaia','xatRitme','xatAccionsMissatge','edicioPublicacionsPropies','revisionsPagines','importacioPaquetMunicipal','verificacioCorreu','recuperacioCorreu','moderacioLssi','denunciesModeracio']);
     expect(absents).toEqual(CAPACITATS_NO_DECLARADES);
     const deContracte = CONTRACTE_BACKEND.filter((m) => !absents.some((cap) => CAPACITATS[cap].includes(m)));
     expect(deContracte.filter((m) => typeof a[m] !== 'function')).toEqual([]);

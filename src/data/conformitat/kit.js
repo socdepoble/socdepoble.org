@@ -1423,6 +1423,8 @@ export const CASOS = Object.freeze([
 
   cas({ metode: 'actualitzaTaxonomiaPagina', capacitat: 'taxonomiaPagines', espera: 'rebutja', titol: 'IDEA-375: sense categoria de sistema no arriba al transport', arguments: ctx => ['legal', { categoriesSistema: [] }, ctx.config], comprova: rebuigTipusR15 }),
   cas({ metode: 'lligTaxonomiaPagina', capacitat: 'taxonomiaPagines', espera: 'rebutja', titol: 'IDEA-375: refusa un identificador de pàgina hostil', arguments: ctx => ['../privat', ctx.config], comprova: rebuigTipusR15 }),
+  /* v1.2.28 · C1 (MOD-UGC-02) · La Safata de moderació valida el filtre abans de llegir. */
+  cas({ metode: 'llistaDenunciesModeracio', capacitat: 'denunciesModeracio', espera: 'rebutja', titol: 'v1.2.28 · MOD-UGC-02: una Safata de moderació amb límit zero rebutja abans de llegir', arguments: ctx => [{ estat: 'pendent', limit: 0 }, ctx.config], comprova: rebuigTipusR15 }),
 
   /* R32.19 · Formes pures del proveïdor, substituïbles darrere del port.
      Arestes de tipus neutrals: no fixen els camins de cap proveïdor. */

@@ -184,6 +184,8 @@ export const confirmaCapturaCrdtRural = (input, config = {}) => delegaCapturat((
 export const registraDenunciaDiligent = (input, config = {}) => delegaCapturat(() => import('./denunciesDiligents.js'), 'registraDenunciaDiligent', input, config);
 export const revisaDenunciaDiligent = (input, config = {}) => delegaCapturat(() => import('./denunciesDiligents.js'), 'revisaDenunciaDiligent', input, config);
 export const llistaDenunciesDiligents = (input, config = {}) => delegaCapturat(() => import('./denunciesDiligents.js'), 'llistaDenunciesDiligents', input, config);
+/* v1.2.28 · C1 (MOD-UGC-02) · La Safata de moderació, diferida: no entra al tros d'entrada. */
+export const llistaDenunciesModeracio = (input, config = {}) => delegaCapturat(() => import('./denunciesModeracio.js'), 'llistaDenunciesModeracio', input, config);
 
 /* R32.19 · Formes pures i transport del protocol darrere del port neutral. */
 export * from './protocolPublic.js';

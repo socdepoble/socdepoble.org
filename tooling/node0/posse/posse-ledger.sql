@@ -95,7 +95,10 @@ DO $guard$ BEGIN
 (141,'5b4e4aa28af62a3264f5d8dbc0cc84f1ec021f45899ba558093f028f3622b4ba'),
 -- INT2: segon141 exacte de C276 i composicio142, sense autoritat remota.
 (141,'d35337444d705541e0920ab01288fc411ed1c9c9e3826e4b9314b5a1e4affb22'),
-(142,'b65faa7c065108332c923964d762b06f8ca55a11376acec87fef1a0b55d625c7')
+(142,'b65faa7c065108332c923964d762b06f8ca55a11376acec87fef1a0b55d625c7'),
+-- v1.2.28 · C1 (MOD-UGC-02) · conserva el 142 i afig el complet exacte 143 amb 20261128030000 (Safata de moderació,
+-- només lectura, NO aplicada: l'aplica el Mestre); un canvi de bytes obliga a recalcular el 143.
+(143,'f8268433a269e93abb46056238929b0cd5a02c71ed9d543f27c0d40f7ef9ce04')
 -- POSSE_MIGRATION_PINS_END
  ) expected(migrations,sha256)
  CROSS JOIN(SELECT count(*) migrations,encode(pg_catalog.sha256(convert_to(coalesce(string_agg(version||E'\t'||file||E'\t'||sha256,E'\n' ORDER BY version COLLATE "C"),''),'UTF8')),'hex') sha256 FROM node0.schema_migrations) actual

@@ -111,6 +111,8 @@ test('la taula canònica es llig sencera i cada estat és reconegut', () => {
   // C27-6 és una proposta provada només en local, fora dels rebuts històrics de producció.
   const FILA_C276 = [141, '20261126234500', '20261126234500_c276_capcalera_client_no_verificada.sql'];
   const FILES_V1227 = [[142, '20261127010000', '20261127010000_v1227_lssi_baixa_i_fil_retirat.sql']];
+  // v1.2.28 · C1 (MOD-UGC-02) · La 143, la Safata de moderació, NO aplicada: fora del rebut històric i nomenada.
+  const FILES_V1228 = [[143, '20261128030000', '20261128030000_v1228_llista_denuncies_moderacio.sql']];
   // v1.2.24 · F-03 · Rebut 261125_0039: la nit del 24 al 25-11-2026, amb els bytes de 840c31d33, s'apliquen a Producció
   // la 133, la 134 i la 136; les guardes de la 132 i la 135 les refusen sense canvis, i continuen NO aplicades.
   const APLICADES_V1224 = [PROPOSTES_C1_C12[1], FILA_V1224, FILA_R3287];
@@ -118,7 +120,7 @@ test('la taula canònica es llig sencera i cada estat és reconegut', () => {
     [...PROPOSTES_C1_C12[0], /ERROR 55000 `r3252_fk_constraint_drift`.{0,20}87 de 88 FK casen.{0,10} falta `public\.app_content_historial`, que crea `2610101900`, NO aplicada per decisió del Mestre/],
     [...PROPOSTES_C1_C12[2], /ERROR 55000 `r3272_hygiene_function_drift`.{0,20}3 de 4 funcions casen; `private\.trigger_rate_limit_xat\(\)` té el cos de 2609080200\/R22\.0 i la migració espera el de R22\.3, `20261114000200`, NO aplicada per decisió del Mestre/]
   ];
-  const historic = taula.filter(f => !['20261119143000', '20261121090000', FILA_V1224[1], FILA_R3287[1], FILA_C276[1], ...FILES_V1227.map(([, versio]) => versio), ...FILES_V1225.map(([, versio]) => versio), ...FILES_V1226.map(([, versio]) => versio), ...R3242.map(([, versio]) => versio), ...KITS_RECONCILIATS.map(([, versio]) => versio), ...PROPOSTES_C1_C12.map(([, versio]) => versio)].includes(f.versio));
+  const historic = taula.filter(f => !['20261119143000', '20261121090000', FILA_V1224[1], FILA_R3287[1], FILA_C276[1], ...FILES_V1227.map(([, versio]) => versio), ...FILES_V1228.map(([, versio]) => versio), ...FILES_V1225.map(([, versio]) => versio), ...FILES_V1226.map(([, versio]) => versio), ...R3242.map(([, versio]) => versio), ...KITS_RECONCILIATS.map(([, versio]) => versio), ...PROPOSTES_C1_C12.map(([, versio]) => versio)].includes(f.versio));
   assert.equal(historic.length, 124);
   assert.equal(createHash('sha256').update(JSON.stringify(historic.map(({ ordre, versio, fitxer, estat }) => ({ ordre, versio, fitxer, estat })))).digest('hex'),
     'bdda6ff119c42476c82de334a9788b18f2e8d87660d913f5a90bf876f209e096');
@@ -153,7 +155,7 @@ test('la taula canònica es llig sencera i cada estat és reconegut', () => {
     assert.match(fila(versio).estat, /^Aplicada a producció la nit del 23 al 24-11-2026 .*12d34bc46.*REBUT_SUPABASE_PRODUCCIO_V1223_T2_SONDES_VERDES\.json/, versio);
   }
   assert.deepEqual(taula.filter(f => f.ordre >= 132).map(({ ordre, versio, fitxer }) => [ordre, versio, fitxer]),
-    [...PROPOSTES_C1_C12.slice(0, 2), FILA_V1224, PROPOSTES_C1_C12[2], FILA_R3287, ...FILES_V1225, ...FILES_V1226, FILA_C276, ...FILES_V1227], 'cap proposta nova es pot absorbir automàticament dins de l’històric');
+    [...PROPOSTES_C1_C12.slice(0, 2), FILA_V1224, PROPOSTES_C1_C12[2], FILA_R3287, ...FILES_V1225, ...FILES_V1226, FILA_C276, ...FILES_V1227, ...FILES_V1228], 'cap proposta nova es pot absorbir automàticament dins de l’històric');
   // v1.2.25 · Costura 1 · Cada fila nova dona una lectura de verificació.
   // v1.2.26 · Opció A (T3) · Aplicades a Producció el 26-11-2026 amb el rebut 261126_1845: la fila i la vinyeta ho diuen.
   for (const [ordre, versio, fitxer] of FILES_V1225) {
@@ -199,6 +201,15 @@ test('la taula canònica es llig sencera i cada estat és reconegut', () => {
     assert.doesNotMatch(fila(versio).estat, /NO aplicada/, versio);
     assert.match(vinyeta(versio), /\*\*aplicada a Producció\*\* el 28-11-2026 \(15:00–15:41 CET; v1\.2\.27, fitxers de `r27-fusio` `1e303a4f7`, `261128_1541_rebut_sql_produccio_v1227\.json`; sonda posterior: cossos `bae47bf6…` i `96217b1e…`\)/, versio);
     assert.doesNotMatch(vinyeta(versio), /NO aplicada: l'aplica el Mestre/, versio);
+    assert.ok(vinyeta(versio), `${versio} sense vinyeta`);
+    for (const dep of vinyeta(versio).matchAll(/`(\d{10}|\d{14})`/g)) assert.ok(taula.some((f) => f.versio === dep[1]), `${versio} cita ${dep[1]}, sense fila`);
+  }
+  // v1.2.28 · C1 · La 143 és declarada i NO aplicada: l'aplica el Mestre. Té vinyeta i les dependències que cita són files reals.
+  for (const [ordre, versio, fitxer] of FILES_V1228) {
+    assert.equal(fila(versio).ordre, ordre, versio);
+    assert.equal(fila(versio).fitxer, fitxer, versio);
+    assert.equal(declarat.get(versio), 'declarada_no_aplicada', versio);
+    assert.match(fila(versio).estat, /^\*\*NO aplicada: l'aplica el Mestre\*\*/, versio);
     assert.ok(vinyeta(versio), `${versio} sense vinyeta`);
     for (const dep of vinyeta(versio).matchAll(/`(\d{10}|\d{14})`/g)) assert.ok(taula.some((f) => f.versio === dep[1]), `${versio} cita ${dep[1]}, sense fila`);
   }

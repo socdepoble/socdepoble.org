@@ -95,12 +95,16 @@ test('R32.11 CAS general · native PostgreSQL independent sessions and transacti
     // C27-6 afig una sola font revisada; esta prova històrica continua instal·lant el tall 136.
     const C276 = ['20261126234500', '20261126234500_c276_capcalera_client_no_verificada.sql', 'ca9e0bbc71fc6c898ffc46b7a40697878a5c5b627e0c97222fa2c5905a5aaca6'];
     const CL27 = ['20261127010000', '20261127010000_v1227_lssi_baixa_i_fil_retirat.sql', '1adffc39c9c503832344c965ad44adebe3fbbc5fa18ed52f5d5abc8220bd9bb3'];
-    const NOVES = [...NOVES_V1225, ...NOVES_V1226, C276[0], CL27[0]];
+    // v1.2.28 · C1 (MOD-UGC-02) · 20261128030000 (Safata de moderació, només lectura) tampoc no és aplicada: el catàleg
+    // real és el 136 més eixes set, nomenades una a una.
+    const V1228 = ['20261128030000', '20261128030000_v1228_llista_denuncies_moderacio.sql', 'a67305da98c8d9756660e88ca416d4113afb9dfc11c72998b88c85c9845c044a'];
+    const NOVES = [...NOVES_V1225, ...NOVES_V1226, C276[0], CL27[0], V1228[0]];
     const plaReal = creaPlaMigracions(), hydration = await preparaHidratacio();
     const empremta = rows => sha256([...rows].sort((a, b) => Buffer.compare(Buffer.from(a.version), Buffer.from(b.version)))
       .map(({ version, file, sha256: hash }) => `${version}\t${file}\t${hash}`).join('\n'));
-    assert.equal(plaReal.migrations.length, 136 + NOVES.length, 'cataleg142_incomplet');
-    assert.equal(empremta(plaReal.migrations), 'b65faa7c065108332c923964d762b06f8ca55a11376acec87fef1a0b55d625c7', 'cataleg142_fonts_drift');
+    assert.equal(plaReal.migrations.length, 136 + NOVES.length, 'cataleg143_incomplet');
+    assert.equal(empremta(plaReal.migrations), 'f8268433a269e93abb46056238929b0cd5a02c71ed9d543f27c0d40f7ef9ce04', 'cataleg143_fonts_drift');
+    assert.deepEqual(plaReal.migrations.filter(row => row.version === V1228[0]).map(({ version, file, sha256: hash }) => [version, file, hash]), [V1228], 'cataleg143_v1228_drift');
     assert.deepEqual(plaReal.migrations.filter(row => row.version === C276[0]).map(({ version, file, sha256: hash }) => [version, file, hash]), [C276], 'cataleg142_c276_drift');
     assert.deepEqual(plaReal.migrations.filter(row => row.version === CL27[0]).map(({ version, file, sha256: hash }) => [version, file, hash]), [CL27], 'cataleg142_cl27_drift');
     for (const version of NOVES) assert.ok(plaReal.migrations.some(row => row.version === version), `cataleg_noves_absent:${version}`);

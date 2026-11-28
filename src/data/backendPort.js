@@ -524,3 +524,7 @@ export const bescanviaCodiOAuth = protocolPublicPort.bescanviaCodiOAuth;
 
 /* CX-2 · Capacitat opcional afegida sense moure cap ordinal anterior. */
 export const listPublicProfiles = metodesDelContracte[192];
+/* v1.2.28 · C1 (MOD-UGC-02) · La Safata de moderació (capacitat 'denunciesModeracio'): només lectura i opcional.
+   La interfície pregunta abans amb teCapacitat i, sense ella, ho diu sense cridar res.
+   Integració v1.2.28 · Va després de perfilsPublics (C3/CX-2, 192): índex 193, sense moure cap ordinal anterior. */
+export const llistaDenunciesModeracio = metodesDelContracte[193];

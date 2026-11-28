@@ -344,7 +344,8 @@
     "tests/wiki-skills-publicacio-v1226.test.mjs",
     "tests/c276-csp-produccio.test.mjs",
     "tests/c276-seguretat-sql-pglite.test.mjs",
-    "tests/c276-sql34-adversarial.test.mjs"
+    "tests/c276-sql34-adversarial.test.mjs",
+    "tests/v1228-llista-denuncies-moderacio-pglite.test.mjs"
   ],
   "files": [
     {
@@ -2987,6 +2988,11 @@
       "path": "tests/c276-sql34-adversarial.test.mjs",
       "suite": "primary",
       "reason": "C27-6: regressió determinista de seguretat de producció i PostgreSQL real local, sense omissions."
+    },
+    {
+      "path": "tests/v1228-llista-denuncies-moderacio-pglite.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.28 C1 (MOD-UGC-02) · migració 143 en PGlite real: llista_denuncies_moderacio només per a la superadmin AAL2 (també amb el cos de Producció d'es_superadmin), frontera LSSI per visibility, DTO sense denunciant ni IP, només lectura, guarda de dependències i reaplicació; llig SDP_PGLITE_MODULE; cap certificat de Producció."
     }
   ]
 }
