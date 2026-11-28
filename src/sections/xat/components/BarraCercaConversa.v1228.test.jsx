@@ -44,6 +44,20 @@ describe('v1.2.28 · cerca dins de la conversa estable', () => {
     expect(ves.mock.calls.length).toBe(crides);
   });
 
+  /* Gauntlet v1.2.28 · Cada tecla tornava el cursor a null; si la tecla nova deixava el mateix primer resultat,
+     l'efecte no el tornava a fixar i la primera coincidència nova feia saltar la conversa. */
+  test('després de diverses tecles, una coincidència nova tampoc no fa saltar la conversa', () => {
+    const ves = vi.fn();
+    const vista = pinta(msgs, ves);
+    fireEvent.change(camp(), { target: { value: 'aigu' } });
+    fireEvent.change(camp(), { target: { value: 'aigua' } });
+    expect(ves).toHaveBeenCalledTimes(1);
+    expect(ves.mock.calls[0][0]).toBe('3');
+    vista.rerender(<BarraCercaConversa id="cerca" missatges={[...msgs, { id: '5', seq: 5, text: 'Més aigua, per favor' }]} onVesAlMissatge={ves} />);
+    expect(ves).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('2 de 3')).toBeTruthy();
+  });
+
   test('Enter des del camp salta sense enfocar la bombolla; els botons sí que l’enfoquen', () => {
     const ves = vi.fn();
     pinta(msgs, ves);

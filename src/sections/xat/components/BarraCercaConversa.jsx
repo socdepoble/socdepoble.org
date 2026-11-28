@@ -91,16 +91,20 @@ export default function BarraCercaConversa({
   const enfocaSaltRef = useRef(false);
   const ultimSaltRef = useRef(null);
 
-  /* Només salta quan canvia el missatge triat; el primer queda fixat com a cursor. */
+  /* Només salta quan canvia el missatge triat; el primer queda fixat com a cursor. Gauntlet v1.2.28 · També quan una
+     tecla nova deixa el mateix primer resultat (el cursor tornava a null i la primera coincidència nova feia saltar). */
   useEffect(() => {
     if (objectiu == null) { ultimSaltRef.current = null; return; }
-    if (ultimSaltRef.current === objectiu) return;
+    if (ultimSaltRef.current === objectiu) {
+      if (idActiu == null) setIdActiu(objectiu);
+      return;
+    }
     ultimSaltRef.current = objectiu;
     const enfoca = enfocaSaltRef.current;
     enfocaSaltRef.current = false;
     onVesAlMissatge(objectiu, { enfoca });
     setIdActiu(objectiu);
-  }, [objectiu, onVesAlMissatge]);
+  }, [objectiu, idActiu, onVesAlMissatge]);
 
   /* Els botons ↑/↓ porten el focus a la bombolla; Enter des del camp el deixa al camp (enfoca: false). */
   const ves = (pas, enfoca) => {
