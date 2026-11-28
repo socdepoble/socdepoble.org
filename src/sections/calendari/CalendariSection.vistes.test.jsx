@@ -334,7 +334,9 @@ test('un acte amb una recurrència que no es pinta: fora de la graella, a la lli
    la pastilla porta al mes de la targeta sense eixir de les vistes, amb
    replace. P6 (261003) · Sense ?vista= (la vista Mes), també. */
 test('la pastilla d’una targeta de davall porta a la vista Mes del seu mes, també des de l’agenda i sense ?vista=', () => {
-  const pastilla = () => screen.getAllByRole('button', { name: (nom) => nom.endsWith(ACCIO_PASTILLA_CALENDARI) })[0];
+  /* Gauntlet v1.2.28 · La barra taronja de /calendari porta ara la seua píndola (IDEA-395): la de davall és la d'una targeta. */
+  const pastilla = () => screen.getAllByRole('button', { name: (nom) => nom.endsWith(ACCIO_PASTILLA_CALENDARI) })
+    .filter((boto) => !boto.closest('section.bar-orange'))[0];
   pinta('vista=mes&mes=2026-10');
   act(() => pastilla().click());
   expect(onSoc()).toBe('/calendari?vista=mes&mes=2026-10');

@@ -238,7 +238,9 @@ async function recorre(context, { vistes = true } = {}) {
   await recorreNavegacio(context);
   await clica(primerDia(), `${context} · un dia`);
   await clica(primerDia(), `${context} · el dia de nou`);
-  await clica(screen.queryAllByRole('button', { name: (nom) => nom.endsWith(ACCIO_PASTILLA_CALENDARI) })[0], `${context} · pastilla`);
+  /* Gauntlet v1.2.28 · La de la primera targeta, no la píndola de la barra taronja (IDEA-395). */
+  await clica(screen.queryAllByRole('button', { name: (nom) => nom.endsWith(ACCIO_PASTILLA_CALENDARI) })
+    .filter((boto) => !boto.closest('section.bar-orange'))[0], `${context} · pastilla`);
   await clica(screen.queryByRole('button', { name: 'Torna a provar' }), `${context} · torna a provar`);
   const selector = vistes ? screen.queryByRole('group', { name: 'Vista' }) : null;
   const opcions = selector ? within(selector).getAllByRole('button').map((boto) => boto.textContent) : [];

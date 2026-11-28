@@ -384,11 +384,12 @@ export default function CalendariSection() {
   return (
     <ContentProvider initialConfig={config}>
       {/* v1.2.28 · C3 (IDEA-395, Llei Fractal) · A la barra taronja, la data real de l'última publicació del
-          calendari: un acte compta per la seua publicació, mai pel dia en què se celebra (dataUltimaPublicacio). */}
+          calendari: un acte compta per la seua publicació, mai pel dia en què se celebra (dataUltimaPublicacio).
+          Gauntlet v1.2.28 · Les targetes (`item`), no els embolcalls d'entradaDeLaTargeta, que no porten cap data. */}
       <UniversalPage
         layout="contained"
         objecte={paginaCalendari}
-        {...dataUltimaPublicacio(targetes)}
+        {...dataUltimaPublicacio(targetes.map((entrada) => entrada.item).filter(Boolean))}
         traduccio={traduible}
         accioPrincipal={<PortaDePagina porta={portaPublicar} />}
       >

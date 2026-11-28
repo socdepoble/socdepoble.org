@@ -642,3 +642,22 @@ test('IDEA-352 · la capçalera de taulell de /calendari porta el logotip oficia
   expect(document.querySelectorAll('header.page-title img.page-title-logo').length).toBe(2);
   expect(screen.getByRole('link', { name: 'Publicar un esdeveniment' })).toBeTruthy();
 });
+
+/* Gauntlet v1.2.28 (IDEA-395, Llei Fractal) · /calendari passava a dataUltimaPublicacio els embolcalls d'entradaDeLaTargeta
+   (clau, item, acte…), que no porten cap data: la barra taronja eixia sempre sense píndola. Ara compta les targetes, i un
+   acte per la seua publicació, mai pel dia en què se celebra. */
+test('IDEA-395 · la barra taronja de /calendari porta la data real de l’última publicació, no la de la celebració', async () => {
+  const { dataUltimaPublicacio } = await import('../../components/universal/dataUltimaPublicacio.js');
+  const CONCERT_DE_MARC = { id: 'concert-marc', type: 'event', title: 'Concert de primavera', date: '2027-03-01', publish_date: '2026-11-20T09:00:00.000Z' };
+  const PUBLICACIO = { id: 'pub-25', type: 'feed', title: 'Crònica de la fira', created_at: '2026-11-25T10:00:00.000Z' };
+  mocks.mur = { ...mocks.mur, sortedEvents: [CONCERT_DE_MARC], sortedFeedPosts: [PUBLICACIO], sortedMarketItems: [] };
+  pinta();
+  const esperada = dataUltimaPublicacio([PUBLICACIO]);
+  const celebracio = dataUltimaPublicacio([{ date: '2027-03-01' }]);
+  expect(esperada.date).not.toBe('');
+  expect(celebracio.date).not.toBe('');
+  const pindola = document.querySelector('section.bar-orange .btn-date-time');
+  expect(pindola).not.toBeNull();
+  expect(pindola.textContent).toContain(esperada.date);
+  expect(pindola.textContent).not.toContain(celebracio.date);
+});
