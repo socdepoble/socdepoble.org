@@ -7,6 +7,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   avaluaCoherenciaEditorial,
+  rutaInternaValida,
+  rutesDeclaradesDelRouter,
   validaMapaCoherencia,
   xifresEscolesNode0,
 } from '../tooling/gates/tractor-coherencia-editorial-viva.mjs';
@@ -43,6 +45,21 @@ test('el repositori actual passa les 6 lleis CEV-1..CEV-6 sense cap infracció',
   assert.deepEqual(res.lleisVerdes, ['CEV-1', 'CEV-2', 'CEV-3', 'CEV-4', 'CEV-5', 'CEV-6']);
   assert.equal(res.resum.membresConsell, 12);
   assert.ok(res.resum.skillsActives >= 43);
+});
+
+test('CEV-5 coneix les rutes que App.jsx declara amb constants (/iaia, /socdepoble, /rentonar)', async () => {
+  const rutesApp = fs.readFileSync(path.join(ARREL, 'src/app/App.jsx'), 'utf8');
+  const navigation = await import('../src/config/navigation.js');
+  const ctx = { rutesApp, rutesDeclarades: rutesDeclaradesDelRouter(rutesApp, navigation), pageCopy: {}, arrel: ARREL };
+  for (const href of ['/iaia', '/iaia?item=x', '/socdepoble', '/rentonar', '/anima', '/el-meu-perfil']) {
+    assert.equal(rutaInternaValida(href, ctx), true, href);
+  }
+  // El text sol d'App.jsx no veu `path={RUTA_FITXA_IAIA.slice(1)}` ni el mapa de RUTES_CANONIQUES.
+  for (const href of ['/iaia', '/socdepoble']) {
+    assert.equal(rutaInternaValida(href, { rutesApp, pageCopy: {}, arrel: ARREL }), false, href);
+  }
+  // Una ruta que cap declaració munta continua roja.
+  assert.equal(rutaInternaValida('/ruta-fantasma-cev5', ctx), false);
 });
 
 test('CEV-6 detecta un canvi de codi orfe de revisió editorial i el bloqueja amb --strict-propagation', async () => {

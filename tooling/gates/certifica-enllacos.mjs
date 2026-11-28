@@ -40,8 +40,8 @@ import { arrelSegura, esMain } from '../lib/arrel.mjs';
 const ARREL_PER_DEFECTE = arrelSegura();
 const HOSTS_PROPIS = new Set(['socdepoble.org', 'www.socdepoble.org', 'localhost', '127.0.0.1']);
 
-/** Llig les declaracions JSX reals, mai una allowlist mantinguda a mà. */
-function rutesDelRouter(text, constants) {
+/** Llig les declaracions JSX reals, mai una allowlist mantinguda a mà. També la usa CEV-5 (tractor-coherencia-editorial-viva.mjs). */
+export function rutesDelRouter(text, constants) {
   const fixes=new Set(), dinamiques=[], comodins=[];
   const expressio=n=>{
     if(n?.type==='StringLiteral')return n.value;

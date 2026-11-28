@@ -44,6 +44,7 @@ import { SKILLS_OUT } from '../wiki/lib/public-skills.mjs';
 import { parseFrontmatter } from '../wiki/lib/frontmatter.mjs';
 import { publicWikiFiles, readPublicWikiFile, publicMetadata, publicWikiFlags } from '../wiki/lib/publication-policy.mjs';
 import { policiaVocabulari } from './policia-vocabulari.mjs';
+import { rutesDelRouter } from './certifica-enllacos.mjs';
 
 /* v1.2.26 (IDEA-364) · public/md/skills, la subcarpeta de la projecció de skills. */
 const SUBCARPETA_SKILLS = path.posix.relative(CARPETA_MD, SKILLS_OUT);
@@ -258,7 +259,16 @@ export function esborranysPublicsDeLaWiki(arrel) {
   return eixida.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
-function rutaInternaValida(href, { rutesApp, pageCopy, arrel }) {
+/**
+ * v1.2.28 (C2 Gauntlet) · Les rutes que App.jsx declara amb una constant (`path={RUTA_FITXA_IAIA.slice(1)}`
+ * i el mapa de RUTES_CANONIQUES) no hi són com a literal `path="…"`: el text no les veu. Les llig el mateix
+ * lector AST que la porta d'enllaços (certifica-enllacos.mjs), amb les constants de navigation.js.
+ */
+export function rutesDeclaradesDelRouter(rutesApp, navigation) {
+  return new Set([...rutesDelRouter(rutesApp, navigation).fixes, ...Object.values(navigation.RUTES_CANONIQUES ?? {})]);
+}
+
+export function rutaInternaValida(href, { rutesApp, rutesDeclarades = new Set(), pageCopy, arrel }) {
   const cami = href.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
   if (cami === '/') return true;
   if (fs.existsSync(path.join(arrel, 'public', cami.slice(1)))) return true;
@@ -269,6 +279,9 @@ function rutaInternaValida(href, { rutesApp, pageCopy, arrel }) {
   }
   const primer = cami.slice(1).split('/')[0];
   if (!primer) return true;
+  for (const ruta of rutesDeclarades) {
+    if (ruta === `/${primer}` || ruta.startsWith(`/${primer}/`)) return true;
+  }
   return new RegExp(`path="/?${primer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:/[^"]*|\\*)?"`).test(rutesApp);
 }
 
@@ -547,6 +560,13 @@ export async function avaluaCoherenciaEditorial({
 
   // ── CEV-5 · Paritat 5 llengües i rutes internes vives ──
   const rutesApp = fs.readFileSync(R('src/app/App.jsx'), 'utf8');
+  let rutesDeclarades = new Set();
+  try {
+    const navigation = await import(pathToFileURL(R('src/config/navigation.js')).href + bust);
+    rutesDeclarades = rutesDeclaradesDelRouter(rutesApp, navigation);
+  } catch (err) {
+    falla('CEV-5', 'src/app/App.jsx', `Les rutes declarades amb constants no es poden llegir: ${err.message}`);
+  }
   for (const clau of mapa.paginesMultilingues || []) {
     const base = PAGE_COPY[clau];
     if (!base) {
@@ -575,7 +595,7 @@ export async function avaluaCoherenciaEditorial({
       const html = String(loc?.html || '');
       for (const m of html.matchAll(/\bhref="(\/[^"]*)"/g)) {
         const href = m[1];
-        if (!rutaInternaValida(href, { rutesApp, pageCopy: PAGE_COPY, arrel })) {
+        if (!rutaInternaValida(href, { rutesApp, rutesDeclarades, pageCopy: PAGE_COPY, arrel })) {
           falla('CEV-5', `PAGE_COPY.${clau}.${lang}`, `Enllaç intern trencat o sense ruta declarada: ${href}`);
         }
       }
