@@ -236,8 +236,12 @@ const DIFERITS = [
   'src/data/patrimoni/queDinem.js', 'src/data/menjarIBeure/alergensQueDinem.js',
   'src/sections/patrimoni/ReceptesQueDinemSection.jsx', 'src/sections/patrimoni/ReceptaDetailSection.jsx',
   'src/sections/patrimoni/cercaReceptes.js', 'src/sections/patrimoni/CreditsQueDinem.jsx', 'src/sections/text/pageContent.patrimoniR14.js',
-  /* v1.2.28 · C6 (IDEA-410/411) · La capa de paràgrafs i negretes de l'Elaboració viatja amb la recepta. */
+  /* v1.2.28 · C6 (IDEA-410/411) · La capa de paràgrafs i negretes de l'Elaboració viatja amb la recepta; l'escandall
+     automàtic, el catàleg de referència del Rebost i el preu propi viatgen amb el motor (tros diferit de la Nevera). */
   'src/data/patrimoni/queDinemEditorial.js',
+  'src/data/menjarIBeure/rebostReferencia.generated.js', 'src/data/menjarIBeure/rebostReferencia.js',
+  'src/data/menjarIBeure/escandallAutomatic.js', 'src/data/menjarIBeure/preusPropisRebost.js',
+  'src/sections/patrimoni/EscandallAutomaticRecepta.jsx', 'src/sections/patrimoni/MotorHoritzontalRecepta.jsx',
   /* Onada R30.2 · Oxigen del paquet de WordPress: la biblioteca d'IndexedDB de carpetes locals
      i la llavor de mitjans (mediaContent.js → poblesAplecViquipedia.js) es carreguen amb import(). */
   'src/sections/multimedia/bibliotecaCarpetesLocals.js',
