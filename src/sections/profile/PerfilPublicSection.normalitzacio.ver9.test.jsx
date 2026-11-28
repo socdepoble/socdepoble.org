@@ -126,8 +126,11 @@ describe('VER-9 · Onada 2.2 · PerfilPublicSection normalitza amb replace', () 
     expect(mocks.navigate).toHaveBeenCalledTimes(1);
   });
 
+  /* Gauntlet v1.2.28 · Una adreça de dos trams d'una família d'àlies, que sense la guarda `id == null` sí que
+     saltaria (a /empresa/socdepoble): amb '/socdepoble' (un sol tram) rutaDeNormalitzacio ja tornava null i
+     la prova no vigilava res. Comprovat: sense la guarda, esta prova és roja. */
   test('una ruta neta (`id` fix) no salta mai, encara que l’adreça siga una altra', async () => {
-    Object.assign(mocks, { id: undefined, pathname: '/socdepoble' });
+    Object.assign(mocks, { id: undefined, pathname: '/entitats/socdepoble' });
     mocks.load.mockResolvedValue({ ...BASE, tipus: 'entitat', id: '66666666-6666-4666-8666-666666666666', slug: 'socdepoble', nom: 'Sóc de Poble' });
     render(<PerfilPublicSection id="socdepoble" />);
     await screen.findByRole('heading', { level: 1, name: 'Sóc de Poble' });
