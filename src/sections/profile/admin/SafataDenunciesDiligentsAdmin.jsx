@@ -7,7 +7,7 @@
  * i protecció idempotent contra doble enviament amb operacioId UUID estable.
  */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Alerta, Boto, Insignia } from '../../../components/PedraSeca/index.js';
+import { Alerta, Boto, Insignia, PillToggle } from '../../../components/PedraSeca/index.js';
 import { useUIStateOpcional } from '../../../app/contexts/UIContext.jsx';
 import { adoptaFullDiferit, useFullDiferit } from '../../../config/fullDiferit.js';
 import cssDenunciesLssi from '../../../css/diferit-denuncies-lssi.css?inline';
@@ -24,6 +24,8 @@ import {
   textosSafataLssi
 } from './i18nSafataDenunciesDiligents.js';
 import cssAdminTaxonomia from '../../../css/diferit-admin-taxonomia.css?inline';
+import { SafataDenunciesModeracio } from './SafataDenunciesModeracio.jsx';
+import { textosSafataModeracio } from './i18nSafataDenunciesModeracio.js';
 
 /* v1.2.18 · Sostre d'arrencada (Gauntlet R1, L5-01) · Els fills .sdp-admin-taxonomia__* viatgen en un full diferit:
    cada etiqueta que en porta una classe l'adopta abans de pintar amb este ref estable (clau literal per a la
@@ -37,10 +39,13 @@ function etiquetaFiltre(filtre, tx) {
   return tx.filtreDesestimada;
 }
 
+/* v1.2.28 · C1 (MOD-UGC-02) · Dues pestanyes: el contingut públic (LSSI, la de sempre) i «Missatges i perfils»
+   (SafataDenunciesModeracio), les denúncies que la LSSI no veu. `portModeracio` és el port de la segona (proves). */
 export function SafataDenunciesDiligentsAdmin({
   idioma,
   config = null,
-  port = null
+  port = null,
+  portModeracio = null
 }) {
   const arrelRef = useRef(null);
   useFullDiferit(arrelRef, 'denuncies-lssi', cssDenunciesLssi);
@@ -48,7 +53,9 @@ export function SafataDenunciesDiligentsAdmin({
   const llengua = idioma || ui?.llenguaDelText || ui?.language || 'ca';
   const configEfectiva = config ?? ui?.externalConfig ?? null;
   const tx = textosSafataLssi(llengua);
+  const txm = textosSafataModeracio(llengua);
   const baseId = useId();
+  const [pestanya, setPestanya] = useState('lssi');
 
   const [filtre, setFiltre] = useState('pendent');
   const [carregant, setCarregant] = useState(true);
@@ -160,9 +167,18 @@ export function SafataDenunciesDiligentsAdmin({
     <article
       ref={arrelRef}
       className="sdp-admin-taxonomia sdp-safata-lssi"
-      aria-label={tx.titolPanell}
+      aria-label={pestanya === 'lssi' ? tx.titolPanell : txm.titolPanell}
       data-testid="safata-denuncies-diligents-admin"
     >
+      <PillToggle
+        etiqueta={txm.pestanyesAria}
+        opcions={[{ valor: 'lssi', text: txm.pestanyaLssi }, { valor: 'moderacio', text: txm.pestanyaModeracio }]}
+        valor={pestanya}
+        onCanvi={setPestanya}
+      />
+      {pestanya === 'moderacio' ? (
+        <SafataDenunciesModeracio idioma={llengua} config={configEfectiva} port={portModeracio} />
+      ) : (<>
       <header ref={adoptaEstilsAdminTaxonomia} className="sdp-admin-taxonomia__header">
         <div ref={adoptaEstilsAdminTaxonomia} className="sdp-admin-taxonomia__badges">
           <Insignia to="primari">{tx.insigniaProtocol}</Insignia>
@@ -366,6 +382,7 @@ export function SafataDenunciesDiligentsAdmin({
           </div>
         ) : null}
       </section>
+      </>)}
     </article>
   );
 }
