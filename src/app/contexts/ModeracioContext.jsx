@@ -75,6 +75,7 @@ import { CODI_MODERACIO, VERSIO_NORMES_CONVIVENCIA, errorDeModeracio } from '../
 import { getDefaultUserId } from '../../data/identitat.js';
 import { backendScope, normalizeBackendConfig } from '../../config/backendConfig.js';
 import { delVal, getVal, setVal } from '../../config/storage.js';
+import { desaBloquejosAlDispositiu, llegeixBloquejosAlDispositiu } from '../../config/bloquejosAlDispositiu.js';
 import {
   TIPUS_BLOQUEIG_PUBLICACIO, afigAlCanvi, canviBuit, clauDeBloqueig, elementBloquejat, firmaDeClaus, fotoDelCanvi, fusionaBloquejos,
   llevaDelCanvi, objectiuDeContrapart, objectiuDeMissatge, objectiuDeTargeta, omple, revertix
@@ -185,7 +186,21 @@ export function ProveidorModeracio({ config, children, Dialegs = null }) {
   const vigents = canvis.ambit === ambit ? canvis : null;
   const servidor = recurs.status === 'ready' ? recurs.payload : null;
   const mapa = fusionaBloquejos(servidor, vigents ?? canviBuit(ambit));
-  const firma = firmaDeClaus(mapa.keys());
+  /* v1.2.28 · C1 (MOD-UGC-01) · Fins que arriba la llista del servidor (en
+     fred, o si falla), falla TANCAT per a les claus que este dispositiu ja
+     sap confirmades (config/bloquejosAlDispositiu.js: només en remot amb
+     sessió, només les claus, esborrades en eixir), menys les desbloquejades
+     ara. Es lligen en el MATEIX pintat de l'àmbit: cap parpelleig. */
+  const alDispositiu = modeDades === 'remote' && Boolean(usuariId);
+  const coneguts = useMemo(() => (alDispositiu ? llegeixBloquejosAlDispositiu(ambit) : CAP), [alDispositiu, ambit]);
+  const provisionals = servidor || !coneguts.length ? null : coneguts.filter((k) => !vigents?.llevats.has(k));
+  const firma = firmaDeClaus(provisionals ? new Set([...mapa.keys(), ...provisionals]) : mapa.keys());
+  /* El que val ara es desa (només si canvia). Sense la migració, el bloqueig
+     és de la sessió (l'avís ho diu) i no es desa. */
+  const sensePersistencia = recurs.error?.code === CODI_MODERACIO.NO_DISPONIBLE;
+  useEffect(() => {
+    if (alDispositiu && !sensePersistencia) desaBloquejosAlDispositiu(ambit, firma ? firma.split('\n') : CAP);
+  }, [alDispositiu, sensePersistencia, ambit, firma]);
   const firmaLlista = [...mapa.values()].map((b) => `${b.tipus}:${b.id}\t${b.nom ?? ''}\t${b.creatAl ?? ''}`).join('\n');
   const claus = useMemo(() => new Set(firma ? firma.split('\n') : []), [firma]);
   const autorPublic = tradueix(t, AVISOS_MODERACIO.autorPublic);
