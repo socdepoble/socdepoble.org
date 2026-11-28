@@ -159,6 +159,9 @@ test('sense la capacitat perfilsPublics, només les entitats i cap error ni cap 
   expect(m.persones).not.toHaveBeenCalled();
   expect(titols(container)).toEqual(['Oli de La Torre', 'Rentonar', 'Sóc de Poble', 'Ajuntament de Benilloba']);
   expect(screen.queryByRole('alert')).toBeNull();
+  /* Decisió D-C3-3 de l'integrador · El build sense VITE_SDP_DIRECTORI_PERSONES (adaptador Supabase sense
+     perfilsPublics) no mostra cap avís de persones a cada visita. */
+  expect(screen.queryByText('Ara mateix no es poden mostrar les persones del directori.')).toBeNull();
 });
 
 test('el filtre Persones, sense directori de persones, ho diu honestament; sense cap capacitat, el buit', async () => {

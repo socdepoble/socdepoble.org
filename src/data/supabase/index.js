@@ -200,5 +200,11 @@ async function delegaTaxonomia(nom, args, config = {}) {
 export const actualitzaTaxonomiaPagina = (idPagina, input, config) => delegaTaxonomia('actualitzaTaxonomiaPagina', [idPagina, input], config);
 export const lligTaxonomiaPagina = (idPagina, config) => delegaTaxonomia('lligTaxonomiaPagina', [idPagina], config);
 
-/* CX-2 · El directori consentit passa només per la RPC de columnes blanques. */
-export { listPublicProfiles } from './directoriPersones.js';
+/* CX-2 · El directori consentit passa només per la RPC de columnes blanques.
+   v1.2.28 · Integració C3 (decisió D-C3-3 de l'integrador) · La RPC directori_persones_publiques és del kit SQL CX-1
+   de Codex, que la producció encara NO té. Com xatCerca, l'adaptador només anuncia 'perfilsPublics' amb
+   VITE_SDP_DIRECTORI_PERSONES=1, que s'encén després d'aplicar CX-1; apagada, listPublicProfiles val undefined (el
+   port la tracta com a absent: teCapacitat fals, /perfil pinta només les entitats, cap POST que torne 404 ni cap
+   avís) i Rollup deixa fora directoriPersones.js. Encesa, és el contracte del kit CX-2 sense cap canvi. */
+import * as directoriPersonesAmbServidor from './directoriPersones.js';
+export const listPublicProfiles = import.meta.env.VITE_SDP_DIRECTORI_PERSONES === '1' ? directoriPersonesAmbServidor.listPublicProfiles : undefined;

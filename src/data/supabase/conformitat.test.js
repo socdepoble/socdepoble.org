@@ -25,6 +25,12 @@ vi.mock('../localNotes.js', async (original) => {
   return { ...real, localNotes: real.createLocalNotesAdapter(memoria) };
 });
 
+/* v1.2.28 · Integració C3 (decisió D-C3-3 de l'integrador) · L'adaptador només anuncia 'perfilsPublics' (CX-2) amb
+   VITE_SDP_DIRECTORI_PERSONES=1, el build de després d'aplicar el kit SQL CX-1. Esta passada certifica eixe build,
+   amb totes les garanties del kit de Codex (els tres casos en seed i en remote, i la crida anònima a la RPC de
+   columnes blanques). El build sense bandera el certifica directoriPersones.senseBandera.dc33.test.js. */
+vi.hoisted(() => { vi.stubEnv('VITE_SDP_DIRECTORI_PERSONES', '1'); });
+
 /* Auditoria 261007 (B) · La passada remota parla amb un doble del servidor:
    supabase-js (el client de les RPC i del canal del Xat) es canvia només
    mentre dura la passada; la resta del mòdul és el de producció. */

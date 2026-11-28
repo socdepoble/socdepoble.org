@@ -41,3 +41,14 @@ test('la cerca dins de la conversa només s’activa amb una declaració de desp
   }
   assert.equal(defineDeLesBanderes({ VITE_SDP_XAT_CERCA: '1' })['import.meta.env.VITE_SDP_XAT_CERCA'], '"1"');
 });
+
+/* v1.2.28 · Integració C3 (decisió D-C3-3) · El directori públic de persones (capacitat perfilsPublics, contracte
+   CX-2) depén de la RPC directori_persones_publiques del kit SQL CX-1, NO aplicada: apagada, Rollup deixa fora
+   src/data/supabase/directoriPersones.js i /perfil no fa cap POST que torne 404. */
+test('el directori de persones només s’activa amb una declaració de desplegament exacta', () => {
+  assert.ok(BANDERES_DE_CAPACITAT.includes('VITE_SDP_DIRECTORI_PERSONES'));
+  for (const valor of [undefined, '', 'true', ' 1', 'yes', '0']) {
+    assert.equal(defineDeLesBanderes({ VITE_SDP_DIRECTORI_PERSONES: valor })['import.meta.env.VITE_SDP_DIRECTORI_PERSONES'], '""');
+  }
+  assert.equal(defineDeLesBanderes({ VITE_SDP_DIRECTORI_PERSONES: '1' })['import.meta.env.VITE_SDP_DIRECTORI_PERSONES'], '"1"');
+});
