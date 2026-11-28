@@ -146,7 +146,7 @@ describe('l’adaptador local (conversesLocal)', () => {
       expect(absents).toEqual(CAPACITATS_NO_DECLARADES);
       /* v1.2.25 · Costures 8 i 9 · xatCerca (67a) la declara el local amb rebuig 'sense-capacitat'.
          v1.2.26 · C26-3 · taxonomiaPagines (68a) la declara el local (taxonomiaPaginesLocal.js): cap absència nova. */
-      expect(Object.keys(CAPACITATS)).toHaveLength(68);
+      expect(Object.keys(CAPACITATS)).toHaveLength(69);
     } finally {
       await a.destroy();
     }

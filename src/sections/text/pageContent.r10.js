@@ -1130,8 +1130,10 @@ const INVENTARI_CONTRACTE = Object.freeze({
      mètodes), porta dos casos més al kit: 255. Capacitats i mètodes ja es lligen del contracte; només esta xifra és
      literal, perquè la pàgina pública no importa el kit de proves.
      v1.2.26 · C26-1 #12 (IDEA-365, decisió D2 de l'integrador) · Un cas més del nucli: appendSectionSubmissionNetworkOnly
-     rebutja categoriesSistema buida sense publicar: 256. No és de cap capacitat absent: casosAbsents no canvia. */
-  casos: 256,
+     rebutja categoriesSistema buida sense publicar: 256. No és de cap capacitat absent: casosAbsents no canvia.
+     v1.2.28 · C3 + CX-2 (IDEA-403; arbitratge de l'integrador) · La 69a capacitat, perfilsPublics (listPublicProfiles,
+     contracte de Codex CX-2), porta tres casos més: 259. */
+  casos: 259,
   oferides: Object.keys(CAPACITATS).length - CAPACITATS_ABSENTS_LOCALS.length,
   casosAbsents: 48,
   absents: CAPACITATS_ABSENTS_LOCALS

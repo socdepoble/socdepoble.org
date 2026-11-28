@@ -429,6 +429,7 @@ function fetchDelServidor(entrada, opcions = {}) {
     },
     '/rest/v1/profiles': () => resposta(eq(p.get('id')) === PERSONA ? [{ id: PERSONA, full_name: 'Persona de conformitat', visibility: 'private' }] : []),
     '/rest/v1/rpc/list_my_organizations': () => resposta([]),
+    '/rest/v1/rpc/directori_persones_publiques': () => resposta([]),
     '/rest/v1/rpc/admin_list_users': () => resposta([{ id: PERSONA }]),
     '/rest/v1/rpc/admin_list_organizations': () => resposta([]),
     '/rest/v1/organization_claims': () => resposta([]),
@@ -533,7 +534,8 @@ describe('conformitat del port · Supabase en mode remote (Auditoria 261007 B)',
        co-publicació admet una consulta pública quan la sessió ja és tancada. */
     expect(estat.anonimes).toEqual([
       `GET /rest/v1/app_content?key=in.(feedPosts,events)&tenant_id=eq.${POBLE}`,
-      'POST /rest/v1/rpc/llig_publicadors_registrats?key=null&tenant_id=null'
+      'POST /rest/v1/rpc/llig_publicadors_registrats?key=null&tenant_id=null',
+      'POST /rest/v1/rpc/directori_persones_publiques?key=null&tenant_id=null'
     ]);
     expect(estat.canalsTancats).toEqual([`xat:f:${FIL}`]);
     // L'enviament idempotent: un sol missatge nou, amb l'id de la persona.

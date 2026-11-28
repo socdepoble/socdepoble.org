@@ -14,6 +14,7 @@
  * updateOrganization i updateAgent només desen si qui crida administra
  * l'organització o l'agent (en remot, la RLS). Totes les eixides són còpies.
  */
+import { capturaConsultaPerfilsPublics, paginaPerfilsBuida } from '../perfilsPublics.js';
 import { normalitzaUnicodeAmbLimit } from '../../utils/normalitzaUnicodeSegura.js';
 import {
   CODI_MODERACIO, LIMIT_DIRECTORI_ENTITATS, TIPUS_BLOQUEIG_PUBLICACIO, VERSIO_NORMES_CONVIVENCIA, autorDelContracte, comDelContracte,
@@ -151,6 +152,13 @@ export function creaComunitatLocal(e) {
       const ids = new Set(restaurades.map((fila) => String(fila.id)));
       const delPadro = perfils.listPublicOrganizations({ consulta, ...(poble ? { poble } : {}) }).filter((fila) => !ids.has(String(fila.id)));
       return e.copia([...delPadro, ...restaurades].sort(perNomIId).slice(0, limit));
+    },
+
+    /* CX-2 · El node local no té padró consentit autoritatiu; no publica
+       persones de demostració ni dades restaurades com a humans reals. */
+    async listPublicProfiles(opcions = {}) {
+      capturaConsultaPerfilsPublics(opcions);
+      return paginaPerfilsBuida();
     },
 
     async loadPerfilPublic(idOSlug) {

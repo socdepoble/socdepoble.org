@@ -95,9 +95,9 @@ const importsDe = (font) => [
 ];
 
 describe('el kit és pur i parla del contracte', () => {
-  test('només importa ../contracte.js', () => {
+  test('només importa els dos contractes purs', () => {
     const font = readFileSync(resolve(process.cwd(), 'src/data/conformitat/kit.js'), 'utf8');
-    expect(importsDe(font)).toEqual(['../contracte.js']);
+    expect(importsDe(font)).toEqual(['../perfilsPublics.js', '../contracte.js']);
     expect(font).not.toMatch(/import\s*\(/);
   });
 
@@ -853,10 +853,10 @@ describe('FEDI-17 · 120 operacions i refutacions semàntiques', () => {
 
   /* R32.5 · moderacioLssi hi afig una capacitat i tres mètodes opcionals. */
   /* v1.2.25 · Costures 8 i 9 · xatCerca hi afig la 67a capacitat i tres mètodes opcionals (155 → 158), amb un cas cada un. */
-  test('cens exacte del contracte, 32 obligatòries i 160 opcionals; cap nom sense cas', () => {
+  test('cens exacte del contracte, 32 obligatòries i 161 opcionals; cap nom sense cas', () => {
     expect(CONTRACTE_NUCLI).toHaveLength(32);
-    expect(Object.keys(CAPACITATS)).toHaveLength(68);
-    expect(Object.values(CAPACITATS).flat()).toHaveLength(160);
+    expect(Object.keys(CAPACITATS)).toHaveLength(69);
+    expect(Object.values(CAPACITATS).flat()).toHaveLength(161);
     expect(new Set(CASOS.map(c => c.metode))).toEqual(new Set([...CONTRACTE_NUCLI, ...Object.values(CAPACITATS).flat()]));
     expect(metodesSenseCas()).toEqual([]);
   });

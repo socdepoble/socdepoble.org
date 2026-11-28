@@ -84,7 +84,7 @@ describe('opcions de la factoria', () => {
        i el node local les deixa a posta entre les absències, a continuació de xatAccionsMissatge. */
     /* v1.2.25 · Costures 8 i 9 · xatCerca (67a) la declara el local amb rebuig 'sense-capacitat': no és cap absència.
        v1.2.26 · C26-3 · taxonomiaPagines (68a) la declara el local (taxonomiaPaginesLocal.js): tampoc no és cap absència. */
-    expect(Object.keys(CAPACITATS)).toHaveLength(68);
+    expect(Object.keys(CAPACITATS)).toHaveLength(69);
     expect(CAPACITATS_NO_DECLARADES).toEqual(['protocolPublic','transportOAuth','ackCrdtRural','denunciesDiligents','revocacioPublicacions','administracioSessions','curadoriaCultural','iaia','xatRitme','xatAccionsMissatge','edicioPublicacionsPropies','revisionsPagines','importacioPaquetMunicipal','verificacioCorreu','recuperacioCorreu','moderacioLssi']);
     expect(absents).toEqual(CAPACITATS_NO_DECLARADES);
     const deContracte = CONTRACTE_BACKEND.filter((m) => !absents.some((cap) => CAPACITATS[cap].includes(m)));

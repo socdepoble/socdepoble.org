@@ -50,13 +50,13 @@ Font: `src/data/contracte.js`. Una implementació vàlida les oferix totes:
 - `subscribeToXat`
 - `unsubscribeFromXat`
 
-## 68 capacitats atòmiques opcionals (`CAPACITATS`)
+## 69 capacitats atòmiques opcionals (`CAPACITATS`)
 
-**160 mètodes addicionals** i **192 mètodes en total** en `CONTRACTE_BACKEND`. **Recompte obtingut**
+**161 mètodes addicionals** i **193 mètodes en total** en `CONTRACTE_BACKEND`. **Recompte obtingut**
 amb `Object.keys(CAPACITATS).length`, `CONTRACTE_NUCLI.length` i
 `CONTRACTE_BACKEND.length` del **mòdul executable**, no per recompte manual. Una capacitat
 està disponible només si el port disposa de **tots els seus mètodes**. **No hi ha**
-un camp `capacitats` **obligatori** a l'adaptador ni `capacitatsDisponibles()`. Les 68 són **grups declarats al contracte**. La disponibilitat es verifica per adaptador.
+un camp `capacitats` **obligatori** a l'adaptador ni `capacitatsDisponibles()`. Les 69 són **grups declarats al contracte**. La disponibilitat es verifica per adaptador.
 
 | Capacitat | Mètodes literals |
 | --- | --- |
@@ -128,6 +128,7 @@ un camp `capacitats` **obligatori** a l'adaptador ni `capacitatsDisponibles()`. 
 | `consensIsoglosses` | `lligConsensIsoglossesPoble`, `votaVariantIsoglossaPoble`, `desaAportacioVeuPoble` |
 | `taxonomiaPagines` | `actualitzaTaxonomiaPagina`, `lligTaxonomiaPagina` |
 | `xatCerca` | `cercaMissatgesFil`, `cercaMissatgesFilPaginada`, `carregaMissatgeFilPerId` |
+| `perfilsPublics` | `listPublicProfiles` |
 
 ## Validació i conformitat
 
@@ -149,7 +150,9 @@ inoperants. No hi ha les API `verificaContracteBackend` o `executaKitDeConformit
 Esta cobertura contractual local **no acredita 120 èxits de servidor remot**,
 ni totes les branques possibles de cada mètode.
 
-### Recompte local vigent (v1.2.26 · 2026-11-26) i verificació per correu (R6)
+### Recompte local vigent (v1.2.28 · 2026-11-28) i verificació per correu (R6)
+
+v1.2.28 (C3 i CX-2, IDEA-403, 2026-11-28) afig `perfilsPublics`: **un mètode opcional**, `listPublicProfiles({ limit, cerca, cursor, signal }, config)`, el directori públic de persones de `/perfil` (Gent i Entitats), que torna `{ elements, complete, nextCursor }` amb un cursor opac per `username` i `id` i, per element, exclusivament `tipus`, `id`, `usuari`, `nom`, `avatar`, `poble`, `lema`, `bio`, `emoticona`, `creat`, `publicat` i `esIA`. Porta **tres casos** al kit (la pàgina sense camps privats ni cursor incoherent, i dos rebuigs abans del transport). L'adaptador Supabase crida la RPC `directori_persones_publiques` (kit SQL CX-1), que **encara no és a Producció**: els errors es propaguen i no es disfressen de llista buida. L'adaptador local i els modes seed i local tornen una pàgina buida (cap padró consentit). **No acredita cap directori remot desplegat.**
 
 v1.2.25 (**costures 8 i 9**, 2026-11-25) afig `xatCerca`: **tres mètodes opcionals** per a cercar dins d'una conversa i llegir un **missatge antic per id** (C1, `src/data/supabase/xatCerca.js`), amb **tres casos de rebuig** sense servei remot. L'adaptador Supabase només l'anuncia amb `VITE_SDP_XAT_CERCA=1`, perquè la migració `20261125010000` **encara no és a Producció**; l'adaptador local la declara i la **rebutja sempre** amb `sense-capacitat`. **No acredita cap cerca remota desplegada.**
 
@@ -161,11 +164,11 @@ R32.13 (2026-11-19) afig `ackCrdtRural` i `denunciesDiligents`: quatre mètodes 
 
 v1.2.26 (C26-1 #12, IDEA-365) afig un cas al nucli: `appendSectionSubmissionNetworkOnly` rebutja amb `SDP-TAXONOMIA-DESTI` una publicació amb `categoriesSistema` buida, sense publicar-la. No afig cap mètode ni capacitat. C26-3 hi havia sumat els dos casos de `taxonomiaPagines` (IDEA-375).
 
-El recompte actual és de **256 casos sobre 192 mètodes** i `metodesSenseCas()` buit. Les dues **capacitats opcionals** `verificacioCorreu` i `recuperacioCorreu` afigen **quatre mètodes** i **quatre casos de rebuig** d’entrada malformada al **tall històric** de **178 casos**. Els dos grups `administracioUsuaris` i `importacioPaquetMunicipal` afigen quatre mètodes i quatre casos de rebuig al tall R6 de 184 casos sobre 132 mètodes. Un cas catalogat és cobertura del nom i del seu escenari; **no acredita un èxit funcional ni un servei de correu desplegat**. Els resultats `ok`, `falla` i `omés` continuen separats.
+El recompte actual és de **259 casos sobre 193 mètodes** i `metodesSenseCas()` buit. Les dues **capacitats opcionals** `verificacioCorreu` i `recuperacioCorreu` afigen **quatre mètodes** i **quatre casos de rebuig** d’entrada malformada al **tall històric** de **178 casos**. Els dos grups `administracioUsuaris` i `importacioPaquetMunicipal` afigen quatre mètodes i quatre casos de rebuig al tall R6 de 184 casos sobre 132 mètodes. Un cas catalogat és cobertura del nom i del seu escenari; **no acredita un èxit funcional ni un servei de correu desplegat**. Els resultats `ok`, `falla` i `omés` continuen separats.
 
-L’adaptador local oferix **52 dels 68 grups declarats**. `CAPACITATS_NO_DECLARADES` conté exactament `protocolPublic`, `transportOAuth`, `ackCrdtRural`, `denunciesDiligents`, `revocacioPublicacions`, `administracioSessions`, `curadoriaCultural`, `iaia`, `xatRitme`, `xatAccionsMissatge`, `edicioPublicacionsPropies`, `revisionsPagines`, `importacioPaquetMunicipal`, `verificacioCorreu`, `recuperacioCorreu` i `moderacioLssi`. El kit omet **els 48 casos** d’estos grups per **capacitat absent**.
+L’adaptador local oferix **53 dels 69 grups declarats**. `CAPACITATS_NO_DECLARADES` conté exactament `protocolPublic`, `transportOAuth`, `ackCrdtRural`, `denunciesDiligents`, `revocacioPublicacions`, `administracioSessions`, `curadoriaCultural`, `iaia`, `xatRitme`, `xatAccionsMissatge`, `edicioPublicacionsPropies`, `revisionsPagines`, `importacioPaquetMunicipal`, `verificacioCorreu`, `recuperacioCorreu` i `moderacioLssi`. El kit omet **els 48 casos** d’estos grups per **capacitat absent**.
 
-Les omissions per dades o autorització dels altres casos continuen sent **explícites**. L’assaig certifica el contracte local. La verificació de les 192 operacions en un servidor remot continua pendent.
+Les omissions per dades o autorització dels altres casos continuen sent **explícites**. L’assaig certifica el contracte local. La verificació de les 193 operacions en un servidor remot continua pendent.
 
 R32.56 (C6) afig `copiaCompte` i `restauracioCompte`: **còpia del subconjunt de negoci implementat** —perfil, notes, carpetes, organitzacions i patrimoni— i restauració en **candidat inactiu en RAM**, restringit i lligat a l’actor. **No és una restauració completa ni durable del compte** ni una capacitat de restauració remota. R32.64 (C10) afig el sisé mètode d’`xatAccionsMissatge`, `eliminaPerATothom`, i un cas comú de rebuig. La RPC preparada **elimina sense caducitat**, requerix **autoritat del servidor i rebut confirmat**; esta operació no confirma localment davant absència SQL o denegació. Les proves locals **no acrediten desplegament remot**.
 
@@ -261,7 +264,7 @@ requerixen `adminMultipobleAutoritzat: true` i, per a la lectura, un
 **no atorga permisos** al servidor. Les proves passen també amb l'adaptador remot
 real i un **doble de RPC**; **no acrediten una sessió privilegiada en PostgreSQL**.
 
-L'adaptador local oferix **52 dels 68 grups declarats**; `CAPACITATS_NO_DECLARADES`
+L'adaptador local oferix **53 dels 69 grups declarats**; `CAPACITATS_NO_DECLARADES`
 conté `protocolPublic`, `transportOAuth`, `ackCrdtRural`, `denunciesDiligents`, `revocacioPublicacions`, `administracioSessions`, `curadoriaCultural`, `iaia`, `xatRitme`, `xatAccionsMissatge`, `edicioPublicacionsPropies`, `revisionsPagines`, `importacioPaquetMunicipal`, `verificacioCorreu`, `recuperacioCorreu` i `moderacioLssi`. `versioMinimaClient` torna honestament `null`, sense transport.
 L'administració multipoble està **denegada per defecte**: requerix el catàleg i
 la política `administracioLocal` injectats en construir la instància. La política

@@ -702,7 +702,8 @@ describe('honestedat: cada afirmació ancorada al codi', () => {
       expect(absents).toEqual(['protocolPublic','transportOAuth','ackCrdtRural','denunciesDiligents','revocacioPublicacions','administracioSessions','curadoriaCultural','iaia','xatRitme','xatAccionsMissatge','edicioPublicacionsPropies','revisionsPagines','importacioPaquetMunicipal','verificacioCorreu','recuperacioCorreu','moderacioLssi']);
       // v1.2.25 · Costures 8 i 9 · xatCerca la declara el local (rebuig 'sense-capacitat'): 50 → 51.
       // v1.2.26 · C26-3 · taxonomiaPagines la declara el local (taxonomiaPaginesLocal.js): 51 → 52. Cap absència nova.
-      expect(oferides).toHaveLength(52);
+      // v1.2.28 · C3 + CX-2 · perfilsPublics la declara el local (comunitatLocal.js · listPublicProfiles, pàgina buida): 52 → 53.
+      expect(oferides).toHaveLength(53);
       expect(CASOS.filter(c=>absents.includes(c.capacitat))).toHaveLength(48);
       expect(fet).toContain('l’adaptador local ofereix '+oferides.length+' d’estos '+capacitats+' grups');
       expect(fet).toContain(absents.join(' i ')+' continuen absents');

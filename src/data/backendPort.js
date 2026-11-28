@@ -521,3 +521,6 @@ export const esReferenciaMitjaPrivada = protocolPublicPort.esReferenciaMitjaPriv
 export const normalitzaVerificacioRecuperacio = protocolPublicPort.normalitzaVerificacioRecuperacio;
 export const urlAutoritzacioGoogle = protocolPublicPort.urlAutoritzacioGoogle;
 export const bescanviaCodiOAuth = protocolPublicPort.bescanviaCodiOAuth;
+
+/* CX-2 · Capacitat opcional afegida sense moure cap ordinal anterior. */
+export const listPublicProfiles = metodesDelContracte[192];

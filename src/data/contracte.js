@@ -867,7 +867,19 @@ export const CAPACITATS = Object.freeze({
      'sense-capacitat', quedar-se amb la cerca dels missatges ja carregats. */
   xatCerca: Object.freeze(['cercaMissatgesFil', 'cercaMissatgesFilPaginada', 'carregaMissatgeFilPerId']),
   /* IDEA-375: CAS de taxonomia; autoritat editorial verificada al servidor. */
-  taxonomiaPagines: Object.freeze(['actualitzaTaxonomiaPagina', 'lligTaxonomiaPagina'])
+  taxonomiaPagines: Object.freeze(['actualitzaTaxonomiaPagina', 'lligTaxonomiaPagina']),
+  /* CX-2 · IDEA-400/403. Opcional i al final: conserva tots els ordinals previs.
+     listPublicProfiles({limit=24,cursor=null,cerca=null},config) →
+     {elements: PerfilDirectori[],complete:boolean,nextCursor:string|null}.
+     limit 1..50; cerca literal ≤120 caràcters; cursor opac lligat al filtre.
+     Només persones públiques amb consentiment i sense baixa, mai IAIA ni
+     identitats anonimitzades. Cada element té exclusivament els camps de
+     CAMPS_PERFIL_DIRECTORI (perfilsPublics.js), sense correu ni telèfon.
+     El servidor filtra ABANS del límit. Seed/local no inventen cap padró
+     consentit: pàgina buida. Cap RPC absent o error es convertix en buit.
+     Sollutia continua sent una frontissa GET de recursos municipals: no
+     implementa esta capacitat ni substituïx el padró de Sóc de Poble. */
+  perfilsPublics: Object.freeze(['listPublicProfiles'])
 });
 
 /* Pla 261022_1955 (T1) · El sostre de listPublicOrganizations: una sola font per

@@ -14,6 +14,7 @@
    amb un fetch de mentida que servisca les seues captures reals.
    Els casos d'ESCRIPTURA (escriu: true) només corren amb
    contextDeConformitat({ escriptures: true }): creen dades. */
+import { fallesPaginaPerfilsPublics } from '../perfilsPublics.js';
 import {
   CAPACITATS, CODI_MODERACIO, COLECCIONS_DADES_OBERTES, CONTRACTE_NUCLI, LIMIT_DADES_OBERTES, SECCIONS_PAGINABLES, TIPUS_BLOQUEIG_LLISTAT,
   TIPUS_BLOQUEIG_PUBLICACIO, TIPUS_SEGUIT
@@ -1431,6 +1432,10 @@ export const CASOS = Object.freeze([
   cas({ metode: 'normalitzaVerificacioRecuperacio', capacitat: 'protocolPublic', sincron: true, titol: 'R32.19: una URL aliena no és verificació de recuperació', arguments: () => [new URL('https://public.example/aliens')], comprova: v => v === null ? [] : ['cal null per una URL aliena'] }),
   cas({ metode: 'urlAutoritzacioGoogle', capacitat: 'protocolPublic', sincron: true, titol: 'R32.19: l’anada OAuth retorna una URL https', arguments: () => ['https://public.example', 'repte', 'https://host.example/callback'], comprova: v => typeof v === 'string' && v.startsWith('https://') ? [] : ['cal una URL https'] }),
   cas({ metode: 'bescanviaCodiOAuth', capacitat: 'transportOAuth', titol: 'R32.19: un bescanvi sense credencials es rebutja abans de xarxa', espera: 'rebutja', arguments: () => ['', '', {}, undefined, () => { throw new Error('XARXA_INESPERADA'); }], comprova: e => e instanceof TypeError ? [] : ['cal TypeError abans de xarxa'] }),
+
+  cas({ metode: 'listPublicProfiles', capacitat: 'perfilsPublics', titol: 'CX-2: directori públic sense dades privades i cursor coherent', arguments: ctx => [{ limit: 24 },ctx.config], comprova: fallesPaginaPerfilsPublics }),
+  cas({ metode: 'listPublicProfiles', capacitat: 'perfilsPublics', espera: 'rebutja', titol: 'CX-2: límit invàlid rebutja abans del transport', arguments: ctx => [{ limit: 0 },ctx.config], comprova: e => e instanceof TypeError && e.code === 'DIRECTORI_INVALID' ? [] : ['cal TypeError DIRECTORI_INVALID'] }),
+  cas({ metode: 'listPublicProfiles', capacitat: 'perfilsPublics', espera: 'rebutja', titol: 'CX-2: cursor hostil rebutja abans del transport', arguments: ctx => [{ cursor: '../privat' },ctx.config], comprova: e => e instanceof TypeError && e.code === 'DIRECTORI_INVALID' ? [] : ['cal TypeError DIRECTORI_INVALID'] }),
 
 ]);
 

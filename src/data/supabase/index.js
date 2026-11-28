@@ -199,3 +199,6 @@ async function delegaTaxonomia(nom, args, config = {}) {
 }
 export const actualitzaTaxonomiaPagina = (idPagina, input, config) => delegaTaxonomia('actualitzaTaxonomiaPagina', [idPagina, input], config);
 export const lligTaxonomiaPagina = (idPagina, config) => delegaTaxonomia('lligTaxonomiaPagina', [idPagina], config);
+
+/* CX-2 · El directori consentit passa només per la RPC de columnes blanques. */
+export { listPublicProfiles } from './directoriPersones.js';
