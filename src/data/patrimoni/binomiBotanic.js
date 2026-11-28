@@ -1,9 +1,10 @@
-import { ESPECIES_HERBARI_LA_TORRE_117 } from './herbariLaTorre117.js';
+import { HERBARI_PER_BINOMI } from './herbariPerBinomi.js';
 
 /**
  * IDEA-407/408 (v1.2.28 · carril C5) · El binomi botànic (gènere i epítet) que fa de clau de la Base Universal
- * d'espècies, en una fulla lleugera: només depén de l'Herbari, de manera que Arbres Monumentals hi pot enllaçar sense
- * portar el Banc de Llavors al seu tros. Cap dada botànica nova: només normalització de noms.
+ * d'espècies, en una fulla lleugera: no porta ni el Banc de Llavors ni les 117 fitxes de l'Herbari, només l'índex mínim
+ * per binomi (herbariPerBinomi.js, Gauntlet v1.2.28), de manera que Arbres Monumentals hi enllaça sense inflar el seu
+ * tros. Cap dada botànica nova: només normalització de noms.
  *
  * Les dues úniques equivalències de nom són explícites i revisables: un sinònim que fa servir el Catàleg valencià
  * (Lycopersicon esculentum Mill., hui Solanum lycopersicum L.) i una grafia de la transcripció de l'Herbari
@@ -40,16 +41,9 @@ export function binomiExacteDeLHerbari(nomCientific) {
   return paraulesDelNomCientific(nomCientific).length === 2 ? binomiDeLEspecie(nomCientific) : '';
 }
 
-let perBinomi = null;
-/** La fitxa de l'Herbari (la primera en l'ordre de la font) que és exactament l'espècie d'un nom científic, o null. */
+/** La fitxa de l'Herbari (la primera en l'ordre de la font) que és exactament l'espècie d'un nom científic, com
+ *  { id, nomValencia, nomCientific }, o null. */
 export function fitxaHerbariDelNomCientific(nomCientific) {
-  if (!perBinomi) {
-    perBinomi = new Map();
-    for (const fitxa of ESPECIES_HERBARI_LA_TORRE_117) {
-      const binomi = binomiExacteDeLHerbari(fitxa.nomCientific);
-      if (binomi && !perBinomi.has(binomi)) perBinomi.set(binomi, fitxa);
-    }
-  }
   const binomi = binomiDeLEspecie(nomCientific);
-  return binomi ? perBinomi.get(binomi) ?? null : null;
+  return binomi && Object.hasOwn(HERBARI_PER_BINOMI, binomi) ? HERBARI_PER_BINOMI[binomi] : null;
 }
