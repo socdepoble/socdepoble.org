@@ -42,6 +42,9 @@ export const PARELLS_AVIS_TRADUCCIO = Object.freeze({
   /* IDEA-415 (v1.2.28) · El basc i l'alemany, sense motor lliure des del català fora de
      MyMemory (4500 caràcters al dia): l'avís en diu el perquè i quines llengües sí. */
   pressupostLliure: Object.freeze(['section.traduir.avis.pressupostLliure', 'El basc i l’alemany passen per un servei gratuït limitat a 4.500 caràcters al dia, i esta pàgina no hi cap. El castellà, el gallec, l’anglés i el francés sí que la poden traduir.']),
+  /* Gauntlet v1.2.28 · La quota de hui (403/429, quotaFinished, pausa fins a les 00:00 UTC, el que queda
+     del comptador): cap afirmació sobre la mida, que pot ser una targeta o un «Bon dia». */
+  pressupostLliureHui: Object.freeze(['section.traduir.avis.pressupostLliureHui', 'El servei gratuït que traduïx al basc i a l’alemany ja no té prou caràcters per a hui: torna-ho a provar demà. Al castellà, al gallec, a l’anglés i al francés sí que pots traduir ara.']),
 });
 
 const AVISOS_DEL_SERVIDOR = Object.freeze({
@@ -52,8 +55,11 @@ const AVISOS_DEL_SERVIDOR = Object.freeze({
 });
 
 export function parellDError(error) {
-  // IDEA-415 · traductorLliure.js marca així el pressupost diari de MyMemory (EU i DE).
-  if (error?.pressupostLliure === 'mymemory-diari') return PARELLS_AVIS_TRADUCCIO.pressupostLliure;
+  /* IDEA-415 · traductorLliure.js marca així els errors de MyMemory (EU i DE). Només MASSA_LLARGA vol dir
+     que el text no cap mai en els 4.500 caràcters del dia; la resta és la quota de hui (Gauntlet v1.2.28). */
+  if (error?.pressupostLliure === 'mymemory-diari') {
+    return error.codi === CODI_TRADUCCIO.MASSA_LLARGA ? PARELLS_AVIS_TRADUCCIO.pressupostLliure : PARELLS_AVIS_TRADUCCIO.pressupostLliureHui;
+  }
   switch (error?.codi) {
     case CODI_TRADUCCIO.NO_DISPONIBLE: return PARELLS_AVIS_TRADUCCIO.senseTraductor;
     case CODI_TRADUCCIO.MASSA_LLARGA: return PARELLS_AVIS_TRADUCCIO.massaLlarga;
