@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { Accions, Alerta, Boto, Camp, CampText, Fila, Interruptor, Pila, Selector, Superficie } from '../../components/PedraSeca/index.js';
-import { PREU_MAXIM_CENTIMS, quantitatEscalada } from '../../data/menjarIBeure/escandallAutomatic.js';
+import { PREU_MAXIM_CENTIMS, preuDeProducte, quantitatEscalada } from '../../data/menjarIBeure/escandallAutomatic.js';
 
 /* v1.2.28 · C6 (IDEA-410/411, paquet VER-10) · La capçalera instantània de l'escandall d'una recepta de «Què dinem?»
    (les racions, 4 per defecte, les porta el control de MotorHoritzontalRecepta): cost total i per ració, i una fila per ingredient amb la quantitat escalada,
@@ -90,8 +90,10 @@ function FilaComponent({ clau, component, racions, preusPropis, editant, setEdit
   );
 }
 
-export default function EscandallAutomaticRecepta({ ingredients, resultat, aiguaEmbotellada, onAiguaEmbotellada, preusPropis, onDesaPreu, onOblidaPreu }) {
+export default function EscandallAutomaticRecepta({ ingredients, resultat, aiguaEmbotellada, onAiguaEmbotellada, producteEmbotellat = null, preusPropis, onDesaPreu, onOblidaPreu }) {
   const [editant, setEditant] = useState(null);
+  /* Gauntlet v1.2.28 · El preu de l'aigua embotellada ix del producte del catàleg de referència (o del preu propi), no d'un literal. */
+  const preuEmbotellat = producteEmbotellat ? preuAplicat({ producte: producteEmbotellat, preu: preuDeProducte(producteEmbotellat, { preusPropis }) }) : null;
   const { racions } = resultat;
   const r = resultat.recomptes;
   return (
@@ -114,7 +116,7 @@ export default function EscandallAutomaticRecepta({ ingredients, resultat, aigua
           </Pila>
         </Superficie>
         <p>Preus orientatius de referència (catàleg de botiga del 3-10-2026 o estimació de mercat 2026), amb impostos i sense minva: no són preus vigents. Toca ✏️ per a posar el preu que tu pagues.</p>
-        {r.ambAigua && <Interruptor etiqueta="Compta l’aigua embotellada (0,35 €/l)" actiu={aiguaEmbotellada} onCanvi={onAiguaEmbotellada} />}
+        {r.ambAigua && <Interruptor etiqueta={preuEmbotellat ? `Compta l’aigua embotellada (${preuEmbotellat})` : 'Compta l’aigua embotellada'} actiu={aiguaEmbotellada} onCanvi={onAiguaEmbotellada} />}
         <ul>
           {resultat.linies.map((linia) => (
             <li key={linia.index}>

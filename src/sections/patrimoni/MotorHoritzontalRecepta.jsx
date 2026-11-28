@@ -12,7 +12,7 @@ import { carregaCatalegParroquia, catalegParroquiaDisponible } from '../../data/
 import { tarifesCompraParroquia } from '../../data/menjarIBeure/compresParroquia.js';
 import { adaptaReceptaEditorial } from '../../data/menjarIBeure/receptaEditorial.js';
 import { carregaReferenciaRebost, resolucioDeRecepta } from '../../data/menjarIBeure/rebostReferencia.js';
-import { RACIONS_BASE_QUE_DINEM, escandallAutomatic } from '../../data/menjarIBeure/escandallAutomatic.js';
+import { AIGUA_AIXETA, RACIONS_BASE_QUE_DINEM, escandallAutomatic } from '../../data/menjarIBeure/escandallAutomatic.js';
 import { desaPreuPropi, llegeixPreusPropis, oblidaPreuPropi } from '../../data/menjarIBeure/preusPropisRebost.js';
 import EscandallAutomaticRecepta from './EscandallAutomaticRecepta.jsx';
 
@@ -118,6 +118,7 @@ export default function MotorHoritzontalRecepta({ recepta }) {
       {error && <Alerta to="error">{error}</Alerta>}
       {automatic
         ? <EscandallAutomaticRecepta ingredients={ingredients} resultat={automatic} aiguaEmbotellada={aiguaEmbotellada} onAiguaEmbotellada={setAiguaEmbotellada}
+            producteEmbotellat={referencia.perId.get(referencia.perId.get(AIGUA_AIXETA)?.alternativaEmbotelladaId) ?? null}
             preusPropis={preusPropis} onDesaPreu={(id, preu) => { const nous = desaPreuPropi(id, preu); if (nous) setPreusPropis(nous); return Boolean(nous); }}
             onOblidaPreu={(id) => setPreusPropis(oblidaPreuPropi(id))} />
         : <p>{ingredients !== recepta.ingredients ? 'Has canviat la llista d’ingredients: el càlcul automàtic només val per a la del llibre; tria els productes a l’escandall detallat.'

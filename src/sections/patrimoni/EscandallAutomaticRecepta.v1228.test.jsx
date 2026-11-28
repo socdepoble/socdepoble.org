@@ -7,6 +7,8 @@ import { delVal, getVal } from '../../config/storage.js';
 import { escandallAutomatic } from '../../data/menjarIBeure/escandallAutomatic.js';
 import { CLAU_PREUS_PROPIS } from '../../data/menjarIBeure/preusPropisRebost.js';
 import { PRODUCTES_REBOST_REFERENCIA, RESOLUCIO_QUE_DINEM } from '../../data/menjarIBeure/rebostReferencia.generated.js';
+import { RECEPTES_QUE_DINEM } from '../../data/patrimoni/queDinem.js';
+import EscandallAutomaticRecepta from './EscandallAutomaticRecepta.jsx';
 import ReceptaDetailSection from './ReceptaDetailSection.jsx';
 
 const m = vi.hoisted(() => ({ carrega: vi.fn(), cultura: vi.fn() }));
@@ -126,6 +128,27 @@ describe('escandall automàtic a la pàgina de la recepta', () => {
     expect(zona.getByText(/Aigua mineral natural embotellada · 0,35 €\/l/)).toBeTruthy();
     fireEvent.click(interruptor);
     expect(total(zona)).toBe('Cost aproximat total: 1,61 € · Cost per ració: 0,40 € / ració');
+  });
+});
+
+/* Gauntlet v1.2.28 · L'etiqueta de l'aigua embotellada ix del producte (i del preu propi), no d'un literal. */
+describe('interruptor de l’aigua embotellada', () => {
+  const pa = RECEPTES_QUE_DINEM.find((r) => r.slug === 'pa-rustic');
+  const munta = (preuUnitariCentims, preusPropis = {}) => {
+    const mapa = new Map(productes);
+    const embotellada = { ...productes.get('reb-aigua-mineral'), preuUnitariCentims };
+    mapa.set('reb-aigua-mineral', embotellada);
+    const resultat = escandallAutomatic({ resolucio: RESOLUCIO_QUE_DINEM['pa-rustic'], productes: mapa, preusPropis });
+    render(<EscandallAutomaticRecepta ingredients={pa.ingredients.flatMap((b) => b.linies)} resultat={resultat} aiguaEmbotellada={false}
+      onAiguaEmbotellada={() => {}} preusPropis={preusPropis} producteEmbotellat={embotellada} onDesaPreu={() => true} onOblidaPreu={() => {}} />);
+  };
+  it('amb un producte embotellat de 50 cèntims, l’etiqueta diu 0,50 €/l', () => {
+    munta(50);
+    expect(screen.getByRole('switch', { name: 'Compta l’aigua embotellada (0,50 €/l)' })).toBeTruthy();
+  });
+  it('amb el teu preu de l’aigua embotellada, l’etiqueta diu el teu preu', () => {
+    munta(35, { 'reb-aigua-mineral': { importCentims: 300, quantitat: 6, unitat: 'l' } });
+    expect(screen.getByRole('switch', { name: 'Compta l’aigua embotellada (3,00 € per 6 l)' })).toBeTruthy();
   });
 });
 
