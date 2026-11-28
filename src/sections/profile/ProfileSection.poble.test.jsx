@@ -261,6 +261,21 @@ test('«Torna-ho a provar» de les persones no se’n du les entitats mentre es 
   expect(container.querySelector('.sdp-carregant')).toBeNull();
 });
 
+test('una persona que el servidor troba pel nom d’usuari es pinta, encara que el nom no el continga', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const { container } = await munta();
+    m.orgs.mockImplementation(async () => []);
+    m.persones.mockImplementation(async () => pagina([PERSONES[0]], { cerca: 'javillinares' }));
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Cerca al directori' }), { target: { value: 'javillinares' } });
+    await act(async () => { vi.advanceTimersByTime(350); });
+    await waitFor(() => expect(m.persones).toHaveBeenLastCalledWith(expect.objectContaining({ cerca: 'javillinares' }), expect.anything()));
+    await waitFor(() => expect(titols(container)).toEqual(['Javi Llinares']));
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test('«Mostra més» descobrix la tanda següent i demana la pàgina següent de persones amb el nextCursor opac del port', async () => {
   const lletres = 'abcdefghijklmnopqrstuvwxyz';
   const files = Array.from({ length: 49 }, (_, i) => ({

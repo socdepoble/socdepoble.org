@@ -62,6 +62,16 @@ test('filtres de tipus i consulta plegada (accents, majúscules, punt volat)', (
   expect(noms({ consulta: 'sella ajuntament' })).toEqual(['Ajuntament de Sella']);
 });
 
+/* Gauntlet v1.2.28 · El servidor (CX-1) també busca pel nom d'usuari; el client descartava la persona que el servidor
+   havia trobat per eixe camí («javillinares» no és dins de «javi llinares»). */
+test('la consulta també casa amb el nom d’usuari de la persona (el que es veu a la fitxa: @usuari)', () => {
+  const entrades = entradesDelDirectori([{ id: 'f', name: 'Forn', kind: 'company' }],
+    [{ id: 'c7cc745b-2c54-4739-b9c1-add751aac3c4', usuari: 'javillinares', nom: 'Javi Llinares', poble: 'La Torre de les Maçanes' }]);
+  expect(filtraDirectori(entrades, { consulta: 'javillinares' }).map((e) => e.nom)).toEqual(['Javi Llinares']);
+  expect(filtraDirectori(entrades, { consulta: 'JAVILLINARES torre' }).map((e) => e.nom)).toEqual(['Javi Llinares']);
+  expect(filtraDirectori(entrades, { consulta: 'forn' }).map((e) => e.nom)).toEqual(['Forn']);
+});
+
 test('decisió 2 de l’integrador · Gent, Grups, Empreses i Entitats són classes disjuntes i les dona classeDelDirectori (C4), una sola font', () => {
   const entrades = entradesDelDirectori([
     { id: 'oli', slug: 'oli', name: 'Oli de La Torre', kind: 'company' },

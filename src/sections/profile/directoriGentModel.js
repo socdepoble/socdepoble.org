@@ -114,8 +114,10 @@ export function entradaDePersona(fila) {
   const id = fila?.id == null ? '' : String(fila.id).trim();
   const nom = textNet(fila?.nom);
   if (!id || !nom || id === IAIA_ID) return null;
+  /* Gauntlet v1.2.28 · `usuari`: el nom d'usuari públic (el @usuari de la fitxa), perquè el filtre del client case com
+     el servidor (CX-1 també hi busca). No es pinta a la targeta. */
   return {
-    clau: `persona:${id}`, tipus: 'persona', kind: null, id, slug: null, nom, ruta: rutaDeLEntrada({ tipus: 'persona', id }),
+    clau: `persona:${id}`, tipus: 'persona', kind: null, id, slug: null, nom, usuari: textNet(fila.usuari), ruta: rutaDeLEntrada({ tipus: 'persona', id }),
     avatar: textNet(fila.avatar), hero: '', heroVideo: '', poble: textNet(fila.poble), lema: textNet(fila.lema),
     bio: textNet(fila.bio), fila: { created_at: fila.creat ?? null, town_name: fila.poble ?? null }
   };
@@ -150,9 +152,10 @@ const casaAmbElFiltre = (entrada, filtre) => {
   return classeDelDirectori(entrada) === filtre;
 };
 
-/** Les entrades del filtre de tipus i de la consulta (cada paraula, plegada, al nom, al poble, al lema o a la bio). */
+/** Les entrades del filtre de tipus i de la consulta (cada paraula, plegada, al nom, al nom d'usuari d'una persona, al
+ * poble, al lema o a la bio). */
 export function filtraDirectori(entrades, { filtre = 'tots', consulta = '' } = {}) {
   const paraules = plega(consulta).split(/[^\p{L}\p{N}'’-]+/u).filter(Boolean);
   return (Array.isArray(entrades) ? entrades : []).filter((entrada) => casaAmbElFiltre(entrada, filtre)
-    && paraules.every((paraula) => [entrada.nom, entrada.poble, entrada.lema, entrada.bio].some((camp) => plega(camp).includes(paraula))));
+    && paraules.every((paraula) => [entrada.nom, entrada.usuari, entrada.poble, entrada.lema, entrada.bio].some((camp) => plega(camp).includes(paraula))));
 }
