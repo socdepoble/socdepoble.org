@@ -6094,8 +6094,10 @@ details[open] summary.accordion-header svg:last-child {
      baixa al fons de la columna, com abans; amb molt, va darrere i el cos fa
      scroll. La fitxa ja no reclama tota l'altura: s'estira fins al peu. Dins
      d'una conversa la reserva de la barra la porta .sdp-xat-conversa i
-     l'accés no s'encongix (els missatges sí). Només dues files d'accions
-     (IDEA-323.3, v1.2.22: la benvinguda és a la targeta d'acollida). */
+     l'accés no s'encongix (els missatges sí). Sense benvinguda (IDEA-323.3,
+     v1.2.22: és a la targeta d'acollida). v1.2.28 · C8-c (IDEA-420) · La frase
+     del Mode Bancal i tres files (xip, «Descarrega l'App», parella); la frase
+     es pinta al full diferit del xip (diferit-mode-senior.css). */
   .sdp-alerta.sdp-xat-acces {
     flex: none;
     flex-direction: column;
@@ -6125,6 +6127,8 @@ details[open] summary.accordion-header svg:last-child {
   .sdp-xat-acces > .sdp-alerta__accions > .sdp-xat-pindola { flex: 1 1 0; width: auto; min-inline-size: max-content; }
   /* Onada R32.28 · C-2 · «Descarrega l'App» comparteix la primera fila amb el xip «Lletra gran»
      (AccesAlXat) i com a molt fa l'amplària de la fila.
+     v1.2.28 · C8-c (IDEA-420) · Ara té fila pròpia, davall del xip: la regla la fa créixer fins a
+     l'amplària de la fila, com abans quan el xip baixava.
      v1.2.18 · Gauntlet R1 (L1-02) · min-inline-size: auto, i no min(100%, max-content), que és CSS
      invàlid: el navegador el descartava i hi guanyava el max-content de la regla de damunt, i el text
      llarg («Deskargatu aplikazioa») eixia de la fila estreta. Amb auto, el mínim queda limitat pel

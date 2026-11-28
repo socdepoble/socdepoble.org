@@ -70,6 +70,9 @@ const snapshotServidor = () => false;
  * queda un atribut sol. En tornar un 'bancal' antic a 'normal', el xip avisa per ESDEVENIMENT_CONTRAST, com desaContrast
  * (UIContext), perquè un proveïdor de la mateixa pàgina se n'assabente. Dins del proveïdor no canvia res: el toc és
  * toggleSeniorMode i els atributs els posa App.jsx.
+ *
+ * v1.2.28 · C8-c (IDEA-420, ordre del Mestre 261128_0238) · `descritPer`: l'id d'un text de fora que descriu el
+ * xip (aria-describedby). L'accés del Xat hi passa la frase fixa del Mode Bancal que pinta just damunt. Sense, res.
  */
 export default function ControlModeSenior({
   llengua = null,
@@ -77,6 +80,7 @@ export default function ControlModeSenior({
   variantFranja = '',
   testId = 'control-mode-senior',
   etiquetaCurta = false,
+  descritPer = null,
 }) {
   const estatUI = lligEstatUISegur();
   const accionsUI = lligAccionsUISegures();
@@ -139,6 +143,7 @@ export default function ControlModeSenior({
       type="button"
       role="switch"
       aria-checked={actiu ? 'true' : 'false'}
+      aria-describedby={descritPer || undefined}
       className={classesXip}
       data-testid={testId}
       onClick={commuta}

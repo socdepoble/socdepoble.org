@@ -110,6 +110,9 @@ import { esAppNativa } from '../../config/origenPublic.js';
 /* P0-ANDROID-PUSH (v1.2.16) · B11c · El xip de la lletra gran a l'accés del Foraster: el control
    universal d'un toc (ja diferit; adopta el seu full, diferit-mode-senior.css, on es munta). */
 import ControlModeSenior from '../../components/universal/ControlModeSenior.jsx';
+import { textosModeSenior } from '../../config/textosModeSenior.js';
+import { useFullDiferit } from '../../config/fullDiferit.js';
+import cssModeSenior from '../../css/diferit-mode-senior.css?inline';
 import { objecteDePagina, rutaConnectarObjecte } from '../../config/objecteConnectable.js';
 /* Ordre del Mestre (261007) · La pàgina destacada de la columna dreta: es tria a paginaDestacada.js. */
 import { paginaDestacada, rutaDeLaPaginaDestacada } from './paginaDestacada.js';
@@ -1860,7 +1863,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
      torna a muntar davall del dit. */
   const esAterratge = !threadId && !comunitatId && !vista && !amb && !sobre;
   const peuDAcces = senseSessio && esAterratge ? (
-    <div className="sdp-xat-llista__peu sdp-xat-llista__peu--acces"><AccesAlXat t={t} tornar={rutaActual} navigate={navigate} /></div>
+    <div className="sdp-xat-llista__peu sdp-xat-llista__peu--acces"><AccesAlXat t={t} tornar={rutaActual} navigate={navigate} llengua={language} /></div>
   ) : null;
 
   /* Gauntlet 261022_0225 (XAT-6) · Sense sessió, a l'aterratge la crida a
@@ -2520,6 +2523,7 @@ function FitxaDeLaClosca({ onObriFil, ...resta }) {
      la barra negra i de /registre, en 5 llengües), mai «Connectar-se».
    · B11c · El xip «Lletra gran» (ControlModeSenior amb etiquetaCurta) comparteix fila amb
      «Descarrega l'App» (blueprint §2.2). Dins de l'app nativa ocupa el seu lloc, sol.
+     (v1.2.28 · C8-c · Ja no: cada un té la seua fila, el xip damunt; vegeu AccesAlXat.)
    v1.2.18 · Gauntlet R1 (L1-04) · Des de l'Onada R32.28 (C-2) la marca d'estat del xip és el glif
      ○/✓ amb aria-hidden, sense pastilla. Quan les dues amplàries naturals hi caben, la fila fa 48 px
      (56 px en Sènior); quan no, el xip baixa centrat a la seua fila: a 360 px, en castellà i en basc
@@ -2540,18 +2544,32 @@ function FitxaDeLaClosca({ onObriFil, ...resta }) {
 /* IDEA-323.3 (v1.2.22, ordre del Mestre del 261122) · Fora el segon rètol «Benvinguda a Sóc de
    Poble» damunt dels botons: la benvinguda ja és dalt, a la targeta d'acollida del Foraster
    (AcollidaForasterXat). La clau section.xat.sessio.calEntrar continua als diccionaris per a
-   DialegNovaConversa. */
-function AccesAlXat({ t, tornar, navigate }) {
+   DialegNovaConversa.
+   v1.2.28 · C8-c (IDEA-420, ordre del Mestre 261128_0238) · De dalt a baix, sense cap desplegable que
+   moga botons: 1. la frase fixa del Mode Bancal (textosModeSenior.js, `fraseAcces`, en la llengua del
+   xip; el descriu amb aria-describedby), que amb el Mode Bancal creix i passa al contrast màxim
+   (diferit-mode-senior.css); 2. el xip «Mode Bancal», sol a la seua fila; 3. «Descarrega l'App», sola
+   (dins de l'app nativa no hi és); 4. la parella «Entrar» · «Registrar-se». Abans, «Descarrega l'App» i
+   el xip compartien la primera fila (B11c, C-2). */
+function AccesAlXat({ t, tornar, navigate, llengua = null }) {
+  const idFrase = useId();
+  /* La frase es pinta amb el full diferit del xip (la mateixa clau i el mateix mòdul ?inline que
+     ControlModeSenior.jsx: una sola adopció per arrel, cap byte de més). */
+  const fraseRef = useRef(null);
+  useFullDiferit(fraseRef, 'mode-senior', cssModeSenior);
   return (
     <div className="sdp-alerta sdp-xat-acces">
+      <p ref={fraseRef} id={idFrase} className="sdp-xat-acces__bancal">{textosModeSenior(llengua, t).fraseAcces}</p>
       <div className="sdp-alerta__accions">
-        {esAppNativa() ? null : (
+        <ControlModeSenior etiquetaCurta testId="xat-acces-lletra-gran" descritPer={idFrase} />
+      </div>
+      {esAppNativa() ? null : (
+        <div className="sdp-alerta__accions">
           <button type="button" className="sdp-xat-pindola sdp-xat-acces__descarrega" onClick={() => navigate('/descarregues')}>
             {t('section.xat.sessio.descarregar', "Descarrega l'App")}
           </button>
-        )}
-        <ControlModeSenior etiquetaCurta testId="xat-acces-lletra-gran" />
-      </div>
+        </div>
+      )}
       <div className="sdp-alerta__accions">
         <button type="button" className="sdp-xat-pindola" onClick={() => navigate(rutaDEntrada({ tornar }))}>
           {t('section.login.loginButton', 'Entrar')}

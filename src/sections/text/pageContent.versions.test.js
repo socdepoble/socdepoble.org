@@ -6331,7 +6331,8 @@ describe('Onades R32.27 i R32.28 · Crònica d’obertura en les cinc llengües:
     expect(app).toContain("aria-label={t('nav.iaiaFitxa', 'IAIA MarIA')}");
     // La «Lletra gran» en una línia: la marca curta del xip de l'accés del Xat.
     expect(llegix('src/components/universal/ControlModeSenior.jsx')).toContain("? (actiu ? '✓' : '○')");
-    expect(llegix('src/sections/xat/XatSection.jsx')).toContain('<ControlModeSenior etiquetaCurta testId="xat-acces-lletra-gran" />');
+    // v1.2.28 · C8-c (IDEA-420) · El xip porta ara descritPer (la frase del Mode Bancal): es comprova el consumidor, no la cua.
+    expect(llegix('src/sections/xat/XatSection.jsx')).toContain('<ControlModeSenior etiquetaCurta testId="xat-acces-lletra-gran"');
     // Els enllaços honestos: ugc i sponsored des del sanejador, i la confiança editorial només des del consumidor.
     expect(llegix('src/utils/enllacosExterns.js')).toContain("`${editorial === true ? '' : 'ugc nofollow '}${sponsored === true ? 'sponsored ' : ''}noopener noreferrer`");
     expect(llegix('src/utils/sanitize.js')).toMatch(/import \{[^}]*\besEnllacExtern,\s*relEnllacExtern\s*\} from '\.\/enllacosExterns\.js';/);
@@ -7138,7 +7139,8 @@ describe('Onades R32.42 i R32.43 · Crònica d’obertura en les cinc llengües:
     expect(llegix('src/config/theme.js')).toContain('export const esModeBancal = (senior, contrast) => senior === true || contrast === CONTRAST_BANCAL;');
     expect(llegix('src/app/contexts/UIContext.jsx')).toContain('const seniorMode = esModeBancal(seniorPreference, contrastPreference);');
     expect(llegix('src/app/contexts/UIContext.jsx')).toContain('if (preferencia === CONTRAST_BANCAL) { setSeniorMode(true); return; }');
-    expect(llegix('src/sections/xat/XatSection.jsx')).toContain('<ControlModeSenior etiquetaCurta testId="xat-acces-lletra-gran" />');
+    // v1.2.28 · C8-c (IDEA-420) · El xip porta ara descritPer (la frase del Mode Bancal): es comprova el consumidor, no la cua.
+    expect(llegix('src/sections/xat/XatSection.jsx')).toContain('<ControlModeSenior etiquetaCurta testId="xat-acces-lletra-gran"');
     expect(TEXTOS_MODE_SENIOR.ca.xip).toBe('Mode Bancal · Sol i Lletra Gran');
     // El logotip: el sostre de 38 px als dos blocs estrets, i el de 26 px ja no hi és.
     const layout = llegix('src/css/layout.css');

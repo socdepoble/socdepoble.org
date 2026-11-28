@@ -321,7 +321,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('261026_2126 · C-2 · al DOM viu, el botó i el xip conviuen a la primera fila i no queden regles mortes a modules.css', () => {
+/* v1.2.28 · C8-c (IDEA-420, ordre del Mestre 261128_0238) · Tres files: el xip «Mode Bancal» sol, «Descarrega
+   l'App» sola i la parella. Abans el botó i el xip compartien la primera (C-2). */
+test('C8-c · al DOM viu, el xip, «Descarrega l’App» i la parella van en tres files i no queden regles mortes a modules.css', () => {
   const acces = muntaAcces();
   const boto = screen.getByRole('button', { name: "Descarrega l'App" });
   const xip = screen.getByRole('switch', { name: 'Mode Bancal' });
@@ -329,12 +331,68 @@ test('261026_2126 · C-2 · al DOM viu, el botó i el xip conviuen a la primera 
   expect(boto.matches(PINDOLA_DE_LA_FILA)).toBe(true);
   expect(xip.classList.contains('sdp-mode-senior-xip--curt')).toBe(true);
   const files = acces.querySelectorAll(':scope > .sdp-alerta__accions');
-  expect(files).toHaveLength(2);
-  expect(files[0].contains(boto)).toBe(true);
+  expect(files).toHaveLength(3);
   expect(files[0].contains(xip)).toBe(true);
-  expect([...document.querySelectorAll(`${ACCIONS} + .sdp-alerta__accions`)]).toEqual([files[1]]);
-  expect(within(files[1]).getAllByRole('button').map((b) => b.textContent)).toEqual(['Entrar', 'Registrar-se']);
+  expect(files[0].contains(boto)).toBe(false);
+  expect(files[1].contains(boto)).toBe(true);
+  expect(files[1].querySelectorAll('button')).toHaveLength(1);
+  expect([...document.querySelectorAll(`${ACCIONS} + .sdp-alerta__accions`)]).toEqual([files[1], files[2]]);
+  expect(within(files[2]).getAllByRole('button').map((b) => b.textContent)).toEqual(['Entrar', 'Registrar-se']);
   expect(selectorsAmb('.sdp-xat-acces__descarrega')).toEqual([DESCARREGA]);
+});
+
+/* v1.2.28 · C8-c (IDEA-420) · La frase fixa del Mode Bancal: al full diferit (diferit-mode-senior.css, el que
+   ja porta el xip), mai a modules.css (arrencada de WordPress). Just damunt del xip (només el buit de l'alerta
+   entre els dos), centrada, com a molt l'amplària de la targeta viva, en lletra meta i --sdp-text-suau; amb el
+   Mode Bancal creix a la lletra de la prosa Sènior i passa a --sdp-text-titol, el contrast màxim. */
+const FRASE = '.sdp-xat-acces__bancal';
+/** Com valor(), però amb els selectors separats només per les comes de primer nivell (no les de dins de :is()). */
+function valorProfund(selector, propietat, full) {
+  let trobat = null;
+  for (const m of full.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selectors = [];
+    let fondaria = 0;
+    let actual = '';
+    for (const c of m[1].split(';').pop()) {
+      if (c === '(') fondaria += 1;
+      else if (c === ')') fondaria -= 1;
+      if (c === ',' && fondaria === 0) { selectors.push(net(actual)); actual = ''; } else actual += c;
+    }
+    selectors.push(net(actual));
+    if (!selectors.includes(selector)) continue;
+    for (const declaracio of m[2].split(';')) {
+      const [prop, ...resta] = declaracio.split(':');
+      if (net(prop || '') === propietat) trobat = net(resta.join(':'));
+    }
+  }
+  return trobat;
+}
+const FRASE_SENIOR = `${net(':is(:root[data-sdp-senior="true"], :host([data-sdp-senior="true"]), .sdp-root[data-sdp-senior="true"])')} ${FRASE}`;
+
+test('C8-c · la frase del Mode Bancal: regles al full diferit, just damunt del xip, i creix i guanya contrast en Sènior', () => {
+  expect(modules).not.toContain(FRASE);
+  expect(valor(FRASE, 'margin', diferit)).toBe('var(--sdp-boto-marge-block) 0 0');
+  expect(valor(FRASE, 'max-inline-size', diferit)).toBe('var(--sdp-targeta-viva-ample)');
+  expect(valor(FRASE, 'color', diferit)).toBe('var(--sdp-text-suau)');
+  expect(valor(FRASE, 'font-size', diferit)).toBe('var(--sdp-text-meta)');
+  expect(valor(FRASE, 'text-align', diferit)).toBe('center');
+  expect(valor(`${FRASE} + .sdp-alerta__accions`, 'margin-top', diferit)).toBe('0');
+  expect(valorProfund(FRASE_SENIOR, 'color', diferit)).toBe('var(--sdp-text-titol)');
+  expect(valorProfund(FRASE_SENIOR, 'font-size', diferit)).toBe('clamp(1.25rem, 1.18rem + 0.35vw, 1.4375rem)');
+});
+
+test('C8-c · al DOM viu, la frase casa amb les seues regles i la Sènior només amb l’arrel Sènior', () => {
+  const acces = muntaAcces();
+  const frase = acces.firstElementChild;
+  expect(frase.matches(FRASE)).toBe(true);
+  expect(frase.nextElementSibling.matches(`${FRASE} + .sdp-alerta__accions`)).toBe(true);
+  expect(frase.matches(FRASE_SENIOR)).toBe(false);
+  document.documentElement.setAttribute('data-sdp-senior', 'true');
+  try {
+    expect(frase.matches(FRASE_SENIOR)).toBe(true);
+  } finally {
+    document.documentElement.removeAttribute('data-sdp-senior');
+  }
 });
 
 test('261026_2126 · C-2 · dins de l’app nativa (sense botó de descàrrega), el xip ocupa la primera fila netament', () => {

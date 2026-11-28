@@ -215,6 +215,9 @@
   /* Onada R32.28 · C-2 · El xip «Lletra gran» a l'accés del Xat comparteix la primera fila amb
      «Descarrega l'App» quan les dues amplàries naturals hi caben; si no hi caben, flex-wrap el baixa
      centrat a la seua fila, al 100%.
+     v1.2.28 · C8-c (IDEA-420) · Ara el xip té sempre la fila sencera, la primera (damunt de «Descarrega
+     l'App»), i la mesura per llengua de baix (C-2) ja no s'aplica: la decisió C-2 queda resolta per l'ordre
+     del Mestre del 261128.
      v1.2.18 · Gauntlet R1 (L1-02) · min-inline-size: auto amb max-inline-size: 100%. El valor
      d'abans, min(100%, max-content), era CSS invàlid (una paraula clau intrínseca no va dins de
      min()) i el navegador el descartava. En un element flex el mínim automàtic queda limitat pel
@@ -245,10 +248,35 @@
     margin-top: 0;
   }
 
-  :is(:root[data-sdp-senior="true"], :host([data-sdp-senior="true"]), .sdp-root[data-sdp-senior="true"]) :is(
-    .sdp-xat-acces .sdp-mode-senior-xip--curt,
-    .sdp-xat-acces > .sdp-alerta__accions:first-of-type > .sdp-xat-pindola
-  ) {
+  /* v1.2.28 · C8-c (IDEA-420, ordre del Mestre 261128_0238) · La frase fixa del Mode Bancal, just damunt del
+     xip (AccesAlXat): pren el respir de dalt que portava la primera fila i, entre ella i el xip, només el buit
+     de l'alerta. Centrada, com a molt l'amplària de la targeta viva, en lletra meta (dues línies a l'amplària
+     de la columna) i --sdp-text-suau (AAA en clar i en fosc). Amb el Mode Bancal creix a la lletra de la prosa
+     Sènior i passa a --sdp-text-titol, el contrast màxim. Viu ací, al full que ja porta el xip: 0 B a
+     modules.css (arrencada de WordPress). Cap desplegable. */
+  .sdp-xat-acces__bancal {
+    max-inline-size: var(--sdp-targeta-viva-ample);
+    margin: var(--sdp-boto-marge-block) 0 0;
+    color: var(--sdp-text-suau);
+    font-size: var(--sdp-text-meta);
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .sdp-xat-acces__bancal + .sdp-alerta__accions {
+    margin-top: 0;
+  }
+
+  :is(:root[data-sdp-senior="true"], :host([data-sdp-senior="true"]), .sdp-root[data-sdp-senior="true"]) .sdp-xat-acces__bancal {
+    color: var(--sdp-text-titol);
+    font-size: clamp(1.25rem, 1.18rem + 0.35vw, 1.4375rem);
+    line-height: 1.65;
+  }
+
+  /* v1.2.28 · C8-c · «Descarrega l'App» ja no comparteix fila amb el xip: fora el seu selector compactat
+     (.sdp-xat-acces > .sdp-alerta__accions:first-of-type > .sdp-xat-pindola), que ja no casava amb res. */
+  :is(:root[data-sdp-senior="true"], :host([data-sdp-senior="true"]), .sdp-root[data-sdp-senior="true"]) .sdp-xat-acces .sdp-mode-senior-xip--curt {
     padding-inline: var(--sdp-space-3);
   }
 

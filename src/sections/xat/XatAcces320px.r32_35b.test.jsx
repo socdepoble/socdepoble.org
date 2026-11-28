@@ -11,6 +11,7 @@ import { createElement } from 'react';
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createTranslator } from '../../config/i18n.js';
+import { TEXTOS_MODE_SENIOR } from '../../config/textosModeSenior.js';
 import XatSection from './XatSection.jsx';
 import { XatContext } from './XatContext.jsx';
 
@@ -131,8 +132,12 @@ describe('Onada R32.35b · DOL-29 · /xat a 320px en les 5 llengües (normal i S
         const acces = peu.querySelector(':scope > .sdp-alerta.sdp-xat-acces');
         expect(acces).not.toBeNull();
         const filesAccions = acces.querySelectorAll(':scope > .sdp-alerta__accions');
-        expect(filesAccions).toHaveLength(2);
-        const botonsFila2 = within(filesAccions[1]).getAllByRole('button');
+        /* v1.2.28 · C8-c (IDEA-420) · La frase del Mode Bancal (en la llengua del xip) i tres files: el xip,
+           «Descarrega l'App» i la parella, que continua sent l'última. */
+        expect(acces.firstElementChild.className).toBe('sdp-xat-acces__bancal');
+        expect(acces.firstElementChild.textContent).toBe(TEXTOS_MODE_SENIOR[lang].fraseAcces);
+        expect(filesAccions).toHaveLength(3);
+        const botonsFila2 = within(filesAccions[2]).getAllByRole('button');
         expect(botonsFila2).toHaveLength(2);
         for (const b of botonsFila2) {
           expect(b.getAttribute('type')).toBe('button');
