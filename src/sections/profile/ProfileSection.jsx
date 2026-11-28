@@ -146,7 +146,9 @@ export default function ProfileSection() {
     )} />
   ) : null;
   let cos;
-  if (directori.estat === 'loading') {
+  /* Gauntlet v1.2.28 · Mentre es torna a llegir (una cerca nova, «Torna-ho a provar»), la graella d'abans es queda; només
+     si el filtre del client no en deixa cap, «Carregant» en lloc d'un «cap resultat» que encara no se sap. */
+  if (directori.estat === 'loading' || (directori.revalidant && !entrades.length)) {
     cos = <Carregant etiqueta={t('loading.content', 'Carregant contingut...')} />;
   } else if (directori.estat === 'error' && !entrades.length) {
     cos = <EstatErrorDades titol={textos.error} error={directori.error} onReintenta={directori.refresh} />;

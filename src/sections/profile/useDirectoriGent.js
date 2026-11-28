@@ -11,6 +11,10 @@
  * tomben /perfil: les entitats es continuen veient i la part de persones porta el seu propi error (`errorPersones`)
  * amb «Torna-ho a provar». Una fallada de les organitzacions és `estat: 'error'`. Sense 'perfilsPublics', només les
  * entitats; sense cap de les dues capacitats, buit (cap error). Les cancel·lacions no pinten res.
+ * Gauntlet v1.2.28 · Una cerca nova o «Torna-ho a provar» del MATEIX abast (backend i capacitats) no buida res: les
+ * dades bones d'abans es continuen veient amb `revalidant: true` (com useScopedResource) fins que arriba la lectura
+ * nova; sense cursor (la pàgina següent és de la consulta nova) ni l'avís d'abans. 'loading' només la primera vegada
+ * o amb un abast nou.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { listPublicOrganizations, listPublicProfiles, teCapacitat } from '../../data/backendPort.js';
@@ -45,7 +49,8 @@ export function useDirectoriGent({ consulta = '', ambPersones = true } = {}) {
   const teEntitats = teLaCapacitat('directoriEntitats');
   const tePersones = ambPersones && teLaCapacitat('perfilsPublics');
   const [intent, setIntent] = useState(0);
-  const clau = JSON.stringify([consulta, abastDe(config), teEntitats, tePersones, intent]);
+  const abast = JSON.stringify([abastDe(config), teEntitats, tePersones]);
+  const clau = JSON.stringify([consulta, abast, intent]);
   const [estat, setEstat] = useState({ clau: null, estat: 'loading', entitats: CAP, persones: CAP, cursor: null, error: null, errorPersones: null });
   const [carregantMes, setCarregantMes] = useState(false);
   const controlMes = useRef(null);
@@ -67,15 +72,17 @@ export function useDirectoriGent({ consulta = '', ambPersones = true } = {}) {
       const error = deEntitats.status === 'rejected' && !esCancel(deEntitats.reason) ? deEntitats.reason : null;
       const errorPersones = dePersones.status === 'rejected' && !esCancel(dePersones.reason) ? dePersones.reason : null;
       setEstat({
-        clau, estat: error ? 'error' : 'ready', error, errorPersones,
+        clau, abast, estat: error ? 'error' : 'ready', error, errorPersones,
         entitats: deEntitats.status === 'fulfilled' && Array.isArray(deEntitats.value) ? deEntitats.value : CAP,
         persones: pagina.elements, cursor: tePersones ? pagina.nextCursor : null
       });
     });
     return () => { control.abort(); controlMes.current?.abort(); controlMes.current = null; setCarregantMes(false); };
-  }, [clau, consulta, teEntitats, tePersones]);
+  }, [clau, abast, consulta, teEntitats, tePersones]);
 
   const actual = estat.clau === clau ? estat : null;
+  const anterior = !actual && estat.abast === abast && estat.estat === 'ready' ? estat : null;
+  const visible = actual || anterior;
   const cursor = actual?.cursor ?? null;
   /** La pàgina següent de persones (només si el port n'ha tornat el cursor). Un error no talla la llista. */
   const carregaMesPersones = useCallback(() => {
@@ -102,15 +109,16 @@ export function useDirectoriGent({ consulta = '', ambPersones = true } = {}) {
 
   const refresh = useCallback(() => setIntent((valor) => valor + 1), []);
   return useMemo(() => ({
-    estat: actual ? actual.estat : 'loading',
-    entitats: actual ? actual.entitats : CAP,
-    persones: actual ? actual.persones : CAP,
+    estat: visible ? visible.estat : 'loading',
+    entitats: visible ? visible.entitats : CAP,
+    persones: visible ? visible.persones : CAP,
     error: actual ? actual.error : null,
     errorPersones: actual ? actual.errorPersones : null,
+    revalidant: Boolean(anterior),
     hiHaMesPersones: Boolean(cursor),
     tePersones,
     carregantMes,
     carregaMesPersones,
     refresh
-  }), [actual, cursor, tePersones, carregantMes, carregaMesPersones, refresh]);
+  }), [actual, anterior, visible, cursor, tePersones, carregantMes, carregaMesPersones, refresh]);
 }

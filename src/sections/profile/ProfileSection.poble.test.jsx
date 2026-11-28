@@ -229,6 +229,38 @@ test('la cerca filtra al client (plegant accents) i viatja al servidor quan la p
   }
 });
 
+/* Gauntlet v1.2.28 · Cada canvi de la clau (la cerca amb rebot, «Torna-ho a provar») buidava l'estat i /perfil canviava
+   la graella per «Carregant contingut…» fins que tornaven les dos lectures. Ara les dades bones del mateix abast es
+   continuen veient mentre es torna a llegir. */
+test('mentre la cerca nova viatja al servidor, la graella d’abans es continua veient: cap «Carregant»', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const { container } = await munta();
+    m.orgs.mockImplementation(() => new Promise(() => {}));
+    m.persones.mockImplementation(() => new Promise(() => {}));
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Cerca al directori' }), { target: { value: 'oli' } });
+    await act(async () => { vi.advanceTimersByTime(350); });
+    await waitFor(() => expect(m.orgs).toHaveBeenLastCalledWith(expect.objectContaining({ consulta: 'oli' }), expect.anything()));
+    expect(titols(container)).toEqual(['Oli de La Torre']);
+    expect(container.querySelector('.sdp-carregant')).toBeNull();
+    expect(container.querySelector('section.bar-orange .btn-date-time')).not.toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('«Torna-ho a provar» de les persones no se’n du les entitats mentre es torna a llegir', async () => {
+  m.persones.mockImplementationOnce(async () => { throw Object.assign(new Error('RPC absent'), { status: 404 }); });
+  const { container } = await munta();
+  const avis = screen.getByText('Ara mateix no es poden mostrar les persones del directori.').closest('.sdp-alerta');
+  m.orgs.mockImplementation(() => new Promise(() => {}));
+  m.persones.mockImplementation(() => new Promise(() => {}));
+  fireEvent.click(within(avis).getByRole('button', { name: 'Torna-ho a provar' }));
+  await waitFor(() => expect(m.persones).toHaveBeenCalledTimes(2));
+  expect(titols(container)).toEqual(['Oli de La Torre', 'Rentonar', 'Sóc de Poble', 'Ajuntament de Benilloba']);
+  expect(container.querySelector('.sdp-carregant')).toBeNull();
+});
+
 test('«Mostra més» descobrix la tanda següent i demana la pàgina següent de persones amb el nextCursor opac del port', async () => {
   const lletres = 'abcdefghijklmnopqrstuvwxyz';
   const files = Array.from({ length: 49 }, (_, i) => ({
