@@ -25,7 +25,13 @@ const data = (v, nul = false) => (nul && v == null ? null : (typeof v === 'strin
 
 /** Una fila del servidor, coaccionada camp a camp: cap camp de més, cap tipus inesperat. El detall només es mostra. */
 export function filaDenunciaModeracio(valor) {
-  if (!valor || typeof valor !== 'object' || Array.isArray(valor) || Object.keys(valor).some((k) => !CAMPS.includes(k))) throw invalid();
+  if (!valor || typeof valor !== 'object' || Array.isArray(valor)) throw invalid();
+  const prototype = Object.getPrototypeOf(valor);
+  const descriptors = Object.getOwnPropertyDescriptors(valor);
+  if ((prototype !== Object.prototype && prototype !== null)
+      || Reflect.ownKeys(descriptors).some((key) => typeof key !== 'string' || !CAMPS.includes(key)
+        || !Object.hasOwn(descriptors[key], 'value'))
+      || CAMPS.some((key) => !Object.hasOwn(descriptors, key))) throw invalid();
   if (!TIPUS_DENUNCIA_MODERACIO.includes(valor.objecteTipus) || !MOTIUS.includes(valor.motiu) || !ESTATS_DENUNCIA_MODERACIO.includes(valor.estat)) throw invalid();
   if (valor.autorTipus != null && !['persona', 'entitat'].includes(valor.autorTipus)) throw invalid();
   const detall = typeof valor.detall === 'string' ? valor.detall.replace(CONTROL, '').trim().slice(0, 2000) : '';

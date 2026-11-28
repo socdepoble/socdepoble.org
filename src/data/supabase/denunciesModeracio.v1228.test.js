@@ -67,3 +67,21 @@ test('si la sessió canvia mentre llig, la resposta es descarta', async () => {
   m.rpc.mockImplementation(async () => { m.epoch += 1; return [fila()]; });
   await expect(llistaDenunciesModeracio()).rejects.toMatchObject({ name: 'AbortError' });
 });
+
+
+test('AUDIT-C1: DTO data properties only, without executing accessors or inheriting identity', () => {
+  for(const key of ['id','objecteTipus','detall']){
+    let calls=0; const row=fila(); const value=row[key];
+    Object.defineProperty(row,key,{enumerable:true,get(){calls++;return value;}});
+    expect(()=>filaDenunciaModeracio(row)).toThrow();
+    expect(calls).toBe(0);
+  }
+  const inherited=fila(); const id=inherited.id; delete inherited.id;
+  Object.setPrototypeOf(inherited,{id});
+  expect(()=>filaDenunciaModeracio(inherited)).toThrow();
+  const privateHidden=fila();Object.defineProperty(privateHidden,'denunciant',{value:'private',enumerable:false});
+  expect(()=>filaDenunciaModeracio(privateHidden)).toThrow();
+  const symbolic=fila();symbolic[Symbol('hidden')]='private';
+  expect(()=>filaDenunciaModeracio(symbolic)).toThrow();
+  expect(filaDenunciaModeracio(Object.assign(Object.create(null),fila())).id).toBe(ID);
+});
