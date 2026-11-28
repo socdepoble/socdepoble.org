@@ -23,8 +23,6 @@
 const RE_PRPERS = /([ \t]?)[#@*]prpers(?![\p{L}\p{N}_])([ \t]?)/gu;
 const RE_MARCA = /(^|[^\p{L}\p{M}\p{N}&_/#@*])([#@*]+)(?=\p{L})/gu;
 const RE_SIGNE_DE_L_ORIGINAL = /(^|[^\p{L}\p{M}\p{N}&_/#@*])([#@*]+)(?=\p{L})/gu;
-const RE_ETIQUETA_HTML = /(<[^>]*>)/;
-
 function netejaTros(tros, usats) {
   return tros
     .replace(RE_PRPERS, (tot, abans, despres, posicio, sencer) => {
@@ -33,6 +31,22 @@ function netejaTros(tros, usats) {
       return abans && despres && !/\p{P}/u.test(seguent) ? ' ' : '';
     })
     .replace(RE_MARCA, (tot, abans, marques) => ([...marques].some((signe) => usats.has(signe)) ? tot : abans));
+}
+
+/* v1.2.28 · Codex CX-3 (P1 ReDoS) · Cada caràcter es mira una sola vegada. Un `split(/(<[^>]*>)/)` reprovava
+   la resta del text a cada `<` sense tancar (32 KB de `<` tardaven 1,6 s); ací, el mateix tall amb indexOf:
+   una etiqueta és del `<` al primer `>` que el seguix, i un `<` sense `>` darrere és text. */
+function netejaHtml(text, usats) {
+  const trossos = [];
+  let inici = 0;
+  while (inici < text.length) {
+    const obri = text.indexOf('<', inici);
+    const tanca = obri < 0 ? -1 : text.indexOf('>', obri + 1);
+    if (tanca < 0) { trossos.push(netejaTros(text.slice(inici), usats)); break; }
+    trossos.push(netejaTros(text.slice(inici, obri), usats), text.slice(obri, tanca + 1));
+    inici = tanca + 1;
+  }
+  return trossos.join('');
 }
 
 /**
@@ -45,5 +59,5 @@ export function netejaMarquesApertium(traduit, original = '', format = 'text') {
   if (!/[#@*]/.test(text)) return text;
   const usats = new Set([...String(original).matchAll(RE_SIGNE_DE_L_ORIGINAL)].flatMap((coincidencia) => [...coincidencia[2]]));
   if (format !== 'html') return netejaTros(text, usats);
-  return text.split(RE_ETIQUETA_HTML).map((tros, index) => (index % 2 ? tros : netejaTros(tros, usats))).join('');
+  return netejaHtml(text, usats);
 }
