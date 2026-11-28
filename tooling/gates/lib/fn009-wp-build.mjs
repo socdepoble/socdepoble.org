@@ -1,5 +1,6 @@
 /** FN0-009 slow, explicit local build evidence. Importing this module builds nothing. */
 import fs from 'node:fs';
+import { SOSTRE_DE_L_ARRENCADA_ESTATICA } from '../../../wordpress-plugin/eines/limits.mjs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -10,11 +11,12 @@ import { analitzaFonts, inventariaFonts, ciclesTarjan } from '../../analysis/dep
 export const SCHEMA = 'sdp.fn009.wp-build.v1';
 export const RESULT_SCHEMA = 'sdp.fn009.result.v1';
 export const PROFILE = 'wp-core-qa-autonom-trossos';
-export const BUDGETS = Object.freeze({ coreBytes: 1_589_500, legacyCoreBytes: 1_591_000, loaderBytes: 4_096 });
+export const BUDGETS = Object.freeze({ coreBytes: 1_589_500, legacyCoreBytes: SOSTRE_DE_L_ARRENCADA_ESTATICA, loaderBytes: 4_096 });
 export const TOOL_PATHS = Object.freeze([
   'tooling/gates/compila-fn009-wp.mjs',
   'tooling/gates/lib/fn009-wp-build.mjs',
-  'tooling/gates/verifica-fn009-wp.mjs'
+  'tooling/gates/verifica-fn009-wp.mjs',
+  'wordpress-plugin/eines/limits.mjs'
 ]);
 export const SOURCE_TREES = Object.freeze(['src', 'tooling', 'scripts', 'tests', 'nix', 'public', '.agents/deute']);
 export const CONFIG_PATH = 'vite.standalone.config.js';
@@ -352,7 +354,7 @@ export function validateSchema(value) {
   insist(canonical(value.budgets) === canonical(BUDGETS), 'Pressupostos divergents');
   array(value.producerPins, 'producerPins', { nonempty: true });
   value.producerPins.forEach(pin => validatePin(pin, 'path', 'producerPins'));
-  insist(canonical(value.producerPins.map(pin => pin.path)) === canonical(TOOL_PATHS), 'ProducerPins no fixa les tres eines exactes');
+  insist(canonical(value.producerPins.map(pin => pin.path)) === canonical(TOOL_PATHS), 'ProducerPins no fixa les eines i la política de pes exactes');
   array(value.dependencyRoots, 'arrels de dependències', { nonempty: true });
   for (const item of value.dependencyRoots) {
     object(item, ['id', 'basis'], 'arrel de dependència');
@@ -703,7 +705,7 @@ export function validateReceipt(receipt, { root, artifactRoot } = {}) {
     const context = createContext(root);
     const physicalArtifacts = fs.realpathSync(artifactRoot);
     insist(path.resolve(artifactRoot) === physicalArtifacts, 'Arrel d’artefactes amb pare simbòlic');
-    equal(toolIdentity(context), receipt.producerPins, 'Les tres identitats revisades de productor no corresponen');
+    equal(toolIdentity(context), receipt.producerPins, 'Les identitats revisades de productor i política de pes no corresponen');
     equal(dependencyDeclarations(context), receipt.dependencyRoots, 'Arrels de dependències no acreditades per la instal·lació actual');
     equal(context.versions, receipt.versions, 'Versions de la instal·lació divergents');
     equal(receipt.source.before, receipt.source.after, 'Fonts canviades durant el productor');

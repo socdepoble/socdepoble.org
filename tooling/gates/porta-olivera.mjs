@@ -17,10 +17,11 @@
  *    2. Hi ha un Pla d'Implementació d'aquesta jornada, o de la jornada que porta
  *       el nom de la petorreta (261007, defecte de mitjanit): la pissarra
  *       compartida existix abans de convocar ningú.
- *    3. La petorreta porta la secció 0 i cap casella sense marcar. La secció es
+ *    3. La petorreta local porta la secció 0 i cap casella sense marcar. La secció es
  *       pot dir «0. Abans de generar» o «0. Preflight», que és el nom que du la
  *       plantilla `prompt_local.md`: un prompt fet bé des de la plantilla no pot
- *       quedar bloquejat pel nom de la capçalera.
+ *       quedar bloquejat pel nom de la capçalera. Per al Consell, el rebut
+ *       verificat fixa les seccions de la seua pròpia plantilla.
  *
  *  Viu per declaració, no per data (260930). A les 00:00 el rellotge convertia en
  *  brossa el prompt que s'estava executant. Ara decidix qui treballa: tot document
@@ -95,6 +96,7 @@
 import { CAMINS, arrelSegura, esMain } from '../lib/arrel.mjs';
 import { markdownProse } from '../lib/markdown-prose.mjs';
 import { camiDeArgs, contingutCompletDeArgs } from '../lib/tool-dialect.mjs';
+import { json, parseDocument, receiptPattern, readContract, resolveRoute, loadContract } from '../documental/core.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import tty from 'node:tty';
@@ -875,10 +877,11 @@ export function checkOlivera(arrel = arrelPerDefecte(), { contingut = null, dia 
   }
 
   if (typeof contingut === 'string') {
-    const section = SECCIO_ZERO.exec(contingut);
-    if (!section) {
+    const exigeixZero = exigixPreflight(arrel, contingut, fitxer);
+    const section = SECCIO_ZERO.exec(markdownProse(contingut));
+    if (!section && exigeixZero) {
       errors.push("La petorreta no porta la secció 0: «0. Abans de generar (per a l'autor, no per al destinatari)» o «0. Preflight», com la plantilla prompt_local.md. És la precondició d'higiene i ha de viatjar dins del document, no a la memòria de qui l'escriu.");
-    } else if (/^[ \t]*[-*+][ \t]+\[[ \t]\]/m.test(section[1])) {
+    } else if (section && /^[ \t]*[-*+][ \t]+\[[ \t]\]/m.test(section[1])) {
       errors.push('La secció 0 té caselles sense marcar. Cap petorreta ix del Mas amb la llista a mitges.');
     }
   }
@@ -887,6 +890,30 @@ export function checkOlivera(arrel = arrelPerDefecte(), { contingut = null, dia 
   const conv = checkConvocatoria(arrel, { fitxer, contingut, dia, ara, fase });
   errors.push(...conv.errors);
   return { valid: errors.length === 0, errors, avisos: conv.avisos };
+}
+
+/** La plantilla del rebut determina les seccions, igual que plantilla-viva.
+ * Sense rebut verificable es manté la precondició local (fail-closed).
+ * El nom «prompt» admet les dues rutes: no acredita una excepció per si sol.
+ */
+function exigixPreflight(arrel, contingut, fitxer) {
+  try {
+    const { data } = parseDocument(contingut);
+    const match = receiptPattern.exec(data.reflex);
+    if (!match || !fitxer) return true;
+    const turn = json(path.join(arrel, '.agents/runtime/turns', `${match[1]}.json`));
+    const receipt = turn.receipts?.[match[2]];
+    const rel = path.relative(arrel, path.resolve(arrel, fitxer)).split(path.sep).join('/');
+    if (turn.turn_id !== match[1] || receipt?.id !== match[2] || receipt.file !== rel
+      || !['prompt.local', 'prompt.consell'].includes(receipt.route)
+      || (receipt.creation && receipt.creation.state !== 'committed')) return true;
+    const contract = receipt.contractSnapshot ? readContract(arrel, receipt.contractSnapshot)
+      : loadContract(arrel, { route: receipt.route });
+    if (!receipt.contractSnapshot && turn.contractHash !== contract.hash) return true;
+    const route = resolveRoute(contract, { route: receipt.route });
+    if (route.templateHash !== receipt.templateHash || route.version !== receipt.routeVersion) return true;
+    return route.seccions.some(title => /^0\./.test(title));
+  } catch { return true; }
 }
 
 /** És una petorreta de l'Escriptori? Només eixe cas dispara la porta. */

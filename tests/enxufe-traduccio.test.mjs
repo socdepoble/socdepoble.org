@@ -139,12 +139,12 @@ test('JSON malformat, objecte que imita un array i cos massa gran rebutjats', op
     assert.equal(r.calls.length, 0);
   }
 });
-test('mateix origen i CLI permesos, cross-site i formularis bloquejats', options, () => {
+test('origen estricte i nonce exigits, cross-site i formularis bloquejats', options, () => {
   for (const origin of ['https://evil.test', 'null', 'http://host.example', 'https://host.example:444']) {
     const r = run({ steps: [{ headers: { origin } }] });
     assert.equal(r.responses[0].data.status, 403); assert.equal(r.calls.length, 0);
   }
-  assert.equal(run({ steps: [{ headers: { origin: '' } }] }).responses[0].status, 200);
+  assert.equal(run({ steps: [{ headers: { origin: '' } }] }).responses[0].data.status, 403);
   assert.equal(run({ steps: [{ headers: { 'content-type': 'application/x-www-form-urlencoded' } }] }).responses[0].data.status, 415);
   assert.equal(run({ steps: [{ headers: { 'sec-fetch-site': 'cross-site' } }] }).responses[0].data.status, 403);
 });
@@ -213,8 +213,8 @@ test('lots independents poden traduir en paral·lel; quota de DeepL obri circuit
   assert.equal(limited.responses[1].code, 'sdp_traduccio_limit');
 });
 
-test('absència real de capçalera (null WordPress) manté el contracte CLI', options, () => {
-  assert.equal(run({steps:[{headers:{origin:null}}]}).responses[0].status,200);
+test('absència real d’Origin (null WordPress) es refusa', options, () => {
+  assert.equal(run({steps:[{headers:{origin:null}}]}).responses[0].data.status,403);
 });
 test('el pressupost no es reinicia per un add_option que faria upsert', options, () => {
   const r=run({steps:[{}, {body:body(['Nit'])}]});
@@ -525,4 +525,47 @@ test('el permís ja no exigix DEEPL_API_KEY: cap rastre del 503 sense_clau al ca
   const permis = fs.readFileSync(module, 'utf8').match(/function socdepoble_enxufe_traduccio_permis\([^]*?\n}\n/)?.[0] ?? '';
   assert.ok(permis.includes('is_json_content_type'), 'trobat el callback de permís');
   assert.doesNotMatch(permis, /sense_clau|deepl_clau/);
+});
+
+
+test('CX28 · nonce WordPress requerit, acotat i sense fallback de paràmetre invàlid', options, () => {
+  for (const nonce of ['', null, 'badnonce00', ['validnonce'], 'x'.repeat(4096)]) {
+    const r = run({steps:[{headers:{'x-wp-nonce':nonce}}]});
+    assert.equal(r.responses[0].code,'sdp_traduccio_nonce',JSON.stringify(nonce));
+    assert.equal(r.calls.length,0);
+  }
+  const query = run({steps:[{headers:{'x-wp-nonce':null},params:{_wpnonce:'validnonce'}}]});
+  assert.equal(query.responses[0].status,200);
+  const mismatch = run({steps:[{params:{_wpnonce:'badnonce00'}}]});
+  assert.equal(mismatch.responses[0].code,'sdp_traduccio_nonce');
+});
+test('CX28 · Origin no és una URL de pàgina ni una llista d’orígens', options, () => {
+  for (const origin of ['https://host.example/path','https://host.example?x=1','https://host.example#x','https://host.example https://evil.test','https://host.example/','https://user@host.example',null]) {
+    const r = run({steps:[{headers:{origin}}]});
+    assert.equal(r.responses[0].code,'sdp_traduccio_origen',JSON.stringify(origin));
+    assert.equal(r.calls.length,0);
+  }
+});
+test('CX28 · un usuari conserva el límit quan rota IP; diverses sessions compartixen el límit IP', options, () => {
+  const steps=Array.from({length:31},(_,i)=>({body:body([`text-${i}`]),user_id:42,remote_addr:`192.0.2.${i+1}`}));
+  const user = run({steps});
+  assert.equal(user.calls.length,30);
+  assert.equal(user.responses[30].code,'sdp_traduccio_limit');
+  const ip = run({steps:steps.map((step,i)=>({...step,remote_addr:'192.0.2.1',user_id:i+1}))});
+  assert.equal(ip.calls.length,30);
+  assert.equal(ip.responses[30].code,'sdp_traduccio_limit');
+  assert.ok(!JSON.stringify(user.cache).includes('user:42'));
+});
+
+
+test('CX28 · els cache hits també tenen límit de peticions, sense facturar caràcters repetits', options, () => {
+  const cached=run({steps:Array.from({length:31},()=>({body:body(['Bon dia'])}))});
+  assert.equal(cached.calls.length,1);
+  assert.equal(cached.responses[29].status,200);
+  assert.equal(cached.responses[30].code,'sdp_traduccio_limit');
+  assert.equal(cached.budget.diari,7);
+  const user=run({steps:Array.from({length:31},(_,i)=>({body:body(['Bon dia']),user_id:42,remote_addr:`192.0.2.${i+1}`}))});
+  assert.equal(user.calls.length,1);
+  assert.equal(user.responses[30].code,'sdp_traduccio_limit');
+  assert.equal(user.budget.diari,7);
 });

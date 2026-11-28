@@ -17,8 +17,8 @@ $http_credencial = false;
 $set_crides = 0;
 
 class WP_Error {
-	public $code;
-	public function __construct( $code, $message = '', $data = array() ) { $this->code = $code; }
+	public $code; public $data;
+	public function __construct( $code, $message = '', $data = array() ) { $this->code = $code; $this->data = $data; }
 }
 function __( $text, $domini ) { return $text; }
 function is_wp_error( $valor ) { return $valor instanceof WP_Error; }
@@ -113,8 +113,26 @@ if ( 'sense_api' === $cas ) {
 	$eixida['excepcio'] = socdepoble_enxufe_desa_secret_wp72( 'socdepoble/prova', 'fixture-nova' )->code;
 	$eixida['set_crides'] = $set_crides;
 } elseif ( 'retorns' === $cas ) {
+	// Contracte REST real: Origin i nonce vàlids, comptadors i pany curt en SQLite.
+	function home_url() { return 'https://host.example'; }
+	function rest_url() { return 'https://host.example/wp-json/'; }
+	function wp_verify_nonce( $nonce, $action ) { return 'validnonce' === $nonce && 'wp_rest' === $action ? 1 : false; }
+	function get_current_user_id() { return 0; }
+	function wp_unslash( $value ) { return stripslashes( $value ); }
+	function wp_cache_delete( ...$args ) {}
+	function wp_generate_uuid4() { return bin2hex( random_bytes( 16 ) ); }
+	class SDP_Retorns_DB {
+		public $options = 'options'; public $db;
+		public function __construct() { $this->db = new PDO( 'sqlite::memory:' ); $this->db->exec( 'CREATE TABLE options (option_name TEXT PRIMARY KEY, option_value TEXT, autoload TEXT)' ); }
+		public function prepare( $sql, ...$args ) { foreach ( $args as $value ) { $sql = preg_replace_callback( '/%s/', fn() => $this->db->quote( (string) $value ), $sql, 1 ); } return $sql; }
+		public function query( $sql ) { return $this->db->exec( str_replace( 'INSERT IGNORE INTO', 'INSERT OR IGNORE INTO', $sql ) ); }
+		public function get_var( $sql ) { $value = $this->db->query( $sql )->fetchColumn(); return false === $value ? null : $value; }
+	}
+	$wpdb = new SDP_Retorns_DB();
+	$_SERVER['REMOTE_ADDR'] = '192.0.2.1';
 	$request = new class() {
-		public function get_header( $nom ) { return ''; }
+		public function get_header( $nom ) { return array( 'origin' => 'https://host.example', 'x-wp-nonce' => 'validnonce' )[ $nom ] ?? ''; }
+		public function get_param( $nom ) { return null; }
 		public function is_json_content_type() { return true; }
 		public function get_body() { return json_encode( $this->get_json_params() ); }
 		public function get_json_params() { return array( 'textos' => array( 'Bon dia' ), 'origen' => 'CA', 'desti' => 'DE', 'format' => 'text' ); }

@@ -38,6 +38,7 @@
  * fer-ho amb l'executor de mutacions i un lease.
  */
 import crypto from 'node:crypto';
+import { SOSTRE_DE_L_ARRENCADA_ESTATICA, clausuraNucli } from './limits.mjs';
 import { findDeepLSecrets } from '../../tooling/lib/dist-secrets.mjs';
 import { comprovaHigienePaquet } from '../../tooling/lib/higiene-paquets.mjs';
 import { bessonaDe, bessonesDe, esExtern, esHostLocal } from '../../src/config/politicaDeMitjans.js';
@@ -829,7 +830,23 @@ export function empaquetaDirectori({ arrelPlugin = ARREL_PLUGIN } = {}) {
   }
   return { fitxer, zip, versio: builds.versio, mida: zip.length, sha256: sha256(zip),
     avisos,
-    restes: builds.restes, restesDirectori: builds.inventariDirectori.restes, mitjans: resumMitjans(builds, zip.length) };
+    restes: builds.restes, restesDirectori: builds.inventariDirectori.restes, pesNucli: builds.pesNucli, mitjans: resumMitjans(builds, zip.length) };
+}
+
+/** Mesura el nucli autònom amb la mateixa política que pesDelNucli.
+ * Els camins han passat abans per verificaInventari (hashos i bytes).
+ */
+export function verificaPesNucli(dist, release, camins) {
+  const fitxers = release.formatDelPaquet?.format === 'trossos'
+    ? clausuraNucli(JSON.parse(fs.readFileSync(path.join(dist, '.vite/manifest.json'), 'utf8')), release.formatDelPaquet.modul)
+    : [ENTRADA];
+  let bytes = 0;
+  for (const cami of fitxers) {
+    if (!camins.includes(cami)) throw new Error('El nucli referencia un fitxer fora de l’inventari verificat.');
+    bytes += fs.statSync(path.join(dist, cami)).size;
+  }
+  if (bytes > SOSTRE_DE_L_ARRENCADA_ESTATICA) throw new Error(`El nucli autònom pesa ${bytes} B i supera el sostre canònic ${SOSTRE_DE_L_ARRENCADA_ESTATICA} B.`);
+  return { bytes, sostre: SOSTRE_DE_L_ARRENCADA_ESTATICA, fitxers };
 }
 
 /** Llig i verifica els dos builds (autònom i directori): totes les portes que no depenen de l'adaptador. */
@@ -842,6 +859,7 @@ function llegixBuilds(arrelPlugin, { prova, nomesDirectori = false }) {
   const { versio } = release;
   const { camins, restes } = verificaInventari(dist, release);
   verificaPaquet(dist, release, camins);
+  const pesNucli = verificaPesNucli(dist, release, camins);
   // Cap substitució silenciosa, tampoc en --prova: els dos builds són obligatoris.
   const distDirectori = senseEnllacos(arrelPlugin, 'builds/directori/dist');
   const manifestDirectori = path.join(distDirectori, FITXER_RELEASE);
@@ -869,7 +887,7 @@ function llegixBuilds(arrelPlugin, { prova, nomesDirectori = false }) {
   }
   verificaPaquet(distDirectori, releaseDirectori, inventariDirectori.camins);
   const mitjansDirectori = verificaMitjans(release, releaseDirectori, camins, inventariDirectori.camins, { prova, nomesDirectori });
-  return { dist, textRelease, release, versio, camins, restes, distDirectori, textDirectori, releaseDirectori, inventariDirectori, mitjansDirectori };
+  return { dist, textRelease, release, versio, camins, restes, pesNucli, distDirectori, textDirectori, releaseDirectori, inventariDirectori, mitjansDirectori };
 }
 
 /** Els textos de l'adaptador per a cada variant (versió estampada, directori) i els seus requisits. */
@@ -1081,7 +1099,7 @@ export function executa(argv, registre = console, { arrelPlugin } = {}) {
   if (opcions.directori) {
     if (Object.keys(opcions).length !== 1) throw new Error('--directori no es combina amb cap altra opció: no signa, no publica cap canal i no admet --prova.');
     const resultat = empaquetaDirectori();
-    registre.log(`${resultat.fitxer}\n${resultat.mida} B; SHA-256 ${resultat.sha256}\nVariant del directori de WordPress.org ${resultat.versio}: sense actualitzador, Update URI, languages/ ni Domain Path. Canal (stable.json, X.json i .sig) intacte.`);
+    registre.log(`${resultat.fitxer}\n${resultat.mida} B; SHA-256 ${resultat.sha256}\nNucli autònom verificat: ${resultat.pesNucli.bytes}/${resultat.pesNucli.sostre} B.\nVariant del directori de WordPress.org ${resultat.versio}: sense actualitzador, Update URI, languages/ ni Domain Path. Canal (stable.json, X.json i .sig) intacte.`);
     if (resultat.restes.length) registre.log(`${resultat.restes.length} fitxer(s) de dist/ fora de l'inventari (restes velles): no s'han empaquetat.`);
     if (resultat.restesDirectori.length) registre.log(`${resultat.restesDirectori.length} fitxer(s) de builds/directori/dist fora de l'inventari (restes velles): no s'han empaquetat.`);
     if (resultat.mitjans.origen) registre.log(missatgeMitjansDirectori(resultat.mitjans));

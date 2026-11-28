@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { SOSTRE_DE_L_ARRENCADA_ESTATICA } from '../wordpress-plugin/eines/limits.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -709,7 +710,7 @@ const SOSTRE_DE_L_ENTRADA = constantDePesDelNucli('SOSTRE_DEL_TROS_D_ENTRADA');
 /* Onada R17 · T2.1 (P0-95) · L'entrada més els trossos que importa de manera
    estàtica: el que el navegador ha de baixar abans del primer pintat. Que els
    trossos d'arrencada isquen de l'entrada no fa que el pes s'amague en germans. */
-const SOSTRE_DE_L_ARRENCADA = constantDePesDelNucli('SOSTRE_DE_L_ARRENCADA_ESTATICA');
+const SOSTRE_DE_L_ARRENCADA = SOSTRE_DE_L_ARRENCADA_ESTATICA;
 /* Els noms que trossDArrencadaDelPaquet dona als trossos: els de trossDArrencada
    (tooling/vite/trossos-arrencada.mjs) sense «pobles-aplec». P-E (IDEA-260 c):
    el paquet també hereta el nucli de lucide («lucide-nucli»). */
@@ -1094,6 +1095,7 @@ function pluginTrossejat({ directoriAmbTrossos = false } = {}) {
   escriu(dist, [
     { cami: ENTRADA_DEL_PAQUET, contingut: Buffer.from(`(()=>{import(${JSON.stringify(MODUL_DE_PROVA)})})();`) },
     { cami: MODUL_DE_PROVA, contingut: Buffer.from('import"./Xat-AbCd_123.js";') },
+    { cami: '.vite/manifest.json', contingut: Buffer.from(JSON.stringify({ main: { file: MODUL_DE_PROVA, isEntry: true, imports: ['chat'] }, chat: { file: 'trossos/Xat-AbCd_123.js' } })) },
     { cami: 'trossos/Xat-AbCd_123.js', contingut: Buffer.from('export{};') },
     { cami: 'fonts/noto-sans.css', contingut: Buffer.from('@font-face{font-family:x}') }
   ], { paquet: { format: 'trossos', modul: MODUL_DE_PROVA, trossos: 2 } });

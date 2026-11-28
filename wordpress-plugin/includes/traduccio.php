@@ -19,7 +19,7 @@ require_once __DIR__ . '/http-perimetre.php';
  *  desactiva DeepL, com sempre), després la variable d'entorn del procés PHP
  *  (getenv protegida: un allotjament la pot posar a disable_functions i en
  *  PHP 8 cridar-la llançaria Error a cada pàgina amb l'App) i, en tercer lloc,
- *  la Secrets API xifrada de WordPress 7.2+ (IDEA-264). */
+ *  una Secrets API xifrada compatible, si està disponible (IDEA-264). */
 function socdepoble_enxufe_deepl_clau() {
 	return socdepoble_enxufe_llig_clau( 'deepl' );
 }
@@ -82,14 +82,21 @@ function socdepoble_enxufe_traduccio_origen( $url ) {
 	return $scheme . '://' . strtolower( $parts['host'] ) . ':' . ( $parts['port'] ?? ( 'https' === $scheme ? 443 : 80 ) );
 }
 
-/** Públic per decisió del Mestre. Origen/JSON prevenen CSRF, no autentiquen. */
+/** Públic amb nonce de la sessió WordPress; el nonce no substituïx les quotes. */
 function socdepoble_enxufe_traduccio_permis( $request ) {
-	$origen = (string) $request->get_header( 'origin' );
-	if ( '' !== $origen && ! in_array( socdepoble_enxufe_traduccio_origen( $origen ), array( socdepoble_enxufe_traduccio_origen( home_url() ), socdepoble_enxufe_traduccio_origen( rest_url() ) ), true ) ) {
+	$origen = $request->get_header( 'origin' );
+	$parts = is_string( $origen ) ? wp_parse_url( $origen ) : false;
+	if ( ! is_array( $parts ) || isset( $parts['path'] ) || isset( $parts['query'] ) || isset( $parts['fragment'] ) || ! in_array( socdepoble_enxufe_traduccio_origen( $origen ), array( socdepoble_enxufe_traduccio_origen( home_url() ), socdepoble_enxufe_traduccio_origen( rest_url() ) ), true ) ) {
 		return socdepoble_enxufe_traduccio_error( 'origen', 403 );
 	}
 	if ( 'cross-site' === $request->get_header( 'sec-fetch-site' ) ) {
 		return socdepoble_enxufe_traduccio_error( 'origen', 403 );
+	}
+	$capcalera = $request->get_header( 'x-wp-nonce' );
+	$consulta = $request->get_param( '_wpnonce' );
+	$nonce = null !== $consulta ? $consulta : $capcalera;
+	if ( ! is_string( $nonce ) || 1 !== preg_match( '/^[a-zA-Z0-9]{10}$/D', $nonce ) || ( ! empty( $capcalera ) && $capcalera !== $nonce ) || false === wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+		return socdepoble_enxufe_traduccio_error( 'nonce', 403 );
 	}
 	if ( ! $request->is_json_content_type() ) {
 		return socdepoble_enxufe_traduccio_error( 'json', 415 );
@@ -97,7 +104,6 @@ function socdepoble_enxufe_traduccio_permis( $request ) {
 	if ( strlen( $request->get_body() ) > 32768 ) {
 		return socdepoble_enxufe_traduccio_error( 'mida', 413 );
 	}
-	// Sense DEEPL_API_KEY ja no és «sense servei»: hi ha el proveïdor lliure (IDEA-31).
 	return true;
 }
 
@@ -522,6 +528,41 @@ function socdepoble_enxufe_traduccio_reserva( $caracters ) {
 	return 1 === $resultat ? true : socdepoble_enxufe_traduccio_error( 'ocupada', 503 );
 }
 
+/** IP i usuari acumulen límits independents, sota el pany curt de pressupost.
+ * La IP ve del socket, mai de capçaleres del client. Els transients només
+ * desen comptadors sota HMAC; ni IP, id, text ni credencials en clar.
+ */
+function socdepoble_enxufe_traduccio_ritme( $facturables ) {
+	$adreca = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] )
+		? filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) : false;
+	$identitats = array( false === $adreca ? 'unknown' : $adreca );
+	$usuari = get_current_user_id();
+	if ( $usuari > 0 ) {
+		$identitats[] = 'user:' . $usuari;
+	}
+	$comptadors = array();
+	foreach ( $identitats as $identitat ) {
+		$client = 'sdp_tr_ip_' . hash_hmac( 'sha256', $identitat, wp_salt( 'auth' ) );
+		$ritme = get_transient( $client );
+		if ( ! is_array( $ritme ) || ( $ritme['fins'] ?? 0 ) <= time() ) {
+			$ritme = array( 'fins' => time() + 600, 'peticions' => 0, 'caracters' => 0 );
+		}
+		$caracters = (int) ( $ritme['caracters'] ?? 0 );
+		if ( (int) ( $ritme['peticions'] ?? 0 ) >= 30 || $caracters + $facturables > socdepoble_enxufe_traduccio_limit( 'SDP_TRADUCCIO_LIMIT_IP_CARACTERS', 10000 ) ) {
+			return socdepoble_enxufe_traduccio_error( 'limit', 429 );
+		}
+		$ritme['peticions'] = (int) ( $ritme['peticions'] ?? 0 ) + 1;
+		$ritme['caracters'] = $caracters + $facturables;
+		$comptadors[ $client ] = $ritme;
+	}
+	foreach ( $comptadors as $client => $ritme ) {
+		if ( ! set_transient( $client, $ritme, max( 1, $ritme['fins'] - time() ) ) ) {
+			return socdepoble_enxufe_traduccio_error( 'pressupost', 503 );
+		}
+	}
+	return true;
+}
+
 /** Cache per text i configuració; originals i clau no apareixen al nom. */
 function socdepoble_enxufe_traduccio_cache( $text, $desti, $format, $empremta ) {
 	return 'sdp_tr_' . hash_hmac( 'sha256', wp_json_encode( array( 2, 'CA', $desti, $format, $text, $empremta ) ), wp_salt( 'auth' ) );
@@ -592,6 +633,24 @@ function socdepoble_enxufe_traduir( $request ) {
 		}
 		$empremta = $proveidor['empremta'];
 		list( $resultats, $pendents ) = socdepoble_enxufe_traduccio_lot( $textos, $desti, $format, $empremta );
+		// Comptem també els encerts de memòria cau. Només els textos nous
+		// sumen caràcters facturables. El pany acaba abans de qualsevol I/O.
+		$facturables = 0;
+		foreach ( $pendents as $text ) {
+			$facturables += preg_match_all( '/./us', $text );
+		}
+		$pany_ritme = socdepoble_enxufe_traduccio_bloqueja();
+		if ( false === $pany_ritme ) {
+			return socdepoble_enxufe_traduccio_error( 'ocupada', 503 );
+		}
+		try {
+			$ritme = socdepoble_enxufe_traduccio_ritme( $facturables );
+		} finally {
+			socdepoble_enxufe_traduccio_allibera( $pany_ritme );
+		}
+		if ( is_wp_error( $ritme ) ) {
+			return $ritme;
+		}
 		if ( ! $pendents ) {
 			return socdepoble_enxufe_traduccio_resposta( $textos, $desti, $format, $empremta, $resultats, true );
 		}
@@ -638,24 +697,6 @@ function socdepoble_enxufe_traduir( $request ) {
 			$facturables = 0;
 			foreach ( $pendents as $text ) {
 				$facturables += preg_match_all( '/./us', $text );
-			}
-			// REMOTE_ADDR; no confiar en X-Forwarded-For enviat pel visitant.
-			$adreca = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] )
-				? filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) : false;
-			// Una adreça absent o invàlida compartix el límit; mai obri comptadors arbitraris.
-			$client = 'sdp_tr_ip_' . hash_hmac( 'sha256', false === $adreca ? 'unknown' : $adreca, wp_salt( 'auth' ) );
-			$ritme = get_transient( $client );
-			if ( ! is_array( $ritme ) || ( $ritme['fins'] ?? 0 ) <= time() ) {
-				$ritme = array( 'fins' => time() + 600, 'peticions' => 0, 'caracters' => 0 );
-			}
-			$caracters_ip = (int) ( $ritme['caracters'] ?? 0 );
-			if ( $ritme['peticions'] >= 30 || $caracters_ip + $facturables > socdepoble_enxufe_traduccio_limit( 'SDP_TRADUCCIO_LIMIT_IP_CARACTERS', 10000 ) ) {
-				return socdepoble_enxufe_traduccio_error( 'limit', 429 );
-			}
-			++$ritme['peticions'];
-			$ritme['caracters'] = $caracters_ip + $facturables;
-			if ( ! set_transient( $client, $ritme, max( 1, $ritme['fins'] - time() ) ) ) {
-				return socdepoble_enxufe_traduccio_error( 'pressupost', 503 );
 			}
 			$reserva = socdepoble_enxufe_traduccio_reserva( $facturables );
 			socdepoble_enxufe_traduccio_allibera( $pressupost );

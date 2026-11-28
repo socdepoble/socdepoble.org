@@ -1,0 +1,198 @@
+diff --git a/tooling/gates/antigravity-hook.mjs b/tooling/gates/antigravity-hook.mjs
+--- a/tooling/gates/antigravity-hook.mjs
++++ b/tooling/gates/antigravity-hook.mjs
+@@ -395,6 +395,25 @@
+   return null;
+ }
+ 
++/** Paraules literals per tram: una ruta amb espais no es convertix en ancestres.
++ * No executa ni expandeix shell. Les vies opaques conserven el criteri anterior.
++ */
++function tramsRisc(ordre) {
++  return tramsDe(ordre).map(tram => {
++    const words = [...tram.matchAll(PARAULA_SHELL)].map(match => ({ raw: match[0], literal: shellLiteral(match[0]) }));
++    let first = 0;
++    while (first < words.length && typeof words[first].literal === 'string' && ASSIGNACIO.test(words[first].literal)) first++;
++    const exe = typeof words[first]?.literal === 'string' ? path.posix.basename(words[first].literal) : null;
++    const args = words.slice(first + 1);
++    const interpreter = /^(?:node|python[0-9.]*|perl|ruby|sh|bash|zsh)$/.test(exe ?? '');
++    const inline = interpreter && args.some(word => typeof word.literal === 'string' && /^-[a-zA-Z]*[ecp][a-zA-Z]*$/.test(word.literal));
++    const direct = /^(?:rm|mv|unlink|rmdir|truncate)$/.test(exe ?? '');
++    const literalCommand = exe && words.every(word => word.literal !== null);
++    const harmlessHead = literalCommand && !inline && (interpreter || ['echo','printf'].includes(exe));
++    return { tram, words, args, exe, inline, direct, opaque: !direct && !harmlessHead };
++  });
++}
++
+ /* ── Nucli pur ────────────────────────────────────────────────────────────── */
+ 
+ const ordreDe = (args) => (typeof args.CommandLine === 'string' ? args.CommandLine : typeof args.Command === 'string' ? args.Command : null);
+@@ -445,14 +464,48 @@
+     const rel=path.relative(directory,path.join(root,dir));
+     return rel==='' || (rel!=='..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
+   });
+-  const ancestorRisk = lexicalRisk.split(/[ \t;&|]+/).some(word=>word && !word.startsWith('-') && enclosesProtected(word==='*'?cwd:path.resolve(cwd,word)))
+-    || lexicalRisk.endsWith(root) || lexicalRisk.endsWith(`${root}/`) || lexicalRisk.includes(`${root} `);
++  const trams = tramsRisc(ordre);
++  const literalWords = trams.flatMap(tram => tram.words.map(word => word.literal)).filter(word => typeof word === 'string');
++  const opaque = trams.some(tram => tram.opaque || tram.inline || tram.words.some(word => word.literal === null));
++  const ancestorRisk = literalWords.some(word => word && !word.startsWith('-') && enclosesProtected(word === '*' ? cwd : path.resolve(cwd,word)))
++    || (opaque && (lexicalRisk.split(/[ \t;&|]+/).some(word=>word && !word.startsWith('-') && enclosesProtected(word==='*'?cwd:path.resolve(cwd,word)))
++      || lexicalRisk.includes(root)));
+   const tocaGovern = ancestorRisk || SECURITY_PATHS.some(dir=>mentions(dir) || cwdRel===dir || cwdRel.startsWith(`${dir}/`)) || /(?:AGENTS|CLAUDE)\.md|package(?:-lock)?\.json/i.test(riskText);
+-  const destructiva = /(?:^|[\s;&|(`])(?:\/(?:[^/\s`]+\/)*)?(?:rm|mv|unlink|rmdir|truncate)(?=[\s`]|$)/.test(riskText);
+-  if (tocaTaulell && destructiva) return forceAsk(`${MOTIU_MV}${tocaGovern?' Si afecta governança, necessita executor-mutacio.mjs amb pla exacte i lease.':''}`);
+-  if (tocaGovern && destructiva) return forceAsk('Destrucció o trasllat de governança: necessita autoritat explícita; usa executor-mutacio.mjs amb pla exacte i lease.');
+   const ARXIU_REL = CAMINS.arxiuHistoric;
+-  if (destructiva && (mentions('90_arxiu_historic') || cwdRel === ARXIU_REL || cwdRel.startsWith(`${ARXIU_REL}/`))) return forceAsk(MOTIU_ARXIU);
++  const oldDestructive = text => /(?:^|[\s;&|(`])(?:\/(?:[^/\s`]+\/)*)?(?:rm|mv|unlink|rmdir|truncate)(?=[\s`]|$)/.test(text.toLowerCase());
++  const hasCd = trams.some(tram => tram.exe === 'cd');
++  const affected = { desk: false, govern: false, archive: false };
++  for (const tram of trams) {
++    if (!tram.direct && !(tram.opaque && oldDestructive(tram.tram.replace(/['"\\]/g,'')))) continue;
++    // cd, expansions, globs, ascensos .. i wrappers no adquireixen autoritat.
++    // Col·lapsar .. abans d'un symlink canviaria el destí físic de l'ordre.
++    if (!tram.direct || hasCd || !tram.args.length || tram.args.some(word => word.literal === null || /[*?[]/.test(word.raw) || /(?:^|[=/])\.\.(?:\/|$)/.test(word.literal))) {
++      affected.desk ||= tocaTaulell;
++      affected.govern ||= tocaGovern || tram.direct;
++      affected.archive ||= mentions('90_arxiu_historic') || cwdRel === ARXIU_REL || cwdRel.startsWith(`${ARXIU_REL}/`);
++      continue;
++    }
++    const targets = tram.args.flatMap(word => word.literal.startsWith('-') ? (word.literal.includes('=') ? [word.literal.slice(word.literal.indexOf('=') + 1)] : []) : [word.literal]);
++    for (const target of targets) {
++      const abs = path.resolve(cwd,target);
++      const candidates = [abs];
++      try { candidates.push(fs.realpathSync(abs)); } catch { /* el destí nou es jutja lexicalment */ }
++      // Encara que el fitxer final no existisca, un pare symlink pot entrar en governança.
++      let parent = path.dirname(abs);
++      while (parent !== path.dirname(parent)) {
++        try { candidates.push(path.join(fs.realpathSync(parent),path.relative(parent,abs))); break; } catch { parent = path.dirname(parent); }
++      }
++      for (const candidate of candidates) {
++        const relative = relatiu(root,candidate);
++        affected.desk ||= relative === DESK || relative?.startsWith(`${DESK}/`) === true;
++        affected.govern ||= enclosesProtected(candidate) || (relative !== null && governat(relative));
++        affected.archive ||= relative === ARXIU_REL || relative?.startsWith(`${ARXIU_REL}/`) === true;
++      }
++    }
++  }
++  if (affected.desk) return forceAsk(`${MOTIU_MV}${affected.govern?' Si afecta governança, necessita executor-mutacio.mjs amb pla exacte i lease.':''}`);
++  if (affected.govern) return forceAsk('Destrucció o trasllat de governança: necessita autoritat explícita; usa executor-mutacio.mjs amb pla exacte i lease.');
++  if (affected.archive) return forceAsk(MOTIU_ARXIU);
+   // Un intèrpret inline amb destí explícit no és una via documental ni un lease.
+   if ((tocaTaulell || tocaGovern) && /(?:^|[\s;&|('"`])(?:\/(?:[^/\s'"`]+\/)*)?(?:node|python[0-9.]*|perl|ruby|sh|bash|zsh)(?:[ \t]+[^;&|]*)?[ \t]-(?:e|c|p)(?=[ \t]|$)/.test(lexicalRisk)) {
+     return forceAsk('Intèrpret inline amb ruta protegida: necessita autoritat explícita; usa la via documental o executor-mutacio amb pla i lease.');
+diff --git a/tests/antigravity-hook-idea437.test.mjs b/tests/antigravity-hook-idea437.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/antigravity-hook-idea437.test.mjs
+@@ -0,0 +1,109 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { preTool, DESK, INTERRUPTOR } from '../tooling/gates/antigravity-hook.mjs';
++
++function fixture(t) {
++  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-hook-idea437-')));
++  const root = path.join(parent, 'Som de Poble', 'socdepoble.org');
++  fs.mkdirSync(path.join(root, DESK), { recursive: true });
++  fs.mkdirSync(path.join(root, '.agents'), { recursive: true });
++  const runner = path.join(parent, 'scripts', 'rm preview.mjs');
++  fs.mkdirSync(path.dirname(runner), { recursive: true });
++  fs.writeFileSync(runner, 'import fs from "node:fs"; console.log(fs.readFileSync(process.argv[2], "utf8"));\n');
++  t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
++  const run = (command, cwd = root) => preTool({ toolCall: { name: 'run_command', args: { CommandLine: command, Cwd: cwd } } }, { root });
++  return { root, runner, run, parent };
++}
++
++test('IDEA437: script literal amb espais i «rm» al nom no és una ordre destructiva', t => {
++  const f = fixture(t);
++  for (const script of [`"${f.runner}"`, `'${f.runner}'`, f.runner.replaceAll(' ', '\\ ')]) {
++    assert.equal(f.run(`node ${script} --repo "${f.root}"`).decision, 'allow', script);
++  }
++});
++
++test('IDEA437: destinació destructiva de /tmp no hereta la ruta protegida d’un tram de lectura', t => {
++  const f = fixture(t), temporary = path.join(f.parent, 'preview.json');
++  for (const op of [';', '&&', '||', '\n']) {
++    const command = `node "${f.runner}" "${path.join(f.root, DESK)}" ${op} rm "${temporary}"`;
++    assert.equal(f.run(command).decision, 'allow', command);
++  }
++});
++
++test('IDEA437: «rm» citat com a dada per echo/printf no es tracta com executable', t => {
++  const f = fixture(t);
++  for (const command of [`echo "rm ${path.join(f.root, DESK)}"`, `printf '%s' 'rm ${path.join(f.root, '.agents')}'`]) {
++    assert.equal(f.run(command).decision, 'allow', command);
++  }
++});
++
++test('IDEA437: destrucció real de governança, Escriptori i avantpassats continua protegida amb espais', t => {
++  const f = fixture(t);
++  const targets = [f.root, path.dirname(f.root), '/', '.', '..', path.join(f.root, '.agents'), path.join(f.root, DESK), path.join(f.root, DESK, 'viu.md'), path.join(f.root, 'tooling'), path.join(f.root, 'AGENTS.md')];
++  for (const target of targets) {
++    for (const script of [`"${target}"`, `'${target}'`, target.replaceAll(' ', '\\ ')]) {
++      assert.equal(f.run(`rm -rf ${script}`).decision, 'force_ask', script);
++    }
++  }
++  assert.equal(f.run('rm *').decision, 'force_ask');
++  assert.equal(f.run('rm "$TARGET"').decision, 'force_ask');
++});
++
++test('IDEA437: mv comprova tant origen com destí, també rere opcions amb valor', t => {
++  const f = fixture(t), safe = path.join(f.parent, 'safe.md'), protectedFile = path.join(f.root, DESK, 'viu.md');
++  for (const command of [`mv "${safe}" "${protectedFile}"`, `mv "${protectedFile}" "${safe}"`, `mv --target-directory="${path.join(f.root, '.agents')}" "${safe}"`]) {
++    assert.equal(f.run(command).decision, 'force_ask', command);
++  }
++});
++
++test('IDEA437: shell/interprets inline, wrappers, cd i expansions no obtenen cap exempció', t => {
++  const f = fixture(t), governance = path.join(f.root, '.agents');
++  for (const command of [
++    `node -e 'console.log("${governance}")'`,
++    `python3 -c 'print("${governance}")'`,
++    `sh -c 'rm -rf "${governance}"'`,
++    `env rm -rf "${governance}"`,
++    `command rm -rf "${governance}"`,
++    `cd "${governance}" && rm ESTAT.md`,
++    `rm "$TARGET" "${governance}"`,
++    `rm $(printf '%s' "${governance}")`,
++  ]) assert.equal(f.run(command).decision, 'force_ask', command);
++});
++
++test('IDEA437: destins físics, redireccions i interruptors seguixen protegits', t => {
++  const f = fixture(t);
++  fs.mkdirSync(path.join(f.root, 'src'));
++  fs.symlinkSync(path.join(f.root, '.agents'), path.join(f.root, 'src', 'alias'));
++  for (const command of [
++    'rm src/alias/ESTAT.md',
++    `echo x > "${path.join(f.root, '.agents', 'ESTAT.md')}"`,
++    `echo x > "${path.join(f.root, DESK, '261128_1706_prompt_test.md')}"`,
++    `touch ${INTERRUPTOR}`,
++  ]) assert.equal(f.run(command).decision, 'force_ask', command);
++});
++
++test('IDEA437: intèrpret que reescriu l’índex no passa per canviar el nom o afegir espais', t => {
++  const f = fixture(t);
++  fs.writeFileSync(f.runner, `import fs from 'node:fs'; const f='${DESK}/00_index_escriptori.md'; fs.writeFileSync(f,'x');\n`);
++  assert.equal(f.run(`node "${f.runner}"`).decision, 'force_ask');
++});
++
++test('IDEA437: un ascens .. després de symlink exterior no es normalitza abans de jutjar el risc', t => {
++  const f = fixture(t);
++  fs.mkdirSync(path.join(f.root, 'src'));
++  const outside = path.join(f.parent, 'outside');
++  fs.mkdirSync(outside);
++  fs.symlinkSync(path.join(f.root, 'src'), path.join(outside, 'bridge'));
++  // Conservar bytes: path.join eliminaria el .. i canviaria la semàntica real.
++  const target = outside + '/bridge/../.agents';
++  assert.equal(fs.realpathSync.native(target), fs.realpathSync.native(path.join(f.root, '.agents')));
++  assert.equal(f.run(`rm -rf "${target}"`).decision, 'force_ask');
++});
++
++test('IDEA437: ordre simple de la captura Claude és allow; el seu classificador és una frontera distinta', t => {
++  const f = fixture(t);
++  assert.equal(f.run('node tooling/session/saneja_torns_caducats.mjs').decision, 'allow');
++});

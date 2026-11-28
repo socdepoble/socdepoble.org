@@ -1,0 +1,75 @@
+--- a/src/data/traductor.js
++++ b/src/data/traductor.js
+@@ -11,9 +11,9 @@
+  *   POST {url}  { textos: string[], desti, origen: 'CA', format: 'text'|'html' }
+  *   200 → { traduccions: string[], origen: 'CA', desti, cache: boolean }
+  *   error → { code, message, data: { status } }, el format de WP REST.
+- * Esmena 1 de Codex: servei públic amb pressupost al servidor, sense nonce ni
+- * galetes (credentials: 'omit'). Esmena 2: l'URL arriba per externalConfig
+- * (traductorUrl), i no hi ha cap traductor-nonce.
++ * Servei públic amb pressupost al servidor. L'URL arriba per externalConfig
++ * (traductorUrl). Si el mateix origen hi ha posat un nonce REST, conserva
++ * les galetes de la sessió que l'ha emés; els altres amfitrions les ometen.
+  * La clau i l'URL del proveïdor no ixen mai del servidor: ací no n'hi ha cap,
+  * ni es toca mai la Frontissa GET. Si demà un altre amfitrió (Sollutia) oferix
+  * el mateix contracte, n'hi ha prou de canviar l'URL (Model B). La vista tria
+@@ -271,8 +271,8 @@
+           method: 'POST',
+           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+           body: JSON.stringify({ textos, desti, origen: ORIGEN_TRADUCCIO, format }),
+-          // Esmena 1 de Codex (D1): públic, sense galetes ni nonce de WordPress.
+-          credentials: 'omit',
++          // El nonce del mateix origen està lligat a la sessió que l'ha emés.
++          credentials: new URL(adreca).searchParams.has('_wpnonce') ? 'same-origin' : 'omit',
+           cache: 'no-store',
+           signal: senyal.signal,
+         }));
+--- a/src/apps/plataforma/pesDelNucli.test.js
++++ b/src/apps/plataforma/pesDelNucli.test.js
+@@ -24,6 +24,7 @@
+    sol, i un build vell no diu res de l'arbre d'ara. Sense build (un clon net,
+    la CI), les proves del dist se salten: vitest les compta com a saltades,
+    mai com a verdes. Amb un build d'una altra versió, també (PWA-03, baix). */
++import { SOSTRE_DE_L_ARRENCADA_ESTATICA } from '../../../wordpress-plugin/eines/limits.mjs';
+ import { existsSync, readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { describe, expect, test } from 'vitest';
+@@ -126,7 +127,7 @@
+    21-11-2026 14:09): 1.589.999 B, després de la partició de contracte.js del lot_01 de Codex R32.25 (1.589.434 B
+    amb les credencials de prova). El sostre torna a 1.591.000 B, el que havia aprovat el Mestre (D-v1214-1).
+    Només pot baixar. */
+-const SOSTRE_DE_L_ARRENCADA_ESTATICA = 1591000;
++// Política comuna amb l’empaquetador: wordpress-plugin/eines/limits.mjs.
+ 
+ /* Les apps opcionals: el seu codi no ha de ser cap tros del nucli. */
+ const CARPETES_DE_LES_APPS = Object.freeze([
+--- /dev/null
++++ b/tests/traductor-wp-nonce.test.mjs
+@@ -0,0 +1,27 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { creaTraductor } from '../src/data/traductor.js';
++
++test('nonce REST del mateix origen conserva la sessió; els altres serveis mantenen omit', async t => {
++  const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
++  Object.defineProperty(globalThis, 'location', { configurable: true, value: new URL('https://host.example/app/') });
++  t.after(() => {
++    if (before) Object.defineProperty(globalThis, 'location', before);
++    else delete globalThis.location;
++  });
++  for (const [url, credentials] of [
++    ['https://host.example/wp-json/socdepoble/v1/traduir?_wpnonce=validnonce', 'same-origin'],
++    ['https://host.example/neutral', 'omit'],
++  ]) {
++    const calls = [];
++    const fetch = async (requestUrl, options) => {
++      calls.push({ url: requestUrl, ...options });
++      return { ok: true, status: 200, json: async () => ({ traduccions: ['Hola'], origen: 'CA', desti: 'ES' }) };
++    };
++    const result = await creaTraductor({ url, fetch }).tradueix(['Bon dia'], 'ES');
++    assert.deepEqual(result.traduccions, ['Hola']);
++    assert.equal(calls[0].credentials, credentials);
++    assert.equal(calls[0].url, url);
++  }
++  assert.equal(creaTraductor({ url: 'https://evil.example/?_wpnonce=validnonce', fetch: async () => assert.fail('cross-origin fetch') }).disponible, false);
++});

@@ -445,7 +445,7 @@ function socdepoble_enxufe_element( $instancia = array(), $amb_serveis = true ) 
 	   pròpia, perquè sense clau de DeepL hi ha el proveïdor lliure (Apertium).
 	   rest_url conserva subdirectoris i permalinks simples. */
 	if ( $amb_serveis ) {
-		$atributs .= ' traductor-url="' . esc_url( rest_url( 'socdepoble/v1/traduir' ) ) . '"';
+		$atributs .= ' traductor-url="' . esc_url( add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), rest_url( 'socdepoble/v1/traduir' ) ) ) . '"';
 		/* Gauntlet 261030 (Fase 3, TC3.1) · Els destins que este servidor
 		   servix (traduccio.php, socdepoble_enxufe_traduccio_destins: la regla
 		   dels proveïdors). L'opt-in traductor-llengues de sdp.amfitrio.v1: el

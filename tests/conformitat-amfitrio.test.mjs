@@ -149,6 +149,8 @@ $inline = array();
 $script = null;
 function plugin_dir_path( $p ) { return dirname( $p ) . '/'; }
 function plugins_url( $p, $f ) { return 'https://amfitrio.test/wp-content/plugins/socdepoble-enxufe/' . $p; }
+function wp_create_nonce( $action ) { return 'validnonce'; }
+function add_query_arg( $key, $value, $url ) { return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . $key . '=' . $value; }
 function rest_url( $p ) { return 'https://amfitrio.test/wp-json/' . $p; }
 function esc_attr( $v ) { return htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' ); }
 function esc_url( $v ) { return esc_attr( $v ); }
@@ -360,7 +362,7 @@ describe('WordPress (marcatge.php real, PHP local)', () => {
     assert.equal(decl.elements[0].atributs['ruta-a-url'], 'fragment');
     /* IDEA-31 (QA-R2-13): sense clau de DeepL també hi ha servei de
        traducció (Apertium), i la instància pròpia en porta l'URL. */
-    assert.equal(decl.elements[0].atributs['traductor-url'], 'https://amfitrio.test/wp-json/socdepoble/v1/traduir');
+    assert.equal(decl.elements[0].atributs['traductor-url'], 'https://amfitrio.test/wp-json/socdepoble/v1/traduir?_wpnonce=validnonce');
     // La referència per a copiar en un altre amfitrió continua sense el servei local.
     assert.equal(declaracioDe(eixida.referencia).elements[0].atributs['traductor-url'], undefined);
     /* TC3.1 (261030) · Sense DeepL ni SDP_TRADUCCIO_URL, el servei declara els
@@ -391,7 +393,7 @@ describe('WordPress (marcatge.php real, PHP local)', () => {
     assert.deepEqual(decl.elements[0].atributs, {
       'fonts-href': 'https://amfitrio.test/wp-content/plugins/socdepoble-enxufe/dist/fonts/noto-sans.css',
       'plugin-url': 'https://amfitrio.test/wp-content/plugins/socdepoble-enxufe/dist/',
-      'traductor-url': 'https://amfitrio.test/wp-json/socdepoble/v1/traduir',
+      'traductor-url': 'https://amfitrio.test/wp-json/socdepoble/v1/traduir?_wpnonce=validnonce',
       'traductor-llengues': 'ES GL EU EN-GB FR DE',
       'nom-poble': 'Penàguila',
       poble: 'penaguila',

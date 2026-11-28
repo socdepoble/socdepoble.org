@@ -7,6 +7,15 @@ description: ESTAT DE LA SESSIÓ
 
 <!-- SDP:ESTAT_ACTUAL -->
 
+<!-- SDP:CODEX_DIURNA_261128_1656 -->
+## ESTAT_ACTUAL · 2026-11-28T16:05:17.209Z · Codex · torn_74eb090b-5358-4c63-b57c-b23afdef9b77
+
+Carril diürn implementat al worktree codex_r28_diurn_worktree, branca cx28-diurna-portes-wp-sql, base compatible 1e303a4f7 per directriu MarIA q_74caaa55-6902-4c9b-bc82-be7cc63fa733 (preimatges idèntiques a b1683f930). T1 paritat Olivera/Consell; T2 escriptura atòmica CAS; T3 nonce/origen/ritme WP, KSES i sostre; T4 backup GCM i privacitat/CommonMark de bundles; T5 Guió Viu atòmic i proposta inert de hook revisada. Evidència final a l’informe `socdepoble.org/_wiki_de_poble/04_escriptori/261128_1656_auditoria_codex_deploy_v1_2_27_i_onada_diurna_v1_2_28.md` (informe al viu).
+
+Integració pendent: aplicar costura-client-nonce-i-sostre.patch amb el propietari de src; les sis claus r28 es resolen en el lot integrador de Claude; Frontissa pròpia30/30 a la base compatible, sense tocar el registre. Commit amb hook complet en preparació. Backup només implementat/provat localment; no servei diari activat ni restauració SQL real. IDEA-390 i servidor3340 preservats. Quota observada77% ordinària restant, reserva32.1283165000 intacta respecte del saldo preexistent. Cap cron ni procés de fons propi deixat.
+<!-- /SDP:CODEX_DIURNA_261128_1656 -->
+
+
 ## ESTAT_ACTUAL · 2026-11-27T21:47:00.733084+00:00 · Codex GPT-6 · torn_93605181-a9a2-49cd-bda6-a9ebfdf749b9 · INT5 r27-fusio abans de bateria final
 
 - INT-5a integrat en el commit atomic real `3313a2250d5ea6c969c3058fc9719a583ad4a670`: Claude CAS95, Gemini8 ortogonal immediat i K1 sense omissions noves. INT-5b integrat en `99d9286bd24bf0074bff758456a702cdc7afed45`: 22 fotos rescatades de 9 especies.

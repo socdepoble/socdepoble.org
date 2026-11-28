@@ -213,7 +213,7 @@ test('l\'element només porta atributs del contracte (universals, l\'opt-in ruta
      traducció ja no depén de la clau de DeepL (hi ha el proveïdor lliure) i té
      el seu propi `if ( $amb_serveis )`, davant dels opt-in. */
   const nomesWordpress = [...cos.matchAll(/\n\tif \( \$amb_serveis \) \{\n([^]*?)\n\t\}\n/g)].map((m) => m[1]).join('\n');
-  assert.match(nomesWordpress, / traductor-url="' \. esc_url\( rest_url\( 'socdepoble\/v1\/traduir' \) \) \. '"'/, 'el servei de traducció, sempre a la instància pròpia');
+  assert.ok(nomesWordpress.includes("esc_url( add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), rest_url( 'socdepoble/v1/traduir' ) ) )"), 'servei amb nonce WordPress a la instància pròpia');
   assert.doesNotMatch(cos, /deepl_clau/, 'traductor-url no depén de la clau de DeepL');
   /* TC3.1 · Els destins, al mateix bloc de la instància pròpia, de la regla
      única de traduccio.php i escapats. */
@@ -441,7 +441,7 @@ const FUNCIONS_WP = {
   set_transient: '2.8', settings_fields: '2.7', shortcode_atts: '2.5', status_header: '2.0', submit_button: '3.1', switch_to_blog: '3.0',
   the_content: '0.71', the_post: '1.5', trailingslashit: '1.2', untrailingslashit: '2.2', update_option: '1.0',
   update_site_option: '2.8', wp_add_inline_script: '4.5', wp_add_inline_style: '3.3', wp_body_open: '5.2',
-  wp_cache_delete: '2.0', wp_date: '5.3', wp_delete_file: '4.2', wp_delete_secret: '7.2', wp_die: '2.0.4', wp_enqueue_script: '2.1',
+  wp_create_nonce: '2.0.3', wp_verify_nonce: '2.0.3', get_current_user_id: '3.0', wp_cache_delete: '2.0', wp_date: '5.3', wp_delete_file: '4.2', wp_delete_secret: '7.2', wp_die: '2.0.4', wp_enqueue_script: '2.1',
   wp_enqueue_style: '2.6', wp_footer: '1.5.1', wp_generate_uuid4: '4.7', wp_get_environment_type: '5.5', wp_get_nocache_headers: '2.8', wp_get_secret: '7.2',
   wp_head: '1.2', wp_is_secrets_api_available: '7.2', wp_print_inline_script_tag: '5.7', wp_json_encode: '4.1', wp_strip_all_tags: '2.9.0', wp_kses: '1.0', wp_kses_post: '2.9', wp_nonce_field: '2.0.4',
   wp_parse_url: '4.7', // 4.4; amb el paràmetre $component (PHP_URL_HOST), 4.7
@@ -454,7 +454,7 @@ const CLASSES_WP = { WP_Error: '2.1', WP_Filesystem_Base: '2.5', WP_REST_Respons
 // De $wpdb, WP_REST_Request, WP_Error, WP_Filesystem_Base i WP_Secret.
 const METODES_WP = {
   get_error_code: '2.1', get_error_data: '2.1', get_results: '0.71', get_status: '4.4', get_data: '4.4', header: '4.4',
-  esc_like: '4.0', get_body: '4.4', get_error_message: '2.1', get_header: '4.4', get_json_params: '4.4', get_route: '4.4',
+  esc_like: '4.0', get_body: '4.4', get_error_message: '2.1', get_header: '4.4', get_param: '4.4', get_json_params: '4.4', get_route: '4.4',
   get_var: '0.71', is_file: '2.5', is_json_content_type: '5.6', prepare: '2.3', query: '0.71',
   reveal: { des_de: '7.2', inert: 'només es crida sobre un WP_Secret (instanceof, darrere de class_exists), que abans de la 7.2 no existix' }
 };

@@ -112,6 +112,7 @@ const schemaMutations = [
   ['infinite byte count', value => { value.metrics.coreBytes = Infinity; }],
   ['arbitrary producer path', value => { value.producerPins[0].path = 'package.json'; }],
   ['missing producer pin', value => { value.producerPins.pop(); }],
+  ['unified WP budget policy digest', value => { value.producerPins.find(pin => pin.path === 'wordpress-plugin/eines/limits.mjs').sha256 = '0'.repeat(64); }],
   ['false global coverage', value => { value.coverage.allRoots = true; }],
   ['unknown dependency root', value => { value.dependencyRoots.push({ id: 'outside', basis: '/etc' }); }],
   ['path traversal output', value => { value.outputs[0].path = '../outside.js'; }],
@@ -316,4 +317,12 @@ test('log pin uses actual bytes and never accepts a claimed digest alone', t => 
   const value = fixture(t);
   value.receipt.law.logPin.sha256 = sha256('an unrelated innocent string');
   assert.equal(result(value).status, 'INVALIDAT');
+});
+
+
+test('FN009 fixa el digest de la política canònica WP que governa legacyCoreBytes', () => {
+  const pins = toolIdentity(createContext(ROOT));
+  const policy = pins.find(pin => pin.path === 'wordpress-plugin/eines/limits.mjs');
+  assert.ok(policy);
+  assert.equal(policy.sha256, sha256(fs.readFileSync(path.join(ROOT, policy.path))));
 });

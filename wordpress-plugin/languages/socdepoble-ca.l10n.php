@@ -150,7 +150,7 @@ return array(
 
 		// secrets-wp72.php i salut.php (IDEA-264 · Secrets API WP 7.2+)
 		'The secret identifier and value must be non-empty strings.' => 'L’identificador i el valor del secret han de ser cadenes de text no buides.',
-		'Cannot save encrypted secret: WordPress 7.2 Secrets API and WP_SECRETS_KEY in wp-config.php are required. Sóc de Poble never stores API keys in plain text in the database.' => 'No es pot desar el secret xifrat: cal la Secrets API de WordPress 7.2 i la constant WP_SECRETS_KEY a wp-config.php. Sóc de Poble no desa mai cap clau d’API en text pla a la base de dades.',
+		'Cannot save encrypted secret: a working encrypted Secrets API provider is required. Use wp-config.php constants or environment variables if the API is unavailable. Sóc de Poble never stores API keys in plain text in the database.' => 'No es pot desar el secret xifrat: cal un proveïdor operatiu de la Secrets API xifrada. Si l’API no està disponible, usa constants de wp-config.php o variables d’entorn. Sóc de Poble no desa mai cap clau d’API en text pla a la base de dades.',
 		'WordPress could not encrypt the secret with the current WP_SECRETS_KEY.' => 'WordPress no ha pogut xifrar el secret amb la constant WP_SECRETS_KEY actual.',
 		'Sóc de Poble encrypted secrets (WP 7.2+)' => 'Secrets xifrats de Sóc de Poble (WP 7.2+)',
 		'Sóc de Poble uses free Apertium translation without stored secrets' => 'Sóc de Poble usa la traducció lliure d’Apertium sense secrets emmagatzemats',

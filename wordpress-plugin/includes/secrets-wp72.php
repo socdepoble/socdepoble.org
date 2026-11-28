@@ -23,7 +23,7 @@
  *      desactiva la clau, com abans d'IDEA-264, i no es passa a la següent.
  *   2n Variable d'entorn del procés PHP, si getenv no està desactivada i no
  *      és buida.
- *   3r Secrets API de WordPress 7.2+, quan wp_is_secrets_api_available() la
+ *   3r Secrets API disponible (inclòs un proveïdor compatible), quan wp_is_secrets_api_available() la
  *      dona per disponible. Només si el nucli no porta eixa funció, la
  *      constant WP_SECRETS_KEY definida i no buida en fa de reserva.
  *   4t Cap clau (''): el lloc continua amb Apertium on hi ha parell.
@@ -68,7 +68,7 @@ function socdepoble_enxufe_secrets_wp72_clau_activa() {
 }
 
 /**
- * Cert si la Secrets API de WordPress 7.2+ es pot llegir ara. Amb
+ * Cert si una Secrets API compatible es pot llegir ara. Amb
  * wp_is_secrets_api_available() al nucli, només ella ho decidix: també compta
  * el keyring o el proveïdor d'un drop-in secrets.php que funciona sense
  * WP_SECRETS_KEY a wp-config.php, i rebutja la clau d'exemple, una SALT
@@ -326,7 +326,7 @@ function socdepoble_enxufe_desa_secret_wp72( $nom_secret_wp72, $valor ) {
 		) {
 			return new WP_Error(
 				'socdepoble_enxufe_secret_no_disponible',
-				__( 'Cannot save encrypted secret: WordPress 7.2 Secrets API and WP_SECRETS_KEY in wp-config.php are required. Sóc de Poble never stores API keys in plain text in the database.', 'socdepoble' )
+				__( 'Cannot save encrypted secret: a working encrypted Secrets API provider is required. Use wp-config.php constants or environment variables if the API is unavailable. Sóc de Poble never stores API keys in plain text in the database.', 'socdepoble' )
 			);
 		}
 

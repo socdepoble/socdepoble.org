@@ -23,10 +23,11 @@ class WP_REST_Response {
 	function __construct( $data, $status = 200, $headers = array() ) { $this->data = $data; $this->status = $status; $this->headers = $headers; }
 }
 class SDP_Request {
-	public $body; public $headers;
-	function __construct( $pas ) { $this->body = $pas['raw'] ?? json_encode( $pas['body'] ?? array( 'textos' => array( 'Bon dia' ), 'desti' => 'ES', 'origen' => 'CA', 'format' => 'text' ), JSON_UNESCAPED_UNICODE ); $this->headers = array_merge( array( 'content-type' => 'application/json', 'origin' => 'https://host.example' ), $pas['headers'] ?? array() ); }
+	public $body; public $headers; public $params;
+	function __construct( $pas ) { $this->body = $pas['raw'] ?? json_encode( $pas['body'] ?? array( 'textos' => array( 'Bon dia' ), 'desti' => 'ES', 'origen' => 'CA', 'format' => 'text' ), JSON_UNESCAPED_UNICODE ); $this->params = $pas['params'] ?? array(); $this->headers = array_merge( array( 'content-type' => 'application/json', 'origin' => 'https://host.example', 'x-wp-nonce' => 'validnonce' ), $pas['headers'] ?? array() ); }
 	function get_header( $name ) { return $this->headers[ $name ] ?? null; }
 	function get_body() { return $this->body; }
+	function get_param( $key ) { return $this->params[ $key ] ?? null; }
 	function is_json_content_type() { return (bool) preg_match( '~^application/(?:[a-z0-9.+-]+\+)?json(?:;|$)~i', $this->get_header( 'content-type' ) ); }
 	function get_json_params() { return json_decode( $this->body, true ); }
 }
@@ -46,6 +47,8 @@ function add_option( $k, $v, $old = '', $autoload = false ) { global $wpdb; retu
 function wp_cache_delete( $k, $group ) {}
 function wp_generate_uuid4() { return bin2hex( random_bytes( 16 ) ); }
 function __( $text, $domain ) { return $text; }
+function wp_verify_nonce( $nonce, $action ) { return 'validnonce' === $nonce && 'wp_rest' === $action ? 1 : false; }
+function get_current_user_id() { return $GLOBALS['ara']['user_id'] ?? 0; }
 function wp_salt( $type ) { return 'test-salt-only'; }
 function wp_unslash( $text ) { return stripslashes( $text ); }
 function wp_json_encode( $v, $flags = 0 ) { return json_encode( $v, $flags ); }
