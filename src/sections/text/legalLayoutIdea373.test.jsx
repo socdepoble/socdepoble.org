@@ -146,12 +146,23 @@ describe('P2 CDP · Contrast botons foscos xat (AAA) i inert en columna mòbil p
     /* Lot C1-3 (Gauntlet G26, Lent 2, punt 1) · Retall sense canvi de conducta: la regla pròpia de
        .sdp-xat-obri-rail era redundant, perquè l'únic element que la porta (BotoObriRail, ClosCaXat.jsx)
        també porta .sdp-xat-titol-seccio, i la regla d'eixa classe, amb la mateixa especificitat i
-       posterior, ja li posa el text en --sdp-crom-text i la icona en --sdp-crom-actiu-fons. L'oracle
-       fixa ara eixa garantia en lloc del text de la regla esborrada. */
-    expect(llig('src/sections/xat/components/ClosCaXat.jsx').match(/className="[^"]*\bsdp-xat-obri-rail\b[^"]*"/g))
+       posterior, ja li posa el text en --sdp-crom-text. L'oracle fixa ara eixa garantia en lloc del
+       text de la regla esborrada.
+       v1.2.28 · C8-a (IDEA-419, ordre del Mestre 261128_0233) · El títol ja no porta icona (el rail
+       ja pinta la mateixa al costat): fora la regla taronja de l'svg (5,91:1, AA). L'oracle fixa ara
+       l'absència, al CSS i al component. */
+    const closca = llig('src/sections/xat/components/ClosCaXat.jsx');
+    expect(closca.match(/className="[^"]*\bsdp-xat-obri-rail\b[^"]*"/g))
       .toEqual(['className="sdp-xat-titol-seccio sdp-xat-obri-rail"']);
     expect(css).toMatch(/\.sdp-xat \.sdp-xat-titol-seccio\s*\{[^}]*color:\s*var\(--sdp-crom-text\);/);
-    expect(css).toMatch(/\.sdp-xat \.sdp-xat-titol-seccio\s*>\s*svg\s*\{\s*color:\s*var\(--sdp-crom-actiu-fons\);/);
+    expect(css).not.toMatch(/\.sdp-xat-(?:titol-seccio|obri-rail)\s*>\s*svg/);
+    const inici = closca.indexOf('export function BotoTitolSeccioXat(');
+    const final = closca.indexOf('export function BotoObriRail(', inici);
+    expect(inici).toBeGreaterThan(-1);
+    expect(final).toBeGreaterThan(inici);
+    const boto = closca.slice(inici, final);
+    expect(boto).not.toMatch(/\bicona\b|<Icona\b/);
+    expect(closca.slice(final, closca.indexOf('\n}\n', final))).not.toMatch(/\bicona\b|<Icona\b/);
   });
 
   test('AppGridShell a 375 px aplica inert (atribut i propietat DOM .inert === true) a totes les columnes plegades', () => {
