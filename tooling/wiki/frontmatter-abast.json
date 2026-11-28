@@ -15,6 +15,7 @@
     "src/sections/tractors/sentinelles/fitxes/sentinella_policia_disseny.md",
     "src/sections/tractors/sentinelles/fitxes/sentinella_triturador_financer.md",
     "public/md",
+    "public/SECURITY.md",
     "dist-natiu", "android/app/src/main/assets/public", "ios/App/App/public"
   ],
   "immutables": [],
