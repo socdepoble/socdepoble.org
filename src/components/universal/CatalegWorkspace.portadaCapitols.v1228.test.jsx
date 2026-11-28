@@ -3,7 +3,7 @@
    camí de la fitxa quan la ruta és sincronitzada, sense exigir ?cataleg=). */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { MemoryRouter, Route, Routes, useLocation, useParams } from '../../app/contexts/RouterContext';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate, useParams } from '../../app/contexts/RouterContext';
 import CatalegWorkspace, { esSubcarpetaDelCataleg } from './CatalegWorkspace.jsx';
 
 const ui = vi.hoisted(() => ({ language: 'ca' }));
@@ -121,6 +121,10 @@ describe('IDEA-409 · Card de Portada i capítols d’un llibre', () => {
     await marcs();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Olla de cardets');
     expect(screen.getByTestId('path').textContent).toBe('/page/receptes/olla-de-cardets');
+    /* Gauntlet v1.2.28 · El que separa un clic a mà de l'auto-obertura del capítol (obertaPelCapitol): el focus va a la
+       Columna 3, no es queda a la fila de la Columna 2. */
+    expect(document.activeElement?.closest('#app-grid-main')).toBeTruthy();
+    expect(document.activeElement?.closest('#app-grid-list')).toBeNull();
   });
 
   test('un model sense subcarpetes conserva la seua política: «Tots» i les categories planes no s’obrin soles', () => {
@@ -150,6 +154,30 @@ describe('VER-9 §4.1.3 · ?fitxa= i ?item= normalitzats al camí de la fitxa', 
     munta(entrada);
     await marcs();
     expect(screen.getByTestId('path').textContent).toBe(desti);
+  });
+
+  /* Gauntlet v1.2.28 · La normalització és un replace: Arrere des de la fitxa torna a la pàgina d'abans, no al ?item=
+     antic (que tornaria a redirigir: el bucle d'Arrere). Amb un push, Arrere es quedaria a la fitxa. */
+  test('Arrere després de normalitzar ?item= torna a la pàgina d’abans, no al ?item= antic', async () => {
+    function Inici() {
+      const navega = useNavigate();
+      return <><button type="button" onClick={() => navega('/page/receptes?item=olla-de-cardets')}>Obri l’enllaç antic</button><Path /></>;
+    }
+    function EspaiAmbArrere() {
+      const navega = useNavigate();
+      return <><Espai /><button type="button" onClick={() => navega(-1)}>Arrere</button></>;
+    }
+    render(<MemoryRouter rutaInicial="/inici"><Routes>
+      <Route path="/inici" element={<Inici />} />
+      <Route path="/page/receptes/:itemSlug" element={<EspaiAmbArrere />} />
+      <Route path="/page/receptes" element={<EspaiAmbArrere />} />
+    </Routes></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Obri l’enllaç antic' }));
+    await marcs();
+    expect(screen.getByTestId('path').textContent).toBe('/page/receptes/olla-de-cardets');
+    fireEvent.click(screen.getByRole('button', { name: 'Arrere' }));
+    await marcs();
+    expect(screen.getByTestId('path').textContent).toBe('/inici');
   });
 
   test('una fitxa que no és al model no es redirigix (l’estat de «no accessible» és del workspace)', async () => {
