@@ -69,6 +69,7 @@ describe('IDEA-409 · Card de Portada i capítols d’un llibre', () => {
     expect(esSubcarpetaDelCataleg(modelLlibre.categories, 'que-dinem')).toBe(false);
     expect(esSubcarpetaDelCataleg(modelLlibre.categories, '__all__')).toBe(false);
     expect(esSubcarpetaDelCataleg([{ id: 'us-1', label: 'Alimentària' }], 'us-1')).toBe(false);
+    expect(esSubcarpetaDelCataleg([{ id: 'us-1', label: 'Alimentària', capitol: true }], 'us-1')).toBe(true);
     expect(esSubcarpetaDelCataleg(null, 'plats-calents')).toBe(false);
   });
 

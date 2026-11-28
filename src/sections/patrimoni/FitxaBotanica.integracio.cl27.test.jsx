@@ -342,7 +342,11 @@ describe('K9 · la «Portada del llibre» de la Columna 2 fa alguna cosa visible
     expect(boto().getAttribute('aria-current')).toBe('page');
     fireEvent.click(within(container.querySelector('#app-grid-sidebar')).getByRole('button', { name: /^Aliment/ }));
     await marcs();
-    expect(titolDelDetall()).toBe('Pàgina de text');
-    expect(boto().getAttribute('aria-current')).toBeNull();
+    /* v1.2.28 · C5 (IDEA-409) · L'ús és un capítol: la presentació tampoc no hi sobreviu, però el detall ja no torna al
+       text de la pàgina sinó a la primera fitxa del capítol, i la Card de Portada no hi encapçala la Columna 2. */
+    const primeraAlimentaria = ESPECIES_HERBARI_LA_TORRE_117.find((e) => e.usos.includes('Aliment'));
+    expect(titolDelDetall()).not.toContain('Herbari de La Torre');
+    expect(titolDelDetall()).toBe(primeraAlimentaria.nomValencia);
+    expect(container.querySelector('[data-testid="portada-llibre-columna2"]')).toBeNull();
   });
 });

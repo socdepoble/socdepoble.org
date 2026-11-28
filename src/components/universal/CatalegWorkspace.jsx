@@ -109,12 +109,13 @@ function resolSeleccioDeSlug(itemSlug, categories, items) {
 }
 
 /* IDEA-409 (v1.2.28) · Una subcarpeta és un capítol d'un llibre: una categoria amb pare (els apartats de «Què dinem?»,
-   els filtres d'un llibre d'Arbres, els usos de l'Herbari dins del seu llibre). La carpeta principal del llibre, «Tots»
-   i les categories planes no ho són. */
+   els filtres d'un llibre d'Arbres) o una categoria plana que el model declara capítol (`capitol: true`: els usos de
+   l'Herbari, que es queden a la Columna 1 com sempre). La carpeta principal del llibre, «Tots» i les altres categories
+   planes no ho són. */
+const esCapitol = cat => Boolean(cat && (cat.parentId != null || cat.capitol === true));
 export function esSubcarpetaDelCataleg(categories, categoryId) {
   if (categoryId == null || categoryId === '__all__' || !Array.isArray(categories)) return false;
-  const cat = categories.find(c => c?.id === categoryId);
-  return Boolean(cat && cat.parentId != null);
+  return esCapitol(categories.find(c => c?.id === categoryId));
 }
 
 /* VER-9 §4.1.3 · Les entrades de compatibilitat d'una fitxa: ?fitxa= (rutaDeFitxaCataleg) i ?item= (els emissors
@@ -343,7 +344,7 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
     const base = esLlibreria
       ? { ...modelAmbProjeccions, items: modelAmbProjeccions.items.filter(item => !item.portadaLlibre) } : modelAmbProjeccions;
     const politica = base.canAutoSelect;
-    if (!base.categories?.some(c => c?.parentId != null)) return base;
+    if (!base.categories?.some(esCapitol)) return base;
     return { ...base, canAutoSelect: arg => (esSubcarpetaDelCataleg(base.categories, arg?.categoryId)
       ? arg?.item?.portadaLlibre !== true
       : typeof politica !== 'function' || politica(arg)) };

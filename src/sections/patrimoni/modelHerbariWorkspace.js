@@ -9,7 +9,9 @@ export function modelHerbariWorkspace(textos, obteLamina) {
     status: 'ready', canAutoSelect: () => false,
     llibres: [llibre],
     presentacions: [llibre.presentacio],
-    categories: USOS_HERBARI_CANONICS.slice(1).map((us, i) => ({ id: `us-${i + 1}`, label: textos[CLAUS_USOS[i + 1]],
+    /* IDEA-409 (v1.2.28 · C5) · Cada ús és un capítol del llibre (CatalegWorkspace): sense Card de Portada i amb la seua
+       primera fitxa oberta en triar-lo. Continua sent una categoria plana de la Columna 1. */
+    categories: USOS_HERBARI_CANONICS.slice(1).map((us, i) => ({ id: `us-${i + 1}`, capitol: true, label: textos[CLAUS_USOS[i + 1]],
       count: ESPECIES_HERBARI_LA_TORRE_117.filter(e => e.usos.includes(us)).length })),
     items: ESPECIES_HERBARI_LA_TORRE_117.map(especie => {
       const lamina = obteLamina?.(especie.id);
