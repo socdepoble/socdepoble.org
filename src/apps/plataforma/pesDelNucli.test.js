@@ -24,6 +24,7 @@
    sol, i un build vell no diu res de l'arbre d'ara. Sense build (un clon net,
    la CI), les proves del dist se salten: vitest les compta com a saltades,
    mai com a verdes. Amb un build d'una altra versió, també (PWA-03, baix). */
+import { SOSTRE_DE_L_ARRENCADA_ESTATICA } from '../../../wordpress-plugin/eines/limits.mjs';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -126,7 +127,7 @@ const SOSTRE_DEL_TROS_D_ENTRADA = 1690000;
    21-11-2026 14:09): 1.589.999 B, després de la partició de contracte.js del lot_01 de Codex R32.25 (1.589.434 B
    amb les credencials de prova). El sostre torna a 1.591.000 B, el que havia aprovat el Mestre (D-v1214-1).
    Només pot baixar. */
-const SOSTRE_DE_L_ARRENCADA_ESTATICA = 1591000;
+// Política comuna amb l’empaquetador: wordpress-plugin/eines/limits.mjs.
 
 /* Les apps opcionals: el seu codi no ha de ser cap tros del nucli. */
 const CARPETES_DE_LES_APPS = Object.freeze([

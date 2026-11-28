@@ -11,9 +11,9 @@
  *   POST {url}  { textos: string[], desti, origen: 'CA', format: 'text'|'html' }
  *   200 → { traduccions: string[], origen: 'CA', desti, cache: boolean }
  *   error → { code, message, data: { status } }, el format de WP REST.
- * Esmena 1 de Codex: servei públic amb pressupost al servidor, sense nonce ni
- * galetes (credentials: 'omit'). Esmena 2: l'URL arriba per externalConfig
- * (traductorUrl), i no hi ha cap traductor-nonce.
+ * Servei públic amb pressupost al servidor. L'URL arriba per externalConfig
+ * (traductorUrl). Si el mateix origen hi ha posat un nonce REST, conserva
+ * les galetes de la sessió que l'ha emés; els altres amfitrions les ometen.
  * La clau i l'URL del proveïdor no ixen mai del servidor: ací no n'hi ha cap,
  * ni es toca mai la Frontissa GET. Si demà un altre amfitrió (Sollutia) oferix
  * el mateix contracte, n'hi ha prou de canviar l'URL (Model B). La vista tria
@@ -271,8 +271,8 @@ export function creaTraductor({ url, fetch: fetchPropi, termini = TERMINI_TRADUC
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ textos, desti, origen: ORIGEN_TRADUCCIO, format }),
-          // Esmena 1 de Codex (D1): públic, sense galetes ni nonce de WordPress.
-          credentials: 'omit',
+          // El nonce del mateix origen està lligat a la sessió que l'ha emés.
+          credentials: new URL(adreca).searchParams.has('_wpnonce') ? 'same-origin' : 'omit',
           cache: 'no-store',
           signal: senyal.signal,
         }));
