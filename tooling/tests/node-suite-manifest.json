@@ -345,7 +345,15 @@
     "tests/c276-csp-produccio.test.mjs",
     "tests/c276-seguretat-sql-pglite.test.mjs",
     "tests/c276-sql34-adversarial.test.mjs",
-    "tests/v1228-llista-denuncies-moderacio-pglite.test.mjs"
+    "tests/v1228-llista-denuncies-moderacio-pglite.test.mjs",
+    "tests/crear-bundle-privacitat-commonmark.test.mjs",
+    "tests/enxufe-limits-nucli.test.mjs",
+    "tests/escriptura-atomica.test.mjs",
+    "tests/guio-pla.test.mjs",
+    "tests/kses-review.test.mjs",
+    "tests/olivera-plantilla-paritat.test.mjs",
+    "tests/supabase-backup-xifrat-node0.test.mjs",
+    "tests/traductor-wp-nonce.test.mjs"
   ],
   "files": [
     {
@@ -2993,6 +3001,46 @@
       "path": "tests/v1228-llista-denuncies-moderacio-pglite.test.mjs",
       "suite": "primary",
       "reason": "v1.2.28 C1 (MOD-UGC-02) · migració 143 en PGlite real: llista_denuncies_moderacio només per a la superadmin AAL2 (també amb el cos de Producció d'es_superadmin), frontera LSSI per visibility, DTO sense denunciant ni IP, només lectura, guarda de dependències i reaplicació; llig SDP_PGLITE_MODULE; cap certificat de Producció."
+    },
+    {
+      "path": "tests/crear-bundle-privacitat-commonmark.test.mjs",
+      "suite": "primary",
+      "reason": "Kit diürn de Codex (v1.2.28): crear_bundle.mjs redacta secrets abans d’escriure, també metadades i rutes, i extrau CommonMark sense alterar UUID ni SHA."
+    },
+    {
+      "path": "tests/enxufe-limits-nucli.test.mjs",
+      "suite": "primary",
+      "reason": "Kit diürn de Codex (v1.2.28): política única del sostre del nucli WordPress (1.591.000 B) compartida per empaqueta.mjs i les proves."
+    },
+    {
+      "path": "tests/escriptura-atomica.test.mjs",
+      "suite": "primary",
+      "reason": "Kit diürn de Codex (v1.2.28, P-AUT-09): escriptura atòmica del Llibre Mestre i d’ESTAT amb pany curt, CAS, guarda anti-truncament, fsync i rename."
+    },
+    {
+      "path": "tests/guio-pla.test.mjs",
+      "suite": "primary",
+      "reason": "Kit diürn de Codex (v1.2.28, IDEA-437): Guió Viu atòmic amb pregunta/resposta, CAS i concurrència real."
+    },
+    {
+      "path": "tests/kses-review.test.mjs",
+      "suite": "primary",
+      "reason": "Kit diürn de Codex (v1.2.28, P-AUT-02): porta kses-review sobre el connector WordPress amb casos adversarials sense falsos negatius."
+    },
+    {
+      "path": "tests/olivera-plantilla-paritat.test.mjs",
+      "suite": "primary",
+      "reason": "Kit diürn de Codex (v1.2.28): paritat de rutes i seccions entre porta-olivera i porta-plantilla-viva per a prompt.local i prompt.consell."
+    },
+    {
+      "path": "tests/supabase-backup-xifrat-node0.test.mjs",
+      "suite": "primary",
+      "reason": "Kit diürn de Codex (v1.2.28): còpia diària xifrada pg_dump 17 → gzip → AES-256-GCM cap al Node 0, publicació atòmica i retenció conservadora, sense xarxa."
+    },
+    {
+      "path": "tests/traductor-wp-nonce.test.mjs",
+      "suite": "primary",
+      "reason": "Costura del client del kit de Codex (v1.2.28): el traductor envia credencials same-origin només a /traduir del mateix origen amb nonce i refusa un origen alié."
     }
   ]
 }
