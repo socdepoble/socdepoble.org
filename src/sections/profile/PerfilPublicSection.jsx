@@ -74,7 +74,7 @@ import { esAppNativa, origenPublic } from '../../config/origenPublic.js';
    descriptor i, per a una entitat o un grup, `organitzacio=ID`. La funció viu
    a config/navigation.js: el directori (ProfileSection) fa el mateix camí. */
 import {
-  objecteDePerfil, registraEntitatDelProjecte, rutaCanonicaDePerfil, rutaConnectarPerfil, rutaDAutoria
+  RUTA_PERFIL_PROJECTE, objecteDePerfil, registraEntitatDelProjecte, rutaCanonicaDePerfil, rutaConnectarPerfil, rutaDAutoria
 } from '../../config/navigation.js';
 import { DEFAULT_AUTHOR, esRutaDelProjecte } from '../../components/universal/UniversalUtils';
 import { useResolvedAsset } from '../../hooks/useResolvedAsset.js';
@@ -854,7 +854,7 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
          triada (DTO PerfilPublic.emoticona) o la cel·la buida. Mai la ploma.
          Onada 8 (261009) · «Un clic a QUALSEVOL boina taronja porta SEMPRE al
          perfil públic»: la boina de la fitxa porta a la fitxa mateixa, per la
-         seua ruta canònica (rutaDAutoria: el pilot, a /socdepoble des de la v1.2.28).
+         seua ruta pública (rutaPublicaDePerfil; el pilot, a /socdepoble).
          Abans no era cap enllaç.
          Prompt 261014_0400 (ordre del Mestre, tasca 4: «Quan l'usuari actua
          com a Sóc de Poble, la barra taronja ha de carregar automàticament
@@ -867,8 +867,11 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
         authorName: perfil.nom,
         authorAvatar: esElProjecte ? DEFAULT_AUTHOR.avatarUrl : (perfil.avatar || ''),
         authorLocation: poble, emoticona: perfil.emoticona || '',
-        /* v1.2.28 · VER-9 (Onada 2) · L'adreça pública de la fitxa (rutaPublicaDePerfil). */
-        authorHref: rutaPublicaDePerfil(perfil),
+        /* v1.2.28 · VER-9 (Onada 2) · L'adreça pública de la fitxa (rutaPublicaDePerfil).
+           Gauntlet v1.2.28 · La fitxa del projecte (esElProjecte, la mateixa decisió que el logotip i
+           l'avatar) porta a /socdepoble com la resta de boines (rutaDAutoria), també si l'UUID del
+           node no és el declarat: rutaPublicaDePerfil no el coneix. La canònica del <head> no canvia. */
+        authorHref: esElProjecte ? RUTA_PERFIL_PROJECTE : rutaPublicaDePerfil(perfil),
         ...(videoPropi ? {
           heroComponent: (
             <div className="sdp-hero-video">
