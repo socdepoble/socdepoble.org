@@ -26,8 +26,16 @@ describe('v1.2.17 · el full diferit del mode de taulell', () => {
   test('les regles són al full diferit, dins de la capa components, i ja no a modules.css', () => {
     const diferit = llegix('src/css/diferit-taulell-feed.css');
     expect(diferit).toMatch(/@layer components \{[\s\S]*\.sdp-universal-page-container--feed > header\.page-title \{/);
-    expect(diferit).toContain('.sdp-universal-page-container--feed > .content-wrapper > .page-intro h2 {');
+    expect(diferit).toContain('.sdp-universal-page-container--feed > .content-wrapper > .page-intro {');
     expect(llegix('src/css/modules.css')).not.toContain('--feed');
+  });
+
+  /* v1.2.28 · IDEA-402 · Un H2 és sempre un H2: cap regla del taulell rebaixa l'H2 de /mur, /mercat i
+     /calendari a mida d'h5 (el fantasma de diferit-taulell-feed.css:43-46). */
+  test('IDEA-402 · cap regla del full de taulell no reescala l’H2 de la .page-intro', () => {
+    const diferit = llegix('src/css/diferit-taulell-feed.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(diferit).not.toMatch(/\.page-intro h2\s*\{/);
+    expect(diferit).not.toContain('--sdp-text-h5');
   });
 
   test('IDEA-352 · la capçalera de taulell no porta coixí ni radi propis: hereta els de header.page-title (layout.css) i la regla mòbil R32.67', () => {

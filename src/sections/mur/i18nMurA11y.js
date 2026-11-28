@@ -61,3 +61,22 @@ export function codiLlenguaMur(language = 'ca') {
 export function textosMurA11y(language = 'ca') {
   return DICCIONARI_MUR_A11Y[codiLlenguaMur(language)];
 }
+
+/* v1.2.28 · IDEA-402 (captures comparatives del Mestre, 261127 22:05) · L'H2 de /mur i de /mercat diu el
+   nombre real de publicacions de la vista activa («86 publicacions»), en lloc de «Publicacions recents»: un
+   desajust entre local i producció es veu a l'instant. Singular per a 1; el número, amb el format de la llengua. */
+const PUBLICACIONS = Object.freeze({
+  ca: Object.freeze(['ca-ES', 'publicació', 'publicacions']),
+  es: Object.freeze(['es-ES', 'publicación', 'publicaciones']),
+  en: Object.freeze(['en-GB', 'post', 'posts']),
+  /* En basc el nom no porta marca de plural darrere d'un numeral («86 argitalpen»). */
+  eu: Object.freeze(['eu-ES', 'argitalpen', 'argitalpen']),
+  gl: Object.freeze(['gl-ES', 'publicación', 'publicacións']),
+});
+
+export function comptadorDePublicacions(quantes, language = 'ca') {
+  const codi = codiLlenguaMur(language);
+  const [locale, una, moltes] = PUBLICACIONS[codi];
+  const n = Number.isFinite(quantes) && quantes > 0 ? Math.floor(quantes) : 0;
+  return { codi, text: `${n.toLocaleString(locale)} ${n === 1 ? una : moltes}` };
+}

@@ -1,0 +1,13 @@
+/**
+ * v1.2.28 · IDEA-402 · El comptador viu de l'H2 de /mur i de /mercat: el nombre real de publicacions
+ * de la vista activa, en la llengua de la interfície (i18nMurA11y.js · comptadorDePublicacions).
+ * Regió viva educada (aria-live="polite", aria-atomic): en canviar de filtre, el lector de pantalla
+ * en diu el nombre nou sencer, sense interrompre. El `lang` és el del text (WCAG 3.1.2): la
+ * .page-intro porta el del contingut de la pàgina.
+ */
+import { comptadorDePublicacions } from './i18nMurA11y.js';
+
+export function ComptadorDePublicacions({ quantes, language = 'ca' }) {
+  const { codi, text } = comptadorDePublicacions(quantes, language);
+  return <span className="sdp-comptador-publicacions" aria-live="polite" aria-atomic="true" lang={codi}>{text}</span>;
+}

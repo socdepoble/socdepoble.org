@@ -49,6 +49,7 @@ import { RegioAlertesVigents } from './AlertaMunicipal.jsx';
 import { CASOS_US_EDITORIALS, desaRevisioArticleImportat } from '../../utils/revisioEditorialWp.js';
 import { carregaArticlesImportats } from '../../utils/articlesImportatsMandros.js';
 import { textosMurA11y } from './i18nMurA11y.js';
+import { ComptadorDePublicacions } from './ComptadorDePublicacions.jsx';
 
 /* P1-64 (pla 261028_1526 §3.7.1; decisions 1 i 9 del Mestre, 261028) · El
    Mapa Fotogràfic es carrega en diferit, només quan s'obri la pestanya
@@ -344,7 +345,11 @@ export default function MurSection() {
 
   const config = {
     title: t('section.mur.kicker', 'Mur'),
-    subtitle: t('section.mur.title', 'Publicacions recents'),
+    /* v1.2.28 · IDEA-402 · Amb el Mur carregat, l'H2 diu quantes publicacions es veuen amb el filtre actiu
+       (les targetes de la graella, displayedItems); mentre carrega o falla, el rètol de sempre. */
+    subtitle: estatMur === 'loading' || estatMur === 'error'
+      ? t('section.mur.title', 'Publicacions recents')
+      : <ComptadorDePublicacions quantes={displayedItems.length} language={language} />,
     lead: t('section.mur.subtitle', 'Explora el mur públic a través de les diferents vistes: llista, calendari i mapa.'),
     chrome: "feed",
     showLogos: true,

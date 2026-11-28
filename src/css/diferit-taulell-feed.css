@@ -40,8 +40,6 @@
     margin-block-end: var(--sdp-space-3);
     text-align: center;
   }
-  .sdp-universal-page-container--feed > .content-wrapper > .page-intro h2 {
-    font-size: var(--sdp-text-h5);
-    margin-block: 0;
-  }
+  /* v1.2.28 · IDEA-402 · Cap regla per a l'H2 de la .page-intro: un H2 és sempre un H2 (el de la
+     UniversalPage, com a /pobles). La rebaixa a --sdp-text-h5 (i el seu margin-block: 0) s'ha extirpat. */
 }

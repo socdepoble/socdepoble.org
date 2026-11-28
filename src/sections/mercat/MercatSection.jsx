@@ -26,6 +26,7 @@ import { totsPublics } from '../../components/universal/traduccio/visibilitatTra
    /page/publicar_mur (PortaDePagina), cap a l'editor amb l'àmbit fixat. */
 import { PortaDePagina } from '../../components/PedraSeca/organismes/PortesTargeta.jsx';
 import { esFitxaDAmbit, esVisibleALaLlista } from '../../utils/publicacioUniversal.js';
+import { ComptadorDePublicacions } from '../mur/ComptadorDePublicacions.jsx';
 
 const RUTA_PUBLICAR_PRODUCTE = '/notes?ambit=mercat';
 const adoptaEstilsLlistesEscalables = (node) => {
@@ -51,7 +52,7 @@ export default function MercatSection() {
     sortedMarketItems, status, error, refresh,
     carregaMes = SENSE_CARREGA, hiHaMes = SENSE_MES, carregantMes = SENSE_MES, errorMes = SENSE_ERROR
   } = useMur();
-  const { t } = useUIActions();
+  const { t, language = 'ca' } = useUIActions();
   const productes = (sortedMarketItems || []).filter(item => item && !Object.hasOwn(item, 'projeccioCataleg')).filter(esProducteVisible);
   /* Decisió 4 · Els productes de més enllà dels primers 50. hiHaMes ja inclou
      teCapacitat('paginacioSeccions'); si la càrrega falla, l'avís és el de
@@ -66,7 +67,11 @@ export default function MercatSection() {
 
   const config = {
     title: t('section.mercat.kicker', 'Mercat'),
-    subtitle: t('section.mercat.title', 'Productes i intercanvis'),
+    /* v1.2.28 · IDEA-402 · Amb el Mercat carregat, l'H2 diu quantes publicacions es veuen (el mateix
+       nombre que la pestanya Mercat del /mur); mentre carrega o falla, el rètol de sempre. */
+    subtitle: status === 'ready'
+      ? <ComptadorDePublicacions quantes={productes.length} language={language} />
+      : t('section.mercat.title', 'Productes i intercanvis'),
     lead: t('section.mercat.subtitle', 'Explora els productes i les ofertes disponibles.'),
     chrome: "feed",
     showLogos: true,
