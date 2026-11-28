@@ -1235,6 +1235,14 @@ nav.mobile-nav { display: none; }
   nav.app-sidebar .nav-item--versio-peu:focus-visible {
     color: var(--sdp-crom-text);
   }
+  /* v1.2.28 · C4 · IDEA-397 · «Legal i privacitat» just damunt del número de versió, tots dos al peu de la llista:
+     el marge automàtic passa a Legal i la versió s'hi apega. */
+  nav.app-sidebar .nav-item--legal-peu {
+    margin-top: auto;
+  }
+  nav.app-sidebar .nav-item--legal-peu + .nav-item--versio-peu {
+    margin-top: 0;
+  }
 }
 
 .hero-image--buit { background: transparent; padding: var(--sdp-space-8) 0; }

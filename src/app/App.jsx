@@ -139,16 +139,23 @@ import { ProveidorModeImmersiu } from './contexts/ModeImmersiuContext.jsx';
    vista només Xat, Mur, Mercat, Pobles i Notes; la resta, dins del desplegable
    «Sistema», en l'ordre de SECTION_ORDER (Versions i Legal darrere de Full de
    ruta, amb el mateix estil). Sense peu fix: tota la llista fa scroll. */
-const SECCIONS_VISIBLES = ['xat', 'mur', 'mercat', 'pobles', 'notes'];
-const ALL_NAV_SECTIONS = SECTIONS.filter((section) => SECTION_ORDER.includes(section.id));
+/* v1.2.28 · C4 · IDEA-397 (ordre del Mestre, 261127_2113: «Bloc Superior (les 4 principals, sincronitzades 1:1 amb
+   la Barra Inferior de Mòbil/Tauleta)»; «Desplegable únic Sistema (sense separadors interns)»; «Peu: Legal i
+   privacitat just damunt de v1.2.X») · Deroga T5 en tres punts: Notes (Bloc de notes) entra al desplegable «Sistema»,
+   cap filet hi separa res i «Legal i privacitat» ix de «Sistema» cap al peu, just damunt del número de versió. */
+const SECCIONS_VISIBLES = ['xat', 'mur', 'mercat', 'pobles'];
+/* v1.2.28 · C4 · IDEA-397 · L'ordre de la barra és el de SECTION_ORDER, com diu T5 (abans coincidia per atzar amb el
+   de SECTIONS; Bloc de notes, ara primera de «Sistema», el desfeia). */
+const ALL_NAV_SECTIONS = SECTIONS.filter((section) => SECTION_ORDER.includes(section.id))
+  .sort((a, b) => SECTION_ORDER.indexOf(a.id) - SECTION_ORDER.indexOf(b.id));
 const NAV_SECTIONS = ALL_NAV_SECTIONS.filter((section) => SECCIONS_VISIBLES.includes(section.id));
 /* IDEA-354 (Onada v1.2.25 · Lot G3) · «Versions» es retira del desplegable «Sistema» i el seu lloc
    passa a ser el número de versió clicable al peu discret de La Roca, enllaçat al Registre de canvis
    en 3 columnes de /disseny (/versions continua com a ruta compatible). */
-const SYSTEM_SECTIONS = ALL_NAV_SECTIONS.filter((section) => !SECCIONS_VISIBLES.includes(section.id) && section.id !== 'versions');
+const SECCIONS_DEL_PEU = ['versions', 'legal'];
+const SYSTEM_SECTIONS = ALL_NAV_SECTIONS.filter((section) => !SECCIONS_VISIBLES.includes(section.id) && !SECCIONS_DEL_PEU.includes(section.id));
+const SECCIO_LEGAL_DEL_PEU = ALL_NAV_SECTIONS.find((section) => section.id === 'legal');
 const RUTA_REGISTRE_CANVIS_PEU = '/disseny?categoria=registre-de-canvis&item=registre-de-canvis-conjunt';
-/* Dins de «Sistema», un filet separa les eines dels textos del projecte. */
-const PRIMERA_DEL_PROJECTE = 'projecte';
 /* Com NavLink (matchPaths): la ruta, les subrutes i tot el que hi penja amb '/'. */
 const casaSeccio = (pathname, section) => [section.path, ...(section.subrutes || [])]
   .some((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`));
@@ -344,14 +351,8 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
               <ChevronDown className="nav-item__xebro" strokeWidth={2.1} size={20} aria-hidden="true" focusable="false" />
             </button>
             <div id="app-sidebar-sistema" role="group" aria-label={nom(NOMS_CLOSCA.sistema)} hidden={!sistemaObert}>
-              {SYSTEM_SECTIONS.map((section) => (
-                <React.Fragment key={section.id}>
-                  {section.id === PRIMERA_DEL_PROJECTE && <hr className="app-sidebar-divider" />}
-                  {enllac(section)}
-                </React.Fragment>
-              ))}
+              {SYSTEM_SECTIONS.map((section) => enllac(section))}
             </div>
-            <hr className="app-sidebar-divider" />
             <NavLink
               to="/traduccions"
               transicio
@@ -362,6 +363,7 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
               <Globe className="icona-linia" strokeWidth={2.1} size={24} aria-hidden="true" focusable="false" />
               <span className="nav-item__text">{nom(NOMS_CLOSCA.idioma)}</span>
             </NavLink>
+            {SECCIO_LEGAL_DEL_PEU ? enllac(SECCIO_LEGAL_DEL_PEU, 'nav-item--legal-peu') : null}
             <NavLink
               to={RUTA_REGISTRE_CANVIS_PEU}
               transicio

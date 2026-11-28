@@ -590,6 +590,33 @@ test('Front 1a · a 1024px «Sistema» és el botó desplegable de la columna fi
   });
 });
 
+/* v1.2.28 · C4 · IDEA-397 (ordre del Mestre, 261127_2113) · L'ordre per defecte del Mode Sóc de Poble: les 4
+   principals (les de la barra mòbil), «Sistema» amb Bloc de notes, Calendari, Multimèdia, Dispositius, Disseny,
+   Wiki de Poble, El projecte, Constitució, L'ànima de la IAIA i Full de ruta, sense cap filet, i «Legal i
+   privacitat» al peu, just damunt del número de versió. */
+test('IDEA-397 · 4 principals, «Sistema» en l’ordre del Mestre sense filets i Legal just damunt de la versió', async () => {
+  vi.stubGlobal('innerWidth', 1024);
+  await muntaSenseSessio('/mur', async () => {
+    const barra = await screen.findByRole('navigation', { name: 'Navegació principal' });
+    const seccions = within(barra).getByRole('group', { name: 'Seccions' });
+    const sistema = document.getElementById('app-sidebar-sistema');
+    const fills = [...seccions.children];
+    const abansDeSistema = fills.slice(0, fills.indexOf(within(seccions).getByRole('button', { name: 'Sistema' })));
+    expect(abansDeSistema.map((a) => a.getAttribute('href'))).toEqual(['/xat', '/mur', '/mercat', '/pobles']);
+    expect([...sistema.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/notes', '/calendari', '/multimedia', '/dispositius', '/disseny', '/wikidepoble', '/projecte', '/constitucio', '/anima', '/roadmap'
+    ]);
+    expect(barra.querySelectorAll('hr.app-sidebar-divider')).toHaveLength(0);
+    const legal = within(barra).getByRole('link', { name: 'Legal i privacitat' });
+    expect(sistema.contains(legal)).toBe(false);
+    expect(legal.classList.contains('nav-item--legal-peu')).toBe(true);
+    expect(legal.nextElementSibling).toBe(within(barra).getByTestId('barra-versio-peu'));
+    const mobil = screen.getByRole('navigation', { name: 'Navegació mòbil' });
+    expect([...mobil.querySelectorAll('a')].map((a) => a.getAttribute('href')).filter((h) => ['/xat', '/mur', '/mercat', '/pobles', '/notes'].includes(h)))
+      .toEqual(['/xat', '/mur', '/mercat', '/pobles']);
+  });
+});
+
 test('Front 1a · a 1023px «Sistema» és el mateix botó dins del calaix obert', async () => {
   vi.stubGlobal('innerWidth', 1023);
   await muntaSenseSessio('/mur', async () => {

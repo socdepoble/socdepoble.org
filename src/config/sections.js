@@ -14,7 +14,10 @@ import { RUTA_FITXA_IAIA, RUTES_CANONIQUES } from './navigation.js';
    són a SECTIONS però FORA de SECTION_ORDER (ordre del Mestre, 261102): no
    ixen a la barra lateral ni al desplegable «Sistema», sinó que s'hi accedix
    des del Panell de Control (/control). */
-export const SECTION_ORDER = ['xat', 'mur', 'mercat', 'pobles', 'calendari', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'notes', 'projecte', 'constitucio', 'ia', 'roadmap', 'versions', 'legal'];
+/* v1.2.28 · C4 · IDEA-397 (ordre del Mestre, 261127_2113) · L'ordre per defecte del Mode Sóc de Poble: les 4
+   principals (Xat · Mur · Mercat · Pobles) i, dins de «Sistema», Bloc de notes, Calendari, Multimèdia, Dispositius,
+   Disseny, Wiki de Poble, El projecte, Constitució, L'ànima de la IAIA i Full de ruta. Legal va al peu (App.jsx). */
+export const SECTION_ORDER = ['xat', 'mur', 'mercat', 'pobles', 'notes', 'calendari', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'projecte', 'constitucio', 'ia', 'roadmap', 'versions', 'legal'];
 /* T27 (ordre del Mestre, 260927 nit) · `subrutes`: rutes que viuen dins de la
    jerarquia d'una secció sense penjar del seu path (App.jsx, ActorRoutes).
    La barra principal i la mòbil les encenen com a filles (NavLink matchPaths),
