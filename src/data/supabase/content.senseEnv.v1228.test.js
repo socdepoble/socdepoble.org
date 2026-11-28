@@ -52,3 +52,20 @@ test('amb credencials i poble, demana app_content al servidor, com sempre', asyn
   expect(xarxa.request).toHaveBeenCalledTimes(1);
   expect(xarxa.request.mock.calls[0][0]).toMatch(/^\/rest\/v1\/app_content\?/);
 });
+
+/* v1.2.28 · C8 Gauntlet · L'ordre (d) demana que la recaiguda no amague una configuració parcial o errònia.
+   Només el cas sense cap credencial recau al seed: una URL sense clau, una clau sense URL o una URL mal
+   formada continuen fallant fort (getResolvedConfig, runtime.js, valida abans de la branca
+   `!hasSupabaseConfig`), sense cap petició. Si algú mou la recaiguda davant de la validació, o relaxa la
+   guarda `supabaseUrl || supabaseAnonKey`, estes proves es posen en roig. */
+test.each([
+  ['URL sense clau', { supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: '' }, /Falta URL o clau pública de Supabase/],
+  ['clau sense URL', { supabaseUrl: '', supabaseAnonKey: 'sb_publishable_x' }, /Falta URL o clau pública de Supabase/],
+  ['URL invàlida', { supabaseUrl: 'no-url', supabaseAnonKey: 'sb_publishable_x' }, /URL de Supabase invàlida/],
+  ['HTTP no local', { supabaseUrl: 'http://abc.supabase.co', supabaseAnonKey: 'sb_publishable_x' }, /Cal un origen HTTPS/],
+])('configuració parcial o errònia (%s): continua llançant, sense recaure al seed ni fer cap petició', async (_cas, credencials, error) => {
+  await expect(content.loadCoreContent('A', { ...credencials, dataMode: 'remote' })).rejects.toThrow(error);
+  expect(xarxa.request).not.toHaveBeenCalled();
+  expect(fetchEspia).not.toHaveBeenCalled();
+  expect(avisos).not.toHaveBeenCalled();
+});
