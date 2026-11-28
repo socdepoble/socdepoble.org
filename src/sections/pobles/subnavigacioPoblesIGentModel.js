@@ -26,7 +26,10 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     xarxa: 'Xarxa de Pobles',
     ariaTerritori: 'Territori i dades del poble',
     cercaPoble: 'Cerca un poble',
-    senseResultats: 'Cap poble trobat.'
+    senseResultats: 'Cap poble trobat.',
+    /* v1.2.28 · C4 · Gauntlet · L'avís del directori sense cap fitxa (amb «tots» o amb un tipus). */
+    buitDirectori: 'Encara no hi ha cap fitxa al directori.',
+    buitTipus: 'Encara no hi ha cap fitxa d’este tipus al directori.'
   }),
   es: Object.freeze({
     ariaNav: 'Directorio de pueblos y gente',
@@ -46,7 +49,9 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     xarxa: 'Red de Pueblos',
     ariaTerritori: 'Territorio y datos del pueblo',
     cercaPoble: 'Busca un pueblo',
-    senseResultats: 'Ningún pueblo encontrado.'
+    senseResultats: 'Ningún pueblo encontrado.',
+    buitDirectori: 'Todavía no hay ninguna ficha en el directorio.',
+    buitTipus: 'Todavía no hay ninguna ficha de este tipo en el directorio.'
   }),
   en: Object.freeze({
     ariaNav: 'Towns and people directory',
@@ -66,7 +71,9 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     xarxa: 'Network of Towns',
     ariaTerritori: 'Territory and town data',
     cercaPoble: 'Search for a town',
-    senseResultats: 'No towns found.'
+    senseResultats: 'No towns found.',
+    buitDirectori: 'There are no profiles in the directory yet.',
+    buitTipus: 'There are no profiles of this type in the directory yet.'
   }),
   eu: Object.freeze({
     ariaNav: 'Herrien eta jendearen direktorioa',
@@ -86,7 +93,9 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     xarxa: 'Herrien Sarea',
     ariaTerritori: 'Lurraldea eta herriko datuak',
     cercaPoble: 'Bilatu herri bat',
-    senseResultats: 'Ez da herririk aurkitu.'
+    senseResultats: 'Ez da herririk aurkitu.',
+    buitDirectori: 'Oraindik ez dago fitxarik direktorioan.',
+    buitTipus: 'Oraindik ez dago mota honetako fitxarik direktorioan.'
   }),
   gl: Object.freeze({
     ariaNav: 'Directorio de vilas e xente',
@@ -106,14 +115,20 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     xarxa: 'Rede de Vilas',
     ariaTerritori: 'Territorio e datos da vila',
     cercaPoble: 'Busca unha vila',
-    senseResultats: 'Non se atopou ningunha vila.'
+    senseResultats: 'Non se atopou ningunha vila.',
+    buitDirectori: 'Aínda non hai ningunha ficha no directorio.',
+    buitTipus: 'Aínda non hai ningunha ficha deste tipo no directorio.'
   })
 });
 
-export function encapcalamentDirectoriGent(idioma = 'ca', titolTraduit = '', subtitolTraduit = '') {
+/** Els textos de la barra i del directori en la llengua demanada (C6-05: qualsevol altra, en valencià). */
+export function textosSubnavPoblesGent(idioma = 'ca') {
   const demanada = String(idioma || 'ca').toLowerCase().split('-')[0];
-  const codiIdioma = Object.hasOwn(TEXTOS_SUBNAV_POBLES_GENT, demanada) ? demanada : 'ca';
-  const textos = TEXTOS_SUBNAV_POBLES_GENT[codiIdioma];
+  return TEXTOS_SUBNAV_POBLES_GENT[Object.hasOwn(TEXTOS_SUBNAV_POBLES_GENT, demanada) ? demanada : 'ca'];
+}
+
+export function encapcalamentDirectoriGent(idioma = 'ca', titolTraduit = '', subtitolTraduit = '') {
+  const textos = textosSubnavPoblesGent(idioma);
   const portaAgents = (s) => typeof s === 'string' && /\b(agents|agentes|agenteak|axentes)\b/i.test(s);
   return {
     titol: !titolTraduit || portaAgents(titolTraduit) ? textos.perfil : titolTraduit,

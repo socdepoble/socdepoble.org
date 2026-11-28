@@ -178,6 +178,15 @@ test('el filtre Persones, sense directori de persones, ho diu honestament; sense
   expect(m.orgs).toHaveBeenCalledTimes(0);
 });
 
+test('C4 Gauntlet · un filtre sense cap fitxa amb el directori ple diu «cap fitxa d’este tipus», no «ningú al directori»', async () => {
+  m.caps = new Set(['directoriEntitats']);
+  m.params = 'tipus=grup';
+  m.orgs.mockImplementation(async () => ORGS.filter((fila) => fila.kind !== 'group'));
+  const { container } = await munta();
+  expect(screen.getByRole('status').textContent).toBe('Encara no hi ha cap fitxa d’este tipus al directori.');
+  expect(titols(container)).toEqual([]);
+});
+
 test('una fallada de les organitzacions ensenya l’error amb «Torna-ho a provar» i el reintent torna a demanar', async () => {
   m.caps = new Set(['directoriEntitats']);
   m.orgs.mockImplementationOnce(async () => { throw Object.assign(new Error('500'), { status: 500 }); });

@@ -15,7 +15,7 @@ import { esMitjaOpac } from '../../utils/mitjaOpac.js';
 import { fontVideoPropia } from '../../utils/sanitize.js';
 import { EstatErrorDades } from '../mur/EstatErrorDades.jsx';
 import SubnavigacioPoblesIGent from '../pobles/SubnavigacioPoblesIGent.jsx';
-import { encapcalamentDirectoriGent } from '../pobles/subnavigacioPoblesIGentModel.js';
+import { encapcalamentDirectoriGent, textosSubnavPoblesGent } from '../pobles/subnavigacioPoblesIGentModel.js';
 import {
   entradesDelDirectori, filtraDirectori, filtreAmbPersones, filtreDelDirectori, textosDelDirectoriGent
 } from './directoriGentModel.js';
@@ -107,7 +107,8 @@ export default function ProfileSection() {
   }, [cerca, consulta]);
 
   const directori = useDirectoriGent({ consulta });
-  const entrades = filtraDirectori(entradesDelDirectori(directori.entitats, directori.persones), { filtre, consulta: cerca });
+  const totesLesEntrades = entradesDelDirectori(directori.entitats, directori.persones);
+  const entrades = filtraDirectori(totesLesEntrades, { filtre, consulta: cerca });
   const mostrades = entrades.slice(0, visibles);
   const hiHaMes = entrades.length > visibles || (filtreAmbPersones(filtre) && directori.hiHaMesPersones);
 
@@ -152,8 +153,11 @@ export default function ProfileSection() {
   } else if (!entrades.length && avisPersones) {
     cos = avisPersones;
   } else if (!entrades.length) {
+    /* v1.2.28 · Integració C3 × C4 Gauntlet · Un filtre buit amb el directori ple no diu «ningú al directori»:
+       diu que no hi ha cap fitxa d'este tipus (Grups sense cap grup, per exemple), amb el text de les píndoles. */
     const missatge = cerca.trim() ? textos.senseResultats
-      : filtre === 'persona' && !directori.tePersones ? textos.sensePersones : textos.buit;
+      : filtre === 'persona' && !directori.tePersones ? textos.sensePersones
+        : filtre !== 'tots' && totesLesEntrades.length ? textosSubnavPoblesGent(language).buitTipus : textos.buit;
     cos = <p role="status" className="sdp-paragraf-centrat">{missatge}</p>;
   } else {
     cos = (
