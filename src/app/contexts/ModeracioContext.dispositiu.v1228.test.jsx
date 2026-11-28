@@ -114,6 +114,29 @@ describe('MOD-UGC-01 · en fred, la moderació falla tancada per a les claus con
     expect(entrada()).toBeNull();
   });
 
+  /* Gauntlet v1.2.28 (MOD-UGC-01, CX3 #11) · La lectura del dispositiu es
+     memoritzava NOMÉS per àmbit: una config nova del MATEIX backend (la
+     incrustació, en calent: nom-poble, ruta-inicial…) torna el recurs a
+     'loading' sense payload, i amb la foto del muntatge (buida, el primer
+     inici de sessió) el Xat tornava a pintar Pepa i l'efecte esborrava la cau. */
+  test('una config nova del mateix backend no l’obri ni esborra la cau mentre la llista es torna a llegir', async () => {
+    m.llistaBloquejos.mockResolvedValue([PEPA]);
+    const vista = render(arbre());
+    for (let i = 0; i < 20 && valor?.estatBloquejos !== 'llest'; i += 1) await passa();
+    expect(valor.esPersonaBloquejada('pepa')).toBe(true);
+    expect(entrada()).toEqual({ ambit: ambitDe('A'), claus: ['persona:pepa'] });
+    m.llistaBloquejos.mockImplementation(penja);
+    const MATEIX_BACKEND = Object.freeze({ ...REMOT, nomPoble: 'La Torre' });
+    expect(ambitDe('A', MATEIX_BACKEND)).toBe(ambitDe('A'));
+    pintats = [];
+    vista.rerender(arbre(MATEIX_BACKEND));
+    await passa();
+    expect(valor.estatBloquejos).toBe('carregant');
+    expect(pintats.length).toBeGreaterThan(0);
+    expect(pintats.every(Boolean)).toBe(true);
+    expect(entrada()).toEqual({ ambit: ambitDe('A'), claus: ['persona:pepa'] });
+  });
+
   test('desbloquejar mentre la llista carrega la torna a mostrar i l’oblida del dispositiu', async () => {
     setVal(CLAU_BLOQUEJOS_AL_DISPOSITIU, { ambit: ambitDe('A'), claus: ['persona:pepa', 'entitat:forn'] });
     m.llistaBloquejos.mockImplementation(penja);

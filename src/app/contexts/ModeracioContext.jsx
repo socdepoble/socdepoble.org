@@ -192,15 +192,30 @@ export function ProveidorModeracio({ config, children, Dialegs = null }) {
      sessió, només les claus, esborrades en eixir), menys les desbloquejades
      ara. Es lligen en el MATEIX pintat de l'àmbit: cap parpelleig. */
   const alDispositiu = modeDades === 'remote' && Boolean(usuariId);
-  const coneguts = useMemo(() => (alDispositiu ? llegeixBloquejosAlDispositiu(ambit) : CAP), [alDispositiu, ambit]);
+  /* Gauntlet v1.2.28 (MOD-UGC-01, CX3 #11) · Es torna a llegir cada vegada
+     que el recurs es reinicia (el seu `token`), no només amb l'àmbit: una
+     config nova del MATEIX backend (la incrustació, en calent) el torna a
+     'loading' sense payload, i la foto del muntatge (buida en el primer inici
+     de sessió) obria el Xat. En eixe pintat la cau ja té l'última llista
+     confirmada, que l'efecte d'avall va desar. */
+  const tokenDelRecurs = recurs.token;
+  const coneguts = useMemo(
+    () => (alDispositiu && tokenDelRecurs ? llegeixBloquejosAlDispositiu(ambit) : CAP),
+    [alDispositiu, ambit, tokenDelRecurs]
+  );
   const provisionals = servidor || !coneguts.length ? null : coneguts.filter((k) => !vigents?.llevats.has(k));
   const firma = firmaDeClaus(provisionals ? new Set([...mapa.keys(), ...provisionals]) : mapa.keys());
   /* El que val ara es desa (només si canvia). Sense la migració, el bloqueig
-     és de la sessió (l'avís ho diu) i no es desa. */
+     és de la sessió (l'avís ho diu) i no es desa. Sense la llista del
+     servidor ('loading' o 'error') només es desa el que esta sessió ha
+     canviat (bloquejar o desbloquejar): la cau no s'esborra mai per una
+     lectura que encara no ha arribat. */
   const sensePersistencia = recurs.error?.code === CODI_MODERACIO.NO_DISPONIBLE;
+  const ambCanvis = Boolean(vigents && (vigents.afegits.size || vigents.llevats.size));
+  const potDesar = alDispositiu && !sensePersistencia && (Boolean(servidor) || ambCanvis);
   useEffect(() => {
-    if (alDispositiu && !sensePersistencia) desaBloquejosAlDispositiu(ambit, firma ? firma.split('\n') : CAP);
-  }, [alDispositiu, sensePersistencia, ambit, firma]);
+    if (potDesar) desaBloquejosAlDispositiu(ambit, firma ? firma.split('\n') : CAP);
+  }, [potDesar, ambit, firma]);
   const firmaLlista = [...mapa.values()].map((b) => `${b.tipus}:${b.id}\t${b.nom ?? ''}\t${b.creatAl ?? ''}`).join('\n');
   const claus = useMemo(() => new Set(firma ? firma.split('\n') : []), [firma]);
   const autorPublic = tradueix(t, AVISOS_MODERACIO.autorPublic);
