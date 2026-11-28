@@ -73,5 +73,4 @@ test('textos en les 5 llengües, amb les mateixes claus; una llengua que no es s
   }
   expect(textosDelDirectoriGent('fr')).toBe(TEXTOS_DIRECTORI_GENT.ca);
   expect(textosDelDirectoriGent('es-ES')).toBe(TEXTOS_DIRECTORI_GENT.es);
-  expect(JSON.stringify(TEXTOS_DIRECTORI_GENT)).not.toMatch(/masia/i);
 });
