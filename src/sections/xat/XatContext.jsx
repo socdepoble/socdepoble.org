@@ -249,6 +249,7 @@ import {
   afigPendent,
   agrupaComunitats,
   aplicaMarcaLocal,
+  cursorsAltresMonotons,
   combinaMissatges,
   contactesFrequents as calculaContactesFrequents,
   creaAgrupadorMarques,
@@ -1443,8 +1444,10 @@ export function XatProvider({ children, config }) {
          fet (pendent, en vol o confirmada a l'agrupador) es torna a aplicar
          sobre la resposta del servidor: un sondeig que ha eixit abans de la
          marca no torna a encendre la pastilla. Sense marca, el mateix fil. */
+      /* v1.2.28 · C1 · Els cursors dels altres no retrocedixen (missatges.js · cursorsAltresMonotons). */
+      const anteriors = new Map((filsRef.current || []).map((f) => [f.id, f]));
       const nous = (Array.isArray(bruts) ? bruts : [])
-        .map((f) => aplicaMarcaLocal(mapejaFil(f), agrupador.current.marcatFins(f.id)));
+        .map((f) => cursorsAltresMonotons(aplicaMarcaLocal(mapejaFil(f), agrupador.current.marcatFins(f.id)), anteriors.get(f.id)));
       /* Auditoria 261007 (B) · Si la llista és la mateixa, ni setFils ni cap
          derivat nou: el sondeig de cada 25 s no repinta el xat per a res. Els
          avisos i la neteja de visitants es fan igualment. El «no llegit»

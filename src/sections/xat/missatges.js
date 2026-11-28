@@ -482,6 +482,21 @@ export function aplicaMarcaLocal(fil, seq) {
   return { ...fil, llegitFinsSeq, noLlegits };
 }
 
+/**
+ * v1.2.28 · C1 · Els cursors dels altres d'un fil (llegit i, si se sap, rebut) no retrocedixen entre lectures de la
+ * llista: el del servidor és el mínim dels altres participants i un membre nou naix amb 0, i «Llegit» tornava a
+ * «Enviat» a la llista mentre la bombolla (cablejat rural, aplicaCursorDestinatari) no baixa mai. `previ` és la fila
+ * del mateix fil a la llista d'abans (del mateix àmbit). Torna el mateix objecte si no hi ha res que canviar.
+ */
+export function cursorsAltresMonotons(fil, previ) {
+  if (!fil || !previ || previ.id !== fil.id) return fil;
+  const llegit = Math.max(numero(fil.llegitPelsAltresFinsSeq), numero(previ.llegitPelsAltresFinsSeq));
+  const teRebut = fil.rebutPelsAltresFinsSeq != null;
+  const rebut = teRebut ? Math.max(numero(fil.rebutPelsAltresFinsSeq), numero(previ.rebutPelsAltresFinsSeq)) : null;
+  if (llegit === numero(fil.llegitPelsAltresFinsSeq) && (!teRebut || rebut === numero(fil.rebutPelsAltresFinsSeq))) return fil;
+  return { ...fil, llegitPelsAltresFinsSeq: llegit, ...(teRebut ? { rebutPelsAltresFinsSeq: rebut } : {}) };
+}
+
 /** Actualitza la fila de la llista amb l'últim missatge propi confirmat pel servidor. */
 export function actualitzaFilAmbMissatge(fil, m) {
   const s = seqDe(m);
