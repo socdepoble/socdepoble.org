@@ -397,9 +397,14 @@ export async function loadCoreContent(ownerUserId = getDefaultUserId(), config =
   config = { ...config };
   const sessionGuard = capturaSessio();
   const { runtimeDataMode, hasSupabaseConfig, tenantId } = getResolvedConfig(config); const seed = await buildSeedAppData(ownerUserId);
-  if (runtimeDataMode === 'seed') return { towns: normalitzaFilesEditorials(seed.towns), pages: llavorAmbDatesDeProva(seed).pages, pageCopy: {}, agents: hidrataCatalegAgents(seed.agents), ownerUserId, personalitzacio: personalitzacioLocal() };
+  const nucliDeLlavor = () => ({ towns: normalitzaFilesEditorials(seed.towns), pages: llavorAmbDatesDeProva(seed).pages, pageCopy: {}, agents: hidrataCatalegAgents(seed.agents), ownerUserId, personalitzacio: personalitzacioLocal() });
+  if (runtimeDataMode === 'seed') return nucliDeLlavor();
   if (runtimeDataMode === 'local') return { towns: [], pages: seed.pages, pageCopy: {}, agents: hidrataCatalegAgents([]), ownerUserId, personalitzacio: personalitzacioLocal() };
-  if (!hasSupabaseConfig) throw new Error('Falten credencials de Supabase per carregar el contingut Core.');
+  /* v1.2.28 · C8-d (IDEA-420, ordre del Mestre 261128_0238; Consola Zero) · Sense credencials (una arrencada
+     sense .env: un worktree, un clon local o una instal·lació lliure descarregada de zero), el catàleg seed,
+     net i a posta: abans s'hi llançava «Falten credencials de Supabase…» i AppDataLoader (App.jsx) ho escopia
+     amb el console.warn groc «CoreContent degradat». Cap petició: sense credencials no n'hi ha cap a fer. */
+  if (!hasSupabaseConfig) return nucliDeLlavor();
   if (!tenantId) throw new Error('Poble no configurat: falta tenantId (VITE_TENANT_ID).');
   const rows = await request(`/rest/v1/app_content?select=key,payload,version&key=in.(${CLAUS_CORE})&tenant_id=eq.${encodeURIComponent(tenantId)}`, config, { signal: config.signal });
   const base = mapContentRowsToData(rows || []);
