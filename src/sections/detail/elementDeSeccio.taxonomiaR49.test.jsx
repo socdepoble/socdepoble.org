@@ -116,12 +116,12 @@ test('C2-05 · Calendar conserva labels propis i metadades; sols lleva href/clas
  ]);
  const result=paginaDElement(agenda,{id:'fira',title:'Fira',date:'2023-01-29',labels}).labels;
  expect(result).toEqual([
-  {text:'Agenda',className:'sdp-badge-system sp-card-label--enllac',href:dateLink},
+  {text:'Calendari',className:'sdp-badge-system sp-card-label--enllac',href:dateLink},
   {text:'Fira',className:'sdp-badge-category extra',lang:'ca',title:'Títol'},
   {text:'Una altra ruta',className:'sdp-badge-tag sp-card-label--enllac',href:'/projecte'}
  ]);
  expect(labels[1].href).toBe(dateLink);
- expect(paginaDElement(agenda,{id:'fira',title:'Fira',labels:[{text:'Fira',className:'sdp-badge-tag'}]}).labels).toEqual([{text:'Agenda',className:'sdp-badge-system'},{text:'Fira',className:'sdp-badge-tag'}]);
+ expect(paginaDElement(agenda,{id:'fira',title:'Fira',labels:[{text:'Fira',className:'sdp-badge-tag'}]}).labels).toEqual([{text:'Calendari',className:'sdp-badge-system'},{text:'Fira',className:'sdp-badge-tag'}]);
 });
 
 test('regressions · Manifest conserva labels editorials i Pobles conserva província/comarca',()=>{

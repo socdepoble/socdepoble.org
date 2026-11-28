@@ -678,6 +678,9 @@ async function muntaAmbSessio(ruta, cos) {
 
 test.each([
   ['/esdeveniments?vista=mes&mes=2026-01#agenda', '/calendari?vista=mes&mes=2026-01#agenda'],
+  /* v1.2.28 · C4 · IDEA-412 · /agenda i /events (adreces antigues dels actes) porten a /calendari. */
+  ['/agenda?vista=mes&mes=2026-01#agenda', '/calendari?vista=mes&mes=2026-01#agenda'],
+  ['/events', '/calendari'],
   ['/panell?origen=prova%20local#utilitats', '/control?origen=prova+local#utilitats'],
   ['/app/avisador?origen=app#preferencies', '/page/avisador?origen=app#preferencies']
 ])('R21.6 · public alias %s preserves query and fragment', async (origin, expected) => {

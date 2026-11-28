@@ -38,7 +38,8 @@ vi.mock('./MapaFotografic.jsx', () => ({ default: () => null }));
 import MurSection from './MurSection.jsx';
 
 const ENTRADETA = 'Explora el mur públic a través de les diferents vistes: llista, calendari i mapa.';
-const FILTRES = ['Mostrar tot', 'Sóc de Poble', 'Mercat', 'Esdeveniments', 'Mapa'];
+/* v1.2.28 · C4 · IDEA-412 · «Esdeveniments» passa a dir-se «Calendari» (i porta a /calendari). */
+const FILTRES = ['Mostrar tot', 'Sóc de Poble', 'Mercat', 'Calendari', 'Mapa'];
 
 /* Els selectors de PS-10, del full de veres: els de les regles que penjen de
    .sdp-pagina-mur (el bloc @container i la seua xarxa, els mateixos). */
@@ -111,16 +112,15 @@ test('els selectors de PS-10 del full casen amb els filtres del Mur i les seues 
   expect(new Set(llistes.flat())).toEqual(new Set([grup, ...opcions]));
 });
 
-test('a la pestanya Esdeveniments, el selector de vistes del calendari no hi entra; els filtres del Mur, sí', () => {
+/* v1.2.28 · C4 · IDEA-412 · El calendari ja no es munta dins del Mur: la píndola «Calendari» porta a la pàgina
+   única /calendari, i al Mur no hi ha cap selector de vistes que puga entrar al grup dels filtres. */
+test('la píndola Calendari porta a /calendari; al Mur no hi entra cap selector de vistes del calendari', () => {
   render(<MurSection />);
   expect(screen.getByRole('link', { name: 'Publicar al Mur' }).getAttribute('href')).toBe('/notes?ambit=mur');
-  act(() => within(grupFiltres()).getByRole('button', { name: 'Esdeveniments' }).click());
-  const vistes = screen.getByRole('group', { name: 'Vista' });
-  expect(vistes.classList.contains('sdp-pindola')).toBe(true);
-  const tots = new Set(casats().flat());
-  expect(tots.has(vistes)).toBe(false);
-  expect([...vistes.querySelectorAll('button')].some((b) => tots.has(b))).toBe(false);
-  expect(tots.has(grupFiltres())).toBe(true);
+  act(() => within(grupFiltres()).getByRole('button', { name: 'Calendari' }).click());
+  expect(mocks.navigate).toHaveBeenLastCalledWith('/calendari');
+  expect(screen.queryByRole('group', { name: 'Vista' })).toBeNull();
+  expect(new Set(casats().flat()).has(grupFiltres())).toBe(true);
 });
 
 /* PS-06, correcció ARB-B7f-01 (261102) · Sense el marge de l'última fila, el

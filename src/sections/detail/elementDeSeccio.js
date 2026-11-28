@@ -234,6 +234,13 @@ function etiquetaDeLaSeccio(section, item) {
    continua amb [secció, id] (Llei del Píxel). Una etiqueta pròpia que porta al
    mateix lloc que la de la secció (el dia de l'acte al Calendari) no hi
    repeteix l'enllaç: ja hi porta la de la secció. */
+/* v1.2.28 · C4 · IDEA-412 (ordre del Mestre, 261128_0013) · La pastilla de secció d'un acte diu «Calendari»; una
+   còpia pròpia amb el nom d'abans («Agenda» o «Esdeveniments»: la llavor i les publicacions antigues) també és la
+   de la secció i no es repetix al costat. */
+const NOMS_DABANS_DEL_CALENDARI = Object.freeze(['Agenda', 'Esdeveniments']);
+const esCopiaDeLaSeccio = (section, text) => text === section.label
+  || (section?.listPath === RUTA_CALENDARI && NOMS_DABANS_DEL_CALENDARI.includes(text));
+
 function etiquetaSenseEnllac(etiqueta) {
   const resultat = {};
   for (const [clau, valor] of Object.entries(etiqueta)) if (clau !== 'href') resultat[clau] = valor;
@@ -285,7 +292,7 @@ function etiquetesDelDetall(section, item, idioma, t) {
   return [
     deLaSeccio,
     ...item.labels
-      .filter((l) => (typeof l === 'string' ? l : l?.text) !== section.label)
+      .filter((l) => !esCopiaDeLaSeccio(section, typeof l === 'string' ? l : l?.text))
       .map((l) => (l && typeof l === 'object' && deLaSeccio.href && l.href === deLaSeccio.href ? etiquetaSenseEnllac(l) : l))
   ];
 }

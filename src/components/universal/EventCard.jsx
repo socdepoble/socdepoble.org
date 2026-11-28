@@ -54,11 +54,14 @@ const CLASSE_ETIQUETA_ENLLACADA = 'sp-card-label--enllac';
  * IDEA-208, R16-P), la pastilla de data de l'acte també porta al seu dia
  * (usePastillaDelDia); la d'una publicació continua portant al mes.
  */
+/* v1.2.28 · C4 · IDEA-412 (ordre del Mestre, 261128_0013: «adeu a la dispersió Agenda / Esdeveniments /
+   Calendari») · L'etiqueta de secció d'un acte diu «Calendari», el nom de la seua pàgina única (/calendari). */
+const ETIQUETA_CALENDARI = 'Calendari';
 export function etiquetaAgendaDelDia(dia) {
   const ruta = rutaCalendariDeLaData(dia);
   return ruta !== RUTA_CALENDARI
-    ? { text: 'Agenda', className: `sdp-badge-category ${CLASSE_ETIQUETA_ENLLACADA}`, href: ruta }
-    : { text: 'Agenda', className: 'sdp-badge-category' };
+    ? { text: ETIQUETA_CALENDARI, className: `sdp-badge-category ${CLASSE_ETIQUETA_ENLLACADA}`, href: ruta }
+    : { text: ETIQUETA_CALENDARI, className: 'sdp-badge-category' };
 }
 
 /**

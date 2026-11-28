@@ -1065,8 +1065,9 @@ export function buildMultimediaDetailSectionMeta({ mediaItems = [], t }) {
 
 export function buildEventsDetailSectionMeta({ events = [], t }) {
   return {
-    title: t('section.detail.events.title', 'Events'),
-    label: t('section.detail.events.label', 'Agenda'),
+    /* v1.2.28 · C4 · IDEA-412 · La secció dels actes es diu «Calendari», com la seua llista (/calendari). */
+    title: t('section.detail.events.title', 'Calendari'),
+    label: t('section.detail.events.label', 'Calendari'),
     /* Auditoria 261007 (B) · La llista viva dels actes és /calendari
        (config/sections.js, ruta d'App.jsx). /events no té ruta d'un sol tram
        i el «Torna» d'un acte no trobat (ItemDetailSection) queia a la 404. */

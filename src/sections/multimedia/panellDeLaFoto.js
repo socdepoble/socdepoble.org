@@ -199,7 +199,8 @@ const SECCIONS = Object.freeze({
   mur: ['nav.mur', 'Mur'],
   mercat: ['nav.mercat', 'Mercat'],
   pobles: ['nav.pobles', 'Pobles'],
-  events: ['section.events.title', 'Agenda']
+  /* v1.2.28 · C4 · IDEA-412 · La píndola d'origen d'una foto d'un acte diu «Calendari». */
+  events: ['section.events.title', 'Calendari']
 });
 
 const ORIGENS = Object.freeze({

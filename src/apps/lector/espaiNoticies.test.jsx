@@ -1132,7 +1132,7 @@ describe('les fonts callades', () => {
     fonts: FONTS_LLAVOR.map(({ id, nom, categoriaId, descripcio }) => ({ id, nom, categoriaId, descripcio, lloc: null }))
   });
   const XML = Object.fromEntries(FONTS_LLAVOR.map((font) => [font.id, font.xml]));
-  const PORTES = Object.freeze([['Passa pel Mur', '/mur'], ['Mira l’Agenda', '/calendari'], ['Fes una volta pel Mercat', '/mercat'],
+  const PORTES = Object.freeze([['Passa pel Mur', '/mur'], ['Mira el Calendari', '/calendari'], ['Fes una volta pel Mercat', '/mercat'],
     ['Coneix els pobles', '/pobles']]);
   /* `motiuDe(id)`: per què no respon la font, o null si respon. Es pot canviar enmig de la prova. */
   function remot(motiuDe, opcions = {}) {

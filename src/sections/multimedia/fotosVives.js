@@ -95,7 +95,11 @@ export const fotosDelsPobles = (pobles) => pobles.map((town) => ({
   searchText: buildSearchText([town.title, town.post_subtitle, town.content, 'Poble'])
 }));
 
-/** La foto de cada acte de l'Agenda (el cartell). */
+/* v1.2.28 · C4 · IDEA-412 · La píndola i la reserva d'una foto d'un acte diuen «Calendari», com la seua pàgina;
+   la cerca continua trobant-les també per «agenda», el nom d'abans. */
+const ETIQUETA_CALENDARI = 'Calendari';
+
+/** La foto de cada acte del Calendari (el cartell). */
 export const fotosDeLAgenda = (actes) => actes
   .map((item, index) => {
     const deQuiSigna = [item.avatar_url, item.author_avatar];
@@ -105,18 +109,18 @@ export const fotosDeLAgenda = (actes) => actes
     if (!src) return null;
     return {
       id: `event-${idDeLArticle(item, index)}`,
-      title: item.title || 'Agenda',
-      subtitle: item.subtitle || item.author_name || 'Agenda',
+      title: item.title || ETIQUETA_CALENDARI,
+      subtitle: item.subtitle || item.author_name || ETIQUETA_CALENDARI,
       description: toMediaDescription(item.entradilla || item.description),
       src,
       kind: 'image',
-      tag: 'Agenda',
+      tag: ETIQUETA_CALENDARI,
       ...fontDeclarada(item.author_name),
       created_at: item.created_at || item.publish_date || null,
       sectionId: 'multimedia',
       article: { sectionId: 'events', id: item.id },
       ...proteccioDeLArticle(item),
-      searchText: buildSearchText([item.title, item.subtitle, item.author_name, 'Agenda'])
+      searchText: buildSearchText([item.title, item.subtitle, item.author_name, ETIQUETA_CALENDARI, 'Agenda'])
     };
   })
   .filter(Boolean);

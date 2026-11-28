@@ -123,9 +123,10 @@ test('amb «Mostrar tot», carrega les tres seccions pendents; amb «Mercat», n
   await act(async () => { filtre('Mercat').click(); });
   await act(async () => { botoMes().click(); });
   expect(mocks.pagina.mock.calls.map(([opcions]) => opcions.seccio)).toEqual(['mercat']);
-  // Esdeveniments no té més pàgines: amb el seu filtre, cap botó.
-  await act(async () => { filtre('Esdeveniments').click(); });
-  expect(botoMes()).toBeNull();
+  /* v1.2.28 · C4 · IDEA-412 · «Calendari» porta a /calendari: no filtra el Mur ni demana cap pàgina més. */
+  mocks.pagina.mockClear();
+  await act(async () => { filtre('Calendari').click(); });
+  expect(mocks.pagina).not.toHaveBeenCalled();
 });
 
 test('si la càrrega falla, l’avís de sempre; «Torna-ho a provar» torna a demanar la mateixa pàgina', async () => {

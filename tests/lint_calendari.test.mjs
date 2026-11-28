@@ -134,15 +134,16 @@ test('taxonomia: AgendaMur.jsx i AgendaSection.jsx no tenen cap importador; /cal
   assert.doesNotMatch(app, /AgendaSection/);
 });
 
-/* Ordre del Mestre del 261118 (MarIA, arbre viu integrat a v1.2.9) · La pestanya del Mur es diu «Esdeveniments»,
-   traduïda (section.mur.filter.events), per diferenciar-la del Calendari complet de /calendari; el valor intern
-   continua sent 'events'. */
-test('taxonomia: la pestanya del Mur diu «Esdeveniments» i conserva el valor intern', () => {
+/* Ordre del Mestre del 261118 (MarIA, arbre viu integrat a v1.2.9) · La pestanya del Mur es deia «Esdeveniments».
+   v1.2.28 · C4 · IDEA-412 (ordre del Mestre, 261128_0013: «una sola paraula i una sola pàgina mestra: Calendari
+   (/calendari)») · La píndola diu «Calendari» (section.mur.filter.events), conserva el valor intern 'events' i porta a
+   /calendari (rutaDelCalendariDesDelMur): ni «Agenda» ni «Esdeveniments» al Mur. */
+test('taxonomia: la píndola del Mur diu «Calendari», conserva el valor intern i porta a /calendari', () => {
   const mur = llig('src/sections/mur/MurSection.jsx');
-  assert.match(mur, /\{ valor: 'events', text: t\('section\.mur\.filter\.events', 'Esdeveniments'\) \}/);
+  assert.match(mur, /\{ valor: 'events', text: t\('section\.mur\.filter\.events', 'Calendari'\) \}/);
   assert.doesNotMatch(mur, /text: 'Agenda'/);
-  // Onada 6 (prompt 261009_0230, punt 1) · un sol calendari: la pestanya munta el de /calendari.
-  assert.match(mur, /<CalendariDelMur actes=\{actesDelCalendari\} \/>/);
+  assert.doesNotMatch(mur, /'Esdeveniments'\)/);
+  assert.match(mur, /if \(v === 'events'\) \{\s*navega\(rutaDelCalendariDesDelMur\(searchParams\)\);/);
 });
 
 /* Onada 6 (prompt 261009_0230, punt 1) · El Mur i /calendari munten el MATEIX

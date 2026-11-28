@@ -275,7 +275,8 @@ describe('l’Aplec 2023, el Mercat i una nota', () => {
     expect(fotoDelVisor().getAttribute('src')).toBe(APLEC_GALLERY[1].src);
     expect(comptador()).toBe(`2 / ${APLEC_GALLERY.length}Imatge 2 de ${APLEC_GALLERY.length}`);
     act(() => within(visor()).getByRole('button', { name: 'Informació de la imatge' }).click());
-    expect(fila('Publicat a').textContent).toBe('Agenda · Aplec 2023');
+    /* v1.2.28 · C4 · IDEA-412 · La secció dels actes es diu «Calendari». */
+    expect(fila('Publicat a').textContent).toBe('Calendari · Aplec 2023');
   });
 
   test('el Mercat: la foto de la descripció obri el visor; la de la variant (.sdp-compra__foto), no', async () => {

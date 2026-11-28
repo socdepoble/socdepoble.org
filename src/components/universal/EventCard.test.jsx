@@ -184,8 +184,9 @@ describe('l’enllaç de tota la targeta', () => {
    de l'acte triat (el de la seua insígnia), amb el Link del router.
    P0-77 / IDEA-208 (R16-P; ordre del Mestre, 261109) · Derogat per als actes
    el carril A del 261001: la pastilla també porta al dia de l'acte. */
-describe('Onada 6 · l’etiqueta «Agenda» porta al dia de l’acte', () => {
-  const agenda = () => [...arrel.querySelectorAll('.sp-card-labels li')].find((li) => li.textContent === 'Agenda');
+/* v1.2.28 · C4 · IDEA-412 · L'etiqueta es diu «Calendari», el nom de la pàgina única dels actes. */
+describe('Onada 6 · l’etiqueta «Calendari» porta al dia de l’acte', () => {
+  const agenda = () => [...arrel.querySelectorAll('.sp-card-labels li')].find((li) => li.textContent === 'Calendari');
 
   test('un acte de tot el dia: /calendari?vista=mes&date=2026-11-14, amb la diana de l’etiqueta enllaçada', () => {
     vi.stubEnv('TZ', 'Europe/Madrid');
@@ -193,7 +194,7 @@ describe('Onada 6 · l’etiqueta «Agenda» porta al dia de l’acte', () => {
     const li = agenda();
     expect(li.className).toBe('sp-card-label sdp-badge-category sp-card-label--enllac');
     const enllac = li.querySelector('a');
-    expect([enllac.getAttribute('href'), enllac.className, enllac.textContent]).toEqual(['/calendari?vista=mes&date=2026-11-14', 'sp-card-label', 'Agenda']);
+    expect([enllac.getAttribute('href'), enllac.className, enllac.textContent]).toEqual(['/calendari?vista=mes&date=2026-11-14', 'sp-card-label', 'Calendari']);
     // P0-77 / IDEA-208 (R16-P) · La pastilla de l'acte, al mateix dia.
     act(() => { arrel.querySelector('.btn-date-time').click(); });
     expect(mocks.navigate).toHaveBeenLastCalledWith('/calendari?vista=mes&date=2026-11-14');
@@ -225,9 +226,9 @@ describe('Onada 6 · l’etiqueta «Agenda» porta al dia de l’acte', () => {
   });
 
   test('etiquetaAgendaDelDia: un dia que existix porta l’enllaç; la brossa, l’etiqueta de sempre', () => {
-    expect(etiquetaAgendaDelDia('2026-11-14')).toEqual({ text: 'Agenda', className: 'sdp-badge-category sp-card-label--enllac', href: '/calendari?vista=mes&date=2026-11-14' });
+    expect(etiquetaAgendaDelDia('2026-11-14')).toEqual({ text: 'Calendari', className: 'sdp-badge-category sp-card-label--enllac', href: '/calendari?vista=mes&date=2026-11-14' });
     for (const brossa of [null, undefined, '', '2026-02-30', '0026-01-01', '2026-11-14T10:00', 'demà']) {
-      expect(etiquetaAgendaDelDia(brossa), String(brossa)).toEqual({ text: 'Agenda', className: 'sdp-badge-category' });
+      expect(etiquetaAgendaDelDia(brossa), String(brossa)).toEqual({ text: 'Calendari', className: 'sdp-badge-category' });
     }
   });
 });

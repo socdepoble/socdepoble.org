@@ -40,7 +40,8 @@ export const CARPETA_PER_SECCIO = Object.freeze({
   mur: 'f-mur', mercat: 'f-mercat', events: 'f-events', multimedia: 'f-media', sistema: 'f-sistema'
 });
 export const ETIQUETA_SECCIO = Object.freeze({
-  mur: 'Mur', mercat: 'Mercat', events: 'Esdeveniments', multimedia: 'Multimèdia', sistema: 'Sistema'
+  /* v1.2.28 · C4 · IDEA-412 · «Calendari», el nom de la pàgina dels actes (la clau `events` no canvia). */
+  mur: 'Mur', mercat: 'Mercat', events: 'Calendari', multimedia: 'Multimèdia', sistema: 'Sistema'
 });
 /* Poliment de F4 (revisió de la Marató 2230) · Una secció sense nom al
    catàleg (les `fonts` genèriques) no pinta el seu id cru a la fitxa: porta

@@ -3,8 +3,8 @@ import { adoptaFullDiferit } from '../../config/fullDiferit.js';
 import cssLlistesEscalables from '../../css/diferit-llistes-escalables.css?inline';
 import { adoptaEstilsTaulellFeed } from '../../components/universal/estilsTaulellFeed.js';
 import { gestionaTeclaGraella } from '../../components/universal/workspace/navegacioTeclat.js';
-import { Component, Suspense, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from '../../app/contexts/RouterContext';
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from '../../app/contexts/RouterContext';
 import { UniversalPage } from '../../components/universal/UniversalPage';
 import { ContentProvider } from '../../components/universal/ContentProvider';
 import { useSEO } from '../../hooks/useSEO';
@@ -15,7 +15,7 @@ import { useCoreContent } from '../../app/contexts/CoreContentContext';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { PillToggle, Carregant, Boto, Alerta } from '../../components/PedraSeca/index.js';
 import { PortaDePagina } from '../../components/PedraSeca/organismes/PortesTargeta.jsx';
-import { dataDElement } from '../../components/universal/editorial.js';
+import { RUTA_CALENDARI, dataDElement } from '../../components/universal/editorial.js';
 import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 /* Ordre del Mestre, 261001 · la targeta, les pàgines del sistema i l'ordre
    viuen fora (TargetaDelMur, targetesMur.js) perquè la pàgina /calendari pinte
@@ -120,6 +120,19 @@ const SENSE_CARREGA = async () => false;
 /* Onada 6 · Els paràmetres de la URL que escriu el calendari de la pestanya
    (useEstatCalendari), menys el ?date=, que és el filtre comú del Mur. */
 const PARAMS_DEL_CALENDARI = Object.freeze(['vista', 'setmana', 'mes', 'any']);
+/* v1.2.28 · C4 · IDEA-412 (ordre del Mestre, 261128_0013: «totes les entrades i píndoles de Calendari deriven cap a
+   l'única pàgina canònica /calendari», sense mini-agendes escampades) · La píndola «Calendari» del Mur i les adreces
+   d'abans de la pestanya (/mur?filtre=esdeveniments, events o calendari) porten a /calendari amb el període i el dia
+   que ja portava la URL (?date= és també el dia triat del Calendari, editorial.js · rutaCalendariDeLaData). */
+const rutaDelCalendariDesDelMur = (params) => {
+  const desti = new URLSearchParams();
+  for (const clau of [...PARAMS_DEL_CALENDARI, 'date']) {
+    const valor = params?.get?.(clau);
+    if (valor) desti.set(clau, valor);
+  }
+  const resta = desti.toString();
+  return resta ? `${RUTA_CALENDARI}?${resta}` : RUTA_CALENDARI;
+};
 /* IDEA-365 (v1.2.26) · Sincronització d'URL compartible per a les pestanyes del /mur (?filtre=<slug>). */
 const CLAU_FILTRE_MUR = 'filtre';
 /* IDEA-414 (v1.2.28, decisió del Mestre 261128 00:22) · La pestanya «Sóc de Poble» és un filtre d'autor:
@@ -196,6 +209,13 @@ export default function MurSection() {
   useEffect(() => {
     if (slugCanonicDelFiltre) setSearchParams({ [CLAU_FILTRE_MUR]: slugCanonicDelFiltre }, { replace: true });
   }, [slugCanonicDelFiltre]); // eslint-disable-line react-hooks/exhaustive-deps -- reescriu només quan arriba un slug antic
+  /* v1.2.28 · C4 · IDEA-412 · Una adreça d'abans de la pestanya del calendari del Mur porta a /calendari (replace):
+     abans de pintar, perquè no es veja mai una mini-agenda dins del Mur. */
+  const navega = useNavigate();
+  const vaAlCalendari = estatFiltreDeUrl(searchParams).filterType === 'events';
+  useLayoutEffect(() => {
+    if (vaAlCalendari) navega(rutaDelCalendariDesDelMur(searchParams), { replace: true });
+  }, [vaAlCalendari, navega, searchParams]);
   const [filtreCasUsWp, setFiltreCasUsWp] = useState('tots');
   const [versioRevisioWp, setVersioRevisioWp] = useState(0);
   /* P0-31 / IDEA-121 · La bancada d'importació i revisió editorial viu a
@@ -376,6 +396,9 @@ export default function MurSection() {
   const mostraMes = () => Promise.all(seccionsAmbMes.map((seccio) => carregaMes(seccio)));
   const reintentaMes = () => Promise.all(seccionsVisibles.filter((seccio) => errorMes(seccio)).map((seccio) => carregaMes(seccio)));
 
+  /* v1.2.28 · C4 · IDEA-412 · Mentre l'adreça d'abans va a /calendari (useLayoutEffect, damunt), el Mur no es pinta. */
+  if (vaAlCalendari) return null;
+
   /* L'error del Mur es queda dins del Mur: el portal no cau amb ell. */
   if (estatMur === 'loading' || estatMur === 'error') {
     return (
@@ -413,6 +436,11 @@ export default function MurSection() {
             etiqueta={txMur.filtresMurAria}
             valor={isMapOpen ? 'mapa' : filterType}
             onCanvi={(v) => {
+              /* v1.2.28 · C4 · IDEA-412 · «Calendari» no filtra el Mur: porta a la pàgina única /calendari. */
+              if (v === 'events') {
+                navega(rutaDelCalendariDesDelMur(searchParams));
+                return;
+              }
               const netejaCalendari = v !== 'events' && filterType === 'events' && PARAMS_DEL_CALENDARI.some((clau) => searchParams.has(clau))
                 ? Object.fromEntries(PARAMS_DEL_CALENDARI.map((clau) => [clau, null]))
                 : {};
@@ -436,13 +464,13 @@ export default function MurSection() {
               const canvis = { ...netejaCalendari, ...canviFiltre };
               if (Object.keys(canvis).length > 0) setSearchParams(canvis);
             }}
-            /* Ordre del Mestre, 261118 · La pestanya es diu «Esdeveniments» per
-               diferenciar-la del Calendari complet (/calendari): ací filtra només els actes. */
+            /* v1.2.28 · C4 · IDEA-412 (261128) · Deroga l'ordre del 261118 («Esdeveniments» per diferenciar-la del
+               Calendari complet): la píndola es diu «Calendari» i porta a /calendari (onCanvi, damunt). */
             opcions={[
               { valor: 'all', text: txMur.filtreMostrarTot },
               { valor: 'sdp', text: 'Sóc de Poble' },
               { valor: 'mercat', text: txMur.filtreMercat },
-              { valor: 'events', text: t('section.mur.filter.events', 'Esdeveniments') },
+              { valor: 'events', text: t('section.mur.filter.events', 'Calendari') },
               { valor: 'mapa', text: txMur.filtreMapa },
             ]}
           />

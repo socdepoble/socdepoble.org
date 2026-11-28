@@ -1318,6 +1318,10 @@ function AppRoutes() {
       <Routes>
         <Route path="/" element={<Navigate to={`${DEFAULT_SECTION_PATH}`} replace />} />
         <Route path="/esdeveniments" element={<RedireccioCanonica to="/calendari" />} />
+        {/* v1.2.28 · C4 · IDEA-412 · Una sola pàgina mestra dels actes: les adreces antigues de l'Agenda i dels
+            Events porten a /calendari amb replace (mai la 404). El detall /events/:id continua pel comodí. */}
+        <Route path="/agenda" element={<RedireccioCanonica to="/calendari" />} />
+        <Route path="/events" element={<RedireccioCanonica to="/calendari" />} />
         <Route path="/panell" element={<RedireccioCanonica to="/control" />} />
         
         {/* Rutes globals i administratives */}

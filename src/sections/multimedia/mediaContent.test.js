@@ -137,9 +137,9 @@ describe('fotosDeLAgenda', () => {
 
   test('el cartell de l’acte, amb el seu article; mai l’avatar de qui signa', () => {
     expect(fotosDeLAgenda([aplec])).toEqual([{
-      id: 'event-aplec', title: 'Aplec', subtitle: 'Al territori', description: '', src: '/assets/events/cartell.jpg', kind: 'image', tag: 'Agenda',
+      id: 'event-aplec', title: 'Aplec', subtitle: 'Al territori', description: '', src: '/assets/events/cartell.jpg', kind: 'image', tag: 'Calendari',
       source: 'Sóc de Poble', created_at: null, sectionId: 'multimedia', article: { sectionId: 'events', id: 'aplec' },
-      searchText: 'aplec al territori soc de poble agenda'
+      searchText: 'aplec al territori soc de poble calendari agenda'
     }]);
     expect(fotosDeLAgenda([{ ...aplec, image_url: LOGO }])).toEqual([]);
     expect(fotosDeLAgenda([{ ...aplec, image_url: null }])).toEqual([]);

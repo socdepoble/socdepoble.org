@@ -205,7 +205,7 @@ test('F4 · una secció desconeguda porta l’etiqueta neutra «Publicació», m
   // La ruta i el xat de la publicació continuen sabent d'on és.
   expect(item.data).toMatchObject({ seccio: 'receptes', ruta: '/receptes/r1' });
   expect(['mur', 'mercat', 'events', 'multimedia', 'receptes', undefined].map(etiquetaDeSeccio))
-    .toEqual(['Mur', 'Mercat', 'Esdeveniments', 'Multimèdia', 'Publicació', 'Publicació']);
+    .toEqual(['Mur', 'Mercat', 'Calendari', 'Multimèdia', 'Publicació', 'Publicació']);
 });
 
 /* F4 (bloquejant de Codex, relleus 16 i 21) · El format de l'id es desfà ací:

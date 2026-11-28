@@ -42,13 +42,13 @@ const ACTES = buildEventsDetailSectionMeta({ events: [], t });
 test('l’etiqueta «Agenda» d’un acte porta al seu dia al Calendari, amb la diana de l’etiqueta enllaçada', () => {
   const pagina = paginaDElement(ACTES, { id: 'fira', title: 'Fira de tardor', date: '2026-11-14' });
   expect(pagina.labels).toEqual([
-    { text: 'Agenda', className: 'sdp-badge-system sp-card-label--enllac', href: '/calendari?vista=mes&date=2026-11-14' }
+    { text: 'Calendari', className: 'sdp-badge-system sp-card-label--enllac', href: '/calendari?vista=mes&date=2026-11-14' }
   ]);
 });
 
 test('un acte sense dia real, o una altra secció, l’etiqueta de sempre', () => {
   expect(paginaDElement(ACTES, { id: 'ball', title: 'Ball', created_at: '2026-09-30T22:30:00Z' }).labels[0])
-    .toEqual({ text: 'Agenda', className: 'sdp-badge-system' });
+    .toEqual({ text: 'Calendari', className: 'sdp-badge-system' });
   const mur = buildMurDetailSectionMeta({ feedPosts: [], t });
   expect(paginaDElement(mur, { id: 'cronica', title: 'Crònica', date: '2026-11-14', created_at: '2026-11-01T10:00:00Z' }).labels[0])
     .toEqual({ text: 'Publicació', className: 'sdp-badge-system' });
