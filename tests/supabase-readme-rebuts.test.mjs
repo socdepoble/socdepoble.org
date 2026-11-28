@@ -20,10 +20,14 @@ const fila = (versio) => taula.find((f) => f.versio === versio);
 // Onada v1.2.13 · També la postverificació 10/10 del Super-Bundle R32.14 que el Mestre va executar a producció el 19-11-2026.
 // v1.2.24 · F-03 · I el rebut de les sondes de la tanda 132 a 136 (nit del 24 al 25-11-2026).
 // v1.2.26 · Opció A (T3) · I el de la tanda 137 a 140 (26-11-2026, 19:43–19:45 CET).
-const RE_REBUT = /bolcat del 13-11-2026|T2 del 13-11-2026|13-11-2026 al T2|certificat 261117_0155|captura 2611\d{2}_\d{4}|lectura REST del 6-11|REBUT_SUPABASE_PRODUCCIO_R32_14_10_DE_10_TRUE|REBUT_SUPABASE_PRODUCCIO_V1223_T2_SONDES_VERDES|261125_0039_rebut_sql_produccio_132_136\.json|261126_1845_rebut_sql_produccio_137_140\.json/;
+// v1.2.27 · d2 · I el de la tanda 1450, corrector PF03, 141, 142 i 1448 (28-11-2026, 15:00–15:41 CET).
+const RE_REBUT = /bolcat del 13-11-2026|T2 del 13-11-2026|13-11-2026 al T2|certificat 261117_0155|captura 2611\d{2}_\d{4}|lectura REST del 6-11|REBUT_SUPABASE_PRODUCCIO_R32_14_10_DE_10_TRUE|REBUT_SUPABASE_PRODUCCIO_V1223_T2_SONDES_VERDES|261125_0039_rebut_sql_produccio_132_136\.json|261126_1845_rebut_sql_produccio_137_140\.json|261128_1541_rebut_sql_produccio_v1227\.json/;
 // v1.2.24 · F-03 · L'estat de les files 133, 134 i 136 que el rebut 261125_0039 dona APLICADA amb les sondes en verd.
 // v1.2.26 · Opció A (T3) · L'estat de les files 137 a 140, aplicades amb els bytes de c7688f5fb i les sondes en verd.
 const RE_APLICADA_V1226 = /^Aplicada a producció el 26-11-2026 \(19:43–19:45 CET\) per l'integrador de la v1\.2\.26 \(Claude Opus 5\.5\), autoritzat pel Mestre, amb els bytes del commit c7688f5fb i SHA-256 comprovada a l'editor; .*posterior en verd.*\(`261126_1845_rebut_sql_produccio_137_140\.json`\)$/;
+// v1.2.27 · d2 · Les files 141 i 142, aplicades amb els fitxers de r27-fusio (1e303a4f7) i acreditades pel SHA-256 dels cossos.
+// Les files 35 (2610061448) i 36 (2610061450), també aplicades el 28-11-2026, viuen dins de l'històric congelat i no canvien.
+const RE_APLICADA_V1227 = /^Aplicada a producció el 28-11-2026 \(entre les 15:00 i les 15:41 CET\) per la IAIA MarIA amb el Mestre a l'editor SQL, autoritzada pel Mestre, amb els fitxers de `r27-fusio` \(`1e303a4f7`\)[,;] .*sonda posterior en verd: .*\(`261128_1541_rebut_sql_produccio_v1227\.json`\)$/;
 const RE_APLICADA_V1224 = /^Aplicada a producció la nit del 24 al 25-11-2026 \(00:31–00:38 CET\) per l'integrador de la v1\.2\.24 \(Claude Opus 5\.5\), autoritzat pel Mestre, amb els bytes del commit 840c31d33 i SHA-256 comprovada a l'editor[,;] .*\(`261125_0039_rebut_sql_produccio_132_136\.json`\)$/;
 // El text sencer de la vinyeta «- `migrations/<versió>_…`» del README, en una sola línia.
 function vinyeta(versio) {
@@ -120,8 +124,15 @@ test('la taula canònica es llig sencera i cada estat és reconegut', () => {
     'bdda6ff119c42476c82de334a9788b18f2e8d87660d913f5a90bf876f209e096');
   assert.equal(fila(FILA_C276[1]).ordre, FILA_C276[0]);
   assert.equal(fila(FILA_C276[1]).fitxer, FILA_C276[2]);
-  assert.equal(declarat.get(FILA_C276[1]), 'declarada_no_aplicada');
-  assert.match(fila(FILA_C276[1]).estat, /^NO aplicada; prova local PGlite 0\.3\.16 \/ PostgreSQL 17\.5$/);
+  // v1.2.27 · d2 · La 141 és aplicada a Producció: la fila cita el cos de la migració i el rebut, i la vinyeta diu
+  // que la lectura de l'editor no prova res sense `request.headers` (Àrbitre CL-R4, P2).
+  assert.equal(declarat.get(FILA_C276[1]), 'declarada_aplicada');
+  assert.match(fila(FILA_C276[1]).estat, RE_APLICADA_V1227);
+  assert.match(fila(FILA_C276[1]).estat, /`private\.capcalera_client\(text\)` té el cos `3aab811c…` d'esta migració/);
+  assert.doesNotMatch(fila(FILA_C276[1]).estat, /NO aplicada/);
+  assert.match(vinyeta(FILA_C276[1]), /\*\*aplicada a Producció\*\* el 28-11-2026 \(15:00–15:41 CET; v1\.2\.27, fitxers de `r27-fusio` `1e303a4f7`, `261128_1541_rebut_sql_produccio_v1227\.json`\)/);
+  assert.match(vinyeta(FILA_C276[1]), /la prova vàlida és el SHA-256 del cos \(`3aab811c…`\)/);
+  assert.doesNotMatch(vinyeta(FILA_C276[1]), /\*\*NO aplicada\*\*/);
   assert.equal(fila('20261119143000').ordre, 125);
   assert.equal(fila('20261119143000').fitxer, '20261119143000_r32_14_xat_fils_previa_sense_amagats.sql');
   assert.equal(declarat.get('20261119143000'), 'declarada_aplicada');
@@ -177,12 +188,17 @@ test('la taula canònica es llig sencera i cada estat és reconegut', () => {
     assert.match(vinyeta(versio), /Verificació posterior \(lectura\): `select [^`]+;`/, versio);
     for (const dep of vinyeta(versio).matchAll(/`(\d{10}|\d{14})`/g)) assert.ok(taula.some((f) => f.versio === dep[1]), `${versio} cita ${dep[1]}, sense fila`);
   }
-  // v1.2.27 · La 142 és declarada i NO aplicada: l'aplica el Mestre. Té vinyeta i les dependències que cita són files reals.
+  // v1.2.27 · La 142 té vinyeta i les dependències que cita són files reals.
+  // v1.2.27 · d2 · Aplicada a Producció el 28-11-2026: la fila dona els cossos de la postcondició i el rebut.
   for (const [ordre, versio, fitxer] of FILES_V1227) {
     assert.equal(fila(versio).ordre, ordre, versio);
     assert.equal(fila(versio).fitxer, fitxer, versio);
-    assert.equal(declarat.get(versio), 'declarada_no_aplicada', versio);
-    assert.match(fila(versio).estat, /^\*\*NO aplicada: l'aplica el Mestre\*\*/, versio);
+    assert.equal(declarat.get(versio), 'declarada_aplicada', versio);
+    assert.match(fila(versio).estat, RE_APLICADA_V1227, versio);
+    assert.match(fila(versio).estat, /`bae47bf6…` i `96217b1e…` de la postcondició `SDP-CL27-PRESERVE`/, versio);
+    assert.doesNotMatch(fila(versio).estat, /NO aplicada/, versio);
+    assert.match(vinyeta(versio), /\*\*aplicada a Producció\*\* el 28-11-2026 \(15:00–15:41 CET; v1\.2\.27, fitxers de `r27-fusio` `1e303a4f7`, `261128_1541_rebut_sql_produccio_v1227\.json`; sonda posterior: cossos `bae47bf6…` i `96217b1e…`\)/, versio);
+    assert.doesNotMatch(vinyeta(versio), /NO aplicada: l'aplica el Mestre/, versio);
     assert.ok(vinyeta(versio), `${versio} sense vinyeta`);
     for (const dep of vinyeta(versio).matchAll(/`(\d{10}|\d{14})`/g)) assert.ok(taula.some((f) => f.versio === dep[1]), `${versio} cita ${dep[1]}, sense fila`);
   }
