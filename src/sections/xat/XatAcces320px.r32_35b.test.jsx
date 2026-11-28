@@ -109,6 +109,22 @@ describe('Onada R32.35b · DOL-29 · /xat a 320px en les 5 llengües (normal i S
     expect(bloc359).not.toContain('.sdp-xat-acces > p');
     expect(bloc359).toContain('padding-inline: var(--sdp-space-3)');
 
+    /* v1.2.28 · C8 Gauntlet · Des de C8-c el primer fill de l'accés és la frase del Mode Bancal (<p>), i
+       `:first-of-type` compta per etiqueta: la compactació de la primera fila (0,3,0) casa ara amb la fila del
+       xip, davall de la frase, i li tornava 4 px de marge. La frase pren el respir compactat de dalt i el xip,
+       darrere d'ella, només el buit de l'alerta. L'excepció té la mateixa especificitat i va darrere. El bloc
+       de DOL-29 és l'últim `@media (max-width: 359px)` del full (el primer és el de reserva de L3-04). */
+    const blocDol29 = diferitSenior.slice(diferitSenior.lastIndexOf('@media (max-width: 359px)'));
+    const regla = (selector) => {
+      const escapat = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return blocDol29.match(new RegExp(`(?:^|[}\\s])${escapat}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+    };
+    expect(regla('.sdp-xat-acces__bancal')).toMatch(/margin-top:\s*var\(--sdp-space-1\);/);
+    const excepcio = '.sdp-xat-acces > .sdp-xat-acces__bancal + .sdp-alerta__accions';
+    expect(regla(excepcio)).toMatch(/margin-top:\s*0;/);
+    expect(blocDol29.indexOf(excepcio)).toBeGreaterThan(blocDol29.indexOf('.sdp-xat-acces > .sdp-alerta__accions:first-of-type'));
+    expect(blocDol29.indexOf('.sdp-xat-acces > .sdp-alerta__accions:first-of-type')).toBeGreaterThan(-1);
+
     // Fora de @media (max-width: 359px), cap regla nova que altere >= 360px
     const fora359 = diferitSenior.slice(0, idxMedia);
     expect(fora359).not.toContain('.sdp-xat-cos--amb-peu .sdp-xat-fila');

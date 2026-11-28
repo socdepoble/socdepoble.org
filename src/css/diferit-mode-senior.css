@@ -296,6 +296,18 @@
       gap: var(--sdp-space-2);
     }
 
+    /* v1.2.28 · C8 Gauntlet · Des de C8-c el primer fill de l'accés és la frase del Mode Bancal (<p>), i
+       :first-of-type compta per etiqueta: la regla de dalt casa ara amb la fila del xip, davall de la frase.
+       La frase pren el respir compactat de dalt i, entre ella i el xip, només el buit de l'alerta. L'excepció
+       pesa el mateix (0,3,0) i va darrere. */
+    .sdp-xat-acces__bancal {
+      margin-top: var(--sdp-space-1);
+    }
+
+    .sdp-xat-acces > .sdp-xat-acces__bancal + .sdp-alerta__accions {
+      margin-top: 0;
+    }
+
     .sdp-xat-acces > .sdp-alerta__accions:last-of-type {
       gap: var(--sdp-space-2);
     }
