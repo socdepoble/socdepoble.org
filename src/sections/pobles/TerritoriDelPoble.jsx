@@ -33,6 +33,13 @@ export function ArbreTerritorial({ pobles, t, textos = {}, id }) {
     : []), [llista, consulta]);
   const ambPobles = arbre.filter((provincia) => provincia.comarques.length > 0).length;
   const xarxa = textos.xarxa || t('section.pobles.xarxa', 'Xarxa de Pobles');
+  const senseResultats = textos.senseResultats || t('section.pobles.noResults', 'Cap poble trobat.');
+  /* v1.2.28 · C4 · Gauntlet (WCAG 4.1.3) · El recompte va a una regió viva que hi és des que s'obri el panell (una
+     que naix plena sovint no s'anuncia) i que parla també quan hi ha resultats; sense consulta, callada. */
+  const anunci = !consulta ? ''
+    : trobats.length === 0 ? senseResultats
+      : trobats.length === 1 ? (textos.unTrobat || '1 poble trobat.')
+        : (textos.nTrobats || '{n} pobles trobats.').replace('{n}', String(trobats.length));
   return (
     <nav id={id} className="sdp-xarxa-pobles" aria-label={t('section.pobles.territori', 'Territori')}>
       <div className="sdp-xarxa-pobles__arbre">
@@ -41,11 +48,12 @@ export function ArbreTerritorial({ pobles, t, textos = {}, id }) {
           <input id={idCerca} className="sdp-control" type="search" autoComplete="off" value={cerca}
             onChange={(event) => setCerca(event.target.value)} />
         </div>
+        <p role="status" className="sdp-nomes-lector">{anunci}</p>
         {consulta ? (trobats.length > 0 ? (
           <ul className="sdp-arbre">{trobats.map((poble) => (
             <li key={poble.id}><Link to={rutaFitxaPoble(poble.id)}>{titolVisiblePoble(poble)}</Link>{poble.comarca ? ` · ${poble.comarca}` : ''}</li>
           ))}</ul>
-        ) : <p role="status">{textos.senseResultats || t('section.pobles.noResults', 'Cap poble trobat.')}</p>) : (
+        ) : <p>{senseResultats}</p>) : (
           <ul className="sdp-arbre">
             <li><Link to={RUTA_XARXA_POBLES}>{xarxa}</Link>
               <ul>{arbre.map((provincia) => (

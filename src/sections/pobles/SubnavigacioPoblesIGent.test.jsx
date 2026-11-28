@@ -99,6 +99,29 @@ test('~80 pobles: tres demarcacions plegades, cada poble a la seua comarca, i el
   expect(xarxa.querySelectorAll('ul.sdp-arbre details')).toHaveLength(3);
 });
 
+/* v1.2.28 · C4 · Gauntlet (nit · WCAG 4.1.3) · El cercador de la Xarxa anuncia el recompte en una regió viva que hi
+   és des que s'obri el panell (no naix plena), també quan hi ha resultats; el text visible de zero resultats ja no
+   és una segona regió viva. */
+test('el cercador de la Xarxa anuncia quants pobles troba en una regió viva persistent', () => {
+  const { container } = render(<SubnavigacioPoblesIGent actiu="pobles" pobles={POBLES_80} />);
+  fireEvent.click(within(segona()).getByRole('button', { name: 'Xarxa de Pobles' }));
+  const xarxa = container.querySelector('nav.sdp-xarxa-pobles');
+  const viva = within(xarxa).getByRole('status');
+  expect(viva.textContent).toBe('');
+  expect(viva.classList.contains('sdp-nomes-lector')).toBe(true);
+  const cerca = within(xarxa).getByRole('searchbox', { name: 'Cerca un poble' });
+  fireEvent.change(cerca, { target: { value: 'ALCALA' } });
+  expect(within(xarxa).getByRole('status')).toBe(viva);
+  expect(viva.textContent).toBe('1 poble trobat.');
+  fireEvent.change(cerca, { target: { value: 'comarca b' } });
+  expect(viva.textContent).toBe('9 pobles trobats.');
+  fireEvent.change(cerca, { target: { value: 'cap poble amb este nom' } });
+  expect(within(xarxa).getAllByRole('status')).toEqual([viva]);
+  expect(viva.textContent).toBe('Cap poble trobat.');
+  fireEvent.change(cerca, { target: { value: '' } });
+  expect(viva.textContent).toBe('');
+});
+
 test('fora del directori, Gent, Grups, Empreses i Entitats són enllaços a /perfil amb el seu tipus', () => {
   render(<SubnavigacioPoblesIGent actiu="pobles" pobles={[]} />);
   expect(within(principal()).queryAllByRole('button')).toEqual([]);

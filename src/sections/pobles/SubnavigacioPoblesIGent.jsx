@@ -96,7 +96,7 @@ export default function SubnavigacioPoblesIGent({
         />
       ) : null}
       {ambXarxa && xarxaOberta ? (
-        <ArbreTerritorial id={idXarxa} pobles={pobles} t={t} textos={{ cerca: textos.cercaPoble, senseResultats: textos.senseResultats, xarxa: textos.xarxa }} />
+        <ArbreTerritorial id={idXarxa} pobles={pobles} t={t} textos={{ cerca: textos.cercaPoble, senseResultats: textos.senseResultats, xarxa: textos.xarxa, unTrobat: textos.unPobleTrobat, nTrobats: textos.poblesTrobats }} />
       ) : null}
     </div>
   );

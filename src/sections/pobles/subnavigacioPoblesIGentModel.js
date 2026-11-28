@@ -27,6 +27,9 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     ariaTerritori: 'Territori i dades del poble',
     cercaPoble: 'Cerca un poble',
     senseResultats: 'Cap poble trobat.',
+    /* v1.2.28 · C4 · Gauntlet · El recompte que anuncia la regió viva del cercador de la Xarxa ({n}: el nombre). */
+    unPobleTrobat: '1 poble trobat.',
+    poblesTrobats: '{n} pobles trobats.',
     /* v1.2.28 · C4 · Gauntlet · L'avís del directori sense cap fitxa (amb «tots» o amb un tipus). */
     buitDirectori: 'Encara no hi ha cap fitxa al directori.',
     buitTipus: 'Encara no hi ha cap fitxa d’este tipus al directori.'
@@ -50,6 +53,8 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     ariaTerritori: 'Territorio y datos del pueblo',
     cercaPoble: 'Busca un pueblo',
     senseResultats: 'Ningún pueblo encontrado.',
+    unPobleTrobat: '1 pueblo encontrado.',
+    poblesTrobats: '{n} pueblos encontrados.',
     buitDirectori: 'Todavía no hay ninguna ficha en el directorio.',
     buitTipus: 'Todavía no hay ninguna ficha de este tipo en el directorio.'
   }),
@@ -72,6 +77,8 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     ariaTerritori: 'Territory and town data',
     cercaPoble: 'Search for a town',
     senseResultats: 'No towns found.',
+    unPobleTrobat: '1 town found.',
+    poblesTrobats: '{n} towns found.',
     buitDirectori: 'There are no profiles in the directory yet.',
     buitTipus: 'There are no profiles of this type in the directory yet.'
   }),
@@ -94,6 +101,8 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     ariaTerritori: 'Lurraldea eta herriko datuak',
     cercaPoble: 'Bilatu herri bat',
     senseResultats: 'Ez da herririk aurkitu.',
+    unPobleTrobat: '1 herri aurkitu da.',
+    poblesTrobats: '{n} herri aurkitu dira.',
     buitDirectori: 'Oraindik ez dago fitxarik direktorioan.',
     buitTipus: 'Oraindik ez dago mota honetako fitxarik direktorioan.'
   }),
@@ -116,6 +125,8 @@ export const TEXTOS_SUBNAV_POBLES_GENT = Object.freeze({
     ariaTerritori: 'Territorio e datos da vila',
     cercaPoble: 'Busca unha vila',
     senseResultats: 'Non se atopou ningunha vila.',
+    unPobleTrobat: '1 vila atopada.',
+    poblesTrobats: '{n} vilas atopadas.',
     buitDirectori: 'Aínda non hai ningunha ficha no directorio.',
     buitTipus: 'Aínda non hai ningunha ficha deste tipo no directorio.'
   })
