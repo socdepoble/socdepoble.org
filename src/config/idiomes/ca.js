@@ -2186,8 +2186,8 @@ export default {
   'section.perfil.public.aparador.mur.buit': '{nom} no té cap publicació recent al Mur d’este poble.',
   'section.perfil.public.aparador.mercat': 'Mercat',
   'section.perfil.public.aparador.mercat.buit': '{nom} no té res recent a l’aparador del Mercat d’este poble.',
-  'section.perfil.public.aparador.agenda': 'Agenda',
-  'section.perfil.public.aparador.agenda.buit': '{nom} no té cap acte recent a l’Agenda d’este poble.',
+  'section.perfil.public.aparador.agenda': 'Calendari',
+  'section.perfil.public.aparador.agenda.buit': '{nom} no té cap acte recent al Calendari d’este poble.',
   /* Pla 261028_1526 (P1-22, TE-02) · La fitxa pública (PerfilPublicSection.jsx). */
   'section.perfil.public.noTrobat': 'Perfil no trobat',
   'section.perfil.public.noTrobatText': 'No hi ha ningú amb este identificador, o la seua fitxa és privada.',

@@ -2143,8 +2143,8 @@ export default {
   'section.perfil.public.aparador.mur.buit': '{nom} non ten ningunha publicación recente no Muro deste pobo.',
   'section.perfil.public.aparador.mercat': 'Mercado',
   'section.perfil.public.aparador.mercat.buit': '{nom} non ten nada recente no escaparate do Mercado deste pobo.',
-  'section.perfil.public.aparador.agenda': 'Axenda',
-  'section.perfil.public.aparador.agenda.buit': '{nom} non ten ningún acto recente na Axenda deste pobo.',
+  'section.perfil.public.aparador.agenda': 'Calendario',
+  'section.perfil.public.aparador.agenda.buit': '{nom} non ten ningún acto recente no Calendario deste pobo.',
   /* Pla 261028_1526 (P1-22, TE-02) · La fitxa pública (PerfilPublicSection.jsx). Pendent de revisió nadiua. */
   'section.perfil.public.noTrobat': 'Perfil non atopado',
   'section.perfil.public.noTrobatText': 'Ninguén do pobo ten este identificador, ou a súa ficha é privada.',

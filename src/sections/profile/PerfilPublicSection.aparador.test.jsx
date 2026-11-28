@@ -58,7 +58,7 @@ test('P1-11 · al peu de la fitxa d’una entitat, «El que publica …» amb le
   expect(regio.classList.contains('sdp-pagina-peu')).toBe(true);
   expect(regio.closest('article')).toBeNull();
   expect(document.querySelector('article.content-wrapper').textContent).not.toContain('Coca de llanda');
-  expect(within(regio).getAllByRole('tab').map((p) => p.textContent)).toEqual(['Mur', 'Mercat', 'Agenda']);
+  expect(within(regio).getAllByRole('tab').map((p) => p.textContent)).toEqual(['Mur', 'Mercat', 'Calendari']);
   expect(within(regio).getByText('Coca de llanda')).toBeTruthy();
   /* L'H2 de l'article continua sent la bio; el peu ja porta aria-label a la regió i al tablist, sense h2 redundant. */
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Forn de llenya']);

@@ -44,9 +44,10 @@ const TEXTOS = Object.freeze({
     etiqueta: ['section.perfil.public.aparador.mercat', 'Mercat'],
     buit: ['section.perfil.public.aparador.mercat.buit', '{nom} no té res recent a l’aparador del Mercat d’este poble.']
   },
+  /* v1.2.28 · C4 · IDEA-412 · La pestanya dels actes es diu «Calendari» (la clau i18n i l'id no canvien). */
   events: {
-    etiqueta: ['section.perfil.public.aparador.agenda', 'Agenda'],
-    buit: ['section.perfil.public.aparador.agenda.buit', '{nom} no té cap acte recent a l’Agenda d’este poble.']
+    etiqueta: ['section.perfil.public.aparador.agenda', 'Calendari'],
+    buit: ['section.perfil.public.aparador.agenda.buit', '{nom} no té cap acte recent al Calendari d’este poble.']
   },
   connectats: {
     etiqueta: ['section.perfil.public.aparador.connectats', 'El que connecta'],

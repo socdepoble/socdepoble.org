@@ -143,7 +143,7 @@ describe('l’aparador', () => {
     const regio = document.body;
     expect(screen.getByRole('tablist', { name: 'El que publica Forn de la Plaça' })).toBeTruthy();
     const pestanyes = within(regio).getAllByRole('tab');
-    expect(pestanyes.map((p) => p.textContent)).toEqual(['Mur', 'Mercat', 'Agenda']);
+    expect(pestanyes.map((p) => p.textContent)).toEqual(['Mur', 'Mercat', 'Calendari']);
     expect(pestanyes[0].getAttribute('aria-selected')).toBe('true');
     const [mur, mercat, agenda] = within(regio).getAllByRole('tabpanel', { hidden: true });
     /* Només el que signa l'entitat: ni la Pepa ni l'homònim persona. */
@@ -151,7 +151,7 @@ describe('l’aparador', () => {
     expect(within(mur).queryByText('De la Pepa')).toBeNull();
     expect(within(mur).queryByText('Homònim')).toBeNull();
     expect(within(mercat).getByText('Pa de llenya')).toBeTruthy();
-    expect(agenda.textContent).toBe('Forn de la Plaça no té cap acte recent a l’Agenda d’este poble.');
+    expect(agenda.textContent).toBe('Forn de la Plaça no té cap acte recent al Calendari d’este poble.');
     /* Doctrina del Connectar: cap botó de seguir. */
     expect(regio.textContent).not.toMatch(/Seguir|seguix|Seguidors/);
   });

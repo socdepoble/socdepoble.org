@@ -2145,8 +2145,8 @@ export default {
   'section.perfil.public.aparador.mur.buit': 'Ez du argitalpen berririk herri honetako Horman: {nom}.',
   'section.perfil.public.aparador.mercat': 'Merkatua',
   'section.perfil.public.aparador.mercat.buit': 'Ez du ezer berririk herri honetako Merkatuko erakusleihoan: {nom}.',
-  'section.perfil.public.aparador.agenda': 'Agenda',
-  'section.perfil.public.aparador.agenda.buit': 'Ez du ekitaldi berririk herri honetako Agendan: {nom}.',
+  'section.perfil.public.aparador.agenda': 'Egutegia',
+  'section.perfil.public.aparador.agenda.buit': 'Ez du ekitaldi berririk herri honetako Egutegian: {nom}.',
   /* Pla 261028_1526 (P1-22, TE-02) · La fitxa pública (PerfilPublicSection.jsx). Pendent de revisió nadiua. */
   'section.perfil.public.noTrobat': 'Ez da profila aurkitu',
   'section.perfil.public.noTrobatText': 'Herriko inork ez du identifikatzaile hau, edo bere fitxa pribatua da.',
