@@ -123,3 +123,26 @@ test('sense el Mur de l’App, les pestanyes de connexions soles (Gent connectad
   expect(within(pindola).getAllByRole('button').map((b) => b.textContent)).toEqual(PESTANYES.slice(1));
   expect(await within(peu()).findByRole('link', { name: 'Pepa Ferrer' })).toBeTruthy();
 });
+
+/* Gauntlet v1.2.28 · Quan les connexions callen (SDP-CONN-001: el subjecte no té UUID per al remot; 401/403;
+   NO-DISPONIBLE), ConnexionsPubliques no pinta res: el peu ja no hi deixa tres pestanyes que porten a panells buits. */
+test('les connexions callen: el peu lleva les seues pestanyes i queda només l’aparador, sense píndola', async () => {
+  mocks.membres.mockRejectedValue({ code: 'SDP-CONN-001' });
+  render(<PerfilPublicSection />);
+  await screen.findByRole('heading', { level: 1, name: 'Forn de la Torre' });
+  const regio = await screen.findByRole('region', { name: 'El que publica Forn de la Torre' });
+  expect(within(regio).queryByRole('group', { name: 'Seccions del peu de la fitxa' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Entitats' })).toBeNull();
+  expect(within(regio).getByText('Coca de llanda')).toBeTruthy();
+  expect(mocks.membres).toHaveBeenCalledTimes(1);
+});
+
+test('les connexions callen i la fitxa no té aparador: cap regió del peu', async () => {
+  mocks.mur = null;
+  mocks.membres.mockRejectedValue({ status: 401, message: 'JWT expired' });
+  render(<PerfilPublicSection />);
+  await screen.findByRole('heading', { level: 1, name: 'Forn de la Torre' });
+  await vi.waitFor(() => expect(document.querySelector('section.sdp-pagina-peu')).toBeNull());
+  expect(screen.queryByRole('button', { name: 'Gent connectada' })).toBeNull();
+  expect(mocks.membres).toHaveBeenCalledTimes(1);
+});

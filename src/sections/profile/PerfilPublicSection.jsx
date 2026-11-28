@@ -100,7 +100,7 @@ import { VisibilitatConnexions } from './ConnexionsPubliques.jsx';
 /* P1-11 (pla 261024_2230, T5B-02) · L'aparador de la fitxa (Mur, Mercat i Agenda). */
 import { useHiHaMur } from './PublicacionsDeLaFitxa.jsx';
 /* v1.2.28 · C3 (IDEA-412) · El peu amb les pestanyes del PillToggle: Publicat · Gent connectada · Entitats · Pobles. */
-import { PeuDeLaFitxa, etiquetaDelPeuDeLaFitxa, peuAmbConnexions } from './PeuDeLaFitxa.jsx';
+import { PeuDeLaFitxa, etiquetaDelPeuDeLaFitxa, useConnexionsAlPeu } from './PeuDeLaFitxa.jsx';
 import { teAparador } from './usePublicacionsDeLaFitxa.js';
 import {
   altAvatarPerfilPublic,
@@ -801,8 +801,10 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
      el veïnat connectat amb ella («Esta llista només la veus tu»): Traduir no
      hi envia res (el botó avisa). La fitxa que veuen els altres es traduïx. */
   const ambVeinatConnectat = esPersona && perfil.propietari && esDeQuiMira;
-  /* v1.2.28 · C3 · Les pestanyes de connexions del peu: com el bloc d'abans, mai a la fitxa pròpia (hi va el veïnat connectat). */
-  const ambConnexionsAlPeu = !ambVeinatConnectat && peuAmbConnexions(perfil, externalConfig);
+  /* v1.2.28 · C3 · Les pestanyes de connexions del peu: com el bloc d'abans, mai a la fitxa pròpia (hi va el veïnat connectat).
+     Gauntlet v1.2.28 · Ni quan la lectura calla (useConnexionsAlPeu): cap pestanya buida i, sense aparador, cap regió. */
+  const connexionsAlPeu = useConnexionsAlPeu({ perfil, config: externalConfig, visor, revisio: revisioConnexions });
+  const ambConnexionsAlPeu = !ambVeinatConnectat && connexionsAlPeu.ambConnexions;
   /* Gauntlet 261030 (Fase 3, TC3.2; traduir-contingut-de-membres) · I només
      una fitxa pública (DTO `publicat`: is_public de la persona, visibility
      'public' de l'organització): la d'una entitat només per als membres, o
@@ -920,7 +922,7 @@ export function FitxaPublica({ perfil, ambEdita = true, ambXat = true, chrome = 
          públiques que abans anaven dins de l'article, en pestanyes del PillToggle (PeuDeLaFitxa.jsx). */
       peuDePagina={ambAparador || ambConnexionsAlPeu ? (
         <PeuDeLaFitxa perfil={perfil} t={t} idioma={llenguaDelText} ambAparador={ambAparador} ambConnexions={ambConnexionsAlPeu}
-          config={externalConfig} visor={visor} revisioConnexions={revisioConnexions} />
+          config={externalConfig} visor={visor} revisioConnexions={revisioConnexions} onConnexionsCallades={connexionsAlPeu.onCallat} />
       ) : null}
       etiquetaPeuDePagina={etiquetaDelPeuDeLaFitxa({ perfil, ambAparador, ambConnexions: ambConnexionsAlPeu, idioma: llenguaDelText, t })}
     >

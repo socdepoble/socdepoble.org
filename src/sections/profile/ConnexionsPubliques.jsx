@@ -62,13 +62,21 @@ function useAbast({ tipus, id, config, visor }) {
     ? JSON.stringify([tipus, String(id), abastDe(config), sessio?.currentUser?.id ?? null, entradaSessio(), visor]) : null;
 }
 
+/** La clau de la lectura de ConnexionsPubliques (null: no es llig res). Gauntlet v1.2.28 · La mateixa per a qui munta
+ * el bloc i vol saber si ha callat (PeuDeLaFitxa · useConnexionsAlPeu). */
+export function useClauDeConnexionsPubliques({ tipus, id, config = {}, visor = null, revisio = 0 }) {
+  return useAbast({ tipus, id, config, visor: JSON.stringify([visor, revisio]) });
+}
+
 /* v1.2.28 · C3 (PeuDeLaFitxa.jsx) · `nomesTipus` ('persona' | 'entitat' | 'poble'), opcional: només les files d'eixe
    tipus, de la mateixa lectura (canviar-lo no torna a demanar res); `titol`, opcional, el títol de la llista. Sense
-   cap dels dos, el bloc de sempre. */
-export function ConnexionsPubliques({ tipus, id, config = {}, visor = null, revisio = 0, t = reserva, nomesTipus = null, titol: titolPropi = null }) {
+   cap dels dos, el bloc de sempre. Gauntlet v1.2.28 · `onCallat(clau)`, opcional: avisa quan la lectura d'eixa clau
+   calla (el bloc no pinta res), perquè qui el munta no hi deixe pestanyes buides. */
+export function ConnexionsPubliques({ tipus, id, config = {}, visor = null, revisio = 0, t = reserva, nomesTipus = null, titol: titolPropi = null, onCallat = null }) {
   const titol = useId();
-  const clau = useAbast({ tipus, id, config, visor: JSON.stringify([visor, revisio]) });
+  const clau = useClauDeConnexionsPubliques({ tipus, id, config, visor, revisio });
   const configRef = useRef(config); configRef.current = config;
+  const onCallatRef = useRef(onCallat); onCallatRef.current = onCallat;
   const [resultat, setResultat] = useState({ clau: null, estat: 'carregant', files: [] });
   useEffect(() => {
     if (!clau) return undefined;
@@ -81,7 +89,10 @@ export function ConnexionsPubliques({ tipus, id, config = {}, visor = null, revi
       .then(files => { if (!controller.signal.aborted) setResultat({ clau, estat: 'llest', files: Array.isArray(files) ? files : [] }); })
       .catch(error => {
         recordaSiNoDisponibles(ambit, error);
-        if (!controller.signal.aborted) setResultat({ clau, estat: esErrorSilenciosConnexionsPubliques(error) ? 'callat' : 'error', files: [] });
+        if (controller.signal.aborted) return;
+        const callat = esErrorSilenciosConnexionsPubliques(error);
+        setResultat({ clau, estat: callat ? 'callat' : 'error', files: [] });
+        if (callat && typeof onCallatRef.current === 'function') onCallatRef.current(clau);
       });
     return () => controller.abort();
   }, [clau, tipus, id]);
