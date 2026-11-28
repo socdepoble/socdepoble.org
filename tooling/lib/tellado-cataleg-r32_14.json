@@ -279,7 +279,7 @@
       "id": "TELLADO-R3214-15",
       "categoria": "transport-traduccio-amfitrio",
       "fontRevisada": "src/data/traductor.js",
-      "sha256": "34147705373527f28fffc1f49c0cefa4eeef508937e6b364212265fe01f02de9",
+      "sha256": "b34a16b943d4135816dff8a08b4d4144bf6152382142e3036657d6897ae26d8c",
       "linia": 244,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "window.fetch",
@@ -288,11 +288,11 @@
         "if (lloc?.origin && adreca.origin !== lloc.origin) return",
         "const adreca = urlDeServei(url)",
         "exigixTraduccioPublica(textos,opcions)",
-        "credentials: 'omit'"
+        "credentials: new URL(adreca).searchParams.has('_wpnonce') ? 'same-origin' : 'omit'"
       ],
       "limit": "La guarda de servei és runtime i la política de contingut la fixa exigixTraduccioPublica. No es comprova el proveïdor del servidor.",
       "certificaDesti": false,
-      "revisio": "v1.2.23 · integració (Gauntlet R1, L4-06) · Només el comentari de restauraNoms/mode de traducció: useTraduccioTargeta i extreuCampsTargeta ja no existixen (R32.45). Dues línies més de comentari després del sink, que continua a la línia 244; embornal i obligacions idèntics; empremta re-revisada."
+      "revisio": "v1.2.23 · integració (Gauntlet R1, L4-06) · Només el comentari de restauraNoms/mode de traducció: useTraduccioTargeta i extreuCampsTargeta ja no existixen (R32.45). Dues línies més de comentari després del sink, que continua a la línia 244; embornal i obligacions idèntics; empremta re-revisada. · v1.2.28 · costura del client del kit diürn de Codex: credentials passa a same-origin només amb _wpnonce a l’URL del servei, que la guarda d’origen (requisit 1) ja limita al mateix origen; sense nonce continua omit. Obligació revisada a mà i empremta re-revisada; el sink continua a la línia 244."
     },
     {
       "id": "TELLADO-R3214-16",
@@ -593,8 +593,8 @@
       "id": "TELLADO-R3214-33",
       "categoria": "service-worker-request",
       "fontRevisada": "public/sw.js",
-      "sha256": "9044a1169912145af730a2e37f363bd252438c1de5aed861bdff37402cfd8409",
-      "linia": 709,
+      "sha256": "6be29fa8add56c5fd6ba44caff5e07847d77cae9b762ab144f9e44f5599c62c6",
+      "linia": 713,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
       "embornal": "resposta = await fetch(event.request, { cache: 'no-store' });",
@@ -608,14 +608,14 @@
       ],
       "limit": "El SW reenvia Request i reconstrueix recursos. El catàleg descriu el flux; no transforma els Requests en una prova de mateix origen ni amplia l'abast del worker.",
       "certificaDesti": false,
-      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/tellado-sw-review/dictamen.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. El canvi només enduríx la memòria (esRespostaGuardable/esCloscaGuardable abans de servir o saltar l'escalfament)."
+      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/tellado-sw-review/dictamen.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. El canvi només enduríx la memòria (esRespostaGuardable/esCloscaGuardable abans de servir o saltar l'escalfament). · v1.2.28 · public/sw.js: MAXIM_RECURSOS passa a 2.400 i el comentari del pressupost guanya 4 línies; embornal i obligacions idèntics, línia +4 i empremta re-revisada."
     },
     {
       "id": "TELLADO-R3214-34",
       "categoria": "service-worker-request",
       "fontRevisada": "public/sw.js",
-      "sha256": "9044a1169912145af730a2e37f363bd252438c1de5aed861bdff37402cfd8409",
-      "linia": 770,
+      "sha256": "6be29fa8add56c5fd6ba44caff5e07847d77cae9b762ab144f9e44f5599c62c6",
+      "linia": 774,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
       "embornal": "const resposta = await fetch(peticio);",
@@ -629,14 +629,14 @@
       ],
       "limit": "El SW reenvia Request i reconstrueix recursos. El catàleg descriu el flux; no transforma els Requests en una prova de mateix origen ni amplia l'abast del worker.",
       "certificaDesti": false,
-      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/tellado-sw-review/dictamen.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova."
+      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/tellado-sw-review/dictamen.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. · v1.2.28 · public/sw.js: MAXIM_RECURSOS passa a 2.400 i el comentari del pressupost guanya 4 línies; embornal i obligacions idèntics, línia +4 i empremta re-revisada."
     },
     {
       "id": "TELLADO-R3214-35",
       "categoria": "service-worker-request",
       "fontRevisada": "public/sw.js",
-      "sha256": "9044a1169912145af730a2e37f363bd252438c1de5aed861bdff37402cfd8409",
-      "linia": 801,
+      "sha256": "6be29fa8add56c5fd6ba44caff5e07847d77cae9b762ab144f9e44f5599c62c6",
+      "linia": 805,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
       "embornal": "resposta = await fetch(peticio);",
@@ -650,14 +650,14 @@
       ],
       "limit": "El SW reenvia Request i reconstrueix recursos. El catàleg descriu el flux; no transforma els Requests en una prova de mateix origen ni amplia l'abast del worker.",
       "certificaDesti": false,
-      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/tellado-sw-review/dictamen.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. Línia 801 presa de l'escàner (la subcadena de l'embornal també casa a la 770; no es tria la primera aparició)."
+      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/tellado-sw-review/dictamen.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. Línia 801 presa de l'escàner (la subcadena de l'embornal també casa a la 770; no es tria la primera aparició). · v1.2.28 · public/sw.js: MAXIM_RECURSOS passa a 2.400 i el comentari del pressupost guanya 4 línies; embornal i obligacions idèntics, línia +4 i empremta re-revisada."
     },
     {
       "id": "TELLADO-R3214-36",
       "categoria": "service-worker-request",
       "fontRevisada": "public/sw.js",
-      "sha256": "9044a1169912145af730a2e37f363bd252438c1de5aed861bdff37402cfd8409",
-      "linia": 814,
+      "sha256": "6be29fa8add56c5fd6ba44caff5e07847d77cae9b762ab144f9e44f5599c62c6",
+      "linia": 818,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
       "embornal": "resposta = await fetch(new Request(url, { credentials: 'same-origin', cache: 'no-cache', headers: { Accept: 'text/html' } }));",
@@ -671,7 +671,7 @@
       ],
       "limit": "El SW reenvia Request i reconstrueix recursos. El catàleg descriu el flux; no transforma els Requests en una prova de mateix origen ni amplia l'abast del worker.",
       "certificaDesti": false,
-      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/tellado-sw-review/dictamen.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova."
+      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/tellado-sw-review/dictamen.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. · v1.2.28 · public/sw.js: MAXIM_RECURSOS passa a 2.400 i el comentari del pressupost guanya 4 línies; embornal i obligacions idèntics, línia +4 i empremta re-revisada."
     },
     {
       "id": "TELLADO-R3214-37",
