@@ -97,6 +97,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { clauSocialDeRuta } from '../../config/rutaSocial.js';
 import { ATLES } from '../disseny/cataleg/dades/atles2dDades.js';
+/* v1.2.28 · C4 · El nom de la pestanya dels actes del Mur a la crònica R32.42 (abans d'IDEA-412). */
+const PESTANYA_ACTES_R32_42 = Object.freeze({ ca: 'Esdeveniments', es: 'Eventos', en: 'Events', eu: 'Ekitaldiak', gl: 'Eventos' });
 
 /* v1.2.24 · IDEA-339 · Les migracions posteriors a les cròniques d'abans no entren en els recomptes que estes
    cròniques fixen per a la seua versió: la 132 (R32.52), la 133 (R32.64), la 134 (01c, 20261124030000) i la 135
@@ -7048,7 +7050,9 @@ describe('Onades R32.42 i R32.43 · Crònica d’obertura en les cinc llengües:
       expect(titolsH4(bloc).filter((t) => t === TITOL_MUR_R32_42[llengua]), llengua).toHaveLength(1);
       expect(MUR_R32_42.test(text(senseApartatMur(bloc, llengua))), llengua).toBe(false);
       expect(pla, llengua).toContain(`«${DICCIONARIS[llengua]['editor.closca.mostrarAlMur.etiqueta']}»`);
-      expect(pla, llengua).toContain(`«${DICCIONARIS[llengua]['section.mur.filter.events']}»`);
+      /* v1.2.28 · C4 · IDEA-412 · La píndola del Mur es diu ara «Calendari» (section.mur.filter.events), però esta crònica
+         és històrica (Llei 0): cita la pestanya amb el nom que tenia quan es va escriure. */
+      expect(pla, llengua).toContain(`«${PESTANYA_ACTES_R32_42[llengua]}»`);
       for (const clau of ['nav.calendari', 'nav.mercat']) expect(pla, `${llengua} · ${clau}`).toContain(arrel(llengua, DICCIONARIS[llengua][clau]));
       expect(pla, llengua).toContain(SENSE_COMPTE_MUR_R32_42[llengua]);
       // Gauntlet R2 (M1-04 i M5-04) · Les quatre icones, al mòbil.
