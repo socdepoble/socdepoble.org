@@ -114,7 +114,7 @@ export default function MotorHoritzontalRecepta({ recepta }) {
         <Camp etiqueta="Racions que vols preparar"><CampText tipus="number" min="1" max="10000" inputMode="numeric" value={racions ?? ''} onChange={(e) => setRacions(lligRacions(e.target.value))} /></Camp>
         <Boto aria-label="Una ració més" disabled={!racionsValides((racions ?? 0) + 1)} onClick={() => canviaRacions((racions ?? 0) + 1)}>+</Boto>
       </Fila>
-      <p>{racionsBase === RACIONS_BASE_QUE_DINEM ? 'El llibre no fixa les racions: calculem sobre 4 racions per defecte.' : `Calculem sobre les ${racionsBase ?? '…'} racions que has indicat per a la recepta original.`}</p>
+      <p>{racionsBase === RACIONS_BASE_QUE_DINEM ? 'El llibre no fixa les racions: calculem sobre 4 racions per defecte.' : `Calculem sobre les ${racionsBase ?? '…'} racions que has indicat per a la recepta original; les quantitats estimades (~) són per a 4 racions.`}</p>
       {error && <Alerta to="error">{error}</Alerta>}
       {automatic
         ? <EscandallAutomaticRecepta ingredients={ingredients} resultat={automatic} aiguaEmbotellada={aiguaEmbotellada} onAiguaEmbotellada={setAiguaEmbotellada}

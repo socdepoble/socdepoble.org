@@ -26,8 +26,8 @@ afterEach(() => { cleanup(); delVal(CLAU_PREUS_PROPIS); vi.unstubAllGlobals(); }
 const productes = new Map(PRODUCTES_REBOST_REFERENCIA.map((p) => [p.id, p]));
 const euros = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
 const esperat = (opcions) => escandallAutomatic({ resolucio: RESOLUCIO_QUE_DINEM['pa-rustic'], productes, ...opcions });
-const obri = async () => {
-  render(<MemoryRouter rutaInicial="/receptes/pa-rustic"><Routes><Route path="/receptes/:itemId" element={<ReceptaDetailSection />} /></Routes></MemoryRouter>);
+const obri = async (slug = 'pa-rustic') => {
+  render(<MemoryRouter rutaInicial={`/receptes/${slug}`}><Routes><Route path="/receptes/:itemId" element={<ReceptaDetailSection />} /></Routes></MemoryRouter>);
   fireEvent.click(await screen.findByRole('button', { name: 'Calcula i prepara la compra' }));
   return within(await screen.findByRole('region', { name: 'Escandall automàtic de la recepta' }));
 };
@@ -75,6 +75,15 @@ describe('escandall automàtic a la pàgina de la recepta', () => {
     fireEvent.click(zona.getByRole('button', { name: 'Torna al preu orientatiu' }));
     expect(total(zona)).toBe('Cost aproximat total: 1,61 € · Cost per ració: 0,40 € / ració');
     expect(getVal(CLAU_PREUS_PROPIS)).toBeNull();
+  });
+
+  it('Gauntlet v1.2.28 · canviar la base del llibre no reescala les quantitats estimades (~), que ja són per a 4', async () => {
+    const zona = await obri('caragols-amb-tomaca');
+    const abans = total(zona);
+    expect(zona.getByText(/~ 600 g · Caragols de terra/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Racions de la recepta original'), { target: { value: '6' } });
+    expect(zona.getByText(/~ 600 g · Caragols de terra/)).toBeTruthy();
+    expect(total(zona)).toBe(abans);
   });
 
   it('aigua d’aixeta (0,00 €) ↔ aigua embotellada (0,35 €/l) amb un interruptor', async () => {

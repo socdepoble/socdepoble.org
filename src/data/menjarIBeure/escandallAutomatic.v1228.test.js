@@ -115,6 +115,18 @@ describe('escandall automàtic sense camps obligatoris', () => {
     expect(calcula('pa-rustic', { racions: 6, racionsBase: 6 }).costTotalCents).toBe(161);
   });
 
+  test('Gauntlet v1.2.28 · les quantitats estimades ja són per a 4 racions: la base del llibre no les reescala', () => {
+    // Caragols amb tomaca: les 7 línies són estimades per a 4. Dir que el llibre és per a 6 no canvia el cost de 4 racions.
+    expect(calcula('caragols-amb-tomaca', { racions: 4, racionsBase: 6 }).costTotalCents).toBe(calcula('caragols-amb-tomaca').costTotalCents);
+    expect(calcula('caragols-amb-tomaca', { racions: 8, racionsBase: 6 }).costTotalCents).toBe(calcula('caragols-amb-tomaca', { racions: 8 }).costTotalCents);
+    // Olla de carn (mixta): «3 naps» (mesura casolana del llibre) es reescala amb la base; «Cigrons» (estimada), no.
+    const base = calcula('olla-de-carn'), a8 = calcula('olla-de-carn', { racions: 4, racionsBase: 8 });
+    const linia = (e, literal) => e.linies[linies(perSlug('olla-de-carn')).indexOf(literal)];
+    expect(linia(a8, '3 naps').costCents).toBe(Math.round(linia(base, '3 naps').costCents / 2));
+    expect(linia(a8, 'Cigrons').costCents).toBe(linia(base, 'Cigrons').costCents);
+    expect([linia(a8, '3 naps').components[0].racionsBase, linia(a8, 'Cigrons').components[0].racionsBase]).toEqual([8, 4]);
+  });
+
   test('aigua embotellada a 0,35 €/l en un toc (i torna a 0 €)', () => {
     const e = calcula('pa-rustic', { aiguaEmbotellada: true });
     const aigua = e.linies[1].components[0];

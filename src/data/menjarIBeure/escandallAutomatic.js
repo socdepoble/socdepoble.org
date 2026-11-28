@@ -44,6 +44,12 @@ export function preuDeProducte(producte, { preusPropis = null, preusComunitat = 
   return { preuCents: producte.preuUnitariCentims, quantitatCompra: 1, unitatCompra: producte.unitatPreuUnitari, origen: 'cataleg_base' };
 }
 
+/** Gauntlet v1.2.28 · La base de racions d'un component: les quantitats del llibre i les mesures casolanes es
+ * reescalen amb la base que diu la persona; les estimades («estimacio_4_racions») ja són per a 4 racions. */
+export function racionsBaseDeComponent(origenQuantitat, racionsBase = RACIONS_BASE_QUE_DINEM) {
+  return origenQuantitat === 'estimada' ? RACIONS_BASE_QUE_DINEM : racionsBase;
+}
+
 /** La quantitat d'un component escalada a les racions triades (només per a pintar: el càlcul usa la fracció exacta). */
 export function quantitatEscalada(quantitat, racions, racionsBase = RACIONS_BASE_QUE_DINEM) {
   return Math.round((quantitat * racions / racionsBase) * 100) / 100;
@@ -61,8 +67,9 @@ export function escandallAutomatic({ resolucio, productes, racions = RACIONS_BAS
   const totes = [];
   const linies = resolucio.map((components, index) => {
     const parts = components.map(([id, quantitat, unitat, origenQuantitat], k) => {
+      const base = racionsBaseDeComponent(origenQuantitat, racionsBase);
       let producte = productes.get(id);
-      if (!producte) return { producteId: id, quantitat, unitat, origenQuantitat, estat: 'pendent' };
+      if (!producte) return { producteId: id, quantitat, unitat, origenQuantitat, racionsBase: base, estat: 'pendent' };
       const aigua = id === AIGUA_AIXETA;
       if (aigua && aiguaEmbotellada && producte.alternativaEmbotelladaId && productes.has(producte.alternativaEmbotelladaId)) {
         producte = productes.get(producte.alternativaEmbotelladaId);
@@ -70,9 +77,9 @@ export function escandallAutomatic({ resolucio, productes, racions = RACIONS_BAS
       const estri = producte.tipus === 'estri';
       const preu = estri ? { preuCents: 0, quantitatCompra: 1, unitatCompra: producte.unitatPreuUnitari, origen: 'cataleg_base' } : preuDeProducte(producte, preus);
       const linia = { id: `${index}-${k}`, preuCents: preu.preuCents, quantitatCompra: preu.quantitatCompra, unitatCompra: preu.unitatCompra,
-        quantitat, unitat, minvaPercent: 0, factorNumerador: racions, factorDenominador: racionsBase };
+        quantitat, unitat, minvaPercent: 0, factorNumerador: racions, factorDenominador: base };
       totes.push(linia);
-      return { producteId: producte.id, producte, quantitat, unitat, origenQuantitat, preu, aigua: aigua && !aiguaEmbotellada, estri, linia };
+      return { producteId: producte.id, producte, quantitat, unitat, origenQuantitat, racionsBase: base, preu, aigua: aigua && !aiguaEmbotellada, estri, linia };
     });
     const calcul = calculaEscandall({ racions, linies: parts.filter((p) => p.linia).map((p) => p.linia) });
     let k = 0;

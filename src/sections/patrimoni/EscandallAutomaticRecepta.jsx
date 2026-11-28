@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Accions, Alerta, Boto, Camp, CampText, Fila, Interruptor, Pila, Selector, Superficie } from '../../components/PedraSeca/index.js';
+import { quantitatEscalada } from '../../data/menjarIBeure/escandallAutomatic.js';
 
 /* v1.2.28 · C6 (IDEA-410/411, paquet VER-10) · La capçalera instantània de l'escandall d'una recepta de «Què dinem?»
    (les racions, 4 per defecte, les porta el control de MotorHoritzontalRecepta): cost total i per ració, i una fila per ingredient amb la quantitat escalada,
@@ -64,8 +65,9 @@ function PreuPropi({ component, preuActual, onDesa, onOblida, onTanca }) {
   );
 }
 
-function FilaComponent({ clau, component, racions, racionsBase, preusPropis, editant, setEditant, onDesa, onOblida }) {
-  const quantitat = `${component.origenQuantitat === 'estimada' ? '~ ' : ''}${nombre(Math.round(component.quantitat * racions / racionsBase * 100) / 100)} ${component.unitat}`;
+function FilaComponent({ clau, component, racions, preusPropis, editant, setEditant, onDesa, onOblida }) {
+  /* Gauntlet v1.2.28 · Cada component porta la seua base: la del llibre o, si la quantitat és estimada, 4 racions. */
+  const quantitat = `${component.origenQuantitat === 'estimada' ? '~ ' : ''}${nombre(quantitatEscalada(component.quantitat, racions, component.racionsBase))} ${component.unitat}`;
   if (component.estri) return <li>{component.producte.nom} · <strong>0,00 €</strong> · Estri (no suma al cost)</li>;
   if (component.aigua) return <li>{quantitat} · {component.producte.nom} · <strong>0,00 €</strong> · 💧 Aigua d’aixeta</li>;
   const obert = editant === clau;
@@ -83,7 +85,7 @@ function FilaComponent({ clau, component, racions, racionsBase, preusPropis, edi
 
 export default function EscandallAutomaticRecepta({ ingredients, resultat, aiguaEmbotellada, onAiguaEmbotellada, preusPropis, onDesaPreu, onOblidaPreu }) {
   const [editant, setEditant] = useState(null);
-  const { racions, racionsBase } = resultat;
+  const { racions } = resultat;
   const r = resultat.recomptes;
   return (
     <section aria-label="Escandall automàtic de la recepta">
@@ -113,7 +115,7 @@ export default function EscandallAutomaticRecepta({ ingredients, resultat, aigua
               {' · '}<strong>{linia.costCents == null ? 'Pendent' : euros(linia.costCents)}</strong>
               <ul>
                 {linia.components.map((component, k) => (
-                  <FilaComponent key={`${linia.index}-${k}`} clau={`${linia.index}-${k}`} component={component} racions={racions} racionsBase={racionsBase} preusPropis={preusPropis}
+                  <FilaComponent key={`${linia.index}-${k}`} clau={`${linia.index}-${k}`} component={component} racions={racions} preusPropis={preusPropis}
                     editant={editant} setEditant={setEditant} onDesa={onDesaPreu} onOblida={onOblidaPreu} />
                 ))}
               </ul>
