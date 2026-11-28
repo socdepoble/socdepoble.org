@@ -38,7 +38,9 @@ const WORKSPACES_PATRIMONI = {
   herbari: lazyRoute(() => import('../patrimoni/EspaiHerbariSection.jsx')),
   'banc-de-llavors': lazyRoute(() => import('../patrimoni/BancLlavorsWorkspaceSection.jsx')),
   'arbres-monumentals': lazyRoute(() => import('../patrimoni/NaturaPatrimoniWorkspaceSection.jsx')),
-  receptes: lazyRoute(() => import('../patrimoni/ReceptesWorkspaceSection.jsx'))
+  receptes: lazyRoute(() => import('../patrimoni/ReceptesWorkspaceSection.jsx')),
+  /* IDEA-405 (v1.2.28 · C5) · Les rutes de poble també són un CatalegWorkspace, amb un camí per ruta. */
+  'rutes-de-poble': lazyRoute(() => import('../patrimoni/RutesWorkspaceSection.jsx'))
 };
 const NodrirLaIaiaSection = lazyRoute(() => import('../patrimoni/NodrirLaIaiaSection.jsx'));
 const PaginesImportadesSection = lazyRoute(() => import('../text/PaginesImportadesSection.jsx'));
@@ -106,7 +108,6 @@ const IaiaWhatsappCard = lazyRoute(() => import('../../components/patrimoni/Iaia
    src/data/patrimoni/queDinem.js, van dins del seu tros i no arriben a l'entrada). */
 const SECCIONS_DE_PATRIMONI = {
   'banc-de-llavors': lazyRoute(() => import('../patrimoni/BancLlavorsSection.jsx')),
-  'rutes-de-poble': lazyRoute(() => import('../patrimoni/RutesDePobleSection.jsx')),
   receptes: lazyRoute(() => import('../patrimoni/ReceptesQueDinemSection.jsx'))
 };
 

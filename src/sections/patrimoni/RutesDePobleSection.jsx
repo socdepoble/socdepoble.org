@@ -33,13 +33,16 @@ const ple = (valor) => typeof valor === 'string' && valor.trim().length > 0;
 const editorDeLaFont = (font) => (ple(font.editor) ? font.editor.split(' · ')[0].trim() : '');
 const anyDeLaFont = (font) => (typeof font.revisio === 'string' ? (/^\d{4}/.exec(font.revisio.trim())?.[0] ?? '') : '');
 
-function Ruta({ ruta, tr }) {
+/* IDEA-405 (v1.2.28) · `ambTitol={false}` a la fitxa de la ruta (RutesWorkspaceSection): el títol ja és l'H1 de la pàgina. */
+export function Ruta({ ruta, tr, ambTitol = true }) {
   const id = `ruta-${ruta.numero}`;
   return (
-    <article className="sdp-rutes-poble__ruta" aria-labelledby={id}>
-      <h4 id={id} className="sdp-rutes-poble__ruta-titol">
-        {tr('patrimoni.rutes.ruta', 'Ruta')} {ruta.numero} · <span lang="ca">{ruta.eix}</span>
-      </h4>
+    <article className="sdp-rutes-poble__ruta" {...(ambTitol ? { 'aria-labelledby': id } : { 'aria-label': `${tr('patrimoni.rutes.ruta', 'Ruta')} ${ruta.numero} · ${ruta.eix}` })}>
+      {ambTitol ? (
+        <h4 id={id} className="sdp-rutes-poble__ruta-titol">
+          {tr('patrimoni.rutes.ruta', 'Ruta')} {ruta.numero} · <span lang="ca">{ruta.eix}</span>
+        </h4>
+      ) : null}
       <p className="sdp-rutes-poble__meta">
         <span className="sdp-rutes-poble__pindola">
           {tr('patrimoni.rutes.durada', 'Durada')}: {ruta.temps}
@@ -69,8 +72,9 @@ function Ruta({ ruta, tr }) {
   );
 }
 
-/** Cos viu de TextSection a /page/rutes-de-poble. */
-export default function RutesDePobleSection({ conjunt = RUTES_LA_TORRE }) {
+/** Cos viu de TextSection a /page/rutes-de-poble. IDEA-405 (v1.2.28) · Dins de CatalegWorkspace (RutesWorkspaceSection),
+    `ambAfig={false}`: el botó «Afig Catàleg / Fitxa» és el del peu del workspace, no un de duplicat. */
+export default function RutesDePobleSection({ conjunt = RUTES_LA_TORRE, ambAfig = true }) {
   const { t, language = 'ca' } = useUIActions();
   const navega = useNavigateRutesSegur();
   const esSuperadmin = useSessioOpcional()?.esSuperadmin === true;
@@ -156,15 +160,17 @@ export default function RutesDePobleSection({ conjunt = RUTES_LA_TORRE }) {
       {recursos.some((recurs) => recurs.establiments) && <p>{tr('patrimoni.rutes.establiments', 'La font de 2021 hi dona els establiments amb el seu telèfon: no es copien, perquè poden haver canviat.')}</p>}
       <h4>{tr('patrimoni.rutes.plantilla', 'Plantilla per a altres pobles')}</h4>
       <p>{tr('patrimoni.rutes.plantillaText', 'Cada poble pot omplir la mateixa forma de dades (eix, durada, distància, parades i fitxes de recurs) amb la seua font i la seua empremta. Ací només hi ha les dades d’este poble.')}</p>
-      <div className="sdp-alerta__accions sdp-alerta__accions--centrades">
-        <Boto
-          varietat="primari"
-          onClick={() => { setModalAfigMuntat(true); setModalAfigObert(true); }}
-        >
-          {txAfig.catalegAfigV26Boto}
-        </Boto>
-      </div>
-      {modalAfigMuntat ? (
+      {ambAfig ? (
+        <div className="sdp-alerta__accions sdp-alerta__accions--centrades">
+          <Boto
+            varietat="primari"
+            onClick={() => { setModalAfigMuntat(true); setModalAfigObert(true); }}
+          >
+            {txAfig.catalegAfigV26Boto}
+          </Boto>
+        </div>
+      ) : null}
+      {ambAfig && modalAfigMuntat ? (
         <BarreraDelTrosAccessori>
           <Suspense fallback={null}>
             <ModalAfigCataleg
