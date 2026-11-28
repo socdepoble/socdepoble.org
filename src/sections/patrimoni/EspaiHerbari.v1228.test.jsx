@@ -92,6 +92,21 @@ describe('Espai de Treball únic de l’Herbari', () => {
     expect(screen.getAllByRole('tab')[2].getAttribute('aria-selected')).toBe('true');
   });
 
+  /* Gauntlet v1.2.28 · Dins del camí del Banc, ?llibre= seguix el llibre obert (replace): la URL no es queda en
+     ?llibre=calendari mentre es veu el Banc, ni en el Banc mentre es veu el Calendari. */
+  test('dins del camí del Banc, ?llibre= seguix el llibre obert (Calendari → Banc → Pou de la Neu)', async () => {
+    munta('/page/herbari');
+    fireEvent.click(screen.getAllByRole('tab')[2]);
+    expect(screen.getByTestId('path').textContent).toBe('/page/banc-de-llavors?llibre=calendari');
+    fireEvent.click(screen.getAllByRole('tab')[1]);
+    expect(screen.getByTestId('path').textContent).toBe('/page/banc-de-llavors');
+    expect(screen.getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true');
+    expect(fitxesDeLaLlista()).toHaveLength(128);
+    fireEvent.click(screen.getAllByRole('tab')[3]);
+    expect(screen.getByTestId('path').textContent).toBe('/page/banc-de-llavors?llibre=anatomia');
+    expect(screen.getAllByRole('tab')[3].getAttribute('aria-selected')).toBe('true');
+  });
+
   test('l’olivera de l’Herbari enllaça les seues 3 varietats del Banc, i cada varietat torna a la fitxa de l’Herbari', async () => {
     munta('/page/herbari/herbari-083-olivera');
     const seccio = await screen.findByRole('region', { name: 'Varietats d’esta espècie al Banc de Llavors' }, { timeout: 5000 });

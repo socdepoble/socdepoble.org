@@ -75,6 +75,16 @@ function camiDelLlibre(id) {
   return id === 'llavors' ? '/page/banc-de-llavors' : `/page/banc-de-llavors?llibre=${encodeURIComponent(id)}`;
 }
 
+/* Gauntlet v1.2.28 · El camí del Banc per a un dels seus llibres, conservant la resta de la consulta: el Banc, sense
+   ?llibre=; el Calendari i el Pou de la Neu, amb el seu ?llibre=. */
+function camiDelLlibreAlBanc(id, search) {
+  const consulta = new URLSearchParams(search || '');
+  consulta.delete('llibre');
+  if (id !== 'llavors') consulta.set('llibre', id);
+  const qs = consulta.toString();
+  return `/page/banc-de-llavors${qs ? `?${qs}` : ''}`;
+}
+
 /* La pestanya que ha de rebre el focus després de canviar de camí: el canvi remunta l'espai (una clau per pàgina a
    PageDetailSection) i, sense això, el focus cauria al <main>. Viu al mòdul, no a l'emmagatzematge. */
 let pestanyaPerEnfocar = null;
@@ -248,12 +258,17 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
     tablistRef.current?.querySelector('[role="tab"][aria-selected="true"]')?.focus();
   }, [llibreActiu]);
 
-  /* Activar un llibre: dins del mateix camí, el canvi és local (com sempre); entre l'Herbari i el Banc, el llibre
-     nou porta el seu camí i la seua pàgina, de manera que la URL diu sempre quin llibre és obert. */
+  /* Activar un llibre: entre l'Herbari i el Banc, el llibre nou porta el seu camí i la seua pàgina (push); dins del
+     camí del Banc el canvi és local, i amb la ruta sincronitzada ?llibre= el seguix amb replace (Gauntlet v1.2.28), de
+     manera que la URL diu sempre quin llibre és obert. */
   const activaLlibre = (id) => {
     const alCamiDeLHerbari = llibreActiu === 'herbari';
     const creuaCami = navega && id !== llibreActiu && (id === 'herbari' || alCamiDeLHerbari);
     if (!creuaCami) {
+      if (navega && sincronitzaRuta && id !== llibreActiu) {
+        pestanyaPerEnfocar = id;
+        navega(camiDelLlibreAlBanc(id, search), { replace: true });
+      }
       setLlibreActiu(id);
       return;
     }
