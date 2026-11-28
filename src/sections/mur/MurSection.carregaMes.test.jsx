@@ -13,10 +13,10 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  t: (_, alternativa) => alternativa, externalConfig: {}, load: vi.fn(), pagina: vi.fn()
+  t: (_, alternativa) => alternativa, externalConfig: {}, load: vi.fn(), pagina: vi.fn(), navega: vi.fn()
 }));
 vi.mock('../../app/contexts/RouterContext', () => ({
-  useNavigate: () => vi.fn(),
+  useNavigate: () => mocks.navega,
   useSearchParams: () => [new URLSearchParams(), vi.fn()],
   Link: ({ to, children, ...rest }) => React.createElement('a', { href: to, ...rest }, children)
 }));
@@ -123,9 +123,15 @@ test('amb «Mostrar tot», carrega les tres seccions pendents; amb «Mercat», n
   await act(async () => { filtre('Mercat').click(); });
   await act(async () => { botoMes().click(); });
   expect(mocks.pagina.mock.calls.map(([opcions]) => opcions.seccio)).toEqual(['mercat']);
-  /* v1.2.28 · C4 · IDEA-412 · «Calendari» porta a /calendari: no filtra el Mur ni demana cap pàgina més. */
+  /* v1.2.28 · C4 · IDEA-412 · «Calendari» porta a /calendari: no filtra el Mur ni demana cap pàgina més.
+     Gauntlet (nit) · Abans només es mirava que no es demanara cap pàgina, que no pot fallar per un clic de píndola:
+     ara es mira que porta a /calendari i que el Mur es queda en «Mercat», amb el seu «Mostra més». */
   mocks.pagina.mockClear();
+  mocks.navega.mockClear();
   await act(async () => { filtre('Calendari').click(); });
+  expect(mocks.navega).toHaveBeenLastCalledWith('/calendari');
+  expect(filtre('Mercat').getAttribute('aria-pressed')).toBe('true');
+  expect(botoMes()).not.toBeNull();
   expect(mocks.pagina).not.toHaveBeenCalled();
 });
 
