@@ -55,6 +55,9 @@ test('un filtre desconegut no fa desaparéixer el directori ni hi activa cap IA 
   await mount('/perfil?tipus=invalid');
   expect(document.querySelectorAll('.sdp-card-grid > .sp-card')).toHaveLength(3);
   expect(screen.getByRole('heading', { name: 'Javi Llinares' })).toBeTruthy();
-  expect(within(pindoles()).getAllByRole('button').map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'false', 'false']);
+  /* Gauntlet C4 · Pobles és l'enllaç a /pobles (sense aria-pressed); les quatre del filtre, cap premuda. */
+  expect(within(pindoles()).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')]))
+    .toEqual([['Gent', 'false'], ['Grups', 'false'], ['Empreses', 'false'], ['Entitats', 'false']]);
+  expect(within(pindoles()).getByRole('link', { name: 'Pobles' }).getAttribute('href')).toBe('/pobles');
   expect(screen.queryByRole('heading', { name: 'IAIA MarIA' })).toBeNull();
 });

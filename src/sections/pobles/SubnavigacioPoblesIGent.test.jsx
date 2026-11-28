@@ -28,18 +28,20 @@ const POBLES_80 = Array.from({ length: 81 }, (_, i) => {
   return { id: `poble-${i}`, title: i === 40 ? 'la Vall d’Alcalà' : `Poble ${String(i).padStart(2, '0')}`, provincia, comarca };
 });
 const segona = () => screen.getByRole('group', { name: 'Territori i dades del poble' });
-const premudes = (grup) => within(grup).getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent);
+const premudes = (grup) => within(grup).queryAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent);
+/* Gauntlet (P2 · semàntica de navegació) · Les píndoles que canvien de pàgina són enllaços amb aria-current. */
+const actuals = (grup) => within(grup).queryAllByRole('link').filter((a) => a.hasAttribute('aria-current')).map((a) => [a.textContent, a.getAttribute('aria-current')]);
+const principal = () => within(screen.getByRole('navigation', { name: 'Directori de pobles i gent' })).getByRole('group');
 
-test('a /poblacio, Pobles i Demografia són les premudes; la Xarxa s’hi desplega igual, sense eixir de la pàgina', () => {
+test('a /poblacio, Pobles és la secció i Demografia la pàgina actual (enllaços); la Xarxa s’hi desplega igual, sense eixir de la pàgina', () => {
   const { container } = render(<SubnavigacioPoblesIGent actiu="poblacio" pobles={POBLES_80} />);
-  expect(premudes(screen.getByRole('group', { name: 'Directori de pobles i gent' }))).toEqual(['Pobles']);
-  expect(premudes(segona())).toEqual(['Demografia']);
-  fireEvent.click(within(segona()).getByRole('button', { name: 'Demografia' }));
-  expect(mocks.navigate).not.toHaveBeenCalled();
+  expect(actuals(principal())).toEqual([['Pobles', 'true']]);
+  expect(within(principal()).getByRole('link', { name: 'Pobles' }).getAttribute('href')).toBe('/pobles');
+  expect(actuals(segona())).toEqual([['Demografia', 'page']]);
+  expect(within(segona()).getByRole('link', { name: 'Demografia' }).getAttribute('href')).toBe('/poblacio');
   fireEvent.click(within(segona()).getByRole('button', { name: 'Xarxa de Pobles' }));
   expect(container.querySelector('nav.sdp-xarxa-pobles')).not.toBeNull();
-  fireEvent.click(within(screen.getByRole('group', { name: 'Directori de pobles i gent' })).getByRole('button', { name: 'Pobles' }));
-  expect(mocks.navigate).toHaveBeenLastCalledWith('/pobles');
+  expect(mocks.navigate).not.toHaveBeenCalled();
 });
 
 /* v1.2.28 · C4 · Gauntlet (P2 ×2 · aria-pressed="false" amb el panell obert a /poblacio; desplegable sense
@@ -56,7 +58,8 @@ test('Xarxa de Pobles anuncia l’estat del panell amb aria-expanded i aria-cont
     expect(xarxa().getAttribute('aria-expanded')).toBe('true');
     expect(panell.id).not.toBe('');
     expect(xarxa().getAttribute('aria-controls')).toBe(panell.id);
-    expect(premudes(segona())).toEqual(actiu === 'poblacio' ? ['Demografia'] : []);
+    expect(premudes(segona())).toEqual([]);
+    expect(actuals(segona())).toEqual(actiu === 'poblacio' ? [['Demografia', 'page']] : []);
     fireEvent.click(xarxa());
     expect(container.querySelector('nav.sdp-xarxa-pobles')).toBeNull();
     expect(xarxa().getAttribute('aria-expanded')).toBe('false');
@@ -82,13 +85,27 @@ test('~80 pobles: tres demarcacions plegades, cada poble a la seua comarca, i el
   expect(xarxa.querySelectorAll('ul.sdp-arbre details')).toHaveLength(3);
 });
 
-test('fora del directori, Gent, Grups, Empreses i Entitats porten a /perfil amb el seu tipus', () => {
+test('fora del directori, Gent, Grups, Empreses i Entitats són enllaços a /perfil amb el seu tipus', () => {
   render(<SubnavigacioPoblesIGent actiu="pobles" pobles={[]} />);
-  const grup = screen.getByRole('group', { name: 'Directori de pobles i gent' });
+  expect(within(principal()).queryAllByRole('button')).toEqual([]);
   for (const [nom, tipus] of [['Gent', 'persona'], ['Grups', 'grup'], ['Empreses', 'empresa'], ['Entitats', 'entitat']]) {
-    fireEvent.click(within(grup).getByRole('button', { name: nom }));
-    expect(mocks.navigate).toHaveBeenLastCalledWith(`/perfil?tipus=${tipus}`);
+    expect(within(principal()).getByRole('link', { name: nom }).getAttribute('href')).toBe(`/perfil?tipus=${tipus}`);
   }
+  expect(actuals(principal())).toEqual([['Pobles', 'page']]);
+});
+
+test('al directori (/perfil, amb onCanviaFiltre), les quatre de persones i organitzacions filtren; Pobles és un enllaç', () => {
+  const onCanviaFiltre = vi.fn();
+  render(<SubnavigacioPoblesIGent actiu="perfil" filtreActiu="grup" onCanviaFiltre={onCanviaFiltre} />);
+  expect(within(principal()).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')]))
+    .toEqual([['Gent', 'false'], ['Grups', 'true'], ['Empreses', 'false'], ['Entitats', 'false']]);
+  const pobles = within(principal()).getByRole('link', { name: 'Pobles' });
+  expect([pobles.getAttribute('href'), pobles.hasAttribute('aria-current')]).toEqual(['/pobles', false]);
+  fireEvent.click(within(principal()).getByRole('button', { name: 'Gent' }));
+  expect(onCanviaFiltre).toHaveBeenLastCalledWith('persona');
+  fireEvent.click(within(principal()).getByRole('button', { name: 'Grups' }));
+  expect(onCanviaFiltre).toHaveBeenLastCalledWith('');
+  expect(screen.queryByRole('group', { name: 'Territori i dades del poble' })).toBeNull();
 });
 
 test('la classe del directori ix de les dades que ja hi ha (kind, tipus o type), amb Sóc de Poble a Entitats', () => {

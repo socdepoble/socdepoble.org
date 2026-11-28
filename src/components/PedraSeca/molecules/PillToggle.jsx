@@ -1,3 +1,5 @@
+import { Link } from '../../../app/contexts/RouterContext';
+
 /**
  * PillToggle.jsx — selector de píndola canònic de Pedra Seca (260911).
  *
@@ -20,6 +22,11 @@
  *    booleà, i `controls`, l'id del que desplega): porta aria-expanded (i
  *    aria-controls quan és obert) en lloc d'aria-pressed, i l'estat obert es
  *    pinta igual, des de [aria-expanded="true"]. Sense `expanded`, el DOM de sempre.
+ *  · v1.2.28 · C4 · Gauntlet · Una opció que porta a una altra pàgina (`href`)
+ *    és un enllaç del mateix grup (<Link>, com la Botonera): es pot obrir en
+ *    una pestanya nova i, si és l'activa, porta aria-current (`actual`, 'page'
+ *    per defecte; 'true' per a la secció d'una subpàgina), que es pinta com el
+ *    premut. onCanvi no es crida: navega l'enllaç. Sense `href`, el DOM de sempre.
  */
 export function gestionaTeclaPindoles(e, vertical = false) {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -50,21 +57,35 @@ export function PillToggle({
       className={['sdp-pindola', className].filter(Boolean).join(' ')}
       onKeyDown={gestionaTeclaPindoles}
     >
-      {opcions.map((opcio) => (
-        <button
-          key={opcio.valor}
-          type="button"
-          disabled={disabled}
-          className="sdp-pindola__opcio"
-          {...(typeof opcio.expanded === 'boolean'
-            ? { 'aria-expanded': opcio.expanded ? 'true' : 'false', 'aria-controls': opcio.expanded ? opcio.controls : undefined }
-            : { 'aria-pressed': opcio.valor === valor ? 'true' : 'false' })}
-          onClick={() => onCanvi?.(opcio.valor)}
-        >
-          {opcio.icona ? <span className="sdp-pindola__icona" aria-hidden="true">{opcio.icona}</span> : null}
-          {opcio.text}
-        </button>
-      ))}
+      {opcions.map((opcio) => {
+        const contingut = (
+          <>
+            {opcio.icona ? <span className="sdp-pindola__icona" aria-hidden="true">{opcio.icona}</span> : null}
+            {opcio.text}
+          </>
+        );
+        if (typeof opcio.href === 'string' && opcio.href && !disabled) {
+          return (
+            <Link key={opcio.valor} to={opcio.href} className="sdp-pindola__opcio" aria-current={opcio.valor === valor ? (opcio.actual || 'page') : undefined}>
+              {contingut}
+            </Link>
+          );
+        }
+        return (
+          <button
+            key={opcio.valor}
+            type="button"
+            disabled={disabled}
+            className="sdp-pindola__opcio"
+            {...(typeof opcio.expanded === 'boolean'
+              ? { 'aria-expanded': opcio.expanded ? 'true' : 'false', 'aria-controls': opcio.expanded ? opcio.controls : undefined }
+              : { 'aria-pressed': opcio.valor === valor ? 'true' : 'false' })}
+            onClick={() => onCanvi?.(opcio.valor)}
+          >
+            {contingut}
+          </button>
+        );
+      })}
     </div>
   );
 }

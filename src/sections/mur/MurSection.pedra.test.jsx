@@ -14,7 +14,7 @@
 import React from 'react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -105,8 +105,10 @@ test('els selectors de PS-10 del full casen amb els filtres del Mur i les seues 
   expect(SELECTORS_MUR.length).toBe(3);
   render(<MurSection />);
   const grup = grupFiltres();
-  const opcions = within(grup).getAllByRole('button');
+  /* Gauntlet · «Calendari» és un enllaç del mateix PillToggle: les cinc opcions són botons i un enllaç. */
+  const opcions = [...grup.querySelectorAll('.sdp-pindola__opcio')];
   expect(opcions.map((b) => b.textContent)).toEqual(FILTRES);
+  expect(opcions.map((b) => b.tagName)).toEqual(['BUTTON', 'BUTTON', 'BUTTON', 'A', 'BUTTON']);
   const llistes = casats();
   expect(llistes.map((l) => l.length).sort((a, b) => a - b)).toEqual([0, 1, 5]);
   expect(new Set(llistes.flat())).toEqual(new Set([grup, ...opcions]));
@@ -117,8 +119,10 @@ test('els selectors de PS-10 del full casen amb els filtres del Mur i les seues 
 test('la píndola Calendari porta a /calendari; al Mur no hi entra cap selector de vistes del calendari', () => {
   render(<MurSection />);
   expect(screen.getByRole('link', { name: 'Publicar al Mur' }).getAttribute('href')).toBe('/notes?ambit=mur');
-  act(() => within(grupFiltres()).getByRole('button', { name: 'Calendari' }).click());
-  expect(mocks.navigate).toHaveBeenLastCalledWith('/calendari');
+  /* Gauntlet (P2 · semàntica de navegació) · Un enllaç (es pot obrir en una pestanya nova), no un commutador. */
+  expect(within(grupFiltres()).queryByRole('button', { name: 'Calendari' })).toBeNull();
+  const calendari = within(grupFiltres()).getByRole('link', { name: 'Calendari' });
+  expect([calendari.getAttribute('href'), calendari.hasAttribute('aria-current')]).toEqual(['/calendari', false]);
   expect(screen.queryByRole('group', { name: 'Vista' })).toBeNull();
   expect(new Set(casats().flat()).has(grupFiltres())).toBe(true);
 });

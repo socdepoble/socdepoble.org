@@ -62,7 +62,8 @@ const SENSE_DIA = { id: 'sense-dia', type: 'event', title: 'Ball sense dia', cre
 /* La vista Mes del calendari únic (VistaMes): al Mur ja no s'hi pinta mai. */
 const calendari = () => document.querySelector('.sdp-cal-mes');
 const titolsDeTargetes = () => [...document.querySelectorAll('.sdp-card-grid .sp-card-title')].map((t) => t.textContent);
-const calendariDelMur = () => act(() => within(screen.getByRole('group', { name: 'Filtres del mur' })).getByRole('button', { name: 'Calendari' }).click());
+/* Gauntlet (P2 · semàntica de navegació) · La píndola «Calendari» és un enllaç del PillToggle: on porta, el seu href. */
+const calendariDelMur = () => within(screen.getByRole('group', { name: 'Filtres del mur' })).getByRole('link', { name: 'Calendari' });
 /* La targeta d'un títol: la pastilla (hora i dia) i la insígnia (dia, mes, any). */
 const targeta = (titol) => [...document.querySelectorAll('.sdp-card-grid .sp-card-title')]
   .find((t) => t.textContent === titol).closest('article');
@@ -105,8 +106,8 @@ test('Mostrar tot, Mercat i Mapa no pinten cap calendari', () => {
 
 test('IDEA-412 · la píndola «Calendari» del Mur porta a /calendari i no pinta cap calendari dins del Mur', () => {
   render(<MurSection />);
-  calendariDelMur();
-  expect(mocks.navigate).toHaveBeenLastCalledWith('/calendari');
+  expect(calendariDelMur().getAttribute('href')).toBe('/calendari');
+  act(() => calendariDelMur().click());
   expect(calendari()).toBeNull();
   expect(mocks.setSearchParams).not.toHaveBeenCalled();
   expect(titolsDeTargetes()).toContain('Crònica');
@@ -115,8 +116,7 @@ test('IDEA-412 · la píndola «Calendari» del Mur porta a /calendari i no pint
 test('IDEA-412 · la píndola porta a /calendari el període i el dia que ja duia la URL (cap altre paràmetre)', () => {
   mocks.params = new URLSearchParams('vista=setmana&setmana=2026-W46&date=2026-11-14&category=Festes');
   render(<MurSection />);
-  calendariDelMur();
-  expect(mocks.navigate).toHaveBeenLastCalledWith('/calendari?vista=setmana&setmana=2026-W46&date=2026-11-14');
+  expect(calendariDelMur().getAttribute('href')).toBe('/calendari?vista=setmana&setmana=2026-W46&date=2026-11-14');
 });
 
 test.each([

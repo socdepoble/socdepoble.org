@@ -72,3 +72,22 @@ test('una opció amb `expanded` és un desplegable: aria-expanded i aria-control
   expect(botons().map((b) => [b.getAttribute('aria-expanded'), b.getAttribute('aria-controls'), b.getAttribute('aria-pressed')]))
     .toEqual([['true', 'panell', null], [null, null, 'false']]);
 });
+
+/* v1.2.28 · C4 · Gauntlet · Una opció amb `href` és un enllaç del mateix grup (es pot obrir en una pestanya nova):
+   l'activa porta aria-current ('page', o el valor d'`actual`), mai aria-pressed; disabled la torna botó desactivat. */
+test('una opció amb `href` és un enllaç amb aria-current, dins del mateix grup', () => {
+  const opcions = [{ valor: 'aqui', text: 'Ací', href: '/aqui' }, { valor: 'seccio', text: 'Secció', href: '/seccio', actual: 'true' }, { valor: 'filtre', text: 'Filtre' }];
+  pinta({ valor: 'aqui', opcions });
+  const enllacos = () => [...arrel.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href'), a.className, a.getAttribute('aria-current'), a.getAttribute('aria-pressed')]);
+  expect(enllacos()).toEqual([['Ací', '/aqui', 'sdp-pindola__opcio', 'page', null], ['Secció', '/seccio', 'sdp-pindola__opcio', null, null]]);
+  expect(botons().map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([['Filtre', 'false']]);
+  cleanup();
+  arrel = document.createElement('div');
+  pinta({ valor: 'seccio', opcions });
+  expect(enllacos().map(([text, , , actual]) => [text, actual])).toEqual([['Ací', null], ['Secció', 'true']]);
+  cleanup();
+  arrel = document.createElement('div');
+  pinta({ valor: 'aqui', opcions, disabled: true });
+  expect(arrel.querySelectorAll('a')).toHaveLength(0);
+  expect(botons().every((b) => b.disabled)).toBe(true);
+});

@@ -125,11 +125,13 @@ test('amb «Mostrar tot», carrega les tres seccions pendents; amb «Mercat», n
   expect(mocks.pagina.mock.calls.map(([opcions]) => opcions.seccio)).toEqual(['mercat']);
   /* v1.2.28 · C4 · IDEA-412 · «Calendari» porta a /calendari: no filtra el Mur ni demana cap pàgina més.
      Gauntlet (nit) · Abans només es mirava que no es demanara cap pàgina, que no pot fallar per un clic de píndola:
-     ara es mira que porta a /calendari i que el Mur es queda en «Mercat», amb el seu «Mostra més». */
+     ara es mira que és l'enllaç a /calendari (Gauntlet, semàntica de navegació: no un commutador) i que el Mur es
+     queda en «Mercat», amb el seu «Mostra més». */
   mocks.pagina.mockClear();
-  mocks.navega.mockClear();
-  await act(async () => { filtre('Calendari').click(); });
-  expect(mocks.navega).toHaveBeenLastCalledWith('/calendari');
+  const calendari = within(screen.getByRole('group', { name: 'Filtres del mur' })).getByRole('link', { name: 'Calendari' });
+  expect(filtre('Calendari')).toBeNull();
+  expect(calendari.getAttribute('href')).toBe('/calendari');
+  await act(async () => { calendari.click(); });
   expect(filtre('Mercat').getAttribute('aria-pressed')).toBe('true');
   expect(botoMes()).not.toBeNull();
   expect(mocks.pagina).not.toHaveBeenCalled();

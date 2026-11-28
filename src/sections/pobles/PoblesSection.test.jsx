@@ -430,7 +430,10 @@ test('IDEA-404 · la barra secundària desplega la Xarxa de Pobles (cercador i t
   expect(segona.classList.contains('sdp-pindola')).toBe(true);
   /* Gauntlet · La Xarxa és un desplegable (aria-expanded i aria-controls), no un commutador. */
   expect(within(segona).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed'), b.getAttribute('aria-expanded')]))
-    .toEqual([['Xarxa de Pobles', null, 'false'], ['Demografia', 'false', null]]);
+    .toEqual([['Xarxa de Pobles', null, 'false']]);
+  /* Gauntlet · Demografia canvia de pàgina: és un enllaç del mateix PillToggle, sense aria-current a /pobles. */
+  const demografia = within(segona).getByRole('link', { name: 'Demografia' });
+  expect([demografia.getAttribute('href'), demografia.hasAttribute('aria-current')]).toEqual(['/poblacio', false]);
   expect(container.querySelector('nav.sdp-xarxa-pobles')).toBeNull();
   fireEvent.click(within(segona).getByRole('button', { name: 'Xarxa de Pobles' }));
   expect(within(segona).getByRole('button', { name: 'Xarxa de Pobles' }).getAttribute('aria-expanded')).toBe('true');
@@ -444,8 +447,6 @@ test('IDEA-404 · la barra secundària desplega la Xarxa de Pobles (cercador i t
   expect(within(xarxa).getByRole('status').textContent).toBe('Cap poble trobat.');
   fireEvent.click(within(segona).getByRole('button', { name: 'Xarxa de Pobles' }));
   expect(container.querySelector('nav.sdp-xarxa-pobles')).toBeNull();
-  fireEvent.click(within(segona).getByRole('button', { name: 'Demografia' }));
-  expect(mocks.navigate).toHaveBeenLastCalledWith('/poblacio');
 });
 
 test('P0-39 / IDEA-166 · la pastilla diu l’última publicació pública del poble i l’ordre la seguix', () => {
@@ -574,20 +575,21 @@ test('IDEA-58 · les fletxes recorren les fitxes del directori', () => {
 });
 
 /* v1.2.28 · C4 · IDEA-404 · Deroga R16-X1 (tres enllaços amb emojis): el PillToggle del Mur amb les cinc opcions.
-   A /pobles, Pobles és la premuda; les altres porten al directori amb el seu tipus. */
-test('IDEA-404 · /pobles porta el PillToggle Pobles · Gent · Grups · Empreses · Entitats, amb Pobles premuda', () => {
+   A /pobles, Pobles és la pàgina actual; les altres porten al directori amb el seu tipus.
+   Gauntlet (P2 · semàntica de navegació) · Les píndoles que canvien de pàgina són enllaços del mateix PillToggle
+   (href, aria-current="page"), no botons de commutació: es poden obrir en una pestanya nova i la pàgina actual
+   s'anuncia. */
+test('IDEA-404 · /pobles porta el PillToggle Pobles · Gent · Grups · Empreses · Entitats, amb Pobles com a pàgina actual', () => {
   render(<PoblesSection />);
   const subnav = screen.getByRole('navigation', { name: 'Directori de pobles i gent' });
-  const grup = within(subnav).getByRole('group', { name: 'Directori de pobles i gent' });
-  expect(within(subnav).queryAllByRole('link')).toEqual([]);
-  expect(within(grup).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
-    ['Pobles', 'true'], ['Gent', 'false'], ['Grups', 'false'], ['Empreses', 'false'], ['Entitats', 'false']
+  const grup = within(subnav).getByRole('group');
+  expect(within(grup).queryAllByRole('button')).toEqual([]);
+  expect(within(grup).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current'), a.className])).toEqual([
+    ['Pobles', '/pobles', 'page', 'sdp-pindola__opcio'],
+    ['Gent', '/perfil?tipus=persona', null, 'sdp-pindola__opcio'],
+    ['Grups', '/perfil?tipus=grup', null, 'sdp-pindola__opcio'],
+    ['Empreses', '/perfil?tipus=empresa', null, 'sdp-pindola__opcio'],
+    ['Entitats', '/perfil?tipus=entitat', null, 'sdp-pindola__opcio']
   ]);
-  fireEvent.click(within(grup).getByRole('button', { name: 'Pobles' }));
-  expect(mocks.navigate).not.toHaveBeenCalled();
-  for (const [nom, tipus] of [['Gent', 'persona'], ['Grups', 'grup'], ['Empreses', 'empresa'], ['Entitats', 'entitat']]) {
-    fireEvent.click(within(grup).getByRole('button', { name: nom }));
-    expect(mocks.navigate).toHaveBeenLastCalledWith(`/perfil?tipus=${tipus}`);
-  }
   expect(screen.queryByRole('group', { name: 'Filtra el directori per tipus' })).toBeNull();
 });

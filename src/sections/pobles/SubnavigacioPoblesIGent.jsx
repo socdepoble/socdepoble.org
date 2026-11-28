@@ -13,9 +13,14 @@
  *    Demografia porta a /poblacio. Demografia ja no és a la barra principal.
  *  - La purga del directori (IA, personatges històrics) és la de sempre (subnavigacioPoblesIGentModel.js).
  * Les rutes no canvien: /pobles, /perfil, /perfil?tipus=persona i /poblacio continuen obrint el mateix.
+ *
+ * v1.2.28 · C4 · Gauntlet (P2 · semàntica de navegació) · Les píndoles que canvien de pàgina són enllaços del
+ * mateix PillToggle (`href`, aria-current): Pobles, Demografia i, fora de /perfil, Gent, Grups, Empreses i
+ * Entitats. A /perfil, les quatre de persones i organitzacions continuen sent commutadors (aria-pressed) del
+ * filtre; la Xarxa, un desplegable (aria-expanded). A /poblacio, Pobles és la secció (aria-current="true") i
+ * Demografia la pàgina (aria-current="page").
  */
 import { useId, useState } from 'react';
-import { useNavigate } from '../../app/contexts/RouterContext';
 import { PillToggle } from '../../components/PedraSeca/molecules/PillToggle.jsx';
 import { ArbreTerritorial } from './TerritoriDelPoble.jsx';
 import {
@@ -40,7 +45,6 @@ export default function SubnavigacioPoblesIGent({
   pobles = null,
   t = RESERVA
 }) {
-  const navigate = useNavigate();
   const [xarxaOberta, setXarxaOberta] = useState(false);
   const idXarxa = useId();
   const demanada = String(idioma || 'ca').toLowerCase().split('-')[0];
@@ -50,23 +54,24 @@ export default function SubnavigacioPoblesIGent({
   const ambTerritori = actiu === 'pobles' || actiu === 'poblacio';
   const ambXarxa = ambTerritori && Array.isArray(pobles);
 
+  const ambFiltre = typeof onCanviaFiltre === 'function';
+  /* Només els commutadors criden onCanvi: els enllaços naveguen sols. */
   const triaPrincipal = (pindola) => {
-    if (pindola === 'pobles') {
-      if (actiu !== 'pobles') navigate(RUTA_POBLES);
-      return;
-    }
     const tipus = TIPUS_DE_LA_PINDOLA[pindola];
-    if (!tipus) return;
-    if (typeof onCanviaFiltre === 'function') onCanviaFiltre(filtreActiu === tipus ? '' : tipus);
-    else navigate(rutaDelDirectori(pindola));
+    if (tipus && ambFiltre) onCanviaFiltre(filtreActiu === tipus ? '' : tipus);
   };
   const triaSecundaria = (opcio) => {
-    if (opcio === 'demografia') {
-      if (actiu !== 'poblacio') navigate(RUTA_DEMOGRAFIA);
-      return;
-    }
-    if (ambXarxa) setXarxaOberta((obert) => !obert);
-    else navigate(RUTA_POBLES);
+    if (opcio === 'xarxa' && ambXarxa) setXarxaOberta((obert) => !obert);
+  };
+  const opcioPrincipal = (pindola) => {
+    const opcio = { valor: pindola, text: textos[pindola] };
+    if (pindola === 'pobles') return { ...opcio, href: RUTA_POBLES, actual: actiu === 'pobles' ? 'page' : 'true' };
+    return ambFiltre ? opcio : { ...opcio, href: rutaDelDirectori(pindola) };
+  };
+  const opcioSecundaria = (opcio) => {
+    const base = { valor: opcio, text: textos[TEXT_DE_LA_SECUNDARIA[opcio]] };
+    if (opcio === 'demografia') return { ...base, href: RUTA_DEMOGRAFIA };
+    return ambXarxa ? { ...base, expanded: xarxaOberta, controls: idXarxa } : { ...base, href: RUTA_POBLES };
   };
 
   return (
@@ -76,21 +81,18 @@ export default function SubnavigacioPoblesIGent({
           etiqueta={textos.ariaNav}
           valor={pindolaPrincipalDe(actiu, filtreActiu)}
           onCanvi={triaPrincipal}
-          opcions={OPCIONS_PRINCIPALS.map((pindola) => ({ valor: pindola, text: textos[pindola] }))}
+          opcions={OPCIONS_PRINCIPALS.map(opcioPrincipal)}
         />
       </nav>
       {ambTerritori ? (
         /* v1.2.28 · C4 · Gauntlet · «Xarxa de Pobles» és un desplegable (aria-expanded i aria-controls, també a
-           /poblacio, on abans deia aria-pressed="false" amb el panell obert); la premuda és la pàgina: Demografia. */
+           /poblacio, on abans deia aria-pressed="false" amb el panell obert); Demografia, un enllaç, és la pàgina actual de
+           /poblacio. */
         <PillToggle
           etiqueta={textos.ariaTerritori}
           valor={actiu === 'poblacio' ? 'demografia' : null}
           onCanvi={triaSecundaria}
-          opcions={OPCIONS_SECUNDARIES.map((opcio) => ({
-            valor: opcio,
-            text: textos[TEXT_DE_LA_SECUNDARIA[opcio]],
-            ...(opcio === 'xarxa' && ambXarxa ? { expanded: xarxaOberta, controls: idXarxa } : {})
-          }))}
+          opcions={OPCIONS_SECUNDARIES.map(opcioSecundaria)}
         />
       ) : null}
       {ambXarxa && xarxaOberta ? (

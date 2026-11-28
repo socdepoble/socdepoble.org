@@ -273,7 +273,9 @@ test('arbitratge CX-2 · un error del directori de persones no tomba /perfil: en
    Empreses · Entitats, sense emojis. Les quatre de persones i organitzacions filtren /perfil (?tipus=); tornar a prémer la
    premuda torna a «tots»; Pobles porta a /pobles. Al directori no hi ha barra secundària (Xarxa de Pobles · Demografia és
    de Pobles) ni cap píndola d'IA. */
-const pindolesDe = (grup) => within(grup).getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')]);
+/* Gauntlet C4 (P2 · semàntica de navegació) · Pobles canvia de pàgina: és un enllaç (aria-pressed null); les altres
+   quatre, commutadors del filtre. */
+const pindolesDe = (grup) => [...grup.querySelectorAll('.sdp-pindola__opcio')].map((b) => [b.textContent, b.getAttribute('aria-pressed')]);
 const TOTS_ELS_TITOLS = Object.freeze(['Oli de La Torre', 'Rentonar', 'Sóc de Poble', 'Ajuntament de Benilloba', 'Javi Llinares', 'Pepa Ferrer']);
 
 test('IDEA-404 · el directori porta el PillToggle de Pobles, Gent, Grups, Empreses i Entitats (sense emojis ni IA) i filtra per classe', async () => {
@@ -281,9 +283,9 @@ test('IDEA-404 · el directori porta el PillToggle de Pobles, Gent, Grups, Empre
   const subnav = screen.getByRole('navigation', { name: 'Directori de pobles i gent' });
   const grup = within(subnav).getByRole('group', { name: 'Directori de pobles i gent' });
   expect(grup.classList.contains('sdp-pindola')).toBe(true);
-  expect(within(subnav).queryAllByRole('link')).toEqual([]);
+  expect(within(subnav).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])).toEqual([['Pobles', '/pobles', null]]);
   expect(subnav.querySelector('[aria-hidden="true"]')).toBeNull();
-  expect(pindolesDe(grup)).toEqual([['Pobles', 'false'], ['Gent', 'false'], ['Grups', 'false'], ['Empreses', 'false'], ['Entitats', 'false']]);
+  expect(pindolesDe(grup)).toEqual([['Pobles', null], ['Gent', 'false'], ['Grups', 'false'], ['Empreses', 'false'], ['Entitats', 'false']]);
   expect(within(grup).queryByRole('button', { name: /\bIA\b/i })).toBeNull();
   expect(screen.queryByRole('group', { name: 'Territori i dades del poble' })).toBeNull();
   expect(screen.queryByRole('group', { name: 'Filtra el directori per tipus' })).toBeNull();
@@ -303,11 +305,10 @@ test('IDEA-404 · el directori porta el PillToggle de Pobles, Gent, Grups, Empre
   expect(titols(container)).toEqual(['Sóc de Poble', 'Ajuntament de Benilloba']);
   /* Tornar a prémer la premuda torna a «tots». */
   prem('Entitats');
-  expect(pindolesDe(grup).every(([, premut]) => premut === 'false')).toBe(true);
+  expect(pindolesDe(grup).every(([nom, premut]) => premut === (nom === 'Pobles' ? null : 'false'))).toBe(true);
   expect(titols(container)).toEqual(TOTS_ELS_TITOLS);
-  /* Pobles no filtra: porta a /pobles. */
-  prem('Pobles');
-  expect(m.navigate).toHaveBeenLastCalledWith('/pobles');
+  /* Pobles no filtra: és l'enllaç a /pobles. */
+  expect(within(grup).queryByRole('button', { name: 'Pobles' })).toBeNull();
 });
 
 test('IDEA-404 · el ?tipus= de la URL (també els fins i els àlies) filtra el directori i prem la píndola del seu tipus, o cap', async () => {

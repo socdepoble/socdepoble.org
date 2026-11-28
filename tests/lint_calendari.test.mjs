@@ -137,13 +137,13 @@ test('taxonomia: AgendaMur.jsx i AgendaSection.jsx no tenen cap importador; /cal
 /* Ordre del Mestre del 261118 (MarIA, arbre viu integrat a v1.2.9) · La pestanya del Mur es deia «Esdeveniments».
    v1.2.28 · C4 · IDEA-412 (ordre del Mestre, 261128_0013: «una sola paraula i una sola pàgina mestra: Calendari
    (/calendari)») · La píndola diu «Calendari» (section.mur.filter.events), conserva el valor intern 'events' i porta a
-   /calendari (rutaDelCalendariDesDelMur): ni «Agenda» ni «Esdeveniments» al Mur. */
+   /calendari (rutaDelCalendariDesDelMur): ni «Agenda» ni «Esdeveniments» al Mur.
+   Gauntlet (P2 · semàntica de navegació) · La píndola és un enllaç del PillToggle (href), no un commutador. */
 test('taxonomia: la píndola del Mur diu «Calendari», conserva el valor intern i porta a /calendari', () => {
   const mur = llig('src/sections/mur/MurSection.jsx');
-  assert.match(mur, /\{ valor: 'events', text: t\('section\.mur\.filter\.events', 'Calendari'\) \}/);
+  assert.match(mur, /\{ valor: 'events', text: t\('section\.mur\.filter\.events', 'Calendari'\), href: rutaDelCalendariDesDelMur\(searchParams\) \}/);
   assert.doesNotMatch(mur, /text: 'Agenda'/);
   assert.doesNotMatch(mur, /'Esdeveniments'\)/);
-  assert.match(mur, /if \(v === 'events'\) \{\s*navega\(rutaDelCalendariDesDelMur\(searchParams\)\);/);
 });
 
 /* Onada 6 (prompt 261009_0230, punt 1) · El Mur i /calendari munten el MATEIX

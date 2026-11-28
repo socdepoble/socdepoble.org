@@ -438,11 +438,6 @@ export default function MurSection() {
             etiqueta={txMur.filtresMurAria}
             valor={isMapOpen ? 'mapa' : filterType}
             onCanvi={(v) => {
-              /* v1.2.28 · C4 · IDEA-412 · «Calendari» no filtra el Mur: porta a la pàgina única /calendari. */
-              if (v === 'events') {
-                navega(rutaDelCalendariDesDelMur(searchParams));
-                return;
-              }
               const netejaCalendari = v !== 'events' && filterType === 'events' && PARAMS_DEL_CALENDARI.some((clau) => searchParams.has(clau))
                 ? Object.fromEntries(PARAMS_DEL_CALENDARI.map((clau) => [clau, null]))
                 : {};
@@ -467,12 +462,13 @@ export default function MurSection() {
               if (Object.keys(canvis).length > 0) setSearchParams(canvis);
             }}
             /* v1.2.28 · C4 · IDEA-412 (261128) · Deroga l'ordre del 261118 («Esdeveniments» per diferenciar-la del
-               Calendari complet): la píndola es diu «Calendari» i porta a /calendari (onCanvi, damunt). */
+               Calendari complet): la píndola es diu «Calendari» i porta a /calendari, no filtra el Mur.
+               Gauntlet (P2 · semàntica de navegació) · És un enllaç del mateix PillToggle (href), no un commutador. */
             opcions={[
               { valor: 'all', text: txMur.filtreMostrarTot },
               { valor: 'sdp', text: 'Sóc de Poble' },
               { valor: 'mercat', text: txMur.filtreMercat },
-              { valor: 'events', text: t('section.mur.filter.events', 'Calendari') },
+              { valor: 'events', text: t('section.mur.filter.events', 'Calendari'), href: rutaDelCalendariDesDelMur(searchParams) },
               { valor: 'mapa', text: txMur.filtreMapa },
             ]}
           />
