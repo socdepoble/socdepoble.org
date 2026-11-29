@@ -134,6 +134,59 @@ export function cosDeConnexioPerAlMur(origen) {
   return `<p>Compartit ${presentacio(origen, true)}.</p>${avis}`;
 }
 
+/* Converteix encapçalaments HTML h1..h6 d'anotacions privades a paràgrafs en negreta
+   en temps lineal O(N), evitant que subtítols privats entren a l'Índex lateral
+   (TableOfContentsDrawer) o dupliquen el títol principal de la pàgina. */
+function degradaEncapcalamentsAnotacio(html) {
+  let resultat = '';
+  let cursor = 0;
+  const text = String(html ?? '');
+  const minuscules = text.toLowerCase();
+  while (cursor < text.length) {
+    const inici = minuscules.indexOf('<h', cursor);
+    if (inici < 0) {
+      resultat += text.slice(cursor);
+      break;
+    }
+    const nivell = minuscules[inici + 2];
+    const seguent = minuscules[inici + 3] ?? '';
+    if (nivell >= '1' && nivell <= '6' && (seguent === '>' || /\s/.test(seguent))) {
+      const fiObertura = text.indexOf('>', inici + 3);
+      const tancament = `</h${nivell}>`;
+      const posTancament = fiObertura >= 0 ? minuscules.indexOf(tancament, fiObertura + 1) : -1;
+      if (fiObertura >= 0 && posTancament >= 0) {
+        resultat += text.slice(cursor, inici);
+        resultat += `<p><strong>${text.slice(fiObertura + 1, posTancament)}</strong></p>`;
+        cursor = posTancament + tancament.length;
+        continue;
+      }
+    }
+    resultat += text.slice(cursor, inici + 2);
+    cursor = inici + 2;
+  }
+  return resultat;
+}
+
+/** Extreu les anotacions pròpies escrites per l'usuari dins d'una connexió
+ * d'abans d'IDEA-455 (sense els paràgrafs fixos de sistema ni la línia
+ * inicial «Element connectat …»); torna '' si no n'hi ha cap. */
+export function anotacionsPropiesDeConnexio(html) {
+  let cos = senseParagrafsPrivats(html);
+  const first = /^\s*<p(?:\s[^>]*)?>/i.exec(cos);
+  if (first) {
+    const end = cos.toLowerCase().indexOf('</p>', first[0].length);
+    if (end >= 0 && /^Element connectat\s/i.test(llevaEtiquetes(cos.slice(first[0].length, end)).trim())) {
+      cos = cos.slice(end + 4);
+    }
+  }
+  const net = cos.trim();
+  if (!net) return '';
+  if (llevaEtiquetes(net).trim() || /<(?:img|hr|figure|video|audio|table)\b/i.test(net)) {
+    return degradaEncapcalamentsAnotacio(net);
+  }
+  return '';
+}
+
 /** Cos públic d’una connexió: conserva la prosa escrita i l’enllaç a
  * l’original. Cap nom desat a origen.autorNom es torna a afegir d’ofici. */
 export function cosDeConnexioEditadaPerAlMur(html, origen) {
@@ -143,7 +196,9 @@ export function cosDeConnexioEditadaPerAlMur(html, origen) {
   const first = /^\s*<p(?:\s[^>]*)?>/i.exec(cos);
   if (first) {
     const end = cos.toLowerCase().indexOf('</p>', first[0].length);
-    if (end >= 0 && /^Element connectat\s/i.test(llevaEtiquetes(cos.slice(first[0].length,end)).trim())) cos = cos.slice(end+4);
+    if (end >= 0 && /^Element connectat\s/i.test(llevaEtiquetes(cos.slice(first[0].length, end)).trim())) {
+      cos = cos.slice(end + 4);
+    }
   }
   const ruta = rutaSegura(origen);
   if (ruta && hrefsDe(cos).includes(ruta) && !OBJECTES_PERFIL.has(origen?.objecte)) return cos;

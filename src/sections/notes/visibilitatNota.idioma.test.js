@@ -123,7 +123,7 @@ describe('textosDeNota · «Qui pot vore esta nota?»', () => {
     expect(textosDeNota({ connexio: true, t: EU })).toEqual({
       titol: 'Nork ikus dezake eduki hau?',
       // Gauntlet R22 (notes-06) · jatorria eta esteka, ez egilea (el Mur no cita el nom de qui signa l'original).
-      descripcio: 'Besteren edukia da: zure oharretan irakurri eta karpetaz alda dezakezu, eta zure kopia gisa edita dezakezu; partekatzeak zure Hormara eramaten du, jatorria eta esteka aipatuz.',
+      descripcio: 'Besteren edukia da: zure irakurgailuan irakurri eta karpetaz alda dezakezu, edo zirriborro propio bat sor dezakezu iturria aipatuz; partekatzeak zure Hormara eramaten du, jatorria eta esteka aipatuz.',
       llegenda: 'Edukiaren ikusgarritasuna',
       publica: {
         etiqueta: 'Zure Horman partekatua',
@@ -335,7 +335,7 @@ describe('ConnexioDetall · el selector i el rebuig per les normes en la llengua
     mocks.notes = { ...mocks.notes, potRetirarDelMur: true };
     render(createElement(ConnexioDetall, { nota: { ...NOTA, isPublished: true } }));
     expect(mocks.selector.bloqueig).toEqual({
-      opcio: 'privada', motiu: 'It cannot be removed from this reader: open the content in the editor of your Notebook to remove it from the Wall. Here you can only update it.'
+      opcio: 'privada', motiu: 'From this dialog you can only update it. To remove the shared post from the Wall, use “Delete” in the bottom bar of this reader.'
     });
     expect(mocks.selector.bloqueig.motiu).not.toBe(EN_PUBLICADA);
   });

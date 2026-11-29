@@ -248,7 +248,8 @@ export const CENS_IMATGES = Object.freeze([
   /* Pla 261022_1645 · L'original canònic és el .png (ordre del Mestre); el .jpg duplicat ja no és a public/. */
   e('/assets/uploads/brain/ibanez_pedra_seca_design_1780873465211.png', 'Pedra Seca a l’estil Ibáñez', 'contingut', 'ia'),
   e('/assets/uploads/brain/llibre_anima_cover_1776032370908.png', 'Portada del llibre de l’ànima', 'contingut', 'ia'),
-  e('/assets/uploads/brain/mac_mini_m4_1787721966622.jpg', 'Mac Mini M4', 'contingut', 'foto'),
+  /* v1.2.29 · Verificat manifest C2PA JUMBF (Google Generative AI + SynthID): és generada per IA, no foto humana. */
+  e('/assets/uploads/brain/mac_mini_m4_1787721966622.jpg', 'Mac Mini M4', 'contingut', 'ia'),
   e('/assets/uploads/brain/media__1775376768839.webp', 'Infografia de Sóc de Poble', 'contingut', 'ia'),
   e('/assets/uploads/brain/media__1775516493101.webp', 'Les IA i el CSS', 'contingut', 'ia'),
   e('/assets/uploads/brain/nano-banana_arxiver_1774284589999.webp', 'La Nano Banana arxivera', 'contingut', 'ia'),

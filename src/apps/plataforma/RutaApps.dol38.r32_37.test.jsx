@@ -27,8 +27,8 @@ afterEach(() => {
 
 describe('Onada R32.37 · DOL-38 · àlies canònics de Calendari Agrícola i Banc de Llavors', () => {
   test.each([
-    ['/app/calendari-agricola', '/page/banc-de-llavors?llibre=calendari'],
-    ['/app/calendari-agricola/inici', '/page/banc-de-llavors?llibre=calendari'],
+    ['/app/calendari-agricola', '/page/calendari-agricola'],
+    ['/app/calendari-agricola/inici', '/page/calendari-agricola'],
     ['/app/banc-de-llavors', '/page/banc-de-llavors'],
     ['/app/llavors', '/page/banc-de-llavors']
   ])('%s redirigix amb replace cap a %s sense engreixar l’historial', async (origen, destiEsperat) => {

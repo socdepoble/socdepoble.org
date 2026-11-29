@@ -113,7 +113,7 @@ test('la llista agrupada: quatre grups i, en cada un, la portada, les carpetes i
   const disseny = files('Disseny');
   expect(disseny[0]).toBe(PAGE_COPY.disseny.title);
   expect(disseny.slice(1, 1 + CATALOG_CATEGORIES.length)).toEqual(CATALOG_CATEGORIES.map((categoria) => categoria.label));
-  expect(disseny.filter((titol) => titol === 'Emojis XL')).toHaveLength(2);
+  expect(disseny.filter((titol) => titol === 'Emojis XL')).toHaveLength(1);
   /* Les pàgines del sistema i les de text de la navegació, amb el seu PAGE_COPY. */
   expect(files('Pàgines de Sóc de Poble')).toEqual(PAGINES.map((clau) => PAGE_COPY[clau].title));
 
@@ -130,10 +130,9 @@ test('la llista agrupada: quatre grups i, en cada un, la portada, les carpetes i
   const hort = fila('Notes personals', 'Hort');
   expect(glif(hort).querySelector('svg').getAttribute('aria-hidden')).toBe('true');
   expect(hort.querySelector('.sdp-xat-fila__previa').textContent).toBe('Carpeta de Mur');
-  /* Disseny: la família i l'espècimen Emojis XL porten 🌻; la carpeta diu quants n'hi ha. */
-  const [familia, especimen] = [fila('Disseny', 'Emojis XL'), fila('Disseny', 'Emojis XL', 1)];
-  expect([glif(familia).textContent, glif(especimen).textContent]).toEqual(['🌻', '🌻']);
-  expect(familia.querySelector('.sdp-xat-fila__previa').textContent).toBe('Carpeta · 1 espècimen');
+  /* Disseny: l'espècimen Emojis XL (dins Fonaments, IDEA-450) porta 🌻. */
+  const especimen = fila('Disseny', 'Emojis XL');
+  expect(glif(especimen).textContent).toBe('🌻');
   /* La Wiki: el glif de la Wiki (iconesWiki.js). Ordre del Mestre (pla
      261007_0012, §0.7) · la portada (📖) i cada carpeta (Maquinària de la
      IAIA, 🎛️; SER, 🌱) porten el seu emoji, el que pinta l'arbre, i cap

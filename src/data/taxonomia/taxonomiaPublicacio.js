@@ -133,7 +133,7 @@ export function etiquetaSegonsContext(nom, context = '') {
 
 /** Decisions humanes 1..49: els pendents continuen pendents, sense promoció automàtica. */
 const triatge = [
- ['Associacionisme','pendent',null], ['Activitats','comuna','Activitats'], ['Ajuntament de La Torre','entitat','Ajuntament de La Torre'], ['Aplec pel Territori','entitat','Aplec pel Territori'],
+ ['Associacionisme','pendent',null], ['Activitats','comuna','Activitats'], ['Ajuntament de La Torre','retirada',null], ['Aplec pel Territori','entitat','Aplec pel Territori'],
  ['Arbres Monumentals','comuna','Arbres'], ['Bioconstrucció','comuna','Bioconstrucció'], ['Brull Viu','local','Brull Viu'], ['Camí de Santiago','comuna','Camí de Sant Jaume'], ['Cims per la llengua','local','Cims per la llengua'],
  ["Coordinadora d'Estudis Eòlics del Comtat",'entitat',"Coordinadora d'Estudis Eòlics del Comtat"], ['Desenvolupament Sostenible','comuna','Desenvolupament Sostenible'], ['Documentació','comuna','Documentació'], ['El Camí','pendent',null],
  ['El Carreró Centre Cultural i Tecnològic','local','El Carreró'], ["El Planet Centre Rural d'Experimentació",'local','El Planet'], ['El Rentonar','entitat','El Rentonar'], ['Esports','comuna','Esports'], ['Rutes','comuna','Rutes'], ['Fadrins','local','Fadrins'], ['Festes dels Pobles','comuna','Festes'],

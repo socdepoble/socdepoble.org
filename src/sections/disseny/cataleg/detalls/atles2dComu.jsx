@@ -12,6 +12,7 @@
  */
 import { useRef } from 'react';
 import { Link } from '../../../../app/contexts/RouterContext.jsx';
+import { useUIStateOpcional } from '../../../../app/contexts/UIContext.jsx';
 import { Insignia } from '../../../../components/PedraSeca/index.js';
 import { normalizeSearchText } from '../../../../config/contentHelpers.js';
 import { useFullDiferit } from '../../../../config/fullDiferit.js';
@@ -263,6 +264,91 @@ export function Xifra({ n, t, d }) {
 export const IDS_PAGINES_ATLES = Object.freeze([
   'atles-2d-presentacio', 'atles-2d-poble-virtual', 'atles-2d-xarxes-mon', 'atles-2d-mapa-entitats', 'atles-2d-motor-estudis'
 ]);
+export const IDIOMES_ATLES = Object.freeze(['ca', 'es', 'en', 'eu', 'gl']);
+
+export function codiIdiomaAtles(language = 'ca') {
+  const base = String(language || 'ca').toLowerCase().split('-')[0];
+  return IDIOMES_ATLES.includes(base) ? base : 'ca';
+}
+
+export function useIdiomaAtles() {
+  const estatUi = useUIStateOpcional();
+  return codiIdiomaAtles(estatUi?.language || 'ca');
+}
+
+export function evolucioPositivaPerIdioma(language = 'ca', atles = ATLES) {
+  const bloc = atles?.evolucio_positiva;
+  if (!bloc?.idiomes) return null;
+  const codi = codiIdiomaAtles(language);
+  return {
+    codi,
+    meta: bloc,
+    textos: bloc.idiomes[codi] || bloc.idiomes.ca,
+  };
+}
+
+/**
+ * IDEA-451 (v1.2.29) · Secció serena en les 5 llengües amb el registre viu de millores positives
+ * aconseguides gràcies a l'Atles 2D (48 sondes CDP + 7 escoles del Node 0), sense quadres ni icones d'alarma.
+ */
+export function BlocEvolucioPositiva({ idPrefix = 'atles-evolucio', compacte = false, idiomaForcat = null }) {
+  const idiomaContext = useIdiomaAtles();
+  const resolt = evolucioPositivaPerIdioma(idiomaForcat || idiomaContext);
+  if (!resolt?.textos) return null;
+  const { codi, textos } = resolt;
+  const milloresVisibles = compacte ? (textos.millores || []).slice(0, 4) : (textos.millores || []);
+
+  return (
+    <section className="sdp-atles__bloc" lang={codi} data-testid={`${idPrefix}-seccio`}>
+      <h3 id={idPrefix}>{textos.titol}</h3>
+      <p>{textos.resum}</p>
+      <p className="sdp-atles__suau">{textos.metode}</p>
+      <ul className="sdp-atles__xifres" aria-label={textos.titol}>
+        {(textos.xifres || []).map(({ id, n, t, d }) => (
+          <Xifra key={id} n={n} t={t} d={d} />
+        ))}
+      </ul>
+      <p className="sdp-atles__etiqueta">{textos.titol_millores}</p>
+      <ul className="sdp-atles__graella sdp-atles__graella--ampla">
+        {milloresVisibles.map((item) => (
+          <li key={item.id} className="sdp-atles__fitxa">
+            <div className="sdp-atles__cap">
+              <span className="sdp-atles__id">{item.id}</span>
+              <PindolaEstat estat="resolt" />
+            </div>
+            <h4>{item.titol}</h4>
+            <dl className="sdp-atles__dl">
+              <div><dt>{textos.etiqueta_abans}</dt><dd>{item.abans}</dd></div>
+              <div><dt>{textos.etiqueta_ara}</dt><dd>{item.ara}</dd></div>
+              <div><dt>{textos.etiqueta_ruta}</dt><dd className="sdp-atles__mono">{item.superficie}</dd></div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      {compacte ? (
+        <p className="sdp-atles__suau">
+          <Link to={rutaEspecimen('atles-2d-poble-virtual')}>{textos.enllac_detall}</Link>
+        </p>
+      ) : (
+        <>
+          <p className="sdp-atles__etiqueta">{textos.titol_reptes}</p>
+          <ul className="sdp-atles__graella sdp-atles__graella--ampla">
+            {(textos.reptes_nous || []).map((obs) => (
+              <li key={obs.id} className="sdp-atles__fitxa">
+                <div className="sdp-atles__cap">
+                  <span className="sdp-atles__id">{obs.id}</span>
+                  <span className="sdp-atles__mono">{obs.superficie}</span>
+                </div>
+                <h4>{obs.titol}</h4>
+                <p>{obs.detall}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
 export const paginaAtles = (id) => CATALOG_ITEMS.find((item) => item.id === id) || null;
 
 /** La targeta que porta a una pàgina de l'Atles (un enllaç de veres: obrir en una pestanya nova funciona). */

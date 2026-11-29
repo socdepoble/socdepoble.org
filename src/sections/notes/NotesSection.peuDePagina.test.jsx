@@ -75,7 +75,7 @@ test('Bloc 3.9 · l’entrada nua de /notes (la primera carpeta, Mur): cap secci
 test('Bloc 3.9 · d’una carpeta sense secció a Mercat: el detall continua sense secció', () => {
   munta('/notes?carpeta=f-notes&nota=a1');
   expect(detall().dataset.seccio).toBe('cap');
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Mercat' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Mercat(?:\s|$)/ }));
   expect(detall().textContent).toBe('m1');
   expect(detall().dataset.seccio).toBe('cap');
 });

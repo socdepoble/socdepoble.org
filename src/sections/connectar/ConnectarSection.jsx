@@ -14,9 +14,10 @@
  *     mode RESOLT (normalizeBackendConfig), un Bloc que ha fallat en carregar
  *     ho diu amb «Torna-ho a provar» (mai «Obrint el teu Bloc…» per sempre) i,
  *     mentre la font de l'original carrega, no es connecta.
- *   · D4 (excepció del Mestre, 260930; desfà T54) · Al MAS la connexió és una
- *     còpia editable (NotesDetail l'obri amb NotesEditor): es desen també el
- *     subtítol i l'entradeta de l'original resolt. «Tot el poble» es desa com
+ *   · IDEA-455 (v1.2.29) · Al Bloc la connexió es guarda com a marcador de
+ *     lectura (NotesDetail l'obri en vista Lector RSS amb ConnexioDetall, sense
+ *     forçar cap editor sobre l'obra d'altri); es desen el subtítol i l'entradeta
+ *     per a la reserva. «Tot el poble» es desa com
  *     a tria i el resum el deixa com a pas pendent: no ix sola. Si l'original
  *     porta els drets reservats («©»), ho diu una Alerta abans de connectar.
  *   · T54 · La mini-card resol la foto en local (detail/elementDeSeccio.js)
@@ -101,11 +102,11 @@
  *     El contingut de FORA no canvia de
  *     .sdp-connectar cap avall (la guarda de Notes, PrevisualitzacioExtern).
  */
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useNavigate, useSearchParams } from '../../app/contexts/RouterContext';
-import { Check, Globe, Layers, NotebookPen, X } from 'lucide-react';
+import { BookOpen, Check, Globe, Layers, NotebookPen, X } from 'lucide-react';
 import { useToast } from '@/components/universal/NotificationContext.jsx';
-import { useUIActions } from '../../app/contexts/UIContext';
+import { useUIActions, useUIStateOpcional } from '../../app/contexts/UIContext';
 import { encapcalamentDeTargeta } from '../../components/universal/editorial.js';
 import { useSession } from '../../app/contexts/SessionContext';
 import { useIdentitat } from '../../app/contexts/IdentitatContext.jsx';
@@ -113,9 +114,13 @@ import { useNotesData } from '../notes/NotesDataContext';
 import { useXat } from '../xat/XatContext.jsx';
 import { CARPETA_CONNECTATS, NOM_CARPETA_CONNECTATS, carpetesDelBloc, iconaDeCarpeta, nomDeCarpeta } from '../notes/carpetes.js';
 import { useCarpetesDelBlocVisibles } from '../../components/universal/classificacio/migracioCarpetesLocals.js';
-import { autorDe, esRutaInterna, getSectionItemPath, objecteDe, objecteDePerfil, tipusDeSeccio, TIPUS_OBJECTE } from '../../config/navigation.js';
+import { autorDe, esRutaInterna, getSectionItemPath, objecteDe, objecteDePagina, objecteDePerfil, rutaXatDePagina, tipusDeSeccio, TIPUS_OBJECTE } from '../../config/navigation.js';
 import { rutaDEntrada } from '../../config/rutaEntrada.js';
-import { CLAUS_FUNDACIONALS, ENTITATS_SEED, IAIA_ID, PERSONA_PILOT, aliesDeLActor, esComptePersonaPilot } from '../../data/identitatsSeed.js';
+import { CLAUS_FUNDACIONALS, ENTITATS_SEED, IAIA_ID, PERSONA_PILOT, aliesDeLActor, autoriaSeed, esComptePersonaPilot } from '../../data/identitatsSeed.js';
+import { filtraMembresDelPadro } from '../../data/filtrePadro.js';
+import { resolveAsset } from '../../config/assetResolver.js';
+import { esFontImatgePropia } from '../../utils/sanitize.js';
+import { objecteDelPobleXat } from '../pobles/xatDelPoble.js';
 import { normalizeBackendConfig } from '../../config/backendConfig.js';
 import { esBackendInabastable } from '../../data/errorsBackend.js';
 import { UniversalPage } from '../../components/universal/UniversalPage';
@@ -126,7 +131,9 @@ import { useXatSocDePoble } from '../../components/PedraSeca/hooks/xatSocDePoble
 import { netejaDrets, normalitzaAbast, teDretsReservats } from '../../data/origenNota.js';
 import { useOriginalDeConnexio } from '../detail/elementDeSeccio.js';
 import { useCoreContent } from '../../app/contexts/CoreContentContext.jsx';
-import { categoriesBase } from '../../data/personalitzacio.js';
+import { categoriesBase, etiquetesBase } from '../../data/personalitzacio.js';
+import { afigCategoriaUsuari, afigEtiquetaUsuari, useFontUnicaTaxonomia } from '../../data/taxonomia/fontUnicaTaxonomia.js';
+import { carpetesAmagadesDe, subscriuCarpetesVisibles } from '../../components/universal/workspace/carpetesVisibles.js';
 import { contingutExternDeParams, notaDeContingutExtern } from './contingutExtern.js';
 import {
   LIMIT_GRUPS, LIMIT_PERSONES, estatDelXat, etiquetaObjecte, grupsDeXat, missatgeDeConnexio,
@@ -134,6 +141,11 @@ import {
 } from './abastConnexio.js';
 /* El cos que es desa a la nota: mòdul pur de connexions, el mateix que llig el lector del MAS. */
 import { aHtml, contingutDeLaConnexio } from '../notes/connexions.js';
+import { textosLectorRss5L, trobaConnexioGuardada } from '../notes/PanellLectorConnexioRss.jsx';
+import { semblaHtml } from '../detail/detailHelpers.jsx';
+import { esSeccioDelMur } from '../detail/detailSectionMeta.jsx';
+import { sanitizeHtml } from '../../utils/sanitize.js';
+import { resolRecursosDeHtml } from '../../config/assetResolver.js';
 /* D4 · l'avís dels drets reservats, el mateix de l'editor i del selector de visibilitat. */
 import { PARELL_TEXT_DRETS, PARELL_TITOL_DRETS } from '../notes/visibilitatNota.js';
 import { useAplicaAbast } from './useAplicaAbast.js';
@@ -156,20 +168,32 @@ import { BlocIncloureEnEntitat } from './organitzacio/BlocIncloureEnEntitat.jsx'
 import { teMembresOrganitzacio } from './organitzacio/useIncloureEnEntitat.js';
 import { adoptaFullDiferit } from '../../config/fullDiferit.js';
 import cssDiferitConnectar from '../../css/diferit-connectar.css?inline';
+import cssLectorRss from '../../css/diferit-lector-connexio-rss.css?inline';
 const adoptaEstilsDiferits = (el) => { adoptaFullDiferit(el, 'connectar', cssDiferitConnectar); };
+const adoptaEstilsLectorRss = (el) => { if (el) adoptaFullDiferit(el, 'lector-connexio-rss', cssLectorRss); };
 
-/* P1-22 · Parells [clau, reserva]: l'etiqueta es desa en la llengua de qui connecta. */
-const SUGGESTED_TAGS = Object.freeze([
-  Object.freeze(['section.connectar.suggerida.historia', 'Història local']),
-  Object.freeze(['section.connectar.suggerida.interessant', 'Interessant']),
-  Object.freeze(['section.connectar.suggerida.patrimoni', 'Patrimoni']),
-  Object.freeze(['section.connectar.suggerida.gent', 'Gent del Poble']),
-  Object.freeze(['section.connectar.suggerida.debat', 'Debat'])
-]);
-/* Les mateixes categories de sèrie que el Bloc (NotesSection): Onada 11
-   (261010; prompt 261010_1730, tasca 2) · la còpia local s'ha unificat amb
-   classificacioBloc.js i, dins del component, passa per categoriesBase amb la
-   taxonomia del poble (sense personalització, la mateixa llista). */
+function useIdiomaConnectarOpcional() {
+  try {
+    return useUIStateOpcional()?.language || '';
+  } catch {
+    return '';
+  }
+}
+
+function idiomaDeTraductor(t, idiomaExplicit = '') {
+  if (idiomaExplicit) return idiomaExplicit;
+  if (typeof t === 'function') {
+    const pobleNoIndicat = t('editorial.pobleNoIndicat', 'Poble no indicat');
+    if (pobleNoIndicat === 'Pueblo no indicado') return 'es';
+    if (pobleNoIndicat === 'Town not stated') return 'en';
+    if (pobleNoIndicat === 'Herria adierazi gabe') return 'eu';
+    if (pobleNoIndicat === 'Pobo non indicado') return 'gl';
+  }
+  return 'ca';
+}
+
+/* IDEA-454 (v1.2.29) · Retirades les SUGGESTED_TAGS desconectades: /connectar i /notes
+   beuen d'una sola Font Única Taxonòmica Reactiva (fontUnicaTaxonomia.js). */
 const TIPUS_DE_PERFIL = new Set(['persona', 'entitat', 'grup', 'ia']);
 /* PS-11 (auditoria Pedra Seca 261025) · L'identificador de reserva d'un element
    que arriba sense títol ni item_id: l'itemId i el títol que la nota recorda,
@@ -262,10 +286,10 @@ function avisDelBlocFallat({ error, onReintenta, t }) {
  * D4 (ordre del Mestre, 260930) · Els drets són els de l'element original
  * resolt (item.copyright, nets): mai de l'URL ni el text de sèrie que la
  * pàgina de detall pinta quan l'element no en porta. */
-export function origenAmbOriginal(origen, targeta, item = null) {
+export function origenAmbOriginal(origen, targeta, item = null, page = null) {
   if (!targeta) return origen;
   const autor = autorDe(item);
-  const drets = netejaDrets(item?.copyright);
+  const drets = netejaDrets((item ?? page)?.copyright);
   return {
     ...origen,
     titol: targeta.titol || origen.titol,
@@ -274,6 +298,24 @@ export function origenAmbOriginal(origen, targeta, item = null) {
     autorTipus: autor?.tipus || '',
     ...(drets ? { drets } : {})
   };
+}
+
+function htmlPreviLecturaDe(itemOriginal, pageOriginal, targetaOriginal) {
+  const brut = String(
+    pageOriginal?.html
+      || itemOriginal?.content
+      || itemOriginal?.description
+      || itemOriginal?.summary
+      || targetaOriginal?.entradilla
+      || ''
+  ).trim();
+  if (!brut) return '';
+  const comHtml = semblaHtml(brut)
+    ? brut
+    : `<p>${aHtml(brut).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br />')}</p>`;
+  return resolRecursosDeHtml(comHtml)
+    .replace(/<h[1-6]\b[^>]*>/gi, '<p class="sdp-lector-rss__encapcalament-vista"><strong>')
+    .replace(/<\/h[1-6]\s*>/gi, '</strong></p>');
 }
 
 /* IDEA-22 (pla 261025_0045, T5) · El valor de la píndola de la persona: cap id d'organització. */
@@ -492,10 +534,10 @@ function ConnectarElementIntern() {
      sectionId + item_id sobre les dades dels proveïdors, mai des de l'URL.
      T71 · també les pàgines de text (paginaDeText.js), i quan l'original es
      resol en manen el títol i l'autor. */
-  const { targeta: original, item: itemOriginal, estat: estatOriginal } = useOriginalDeConnexio(origenDeLURL);
+  const { targeta: original, item: itemOriginal, page: pageOriginal, estat: estatOriginal } = useOriginalDeConnexio(origenDeLURL);
   const origen = useMemo(
-    () => origenAmbOriginal(origenDeLURL, original, itemOriginal),
-    [origenDeLURL, original, itemOriginal]
+    () => origenAmbOriginal(origenDeLURL, original, itemOriginal, pageOriginal),
+    [origenDeLURL, original, itemOriginal, pageOriginal]
   );
   const contextTitle = origen.titol;
   /* PS-11 · Sense títol a l'URL ni original resolt, la targeta no ensenya
@@ -504,10 +546,24 @@ function ConnectarElementIntern() {
     ? t('section.connectar.senseTitol', 'Element sense títol') : contextTitle;
   const imatgeOriginal = original?.imatge || '';
   const autorVisible = original ? original.autor.nom : origen.autorNom;
+  const autoriaDeLlavor = useMemo(() => autoriaSeed(itemOriginal), [itemOriginal]);
+  const avatarRentonarReserva = autoriaDeLlavor?.nom === 'Rentonar'
+    ? '/assets/uploads/grup/el-rentonar/avatars/logo-rentonar-socdepoble-1600-c.webp'
+    : '';
+  const avatarBrut = original?.autor?.avatar
+    || itemOriginal?.author_avatar_url
+    || itemOriginal?.avatar_url
+    || autoriaDeLlavor?.avatar
+    || avatarRentonarReserva
+    || '';
+  const avatarOriginal = avatarBrut && esFontImatgePropia(avatarBrut) && esFontImatgePropia(resolveAsset(avatarBrut))
+    ? resolveAsset(avatarBrut)
+    : undefined;
+  const pobleOriginal = original?.autor?.poble || undefined;
 
   const { currentUser } = useSession();
   const { actor, identitats } = useIdentitat();
-  const { noteFolders, notes, scopeKey, creaNota, canCreate, config, status: estatBloc, error: errorBloc, refresh: recarregaBloc } = useNotesData();
+  const { noteFolders, notes, scopeKey, creaNota, canCreate, config, status: estatBloc, error: errorBloc, refresh: recarregaBloc, resolveNote } = useNotesData();
   const { chatThreads, cercaMembres, status: statusXat, avis: avisXat } = useXat();
   const { aplica } = useAplicaAbast();
 
@@ -643,19 +699,70 @@ function ConnectarElementIntern() {
   const [resum, setResum] = useState(null);
   const resumRef = useRef(null);
 
-  /* Onada R30 · PF-01 (àrbitre) · Les carpetes del Bloc sense la rèplica remota d'una carpeta
-     local migrada (el mateix filtre que la columna de Notes): cap opció nova a «On arriba», i
-     cap connexió no la partix en dues «Festes» al Bloc d'este dispositiu. */
+  /* IDEA-454 (v1.2.29) · ON ARRIBA, Categories i Etiquetes beuen de la Font Única Taxonòmica
+     i de les carpetes visibles del Bloc (respectant la roda dentada ⚙️ de /notes). */
   const carpetesVisibles = useCarpetesDelBlocVisibles(noteFolders, notes, scopeKey);
-  const displayFolders = carpetesDelBloc(carpetesVisibles);
-  /* Onada 11 · Les categories de sèrie, ampliades per la taxonomia del poble si n'hi ha. */
+  const amagadesNotes = useSyncExternalStore(
+    subscriuCarpetesVisibles,
+    () => carpetesAmagadesDe('notes'),
+    () => carpetesAmagadesDe('notes')
+  );
+  const displayFolders = useMemo(() => {
+    const totes = carpetesDelBloc(carpetesVisibles);
+    const filtrades = totes.filter((f) => amagadesNotes?.[f.id] !== false);
+    return filtrades.length > 0 ? filtrades : totes;
+  }, [carpetesVisibles, amagadesNotes]);
+  if (displayFolders.length > 0 && !displayFolders.some((f) => f.id === selectedFolder)) {
+    setSelectedFolder(displayFolders[0].id);
+  }
   const { personalitzacio } = useCoreContent();
-  const categoriesDeSerie = categoriesBase(personalitzacio?.taxonomia?.payload);
-  const categoriesDisponibles = useMemo(() => {
-    const totes = new Set(categoriesDeSerie);
-    for (const nota of notes || []) for (const categoria of nota?.categories || []) if (categoria) totes.add(String(categoria));
-    return [...totes].sort((a, b) => a.localeCompare(b));
-  }, [notes, categoriesDeSerie]);
+  const payloadTaxonomiaPoble = personalitzacio?.taxonomia?.payload;
+  const categoriesDeSerie = categoriesBase(payloadTaxonomiaPoble);
+  const etiquetesDeSerie = etiquetesBase(payloadTaxonomiaPoble);
+  const uiActionsConnectar = useUIActions();
+  const idiomaOpcional = useIdiomaConnectarOpcional();
+  const idiomaConnectar = idiomaDeTraductor(t, uiActionsConnectar?.language || idiomaOpcional);
+  const fontTaxonomia = useFontUnicaTaxonomia(scopeKey, {
+    idioma: idiomaConnectar,
+    categoriesPoble: categoriesDeSerie,
+    etiquetesPoble: etiquetesDeSerie,
+    notes,
+  });
+  const categoriesDisponibles = fontTaxonomia.totesCategories;
+  const txLectorRss = textosLectorRss5L(idiomaConnectar);
+  const connexioJaGuardada = useMemo(
+    () => (!social && !esPerfil ? trobaConnexioGuardada(notes, origen) : null),
+    [social, esPerfil, notes, origen]
+  );
+  const resoltesRemotRef = useRef(new Set());
+  useEffect(() => {
+    if (social || esPerfil || connexioJaGuardada || typeof resolveNote !== 'function' || !Array.isArray(notes)) {
+      return;
+    }
+    const candidates = notes
+      .filter((n) => n && n.id && n.contentLoaded === false && n.origen === undefined && !n.trashed && !n.deletedAt)
+      .sort((a, b) => (a.folderId === CARPETA_CONNECTATS ? -1 : 1) - (b.folderId === CARPETA_CONNECTATS ? -1 : 1))
+      .slice(0, 15);
+    for (const cand of candidates) {
+      const clauCand = `${scopeKey || ''}:${String(cand.id)}`;
+      if (resoltesRemotRef.current.has(clauCand)) continue;
+      resoltesRemotRef.current.add(clauCand);
+      Promise.resolve(resolveNote(cand.id)).catch(() => {});
+    }
+  }, [social, esPerfil, connexioJaGuardada, notes, resolveNote, scopeKey]);
+
+  const clauElementVista = `${origen.sectionId}|${origen.itemId}|${origen.ruta}`;
+  const [estatVistaRapida, setEstatVistaRapida] = useState({ clau: clauElementVista, oberta: false });
+  if (estatVistaRapida.clau !== clauElementVista) {
+    setEstatVistaRapida({ clau: clauElementVista, oberta: false });
+  }
+  const lecturaRapidaOberta = estatVistaRapida.oberta;
+  const htmlPreviLecturaRapida = useMemo(
+    () => (!social && !esPerfil ? htmlPreviLecturaDe(itemOriginal, pageOriginal, original) : ''),
+    [social, esPerfil, itemOriginal, pageOriginal, original]
+  );
+  const opcionsSanejamentLectura = esSeccioDelMur(origen.sectionId) ? { imatgesPropies: true } : undefined;
+  const teCosLecturaRapida = Boolean(htmlPreviLecturaRapida);
 
   /* El padró del poble només es consulta mentre «Persones concretes» és la
      tria, amb un xicotet retard mentre s'escriu (com el xat). */
@@ -666,7 +773,7 @@ function ConnectarElementIntern() {
       setPadro((previ) => ({ ...previ, estat: 'carregant', error: null }));
       Promise.resolve()
         .then(() => cercaMembres(cerca.trim() || null))
-        .then((llista) => { if (viu) setPadro({ estat: 'llest', membres: Array.isArray(llista) ? llista : [], error: null }); })
+        .then((llista) => { if (viu) setPadro({ estat: 'llest', membres: filtraMembresDelPadro(llista), error: null }); })
         /* P1-22 · Sense missatge, el text de reserva es tria en pintar (t): l'efecte no depén de la llengua. */
         .catch((e) => { if (viu) setPadro({ estat: 'error', membres: [], error: e?.message || '' }); });
     }, cerca ? 250 : 0);
@@ -724,15 +831,21 @@ function ConnectarElementIntern() {
   /* T43 (ordre del Mestre, 260928) · Només es buida el camp quan l'etiqueta
      ve d'ell: triar una suggerida no esborra el que s'estava escrivint. */
   const addTag = (tag, { buidaCamp = true } = {}) => {
-    setCustomTags((actuals) => ambValor(actuals, tag));
-    if (buidaCamp) setTagInput('');
+    const net = String(tag || '').trim();
+    if (!net) return;
+    setCustomTags((actuals) => ambValor(actuals, net));
+    if (buidaCamp) {
+      afigEtiquetaUsuari(scopeKey, net);
+      setTagInput('');
+    }
   };
   const removeTag = (tag) => {
     setFocusDesti({ llista: 'etiquetes', index: customTags.indexOf(tag) });
     setCustomTags((actuals) => actuals.filter((x) => x !== tag));
   };
-  const etiquetesSuggerides = useMemo(() => SUGGESTED_TAGS.map(([clau, reserva]) => t(clau, reserva)), [t]);
-  const suggerides = etiquetesSuggerides.filter((tag) => !customTags.includes(tag));
+  const etiquetesSuggerides = fontTaxonomia.totesEtiquetes;
+  const categoriesVisiblesSet = new Set([...categoriesDisponibles, ...categories]);
+  const suggerides = etiquetesSuggerides.filter((tag) => !customTags.includes(tag) && !categoriesVisiblesSet.has(tag));
   /* La suggerida ix de la seua llista: el focus va a la següent o, si era
      l'última, a la píndola nova (va al final de les triades). */
   const triaSuggerida = (tag) => {
@@ -742,7 +855,13 @@ function ConnectarElementIntern() {
   const commutaCategoria = (categoria) => setCategories((actuals) => (
     actuals.includes(categoria) ? actuals.filter((c) => c !== categoria) : [...actuals, categoria]
   ));
-  const addCategoria = (categoria) => { setCategories((actuals) => ambValor(actuals, categoria)); setCategoriaInput(''); };
+  const addCategoria = (categoria) => {
+    const net = String(categoria || '').trim();
+    if (!net) return;
+    afigCategoriaUsuari(scopeKey, net);
+    setCategories((actuals) => ambValor(actuals, net));
+    setCategoriaInput('');
+  };
 
   const grupsDeLaTria = grups.filter((grup) => grupsTriats.includes(grup.id));
   const tria = { mode, persones: mode === 'persones' ? persones : [], grups: mode === 'grups' ? grupsDeLaTria : [] };
@@ -905,21 +1024,53 @@ function ConnectarElementIntern() {
      còpia al Bloc), amb el seu estat, les refs C16, l'ordre i els textos.
      FEDI-26 (Regla 1; correcció connectar-03, 261104) · Només d'un element: mai
      en la vista 'social' d'un perfil. */
+  const descriptorXatElement = useMemo(() => {
+    if (esPerfil || TIPUS_DE_PERFIL.has(origen.objecte)) return null;
+    if (origen.sectionId === 'pobles' && itemOriginal) return objecteDelPobleXat(itemOriginal);
+    if (itemOriginal && origen.sectionId) return objecteDe(itemOriginal, origen.sectionId);
+    if (origen.objecte === 'pagina' || !origen.sectionId) {
+      return objecteDePagina({ id: origen.itemId, titol: titolDeLaTargeta, ruta: origen.ruta });
+    }
+    return {
+      tipus: origen.objecte,
+      id: origen.itemId,
+      titol: titolDeLaTargeta,
+      seccio: origen.sectionId,
+      ruta: origen.ruta,
+    };
+  }, [esPerfil, itemOriginal, origen.itemId, origen.objecte, origen.ruta, origen.sectionId, titolDeLaTargeta]);
+  const rutaXatElement = useMemo(() => {
+    const desti = descriptorXatElement ? rutaXatDePagina(descriptorXatElement) : null;
+    return desti && !/[?&]amb=/i.test(desti) ? desti : null;
+  }, [descriptorXatElement]);
+  const targetaXatPublicacio = !social && !esPerfil && rutaXatElement ? (
+    <section ref={adoptaEstilsDiferits} className="sdp-connectar__targeta sdp-connectar__xat-publicacio"
+      role="group" aria-labelledby={`${id}-xat-publicacio`}>
+      <p id={`${id}-xat-publicacio`} className="sdp-connectar__tipus">
+        {t('section.connectar.xatPublicacio.kicker', 'Conversa de la publicació')}
+      </p>
+      <p className="sdp-connectar__ajuda">
+        {t('section.connectar.xatPublicacio.ajuda', 'Entra al fil de xat vinculat a esta publicació per parlar-ne amb el poble.')}
+      </p>
+      <Boto varietat="secundari" mida="gran" ple onClick={() => navigate(rutaXatElement)}>
+        {`💬 ${t('section.connectar.xatPublicacio.boto', 'Connectar al xat d’esta publicació')}`}
+      </Boto>
+    </section>
+  ) : null;
   const notesDelBloc = (
     <details ref={adoptaEstilsDiferits} className="sdp-connectar__notes" open={notesObertes} onToggle={(e) => setNotesObertes(e.currentTarget.open)}>
       <summary className="sdp-connectar__notes-resum">
         <span className="sdp-connectar__notes-icona" aria-hidden="true"><NotebookPen size={24} aria-hidden="true" focusable="false" /></span>
         <span className="sdp-connectar__notes-rotul">
-          <span className="sdp-connectar__notes-titol">{t('section.connectar.notes.titol', 'Guardar a les teues notes')}</span>
-          <span className="sdp-connectar__ajuda">{t('section.connectar.notes.subtitol', 'Una còpia al teu Bloc. En privat, no avisa ningú.')}</span>
+          <span className="sdp-connectar__notes-titol">{t('section.connectar.notes.titol', 'Guardar per llegir a les teues notes')}</span>
+          <span className="sdp-connectar__ajuda">{t('section.connectar.notes.subtitol', 'Marcador viu al teu Bloc per llegir-la i recordar on estava. En privat, no avisa ningú.')}</span>
         </span>
       </summary>
       <div className="sdp-connectar__notes-cos">
-        {/* 261024 correccions (G2-02 i R3-05) · L'ajuda diu el que fan les opcions de davall: només la privada no avisa ningú.
-            FEDI-26 (261104) · Les notes només es munten en 'element': cap branca d'açò depén ja de 'social'. */}
+        {/* IDEA-455 · Model «Guardar per llegir (estil Lector / RSS)»: cap promesa d'editar l'obra d'una altra persona. */}
         {ambCamins ? (
           <p ref={adoptaEstilsDiferits} className="sdp-connectar__ajuda">
-            {t('section.connectar.mas.ajuda', 'Una còpia al teu Bloc per a llegir-la després, que no et fa membre de res. Tu tries qui ho pot vore: en privat no avisa ningú; a persones o grups de xat els enviarem l’enllaç per xat, i a tot el poble la compartiràs tu al Mur.')}
+            {t('section.connectar.mas.ajuda', 'Es guarda en format lector al teu Bloc per llegir-la quan vullgues i recordar on estava, sense editar l’original ni fer-te membre de res. Tu tries qui ho pot vore: en privat no avisa ningú; a persones o grups de xat els enviarem l’enllaç, i a tot el poble la compartiràs tu al Mur.')}
           </p>
         ) : null}
 
@@ -1125,7 +1276,7 @@ function ConnectarElementIntern() {
                       ? t('section.connectar.nota.faltaPersona', 'Tria almenys una persona del padró.')
                       : t('section.connectar.nota.faltaGrup', 'Tria almenys un grup.'))
                     : t('section.connectar.nota.irreversible', 'L’enviament per xat no es pot desfer.'))
-                  : t('section.connectar.nota.privada', 'A les teues notes la llegiràs i la podràs editar com una nota teua.')}
+                  : t('section.connectar.nota.privada', 'Es guarda en format lector a les teues notes per llegir-la amb calma i tornar a l’original quan vullgues.')}
               </p>
             </>
           )}
@@ -1197,7 +1348,8 @@ function ConnectarElementIntern() {
                 targeta no quede en una línia de text nua. */}
             <div id={`${id}-objecte`} className="sdp-connectar__previsualitzacio">
               <UniversalCard
-                {...encapcalamentDeTargeta(itemOriginal, { author: autorVisible, t })}
+                {...encapcalamentDeTargeta(itemOriginal, { author: autorVisible, location: pobleOriginal, t })}
+                avatarUrl={avatarOriginal}
                 title={titolDeLaTargeta}
                 imageUrl={imatgeOriginal || undefined}
                 imageAlt=""
@@ -1217,7 +1369,59 @@ function ConnectarElementIntern() {
                 {t(...PARELL_TEXT_DRETS)}
               </Alerta>
             ) : null}
+            {teCosLecturaRapida ? (
+              <details
+                key={clauElementVista}
+                ref={adoptaEstilsLectorRss}
+                className="sdp-lector-rss__desplegable"
+                data-testid="connectar-vista-lector-rss"
+                data-sdp-privat="true"
+                data-sdp-no-locutar="true"
+                onToggle={(e) => setEstatVistaRapida({ clau: clauElementVista, oberta: e.currentTarget.open })}
+              >
+                <summary className="sdp-lector-rss__resum">
+                  <span>
+                    <BookOpen size={16} aria-hidden="true" focusable="false" />{' '}
+                    {txLectorRss.vistaRapidaResum}
+                  </span>
+                </summary>
+                {lecturaRapidaOberta ? (
+                  <div
+                    className="sdp-lector-rss__cos sdp-lector-rss__prosa cms-preview"
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(htmlPreviLecturaRapida, opcionsSanejamentLectura) }}
+                  />
+                ) : null}
+              </details>
+            ) : null}
           </section>
+            {connexioJaGuardada ? (
+              <section
+                ref={adoptaEstilsLectorRss}
+                className="sdp-lector-rss sdp-lector-rss--connectar"
+                aria-labelledby={`${id}-ja-guardada`}
+                data-testid="connectar-ja-guardada-lector"
+                data-sdp-privat="true"
+                data-sdp-no-locutar="true"
+              >
+                <div className="sdp-lector-rss__cap">
+                  <p id={`${id}-ja-guardada`} className="sdp-lector-rss__estat">
+                    <BookOpen size={16} aria-hidden="true" focusable="false" />
+                    <span>{txLectorRss.jaGuardadaTitol}</span>
+                  </p>
+                </div>
+                <p className="sdp-lector-rss__ajuda">{txLectorRss.jaGuardadaAjuda}</p>
+                <div className="sdp-lector-rss__accions">
+                  <Boto
+                    varietat="secundari"
+                    icona={BookOpen}
+                    onClick={() => navigate(`/notes?nota=${encodeURIComponent(connexioJaGuardada.id)}`)}
+                  >
+                    {txLectorRss.jaGuardadaBoto}
+                  </Boto>
+                </div>
+              </section>
+            ) : null}
+            {targetaXatPublicacio}
             {notesDelBloc}
           </div>
         )}

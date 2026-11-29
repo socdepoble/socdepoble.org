@@ -8,11 +8,7 @@ export const CATALOG_CATEGORIES = [
   { id: 'superposicions', label: 'Diàlegs i calaixos', order: 40, icon: '🗂️' },
   { id: 'retroalimentacio', label: 'Estats i avisos', order: 50, icon: '🔔' },
   { id: 'navegacio', label: 'Navegació', order: 60, icon: '🧭' },
-  /* Atles 2D (ordre del Mestre del 21-11-2026, 23:28; pla 261121_2335, Carril 1, Tram 1, punt a) · la
-     carpeta es diu «Recursos»; l'id continua sent 'inventari' perquè cap URL
-     (?categoria=inventari&item=inventari-global) no es trenque. */
-  { id: 'inventari', label: 'Recursos', order: 70, icon: '📦' },
-  { id: 'emoticones', label: 'Emojis XL', order: 80, icon: '🌻' },
+  /* IDEA-450 (v1.2.29) · Reubicats «Inventari Global» (abans a Recursos) i «Emojis XL» dins «Fonaments» per eliminar carpetes d'1 sol arxiu. */
   /* Atles 2D (mateixa ordre, punt b; integrat el 22-11-2026) · les cinc pàgines d'estudi de l'Atles. */
   { id: 'atles-2d', label: 'Atles 2D', order: 90, icon: '🗺️' },
   /* IDEA-354 (Onada v1.2.25 · Lot G3) · Registre de canvis atòmic en 3 columnes dins /disseny. */
@@ -396,17 +392,23 @@ const SUPERPOSICIONS = [
 ];
 
 export const CATALOG_ITEMS = [
+  ...FONAMENTS,
+  /* IDEA-450 (v1.2.29) · Reubicats a Fonaments conservant l'id i el detailKey canònics per a URL i carregadors. */
+  {
+    ...especimen('emoticones', 'xl', 'Emojis XL', 'Emoticones de poble per famílies', ['emoticona', 'cataleg', 'accessibilitat'],
+      'Un directori d’emoticones grans amb el seu nom: natura, eines, persones, documents i vida al poble. Cada família es pot desplegar amb el teclat.',
+      'emoji emojis emoticones natura rural eines persones documents'),
+    categoryIds: ['fonaments'],
+  },
+  {
+    ...especimen('inventari', 'global', 'Inventari Global', 'Taula de components', ['inventari', 'llista'],
+      'Tots els components registrats al catàleg, on viuen i en quin estat estan. La porta del catàleg falla si un component de PedraSeca/ no hi és.',
+      'components'),
+    categoryIds: ['fonaments'],
+  },
+  ...ESTRUCTURA,
   especimen('estructura', 'pou-neu-3d', 'Pou de la Neu · Anatomia 3D', 'Set assemblatges · IDEA-143', ['organisme', 'patrimoni', '3d'],
     'Reconstrucció didàctica d’un pou de neu: secció de maçoneria, sis estrats, corriola i drenatge. Explosió amb molles, càmera ajustable i model físic estimat.', 'neu gel pou anatomy lathe tube webgl'),
-  ...FONAMENTS,
-  /* La 🌻 que portava a mà ara ix d'ICONES_ESPECIMENS, com la de la resta. */
-  especimen('emoticones', 'xl', 'Emojis XL', 'Emoticones de poble per famílies', ['emoticona', 'cataleg', 'accessibilitat'],
-    'Un directori d’emoticones grans amb el seu nom: natura, eines, persones, documents i vida al poble. Cada família es pot desplegar amb el teclat.',
-    'emoji emojis emoticones natura rural eines persones documents'),
-  especimen('inventari', 'global', 'Inventari Global', 'Taula de components', ['inventari', 'llista'],
-    'Tots els components registrats al catàleg, on viuen i en quin estat estan. La porta del catàleg falla si un component de PedraSeca/ no hi és.',
-    'components'),
-  ...ESTRUCTURA,
   ...FORMULARIS,
   ...NAVEGACIO,
   ...RETROALIMENTACIO,

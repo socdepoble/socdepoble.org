@@ -333,3 +333,13 @@ test('calibraciÃ³ negativa: swap real de dos ordinals del contracte fa fallar lâ
   try { await expect(checkForwarding(mutant, ABI[0])).rejects.toThrow('ABI drift'); }
   finally { mutant.destroy(); vi.doUnmock('./contracte.js'); }
 });
+
+test('lector/RSS: el motor pur viu fora de backendPort (+0 B al nucli WP) i no inventa cap capacitat remota', async () => {
+  const motor = await import('./connexionsLectorRss.js');
+  expect(typeof motor.creaConnexioLectorRss).toBe('function');
+  expect(motor.CONTRACTE_CONNEXIONS_LECTOR_RSS.editable).toBe(false);
+  expect(port.teCapacitat('connexionsLectorRss')).toBe(false);
+  expect(port.creaConnexioLectorRss).toBeUndefined();
+  expect(motor.creaCauConnexionsLectorRss('persona-1').connexions).toEqual([]);
+  expect(estatPort.currentImpl).toBeNull();
+});

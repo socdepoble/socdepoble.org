@@ -6,35 +6,32 @@ import { textosFitxaBotanica } from './i18nFitxaBotanica.js';
 const NIVELLS_ALERTA = new Set(['mortal', 'alta', 'moderada_per_organ']);
 
 /**
- * Banner superior d'alt contrast WCAG AAA impossible de no vore en mòbil (375 px)
- * per a espècies amb toxicitat documentada (`mortal`, `alta`, `moderada_per_organ`
- * o indicador `esToxica === true`). Compatible 100 % amb l'esquema canònic
- * `herbari_estudi_v2.schema.json` (`seguretat_i_toxicitat`) i reutilitzable
- * tant a l'Herbari 117 com al Banc de Llavors.
- * Integració CL27-3:
- * - K7 · Contingut estàtic: un <aside> amb nom, sense role="alert" (la convenció viva={false} de l'Alerta de
- *   seguretat de la mateixa fitxa). El nivell només ix de l'estudi; amb `esToxica` sol, el nivell és `advertida`
- *   (la font advertix toxicitat), mai una «toxicitat alta» inventada.
- * - D3 · lang="ca" només embolica els valors de l'estudi, mai les etiquetes localitzades.
+ * IDEA-456 (v1.2.29) · Secció editorial serena de nota botànica i toxicitat per òrgan o dosi,
+ * sense quadres grocs/rojos d'alarma ni icones/emojis cridaners, situada dins del flux normal
+ * de la fitxa (després de la galeria i l'estudi i abans de la font).
  */
+const TAGS_TITOL_PERMESOS = new Set(['h3', 'h4', 'h5']);
+
 export default function BlocToxicitatBotanica({
   estudi = null,
   esToxica = false,
   llengua = 'ca',
+  titolElement = 'h4',
 }) {
   const arrelRef = useRef(null);
   useFullDiferit(arrelRef, 'fitxa-botanica-pedra-seca', cssFitxaBotanica);
 
   const tx = textosFitxaBotanica(llengua);
   const tox = estudi?.seguretat_i_toxicitat || estudi?.toxicitat_i_seguretat || null;
-  const nivellOriginal = typeof tox?.nivell === 'string' ? tox.nivell : null;
-  // Els estudis Llavors v3 anomenen «moderada» el mateix avís per òrgan/preparat; no es reclassifica la font.
+  const nivellOriginal = typeof tox?.nivell === 'string' ? tox.nivell.trim().toLowerCase() : null;
   const nivellEstudi = nivellOriginal === 'moderada' ? 'moderada_per_organ' : nivellOriginal;
   const nivellActiu = NIVELLS_ALERTA.has(nivellEstudi)
     ? nivellEstudi
     : (esToxica === true ? 'advertida' : null);
 
   if (!nivellActiu) return null;
+
+  const TitolTag = TAGS_TITOL_PERMESOS.has(titolElement) ? titolElement : 'h4';
 
   const esMortal = nivellActiu === 'mortal';
   const esModerada = nivellActiu === 'moderada_per_organ';
@@ -66,12 +63,9 @@ export default function BlocToxicitatBotanica({
       data-nivell-toxicitat={nivellActiu}
     >
       <div className="sdp-botanica-toxicitat__cap">
-        <span className="sdp-botanica-toxicitat__icona" aria-hidden="true">
-          {esMortal ? '☠️' : '⚠️'}
-        </span>
-        <p className="sdp-botanica-toxicitat__titol">
+        <TitolTag className="sdp-botanica-toxicitat__titol">
           {tx.toxicitatNivell[nivellActiu]}
-        </p>
+        </TitolTag>
       </div>
 
       <div className="sdp-botanica-toxicitat__detalls">

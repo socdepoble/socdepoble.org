@@ -4878,11 +4878,11 @@ describe('Onades R32.11 i R32.12, segona part · Crònica d’obertura en les ci
     expect(TEXTOS_GENEALOGIA.ca['xifrat.activa.titol']).toBe('Protegix l’arbre amb una frase de pas');
     // La Constitució, en cinc llengües.
     expect(Object.keys(PAGE_COPY.constitucio.translations).sort()).toEqual(['ca', 'en', 'es', 'eu', 'gl']);
-    // El poble, l'última etiqueta al Mercat, amb el nom oficial: cap fitxa de la llavor no porta el nom curt.
+    // Costura Llei 0 (v1.2.29 · IDEA-448): el poble al Mercat passa al bloc territorial unificat (fora pastilla crema).
     expect(etiquetaDelPoble({ slug: 'la-torre-de-les-macanes', name: 'La Torre de les Maçanes' }))
       .toEqual({ text: 'La Torre de les Maçanes', href: '/pobles/la-torre-de-les-macanes', className: 'sdp-badge-tag sp-card-label--enllac' });
     expect(llegix('src/sections/pobles/townsSeed.js')).not.toContain('etiqueta_curta_poble');
-    expect(llegix('src/sections/mercat/targetaDeProducte.js')).toContain('etiquetaDelPoble(pobleDeLElement(item, towns))');
+    expect(llegix('src/sections/mercat/targetaDeProducte.js')).toContain('territori: elementsTerritorialsDe(item, towns)');
     // L'espècimen de les tres barres al Catàleg de Disseny.
     const especimen = llegix('src/sections/disseny/cataleg/detalls/EspecimenControlsBarra.jsx');
     for (const peca of ['BarraBlava', 'BarraTaronja', 'MenuTraduir', 'PaginaEmojis']) expect(especimen, peca).toContain(peca);
@@ -6561,10 +6561,10 @@ describe('Onades R32.29 a R32.33 · Crònica d’obertura en les cinc llengües:
     expect(ajustos).toContain('function socdepoble_enxufe_normalitza_autoload() {');
     expect(llegix('wordpress-plugin/includes/salut.php')).toContain("'Sóc de Poble cache and own options'");
     expect(llegix('wordpress-plugin/includes/actualitzador.php')).toContain("'The update service is temporarily unavailable. The last verified release is kept.'");
-    // L'Atles 2D: la carpeta i les seues cinc pàgines al manifest, cada una mandrosa al registre, i «Recursos».
+    // Costura Llei 0 (v1.2.29 · IDEA-450): l'Inventari Global es reubica dins Fonaments eliminant la carpeta d'1 sol ítem.
     const manifest = llegix('src/sections/disseny/cataleg/manifest.js');
     expect(manifest).toContain("{ id: 'atles-2d', label: 'Atles 2D', order: 90, icon: '🗺️' }");
-    expect(manifest).toContain("{ id: 'inventari', label: 'Recursos', order: 70, icon: '📦' }");
+    expect(manifest).toContain("especimen('inventari', 'global', 'Inventari Global'");
     const registre = llegix('src/sections/disseny/cataleg/detailRegistry.jsx');
     for (const pagina of ['Presentacio', 'PobleVirtual', 'XarxesMon', 'MapaEntitats', 'MotorEstudis']) {
       expect(registre).toContain(`lazyRoute(() => import('./detalls/EspecimenAtles2d${pagina}.jsx'))`);
@@ -6902,8 +6902,8 @@ describe('Onada R32.41 · Crònica d’obertura en les cinc llengües: l’Atles
     expect(llegix('src/utils/navegadorIncrustat.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')).not.toMatch(/\b403\b/);
     // El TPV del Bar: el catàleg no obri cap nivell en entrar.
     expect(llegix('src/apps/bar/vistes/modelCartaWorkspace.js')).toContain('declaraNivellInicialEspai(ID_CATALEG_BAR, null);');
-    // La porta del Calendari Agrícola.
-    expect(llegix('src/apps/plataforma/RutaApps.jsx')).toContain("'calendari-agricola': '/page/banc-de-llavors?llibre=calendari'");
+    // La porta del Calendari Agrícola (IDEA-456: ruta pròpia neta /page/calendari-agricola).
+    expect(llegix('src/apps/plataforma/RutaApps.jsx')).toContain("'calendari-agricola': '/page/calendari-agricola'");
     // Els rètols dels tres llibres, en cinc llengües (les fitxes de les varietats continuen en valencià, i la crònica ho diu).
     const biblioteca = llegix('src/sections/patrimoni/i18nBibliotecaAgricola.js');
     expect(biblioteca).toContain("export const CODIS_LLENGUA_BIBLIOTECA_AGRICOLA = Object.freeze(['ca', 'es', 'en', 'eu', 'gl']);");

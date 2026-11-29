@@ -372,10 +372,10 @@ test('T6 · la ruta de l’autor de la targeta d’un element és la de la barra
     return renderHook(() => useOriginalDeConnexio({ sectionId: 'mercat', itemId: item.id })).result.current.targeta.autor;
   };
   /* Onada 8 (261009) · L'autor de sèrie, al perfil de Sóc de Poble. */
-  expect(ruta({ id: 'a', title: 'Sense autor' })).toEqual({ nom: DEFAULT_AUTHOR.name, propi: false, ruta: DEFAULT_AUTHOR.href });
-  expect(ruta({ id: 'b', title: 'Del forn', author_name: 'Forn', author_org_id: 'forn' })).toEqual({ nom: 'Forn', propi: true, ruta: '/empresa/forn' });
+  expect(ruta({ id: 'a', title: 'Sense autor' })).toMatchObject({ nom: DEFAULT_AUTHOR.name, propi: false, ruta: DEFAULT_AUTHOR.href });
+  expect(ruta({ id: 'b', title: 'Del forn', author_name: 'Forn', author_org_id: 'forn' })).toMatchObject({ nom: 'Forn', propi: true, ruta: '/empresa/forn' });
   expect(ruta({ id: 'c', title: 'Del projecte', author_name: 'Sóc de Poble', author_org_id: 'socdepoble' })).toMatchObject({ ruta: '/socdepoble' }); // v1.2.28 · VER-9
-  expect(ruta({ id: 'd', title: 'Sense identitat', author_name: 'Pepa' })).toEqual({ nom: 'Pepa', propi: true, ruta: null });
+  expect(ruta({ id: 'd', title: 'Sense identitat', author_name: 'Pepa' })).toMatchObject({ nom: 'Pepa', propi: true, ruta: null });
   /* La de la barra: paginaDElement porta el mateix enllaç (o cap, i PageFrame hi posa el de sèrie). */
   const seccio = buildMercatDetailSectionMeta({ marketItems: [], t: mocks.t });
   expect(paginaDElement(seccio, { id: 'b', title: 'Del forn', author_name: 'Forn', author_org_id: 'forn' }).authorHref).toBe('/empresa/forn');

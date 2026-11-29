@@ -206,7 +206,7 @@ test('l’avís d’una connexió diu que és una còpia editable, no promet eti
   expect(mocks.adapter.document).toEqual({ ...connectada, copyright: '' });
   expect(mocks.adapter.document.id).toBe(connectada.id);
   expect(mocks.adapter.updateLocal).toBe(mocks.setLocal);
-  expect(mocks.adapter.visibilitat.textos.descripcio).toContain('el pots editar');
+  expect(mocks.adapter.visibilitat.textos.descripcio).toContain('crear un esborrany propi citant la font');
   // Sense drets reservats a l'origen, cap avís de drets.
   expect(screen.queryByText('Contingut amb drets reservats')).toBeNull();
   expect(mocks.adapter.visibilitat.textos.descripcio).not.toContain('drets reservats');

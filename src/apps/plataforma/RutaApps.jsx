@@ -60,7 +60,7 @@ const APPS_UNIFICADES = Object.freeze({
 
 /* Onada R32.37 (DOL-38) · Àlies canònics cap a pàgines vives per al Calendari Agrícola i el Banc de Llavors. */
 const APPS_PAGINA_CANONICA = Object.freeze({
-  'calendari-agricola': '/page/banc-de-llavors?llibre=calendari',
+  'calendari-agricola': '/page/calendari-agricola',
   'banc-de-llavors': '/page/banc-de-llavors',
   llavors: '/page/banc-de-llavors'
 });

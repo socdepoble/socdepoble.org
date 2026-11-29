@@ -10097,6 +10097,24 @@ details[open] summary.accordion-header svg:last-child {
   :where(.cms-preview, .content-wrapper) :where(a, code) {
     overflow-wrap: break-word;
   }
+
+  /* v1.2.29 (WCAG 1.4.10 320px) · Trencament segur d'identificadors com acct:socdepoble@socdepoble.org a /versions. */
+  [data-testid="croniques-fites-261104"] :where(a, code) {
+    overflow-wrap: break-word;
+  }
+
+  /* v1.2.29 · IDEA-456 · Cita documental serena per a fitxes botàniques i de llavors (zero quadres d'alarma). */
+  .sdp-prosa-cita {
+    margin: 0;
+    padding: var(--sdp-space-3) var(--sdp-space-4);
+    border-inline-start: 3px solid var(--sdp-vora);
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-fons-subtil);
+    color: var(--sdp-text-cos);
+  }
+  .sdp-prosa-cita > p {
+    margin: 0;
+  }
   /* IDEA-353 (ordre del Mestre, 25-11-2026) · Qualsevol títol (h2..h6) dins de
      la prosa s'adapta a la columna disponible al costat d'una imatge o insígnia
      flotant sense xocar-hi amb el filet inferior ni deixar mitja línia buida.

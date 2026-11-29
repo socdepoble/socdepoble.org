@@ -119,7 +119,7 @@ test('§6 · a 820 (columnes fixes): NOTES sense carpeta a l’esquerra, les due
 test('§6 · a 375 («estret»): la llista oberta tapa el rail; la carpeta de NOTES es queda i torna a CARPETES d’un toc', () => {
   ambAmplada(375);
   const { container } = munta('/notes');
-  fireEvent.click(within(container.querySelector('#app-grid-sidebar')).getByRole('button', { name: MUR }));
+  fireEvent.click(within(container.querySelector('#app-grid-sidebar')).getByRole('button', { name: new RegExp(`^${MUR}(?:\\s|$)`) }));
   expect(closca(container).dataset.panell).toBe('middle');
   const carpeta = carpetaDeNotes(container);
   expect(carpeta).not.toBeNull();

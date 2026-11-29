@@ -11,7 +11,7 @@
  * noms i fa servir buit, nomDelPoble i normalitza. Les dades són les de
  * sempre (poblesAplecViquipedia.js), que ja eren de l'arrencada.
  */
-import { slugDelPoble } from './nomsDelPoble.js';
+import { nomDeLaGent, slugDelPoble } from './nomsDelPoble.js';
 import { DADES_POBLES_APLEC_VIQUIPEDIA } from './poblesAplecViquipedia.js';
 
 /** Els que pot omplir la Viquipèdia, en l'ordre del DTO de pobleDeViquipedia.js. */
@@ -49,10 +49,18 @@ export function fusionaAmbFitxaEditorial(town) {
   const camps = [...CAMPS_QUE_OMPLI, 'wikipedia_url', 'image_url', 'avatar_url', 'parent_poble_id', 'parent_poble_nom'];
   const omplits = [...new Set(camps)].filter(camp => (['image_url', 'avatar_url'].includes(camp) ? !teImatgeReal(town[camp]) : buit(town[camp]))
     && !buit(font[camp]) && (camp !== 'population_year' || buit(town.population) || town.population === font.population));
+  const autorEditorial = !buit(font.author)
+    && (buit(town.author) || town.author === nomDeLaGent(font.title))
+    && town.author !== font.author;
+  const aliesRutaFalta = Array.isArray(font.aliesRuta) && !Array.isArray(town.aliesRuta);
   const marcaFalta = town.wikipedia_hydration?.version !== font.wikipedia_hydration.version
-    || !town.wikipedia_provenance;
+    || !town.wikipedia_provenance
+    || autorEditorial
+    || aliesRutaFalta;
   if (!omplits.length && !marcaFalta) return town;
   const resultat = { ...town, ...Object.fromEntries(omplits.map(camp => [camp, font[camp]])),
+    ...(autorEditorial ? { author: font.author, ...(font.linkTo ? { linkTo: font.linkTo } : {}) } : {}),
+    ...(aliesRutaFalta ? { aliesRuta: font.aliesRuta } : {}),
     hydration_version: font.hydration_version, wikipedia_hydration: font.wikipedia_hydration,
     wikipedia_provenance: font.wikipedia_provenance };
   if (!teImatgeReal(town.imageSrc) && teImatgeReal(resultat.image_url)) resultat.imageSrc = resultat.image_url;

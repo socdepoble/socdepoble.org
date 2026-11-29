@@ -22,15 +22,6 @@
     z-index: 2;
   }
 
-  /* IDEA-407/408 (v1.2.28 · C5) · La línia de la Base Universal de l'Espai de l'Herbari, davall de les pestanyes. */
-  .sdp-workspace-llibres__base {
-    flex: 0 0 auto;
-    margin: 0;
-    padding: var(--sdp-space-1) var(--sdp-space-3);
-    font-size: var(--sdp-text-small);
-    color: var(--sdp-text-suau);
-  }
-
   .sdp-workspace-llibres__cos {
     position: relative;
     flex: 1 1 0;

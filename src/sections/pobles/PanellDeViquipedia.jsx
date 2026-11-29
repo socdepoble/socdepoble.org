@@ -43,6 +43,7 @@ import {
 import { CreditsDeViquipedia } from './CreditsDeViquipedia.jsx';
 import { LOCALE_PER_DEFECTE, traductorDeViquipedia } from './creditsDeViquipediaModel.js';
 import { textosFontsTerritorials } from './i18nFontsTerritorials.js';
+import { netejaAutoriaExterna, normalitzaLlicenciaImatge } from '../../utils/atribucioImatgeSistema.js';
 import {
   ESTATS_DESABLES_VIQUIPEDIA,
   TERMINI_MS,
@@ -273,10 +274,14 @@ export function FontsTerritorials({ poble }) {
     {poble.parent_poble_nom ? <p>{tx.nucliDe(poble.parent_poble_nom)}</p> : null}
     <p>{article ? <><Font url={article}>{tx.articleReferencia}</Font>{tx.textCcBySa}</> : null}
       {qid ? <><Font url={`https://www.wikidata.org/wiki/${qid}`}>Wikidata {qid}</Font>{tx.dadesCc0}</> : null}</p>
-    <ul>{fotos.map(foto => <li key={foto.fitxer}>
-      <Font url={foto.fontUrl}>{foto.fitxer}</Font> · {foto.autor || tx.autoriaFitxer}
-      {foto.llicencia ? <> · <Font url={foto.llicenciaUrl}>{foto.llicencia}</Font></> : null}
-    </li>)}</ul>
+    <ul>{fotos.map(foto => {
+      const autorNet = netejaAutoriaExterna(foto.autor) || tx.autoriaFitxer;
+      const llicNeta = normalitzaLlicenciaImatge(foto.llicencia);
+      return <li key={foto.fitxer}>
+        <Font url={foto.fontUrl}>{foto.fitxer}</Font> · {autorNet}
+        {llicNeta ? <> · <Font url={foto.llicenciaUrl}>{llicNeta}</Font></> : null}
+      </li>;
+    })}</ul>
     {absents.length ? <p>{tx.absents}</p> : null}
     {excepcions.map((cas, i) => <p key={`${cas.field}-${i}`}>{cas.reason} {cas.source ? <Font url={cas.source}>{tx.font}</Font> : null}</p>)}
   </details>;

@@ -29,7 +29,18 @@
 import { SECTIONS } from '../../config/sections.js';
 import { esRutaInterna, resolvePageSlugPath } from '../../config/navigation.js';
 import { resolveAsset } from '../../config/assetResolver.js';
-import { COPYRIGHT_SDP } from '../../components/universal/editorial.js';
+import {
+  COPYRIGHT_NODE_ZERO,
+  COPYRIGHT_SDP,
+  COPYRIGHT_SDP_EDITORIAL,
+  COPYRIGHT_VIQUIPEDIA,
+} from '../../components/universal/editorial.js';
+import {
+  esFontWikimediaCommons,
+  esImatgeDelNodeZero,
+  esImatgeNoIaia,
+  netejaCreditVisibleCommons,
+} from '../../utils/atribucioImatgeSistema.js';
 import { dataRealPaginaSistema, marcaRevisioVisible } from '../../config/datesModificacioPagines.js';
 import { esAppNativa } from '../../config/origenPublic.js';
 import { esPaginaVisible } from '../../config/systemPages.js';
@@ -54,6 +65,19 @@ const ALT_PER_DEFECTE = "Panoràmica d'un poble fictici";
  * TextSection ha passat sempre. Sense les del marc (logos, chrome i barra),
  * que posa qui la munta.
  */
+function dretsDePortadaPaginaSistema(page) {
+  if (typeof page.copyright === 'string' && page.copyright.trim()) {
+    return netejaCreditVisibleCommons(page.copyright.trim());
+  }
+  const src = String(page.image || HERO_PER_DEFECTE).trim();
+  if (esImatgeDelNodeZero(src)) return COPYRIGHT_NODE_ZERO;
+  if (esFontWikimediaCommons(src) || /\/assets\/towns\//iu.test(src)) {
+    return COPYRIGHT_VIQUIPEDIA;
+  }
+  if (esImatgeNoIaia(src)) return COPYRIGHT_SDP_EDITORIAL;
+  return COPYRIGHT_SDP;
+}
+
 export function propsDePaginaDeText(page, pageKey, t) {
   return {
     title: page.title,
@@ -68,7 +92,7 @@ export function propsDePaginaDeText(page, pageKey, t) {
       { text: String(pageKey).toUpperCase(), className: 'sdp-badge-system' },
       { text: t?.('section.text.page', 'Pàgina') || 'Pàgina', className: 'sdp-badge-category' }
     ],
-    copyright: (typeof page.copyright === 'string' && page.copyright) || COPYRIGHT_SDP,
+    copyright: dretsDePortadaPaginaSistema(page),
     /* T51 + IDEA-386 · la data real de la pàgina: la de creació del seu copy
        (PAGE_COPY, o la pàgina del contingut core) o, si és posterior, la de la
        seua última modificació o revisió humana real que es veu a la pàgina

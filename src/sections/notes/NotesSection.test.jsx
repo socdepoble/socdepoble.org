@@ -69,9 +69,11 @@ test('el model de la llista comparteix labels editorials i data amb la nota de l
   expect(item.updatedAt).toBe(mocks.note.updatedAt);
 });
 
-test('la roda de CARPETES torna: el Bloc passa la seua configuració a l’espai de treball', () => {
+test('IDEA-452/453 · el Bloc retira SlidersHorizontal (onManageCategories) i obri la roda ⚙️ a pàgina completa en detall', () => {
   render(<NotesSection />);
-  expect(mocks.props.onManageCategories).toBe(mocks.obri);
+  expect(mocks.props.onManageCategories).toBeUndefined();
+  expect(mocks.props.ajustosEnDetall).toBe(true);
+  expect(mocks.props.ajustosAddicionals).toBeTruthy();
 });
 
 test('en entrar, la primera carpeta (Mur) és la categoria activa inicial', () => {

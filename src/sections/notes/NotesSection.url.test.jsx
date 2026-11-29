@@ -98,11 +98,11 @@ test('IDEA-59 · entrar a /notes sense res obri «Tot» amb n1 triada i no reesc
 
 test('triar carpeta i nota les escriu a la URL (push): Arrere torna a la nota d’abans', () => {
   munta('/notes');
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Mercat' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Mercat(?:\s|$)/ }));
   // IDEA-59 · Des de l'entrada nua, la URL naix amb la carpeta davant (abans ja hi havia ?nota=n1).
   expect(url()).toBe('/notes?carpeta=f-mercat&nota=m1');
   expect(detall()).toBe('m1');
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Mur' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Mur(?:\s|$)/ }));
   fireEvent.click(fitxa('Segona'));
   expect(url()).toBe('/notes?carpeta=f-mur&nota=n2');
   expect(detall()).toBe('n2');
@@ -118,7 +118,7 @@ test('triar carpeta i nota les escriu a la URL (push): Arrere torna a la nota d�
    a «Tot» amb la Card tutorial, i tampoc no es reescriu. */
 test('Arrere a l’entrada sense carpeta no esborra l’Avant (router en memòria)', () => {
   munta('/notes');
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Mercat' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Mercat(?:\s|$)/ }));
   expect(url()).toBe('/notes?carpeta=f-mercat&nota=m1');
   act(() => { fireEvent.click(screen.getByRole('button', { name: 'Arrere de prova' })); });
   expect(url()).toBe('/notes');
@@ -139,8 +139,8 @@ test('un enllaç amb nota i sense carpeta obri la carpeta de la nota i no es ree
 
 test('anada i tornada: la URL copiada obri la mateixa carpeta i la mateixa nota, i no es reescriu', () => {
   munta('/notes');
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Mercat' }));
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Mur' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Mercat(?:\s|$)/ }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Mur(?:\s|$)/ }));
   fireEvent.click(fitxa('Segona'));
   const copiada = url();
   cleanup();
@@ -166,7 +166,7 @@ test('un enllaç amb carpeta i sense nota obri la primera nota d’eixa carpeta:
    títol», oberta i llesta per a escriure (encara sense crear al servidor). */
 test('triar una carpeta sense notes la deixa oberta, no rebota a n1 i hi obri la nota preparada', () => {
   munta('/notes');
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Pobles' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Pobles(?:\s|$)/ }));
   expect(carpetaActiva()).toBe('Pobles');
   const preparada = detall();
   expect(preparada).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);

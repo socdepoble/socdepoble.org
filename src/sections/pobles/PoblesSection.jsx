@@ -25,6 +25,8 @@ import { filtraTerritori } from './territoriDelPoble.js';
 import { usePoblesHidratats } from './usePobleHidratat.js';
 import { EstatErrorDades } from '../mur/EstatErrorDades.jsx';
 import { Carregant } from '../../components/PedraSeca/atoms/estats.jsx';
+import { CATEGORIA_POBLES_CANONICA, pindolaCategoriaSistema } from '../../data/taxonomia/fontUnicaTaxonomia.js';
+import { netejaCreditVisibleCommons } from '../../utils/atribucioImatgeSistema.js';
 
 export default function PoblesSection() {
   const { sortedTowns, status, error, refresh } = useCoreContent();
@@ -145,6 +147,17 @@ export default function PoblesSection() {
              townsSeed.js i de supabase/seed.sql): ací només queda la regla
              general. */
           const articleDeViquipedia = encodeURIComponent(String(town.wikipedia_title || town.title || town.name || '').replace(/ /g, '_'));
+          const pindolesPoble = [
+            { ...pindolaCategoriaSistema(CATEGORIA_POBLES_CANONICA, { href: '/pobles' }), text: t('section.pobles.kicker', CATEGORIA_POBLES_CANONICA) },
+            ...(town.provincia ? [{ text: town.provincia, className: 'sdp-badge-category' }] : []),
+            ...(town.comarca ? [{ text: town.comarca, className: 'sdp-badge-tag' }] : []),
+            ...(town.population ? [{ text: town.population, className: 'sdp-badge-accent', href: '/poblacio' }] : []),
+            {
+              text: t('section.pobles.wikipedia_link'),
+              className: 'sdp-badge-neutral',
+              href: `https://ca.wikipedia.org/wiki/${articleDeViquipedia}`
+            }
+          ];
 
           return (
             <UniversalCard
@@ -169,18 +182,8 @@ export default function PoblesSection() {
               body={<p className="sp-card-text">{town.content}</p>}
               /* Onada 5 · Categorització de la targeta (skill sdp-universal-page
                  §4): la província és la categoria i la comarca, l'etiqueta. */
-              labels={[
-                { text: t('section.pobles.kicker', 'Pobles'), className: 'sdp-badge-system', href: '/pobles' },
-                ...(town.provincia ? [{ text: town.provincia, className: 'sdp-badge-category' }] : []),
-                ...(town.comarca ? [{ text: town.comarca, className: 'sdp-badge-tag' }] : []),
-                ...(town.population ? [{ text: town.population, className: 'sdp-badge-accent', href: '/poblacio' }] : []),
-                {
-                  text: t('section.pobles.wikipedia_link'),
-                  className: 'sdp-badge-neutral',
-                  href: `https://ca.wikipedia.org/wiki/${articleDeViquipedia}`
-                }
-              ]}
-              copyright={town.copyright || COPYRIGHT_VIQUIPEDIA}
+              labels={pindolesPoble}
+              copyright={town.copyright ? netejaCreditVisibleCommons(town.copyright) : COPYRIGHT_VIQUIPEDIA}
               mainHref={getSectionItemPath('pobles', town.id)}
               hasFooter={true}
               showTranslate={true}

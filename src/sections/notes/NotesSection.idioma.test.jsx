@@ -113,7 +113,7 @@ const notesDeLaLlista = () => m.props.model.items.filter((i) => i.kind === 'note
 const vista = () => ({ etiquetes: etiquetes(), grups: grups(), carpetes: carpetes(), notes: notesDeLaLlista() });
 
 const VALENCIA = Object.freeze({
-  etiquetes: { categories: 'CARPETES', items: 'NOTES', create: 'CREAR NOTA', search: 'Cercar notes', empty: 'No hi ha notes.' },
+  etiquetes: { categories: 'CARPETES', items: 'NOTES', create: 'CREAR NOTA', search: 'Cercar notes', empty: 'No hi ha notes.', count: '{n} elements' },
   grups: [null, 'CATEGORIES', 'ETIQUETES'],
   /* IDEA-358.1 (Llibre Mestre, l. 3691) · «En producció» és carpeta del sistema: sense f-notes al
      servidor, carpetesDelBloc la posa al final. */
@@ -145,19 +145,19 @@ describe('la closca del Bloc', () => {
   test('anglés: les etiquetes, els grups de la navegació i el nom de les carpetes de sèrie', () => {
     m.t = createTranslator('en');
     munta();
-    expect(etiquetes()).toEqual({ categories: 'FOLDERS', items: 'NOTES', create: 'CREATE NOTE', search: 'Search notes', empty: 'There are no notes.' });
+    expect(etiquetes()).toEqual({ categories: 'FOLDERS', items: 'NOTES', create: 'CREATE NOTE', search: 'Search notes', empty: 'There are no notes.', count: '{n} items' });
     expect(grups()).toEqual([null, 'CATEGORIES', 'TAGS']);
     /* Només el nom de la llavor es tradueix: el Mercat reanomenat, la Safata (nom propi) i la pròpia, tal qual. */
     /* IDEA-358.1 (Llibre Mestre, l. 3691) · «En producció», de sèrie i traduïda, al final. */
     expect(carpetes()).toEqual([['f-mur', 'Wall'], ['f-mercat', 'El meu mercat'], ['f-media', 'Media'], ['f-connectats', 'Safata d’Entrada'], ['f-tic', 'TIC'], ['f-produccio', 'In production']]);
     /* Les etiquetes de l'espai que el Bloc no passa (Carregant, Tot…) són les de l'espai, traduïdes allí. */
-    expect(Object.keys(etiquetes()).sort()).toEqual(['categories', 'create', 'empty', 'items', 'search']);
+    expect(Object.keys(etiquetes()).sort()).toEqual(['categories', 'count', 'create', 'empty', 'items', 'search']);
   });
 
   test('castellà i basc: cada llengua la seua', () => {
     m.t = createTranslator('es');
     munta();
-    expect(etiquetes()).toEqual({ categories: 'CARPETAS', items: 'NOTAS', create: 'CREAR NOTA', search: 'Buscar notas', empty: 'No hay notas.' });
+    expect(etiquetes()).toEqual({ categories: 'CARPETAS', items: 'NOTAS', create: 'CREAR NOTA', search: 'Buscar notas', empty: 'No hay notas.', count: '{n} elementos' });
     expect(grups()).toEqual([null, 'CATEGORÍAS', 'ETIQUETAS']);
     expect(carpetes()[0]).toEqual(['f-mur', 'Muro']);
     cleanup();
@@ -174,7 +174,7 @@ describe('la closca del Bloc', () => {
     expect(etiquetes().categories).toBe('FOLDERS');
     m.t = createTranslator('gl');
     rerender(<MemoryRouter rutaInicial="/notes"><NotesSection /></MemoryRouter>);
-    expect(etiquetes()).toEqual({ categories: 'CARTAFOLES', items: 'NOTAS', create: 'CREAR NOTA', search: 'Buscar notas', empty: 'Non hai notas.' });
+    expect(etiquetes()).toEqual({ categories: 'CARTAFOLES', items: 'NOTAS', create: 'CREAR NOTA', search: 'Buscar notas', empty: 'Non hai notas.', count: '{n} elementos' });
     expect(grups()).toEqual([null, 'CATEGORÍAS', 'ETIQUETAS']);
     expect(carpetes()[0]).toEqual(['f-mur', 'Muro']);
   });

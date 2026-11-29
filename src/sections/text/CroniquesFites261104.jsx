@@ -11,13 +11,23 @@ import { esEnllacExtern, relEnllacExtern } from '../../utils/enllacosExterns.js'
  * Converteix marcat bàsic de negretes (`**text**`) i codi en línia (`` `codi` ``)
  * en nodes React segurs, sense `dangerouslySetInnerHTML`.
  */
+function pintaCodiEnLinia(text, clauPrefix) {
+  return String(text || '').split(/(`[^`]+`)/g).map((sub, i) => {
+    if (sub.startsWith('`') && sub.endsWith('`') && sub.length > 2) {
+      return <code key={`${clauPrefix}-c-${i}`}>{sub.slice(1, -1)}</code>;
+    }
+    return sub;
+  });
+}
+
 function pintaFragmentsSegurs(text, clauPrefix) {
   const cadena = String(text || '');
   const parts = cadena.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((fragment, idx) => {
     const clau = `${clauPrefix}-${idx}`;
     if (fragment.startsWith('**') && fragment.endsWith('**') && fragment.length > 4) {
-      return <strong key={clau}>{fragment.slice(2, -2)}</strong>;
+      const interior = fragment.slice(2, -2);
+      return <strong key={clau}>{pintaCodiEnLinia(interior, clau)}</strong>;
     }
     if (fragment.startsWith('`') && fragment.endsWith('`') && fragment.length > 2) {
       return <code key={clau}>{fragment.slice(1, -1)}</code>;
@@ -48,8 +58,8 @@ export default function CroniquesFites261104({ idiomaForcat = null }) {
     'Fites editorials publicades en cinc llengües amb identitat canònica {compte} i rèplica federada {mastodon}.',
   ]);
   const subtitolSeccio = plantillaSubtitol
-    .replace('{compte}', METADADES_INSTITUCIONALS_261104.compteInstitucionalCanonic)
-    .replace('{mastodon}', METADADES_INSTITUCIONALS_261104.replicaPosseMastodon);
+    .replace('{compte}', `\`${METADADES_INSTITUCIONALS_261104.compteInstitucionalCanonic}\``)
+    .replace('{mastodon}', `\`${METADADES_INSTITUCIONALS_261104.replicaPosseMastodon}\``);
   const etiquetaVincles = tradueix(t, [
     'section.versions.fites261104.vincles',
     'Enllaços relacionats',
@@ -62,7 +72,7 @@ export default function CroniquesFites261104({ idiomaForcat = null }) {
       lang={fites[0]?.idioma || 'ca'}
     >
       <h3 id={`${idBase}-titol`}>{titolSeccio}</h3>
-      <p>{subtitolSeccio}</p>
+      <p>{pintaFragmentsSegurs(subtitolSeccio, `${idBase}-subtitol`)}</p>
 
       <div>
         {fites.map((fita) => (

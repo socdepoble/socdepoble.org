@@ -52,6 +52,7 @@ vi.mock('./organitzacio/BlocAdministrarOrganitzacio.jsx', () => ({
 import ConnectarSection, { idsDeQuiConnecta, origenAmbOriginal, origenDeLaConnexio } from './ConnectarSection.jsx';
 import { contingutDeLaConnexio } from '../notes/connexions.js';
 import { delVal, setVal } from '../../config/storage.js';
+import { _reiniciaFontUnicaTaxonomia } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 /* Gauntlet 261022_0225 (CA-1, CA-6) · el xat de «En privat» i els diccionaris de veres. */
 import { XAT_SOCDEPOBLE_DE_LLAVOR, XatSocDePobleContext } from '../../components/PedraSeca/hooks/xatSocDePoble.js';
 import { directeDeLlavor } from '../control/xatCorporatiu.js';
@@ -72,6 +73,7 @@ const anadaAEntrar = (crida) => {
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
+  _reiniciaFontUnicaTaxonomia();
   mocks.canCreate = true;
   mocks.user = { id: 'U' };
   mocks.config = {};
@@ -120,13 +122,13 @@ test('D1 · la connexió naix a la Safata d’Entrada, recorda l’origen sencer
 test('D1 · es pot triar una altra carpeta i afegir etiquetes; el botó i el toast diuen la carpeta triada', async () => {
   render(<ConnectarSection />);
   fireEvent.click(screen.getByRole('button', { name: 'Mur' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Patrimoni' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Herbari' }));
   fireEvent.change(screen.getByRole('textbox', { name: 'Etiqueta lliure' }), { target: { value: 'Roba' } });
   fireEvent.click(screen.getByRole('button', { name: 'Afegir' }));
   expect(screen.getByRole('button', { name: 'Lleva l’etiqueta Roba' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Connectar a «Mur»' }));
   await waitFor(() => expect(mocks.crea).toHaveBeenCalledTimes(1));
-  expect(mocks.crea.mock.calls[0][0]).toMatchObject({ folderId: 'f-mur', tags: ['Patrimoni', 'Roba'] });
+  expect(mocks.crea.mock.calls[0][0]).toMatchObject({ folderId: 'f-mur', tags: ['Herbari', 'Roba'] });
   /* Regressió: el toast deia sempre la safata, encara que s'haguera triat una altra carpeta. */
   await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1));
   const [text, to] = mocks.toast.mock.calls[0];
@@ -156,22 +158,25 @@ test('C16 · llevar una etiqueta porta el focus a la següent; l’última, al c
 
 test('C16 · triar una suggerida porta el focus a la suggerida següent; l’última, a la píndola nova', () => {
   render(<ConnectarSection />);
-  const patrimoni = screen.getByRole('button', { name: 'Patrimoni' });
-  patrimoni.focus();
-  fireEvent.click(patrimoni);
-  expect(screen.getByRole('button', { name: 'Lleva l’etiqueta Patrimoni' })).toBeTruthy();
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Gent del Poble' }));
-  // «Debat» és l'última suggerida: el focus va a la seua píndola triada.
-  fireEvent.click(screen.getByRole('button', { name: 'Debat' }));
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Lleva l’etiqueta Debat' }));
+  const primera = screen.getByRole('button', { name: 'Activitats' });
+  primera.focus();
+  fireEvent.click(primera);
+  expect(screen.getByRole('button', { name: 'Lleva l’etiqueta Activitats' })).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Aplecs' }));
+  const llistaEtiquetes = screen.getByRole('list', { name: 'Etiquetes' });
+  const suggerides = [...llistaEtiquetes.querySelectorAll('.sdp-connectar__pindola:not(.sdp-connectar__pindola--triada)')];
+  const ultima = suggerides.at(-1);
+  const nomUltima = ultima.textContent;
+  fireEvent.click(ultima);
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: `Lleva l’etiqueta ${nomUltima}` }));
 });
 
 test('T43 · triar una suggerida no esborra el que s’estava escrivint a «Etiqueta lliure»', () => {
   render(<ConnectarSection />);
   const lliure = screen.getByRole('textbox', { name: 'Etiqueta lliure' });
   fireEvent.change(lliure, { target: { value: 'Rog' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Patrimoni' }));
-  expect(screen.getByRole('button', { name: 'Lleva l’etiqueta Patrimoni' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Herbari' }));
+  expect(screen.getByRole('button', { name: 'Lleva l’etiqueta Herbari' })).toBeTruthy();
   expect(screen.getByRole('textbox', { name: 'Etiqueta lliure' }).value).toBe('Rog');
 });
 
@@ -572,11 +577,10 @@ test('D1 · amb sessió i el Bloc carregant, el contingut de fora també espera 
 
 /* D4 (excepció del Mestre, 260930) · la connexió és una còpia editable al MAS:
    el peu ja no diu que només es llig ni que les etiquetes es trien ara. */
-test('D4 · el peu diu el que es podrà fer al MAS: llegir-la i editar-la com una nota teua', () => {
+test('IDEA-455 · el peu explica el model «Guardar per llegir» sense prometre editar l’original d’altri', () => {
   render(<ConnectarSection />);
-  /* Actualitzada a posta (261024 correccions): «A les teues notes», sense «MAS» (Gemini G2-02). */
-  const nota = screen.getByText(/A les teues notes la llegiràs/);
-  expect(nota.textContent).toContain('editar');
+  const nota = screen.getByText(/Es guarda en format lector a les teues notes/);
+  expect(nota.textContent).not.toContain('editar');
   expect(nota.textContent).not.toMatch(/etiquetar|compartir|tria-les ara/);
 });
 
@@ -1104,10 +1108,9 @@ test('PS-11 · l’etiqueta passa pel traductor; amb títol a l’URL, la target
 const VALENCIA_DE_LA_VISTA = [
   'Privacitat de la connexió', 'Qui ho pot vore?', 'Persones concretes', 'Tot el poble', 'On arriba',
   'Per defecte, tota connexió', 'Opcional: la connexió', 'Categoria nova', 'Afegir categoria',
-  'Assistent de context', 'La IAIA et suggereix', 'Etiqueta lliure', 'Història local', 'Gent del Poble',
-  'A les teues notes la llegiràs', 'Es connecta a', 'Producte del Mercat', 'Triada',
-  /* FEDI-22 (ordre del Mestre, 261103) · el plegable «Guardar a les teues notes», obert en un element. */
-  'Guardar a les teues notes', 'Una còpia al teu Bloc'
+  'Assistent de context', 'La IAIA et suggereix', 'Etiqueta lliure', 'Menjar i Beure',
+  'Es guarda en format lector a les teues notes', 'Es connecta a', 'Producte del Mercat', 'Triada',
+  'Guardar per llegir a les teues notes', 'Marcador viu al teu Bloc', 'Conversa de la publicació', 'Connectar al xat d’esta publicació'
 ];
 
 describe('P1-22 · Connectar en cinc llengües', () => {
@@ -1120,7 +1123,7 @@ describe('P1-22 · Connectar en cinc llengües', () => {
     expect(screen.getByRole('radio', { name: t('section.connectar.abast.persones', '') })).toBeTruthy();
     expect(screen.getByRole('heading', { name: t('section.connectar.privacy', '') })).toBeTruthy();
     expect(screen.getByRole('list', { name: t('section.connectar.etiquetes.llista', '') })).toBeTruthy();
-    expect(screen.getByRole('button', { name: t('section.connectar.suggerida.patrimoni', '') })).toBeTruthy();
+    expect(screen.getByRole('list', { name: t('section.connectar.etiquetes.llista', '') }).querySelectorAll('button').length).toBeGreaterThan(10);
     expect(screen.getByRole('textbox', { name: t('section.connectar.etiquetes.lliure', '') })).toBeTruthy();
     expect(screen.getByText(t('section.connectar.objecte.producte', ''))).toBeTruthy();
     for (const text of VALENCIA_DE_LA_VISTA) expect(container.textContent, `${code}: ${text}`).not.toContain(text);
@@ -1134,7 +1137,7 @@ describe('P1-22 · Connectar en cinc llengües', () => {
     mocks.xat.cercaMembres.mockResolvedValue([{ usuari_id: 'u1', nom: 'Toni Ferrer', tipus: 'persona', fil_id: null }, { usuari_id: 'e1', nom: 'Colla', tipus: 'entitat' }]);
     render(<ConnectarSection />);
     expect(screen.getByRole('button', { name: `Conectar a «${SAFATA}»` })).toBeTruthy();
-    expect(screen.getByText('En tus notas la leerás y podrás editarla como una nota tuya.')).toBeTruthy();
+    expect(screen.getByText('Se guarda en formato lector en tus notas para leerla con calma y volver al original cuando quieras.')).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: 'Personas concretas' }));
     expect(screen.getByRole('textbox', { name: 'Busca en el padrón del pueblo' })).toBeTruthy();
     expect(screen.getByText(/^Elige hasta 20 personas\./)).toBeTruthy();

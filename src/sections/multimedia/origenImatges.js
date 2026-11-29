@@ -88,7 +88,7 @@ export function origenDe(item, cens) {
 /** És una foto de la Viquipèdia: les dels pobles baixades de Wikimedia Commons. */
 export function esDeLaViquipedia(src) {
   const net = typeof src === 'string' ? src.trim() : '';
-  return /^\/assets\/towns\//.test(net) || /^https:\/\/upload\.wikimedia\.org\//.test(net);
+  return /^\/assets\/towns\//.test(net) || /^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(net);
 }
 
 const textNet = (valor) => (typeof valor === 'string' && valor.trim() !== '' ? valor.trim() : null);

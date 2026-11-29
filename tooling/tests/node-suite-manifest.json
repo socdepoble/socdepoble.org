@@ -15,6 +15,7 @@
     "tests/alergens-unanimitat.test.mjs",
     "tests/antigravity-hook.test.mjs",
     "tests/apps-del-paquet.test.mjs",
+    "tests/arbre-jerarquic-universal.test.mjs",
     "tests/backend_consolidacio.test.mjs",
     "tests/build-net-dsstore.test.mjs",
     "tests/carpetes-notes-r12.test.mjs",
@@ -24,6 +25,7 @@
     "tests/cognitive-hook-safety.test.mjs",
     "tests/cognitive-preflight.test.mjs",
     "tests/conformitat-amfitrio.test.mjs",
+    "tests/connexions-lector-rss.test.mjs",
     "tests/connexions-publiques-postgres.test.mjs",
     "tests/contrast-aaa.test.mjs",
     "tests/copublicacio-foraster-opcio-a.test.mjs",
@@ -31,6 +33,7 @@
     "tests/copyright-scroll-cascade.test.mjs",
     "tests/corpus-dialectal-ingesta.test.mjs",
     "tests/crdt-rural.test.mjs",
+    "tests/cron-atles2d-usabilitat.test.mjs",
     "tests/cua-operacions-offline.test.mjs",
     "tests/datapackage-public-corpus.test.mjs",
     "tests/destins-canonics.test.mjs",
@@ -149,6 +152,7 @@
     "tests/policy26-sql.test.mjs",
     "tests/pont-emergencia-rural.test.mjs",
     "tests/pont-mastodon.test.mjs",
+    "tests/porta-font-unica-taxonomia.test.mjs",
     "tests/porta-olivera-v3.test.mjs",
     "tests/porta-reflex.test.mjs",
     "tests/portabilitat-fediversity.test.mjs",
@@ -426,6 +430,11 @@
       "reason": "R19/P0-113: contracte portable dels paquets de l’amfitrió, literals d’exclusió i bloqueig de dades de salut o financeres; fixtures sintètiques sense backend."
     },
     {
+      "path": "tests/arbre-jerarquic-universal.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 T3 (Codex C3): arbre pur, oracle exhaustiu, roll-up sense duplicats, Unicode, cicles i escala."
+    },
+    {
       "path": "tests/auditoria-produccio-publica.test.mjs",
       "suite": "primary",
       "kind": "node",
@@ -532,6 +541,11 @@
       "reason": "Regressió portable del producte o d’una eina permanent; s’executa a la cadena primària, també quan està roja."
     },
     {
+      "path": "tests/connexions-lector-rss.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 T2 (Codex C2 · IDEA-455): lector pur offline-first, origen immutable, drets, baixa, cancel·lació i límits de cau."
+    },
+    {
       "path": "tests/connexions-publiques-postgres.test.mjs",
       "suite": "primary",
       "reason": "FEDI-23: migracions, RLS i RPC reals de connexions públiques amb autoritat, consentiment i bloquejos sobre PGlite local explícit; sense el mòdul declara omissió, no SQL certificat."
@@ -601,6 +615,11 @@
       "path": "tests/crdt-rural.test.mjs",
       "suite": "primary",
       "reason": "FEDI-15: CRDT propi RGA/MV amb DAG causal explícit, convergència commutativa/associativa/idempotent, orfes, Unicode, tombstones i rebuig d’equivocació de DOT; fixtures portables sense xarxa."
+    },
+    {
+      "path": "tests/cron-atles2d-usabilitat.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 G-N1 (IDEA-451): cron autònom d’usabilitat rural Atles 2D (12 rutes × 4 perfils = 48 sondes), allowlist anti-SSRF, bloqueig de models prohibits al Node 0 i confinament O_NOFOLLOW fora del repositori."
     },
     {
       "path": "tests/cua-operacions-offline.test.mjs",
@@ -1553,6 +1572,11 @@
       "path": "tests/pont-mastodon.test.mjs",
       "suite": "primary",
       "reason": "Pont Mastodon: descobriment i publicacions públiques verificades, sanejament, idempotència i signatures amb fixtures deterministes."
+    },
+    {
+      "path": "tests/porta-font-unica-taxonomia.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 T4 + G-N2 (IDEA-452/453/455): inventari AST i mode estricte de font única taxonòmica, detecció d’AssignmentPattern/.push/indirecció JSX, empremta hash16 amb control de claus òrfenes i I/O fail-closed."
     },
     {
       "path": "tests/porta-olivera-diagnosi.test.mjs",

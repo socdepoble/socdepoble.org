@@ -611,7 +611,7 @@ describe('Formar part de l’entitat', () => {
        ni la seua ajuda; l'ajuda de R3-05 es comprova ara en un element amb camins, al final. */
     expect(capçaleres).toEqual(['Connexió directa', 'Formar part']);
     expect(screen.getByText('Connectar-te no et fa membre de res.')).toBeTruthy();
-    expect(screen.queryByText(/^Una còpia al teu Bloc per a llegir-la després/)).toBeNull();
+    expect(screen.queryByText(/^Es guarda en format lector al teu Bloc/)).toBeNull();
     expect(m.perfil).toHaveBeenCalledTimes(1);
     const formarPart = cami('Formar part');
     expect(within(formarPart).getByRole('heading', { name: 'Formar part de l’entitat' })).toBeTruthy();
@@ -628,8 +628,8 @@ describe('Formar part de l’entitat', () => {
     m.params = new URLSearchParams(`${SAMARRETA}&organitzacio=${UUID_ORG}`);
     render(ambXat());
     await screen.findByRole('group', { name: 'Formar part' });
-    expect(screen.getByText(/^Una còpia al teu Bloc per a llegir-la després/).textContent)
-      .toBe('Una còpia al teu Bloc per a llegir-la després, que no et fa membre de res. Tu tries qui ho pot vore: en privat no avisa ningú; a persones o grups de xat els enviarem l’enllaç per xat, i a tot el poble la compartiràs tu al Mur.');
+    expect(screen.getByText(/^Es guarda en format lector al teu Bloc/).textContent)
+      .toBe('Es guarda en format lector al teu Bloc per llegir-la quan vullgues i recordar on estava, sense editar l’original ni fer-te membre de res. Tu tries qui ho pot vore: en privat no avisa ningú; a persones o grups de xat els enviarem l’enllaç, i a tot el poble la compartiràs tu al Mur.');
   });
 
   test('la sol·licitud: confirmació amb el text que s’enviarà, l’afegit opcional, el xat de l’entitat i després la conversa', async () => {
@@ -813,7 +813,7 @@ describe('Formar part de l’entitat', () => {
     const { container } = render(ambXat());
     const connecta = await screen.findByRole('button', { name: 'Connectar amb El Rentonar' });
     expect(container.querySelector('details.sdp-connectar__notes')).toBeNull();
-    expect(screen.queryByText('Guardar a les teues notes')).toBeNull();
+    expect(screen.queryByText('Guardar per llegir a les teues notes')).toBeNull();
     expect(screen.queryByRole('button', { name: CONNECTA })).toBeNull();
     await act(async () => { fireEvent.click(connecta); });
     expect(m.segueix).toHaveBeenCalledWith({ tipus: 'entitat', id: UUID_ORG }, {});

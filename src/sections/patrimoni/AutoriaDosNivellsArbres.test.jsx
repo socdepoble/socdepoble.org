@@ -215,7 +215,9 @@ describe('P0-115 + P0-117 · Llei d’Autoria de Dos Nivells i URLs compartibles
     await screen.findByRole('heading', { level: 1, name: 'Acacia robínia' }, { timeout: 8000 });
     const aHerbari = autoriaDelDetall();
     expect(aHerbari.barraBlava).toBeTruthy();
-    expect([aHerbari.nom, aHerbari.ruta, aHerbari.drets]).toEqual(['Sóc de Poble', RUTA_PERFIL_PROJECTE, COPYRIGHT_SDP]);
+    expect([aHerbari.nom, aHerbari.ruta]).toEqual(['Sóc de Poble', RUTA_PERFIL_PROJECTE]);
+    expect(aHerbari.drets).not.toContain('Nano Banana');
+    expect(aHerbari.drets).toMatch(/^(?:Foto:|CC BY-NC-SA 4\.0 Sóc de Poble · Herbari de La Torre)/u);
     expect(aHerbari.detall.textContent).not.toMatch(/Projecte educatiu i etnobotànic/i);
     cleanup();
 

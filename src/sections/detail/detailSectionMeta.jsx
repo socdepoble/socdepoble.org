@@ -23,6 +23,7 @@ import { imatgesDeProducte } from '../mercat/imatgesDeProducte.js';
 import { senseHtmlCru } from '../mercat/etiquetesMercat.js';
 import { nomDeLaGent } from '../pobles/nomsDelPoble.js';
 import { esFontImatgePropia, fontVideoPropia, sanitizeHtml } from '../../utils/sanitize.js';
+import { netejaCreditVisibleCommons } from '../../utils/atribucioImatgeSistema.js';
 import { isSafeUrl } from '../../components/universal/UniversalUtils.js';
 import { MARCA_GRUP } from '../../components/universal/richText/extensions/targetes/formaDelGrup.js';
 /* Esmena 3 del pla 261007_1645 · Pel camí directe, mai per la façana de
@@ -248,7 +249,7 @@ for (const [seccio, llista] of LLISTA_DE_SECCIO_DEL_MUR) {
 const dadesDeLaPublicacio = (section, item, pagina) => ({
   titol: String(pagina.title ?? ''),
   autor: pagina.authorName ?? null,
-  drets: item.copyright ?? null,
+  drets: item.copyright ? netejaCreditVisibleCommons(item.copyright) : null,
   poble: item.town_name || item.population || null,
   article: { sectionId: section.seccioDeLArticle ?? SECCIO_DE_LA_LLISTA.get(section.listPath), id: item.id }
 });

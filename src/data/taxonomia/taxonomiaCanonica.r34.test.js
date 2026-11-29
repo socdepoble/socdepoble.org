@@ -11,7 +11,7 @@ import {ETIQUETES_COMUNES,ETIQUETES_LOCALS_SEED,TRIATGE_ETIQUETES_1_49} from './
 test('R34 · el catàleg tanca6 mares/49 noms amb49 registres SKOS actius diferents',()=>{
  expect(CATEGORIES_CANONIQUES.map(c=>c.id)).toEqual(['defensa-territori','recursos-locals','natura-excursions','patrimoni-cultura','comunitat-rural','tecnologia-lliure']);
  const active=FACETA_4_ETIQUETES_SKOS.filter(t=>t.canonica);
- expect(active).toHaveLength(49);expect(new Set(active.map(t=>t.name)).size).toBe(49);
+ expect(active).toHaveLength(48);expect(new Set(active.map(t=>t.name)).size).toBe(48);
  expect(active.map(t=>t.name).sort()).toEqual([...NOMS_ETIQUETES_CANONIQUES_49].sort());
  for(const name of['Pedra Seca','Herbari','Llavors','Arbres Monumentals','Pou de neu','NGI Fediversity','Node 0'])expect(active.some(t=>t.name===name)).toBe(true);
 });
@@ -57,7 +57,7 @@ const PENDENTS_DEL_TRIATGE=TRIATGE_ETIQUETES_1_49.filter(t=>t.tipus==='pendent')
 const ACTIVES=[...ETIQUETES_COMUNES.map(e=>e.nom),...ETIQUETES_LOCALS_SEED.map(e=>e.nom),...PENDENTS_DEL_TRIATGE];
 test('C26-1 #5 · cap etiqueta de pàgina és retirada, entitat, pilar ni paratge del triatge 1–49',()=>{
  const fora=new Map(TRIATGE_ETIQUETES_1_49.filter(t=>['retirada','entitat','pilar','geografia'].includes(t.tipus)).map(t=>[t.original,t.tipus]));
- expect([...fora.keys()]).toEqual(expect.arrayContaining(['NGI Fediversity','Projecte Sóc de Poble','Patrimoni','Pou de neu']));
+ expect([...fora.keys()]).toEqual(expect.arrayContaining(['NGI Fediversity','Projecte Sóc de Poble','Patrimoni','Pou de neu','Ajuntament de La Torre']));
  for(const [key,[,...tags]] of Object.entries(CLASSIFICACIO_PAGINES_PUBLIQUES))for(const tag of tags)expect([key,tag,fora.get(tag)??null]).toEqual([key,tag,null]);
  // #5 · Arbres Monumentals ja és Arbres, i #46 · el receptari porta Receptes.
  expect(CLASSIFICACIO_PAGINES_PUBLIQUES['arbres-monumentals']).toEqual(['natura-excursions','Arbres']);

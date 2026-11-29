@@ -11,25 +11,23 @@
  * a `.agents/contingut_estructural.json` (Frontissa 30/30) romanguen intactes.
  */
 import { nomEtiquetaComuna, resolCategoriaSistema, resolEtiquetaComuna, slugTaxonomia } from './taxonomiaPublicacio.js';
+import { categoriesMarePerIdioma } from './fontUnicaTaxonomia.js';
 
 const IDIOMES = ['ca', 'es', 'en', 'eu', 'gl'];
 const idiomaNet = (idioma) => (IDIOMES.includes(idioma) ? idioma : 'ca');
 
-export const NOM_TIC_5L = Object.freeze({
-  ca: '💻 TIC',
-  es: '💻 TIC',
-  en: '💻 ICT',
-  eu: '💻 IKT',
-  gl: '💻 TIC'
-});
+function mapaCategoriaMare5L(idMare) {
+  const acc = {};
+  for (const lang of IDIOMES) {
+    const trobada = categoriesMarePerIdioma(lang).find((m) => m.id === idMare);
+    acc[lang] = trobada ? trobada.nom : '';
+  }
+  return Object.freeze(acc);
+}
 
-export const NOM_NATURA_PATRIMONI_5L = Object.freeze({
-  ca: '🌿 Natura i Patrimoni',
-  es: '🌿 Naturaleza y Patrimonio',
-  en: '🌿 Nature and Heritage',
-  eu: '🌿 Natura eta Ondarea',
-  gl: '🌿 Natureza e Patrimonio'
-});
+export const NOM_TIC_5L = mapaCategoriaMare5L('tic');
+
+export const NOM_NATURA_PATRIMONI_5L = mapaCategoriaMare5L('natura-patrimoni');
 
 export const NOM_USUARI_5L = Object.freeze({
   Identitat: Object.freeze({ ca: 'Identitat', es: 'Identidad', en: 'Identity', eu: 'Nortasuna', gl: 'Identidade' }),

@@ -16,7 +16,11 @@ export { COPYRIGHT_SDP } from '../../sections/text/pageContent.dretsPatrimoni.js
 /** Onada 5 (261008) · Copyright d'un poble (Viquipèdia i Wikimedia Commons,
  * CC BY-SA). Viu al costat de COPYRIGHT_SDP (Onada R22 · BOOT3): origenImatges.js
  * és a l'arrencada i el demana; d'ací arrossegava tot este mòdul. */
-export { COPYRIGHT_VIQUIPEDIA } from '../../sections/text/pageContent.dretsPatrimoni.js';
+export {
+  COPYRIGHT_NODE_ZERO,
+  COPYRIGHT_SDP_EDITORIAL,
+  COPYRIGHT_VIQUIPEDIA
+} from '../../sections/text/pageContent.dretsPatrimoni.js';
 
 /**
  * Lleva els espais finals i UN punt final. Els punts suspensius («...» i «…»)
@@ -351,8 +355,12 @@ export function encapcalamentDeTargeta(item, { author, location, t, idioma } = {
     const translated = typeof t === 'function' ? t(key) : null;
     return text(translated) && translated !== key ? text(translated) : fallback;
   };
-  const autoria = text(author) || text(item?.author_name) || text(item?.author?.name) || text(item?.author?.nom) || text(item?.author);
-  const poble = pobleReal(location) || pobleReal(item?.town_name) || pobleReal(item?.townName) || pobleReal(item?.poble?.nom) || pobleReal(item?.poble);
+  const autoriaReal = value => {
+    const net = text(value);
+    return /^(?:ve[ií]\/na)$/iu.test(net) ? '' : net;
+  };
+  const autoria = autoriaReal(author) || autoriaReal(item?.author_name) || autoriaReal(item?.author?.name) || autoriaReal(item?.author?.nom) || autoriaReal(item?.author);
+  const poble = pobleReal(location) || pobleReal(item?.town_name) || pobleReal(item?.townName) || pobleReal(item?.author_location) || pobleReal(item?.location) || pobleReal(item?.population) || pobleReal(item?.poble?.nom) || pobleReal(item?.poble);
   const actual = dataDElement(item);
   const year = [item?.year, item?.any, item?.date, item?.publish_date, item?.created_at]
     .find(value => typeof value === 'string' ? /^[1-9][0-9]{3}$/.test(value.trim()) : Number.isInteger(value) && value >= 1000 && value <= 9999);

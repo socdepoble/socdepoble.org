@@ -15,20 +15,30 @@ vi.mock('../../app/contexts/UIContext', () => ({ useUIActions: () => ({ t: (_, a
 
 import { paginaDElement } from './elementDeSeccio.js';
 import { buildDetailSectionMeta, buildMercatDetailSectionMeta, buildPoblesDetailSectionMeta } from './detailSectionMeta.jsx';
+import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
 
 const t = (_, alternativa) => alternativa;
 const TORRE = { id: 'la-torre-de-les-macanes', title: 'La Torre de les Maçanes', provincia: 'Alacant', comarca: "L'Alacantí", etiqueta_curta_poble: 'La Torre' };
 const OLI = { id: 'oli-sintetic', title: 'Oli sintètic', category_slug: 'alimentacio', tag: 'oli-verge-extra', poble_id: 'la-torre-de-les-macanes' };
 
-test('la pàgina d’un producte acaba amb la pastilla del poble, enllaçada a /pobles/<slug>', () => {
-  const labels = paginaDElement(buildMercatDetailSectionMeta({ marketItems: [OLI], t, towns: [TORRE] }), OLI).labels;
-  expect(labels.at(-1)).toEqual({ text: 'La Torre', href: '/pobles/la-torre-de-les-macanes', className: 'sdp-badge-tag sp-card-label--enllac' });
-  expect(labels.slice(0, 2)).toEqual([{ text: 'Mur', className: 'sdp-badge-system', href: '/mur' }, { text: 'Mercat', className: 'sdp-badge-system', href: '/mercat' }]);
+test('IDEA-448 · la pàgina d’un producte acaba amb l’etiqueta del producte sense repetir la pastilla crema del poble (que va a la molla territorial)', () => {
+  const meta = buildMercatDetailSectionMeta({ marketItems: [OLI], t, towns: [TORRE] });
+  const page = paginaDElement(meta, OLI);
+  expect(page.labels).toEqual([
+    { text: 'Mur', className: 'sdp-badge-system', href: '/mur' },
+    { text: 'Mercat', className: 'sdp-badge-system', href: '/mercat' },
+    { text: 'Alimentació', className: 'sdp-badge-category', href: '/categoria/alimentacio' },
+    { text: 'Oli Verge Extra', className: 'sdp-badge-tag', href: '/etiqueta/oli-verge-extra' }
+  ]);
+  expect(meta.getPoble(OLI)).toEqual(TORRE);
+  expect(elementsTerritorialsDe(OLI, { towns: [TORRE] }).at(-1)?.href).toBe('/pobles/la-torre-de-les-macanes');
 });
 
-test('el Mercat de buildDetailSectionMeta rep les fitxes de /pobles', () => {
+test('el Mercat de buildDetailSectionMeta resol el territori des de les fitxes de /pobles', () => {
   const metes = buildDetailSectionMeta({ events: [], feedPosts: [], marketItems: [OLI], mediaItems: [], notes: [], towns: [TORRE], t });
-  expect(paginaDElement(metes.mercat, OLI).labels.at(-1).href).toBe('/pobles/la-torre-de-les-macanes');
+  const page = paginaDElement(metes.mercat, OLI);
+  expect(page.labels.at(-1).href).toBe('/etiqueta/oli-verge-extra');
+  expect(metes.mercat.getPoble(OLI)).toEqual(TORRE);
 });
 
 test('sense fitxes o sense fitxa que hi case, conserva sistemes i etiquetes humanes sense poble', () => {

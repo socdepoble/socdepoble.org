@@ -15,7 +15,7 @@ import { useFullDiferit } from '../../../../config/fullDiferit.js';
 import cssAtles from '../../../../css/diferit-atles-2d.css?inline';
 import { ATLES, ORIGEN_ATLES } from '../dades/atles2dDades.js';
 import {
-  GRAVETATS, IDS_PAGINES_ATLES, Llegenda, NotaDatacio, ORDRE_DOLORS, ORDRE_MAPA, PindolaEstat, TargetaPagina, TextFont, Xifra,
+  BlocEvolucioPositiva, GRAVETATS, IDS_PAGINES_ATLES, Llegenda, NotaDatacio, ORDRE_DOLORS, ORDRE_MAPA, PindolaEstat, TargetaPagina, TextFont, Xifra,
   celles, compta, dataDeLesDades, esCorregida, nota, xifresGlobals
 } from './atles2dComu.jsx';
 
@@ -78,6 +78,8 @@ export default function EspecimenAtles2dPresentacio() {
           {IDS_PAGINES_ATLES.slice(1).map((id) => <li key={id}><TargetaPagina id={id} detall={detalls[id]} /></li>)}
         </ul>
       </section>
+
+      <BlocEvolucioPositiva idPrefix="atles-presentacio-evolucio" compacte />
 
       <section className="sdp-atles__bloc">
         <h3 id="atles-presentacio-estats">Com es lligen els estats</h3>

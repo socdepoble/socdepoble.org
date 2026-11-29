@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bell, CalendarDays, Sprout } from 'lucide-react';
 import { useNavigate } from '../../app/contexts/RouterContext';
 import { useUIActionsOpcional, useUIStateOpcional } from '../../app/contexts/UIContext.jsx';
-import { Alerta, Boto, Camp, EstatBuit, GrupCamps, Selector } from '../../components/PedraSeca/index.js';
+import { Boto, Camp, EstatBuit, GrupCamps, Selector } from '../../components/PedraSeca/index.js';
 import { codiLlenguaBibliotecaAgricola, textosBibliotecaAgricola } from './i18nBibliotecaAgricola.js';
 import { textosPatrimoniA11y } from './i18nPatrimoniA11y.js';
 import {
@@ -231,7 +231,8 @@ export default function CalendariAgricolaLlavorsView({ onObrirVarietat = null, o
         </p>
       </div>
 
-      <Alerta to="info" viva={false} titol={txBib.alertaTitol}>
+      <blockquote className="sdp-prosa-cita">
+        <p><strong>{txBib.alertaTitol}</strong></p>
         <p>{txBib.alertaCos}</p>
         <p>
           <a className="sdp-boto sdp-boto--secundari" href="/calendari" onClick={navegaACalendari}>
@@ -239,7 +240,7 @@ export default function CalendariAgricolaLlavorsView({ onObrirVarietat = null, o
             {txV25.enllacCalendariPoble}
           </a>
         </p>
-      </Alerta>
+      </blockquote>
 
       <GrupCamps llegenda={txV25.avisosTitol}>
         <p>{txV25.avisosDescripcio}</p>

@@ -239,9 +239,9 @@ describe('G26-2 · IDEA-360 taxonomia geogràfica i PaginaComarca', () => {
     expect(resolComarcaPerSlug('l-alacanti', TOWNS_FIXTURE)?.pobles).toHaveLength(2);
 
     const { unmount } = render(embolcall(<PaginaComarca />, { path: '/comarca/l-alacanti', params: { slug: 'l-alacanti' } }));
-    expect(screen.getByRole('heading', { level: 1, name: "L'Alacantí" })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 4, name: 'La Torre de les Maçanes' })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 4, name: 'Xixona' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: "Gent de l'Alacantí" })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 4, name: /Gent de la Torre/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 4, name: 'Gent de Xixona' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 4, name: '2n Aplec Sóc de Poble' })).toBeTruthy();
     unmount();
 

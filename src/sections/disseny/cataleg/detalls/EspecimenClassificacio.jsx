@@ -4,6 +4,8 @@ import { BotoneraClassificacio } from '../../../../components/universal/classifi
 import { DialegCarpeta } from '../../../../components/universal/classificacio/DialegCarpeta.jsx';
 import { DialegValors } from '../../../../components/universal/classificacio/DialegValors.jsx';
 import { DialegEmoticona } from '../../../../components/universal/classificacio/DialegEmoticona.jsx';
+import { CATEGORIA_GENERAL } from '../../../../components/universal/classificacio/model.js';
+import { CATEGORIES_MARE_VIVES, etiquetesVivesDelSistema } from '../../../../data/taxonomia/fontUnicaTaxonomia.js';
 import { carregaCatalegEmojis } from '../../../notes/canalEmojis.js';
 import { Llinatge } from '../Llinatge.jsx';
 
@@ -21,13 +23,13 @@ const CARPETES = Object.freeze([
   { id: 'festes', nom: 'Festes' },
   { id: 'papers', nom: 'Papers de l’ajuntament' },
 ]);
-const CATEGORIES_BASE = Object.freeze(['General', 'Agricultura', 'Cultura']);
-const ETIQUETES_BASE = Object.freeze(['tomaca', 'reg', 'falles']);
+const CATEGORIES_BASE = Object.freeze([CATEGORIA_GENERAL, ...CATEGORIES_MARE_VIVES.map((c) => c.nom)]);
+const ETIQUETES_BASE = Object.freeze(etiquetesVivesDelSistema('ca').slice(0, 4).map((e) => e.label));
 const AVIS_CARPETES = 'Crear, reanomenar i esborrar carpetes encara no té contracte de dades: per això es veuen desactivats.';
 
 const DOCUMENTS_INICIALS = Object.freeze({
-  sense: { carpeta: 'hort', categories: ['Agricultura'], etiquetes: ['tomaca'], emoticona: '' },
-  amb: { carpeta: 'festes', categories: ['Cultura'], etiquetes: [], emoticona: '🍅' },
+  sense: { carpeta: 'hort', categories: CATEGORIES_MARE_VIVES.slice(0, 1).map((c) => c.nom), etiquetes: ETIQUETES_BASE.slice(0, 1), emoticona: '' },
+  amb: { carpeta: 'festes', categories: CATEGORIES_MARE_VIVES.slice(1, 2).map((c) => c.nom), etiquetes: [], emoticona: '🍅' },
 });
 
 export default function EspecimenClassificacio() {

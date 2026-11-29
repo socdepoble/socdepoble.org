@@ -18,7 +18,7 @@ import { useFullDiferit } from '../../../../config/fullDiferit.js';
 import cssAtles from '../../../../css/diferit-atles-2d.css?inline';
 import { ATLES } from '../dades/atles2dDades.js';
 import {
-  BarraApilada, GLIF_ESTAT, GRAVETATS, Llegenda, NOMS_ESTAT, NotaDatacio, ORDRE_DOLORS, PeuAtles, PindolaEstat, TextFont, compta,
+  BarraApilada, BlocEvolucioPositiva, GLIF_ESTAT, GRAVETATS, Llegenda, NOMS_ESTAT, NotaDatacio, ORDRE_DOLORS, PeuAtles, PindolaEstat, TextFont, compta,
   dataDeLaFotografia, plegaPerCercar
 } from './atles2dComu.jsx';
 
@@ -120,6 +120,8 @@ export default function EspecimenAtles2dPobleVirtual() {
           </p>
         </div>
       </section>
+
+      <BlocEvolucioPositiva idPrefix="atles-placa-evolucio" />
 
       <section className="sdp-atles__bloc">
         <h3 id="atles-placa-rondes">Les {placa.rondes.length} rondes, en ordre</h3>

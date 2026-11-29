@@ -3,7 +3,7 @@ import { CATEGORIES_CANONIQUES_BASE, NOMS_ETIQUETES_CANONIQUES_49, normalitzaVal
 import { CATEGORIES_CANONIQUES, IDIOMES_TAXONOMIA, nomEtiquetaCanonica } from './taxonomiaCanonica.js';
 
 /** Classificació de lectura del Brain; no modifica el tesaurus ni els articles. */
-const ENTITATS = new Set(['Ajuntament de La Torre', 'Aplec pel Territori', 'Brull Viu', 'Camí de Santiago', "Coordinadora d'Estudis Eòlics del Comtat", 'El Camí', 'El Carreró Centre Cultural i Tecnològic', "El Planet Centre Rural d'Experimentació", 'El Rentonar', 'Rentonar Informa', 'Font Roja', 'Sant Gregori', 'Serra dels Plans']);
+const ENTITATS = new Set(['Aplec pel Territori', 'Brull Viu', 'Camí de Santiago', "Coordinadora d'Estudis Eòlics del Comtat", 'El Camí', 'El Carreró Centre Cultural i Tecnològic', "El Planet Centre Rural d'Experimentació", 'El Rentonar', 'Rentonar Informa', 'Font Roja', 'Sant Gregori', 'Serra dels Plans']);
 const GENRES_EDITORIALS = new Set(['Noticies', 'Opinió', 'Propostes']);
 const FORMATS = new Set(['Fotos', 'Vídeos', 'Plànols', 'Llibres', 'Documentació', ...GENRES_EDITORIALS]);
 const TIPUS = new Set(['Activitats', 'Projectes', 'Projecte Sóc de Poble', 'Reunions', 'Trobades', 'NGI Fediversity', 'Node 0']);

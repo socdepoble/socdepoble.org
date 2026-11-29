@@ -1,5 +1,4 @@
 import { useId, useRef } from 'react';
-import { Alerta } from '../../components/PedraSeca/molecules/Alerta.jsx';
 import { Insignia } from '../../components/PedraSeca/atoms/Insignia.jsx';
 import { IconesAlergens } from '../../components/PedraSeca/molecules/IconesAlergens.jsx';
 import { useFullDiferit } from '../../config/fullDiferit.js';
@@ -19,7 +18,7 @@ const EMOJIS_US = Object.freeze({
   Medicinal: '⚕️',
   Ornamental: '🌸',
   Artesanal: '🧺',
-  'Tòxic': '⚠️',
+  'Tòxic': '🌿',
 });
 
 /**
@@ -132,12 +131,6 @@ export default function FitxaHerbari({
 
   return (
     <div ref={arrelRef} className="sdp-herbari-fitxa">
-      <BlocToxicitatBotanica
-        estudi={estudiActiu}
-        esToxica={seguretat.esToxica}
-        llengua={llengua}
-      />
-
       <ul role="list" className="sdp-herbari-fitxa__pindoles" aria-label={`${tx.usos} · ${tx.zona}`}>
         {especie.usos.map((us) => {
           const idx = USOS_HERBARI_CANONICS.indexOf(us);
@@ -203,15 +196,21 @@ export default function FitxaHerbari({
         llengua={llengua}
       />
 
+      <BlocToxicitatBotanica
+        estudi={estudiActiu}
+        esToxica={seguretat.esToxica}
+        llengua={llengua}
+      />
+
       <section className="sdp-herbari-fitxa__seccio" aria-label={tx.seguretatTitol}>
         <h3>{tx.seguretatTitol}</h3>
         <div className="sdp-herbari-fitxa__seguretat">
           <div className="sdp-herbari-fitxa__aptitud">
             <Insignia to={seguretat.insigniaTo}>{seguretat.insigniaText}</Insignia>
           </div>
-          <Alerta to={seguretat.esToxica ? 'avis' : 'info'} viva={false}>
+          <blockquote className="sdp-prosa-cita">
             <p>{seguretat.esToxica ? tx.toxicitatAdvertida : tx.toxicitatDesconeguda}</p>
-          </Alerta>
+          </blockquote>
           {seguretat.estatAlergens === 'declarat' ? (
             <div className="sdp-herbari-fitxa__alergens">
               {seguretat.alergens.length > 0 ? (

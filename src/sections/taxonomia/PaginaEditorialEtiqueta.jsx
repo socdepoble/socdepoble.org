@@ -22,12 +22,18 @@ import { useUIActions } from '../../app/contexts/UIContext.jsx';
 import { useSEO } from '../../hooks/useSEO.js';
 import { UniversalPage } from '../../components/universal/UniversalPage.jsx';
 import { UniversalCard } from '../../components/PedraSeca/organismes/UniversalCard.jsx';
-import { COPYRIGHT_SDP, encapcalamentDeTargeta } from '../../components/universal/editorial.js';
+import { COPYRIGHT_SDP, COPYRIGHT_SDP_EDITORIAL, encapcalamentDeTargeta } from '../../components/universal/editorial.js';
+import { resolDretsElementAmbImatge } from '../../utils/atribucioImatgeSistema.js';
 import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import {
   resolPaginaEditorialTaxonomia,
   slugTaxonomia
 } from '../../data/taxonomia/taxonomiaCanonica.js';
+import {
+  CATEGORIES_SISTEMA_INICIALS,
+  CATEGORIA_SISTEMA_CANONICA,
+  pindolaCategoriaSistema
+} from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
 import { textosTaxonomiaV26 } from '../../data/taxonomia/i18nTaxonomiaV26.js';
@@ -209,7 +215,7 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
         subtitle={tx.taxonomiaV26EditorialNoTrobadaSub}
         chrome="system"
         showLogos={true}
-        copyright={COPYRIGHT_SDP}
+        copyright={COPYRIGHT_SDP_EDITORIAL}
       >
         <div className="content-wrapper">
           <Link className="sdp-boto sdp-boto--primari" to="/mur">
@@ -222,8 +228,8 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
 
   /* D3 · A la pàgina automàtica, la segona píndola és la mateixa classificació
      (com la comarca a PaginaComarca), no «Etiqueta editorial»: no en té. */
-  const labelsBase = [
-    { text: 'Sistema', className: 'sdp-badge-system', href: '/categoria/sistema' },
+  const pindolesBase = [
+    pindolaCategoriaSistema(CATEGORIA_SISTEMA_CANONICA, { idioma: language, href: '/categoria/sistema' }),
     editorial.automatica ? {
       text: editorial.h1,
       className: editorial.tipus === 'categoria' ? 'sdp-badge-category' : 'sdp-badge-tag',
@@ -234,7 +240,7 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
       href: `/${editorial.tipus}/${editorial.slug}`
     }
   ];
-  const labels = projectaOverlayALabels(overlay, labelsBase, language);
+  const labels = projectaOverlayALabels(overlay, pindolesBase, language);
   const mostraRutaDedicada = Boolean(editorial.rutaDedicada && editorial.rutaDedicada !== `/${editorial.tipus}/${editorial.slug}`);
 
   return (
@@ -245,7 +251,7 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
       lead={editorial.entradeta}
       labels={labels}
       showLogos={true}
-      copyright={COPYRIGHT_SDP}
+      copyright={COPYRIGHT_SDP_EDITORIAL}
       {...dataFractal}
       llenguaDelContingut={editorial.automatica ? null : 'ca'}
       accioPrincipal={mostraRutaDedicada ? (
@@ -289,7 +295,7 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
                     mainHref={ruta}
                     labels={Array.isArray(item.labels) ? item.labels : []}
                     territori={elementsTerritorialsDe(item, towns)}
-                    copyright={item.copyright || COPYRIGHT_SDP}
+                    copyright={resolDretsElementAmbImatge(item, COPYRIGHT_SDP)}
                     authorHref={boina.authorHref}
                     avatarUrl={boina.avatarUrl}
                     {...encapcalamentDeTargeta(item, {
@@ -309,7 +315,7 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
         {idPagina ? (
           <ControlEdicioTaxonomia
             idPagina={idPagina}
-            categoriesSistemaInicials={editorial.tipus === 'categoria' ? [editorial.h1] : ['Sistema']}
+            categoriesSistemaInicials={editorial.tipus === 'categoria' ? [editorial.h1] : CATEGORIES_SISTEMA_INICIALS}
             etiquetesInicials={editorial.tipus === 'etiqueta' ? [editorial.h1] : []}
           />
         ) : null}

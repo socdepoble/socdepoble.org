@@ -31,6 +31,7 @@ import { objecteDe, rutaConnectarObjecte, tipusDeSeccio } from '../../config/nav
 import { paginaDElement, trobaElement, useElementDeSeccio, useLogoEntitatDElement } from './elementDeSeccio.js';
 import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { localitzaCategoriesMares } from '../../data/taxonomia/taxonomiaCanonica.js';
+import { CATEGORIES_MUR_INICIALS } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import { revisaElement, versioRevisionsEditorials } from '../../data/revisionsEditorials.js';
 import { ProveidorSincronitzacioTargetes } from './SincronitzacioTargetes.jsx';
 /* VQ · Fase 3a de l'eina de pobles nous (261030) · La fitxa incompleta d'un
@@ -355,7 +356,7 @@ function PaginaDelDetall({ section, sectionId, item, itemCru = null, pagina, not
   /* IDEA-387 · El control de taxonomia de la lectura i el de l'edició en el mateix lloc (tall 3) parteixen del mateix. */
   const potEditarTaxonomia = usePotEditarTaxonomia();
   const ambControlTaxonomia = Boolean(chrome !== 'context' && !senseXat && idPaginaTaxonomia);
-  const categoriesSistemaTaxonomia = Array.isArray(item?.categoriesSistema) && item.categoriesSistema.length ? item.categoriesSistema : ['Mur'];
+  const categoriesSistemaTaxonomia = Array.isArray(item?.categoriesSistema) && item.categoriesSistema.length ? item.categoriesSistema : CATEGORIES_MUR_INICIALS;
   const etiquetesTaxonomia = Array.isArray(item?.tags) ? item.tags : [];
   /* Gauntlet R32.14 · L'objectiu de l'avís LSSI passa per les exclusions de la moderació. */
   const moderacio = useModeracio();

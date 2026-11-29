@@ -408,8 +408,8 @@ describe('BlocFormarPart · demanar formar part amb un rol', () => {
 
 /* P1-22 · Cap text nou en valencià en les altres quatre llengües. */
 const VALENCIA_DE_LA_VISTA = [
-  'Guardar a les teues notes', 'Connecta’t i escriu-li', 'Incloure', 'Connexió directa',
-  'Una còpia al teu Bloc', 'Amb quin rol?', 'Usuari / Membre', 'Treballador / Soci', 'A quina entitat?'
+  'Guardar per llegir a les teues notes', 'Connecta’t i escriu-li', 'Incloure', 'Connexió directa',
+  'Marcador viu al teu Bloc', 'Amb quin rol?', 'Usuari / Membre', 'Treballador / Soci', 'A quina entitat?'
 ];
 describe('FEDI-22 en cinc llengües', () => {
   test.each(['es', 'en', 'eu', 'gl'])('%s · la vista social, amb la targeta d’incloure, no parla valencià', async (code) => {
@@ -435,7 +435,7 @@ describe('FEDI-22 en cinc llengües', () => {
 describe('FEDI-26 · Regla 1 · cap nota des d’un perfil social', () => {
   const senseNotes = (container) => {
     expect(container.querySelector('details.sdp-connectar__notes')).toBeNull();
-    expect(container.textContent).not.toContain('Guardar a les teues notes');
+    expect(container.textContent).not.toContain('Guardar per llegir a les teues notes');
     expect(screen.queryByRole('button', { name: CONNECTA })).toBeNull();
   };
 

@@ -1,0 +1,1812 @@
+{
+  "schema_version": "carpologia_llavors_34_v1229",
+  "idea_referencia": "IDEA-418",
+  "total_especies": 34,
+  "total_entrades": 128,
+  "entrades": {
+    "avl-11-alfabeguera-de-fulla-verda": "L001",
+    "avl-11-alfabeguera-de-fulla-morada": "L001",
+    "cv-04-alberginia-blanca": "L002",
+    "cv-05-alberginia-llistada-de-gandia": "L002",
+    "cv-06-alberginia-roja-de-gandia": "L002",
+    "avl-11-alberginia-morada": "L002",
+    "avl-11-blat-de-les-indies": "L003",
+    "cv-33-melo-d-alger-pipa-roja": "L004",
+    "cv-34-melo-d-alger-sang-de-bou": "L004",
+    "cv-35-melona": "L004",
+    "avl-12-carabassa-d-encarabassat": "L004",
+    "avl-17-sindria-blanca-i-allargada": "L004",
+    "avl-18-sindria-de-pinyol-blanc": "L004",
+    "avl-18-sindria-de-pinyol-vermell": "L004",
+    "atles-65-sindria": "L004",
+    "avl-12-carabassa-de-cabell-d-angel": "L005",
+    "avl-12-carabassa-de-fregall": "L006",
+    "cv-28-carabassa-de-cacauet": "L007",
+    "avl-12-carabassa-llarga": "L007",
+    "avl-13-carabassa-petita": "L007",
+    "cv-22-bajoca-de-careta-curta": "L008",
+    "avl-13-fesol": "L008",
+    "atles-44-fesolet": "L008",
+    "cv-44-encisam-mantegos-d-ademus": "L009",
+    "cv-45-encisam-morat-de-morella": "L009",
+    "cv-46-encisam-meravella-d-espada": "L009",
+    "cv-47-encisam-orella-de-burro": "L009",
+    "avl-13-enciam-de-tres-ulls": "L009",
+    "avl-25-enciam-negre": "L009",
+    "avl-26-enciam-revull-blanc": "L009",
+    "avl-27-lletuga-murtera": "L009",
+    "cv-19-bajoca-de-ferradura": "L010",
+    "cv-20-bajoca-de-la-mantega": "L010",
+    "cv-21-bajoca-roget": "L010",
+    "avl-13-fesol-llarg-o-de-metro": "L010",
+    "avl-15-mongeta-negra": "L010",
+    "avl-15-mongeta-blanca": "L010",
+    "avl-15-mongeta-de-careta": "L010",
+    "avl-15-mongeta-tendra-blanca": "L010",
+    "cv-36-melo-blanc-ratllat": "L011",
+    "cv-37-melo-tendral-negre": "L011",
+    "avl-14-melo-fei-rodo": "L011",
+    "avl-14-melo-des-clot-des-pou": "L011",
+    "avl-14-melo-erico": "L011",
+    "avl-14-melo-manto-del-senyor": "L011",
+    "cv-07-pimento-del-cuerno": "L012",
+    "cv-08-pimento-quatre-morros": "L012",
+    "cv-09-pimento-valencia": "L012",
+    "cv-10-pimento-nyora": "L012",
+    "avl-16-pebre-de-padron": "L012",
+    "avl-16-pebre-de-banya-de-cabra": "L012",
+    "avl-16-pebre-de-fulla-d-olivera": "L012",
+    "avl-16-pebre-de-tap-de-corti": "L012",
+    "avl-17-pebre-ros-gruixat": "L012",
+    "avl-17-pebre-d-envinagrar": "L012",
+    "avl-17-pebre-ros": "L012",
+    "cv-11-tomaca-mutxamel": "L013",
+    "cv-12-tomaca-del-pebre": "L013",
+    "cv-13-tomaca-de-pera": "L013",
+    "cv-14-tomaca-quarantena": "L013",
+    "cv-15-tomaca-rosada-d-altea": "L013",
+    "cv-16-tomaca-valenciana-blanca": "L013",
+    "cv-17-tomaca-valenciana-masclet": "L013",
+    "avl-18-tomatiga-de-bombilla": "L013",
+    "avl-18-tomatiga-de-cor-de-bou": "L013",
+    "avl-19-tomatiga-de-ramellet-de-canyisset": "L013",
+    "avl-19-tomatiga-de-mutxamel": "L013",
+    "avl-19-tomatiga-de-pera": "L013",
+    "avl-19-tomatiga-de-ramellet-de-ferro": "L013",
+    "avl-20-tomatiga-de-valldemossa": "L013",
+    "avl-20-tomatiga-de-ramellet-de-mateta": "L013",
+    "avl-20-tomatiga-de-ramellet-de-na-solereta": "L013",
+    "avl-20-tomatiga-negra": "L013",
+    "avl-22-ciuro-mallorqui": "L014",
+    "atles-28-cigro": "L014",
+    "cv-41-ceba-bavosa": "L015",
+    "cv-42-ceba-de-mig-gra": "L015",
+    "cv-43-ceba-de-gra": "L015",
+    "avl-22-ceba-blanca-mallorquina": "L015",
+    "avl-22-ceba-vermella-d-andratx": "L015",
+    "cv-39-col-de-xativa": "L016",
+    "avl-22-col-borratxona": "L016",
+    "avl-23-col-de-cabdell": "L016",
+    "avl-23-col-borratxona-petita-o-de-7-setmanes": "L016",
+    "avl-23-col-caputxina": "L016",
+    "avl-23-colflori-de-fulla-d-espasa": "L016",
+    "avl-24-colflori-de-sant-antoni": "L016",
+    "avl-24-colflori-de-la-purissima": "L016",
+    "avl-24-colflori-de-nadal": "L016",
+    "avl-24-colflori-de-sant-josep": "L016",
+    "avl-25-colflori-d-orella-d-ase": "L016",
+    "avl-25-colflori-de-tots-sants": "L016",
+    "avl-25-colflori-de-ram-o-de-pasqua": "L016",
+    "atles-34-col-de-cabdell": "L016",
+    "cv-25-fava-de-betera": "L017",
+    "avl-26-fava-negra": "L017",
+    "avl-26-fava-mallorquina": "L017",
+    "atles-42-fava": "L017",
+    "avl-26-julivert-mallorqui": "L018",
+    "cv-23-pesol-de-trencar": "L019",
+    "cv-24-pesol-fi": "L019",
+    "avl-27-pesol-de-bullir": "L019",
+    "avl-27-pesol-d-esclovellar": "L019",
+    "atles-59-pesol": "L019",
+    "cv-38-safanoria-morada": "L020",
+    "avl-27-pastanaga-morada": "L020",
+    "atles-55-pastanaga": "L020",
+    "cv-40-rave-roig": "L021",
+    "avl-28-rave-mallorqui": "L021",
+    "cv-18-garrofo-pintat": "L022",
+    "cv-26-cacau-del-collaret": "L023",
+    "cv-27-carabassa-xata-de-torrar": "L024",
+    "cv-29-carabasseta-blanca": "L025",
+    "cv-30-carabasseta-d-utiel": "L025",
+    "atles-24-carbasso": "L025",
+    "cv-31-cogombre-curt-de-vinagre": "L026",
+    "cv-32-cogombre-de-la-nucia": "L026",
+    "atles-30-cogombre": "L026",
+    "cv-48-bleda-d-eslida": "L027",
+    "atles-14-all": "L028",
+    "atles-38-escarola": "L029",
+    "atles-40-fajol": "L030",
+    "atles-46-guixes": "L031",
+    "atles-61-porro": "L032",
+    "atles-63-salsifi": "L033",
+    "olivera-alfafarenca": "L034",
+    "olivera-blanqueta": "L034",
+    "olivera-villalonga": "L034"
+  },
+  "especies": {
+    "L001": {
+      "codi": "L001",
+      "id_llavor": "llavor-ocimum-basilicum",
+      "nom_valencia": "Alfàbega (Alfabeguera de fulla verda)",
+      "nom_cientific": "Ocimum basilicum",
+      "familia": "Lamiaceae",
+      "naturalesa_propagul": {
+        "categoria": "fruit_sec_monosperm_indehiscent",
+        "etiqueta_llegible": "Fruit sec indehiscent d’una sola llavor (emprat agronòmicament com a llavor)",
+        "nota_botanica_clara": "Botànicament la unitat de sembra és un fruit sec indehiscent d’una sola llavor (aqueni, cípsela, cariopsi, mericarpi o núcula) amb el pericarpi unit o protector, emprat a l’horta com a llavor."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "núcula (clusa d’esquizocarp tetranucular)",
+        "llarg_mostrar": "1,5–2,0 mm",
+        "ample_mostrar": "1,0–1,2 mm",
+        "gruix_mostrar": "0,9–1,1 mm",
+        "pes_mil_unitats_mostrar": "1,2–1,6 g",
+        "unitats_per_gram_mostrar": "600–800 unitats/g",
+        "forma_geometrica": "el·lipsoide-oblonga obtusa",
+        "color_superficie": "negre carbó mat a bru negrenc fosc",
+        "textura_i_superficie": "finament micro-puntejada; fortament mixocàrpica (genera halo mucilaginós blanquinós en contacte amb l’aigua)",
+        "hil_i_trets_diagnostics": "cicatriu basal triangular menuda blanquinosa-crema a l’extrem d’inserció"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "4–5 anys",
+        "biologia_floral_llegible": "Al·lògama parcial entomòfila (encreuament freqüent per abelles)",
+        "distancia_aillament_m": "150–300 m entre varietat de fulla verda i fulla morada (intensa visita d’abelles)",
+        "minim_plantes_mare": 15,
+        "protocol_extraccio_i_assecat": "tall d’espigues seques marronoses a final d’estiu, assecat a l’ombra sobre canyís, batuda suau i ventat (mai mullar per evitar mucílag)"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Herba culinària segura en dosis alimentàries habituals; certs quimiotips i l’oli essencial concentrat són rics en estragol (metilcavicol) i metileugenol, desaconsellats en extractes concentrats durant l’embaràs, la lactància i en xiquets menuts."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Ocimum basilicum seeds 1.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Ocimum_basilicum_seeds_1.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Ocimum_basilicum_seeds_1.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "Public domain",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "autoria": "Tracey Slotta — USDA-NRCS PLANTS Database",
+          "thumb_sha256": "804a4612191be27a8e388bc0e7cbfd7783ac78a2144b2d1c98932f3b36b2301f",
+          "descripcio_visual_breu": "Mostra quatre llavors de forma ovalada, de color marró fosc a negre, amb una superfície rugosa i irregular. Una de les llavors està trencada, revelant la seua estructura interna."
+        }
+      ]
+    },
+    "L002": {
+      "codi": "L002",
+      "id_llavor": "llavor-solanum-melongena",
+      "nom_valencia": "Albergínia (Albergínia morada, blanca i llistada de Gandia)",
+      "nom_cientific": "Solanum melongena",
+      "familia": "Solanaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua de baia carnosa",
+        "llarg_mostrar": "3,0–3,8 mm",
+        "ample_mostrar": "2,5–3,2 mm",
+        "gruix_mostrar": "0,8–1,0 mm",
+        "pes_mil_unitats_mostrar": "4,0–5,0 g",
+        "unitats_per_gram_mostrar": "200–250 unitats/g",
+        "forma_geometrica": "lenticular-reniforme o subdiscoidal comprimida",
+        "color_superficie": "groc ocre torrat a canyella clar brillant",
+        "textura_i_superficie": "glabra (sense pèls, tret que la diferencia de la tomaca) i finament reticulada-alveolada al microscopi",
+        "hil_i_trets_diagnostics": "escotadura marginal neta on s’allotja l’hil deprimit"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "5–6 anys",
+        "biologia_floral_llegible": "Autògama amb al·logàmia parcial",
+        "distancia_aillament_m": "150–300 m (borinots i abelles poden fer fins a un 10–25 % d’encreuament entre blanca, llistada i roja de Gandia)",
+        "minim_plantes_mare": 12,
+        "protocol_extraccio_i_assecat": "deixar sobremadurar el fruit a la mata fins que la pell perda llustre i passe a groc/ocre; ratllar o triturar polpa en aigua per decantació (les llavors viables van al fons) i assecar ràpidament"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "moderada_per_organ",
+        "nivell_llegible": "Consum segur de la part comestible; precaució amb òrgans verds o llavors no destinades a consum",
+        "nota_us_culinari": "Les fulles, el calze i les tiges no són comestibles i acumulen glicoalcaloides esteroïdals (principalment α-solamargina i α-solasonina, no la solanina típica de la creïlla). Es consumix el fruit en maduresa comercial (amb llavor encara tendra) preparat culinàriament; els fruits sobremadurs fisiològicament o amargs s’han de descartar."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Solanum melongena seeds.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_seeds.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/3/31/Solanum_melongena_seeds.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "Public domain",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "autoria": "Steve Hurst — USDA-NRCS PLANTS Database",
+          "thumb_sha256": "24afb59f9d146103182df4afe0217bf20ea774e6e91d8c9fb9b5df5a0aa7a9d9",
+          "descripcio_visual_breu": "Mostra sis llavors arrodonides i lleugerament irregulars, de color taronja-groc. Tenen una superfície rugosa."
+        }
+      ]
+    },
+    "L003": {
+      "codi": "L003",
+      "id_llavor": "llavor-zea-mays",
+      "nom_valencia": "Panís / Blat de les Índies",
+      "nom_cientific": "Zea mays",
+      "familia": "Poaceae",
+      "naturalesa_propagul": {
+        "categoria": "fruit_sec_monosperm_indehiscent",
+        "etiqueta_llegible": "Fruit sec indehiscent d’una sola llavor (emprat agronòmicament com a llavor)",
+        "nota_botanica_clara": "Botànicament la unitat de sembra és un fruit sec indehiscent d’una sola llavor (aqueni, cípsela, cariopsi, mericarpi o núcula) amb el pericarpi unit o protector, emprat a l’horta com a llavor."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "cariopsi nua (gra de panís)",
+        "llarg_mostrar": "8,0–11,0 mm",
+        "ample_mostrar": "7,0–9,5 mm",
+        "gruix_mostrar": "4,0–5,5 mm",
+        "pes_mil_unitats_mostrar": "240–350 g",
+        "unitats_per_gram_mostrar": "3–4 unitats/g",
+        "forma_geometrica": "obovada-cuneïforme arrodonida al cim (tipus flint mediterrani)",
+        "color_superficie": "groc ambre daurat intens a ataronjat vitri brillant",
+        "textura_i_superficie": "pericarpi llis, dur i corni al dors amb embrió (germ) pàl·lid enfonsat a la cara frontal",
+        "hil_i_trets_diagnostics": "pedicel basal cònic sec (caputxó) amb capa negra d’abscissió quan el gra ha assolit maduresa fisiològica"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "3–5 anys",
+        "biologia_floral_llegible": "Al·lògama anemòfila (pol·linitzada pel vent a llarga distància)",
+        "distancia_aillament_m": "500–1000 m (o decalatge temporal de floració >= 25 dies; alerta de transgènics Bt en comarques cerealistes)",
+        "minim_plantes_mare": 100,
+        "protocol_extraccio_i_assecat": "assecar les panolles senceres penjades en lloc ventilat fins < 12 % d’humitat; desgranar només la part central de panolles sanes descartant punta i base"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "sense_toxicitat_coneguda",
+        "nivell_llegible": "Sense toxicitat alimentària coneguda en consum culinari",
+        "nota_us_culinari": "Cereal d’ús alimentari segur; els principals riscos sanitaris considerats són les micotoxines (aflatoxines i fumonisines) en gra emmagatzemat amb humitat excessiva i les al·lèrgies individuals a proteïnes del blat de moro (LTP)."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Zea mays 'tohono O'odham' MHNT.BOT.2015.34.9.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Zea_mays_%27tohono_O%27odham%27_MHNT.BOT.2015.34.9.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Zea_mays_%27tohono_O%27odham%27_MHNT.BOT.2015.34.9.jpg/960px-Zea_mays_%27tohono_O%27odham%27_MHNT.BOT.2015.34.9.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "Roger Culos",
+          "thumb_sha256": "4e690d44029059d6920ffb9277b1b891c654ae4fc4dee7a2b87dd896a2e28802",
+          "descripcio_visual_breu": "Mostra dues espigues de blat de moro, de color beix, amb grans arrodonits i densos."
+        }
+      ]
+    },
+    "L004": {
+      "codi": "L004",
+      "id_llavor": "llavor-citrullus-lanatus",
+      "nom_valencia": "Meló d’Alger / Síndria / Carabassa d’encarabassat",
+      "nom_cientific": "Citrullus lanatus",
+      "familia": "Cucurbitaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua de pepònide",
+        "llarg_mostrar": "9,0–13,0 mm",
+        "ample_mostrar": "5,5–7,5 mm",
+        "gruix_mostrar": "1,8–2,4 mm",
+        "pes_mil_unitats_mostrar": "60–110 g",
+        "unitats_per_gram_mostrar": "10–18 unitats/g",
+        "forma_geometrica": "ovada fortament aplanada amb base lleugerament subtruncada",
+        "color_superficie": "variable segons cultivar tradicional: roig caoba («pipa roja»), negre mat, blanc ivori («pinyol blanc») o jaspiat",
+        "textura_i_superficie": "llisa a lleugerament aspre amb dos xicotets ressalts laterals prop de l’hil",
+        "hil_i_trets_diagnostics": "àpex micropilar obtús amb vores lleugerament bisellades sense ala membranosa"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "5–6 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila (encreuament per insectes pol·linitzadors)",
+        "distancia_aillament_m": "500–800 m entre varietats de Citrullus lanatus (inclosa la carabassa d’encarabassat / síndria confitera C. amarus si hi ha risc de compatibilitat)",
+        "minim_plantes_mare": 12,
+        "protocol_extraccio_i_assecat": "recollir llavor de fruits completament madurs de consum, rentar amb aigua neta en colador sense fermentació llarga i assecar a l’ombra"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Fruit conreat plenament comestible i segur; tanmateix, com en totes les cucurbitàcies, s’ha de descartar immediatament qualsevol exemplar de sabor intensament amarg (presència anormal de cucurbitacines tòxiques per creuament silvestre o estrés extrem)."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:(ÁG) C. lanatus-seeds-1.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:(%C3%81G)_C._lanatus-seeds-1.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/%28%C3%81G%29_C._lanatus-seeds-1.jpg/960px-%28%C3%81G%29_C._lanatus-seeds-1.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 4.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "autoria": "Philmarin",
+          "thumb_sha256": "f7da435c5ed9a7e979f75153bad8f90186bf730556664b6074639877bd92b4be",
+          "descripcio_visual_breu": "Mostra llavors de forma ovalada i irregular, amb colors que varien del marró fosc al beix i al blanc."
+        }
+      ]
+    },
+    "L005": {
+      "codi": "L005",
+      "id_llavor": "llavor-cucurbita-ficifolia",
+      "nom_valencia": "Carabassa de cabell d’àngel",
+      "nom_cientific": "Cucurbita ficifolia",
+      "familia": "Cucurbitaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua de pepònide",
+        "llarg_mostrar": "15,0–20,0 mm",
+        "ample_mostrar": "9,0–11,5 mm",
+        "gruix_mostrar": "2,0–2,8 mm",
+        "pes_mil_unitats_mostrar": "160–220 g",
+        "unitats_per_gram_mostrar": "4–6 unitats/g",
+        "forma_geometrica": "ovato-el·líptica ampla i comprimida",
+        "color_superficie": "negre atzabeja fosc a bru negrenc (rarament crema en mutants pàl·lids)",
+        "textura_i_superficie": "finament xagrinada-microfoveolada, mat",
+        "hil_i_trets_diagnostics": "color negre diagnòstic inconfusible dins el gènere Cucurbita europeu amb marge fi llis"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "6–8 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila (encreuament per insectes pol·linitzadors)",
+        "distancia_aillament_m": "500 m respecte a altres C. ficifolia (NO s’hibrida amb C. moschata, C. maxima ni C. pepo)",
+        "minim_plantes_mare": 8,
+        "protocol_extraccio_i_assecat": "post-maduració del fruit sencer guardat 2–4 mesos en cambra seca abans d’obrir-lo; separar llavors negres de les fibres de cabell d’àngel i rentar"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Espècie culinària segura cuinada; com en la resta de Cucurbitaceae, rebutjar qualsevol fruit que presente sabor amarg intens per possible acumulació anòmala de cucurbitacines."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Pepa de sambo.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Pepa_de_sambo.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Pepa_de_sambo.jpg/960px-Pepa_de_sambo.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 4.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "autoria": "Jfbeltranr",
+          "thumb_sha256": "d93d1143972cfc39c5164f903b265d9413c0a1c22aeab853f54ac8c10c1353e4",
+          "descripcio_visual_breu": "La imatge mostra llavors de carabassa, de forma irregular i color beix-verdós, en una paella amb una cullera de fusta."
+        }
+      ]
+    },
+    "L006": {
+      "codi": "L006",
+      "id_llavor": "llavor-luffa-cylindrica",
+      "nom_valencia": "Carabassa de fregall (Esponja vegetal / Luffa)",
+      "nom_cientific": "Luffa aegyptiaca",
+      "familia": "Cucurbitaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua de càpsula fibrosa operculada",
+        "llarg_mostrar": "10,0–13,0 mm",
+        "ample_mostrar": "6,5–8,0 mm",
+        "gruix_mostrar": "2,0–2,5 mm",
+        "pes_mil_unitats_mostrar": "85–110 g",
+        "unitats_per_gram_mostrar": "9–12 unitats/g",
+        "forma_geometrica": "el·líptica-ovada comprimida amb estreta ala marginal",
+        "color_superficie": "negre carbó mat vellutat",
+        "textura_i_superficie": "rugulosa-mat amb una vora alada plana d’1 mm al perímetre",
+        "hil_i_trets_diagnostics": "dues xicotetes protuberàncies o carúncules laterals al costat de l’àpex hilar"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "4–6 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila (encreuament per insectes pol·linitzadors)",
+        "distancia_aillament_m": "500 m respecte a altres Luffa (no es creua amb Cucurbita)",
+        "minim_plantes_mare": 8,
+        "protocol_extraccio_i_assecat": "quan el fruit sec passa a marró i pesa poc, llevar l’opercle apical i sacsejar: les llavors negres cauen netes de l’esquelet fibrós"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "moderada_per_organ",
+        "nivell_llegible": "Consum segur de la part comestible; precaució amb òrgans verds o llavors no destinades a consum",
+        "nota_us_culinari": "Les llavors i els fruits madurs i fibrosos NO són comestibles i contenen proteïnes inactivadores de ribosomes (lufina-a / lufina-b) i cucurbitacines potencialment irritants. Al Banc de Llavors el seu ús principal és artesanal (esponja vegetal natural); els fruits molt tendres d’algunes varietats dolces es consumixen en gastronomies asiàtiques només si no presenten cap amargor."
+      },
+      "estat_imatge_commons": "pendent_captura_monoespecifica",
+      "fotos_llavor": []
+    },
+    "L007": {
+      "codi": "L007",
+      "id_llavor": "llavor-cucurbita-moschata",
+      "nom_valencia": "Carabassa de cacauet / Carabassa llarga",
+      "nom_cientific": "Cucurbita moschata",
+      "familia": "Cucurbitaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua de pepònide",
+        "llarg_mostrar": "13,0–18,0 mm",
+        "ample_mostrar": "7,5–10,0 mm",
+        "gruix_mostrar": "2,0–2,6 mm",
+        "pes_mil_unitats_mostrar": "100–160 g",
+        "unitats_per_gram_mostrar": "6–10 unitats/g",
+        "forma_geometrica": "obovada-el·líptica aplanada",
+        "color_superficie": "crema grisenc a camussa torrat, amb la vora marginal de to més fosc",
+        "textura_i_superficie": "centre llis o lleument vellutat i vora engruixida, ondulada i fibrosa-esfilagarsada",
+        "hil_i_trets_diagnostics": "cicatriu hilar obliqua i marge esculpit bicolor típic de C. moschata"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "5–7 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila (encreuament per insectes pol·linitzadors)",
+        "distancia_aillament_m": "500–800 m entre varietats de C. moschata (p. ex. cacauet vs llarga mallorquina; no es creua amb C. maxima ni C. ficifolia)",
+        "minim_plantes_mare": 10,
+        "protocol_extraccio_i_assecat": "deixar curar la carabassa 30–60 dies després de collir amb el peduncle suberificat; rentar llavors en aigua tèbia i assecar sobre tela"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Hortalissa plenament comestible, dolça i segura; únicament cal descartar qualsevol fruit excepcionalment amarg (síndrome de la carabassa tòxica per cucurbitacines)."
+      },
+      "estat_imatge_commons": "pendent_captura_monoespecifica",
+      "fotos_llavor": []
+    },
+    "L008": {
+      "codi": "L008",
+      "id_llavor": "llavor-vigna-unguiculata",
+      "nom_valencia": "Fesol de careta / Bajoca de careta",
+      "nom_cientific": "Vigna unguiculata",
+      "familia": "Fabaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca de llegum dehiscent",
+        "llarg_mostrar": "6,5–9,5 mm",
+        "ample_mostrar": "5,0–6,5 mm",
+        "gruix_mostrar": "4,5–5,5 mm",
+        "pes_mil_unitats_mostrar": "140–210 g",
+        "unitats_per_gram_mostrar": "5–7 unitats/g",
+        "forma_geometrica": "subreniforme curta a romboïdal-quadrangular plena",
+        "color_superficie": "blanc ivori cremós amb anell negre o violaci («careta») al voltant de l’hil",
+        "textura_i_superficie": "llisa o molt finament rugulosa al voltant de l’ull",
+        "hil_i_trets_diagnostics": "hil oval blanc ressaltat per un halo fosc nítid (ull de perdiu / careta)"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "4–5 anys",
+        "biologia_floral_llegible": "Autògama estricta",
+        "distancia_aillament_m": "20–50 m entre varietats de Vigna unguiculata (compte: el «fesol de metro» V. unguiculata subsp. sesquipedalis s’encreua amb esta espècie)",
+        "minim_plantes_mare": 20,
+        "protocol_extraccio_i_assecat": "collir tavelles completament seques color palla, batre i passar 48–72 h pel congelador (-18 °C) una vegada ben seques (< 11 % d’humitat interna del gra) per eliminar ous de corc (Callosobruchus maculatus)"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Lleguminosa alimentària segura després de remull i cocció completa; com altres fabàcies de gra sec, les llavors crues contenen lectines i inhibidors de tripsina que es reduïxen dràsticament amb la remullada prèvia i la cocció prolongada en aigua bullent (no consumir mai en cru ni a mig coure)."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Vigna unguiculata 03.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Vigna_unguiculata_03.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Vigna_unguiculata_03.jpg/960px-Vigna_unguiculata_03.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "Public domain",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "autoria": "Amada44",
+          "thumb_sha256": "5a911abaf150e02d0ff6d23767bde650e66f1e008945b013b4d4fc29a54081dd",
+          "descripcio_visual_breu": "Mostra llavors de forma ovalada i allargada, de color marró-rogenc."
+        }
+      ]
+    },
+    "L009": {
+      "codi": "L009",
+      "id_llavor": "llavor-lactuca-sativa",
+      "nom_valencia": "Encisam (Enciam de tres ulls, orella de burro, mantegós)",
+      "nom_cientific": "Lactuca sativa",
+      "familia": "Asteraceae",
+      "naturalesa_propagul": {
+        "categoria": "fruit_sec_monosperm_indehiscent",
+        "etiqueta_llegible": "Fruit sec indehiscent d’una sola llavor (emprat agronòmicament com a llavor)",
+        "nota_botanica_clara": "Botànicament la unitat de sembra és un fruit sec indehiscent d’una sola llavor (aqueni, cípsela, cariopsi, mericarpi o núcula) amb el pericarpi unit o protector, emprat a l’horta com a llavor."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "aqueni (cípsela) desproveït de vil·là caduc",
+        "llarg_mostrar": "3,2–4,5 mm",
+        "ample_mostrar": "0,9–1,3 mm",
+        "gruix_mostrar": "0,5–0,7 mm",
+        "pes_mil_unitats_mostrar": "0,8–1,3 g",
+        "unitats_per_gram_mostrar": "800–1100 unitats/g",
+        "forma_geometrica": "oblanceolada-fusiforme estreta i comprimida amb àpex atenuat en bec curt",
+        "color_superficie": "blanc argentat, crema grisenc o negre pissarra segons la varietat tradicional",
+        "textura_i_superficie": "recorreguda per 5 a 7 costelles longitudinals fines i micro-escabres",
+        "hil_i_trets_diagnostics": "call basal blanquinós i costelles nítides sense escates apicals persistents (a diferència de l’escarola)"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa de vida curta (perd vigor ràpidament fora de fred sec)",
+        "viabilitat_orientativa": "2–3 anys (perd vigor ràpidament amb calor > 25 °C; dormició tèrmica si se sembra a > 28 °C)",
+        "biologia_floral_llegible": "Autògama estricta",
+        "distancia_aillament_m": "8–15 m entre varietats (fins a 30 m si hi ha lletuga silvestre Lactuca serriola a les vores)",
+        "minim_plantes_mare": 12,
+        "protocol_extraccio_i_assecat": "seleccionar plantes de cabdell tardà a espigar-se; sacsejar el plomall sec dins d’un sac de paper cada 3 dies o tallar quan el 50 % mostra borrissol blanc, fregar i ventar"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "sense_toxicitat_coneguda",
+        "nivell_llegible": "Sense toxicitat alimentària coneguda en consum culinari",
+        "nota_us_culinari": "Hortalissa de fulla segura en consum cru; quan espiga («es puja a flor»), augmenta el làtex blanc amarg (lactucina i lactucopicrina), que resulta desagradable però no greu en quantitats alimentàries. Higiene estricta en rentar fulles crues."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Lactuca sativa seeds 'Mathilde'.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Lactuca_sativa_seeds_%27Mathilde%27.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Lactuca_sativa_seeds_%27Mathilde%27.jpg/960px-Lactuca_sativa_seeds_%27Mathilde%27.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "Rasbak",
+          "thumb_sha256": "ba63dba2ea5a5febc19efebfa300724c78b4ea3c3f94bd2e98af2c3b21048577",
+          "descripcio_visual_breu": "Mostra llavors de forma ovalada i allargada, de color blanc-crema."
+        }
+      ]
+    },
+    "L010": {
+      "codi": "L010",
+      "id_llavor": "llavor-phaseolus-vulgaris",
+      "nom_valencia": "Bajoca / Mongeta (Fesol de ferradura, de la mantega, roget)",
+      "nom_cientific": "Phaseolus vulgaris",
+      "familia": "Fabaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca de llegum",
+        "llarg_mostrar": "10,0–16,0 mm",
+        "ample_mostrar": "6,0–9,0 mm",
+        "gruix_mostrar": "4,5–6,5 mm",
+        "pes_mil_unitats_mostrar": "250–550 g",
+        "unitats_per_gram_mostrar": "2–4 unitats/g",
+        "forma_geometrica": "reniforme allargada, subcilíndrica o oval-comprimida segons la raça local",
+        "color_superficie": "molt polimòrfic: blanc nacrat, negre brillant, crema jaspiat de granat («roget») o bicolor",
+        "textura_i_superficie": "llisa, llustrosa i dura",
+        "hil_i_trets_diagnostics": "hil el·líptic blanc net sense anell caruncular prominent, amb micròpil i estrofíol bilobat nítids"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "3–4 anys",
+        "biologia_floral_llegible": "Autògama estricta",
+        "distancia_aillament_m": "20–50 m entre varietats de Phaseolus vulgaris (nota: «avl-13-fesol-llarg-o-de-metro» pertany botànicament a Vigna unguiculata subsp. sesquipedalis i no s’hibrida amb P. vulgaris)",
+        "minim_plantes_mare": 25,
+        "protocol_extraccio_i_assecat": "trilla de tavelles seques a la mata, tria manual descartant grans tacats (antracnosi / mosaic comú BCMV) i tractament tèrmic en fred (-18 °C 72 h en gra ben sec) contra el corc Acanthoscelides obtectus"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "moderada",
+        "nivell_llegible": "Risc moderat en cru o per amargor anòmala (requerix cocció o tria adequada)",
+        "nota_us_culinari": "PERILL EN CRU O MAL CUINAT: les llavors seques crues de Phaseolus vulgaris (especialment varietats roges i pintes) contenen fitohemaglutinina (lectina tòxica). La remullada sola NO la inactiva i cuinar-les en olla lenta a baixa temperatura (< 80 °C) pot multiplicar la toxicitat. Cal remullar, rebutjar l’aigua i bullir-les vigorosament a 100 °C com a mínim 30 minuts (FDA Bad Bug Book)."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Black Beans 2.JPG",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Black_Beans_2.JPG",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Black_Beans_2.JPG/960px-Black_Beans_2.JPG",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "autoria": "Wilfredor",
+          "thumb_sha256": "9f214b25c220b4f903815d40cf5aa0a72cb3d279a91fb55abb7cbe27de40411f",
+          "descripcio_visual_breu": "Mostra un grapat de llavors negres, de forma ovalada i allargada, disperses sobre una superfície blanca."
+        }
+      ]
+    },
+    "L011": {
+      "codi": "L011",
+      "id_llavor": "llavor-cucumis-melo",
+      "nom_valencia": "Meló (Meló blanc ratllat, tendral negre, fei rodó)",
+      "nom_cientific": "Cucumis melo",
+      "familia": "Cucurbitaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua de pepònide",
+        "llarg_mostrar": "9,5–13,5 mm",
+        "ample_mostrar": "4,0–5,2 mm",
+        "gruix_mostrar": "1,5–2,0 mm",
+        "pes_mil_unitats_mostrar": "28–42 g",
+        "unitats_per_gram_mostrar": "25–35 unitats/g",
+        "forma_geometrica": "el·líptic-lanceolada estreta, comprimida i aguda a l’extrem hilar",
+        "color_superficie": "groc palla clar a ivori cremós càlid",
+        "textura_i_superficie": "molt llisa, polida i setinada",
+        "hil_i_trets_diagnostics": "més groguenca i lleugerament més ampla al terç central que la del cogombre (Cucumis sativus), sense vora engrossida"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "5–8 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila andromonoica",
+        "distancia_aillament_m": "500–800 m entre varietats de Cucumis melo (no es creua amb Cucumis sativus ni amb Citrullus)",
+        "minim_plantes_mare": 12,
+        "protocol_extraccio_i_assecat": "extreure placenta i llavors de melons ben madurs (en tendrals, després del repòs post-collita), fermentar lleugerament 24 h si cal desprendre el mucílag, rentar les que s’enfonsen i assecar"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Fruit dolç madur segur en consum alimentari habitual; cal descartar qualsevol exemplar o brot de sabor amarg anòmal per possible acumulació de cucurbitacines termoestables."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Muskmelon Seeds.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Muskmelon_Seeds.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Muskmelon_Seeds.jpg/960px-Muskmelon_Seeds.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 4.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "autoria": "Salil Kumar Mukherjee",
+          "thumb_sha256": "be2798f4d63c2f552b733d50c4c8156997d602128d7b019e7acf3da3c0562fae",
+          "descripcio_visual_breu": "Mostra una pila de llavors de forma ovalada i color beix-groc en un plat taronja."
+        }
+      ]
+    },
+    "L012": {
+      "codi": "L012",
+      "id_llavor": "llavor-capsicum-annuum",
+      "nom_valencia": "Pimentó / Pebre (Nyora, quatre morros, valencià, Padrón)",
+      "nom_cientific": "Capsicum annuum",
+      "familia": "Solanaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua de baia buida",
+        "llarg_mostrar": "3,5–4,8 mm",
+        "ample_mostrar": "3,0–4,0 mm",
+        "gruix_mostrar": "0,7–1,1 mm",
+        "pes_mil_unitats_mostrar": "5,5–7,5 g",
+        "unitats_per_gram_mostrar": "140–180 unitats/g",
+        "forma_geometrica": "discoidal-subreniforme molt aplanada",
+        "color_superficie": "groc palla daurat uniforme",
+        "textura_i_superficie": "llisa a molt finament reticulada amb vora marginal lleugerament engrossida",
+        "hil_i_trets_diagnostics": "bec radicular/micropilar sortint en punta al costat de l’escotadura hilar"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "3–4 anys (perd germinació més ràpid que la tomaca si hi ha humitat)",
+        "biologia_floral_llegible": "Autògama amb al·logàmia parcial",
+        "distancia_aillament_m": "150–300 m (CRÍTIC aïllar varietats picants com Padrón / vitet de les dolces com Quatre morros, Nyora o Tap de cortí, perquè un sol gra de pol·len picant domina genèticament)",
+        "minim_plantes_mare": 15,
+        "protocol_extraccio_i_assecat": "collir fruits totalment rojos/madurs fisiològicament, extraure en sec o amb esbandida ràpida (amb guants en varietats picants) i assecar a l’ombra"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "moderada_per_organ",
+        "nivell_llegible": "Consum segur de la part comestible; precaució amb òrgans verds o llavors no destinades a consum",
+        "nota_us_culinari": "Fruit comestible segur en varietats dolces i picants. Les varietats picants contenen capsaïcinoides altament irritants per als ulls, les mucoses i la pell sensible; les parts verdes (fulles i tiges) no són alimentàries. No atribuir solanina ni solasodina a Capsicum annuum pel sol fet de pertànyer a les solanàcies."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Capsicum annuum MHNT.BOT.2007.40.74.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_MHNT.BOT.2007.40.74.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Capsicum_annuum_MHNT.BOT.2007.40.74.jpg/960px-Capsicum_annuum_MHNT.BOT.2007.40.74.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "Roger Culos",
+          "thumb_sha256": "64992bc5db880bedf6e6ffb06a991060f17ea1e94f0156f99142960ec85e159d",
+          "descripcio_visual_breu": "Mostra un fruit de Capsicum annuum sec i marró, amb les llavors interiors de color groc clar. El fruit té una forma allargada i corbada, amb una tija fina."
+        }
+      ]
+    },
+    "L013": {
+      "codi": "L013",
+      "id_llavor": "llavor-solanum-lycopersicum",
+      "nom_valencia": "Tomaca / Tomàtiga (Mutxamel, pera, rosada d’Altea, bombilla)",
+      "nom_cientific": "Solanum lycopersicum",
+      "familia": "Solanaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua pubescent de baia",
+        "llarg_mostrar": "2,8–3,8 mm",
+        "ample_mostrar": "2,2–3,0 mm",
+        "gruix_mostrar": "0,6–0,9 mm",
+        "pes_mil_unitats_mostrar": "2,5–3,8 g",
+        "unitats_per_gram_mostrar": "280–380 unitats/g",
+        "forma_geometrica": "ovada-piriforme fortament aplanada",
+        "color_superficie": "camussa grisenc-daurat a ocre clar platejat",
+        "textura_i_superficie": "densament coberta de tricomes (pèls sedosos curts adpresos) un cop eliminada la beina mucilaginosa",
+        "hil_i_trets_diagnostics": "pubescència sedosa diagnòstica única entre les solanàcies hortícoles mediterrànies"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "5–8 anys (fins a 10 anys en envàs hermètic sec i fresc)",
+        "biologia_floral_llegible": "Autògama amb al·logàmia parcial",
+        "distancia_aillament_m": "20–50 m en varietats de flor tancada (estigma inserit); 100–150 m en varietats tradicionals costelludes tipus Mutxamel / Cor de bou amb estigma exsertat.",
+        "minim_plantes_mare": 15,
+        "protocol_extraccio_i_assecat": "fermentació humida natural de la polpa i el gel placentari durant 48–72 h a 20–25 °C (dissol la càpsula inhibidora de la germinació i reduïx patògens bacterians superficials), rentat per decantació i assecat ràpid a l’ombra"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "moderada_per_organ",
+        "nivell_llegible": "Consum segur de la part comestible; precaució amb òrgans verds o llavors no destinades a consum",
+        "nota_us_culinari": "Fruit madur plenament segur i base de la dieta mediterrània. Les fulles, tiges i brots NO són comestibles i contenen glicoalcaloides propis de la tomaca (α-tomatina i α-deshidrotomatina, no la solanina de la creïlla); els fruits verds immadurs en presenten concentracions superiors als madurs."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Lyc-sim-2.JPG",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Lyc-sim-2.JPG",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Lyc-sim-2.JPG/960px-Lyc-sim-2.JPG",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "Philmarin",
+          "thumb_sha256": "4053baa70f7e3bc7879166050d7ed111d2f630fee8831ef4c6bff0f554392830",
+          "descripcio_visual_breu": "Mostra tres llavors de tomàtiga, de forma irregular i amb una superfície rugosa i filamentosa. El color és beix clar."
+        }
+      ]
+    },
+    "L014": {
+      "codi": "L014",
+      "id_llavor": "llavor-cicer-arietinum",
+      "nom_valencia": "Cigró (Ciuró mallorquí)",
+      "nom_cientific": "Cicer arietinum",
+      "familia": "Fabaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca de llegum inflat oligosperm",
+        "llarg_mostrar": "7,5–11,0 mm",
+        "ample_mostrar": "6,5–9,0 mm",
+        "gruix_mostrar": "6,5–8,5 mm",
+        "pes_mil_unitats_mostrar": "320–520 g",
+        "unitats_per_gram_mostrar": "2–3 unitats/g",
+        "forma_geometrica": "subglobosa-angulosa amb bec radicular corbat («cap de moltó», tipus kabuli mediterrani)",
+        "color_superficie": "crema ocre càlid a groc avellana mat",
+        "textura_i_superficie": "característicament rugosa-cerebriforme amb solcs suaus",
+        "hil_i_trets_diagnostics": "bec prominent apuntat i fosseta hilar oval enfonsada sota el bec"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "4–5 anys",
+        "biologia_floral_llegible": "Autògama estricta",
+        "distancia_aillament_m": "10–25 m entre varietats",
+        "minim_plantes_mare": 25,
+        "protocol_extraccio_i_assecat": "arrencar i batre plantes seques en ple estiu sec, ventar i congelar 72 h a -18 °C (amb humitat del gra < 11 %) contra brúquids"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Llegum bàsic segur una vegada remullat i cuinat; la planta verda exsuda àcids orgànics (màlic i oxàlic) pels pèls glandulars que poden irritar lleument mans sensibles durant la collita manual, i el gra cru conté factors antinutricionals termolàbils."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Cicer arietinum noir MHNT.BOT.2017.12.2.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Cicer_arietinum_noir_MHNT.BOT.2017.12.2.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Cicer_arietinum_noir_MHNT.BOT.2017.12.2.jpg/960px-Cicer_arietinum_noir_MHNT.BOT.2017.12.2.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "Roger Culos",
+          "thumb_sha256": "ae293d4723f2a84dfc36d7ea3008c36fae779efe9a2c554fa703381a08865922",
+          "descripcio_visual_breu": "Mostra llavors negres i rodones, juntament amb les tavelles marrons i ovoides que les contenen."
+        }
+      ]
+    },
+    "L015": {
+      "codi": "L015",
+      "id_llavor": "llavor-allium-cepa",
+      "nom_valencia": "Ceba (Bavosa, de gra, de mig gra, blanca mallorquina)",
+      "nom_cientific": "Allium cepa",
+      "familia": "Amaryllidaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca de càpsula loculicida",
+        "llarg_mostrar": "2,5–3,4 mm",
+        "ample_mostrar": "1,8–2,4 mm",
+        "gruix_mostrar": "1,5–2,0 mm",
+        "pes_mil_unitats_mostrar": "3,2–4,2 g",
+        "unitats_per_gram_mostrar": "250–300 unitats/g",
+        "forma_geometrica": "triquetra-piramidal irregular amb una cara convexa i dues cares planes/còncaves",
+        "color_superficie": "negre carbó mat profund",
+        "textura_i_superficie": "fortament rugosa-arrugada en assecar-se",
+        "hil_i_trets_diagnostics": "arestes vives i olor característica en esclafar-la; viabilitat curta (1–2 anys)"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa de vida molt curta (1–2 anys en ambient domèstic; requerix envàs hermètic ben sec)",
+        "viabilitat_orientativa": "1–2 anys (és una de les hortícoles de llavor més delicada; regenerar cada 2 anys o conservar ultraseca < 7 % d’humitat interna de la llavor en fred)",
+        "biologia_floral_llegible": "Al·lògama entomòfila biennal",
+        "distancia_aillament_m": "500–1000 m entre varietats de ceba en flor (cultiu biennal: es planten els millors bulbs seleccionats a la tardor perquè trauen la «trompa» floral a la segona primavera)",
+        "minim_plantes_mare": 30,
+        "protocol_extraccio_i_assecat": "tallar les umbel·les quan el 20–30 % de càpsules s’obrin mostrant el gra negre, assecar dins sac de tela a l’ombra, fregar i ventar"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Innòcua i molt saludable per a humans, PERÒ TÒXICA PER A GOSSOS I GATS: els compostos organosulfurats (n-propil disulfur i tiosulfats) provoquen anèmia hemolítica greu amb cossos de Heinz en animals de companyia, tant crua com cuinada o en pols."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Allium cepa L. var. cepa; seeds.JPG",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Allium_cepa_L._var._cepa;_seeds.JPG",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Allium_cepa_L._var._cepa%3B_seeds.JPG/960px-Allium_cepa_L._var._cepa%3B_seeds.JPG",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "Planteur",
+          "thumb_sha256": "be4fe2c1a168de449a64e12dc09ba0b8fcde027e1545967107614d6cdd860e2f",
+          "descripcio_visual_breu": "Mostra llavors petites, irregulars, de color negre o gris fosc. Tenen una forma arrodonida i rugosa."
+        }
+      ]
+    },
+    "L016": {
+      "codi": "L016",
+      "id_llavor": "llavor-brassica-oleracea",
+      "nom_valencia": "Col (Col de Xàtiva, borratxona, cabdell, coliflor, bròquil)",
+      "nom_cientific": "Brassica oleracea",
+      "familia": "Brassicaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca de síliqua bivalva",
+        "llarg_mostrar": "1,8–2,5 mm",
+        "ample_mostrar": "1,7–2,4 mm",
+        "gruix_mostrar": "1,7–2,3 mm",
+        "pes_mil_unitats_mostrar": "3,5–5,0 g",
+        "unitats_per_gram_mostrar": "220–300 unitats/g",
+        "forma_geometrica": "globosa-esfèrica molt regular",
+        "color_superficie": "bru rogenc fosc a gris pissarra negrenc mat",
+        "textura_i_superficie": "finíssimament reticulada-alveolada amb polígons microscòpics",
+        "hil_i_trets_diagnostics": "hil circular menut amb lleu plec radicular; indistingible a ull nu entre col cabdell i colflori (mateixa espècie biològica)"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "4–5 anys",
+        "biologia_floral_llegible": "Al·lògama estricta autoincompatible (depén d’insectes entre plantes distintes)",
+        "distancia_aillament_m": "800–1000 m (Nota important: totes les varietats de Brassica oleracea — col de Xàtiva, col borratxona, totes les colfloris de Sant Antoni/Nadal/Pasqua i bròquil — S’ENCREUEN LLIUREMENT ENTRE SI)",
+        "minim_plantes_mare": 30,
+        "protocol_extraccio_i_assecat": "tallar vares de síliqües quan tornen groc-palla abans que esclaten soles, acabar d’assecar sobre tendal i batre"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Hortalissa d’hivern altament segura i nutritiva; únicament un consum cru extrem i crònic de glucosinolats (progoitrina) en persones amb dèficit greu de iode pot interferir amb la funció tiroidal, efecte reduït per la cocció i una dieta suficient en iode."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Brassica oleracea var.capitata-3-yercaud-salem-India.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Brassica_oleracea_var.capitata-3-yercaud-salem-India.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Brassica_oleracea_var.capitata-3-yercaud-salem-India.jpg/960px-Brassica_oleracea_var.capitata-3-yercaud-salem-India.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 4.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "autoria": "Yercaud-elango",
+          "thumb_sha256": "3fc7eefcaf92a3d2007bfdee14d3eda6dfa1c0e8d8c74b6825a5b542b3df5f19",
+          "descripcio_visual_breu": "Mostra petites llavors esfèriques de color marró-rogenc disperses sobre una superfície clara."
+        }
+      ]
+    },
+    "L017": {
+      "codi": "L017",
+      "id_llavor": "llavor-vicia-faba",
+      "nom_valencia": "Fava (Fava de Bétera, fava negra, fava mallorquina)",
+      "nom_cientific": "Vicia faba",
+      "familia": "Fabaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca gran de llegum",
+        "llarg_mostrar": "16,0–26,0 mm",
+        "ample_mostrar": "11,0–17,0 mm",
+        "gruix_mostrar": "5,0–8,0 mm",
+        "pes_mil_unitats_mostrar": "900–1800 g",
+        "unitats_per_gram_mostrar": "0,5–1,1 unitats/g",
+        "forma_geometrica": "oblongo-reniforme fortament comprimida i truncada a l’extrem hilar",
+        "color_superficie": "camussa ocre torrat, bru vermellós o morat-negre («fava negra»)",
+        "textura_i_superficie": "llisa amb lleugeres depressions laterals en assecar",
+        "hil_i_trets_diagnostics": "hil lineal llarg (4–7 mm) de color negre vellutat situat perpendicularment a un extrem del gra"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "4–6 anys",
+        "biologia_floral_llegible": "Autògama amb al·logàmia elevada (30–50 %)",
+        "distancia_aillament_m": "300–500 m entre varietats de fava (molt visitada per borinots Bombus i abelles solitàries Eucera)",
+        "minim_plantes_mare": 25,
+        "protocol_extraccio_i_assecat": "collir les tavelles inferiors quan es tornen negres i coriàcies, assecar bé al sol/ombra ventilada i congelar 72 h a -18 °C contra el corc de la fava (Bruchus rufimanus)"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "alta",
+        "nivell_llegible": "Risc clínic o al·lergònic alt en grups vulnerables o per consum inadequat",
+        "nota_us_culinari": "RISC GREU DE FAVISME (DÈFICIT DE G6PD): les faves (crues o cuinades) contenen vicina i convicina, que en persones amb deficiència de glucosa-6-fosfat deshidrogenasa (G6PD) poden desencadenar una crisi hemolítica aguda greu. Les persones amb dèficit de G6PD han d’evitar completament menjar faves; en canvi, la literatura mèdica actual (Luzzatto & Arese, NEJM 2018) i les guies sanitàries (ISS) distingixen este risc oral provat de la creença popular sobre la inhalació del pol·len en camps florits, que no compta amb evidència clínica establida com a desencadenant habitual."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Vicia faba seeds 20101107.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Vicia_faba_seeds_20101107.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Vicia_faba_seeds_20101107.jpg/960px-Vicia_faba_seeds_20101107.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "Public domain",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "autoria": "Batholith",
+          "thumb_sha256": "b263451d1d68b55af4b8507b764fa4fbde0efd17093f26b7a4146bc434ea0fa2",
+          "descripcio_visual_breu": "Mostra llavors de forma ovalada i aplanada, de color marró rogenc."
+        }
+      ]
+    },
+    "L018": {
+      "codi": "L018",
+      "id_llavor": "llavor-petroselinum-crispum",
+      "nom_valencia": "Julivert (Julivert mallorquí)",
+      "nom_cientific": "Petroselinum crispum",
+      "familia": "Apiaceae",
+      "naturalesa_propagul": {
+        "categoria": "fruit_sec_monosperm_indehiscent",
+        "etiqueta_llegible": "Fruit sec indehiscent d’una sola llavor (emprat agronòmicament com a llavor)",
+        "nota_botanica_clara": "Botànicament la unitat de sembra és un fruit sec indehiscent d’una sola llavor (aqueni, cípsela, cariopsi, mericarpi o núcula) amb el pericarpi unit o protector, emprat a l’horta com a llavor."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "mericarp d’esquizocarp (diaqueni d’apiàcia)",
+        "llarg_mostrar": "2,2–3,0 mm",
+        "ample_mostrar": "1,2–1,6 mm",
+        "gruix_mostrar": "0,8–1,1 mm",
+        "pes_mil_unitats_mostrar": "1,5–2,2 g",
+        "unitats_per_gram_mostrar": "500–650 unitats/g",
+        "forma_geometrica": "ovoide-piriforme lleugerament arquejada en mitja lluna, plano-convexa",
+        "color_superficie": "bru verdós a gris terrós amb costelles clares",
+        "textura_i_superficie": "glabra, amb 5 costelles filiformes prominents i val·lècules fosques amb conductes secretors (vittae)",
+        "hil_i_trets_diagnostics": "aroma intensa d’apiol/miristicina en fregar-lo; sense espines (a diferència de la safanòria)"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa de vida curta (perd vigor ràpidament fora de fred sec)",
+        "viabilitat_orientativa": "2–3 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila biennal",
+        "distancia_aillament_m": "500 m entre varietats de julivert (cultiu biennal: fa llavor a l’estiu del segon any)",
+        "minim_plantes_mare": 25,
+        "protocol_extraccio_i_assecat": "tallar umbel·les primàries i secundàries a mesura que viren a marró sec, assecar dins bossa de paper i fregar suaument"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "moderada_per_organ",
+        "nivell_llegible": "Consum segur de la part comestible; precaució amb òrgans verds o llavors no destinades a consum",
+        "nota_us_culinari": "Fulla segura en dosi culinària habitual, PERÒ les llavors i l’oli essencial contenen apiol i miristicina (uterotònics, hepatotòxics i nefrotòxics, absolutament contraindicats en embaràs). Risc addicional de fitofotodermatitis per furanocumarines i de confusió mortal en poblacions assilvestrades amb la cicuta (Conium maculatum) o la cicuta menor (Aethusa cynapium)."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Petroselinum crispum seeds.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Petroselinum_crispum_seeds.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Petroselinum_crispum_seeds.jpg/960px-Petroselinum_crispum_seeds.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 4.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "autoria": "Jacopo Werther",
+          "thumb_sha256": "3ec42dacd11dcb847f60649f1ad13a916e4b4d7f195cf68b0523eb63a4746df4",
+          "descripcio_visual_breu": "Mostra llavors de julivert. Són de forma ovalada a lanceolada, de color marró clar i amb una superfície rugosa."
+        }
+      ]
+    },
+    "L019": {
+      "codi": "L019",
+      "id_llavor": "llavor-pisum-sativum",
+      "nom_valencia": "Pèsol (Pèsol de trencar, fi, de bullir, d’esclovellar)",
+      "nom_cientific": "Lathyrus oleraceus",
+      "familia": "Fabaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca de llegum",
+        "llarg_mostrar": "6,0–8,5 mm",
+        "ample_mostrar": "5,5–8,0 mm",
+        "gruix_mostrar": "5,5–7,5 mm",
+        "pes_mil_unitats_mostrar": "180–280 g",
+        "unitats_per_gram_mostrar": "3,5–5,5 unitats/g",
+        "forma_geometrica": "esfèrica-globosa (gra llis de bullir) o subglobosa abonyegada-rugosa (gra dolç tendre)",
+        "color_superficie": "verd pàl·lid glauc, crema groguenc o ocre marronós segons cultivar",
+        "textura_i_superficie": "llisa en varietats farinoses riques en midó o rugosa-enfonsada en varietats riques en sucres",
+        "hil_i_trets_diagnostics": "hil oval menut blanquinós o castany clar gairebé arran de la superfície"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "3–4 anys",
+        "biologia_floral_llegible": "Autògama molt estricta (cleistògama)",
+        "distancia_aillament_m": "10–20 m entre varietats (la pol·linització ocorre dins la flor abans d’obrir-se)",
+        "minim_plantes_mare": 20,
+        "protocol_extraccio_i_assecat": "collir tavelles pergaminoses seques, batre i aplicar tractament de fred (-18 °C 72 h sobre gra sec) contra Bruchus pisorum"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "sense_toxicitat_coneguda",
+        "nivell_llegible": "Sense toxicitat alimentària coneguda en consum culinari",
+        "nota_us_culinari": "Llegum segur i altament digestible tant en beina tendra (pèsol de trencar / tirabec) com en gra tendre o sec cuinat; únicament cal evitar confondre’l amb espècies tòxiques del gènere Lathyrus (com el guixó / Lathyrus sativus en consum abusiu o L. odoratus ornamental). Nota taxonòmica: Plants of the World Online (Kew) recombina el pèsol comú (tradicionalment Pisum sativum L.) sota el nom acceptat Lathyrus oleraceus Lam.; a diferència de la guixa (Lathyrus sativus, L031), el pèsol comú és totalment segur i no conté la neurotoxina beta-ODAP."
+      },
+      "estat_imatge_commons": "pendent_captura_monoespecifica",
+      "fotos_llavor": []
+    },
+    "L020": {
+      "codi": "L020",
+      "id_llavor": "llavor-daucus-carota",
+      "nom_valencia": "Safanòria / Pastanaga (Safanòria morada)",
+      "nom_cientific": "Daucus carota",
+      "familia": "Apiaceae",
+      "naturalesa_propagul": {
+        "categoria": "fruit_sec_monosperm_indehiscent",
+        "etiqueta_llegible": "Fruit sec indehiscent d’una sola llavor (emprat agronòmicament com a llavor)",
+        "nota_botanica_clara": "Botànicament la unitat de sembra és un fruit sec indehiscent d’una sola llavor (aqueni, cípsela, cariopsi, mericarpi o núcula) amb el pericarpi unit o protector, emprat a l’horta com a llavor."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "mericarp espinulós d’esquizocarp (apiàcia)",
+        "llarg_mostrar": "2,5–3,8 mm",
+        "ample_mostrar": "1,3–1,8 mm",
+        "gruix_mostrar": "0,8–1,2 mm",
+        "pes_mil_unitats_mostrar": "1,0–1,6 g",
+        "unitats_per_gram_mostrar": "650–900 unitats/g",
+        "forma_geometrica": "el·líptica-oval plano-convexa",
+        "color_superficie": "bru grisenc a canyella terrós",
+        "textura_i_superficie": "5 costelles primàries filiformes i 4 costelles secundàries alades armades amb fileres d’espinetes blanquinoses rígides («barbes»)",
+        "hil_i_trets_diagnostics": "espinetes ganxudes epizoòcores molt visibles a la lupa macro i olor aromàtica terpènica intensa"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa de vida curta (perd vigor ràpidament fora de fred sec)",
+        "viabilitat_orientativa": "2–3 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila biennal",
+        "distancia_aillament_m": "800–1000 m (Avís de puresa varietal: s’encreua lliurement amb la pastanaga borda silvestre Daucus carota subsp. maximus / carota dels marges. Si hi ha pastanaga silvestre en flor a l’estiu, la safanòria morada perd el color antociànic i dóna arrels blanques llenyoses a la generació següent; cal gàbia d’aïllament o desbrossat de marges)",
+        "minim_plantes_mare": 30,
+        "protocol_extraccio_i_assecat": "seleccionar arrels ben morades a l’hivern, replantar per vernalitzar i collir només les umbel·les primàries i secundàries marronoses a l’agost"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "moderada_per_organ",
+        "nivell_llegible": "Consum segur de la part comestible; precaució amb òrgans verds o llavors no destinades a consum",
+        "nota_us_culinari": "L’arrel conreada és d’ús alimentari habitual, però cal tindre en compte tres riscos reals: (1) al·lèrgia alimentària a la pastanaga i reactivitat creuada amb l’api (al·lergen de declaració obligatòria del Reglament (UE) 1169/2011) i amb pol·lens d’artemísia o bedoll (síndrome api-pastanaga-artemísia-espècies); (2) en poblacions silvestres, risc MORTAL de confusió amb la cicuta (Conium maculatum) o l’apiàcia tòxica Oenanthe crocata; (3) el contacte del fullatge i la saba verda amb el sol pot causar fitofotodermatitis per furanocumarines."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Daucus carota subsp. maximus MHNT.BOT.2007.40.407.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Daucus_carota_subsp._maximus_MHNT.BOT.2007.40.407.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Daucus_carota_subsp._maximus_MHNT.BOT.2007.40.407.jpg/960px-Daucus_carota_subsp._maximus_MHNT.BOT.2007.40.407.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "Roger Culos",
+          "thumb_sha256": "dd72b3b70b217a637cbfda9821b4928c32ec232d9b336a8001aadd7acb447011",
+          "descripcio_visual_breu": "Mostra llavors de forma ovalada o lleugerament allargada, de color marró clar o beix, amb espines blanques o translúcides que irradien des de la superfície."
+        }
+      ]
+    },
+    "L021": {
+      "codi": "L021",
+      "id_llavor": "llavor-raphanus-sativus",
+      "nom_valencia": "Rave (Rave roig, rave mallorquí)",
+      "nom_cientific": "Raphanus sativus",
+      "familia": "Brassicaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca de síliqua esponjosa indehiscent",
+        "llarg_mostrar": "2,8–4,0 mm",
+        "ample_mostrar": "2,2–3,2 mm",
+        "gruix_mostrar": "1,8–2,5 mm",
+        "pes_mil_unitats_mostrar": "8,0–12,0 g",
+        "unitats_per_gram_mostrar": "90–130 unitats/g",
+        "forma_geometrica": "globoso-ovoide lleugerament comprimida i subangulosa (més grossa i menys esfèrica que Brassica)",
+        "color_superficie": "bru rogenc canyella a castany rosaci càlid",
+        "textura_i_superficie": "finament reticulada mat",
+        "hil_i_trets_diagnostics": "mida notablement major (3–4 mm) i to canyella-rogenc que la distingix d’un colp d’ull de la col"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "4–5 anys",
+        "biologia_floral_llegible": "Al·lògama estricta autoincompatible (depén d’insectes entre plantes distintes)",
+        "distancia_aillament_m": "500–800 m respecte a altres raves i respecte a la ravenissa silvestre (Raphanus raphanistrum).",
+        "minim_plantes_mare": 25,
+        "protocol_extraccio_i_assecat": "les síliqües són esponjoses i no s’obrin soles: cal assecar-les molt bé al sol i xafar-les amb corró de fusta per alliberar la llavor sense trencar-la"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "sense_toxicitat_coneguda",
+        "nivell_llegible": "Sense toxicitat alimentària coneguda en consum culinari",
+        "nota_us_culinari": "L’arrel i les fulles tendres són d’ús culinari segur ben rentades; quant als brots o germinats de rave, les autoritats sanitàries (AESAN / EFSA) advertixen del risc microbiològic en consum cru (Salmonella i Escherichia coli productor de toxina Shiga, STEC), ja que la humitat i la temperatura de germinació multipliquen patògens que el rentat domèstic no elimina. El sabor picant procedix d’isotiocianats naturals que poden resultar lleument irritants gàstrics en persones amb gastritis activa o litiasi biliar simptomàtica."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Raphanus sativus seeds.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Raphanus_sativus_seeds.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Raphanus_sativus_seeds.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "Public domain",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "autoria": "Steve Hurst — USDA-NRCS PLANTS Database",
+          "thumb_sha256": "c8d604d549feb9f9d2263185335a6d1e67da03f176766d64c37a36effea6ad7d",
+          "descripcio_visual_breu": "Mostra sis llavors de rave. Són de forma ovalada, lleugerament asimètrica i de color marró-rogenc amb una superfície rugosa."
+        }
+      ]
+    },
+    "L022": {
+      "codi": "L022",
+      "id_llavor": "llavor-phaseolus-lunatus",
+      "nom_valencia": "Garrofó (Garrofó pintat)",
+      "nom_cientific": "Phaseolus lunatus",
+      "familia": "Fabaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca gran de llegum",
+        "llarg_mostrar": "20,0–27,0 mm",
+        "ample_mostrar": "13,0–17,0 mm",
+        "gruix_mostrar": "5,0–7,0 mm",
+        "pes_mil_unitats_mostrar": "1100–1600 g",
+        "unitats_per_gram_mostrar": "0,6–0,9 unitats/g",
+        "forma_geometrica": "reniforme-semilunar molt ampla i fortament comprimida lateralment",
+        "color_superficie": "blanc ivori nacrat jaspiat d’esquitxos i taques porpra-granat («garrofó pintat»)",
+        "textura_i_superficie": "llisa amb fines línies o estries radials subtils que irradien des de l’hil cap al marge dorsal (tret botànic diagnòstic de P. lunatus)",
+        "hil_i_trets_diagnostics": "estries radials de la testa i forma plana en mitja lluna gran típica del garrofó autèntic de paella"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "3–4 anys",
+        "biologia_floral_llegible": "Autògama amb al·logàmia parcial (~10 %)",
+        "distancia_aillament_m": "100–200 m entre varietats de Phaseolus lunatus (p. ex. pintat vs cella negra; no es creua amb P. vulgaris)",
+        "minim_plantes_mare": 15,
+        "protocol_extraccio_i_assecat": "collir tavelles paperoses seques de tardor abans de pluges persistents, desgranar a mà i congelar 72 h contra corc"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "moderada",
+        "nivell_llegible": "Risc moderat en cru o per amargor anòmala (requerix cocció o tria adequada)",
+        "nota_us_culinari": "NO CONSUMIR MAI EN CRU: les llavors crues de Phaseolus lunatus presenten dos riscos bioquímics diferenciats — glucòsids cianogènics (principalment linamarina, capaç d’alliberar àcid cianhídric, HCN) i, per separat, lectines proteiques i inhibidors enzimàtics. Requerix sempre remull previ (rebutjant l’aigua) i cocció completa en aigua bullent."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Phaseolus lunatus MHNT.BOT.2008.1.40.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Phaseolus_lunatus_MHNT.BOT.2008.1.40.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Phaseolus_lunatus_MHNT.BOT.2008.1.40.jpg/960px-Phaseolus_lunatus_MHNT.BOT.2008.1.40.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "Roger Culos",
+          "thumb_sha256": "384dde50be0a396e5a69a9972373eae7cbd9f267d522d3c1031fa77cecd279a2",
+          "descripcio_visual_breu": "Mostra llavors de forma irregular, amb una combinació de colors marrons i beix, i patrons irregulars a la superfície."
+        }
+      ]
+    },
+    "L023": {
+      "codi": "L023",
+      "id_llavor": "llavor-arachis-hypogaea",
+      "nom_valencia": "Cacau (Cacau del collaret)",
+      "nom_cientific": "Arachis hypogaea",
+      "familia": "Fabaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor dins llegum geocàrpic reticulat indehiscent",
+        "llarg_mostrar": "11,0–15,0 mm (gra)",
+        "ample_mostrar": "7,0–9,0 mm",
+        "gruix_mostrar": "6,5–8,5 mm",
+        "pes_mil_unitats_mostrar": "380–520 g",
+        "unitats_per_gram_mostrar": "2,0–2,6 unitats/g",
+        "forma_geometrica": "gra ovoide-subcilíndric amb un extrem truncat-oblic dins tavella bilocular estreta a la cintura («collaret»)",
+        "color_superficie": "tegument seminal papiraci roig-rosat torrat intens a porpra rogenc",
+        "textura_i_superficie": "pericarpi extern llenyós-reticulat en xarxa; tegument de la llavor fi i llis amb venació subtil",
+        "hil_i_trets_diagnostics": "cintura molt marcada de la clovella de 1–2 grans típica del Cacau del collaret autòcton de l’Horta"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa rica en lípids (sensible a l’enranciment si supera temperatura fresca)",
+        "viabilitat_orientativa": "1–2 anys (pel seu ~48 % d’oli s’enrancia ràpidament; guardar SEMPRE DINS LA CLOVELLA SENCERA fins al dia mateix d’esclovellar per sembrar)",
+        "biologia_floral_llegible": "Autògama estricta (fecundació amb flor tancada, cleistògama)",
+        "distancia_aillament_m": "10–20 m entre varietats",
+        "minim_plantes_mare": 25,
+        "protocol_extraccio_i_assecat": "arrencar la mata sencera a final de setembre/octubre i deixar-la assecar tombada al bancal airejat 8–12 dies fins que el gra sone solt dins la clovella (< 8 % d’humitat interna de la llavor per seguretat alimentària total contra aflatoxines)"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "alta",
+        "nivell_llegible": "Risc clínic o al·lergònic alt en grups vulnerables o per consum inadequat",
+        "nota_us_culinari": "AL·LÈRGEN MAJOR DE DECLARACIÓ OBLIGATÒRIA (REGLAMENT UE 1169/2011): els cacauets són una de les causes principals d’anafilaxi alimentària greu, fins i tot per traces mínimes. A més, l’emmagatzematge humit afavorix la proliferació d’Aspergillus flavus i la formació d’aflatoxines hepatotòxiques."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Arachis hypogaea MHNT.BOT.2020.2.20.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_MHNT.BOT.2020.2.20.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Arachis_hypogaea_MHNT.BOT.2020.2.20.jpg/960px-Arachis_hypogaea_MHNT.BOT.2020.2.20.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 4.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "autoria": "Roger Culos",
+          "thumb_sha256": "03f6f2fecee2aa4ea7d70a7fe82bd0a2554f705da63ba920e3d9ac00150bbfae",
+          "descripcio_visual_breu": "Mostra cinc cacauets amb forma irregular, textura rugosa i color marró clar."
+        }
+      ]
+    },
+    "L024": {
+      "codi": "L024",
+      "id_llavor": "llavor-cucurbita-maxima",
+      "nom_valencia": "Carabassa xata de torrar",
+      "nom_cientific": "Cucurbita maxima",
+      "familia": "Cucurbitaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua de pepònide",
+        "llarg_mostrar": "17,0–23,0 mm",
+        "ample_mostrar": "10,0–13,5 mm",
+        "gruix_mostrar": "3,0–4,5 mm",
+        "pes_mil_unitats_mostrar": "240–360 g",
+        "unitats_per_gram_mostrar": "3–4,5 unitats/g",
+        "forma_geometrica": "ovada ampla i notablement bombada/biconvexa",
+        "color_superficie": "blanc porcellana pur o camussa ivori molt clar",
+        "textura_i_superficie": "llisa, lleugerament setinada o amb cutícula cel·lofànica finíssima",
+        "hil_i_trets_diagnostics": "gruix biconvex molt major que en C. pepo i C. moschata, amb cicatriu hilar obliqua i marge fi no esfilagarsat"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "5–7 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila (encreuament per insectes pol·linitzadors)",
+        "distancia_aillament_m": "500–800 m respecte a altres varietats de Cucurbita maxima (el peduncle cilíndric suau tipus suro confirma l’espècie)",
+        "minim_plantes_mare": 10,
+        "protocol_extraccio_i_assecat": "curat post-collita del fruit 1–2 mesos en lloc sec, rentat amb aigua freda i assecat complet en safata ventilada"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Hortalissa culinària segura en cultivars dolços; cal descartar IMMEDIATAMENT qualsevol carabassa de sabor amarg intens, indicatiu de cucurbitacines termoestables que no es destruïxen amb la cocció i provoquen gastroenteritis aguda."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Seeds inside C. maxima fruit.JPG",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Seeds_inside_C._maxima_fruit.JPG",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Seeds_inside_C._maxima_fruit.JPG/960px-Seeds_inside_C._maxima_fruit.JPG",
+          "mime": "image/jpeg",
+          "llicencia": "Public domain",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "autoria": "Juliancolton",
+          "thumb_sha256": "3918d702ad01cf88d7a02082f69284cc482c39525209772f2ed269c5fd348564",
+          "descripcio_visual_breu": "Mostra la polpa fibrosa d'una carabassa amb nombroses llavors marrons i ovalades disperses. La polpa és de color taronja-groc i la textura és fibrosa i irregular."
+        }
+      ]
+    },
+    "L025": {
+      "codi": "L025",
+      "id_llavor": "llavor-cucurbita-pepo",
+      "nom_valencia": "Carabasseta / Carbassó",
+      "nom_cientific": "Cucurbita pepo",
+      "familia": "Cucurbitaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua de pepònide",
+        "llarg_mostrar": "12,0–16,0 mm",
+        "ample_mostrar": "7,0–9,5 mm",
+        "gruix_mostrar": "1,8–2,4 mm",
+        "pes_mil_unitats_mostrar": "110–170 g",
+        "unitats_per_gram_mostrar": "6–9 unitats/g",
+        "forma_geometrica": "ovato-el·líptica plana i simètrica",
+        "color_superficie": "blanc cremós net a ivori clar uniforme",
+        "textura_i_superficie": "cara central llisa i mat envoltada per un vorell marginal llis, continu i arrodonit del mateix color",
+        "hil_i_trets_diagnostics": "cicatriu hilar quadrada/horitzontal (recta, no obliqua com en C. maxima) i vorell uniforme clar"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "5–6 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila (encreuament per insectes pol·linitzadors)",
+        "distancia_aillament_m": "500–1000 m respecte a qualsevol altra Cucurbita pepo (MAI guardar llavor si hi havia carabassetes ornamentals a prop; descartar sempre qualsevol fruit amarg)",
+        "minim_plantes_mare": 10,
+        "protocol_extraccio_i_assecat": "deixar 1–2 fruits per planta mare sense collir en verd fins que cresquen grans, endurisquen la corfa i s’assequen al final d’estiu, més 3 setmanes de repòs"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "moderada",
+        "nivell_llegible": "Risc moderat en cru o per amargor anòmala (requerix cocció o tria adequada)",
+        "nota_us_culinari": "Hortalissa d’ús culinari molt segur en cultivars normals, però C. pepo és l’espècie més sovint implicada en intoxicacions domèstiques per cucurbitacines quan es guarda llavor d’horts pròxims a carabasses ornamentals amargues. REBUTJAR SEMPRE QUALSEVOL CARABASSETA AMARGA."
+      },
+      "estat_imatge_commons": "pendent_captura_monoespecifica",
+      "fotos_llavor": []
+    },
+    "L026": {
+      "codi": "L026",
+      "id_llavor": "llavor-cucumis-sativus",
+      "nom_valencia": "Cogombre (Cogombre curt de vinagre i de la Nucia)",
+      "nom_cientific": "Cucumis sativus",
+      "familia": "Cucurbitaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor nua de pepònide",
+        "llarg_mostrar": "8,0–10,5 mm",
+        "ample_mostrar": "3,2–4,0 mm",
+        "gruix_mostrar": "1,2–1,6 mm",
+        "pes_mil_unitats_mostrar": "22–32 g",
+        "unitats_per_gram_mostrar": "30–45 unitats/g",
+        "forma_geometrica": "el·líptic-fusiforme molt estreta, plana i aguda als dos extrems",
+        "color_superficie": "blanc cremós pàl·lid nacrat",
+        "textura_i_superficie": "perfectament llisa i setinada",
+        "hil_i_trets_diagnostics": "proporció llarg/ample >= 2,5 i color més blanc que el meló (Cucumis melo)"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "5–8 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila (encreuament per insectes pol·linitzadors)",
+        "distancia_aillament_m": "500 m entre varietats de Cucumis sativus (p. ex. de la Nucia vs curt de vinagre; no s’hibrida amb C. melo)",
+        "minim_plantes_mare": 10,
+        "protocol_extraccio_i_assecat": "deixar madurar el cogombre a la planta fins que engrosse molt i vire a groc-ocre o marró daurat; fermentar la polpa gelatinosa 48 h amb aigua, rentar i assecar"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Fruit segur en consum fresc i envinagrat. En situacions d’estrés hídric o tèrmic, la zona del peduncle i la pell poden acumular cucurbitacina C (amarga): pelar i descartar els extrems amargs o el fruit sencer si l’amargor és intensa."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Cucumber Seeds.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Cucumber_Seeds.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Cucumber_Seeds.jpg/960px-Cucumber_Seeds.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 4.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "autoria": "Gaurav Dhwaj Khadka",
+          "thumb_sha256": "d7c883a3d9a5e410c0c6117daf4b506ed790f4946df005a94424a13e1325e271",
+          "descripcio_visual_breu": "Mostra llavors de forma ovalada i color beix-groc."
+        }
+      ]
+    },
+    "L027": {
+      "codi": "L027",
+      "id_llavor": "llavor-beta-vulgaris",
+      "nom_valencia": "Bleda (Bleda d’Eslida)",
+      "nom_cientific": "Beta vulgaris",
+      "familia": "Amaranthaceae",
+      "naturalesa_propagul": {
+        "categoria": "glomerul_plurisperm",
+        "etiqueta_llegible": "Glomèrul surós multigerm (2–4 fruits soldats)",
+        "nota_botanica_clara": "La unitat que se sembra a l’horta és un glomèrul surós multigerm (agregat de 2 a 4 fruits soldats pels calzes endurits), motiu pel qual d’un sol gra naixen diverses plàntules que cal aclarir."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "glomèrul poligerm llenyós-suberós (concrescència de 2–4 fruits i calzes secs)",
+        "llarg_mostrar": "4,0–6,5 mm (glomèrul)",
+        "ample_mostrar": "3,5–6,0 mm",
+        "gruix_mostrar": "3,0–5,0 mm",
+        "pes_mil_unitats_mostrar": "16–24 g",
+        "unitats_per_gram_mostrar": "45–65 glomèruls",
+        "forma_geometrica": "poligonal-subglobosa irregular i estrelada-tuberculada",
+        "color_superficie": "bru terrós ocre a castany grisenc sec (la llavor interna és lenticular roig-negra brillant d’1,8 mm)",
+        "textura_i_superficie": "fortament rugosa, suberosa i cavernosa",
+        "hil_i_trets_diagnostics": "cada «gra» sembrat és un glomèrul multigerm del qual naixen 2–4 plàntules que cal aclarir."
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "5–6 anys",
+        "biologia_floral_llegible": "Al·lògama anemòfila biennal",
+        "distancia_aillament_m": "1000–1500 m (pol·linitzada pel vent. S’encreua amb la remolatxa de taula/farratgera i amb la bleda borda silvestre Beta vulgaris subsp. maritima de la costa)",
+        "minim_plantes_mare": 25,
+        "protocol_extraccio_i_assecat": "a l’estiu del segon any, tallar les espigues ramificades quan els glomèruls de la meitat inferior passen a bru sec, assecar i desgranar amb guants"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Verdura culinària segura en adults sans; les fulles de bleda presenten un contingut elevat d’oxalats solubles (precaució en antecedents de càlculs renals d’oxalat càlcic) i acumulen nitrats: segons el tríptic AESAN 2022, no s’han d’incloure abans del primer any (i si s’inclouen excepcionalment, ≤ 25 g/dia de 3 a 6 mesos i ≤ 35 g/dia de 6 a 12 mesos), limitar a ≤ 45 g/dia d’1 a 3 anys i NO donar-ne mai a infants amb infeccions bacterianes gastrointestinals."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Beetseeds3d.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Beetseeds3d.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Beetseeds3d.jpg/960px-Beetseeds3d.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 4.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "autoria": "John Alan Elson",
+          "thumb_sha256": "f93de709d096cf5baf5028ae257a03a2685af8a9fb765d23392216e50d47b0ad",
+          "descripcio_visual_breu": "Mostra llavors irregulars, de forma facetada i color marró-rogenc fosc."
+        }
+      ]
+    },
+    "L028": {
+      "codi": "L028",
+      "id_llavor": "llavor-allium-sativum",
+      "nom_valencia": "All",
+      "nom_cientific": "Allium sativum",
+      "familia": "Amaryllidaceae",
+      "naturalesa_propagul": {
+        "categoria": "propagul_vegetatiu_clonal",
+        "etiqueta_llegible": "Propàgul vegetatiu clonal (grill del bulb)",
+        "nota_botanica_clara": "Els conreus tradicionals d’all es multipliquen de manera vegetativa (clonal) mitjançant grills del bulb axil·lar; les varietats locals rarament produïxen llavor sexual viable."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "grill (bulb axil·lar de multiplicació vegetativa; rarament bulbils d’umbel·la)",
+        "llarg_mostrar": "22,0–38,0 mm (grill)",
+        "ample_mostrar": "10,0–18,0 mm",
+        "gruix_mostrar": "9,0–16,0 mm",
+        "pes_mil_unitats_mostrar": "3500–6000 g (grills)",
+        "unitats_per_gram_mostrar": "0,15–0,3 grills",
+        "forma_geometrica": "ovoide-arquejada i asimètricament angulosa amb base callosa plana (disc radicular)",
+        "color_superficie": "túnica protectora papiràcia blanc-ivori amb estries rosades o violàcies",
+        "textura_i_superficie": "embolcall sec apergaminat fibrós que protegix la fulla reservant carnosa blanca",
+        "hil_i_trets_diagnostics": "placa basal suberificada d’on brollen les arrels adventícies i àpex acuminat"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Propàgul vegetatiu anual (bulb fresc i ventilat)",
+        "viabilitat_orientativa": "0,6–0,9 anys (s’ha de replantar cada tardor/hivern. Conservar les cabeces senceres enforquides en cambra seca, fosca i fresca a 12–16 °C, mai a nevera humida abans d’hora perquè grillen)",
+        "biologia_floral_llegible": "Clònica vegetativa (multiplicació sense pas per llavor sexual)",
+        "distancia_aillament_m": "2–5 m (separació física d’etiquetatge al camp i al magatzem per evitar mescles mecàniques; sanejament fitosanitari rigorós descartant cabeces amb taques o àcars Eriophyes tulipae)",
+        "minim_plantes_mare": 50,
+        "protocol_extraccio_i_assecat": "desgranar les cabeces mares més grosses, sanes i ben formades el dia abans de plantar, emprant només els grills exteriors ben plens"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Condiment alimentari segur en la cuina habitual. En canvi, per als preparats medicinals d’Allii sativi bulbus, la monografia europea de l’EMA establix CONTRAINDICACIÓ expressa de coadministració amb saquinavir/ritonavir, precaució per risc de sagnat amb anticoagulants/antiagregants i no els recomana en embaràs, lactància ni determinades franges pediàtriques segons indicació. L’all cru sobre la pell pot causar cremades químiques. TÒXIC PER A GOSSOS I GATS (anèmia hemolítica)."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Overripe peeled garlic cloves.JPG",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Overripe_peeled_garlic_cloves.JPG",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Overripe_peeled_garlic_cloves.JPG/960px-Overripe_peeled_garlic_cloves.JPG",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "BrokenSphere",
+          "thumb_sha256": "80a7827d4f06e430f2868d743d3f813f6aab1bece5f44b2a42abfd491b2ccefa",
+          "descripcio_visual_breu": "Mostra bulbs d’all amb brots verds que ixen. Els bulbs són de color blanc i tenen una forma irregular."
+        }
+      ]
+    },
+    "L029": {
+      "codi": "L029",
+      "id_llavor": "llavor-cichorium-endivia",
+      "nom_valencia": "Escarola",
+      "nom_cientific": "Cichorium endivia",
+      "familia": "Asteraceae",
+      "naturalesa_propagul": {
+        "categoria": "fruit_sec_monosperm_indehiscent",
+        "etiqueta_llegible": "Fruit sec indehiscent d’una sola llavor (emprat agronòmicament com a llavor)",
+        "nota_botanica_clara": "Botànicament la unitat de sembra és un fruit sec indehiscent d’una sola llavor (aqueni, cípsela, cariopsi, mericarpi o núcula) amb el pericarpi unit o protector, emprat a l’horta com a llavor."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "aqueni (cípsela) coronat per vil·là escamós curt",
+        "llarg_mostrar": "2,2–3,2 mm",
+        "ample_mostrar": "1,0–1,4 mm",
+        "gruix_mostrar": "0,8–1,1 mm",
+        "pes_mil_unitats_mostrar": "1,3–1,8 g",
+        "unitats_per_gram_mostrar": "550–700 unitats/g",
+        "forma_geometrica": "obovada-cuneïforme prisma-angulosa truncada horitzontalment al cim",
+        "color_superficie": "palla grisenc a bru ocre clar sovint finament clapejat",
+        "textura_i_superficie": "5 angles o costelles longitudinals amb fines estries transversals",
+        "hil_i_trets_diagnostics": "corona apical persistent d’escates curtes blanquinoses (1/6 de la llargària de l’aqueni), totalment diferent del bec de l’encisam"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "4–5 anys (més longeva que l’encisam)",
+        "biologia_floral_llegible": "Autògama predominant amb al·logàmia parcial",
+        "distancia_aillament_m": "50–150 m respecte a altres varietats de Cichorium endivia (llisa vs cabell d’àngel crespa; no s’hibrida fàcilment amb xicoira C. intybus, però convé separar)",
+        "minim_plantes_mare": 15,
+        "protocol_extraccio_i_assecat": "els capítols florals blaus tanquen en càpsules molt dures: tallar tiges seques al juliol, assecar al sol fort i batre enèrgicament amb maça dins sac de lona"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Hortalissa culinària segura en consum fresc. Com altres asteràcies (Compositae), conté lactones sesquiterpèniques (responsables del seu toc amarg) que poden provocar dermatitis al·lèrgica de contacte en manipuladors sensibles."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Cichorium endivia seeds.JPG",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Cichorium_endivia_seeds.JPG",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Cichorium_endivia_seeds.JPG/960px-Cichorium_endivia_seeds.JPG",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 4.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "autoria": "Алексей Кабанов",
+          "thumb_sha256": "2d4891af19c437f82f8e20a9c1347c2f378fac685b42c19558cad1baa2595aff",
+          "descripcio_visual_breu": "Mostra llavors de Cichorium endivia. Són de forma allargada, ovalada i de color beix-marró."
+        }
+      ]
+    },
+    "L030": {
+      "codi": "L030",
+      "id_llavor": "llavor-fagopyrum-esculentum",
+      "nom_valencia": "Fajol (Blat sarraí)",
+      "nom_cientific": "Fagopyrum esculentum",
+      "familia": "Polygonaceae",
+      "naturalesa_propagul": {
+        "categoria": "fruit_sec_monosperm_indehiscent",
+        "etiqueta_llegible": "Fruit sec indehiscent d’una sola llavor (emprat agronòmicament com a llavor)",
+        "nota_botanica_clara": "Botànicament la unitat de sembra és un fruit sec indehiscent d’una sola llavor (aqueni, cípsela, cariopsi, mericarpi o núcula) amb el pericarpi unit o protector, emprat a l’horta com a llavor."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "aqueni trígon (núcula piramidal de poligonàcia)",
+        "llarg_mostrar": "5,0–6,8 mm",
+        "ample_mostrar": "3,5–4,5 mm",
+        "gruix_mostrar": "3,5–4,5 mm",
+        "pes_mil_unitats_mostrar": "20–28 g",
+        "unitats_per_gram_mostrar": "35–50 unitats/g",
+        "forma_geometrica": "piramidal-trígona amb tres cares planes/lleument còncaves i tres arestes agudes senceres",
+        "color_superficie": "bru castany fosc a gris-caoba finament jaspiat de negre",
+        "textura_i_superficie": "pericarpi coriaci llis i lleugerament brillant a les arestes",
+        "hil_i_trets_diagnostics": "geometria triangular de tres cantons vius única entre tots els grans alimentaris europeus, amb restes del periant sec a la base"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "2–3 anys",
+        "biologia_floral_llegible": "Al·lògama entomòfila heterostila obligada",
+        "distancia_aillament_m": "800–1000 m entre varietats de Fagopyrum esculentum (flors dimòrfiques pin/thrum autoestèrils pol·linitzades per abelles i sírfids)",
+        "minim_plantes_mare": 100,
+        "protocol_extraccio_i_assecat": "segar al matí amb rosada quan el 70–75 % dels grans ja són marrons per reduir pèrdua per caiguda, engavellar per acabar d’assecar i batre"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "moderada",
+        "nivell_llegible": "Risc moderat en cru o per amargor anòmala (requerix cocció o tria adequada)",
+        "nota_us_culinari": "Naturalment lliure de gluten (apte per a celíacs si no hi ha contaminació creuada), però el fajol és un AL·LÈRGEN ALIMENTARI POTENT capaç de provocar reaccions IgE greus i anafilaxi en persones sensibilitzades. A més, la part verda i les flors contenen fagopirina (fotosensibilitzant, especialment rellevant en bestiar i brots verds)."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Fagopyrum esculentum seeds (boekweit).jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Fagopyrum_esculentum_seeds_(boekweit).jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Fagopyrum_esculentum_seeds_%28boekweit%29.jpg/960px-Fagopyrum_esculentum_seeds_%28boekweit%29.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "autoria": "Rasbak",
+          "thumb_sha256": "23295c90c687d10eb0659788419220074aada5f494b48859449e382fde96061a",
+          "descripcio_visual_breu": "Mostra llavors de fajol (Fagopyrum esculentum). Les llavors són de forma irregular, amb una forma generalment arrodonida o ovalada, i de color marró fosc a negre."
+        }
+      ]
+    },
+    "L031": {
+      "codi": "L031",
+      "id_llavor": "llavor-lathyrus-sativus",
+      "nom_valencia": "Guixes (Guixa / Mòrtol / Almorta)",
+      "nom_cientific": "Lathyrus sativus",
+      "familia": "Fabaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca cuneïforme de llegum",
+        "llarg_mostrar": "5,5–8,5 mm",
+        "ample_mostrar": "5,0–7,5 mm",
+        "gruix_mostrar": "3,5–5,0 mm",
+        "pes_mil_unitats_mostrar": "140–240 g",
+        "unitats_per_gram_mostrar": "4–7 unitats/g",
+        "forma_geometrica": "cuneïforme-angulosa en forma de falca, destraleta o queixal humà aplanat",
+        "color_superficie": "blanc-crema grisenc mat a ocre clar, de vegades amb lleu pigallat gris-bru",
+        "textura_i_superficie": "llisa i dura amb arestes romes marcades per la pressió mútua dins la tavella",
+        "hil_i_trets_diagnostics": "forma de falca / queixal clarament diferenciable amb un hil el·líptic curt a la vora ampla"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa (tolera assecat i conservació en sec i fresc)",
+        "viabilitat_orientativa": "5–6 anys",
+        "biologia_floral_llegible": "Autògama amb al·logàmia entomòfila (10–25 %)",
+        "distancia_aillament_m": "150–300 m entre varietats de Lathyrus sativus (visitada per abelles)",
+        "minim_plantes_mare": 25,
+        "protocol_extraccio_i_assecat": "collir i batre en sec al juny-juliol abans que les tavelles bialades dehiscesquen al sol del migdia, i congelar 72 h contra corcs"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "alta",
+        "nivell_llegible": "Risc clínic o al·lergònic alt en grups vulnerables o per consum inadequat",
+        "nota_us_culinari": "ALERTA NEUROTÒXICA OBLIGATÒRIA — β-ODAP I NEUROLATIRISME: les llavors i la resta de la planta de Lathyrus sativus contenen l’aminoàcid neuroexcitotòxic β-N-oxalil-L-α,β-diaminopropiònic (β-ODAP / BOAA). El consum continuat o elevat (especialment com a base de la dieta o en malnutrició) pot provocar NEUROLATIRISME: paraparèsia espàstica irreversible de les extremitats inferiors. L’Informe AECOSAN-2018-003 (Revista del Comité Científico n.º 27, pp. 61–78) considera el risc menyspreable per a la població general només en consum estrictament esporàdic dins d’una dieta variada, sense superar 25 g/dia de farina d’almorta i amb un contingut de β-ODAP no superior a l’1 %; NO apte com a aliment freqüent ni per a infants, embarassades o persones amb dificultats metabòliques de detoxificació."
+      },
+      "estat_imatge_commons": "pendent_captura_monoespecifica",
+      "fotos_llavor": []
+    },
+    "L032": {
+      "codi": "L032",
+      "id_llavor": "llavor-allium-porrum",
+      "nom_valencia": "Porro",
+      "nom_cientific": "Allium ampeloprasum",
+      "familia": "Amaryllidaceae",
+      "naturalesa_propagul": {
+        "categoria": "llavor_botanica_nua",
+        "etiqueta_llegible": "Llavor botànica nua extreta del fruit madur",
+        "nota_botanica_clara": "Llavor botànica vertadera extreta del fruit madur (baia, pepònide, llegum, síliqua o càpsula)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "llavor seca de càpsula loculicida (alliàcia)",
+        "llarg_mostrar": "2,6–3,5 mm",
+        "ample_mostrar": "1,7–2,3 mm",
+        "gruix_mostrar": "1,5–2,0 mm",
+        "pes_mil_unitats_mostrar": "2,6–3,6 g",
+        "unitats_per_gram_mostrar": "280–380 unitats/g",
+        "forma_geometrica": "triquetra-angulosa irregular amb cares enfonsades",
+        "color_superficie": "negre carbó mat profund",
+        "textura_i_superficie": "molt més aspre, crestada i profundament rugosa-alveolada que la llavor de ceba",
+        "hil_i_trets_diagnostics": "solcs i crestes transversals irregulars marcades sobre la testa negra"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa de vida curta (perd vigor ràpidament fora de fred sec)",
+        "viabilitat_orientativa": "2–3 anys (lleugerament superior a la ceba però sensible a la calor humida)",
+        "biologia_floral_llegible": "Al·lògama entomòfila biennal",
+        "distancia_aillament_m": "800–1000 m respecte a altres porros i respecte a l’all de bruixa / porro bord silvestre (Allium ampeloprasum espontani molt comú als marges mediterranis)",
+        "minim_plantes_mare": 30,
+        "protocol_extraccio_i_assecat": "les grans umbel·les globoses maduren tard a final d’agost; tallar amb 25 cm de tija quan obrin les primeres càpsules, acabar d’assecar i batre"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Hortalissa culinària molt segura per a humans (riquesa en fructans FODMAP que poden causar flatulència en persones sensibles). TÒXIC PER A GOSSOS I GATS: com totes les espècies del gènere Allium, els seus compostos organosulfurats provoquen anèmia hemolítica oxidativa en mascotes."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Allium ampeloprasum MHNT.BOT.2006.46.12.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Allium_ampeloprasum_MHNT.BOT.2006.46.12.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Allium_ampeloprasum_MHNT.BOT.2006.46.12.jpg/960px-Allium_ampeloprasum_MHNT.BOT.2006.46.12.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "Roger Culos",
+          "thumb_sha256": "3ea1d0ee0d994158f1882c6fe25f06a2af3717d8711d0a6ce56e960faaa3e69c",
+          "descripcio_visual_breu": "Mostra petites llavors marrons disperses a la base de les inflorescències esfèriques. Les inflorescències són de color beix i verdós."
+        }
+      ]
+    },
+    "L033": {
+      "codi": "L033",
+      "id_llavor": "llavor-tragopogon-porrifolius",
+      "nom_valencia": "Salsifí (Barba de cabra / Salsifí blanc)",
+      "nom_cientific": "Tragopogon porrifolius",
+      "familia": "Asteraceae",
+      "naturalesa_propagul": {
+        "categoria": "fruit_sec_monosperm_indehiscent",
+        "etiqueta_llegible": "Fruit sec indehiscent d’una sola llavor (emprat agronòmicament com a llavor)",
+        "nota_botanica_clara": "Botànicament la unitat de sembra és un fruit sec indehiscent d’una sola llavor (aqueni, cípsela, cariopsi, mericarpi o núcula) amb el pericarpi unit o protector, emprat a l’horta com a llavor."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "aqueni rostrat allargat (cípsela de cicoriàcia; vil·là plomós es desprén en neteja)",
+        "llarg_mostrar": "12,0–18,0 mm (cos + bec basal)",
+        "ample_mostrar": "1,6–2,2 mm",
+        "gruix_mostrar": "1,4–1,9 mm",
+        "pes_mil_unitats_mostrar": "9,0–14,0 g",
+        "unitats_per_gram_mostrar": "75–100 unitats/g",
+        "forma_geometrica": "fusiforme-cilíndrica molt allargada i atenuada en un bec prim",
+        "color_superficie": "ocre bru a canyella grisenc",
+        "textura_i_superficie": "10 costelles longitudinals cobertes de xicotetes escates tuberculades-espinuloses (més marcades als aquenis perifèrics)",
+        "hil_i_trets_diagnostics": "aqueni en forma de «bastonet» costellut d’1,5 cm, cinc vegades més gran que el de l’encisam"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Ortodoxa de vida curta (perd vigor ràpidament fora de fred sec)",
+        "viabilitat_orientativa": "2–3 anys",
+        "biologia_floral_llegible": "Autògama predominant biennal",
+        "distancia_aillament_m": "50–150 m respecte a altres Tragopogon (flors violàcies s’obrin al matí i es tanquen al migdia)",
+        "minim_plantes_mare": 20,
+        "protocol_extraccio_i_assecat": "al segon any collir al matí cada capítol just quan s’obri la bola plomosa gegant abans que el vent s’enduga els aquenis"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Arrel culinària segura un cop cuinada; conté abundant inulina (fibra prebiòtica que pot provocar flatulència en persones sensibles) i làtex d’asteràcia susceptible d’ocasionar sensibilitat en persones al·lèrgiques a les Compositae."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Tragopogon porrifolius SeedsCloseup1 DehesaBoyaldePuertollano.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Tragopogon_porrifolius_SeedsCloseup1_DehesaBoyaldePuertollano.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tragopogon_porrifolius_SeedsCloseup1_DehesaBoyaldePuertollano.jpg/960px-Tragopogon_porrifolius_SeedsCloseup1_DehesaBoyaldePuertollano.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "Public domain",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "autoria": "Javier martin",
+          "thumb_sha256": "c6dd9554d8468946def0fd2fb66091302771a2122abcb9074f76ee3042d91d71",
+          "descripcio_visual_breu": "Mostra un cap de llavors blanques i plomoses, disposades radialment des d'un centre. Les llavors són petites i de color blanc translúcid."
+        }
+      ]
+    },
+    "L034": {
+      "codi": "L034",
+      "id_llavor": "llavor-olea-europaea",
+      "nom_valencia": "Olivera (Alfafarenca, Blanqueta i Villalonga)",
+      "nom_cientific": "Olea europaea",
+      "familia": "Oleaceae",
+      "naturalesa_propagul": {
+        "categoria": "endocarpi_llenyos_amb_conservacio_clonal",
+        "etiqueta_llegible": "Endocarpi llenyós (pinyol) amb multiplicació varietal clonal",
+        "nota_botanica_clara": "La fitxa descriu el pinyol (endocarpi esclerificat que tanca 1–2 llavors); tanmateix, la multiplicació fidel de les varietats (Alfafarenca, Blanqueta, Villalonga) es fa clonalment per estaquilla o empelt, perquè sembrar el pinyol origina plantes segregants (ullastres)."
+      },
+      "morfologia_carpologica": {
+        "tipus_propagul": "endocarpi llenyós («pinyol d’oliva» que tanca 1–2 llavors oleaginoses; conservació varietal per estaca/empelt)",
+        "llarg_mostrar": "10,0–16,0 mm",
+        "ample_mostrar": "5,5–8,0 mm",
+        "gruix_mostrar": "5,0–7,5 mm",
+        "pes_mil_unitats_mostrar": "450–750 g (endocarpis)",
+        "unitats_per_gram_mostrar": "1,3–2,2 pinyols (només per obtindre portempelts rústics d’ullastre, mai per clonar la varietat)",
+        "forma_geometrica": "el·lipsoidal a obovada-asimètrica amb àpex agut mucronat (diferencial ampelogràfic/elaiogràfic oficial UPOV/IVIA entre Alfafarenca, Blanqueta i Villalonga)",
+        "color_superficie": "fusta ocre torrat clar a bru avellana sec",
+        "textura_i_superficie": "llenyosa esclerenquimàtica duríssima solcada per 7–10 feixos fibrovasculars longitudinals ramificats",
+        "hil_i_trets_diagnostics": "morfometria de l’endocarpi és el caràcter més estable per identificar varietats d’olivera: Blanqueta (el·líptic simètric menut de solcs suaus), Alfafarenca (ovoide més rugós), Villalonga (allargat mucronat)"
+      },
+      "conservacio_i_reproduccio": {
+        "comportament_llegible": "Llenyós clònic (conservació varietal en camp; pinyol només per a portempelt)",
+        "viabilitat_orientativa": "conservació varietal indefinida en camp (col·leccions clonals IVIA / bancals mare) i multiplicació per estaquillat semillenyós o empelt d’escutet/xapa sobre ullastre nascut de pinyol",
+        "biologia_floral_llegible": "Al·lògama anemòfila parcialment autoincompatible",
+        "distancia_aillament_m": "en camp la coexistència de Blanqueta + Alfafarenca + Villalonga ÉS BENEFICIOSA perquè actuen com a pol·linitzadores creuades mútues augmentant el quallat d’oliva, sense alterar la genètica del ramell empeltat.",
+        "minim_plantes_mare": 5,
+        "protocol_extraccio_i_assecat": "per a l’atles elaiogràfic d’endocarpis: despolpar olives madures sanes, netejar amb raspall i aigua tèbia i assecar els pinyols a l’ombra"
+      },
+      "seguretat_alimentaria": {
+        "nivell_risc": "baixa",
+        "nivell_llegible": "Risc baix en consum culinari habitual",
+        "nota_us_culinari": "Fruit i oli d’oliva verge extra segurs i pilars de la dieta mediterrània; les olives acabades de collir de l’arbre són extremadament amargues (oleuropeïna) i requerixen adob tradicional (aigua/salmorra). El pol·len d’olivera és un dels aeroal·lèrgens primaverals principals a la conca mediterrània."
+      },
+      "estat_imatge_commons": "verificada_commons_monoespecifica",
+      "fotos_llavor": [
+        {
+          "titol_fitxer": "File:Olea europaea MHNT.BOT.2008.1.25.jpg",
+          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Olea_europaea_MHNT.BOT.2008.1.25.jpg",
+          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Olea_europaea_MHNT.BOT.2008.1.25.jpg/960px-Olea_europaea_MHNT.BOT.2008.1.25.jpg",
+          "mime": "image/jpeg",
+          "llicencia": "CC BY-SA 3.0",
+          "llicencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "autoria": "Roger Culos",
+          "thumb_sha256": "91a8f2f3a3003724bd0627451dbff00263251b9e8e4ae6ae98839e2db536ad1a",
+          "descripcio_visual_breu": "Mostra fragments de fruit sec, de forma irregular, de color marró fosc a negre. Semblen llavors o propàguls amb una superfície rugosa i textura irregular."
+        }
+      ]
+    }
+  }
+}

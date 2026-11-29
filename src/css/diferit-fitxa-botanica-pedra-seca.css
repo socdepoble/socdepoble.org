@@ -5,28 +5,25 @@
    Només tokens semàntics Capa 2 (--sdp-*), WCAG AAA (>= 7:1, >= 44x44 px). */
 
 @layer components {
-  /* ── 1. BANNER SUPERIOR DE TOXICITAT (IMPOSSIBLE DE NO VORE EN MÒBIL) ───────── */
+  /* ── 1. NOTA EDITORIAL BOTÀNICA DE TOXICITAT PER ÒRGAN O DOSI (IDEA-456) ───── */
   .sdp-botanica-toxicitat {
     display: flex;
     flex-direction: column;
     gap: var(--sdp-space-3);
     padding: var(--sdp-space-4);
     border-radius: var(--sdp-radi-m);
-    border: 2px solid var(--sdp-error);
-    border-inline-start-width: 6px;
-    background: var(--sdp-error-fons);
-    color: var(--sdp-error-text);
+    border: 1px solid var(--sdp-vora);
+    border-inline-start: 0.25rem solid var(--sdp-vora-forta);
+    background: var(--sdp-fons-subtil);
+    color: var(--sdp-text-cos);
   }
 
-  .sdp-botanica-toxicitat--mortal {
-    border-width: 3px;
-    border-inline-start-width: 8px;
-  }
-
+  .sdp-botanica-toxicitat--mortal,
   .sdp-botanica-toxicitat--moderada {
-    border-color: var(--sdp-avis);
-    background: var(--sdp-avis-fons);
-    color: var(--sdp-avis-text);
+    border-color: var(--sdp-vora);
+    border-inline-start-color: var(--sdp-vora-forta);
+    background: var(--sdp-fons-subtil);
+    color: var(--sdp-text-cos);
   }
 
   .sdp-botanica-toxicitat__cap {
@@ -35,19 +32,13 @@
     gap: var(--sdp-space-2);
   }
 
-  .sdp-botanica-toxicitat__icona {
-    flex-shrink: 0;
-    font-size: 1.35rem;
-    line-height: 1.2;
-  }
-
   .sdp-botanica-toxicitat__titol {
     margin: 0;
     font-size: var(--sdp-text-base);
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.01em;
     line-height: 1.35;
-    color: inherit;
+    color: var(--sdp-text-titol);
   }
 
   .sdp-botanica-toxicitat__detalls {

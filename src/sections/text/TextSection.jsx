@@ -69,6 +69,7 @@ import {
   useTaxonomiaPaginaOverlay
 } from '../taxonomia/useTaxonomiaPaginaOverlay.js';
 import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
+import { CATEGORIES_SISTEMA_INICIALS } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
 import { useCoreContent } from '../../app/contexts/CoreContentContext';
 
@@ -333,7 +334,7 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
           <Suspense fallback={null}>
             <ControlEdicioTaxonomia
               idPagina={idPaginaTaxonomia}
-              categoriesSistemaInicials={['Sistema']}
+              categoriesSistemaInicials={CATEGORIES_SISTEMA_INICIALS}
               labelsActuals={labelsTaxonomia}
             />
           </Suspense>
@@ -354,7 +355,7 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
           /* v1.2.29 · Tall 3 · IDEA-387 · La mateixa taxonomia del control de la lectura (K4: l'únic control de
              `page/<pageKey>`), dins de l'«Edició avançada», només per a superadmin AAL2. */
           taxonomia={taxonomiaEnLloc && idPaginaTaxonomia
-            ? { idPagina: idPaginaTaxonomia, categoriesSistemaInicials: ['Sistema'], labelsActuals: labelsTaxonomia }
+            ? { idPagina: idPaginaTaxonomia, categoriesSistemaInicials: CATEGORIES_SISTEMA_INICIALS, labelsActuals: labelsTaxonomia }
             : null}
         />
       </Suspense>

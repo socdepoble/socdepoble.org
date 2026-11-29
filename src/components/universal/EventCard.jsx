@@ -1,12 +1,14 @@
 import { UniversalCard } from './../PedraSeca';
 import { resolveAsset } from '../../config/assetResolver';
 import { COPYRIGHT_SDP, RUTA_CALENDARI, dataDElement, dataHoraDeBarra, insigniaDeCalendari, rutaCalendariDeLaData } from './editorial.js';
+import { resolDretsElementAmbImatge } from '../../utils/atribucioImatgeSistema.js';
 import { DEFAULT_AUTHOR } from './UniversalUtils.js';
 import { esRutaInterna } from '../../config/objecteConnectable.js';
 import { ofereixTraduir, planTraduccioPublicacio, propia } from './traduccio/planTraduccioPublicacio.js';
 import { fontImatgePropia, fontVideoPropia } from '../../utils/sanitize.js';
 import { usePastillaDelDia } from './barres/pastillaCalendari.js';
 import { tradueix, useTraductorOpcional } from '../PedraSeca/hooks/useTraductorOpcional.js';
+import { ETIQUETA_ESPECIAL_APLEC, pindolaEtiquetaComuna } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 
 export { insigniaDeCalendari };
 
@@ -144,10 +146,13 @@ export function EventCard({ item, esdeveniment = null, onConnect, objecte, autho
 
   // Custom badges for event
   /* Onada 6 · «Agenda» porta al dia de l'acte al Calendari (el de la insígnia). */
-  const labels = item.labels || [
-    etiquetaAgendaDelDia(insignia?.dateTime, t),
-    item.id === 'aplec-2023' || item?.title?.toLowerCase().includes('aplec') ? { text: 'Aplec', className: 'sdp-badge-category' } : null
-  ].filter(Boolean);
+  const pindolesReservaActe = [];
+  const pindolaAgenda = etiquetaAgendaDelDia(insignia?.dateTime, t);
+  if (pindolaAgenda) pindolesReservaActe.push(pindolaAgenda);
+  if (item.id === 'aplec-2023' || item?.title?.toLowerCase().includes('aplec')) {
+    pindolesReservaActe.push(pindolaEtiquetaComuna(ETIQUETA_ESPECIAL_APLEC, { idioma: pla?.llengua || 'ca', className: 'sdp-badge-category' }));
+  }
+  const labels = item.labels || pindolesReservaActe;
 
   return (
     <UniversalCard
@@ -182,7 +187,7 @@ export function EventCard({ item, esdeveniment = null, onConnect, objecte, autho
       dateTime={data.dateTime}
       onDateTime={alDia.onClick || undefined}
       etiquetaData={alDia.onClick ? alDia.etiqueta : undefined}
-      copyright={item.copyright || COPYRIGHT_SDP}
+      copyright={resolDretsElementAmbImatge(item, COPYRIGHT_SDP)}
       calendarBadge={insignia}
       labels={labels}
       /* Auditoria 261007 (B) · Defensa en profunditat: l'enllaç de tota la

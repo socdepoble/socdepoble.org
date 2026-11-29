@@ -54,7 +54,12 @@
      costat de les línies d'ara (81 i 398). Les altres files de rutes_reals i les evidències de les cel·les continuen sent de
      8749aa810, com diu la pàgina (base_codi i «Evidència al codi de la v1.2.17 (build 22)»). I la descripció del pas 4 del Motor
      ja no promet sempre la intenció ni les objeccions reals: només si s'ha fet el contrast humà (la Fase 2, opcional),
-     sempre separades de la lectura simulada. */
+     sempre separades de la lectura simulada.
+   · v1.2.29 (29-11-2026) · IDEA-451 (Segon Estudi d'Usuaris Ficticis amb Node 0 + CDP i Evolució en Positiu):
+     s'incorpora la tercera passada a meta.posat_al_dia (DOL-28 resolt i verificat per CDP a 360 i 320 px), es retira
+     l'únic pictograma d'alarma literal de DOL-43.nota per complir la serenitat visual Pedra Seca (IDEA-456) i s'afig
+     ATLES.evolucio_positiva en les cinc llengües oficials (ca, es, en, eu, gl) amb la comparativa empírica de 48 sondes
+     CDP sobre localhost:3340 i les 7 escoles autoritzades del Node 0. */
 
 export const ORIGEN_ATLES = Object.freeze({
   fitxer: '_investigacio_ia_de_poble/261121_estudi_mercat_2d_i_entitats/atles_2d_dades.js',
@@ -86,6 +91,11 @@ export const ATLES = {
         "data": "2026-11-22",
         "versio": "v1.2.22 (build 27)",
         "dolors": ["DOL-31"]
+      },
+      {
+        "data": "2026-11-29",
+        "versio": "v1.2.28 (build 31)",
+        "dolors": ["DOL-28"]
       }
     ],
     "orkut_congelat": true,
@@ -894,10 +904,10 @@ export const ATLES = {
         "ronda": "V2",
         "severitat": "P1",
         "superficie": "/xat › accés (360×800)",
-        "estat": "en_kit",
-        "versio_o_kit": "R32.28 lot_01 (C-2) per a la v1.2.18",
-        "evidencia": "_investigacio_ia_de_poble/261121_r32_28_gemini_senior_c2_iaia_i_assaig_placa_v2/evidencies/comparativa_subpixel_abans_vs_despres_5llengues.json; socdepoble.org/_wiki_de_poble/04_escriptori/261121_1801_auditoria_gemini_r32_28_senior_c2_iaia_i_assaig_placa_v2.md (T-01)",
-        "nota": "Decisió C-2 que la v1.2.16 va deixar al Mestre (1337, Límits). Després del kit: 48 px en normal i 56 px en Sènior a 360 px."
+        "estat": "resolt",
+        "versio_o_kit": "v1.2.28 (build 31) · integrat des de R32.28 lot_01 i Mode Bancal unificat",
+        "evidencia": "_investigacio_ia_de_poble/261121_r32_28_gemini_senior_c2_iaia_i_assaig_placa_v2/evidencies/comparativa_subpixel_abans_vs_despres_5llengues.json; src/components/universal/ControlModeSenior.jsx; _investigacio_ia_de_poble/261128_onada_v1228_nocturna/gemini/marato_nocturna_v1229/evidencia_cdp_estudi_v1229_3340.json",
+        "nota": "Decisió C-2 tancada i verificada amb Chrome Headless CDP sobre el candidat post-v1.2.28: el xip unificat del Mode Bancal es manté en 48 px en vista normal i 56 px en Sènior a 360 i 320 px sense tapar els botons d'accés."
       },
       {
         "id": "DOL-29",
@@ -1143,7 +1153,7 @@ export const ATLES = {
         "estat": "obert",
         "versio_o_kit": "",
         "evidencia": "_investigacio_ia_de_poble/261120_placa_assaig_02_claude_poble_multiagent/personas/rosa.json; socdepoble.org/_wiki_de_poble/04_escriptori/261121_0229_auditoria_codex_fase5_foraster_i_r32_25.md (C04, D-29)",
-        "nota": "Rosa demana un interruptor «⚠️ Avís urgent», «Enviat a N mòbils» i «Corregit a les 10:15» (D-29, D-M12)."
+        "nota": "Rosa demana un interruptor «Avís urgent», «Enviat a N mòbils» i «Corregit a les 10:15» (D-29, D-M12)."
       },
       {
         "id": "DOL-44",
@@ -2867,5 +2877,601 @@ export const ATLES = {
   "mercat_subtitols": [
     "Assaig a la Plaça · Estudi sintètic d’ús i viabilitat",
     "Assaig a la Plaça · Contrast humà"
-  ]
+  ],
+  "evolucio_positiva": {
+    "data_estudi": "2026-11-29",
+    "versio_avaluada": "v1.2.28 (build 31)",
+    "base_comparada": "v1.2.15–v1.2.17 (21-11-2026)",
+    "sondes_cdp": 48,
+    "rutes_avaluades": 12,
+    "perfils_viewport": 4,
+    "escoles_node0": 7,
+    "models_node0": [
+      "gemma3:12b",
+      "mistral-nemo:12b",
+      "glm4:9b",
+      "phi4:14b",
+      "hermes3:8b",
+      "qwen2.5-coder:14b",
+      "deepseek-r1:14b"
+    ],
+    "evidencia_carpeta": "_investigacio_ia_de_poble/261128_onada_v1228_nocturna/gemini/marato_nocturna_v1229/",
+    "idiomes": {
+      "ca": {
+        "titol": "Evolució en positiu des de la fotografia inicial (v1.2.17 → v1.2.28)",
+        "resum": "El segon estudi empíric amb Chrome Headless CDP (48 sondes sobre 12 rutes reals en mòbil 360 px, zoom 200 % 640 px, reflux WCAG 1.4.10 a 320 px i escriptori 1280 px) i les 7 escoles autoritzades del Node 0 confirma quant ha avançat l’aplicació gràcies al diagnòstic de l’Atles 2D, sense quadres ni pictogrames d’alarma.",
+        "metode": "48 sondes geomètriques reals sobre localhost:3340 (0 errors de consola, 0 pantalles prerender encallades i 0 px de desbordament d’arrel) contrastades amb 7 perfils simulats rurals al Node 0 (Pepica 78 anys, Joan 62, Marta d’El Rentonar 41, Rosa 44, Pau 21, Jordi 35 i Toni 49) i automatitzades a tooling/node0/cron-atles2d-usabilitat.mjs.",
+        "titol_millores": "Millores positives ja aconseguides gràcies a l’Atles 2D",
+        "titol_reptes": "Noves observacions d’usabilitat registrades en la passada del taller post-v1.2.28",
+        "etiqueta_abans": "Fotografia inicial (21-11-2026)",
+        "etiqueta_ara": "Verificat al taller local (CDP · v1.2.28)",
+        "etiqueta_ruta": "Superfície verificada",
+        "enllac_detall": "Consultar el detall complet d’evolució a El poble virtual",
+        "xifres": [
+          {
+            "id": "sondes",
+            "n": "48 / 48",
+            "t": "sondes CDP amb 0 px de desbordament d’arrel",
+            "d": "12 rutes × 4 perfils (320, 360, 640 zoom 200 % i 1280 px)"
+          },
+          {
+            "id": "alarmes",
+            "n": "0",
+            "t": "quadres o icones d’alarma a Llavors i Atles 2D",
+            "d": "lectura serena Pedra Seca i portades fotogràfiques en color"
+          },
+          {
+            "id": "escoles",
+            "n": "7 / 7",
+            "t": "escoles del Node 0 completes sense avortaments",
+            "d": "prompts nets < 2,5 k caràcters en lloc dels 3,21 M de la R01"
+          },
+          {
+            "id": "cron",
+            "n": "1 cron",
+            "t": "script autònom reproduïble al Node 0",
+            "d": "tooling/node0/cron-atles2d-usabilitat.mjs amb comparador històric"
+          }
+        ],
+        "millores": [
+          {
+            "id": "EVO-01",
+            "superficie": "/, /mur, /xat, /mercat, /versions",
+            "titol": "Arrencada neta i fi del prerender encallat (IDEA-446)",
+            "abans": "En rutes amb HTML prerenderitzat podia quedar el cos estàtic sense muntar la barra superior ni la navegació interactiva.",
+            "ara": "Les 48 sondes munten la closca completa amb 0 errors de consola i 0 restes de cos prerenderitzat."
+          },
+          {
+            "id": "EVO-02",
+            "superficie": "/connectar?item_id=cursos-pedra-en-sec-fageca-alcosser-2026",
+            "titol": "Connectar orientat a conversa real i padró honest (IDEA-450 · IDEA-453)",
+            "abans": "L’avís de Mode Foraster semblava un fre, faltava l’avatar real de l’entitat i desar creava còpies editables confuses.",
+            "ara": "Mostra l’avatar d’El Rentonar, capçalera alineada a l’esquerra, accés directe al xat de la publicació i desat net com a lector d’enllaços."
+          },
+          {
+            "id": "EVO-03",
+            "superficie": "/page/banc-de-llavors/cv-17-tomaca-valenciana-masclet",
+            "titol": "Banc de Llavors i Herbari amb portades en color i zero alarmes (IDEA-418 · IDEA-456)",
+            "abans": "Les notes de toxicitat usaven caixes cridaneres i faltaven les 34 fitxes carpològiques verificades de llavor i propàgul.",
+            "ara": "Portada fotogràfica en color dalt de la pàgina, 34 espècies amb biometria carpològica verificada i notes botàniques serenes sense cap icona d’alarma."
+          },
+          {
+            "id": "EVO-04",
+            "superficie": "/page/calendari-agricola",
+            "titol": "Calendari Agrícola emancipat amb pàgina i URL pròpies",
+            "abans": "Vivia amagat com un paràmetre secundari dins del Banc de Llavors i costava trobar-lo des del camp.",
+            "ara": "Disposa de ruta canònica pròpia (/page/calendari-agricola), títol H1 dedicat i redirecció neta des dels enllaços antics."
+          },
+          {
+            "id": "EVO-05",
+            "superficie": "/notes",
+            "titol": "Espais de treball amb comptadors i configuració unificada (IDEA-452 · IDEA-454)",
+            "abans": "Dos botons de configuració solapats obrien modals menuts desfasats i les carpetes no indicaven quants elements contenien.",
+            "ara": "Comptadors visibles per carpeta, un sol accés d’ajustos integrat a la columna dreta i Font Única Taxonòmica reactiva compartida."
+          },
+          {
+            "id": "EVO-06",
+            "superficie": "/comarca/el-comtat, /pobles",
+            "titol": "Xarxa comarcal viva amb cartografia lliure (IDEA-360)",
+            "abans": "La navegació territorial no oferia pàgina comarcal amb mapa ni context mancomunat per als pobles de muntanya.",
+            "ara": "La pàgina d’El Comtat presenta molla de pa territorial, mapa de Wikimedia Commons amb llicència oberta i pobles actius connectats."
+          },
+          {
+            "id": "EVO-07",
+            "superficie": "/xat, /el-meu-perfil, /control",
+            "titol": "Mode Bancal · Sol i Lletra Gran en un sol toc (DOL-28 · DOL-29 · DOL-31)",
+            "abans": "El Mode Bancal quasi no es distingia, anava separat de la Lletra gran i a 320 px es retallaven els botons d’entrada.",
+            "ara": "Un sol control activa contrast AAA i tipografia ampliada alhora, amb dianes de 48–56 px i zero retalls a 320 i 360 px."
+          },
+          {
+            "id": "EVO-08",
+            "superficie": "src/data/taxonomia/fontUnicaTaxonomia.js",
+            "titol": "Sanejament taxonòmic i porta AST en mode estricte (IDEA-455)",
+            "abans": "137 catàlegs i llistes literals d’etiquetes o categories vivien dispersos pel codi amb risc de desincronització.",
+            "ara": "Les superfícies editorials i de sistema lligen de la font única canònica i els dominis tècnics no editorials queden auditats i separats."
+          }
+        ],
+        "reptes_nous": [
+          {
+            "id": "OBS-29-1",
+            "superficie": "/pobles/muro → /pobles/muro-d-alcoi",
+            "titol": "Àlies curt de municipi quan s’escriu la URL a mà",
+            "detall": "Les targetes de /comarca/el-comtat enllacen correctament a /pobles/muro-d-alcoi, però entrar manualment a /pobles/muro mostra «Element no trobat» fins que s’afija la redirecció d’àlies curt."
+          },
+          {
+            "id": "OBS-29-2",
+            "superficie": "/versions a 320 × 568 px (WCAG 1.4.10)",
+            "titol": "Trencament d’identificadors federats llargs en pantalles de 320 px",
+            "detall": "La sonda de 320 px ha detectat que l’identificador acct:socdepoble@socdepoble.org eixia 24 px dins les cròniques d’arquitectura; corregit amb trencament segur de codi en línia i incorporat a cdp-zoom-200-senior.mjs."
+          },
+          {
+            "id": "OBS-29-3",
+            "superficie": "/page/banc-de-llavors a zoom 200 %",
+            "titol": "Concisió de capçaleres en taules botàniques estretes",
+            "detall": "Les taules amples es desplacen dins la seua pròpia caixa sense desbordar la pàgina, però els perfils simulats de Pepica i Joan recomanen rètols curts a la primera columna per facilitar la lectura a 320 px."
+          }
+        ]
+      },
+      "es": {
+        "titol": "Evolución en positivo desde la fotografía inicial (v1.2.17 → v1.2.28)",
+        "resum": "El segundo estudio empírico con Chrome Headless CDP (48 sondas sobre 12 rutas reales en móvil 360 px, zoom 200 % 640 px, reflujo WCAG 1.4.10 a 320 px y escritorio 1280 px) y las 7 escuelas autorizadas del Nodo 0 confirma cuánto ha avanzado la aplicación gracias al diagnóstico del Atlas 2D, sin cuadros ni pictogramas de alarma.",
+        "metode": "48 sondas geométricas reales sobre localhost:3340 (0 errores de consola, 0 pantallas prerender atascadas y 0 px de desbordamiento de raíz) contrastadas con 7 perfiles simulados rurales en el Nodo 0 (Pepica 78 años, Joan 62, Marta de El Rentonar 41, Rosa 44, Pau 21, Jordi 35 y Toni 49) y automatizadas en tooling/node0/cron-atles2d-usabilitat.mjs.",
+        "titol_millores": "Mejoras positivas ya conseguidas gracias al Atlas 2D",
+        "titol_reptes": "Nuevas observaciones de usabilidad registradas en la pasada de taller post-v1.2.28",
+        "etiqueta_abans": "Fotografía inicial (21-11-2026)",
+        "etiqueta_ara": "Verificado en taller local (CDP · v1.2.28)",
+        "etiqueta_ruta": "Superficie verificada",
+        "enllac_detall": "Consultar el detalle completo de evolución en El pueblo virtual",
+        "xifres": [
+          {
+            "id": "sondes",
+            "n": "48 / 48",
+            "t": "sondas CDP con 0 px de desbordamiento de raíz",
+            "d": "12 rutas × 4 perfiles (320, 360, 640 zoom 200 % y 1280 px)"
+          },
+          {
+            "id": "alarmes",
+            "n": "0",
+            "t": "cuadros o iconos de alarma en Semillas y Atlas 2D",
+            "d": "lectura serena Pedra Seca y portadas fotográficas en color"
+          },
+          {
+            "id": "escoles",
+            "n": "7 / 7",
+            "t": "escuelas del Nodo 0 completas sin abortos",
+            "d": "prompts limpios < 2,5 k caracteres frente a los 3,21 M de la R01"
+          },
+          {
+            "id": "cron",
+            "n": "1 cron",
+            "t": "script autónomo reproducible en el Nodo 0",
+            "d": "tooling/node0/cron-atles2d-usabilitat.mjs con comparador histórico"
+          }
+        ],
+        "millores": [
+          {
+            "id": "EVO-01",
+            "superficie": "/, /mur, /xat, /mercat, /versions",
+            "titol": "Arranque limpio y fin del prerender bloqueado (IDEA-446)",
+            "abans": "En rutas con HTML prerenderizado podía quedar el cuerpo estático sin montar la barra superior ni la navegación interactiva.",
+            "ara": "Las 48 sondas montan la interfaz completa con 0 errores de consola y 0 restos de cuerpo prerenderizado."
+          },
+          {
+            "id": "EVO-02",
+            "superficie": "/connectar?item_id=cursos-pedra-en-sec-fageca-alcosser-2026",
+            "titol": "Conectar orientado a conversación real y padrón honesto (IDEA-450 · IDEA-453)",
+            "abans": "El aviso de Modo Forastero parecía un freno, faltaba el avatar real de la entidad y guardar creaba copias editables confusas.",
+            "ara": "Muestra el avatar de El Rentonar, cabecera alineada a la izquierda, acceso directo al chat de la publicación y guardado limpio como lector de enlaces."
+          },
+          {
+            "id": "EVO-03",
+            "superficie": "/page/banc-de-llavors/cv-17-tomaca-valenciana-masclet",
+            "titol": "Banco de Semillas y Herbario con portadas en color y cero alarmas (IDEA-418 · IDEA-456)",
+            "abans": "Las notas de toxicidad usaban cajas estridentes y faltaban las 34 fichas carpológicas verificadas de semilla y propágulo.",
+            "ara": "Portada fotográfica en color en lo alto de la página, 34 especies con biometría carpológica verificada y notas botánicas serenas sin iconos de alarma."
+          },
+          {
+            "id": "EVO-04",
+            "superficie": "/page/calendari-agricola",
+            "titol": "Calendario Agrícola emancipado con página y URL propias",
+            "abans": "Vivía oculto como parámetro secundario dentro del Banco de Semillas y costaba encontrarlo desde la huerta.",
+            "ara": "Cuenta con ruta canónica propia (/page/calendari-agricola), título H1 dedicado y redirección limpia desde los enlaces antiguos."
+          },
+          {
+            "id": "EVO-05",
+            "superficie": "/notes",
+            "titol": "Espacios de trabajo con contadores y configuración unificada (IDEA-452 · IDEA-454)",
+            "abans": "Dos botones de configuración solapados abrían modales pequeños desfasados y las carpetas no indicaban cuántos elementos contenían.",
+            "ara": "Contadores visibles por carpeta, un único acceso de ajustes integrado en la columna derecha y Fuente Única Taxonómica reactiva compartida."
+          },
+          {
+            "id": "EVO-06",
+            "superficie": "/comarca/el-comtat, /pobles",
+            "titol": "Red comarcal viva con cartografía libre (IDEA-360)",
+            "abans": "La navegación territorial no ofrecía página comarcal con mapa ni contexto mancomunado para los pueblos de montaña.",
+            "ara": "La página de El Comtat presenta migas de pan territoriales, mapa de Wikimedia Commons con licencia abierta y pueblos activos conectados."
+          },
+          {
+            "id": "EVO-07",
+            "superficie": "/xat, /el-meu-perfil, /control",
+            "titol": "Modo Bancal · Sol y Letra Grande en un solo toque (DOL-28 · DOL-29 · DOL-31)",
+            "abans": "El Modo Bancal apenas se distinguía, iba separado de Letra grande y a 320 px se recortaban los botones de entrada.",
+            "ara": "Un solo control activa contraste AAA y tipografía ampliada a la vez, con dianas de 48–56 px y cero recortes a 320 y 360 px."
+          },
+          {
+            "id": "EVO-08",
+            "superficie": "src/data/taxonomia/fontUnicaTaxonomia.js",
+            "titol": "Saneamiento taxonómico y puerta AST en modo estricto (IDEA-455)",
+            "abans": "137 catálogos y listas literales de etiquetas o categorías vivían dispersos por el código con riesgo de desincronización.",
+            "ara": "Las superficies editoriales y de sistema leen de la fuente única canónica y los dominios técnicos no editoriales quedan auditados y separados."
+          }
+        ],
+        "reptes_nous": [
+          {
+            "id": "OBS-29-1",
+            "superficie": "/pobles/muro → /pobles/muro-d-alcoi",
+            "titol": "Alias corto de municipio al escribir la URL manualmente",
+            "detall": "Las tarjetas de /comarca/el-comtat enlazan correctamente a /pobles/muro-d-alcoi, pero abrir manualmente /pobles/muro muestra «Elemento no encontrado» hasta añadir la redirección de alias corto."
+          },
+          {
+            "id": "OBS-29-2",
+            "superficie": "/versions a 320 × 568 px (WCAG 1.4.10)",
+            "titol": "Partición de identificadores federados largos en pantallas de 320 px",
+            "detall": "La sonda de 320 px detectó que el identificador acct:socdepoble@socdepoble.org sobresalía 24 px en las crónicas de arquitectura; corregido con ajuste seguro de código en línea e incorporado a cdp-zoom-200-senior.mjs."
+          },
+          {
+            "id": "OBS-29-3",
+            "superficie": "/page/banc-de-llavors a zoom 200 %",
+            "titol": "Concisión de cabeceras en tablas botánicas estrechas",
+            "detall": "Las tablas anchas se desplazan dentro de su propia caja sin desbordar la página, pero los perfiles simulados de Pepica y Joan recomiendan rótulos cortos en la primera columna para facilitar la lectura a 320 px."
+          }
+        ]
+      },
+      "en": {
+        "titol": "Positive evolution since the baseline snapshot (v1.2.17 → v1.2.28)",
+        "resum": "The second empirical study using Chrome Headless CDP (48 probes across 12 live routes on 360 px mobile, 200% zoom at 640 px, WCAG 1.4.10 reflow at 320 px, and 1280 px desktop) plus all 7 authorized Node 0 schools confirms how far the app has progressed thanks to the 2D Atlas diagnosis—with zero alarm boxes or warning icons.",
+        "metode": "48 live geometric probes against localhost:3340 (0 console errors, 0 stuck prerender shells, and 0 px root horizontal overflow) cross-checked with 7 rural simulated profiles on Node 0 (Pepica 78, Joan 62, Marta from El Rentonar 41, Rosa 44, Pau 21, Jordi 35, and Toni 49) and automated in tooling/node0/cron-atles2d-usabilitat.mjs.",
+        "titol_millores": "Positive improvements already achieved thanks to the 2D Atlas",
+        "titol_reptes": "New usability observations recorded in the post-v1.2.28 workshop pass",
+        "etiqueta_abans": "Initial baseline (2026-11-21)",
+        "etiqueta_ara": "Verified in local workshop (CDP · v1.2.28)",
+        "etiqueta_ruta": "Verified surface",
+        "enllac_detall": "View full positive evolution details in The virtual village",
+        "xifres": [
+          {
+            "id": "sondes",
+            "n": "48 / 48",
+            "t": "CDP probes with 0 px root horizontal overflow",
+            "d": "12 routes × 4 profiles (320, 360, 640 at 200% zoom, and 1280 px)"
+          },
+          {
+            "id": "alarmes",
+            "n": "0",
+            "t": "alarm boxes or warning icons in Seed Bank & 2D Atlas",
+            "d": "calm Pedra Seca typography and full-color botanical covers"
+          },
+          {
+            "id": "escoles",
+            "n": "7 / 7",
+            "t": "Node 0 schools completed with zero aborts",
+            "d": "focused < 2.5k-char prompts instead of the 3.21M-char R01 dump"
+          },
+          {
+            "id": "cron",
+            "n": "1 cron",
+            "t": "reproducible autonomous runner on Node 0",
+            "d": "tooling/node0/cron-atles2d-usabilitat.mjs with historical diffing"
+          }
+        ],
+        "millores": [
+          {
+            "id": "EVO-01",
+            "superficie": "/, /mur, /xat, /mercat, /versions",
+            "titol": "Clean hydration and zero stuck prerender bodies (IDEA-446)",
+            "abans": "Routes served with prerendered HTML could leave static fallback markup on screen without mounting the top bar or interactive router.",
+            "ara": "All 48 probes mount the full application shell cleanly with 0 console errors and 0 leftover prerender nodes."
+          },
+          {
+            "id": "EVO-02",
+            "superficie": "/connectar?item_id=cursos-pedra-en-sec-fageca-alcosser-2026",
+            "titol": "Conversation-first Connect flow and honest municipal directory (IDEA-450 · IDEA-453)",
+            "abans": "Visitor notices felt like a roadblock, entity avatars were missing, and saving items duplicated confusing editable drafts.",
+            "ara": "Displays El Rentonar’s real avatar, left-aligned header, direct publication chat button, and clean RSS-style bookmarking."
+          },
+          {
+            "id": "EVO-03",
+            "superficie": "/page/banc-de-llavors/cv-17-tomaca-valenciana-masclet",
+            "titol": "Full-color Seed Bank & Herbarium covers with zero alarms (IDEA-418 · IDEA-456)",
+            "abans": "Toxicity notes relied on loud warning boxes and the 34 verified carpological seed profiles were not yet integrated.",
+            "ara": "Vibrant color hero photography atop UniversalPage, 34 species with verified seed biometrics, and calm botanical notes with zero warning icons."
+          },
+          {
+            "id": "EVO-04",
+            "superficie": "/page/calendari-agricola",
+            "titol": "Dedicated Agricultural Calendar route and heading",
+            "abans": "Tucked away as a query parameter inside the Seed Bank, making seasonal planting consultation hard to discover.",
+            "ara": "Lives at its own canonical route (/page/calendari-agricola) with a dedicated H1 and clean redirects from legacy links."
+          },
+          {
+            "id": "EVO-05",
+            "superficie": "/notes",
+            "titol": "Workspace item counters and unified settings page (IDEA-452 · IDEA-454)",
+            "abans": "Two overlapping configuration buttons opened cramped outdated modals and folders hid their item counts.",
+            "ara": "Clear item counters per folder, a single settings view in the right column, and a shared reactive Single Taxonomy Source."
+          },
+          {
+            "id": "EVO-06",
+            "superficie": "/comarca/el-comtat, /pobles",
+            "titol": "Living county pages with open Wikimedia cartography (IDEA-360)",
+            "abans": "Territorial navigation lacked county overview pages, maps, and shared regional context across neighbouring villages.",
+            "ara": "El Comtat’s page provides territorial breadcrumbs, an open-licensed Wikimedia Commons map, and active village cards."
+          },
+          {
+            "id": "EVO-07",
+            "superficie": "/xat, /el-meu-perfil, /control",
+            "titol": "Unified Bancal Mode · Outdoor Contrast & Large Text in one tap (DOL-28 · DOL-29 · DOL-31)",
+            "abans": "Bancal contrast was barely noticeable, separated from Large Text, and clipped sign-in buttons at 320 px.",
+            "ara": "One toggle enables AAA outdoor contrast and enlarged typography together, keeping 48–56 px touch targets unclipped at 320 and 360 px."
+          },
+          {
+            "id": "EVO-08",
+            "superficie": "src/data/taxonomia/fontUnicaTaxonomia.js",
+            "titol": "Taxonomy consolidation and strict AST gate (IDEA-455)",
+            "abans": "137 literal category or tag arrays were scattered across UI files with risk of drift.",
+            "ara": "Editorial and system surfaces consume the canonical taxonomy source while legitimate non-editorial technical domains are explicitly audited."
+          }
+        ],
+        "reptes_nous": [
+          {
+            "id": "OBS-29-1",
+            "superficie": "/pobles/muro → /pobles/muro-d-alcoi",
+            "titol": "Short municipality slug alias when typing URLs manually",
+            "detall": "Cards on /comarca/el-comtat link properly to /pobles/muro-d-alcoi, whereas typing /pobles/muro directly shows “Item not found” until a short-slug alias redirect is added."
+          },
+          {
+            "id": "OBS-29-2",
+            "superficie": "/versions at 320 × 568 px (WCAG 1.4.10)",
+            "titol": "Wrapping long federated identifiers on 320 px viewports",
+            "detall": "The 320 px probe caught acct:socdepoble@socdepoble.org extending 24 px past the container in architecture chronicles; fixed via safe inline-code wrapping and guarded in cdp-zoom-200-senior.mjs."
+          },
+          {
+            "id": "OBS-29-3",
+            "superficie": "/page/banc-de-llavors at 200% zoom",
+            "titol": "Concise row headers inside narrow botanical tables",
+            "detall": "Wide tables scroll inside their own container with zero page overflow, though Pepica and Joan’s simulated profiles recommend concise first-column labels for effortless reading at 320 px."
+          }
+        ]
+      },
+      "eu": {
+        "titol": "Bilakaera positiboa hasierako argazkitik (v1.2.17 → v1.2.28)",
+        "resum": "Chrome Headless CDP bidezko bigarren azterlan enpirikoak (48 zunda 12 bide errealetan: 360 px mugikorrean, % 200eko zooma 640 px-ean, WCAG 1.4.10 birfluxua 320 px-ean eta 1280 px mahaigainean) eta 0 Nodoko 7 eskola baimenduek baieztatzen dute aplikazioak zenbat aurreratu duen 2D Atlasaren diagnostikoari esker, alarma-koadrorik eta ikurrik gabe.",
+        "metode": "48 zunda geometriko erreal localhost:3340 gainean (0 kontsola-errore, 0 prerender pantaila blokeatu eta 0 px erroko gainezkatze) 0 Nodoko landa-inguruneko 7 profil simulaturekin kontrastatuta (Pepica 78 urte, Joan 62, El Rentonarreko Marta 41, Rosa 44, Pau 21, Jordi 35 eta Toni 49) eta tooling/node0/cron-atles2d-usabilitat.mjs scriptean automatizatuta.",
+        "titol_millores": "2D Atlasari esker dagoeneko lortutako hobekuntza positiboak",
+        "titol_reptes": "v1.2.28 ondoko tailer-pasartean erregistratutako erabilgarritasun-ohar berriak",
+        "etiqueta_abans": "Hasierako argazkia (2026-11-21)",
+        "etiqueta_ara": "Tailer lokalean egiaztatua (CDP · v1.2.28)",
+        "etiqueta_ruta": "Egiaztatutako gainazala",
+        "enllac_detall": "Ikusi bilakaera positiboaren xehetasun osoa Herri birtualean",
+        "xifres": [
+          {
+            "id": "sondes",
+            "n": "48 / 48",
+            "t": "CDP zunda 0 px erroko gainezkatzearekin",
+            "d": "12 bide × 4 profil (320, 360, 640 % 200eko zoomean eta 1280 px)"
+          },
+          {
+            "id": "alarmes",
+            "n": "0",
+            "t": "alarma-koadro edo ikur Hazi Bankuan eta 2D Atlasean",
+            "d": "Pedra Seca irakurketa lasaia eta koloretako azal botanikoak"
+          },
+          {
+            "id": "escoles",
+            "n": "7 / 7",
+            "t": "0 Nodoko eskola osatuta etenik gabe",
+            "d": "< 2,5 k karaktereko galdera garbiak R01eko 3,21 M-en ordez"
+          },
+          {
+            "id": "cron",
+            "n": "1 cron",
+            "t": "script autonomo errepikagarria 0 Nodoan",
+            "d": "tooling/node0/cron-atles2d-usabilitat.mjs konparatzaile historikoarekin"
+          }
+        ],
+        "millores": [
+          {
+            "id": "EVO-01",
+            "superficie": "/, /mur, /xat, /mercat, /versions",
+            "titol": "Abio garbia eta blokeatutako prerenderrik ez (IDEA-446)",
+            "abans": "Prerenderizatutako HTMLa zuten bideetan gorputz estatikoa geratu zitekeen goiko barra eta nabigazioa muntatu gabe.",
+            "ara": "48 zundek aplikazioaren oskol osoa muntatzen dute 0 kontsola-errorerekin eta 0 prerender hondarrekin."
+          },
+          {
+            "id": "EVO-02",
+            "superficie": "/connectar?item_id=cursos-pedra-en-sec-fageca-alcosser-2026",
+            "titol": "Konektatu elkarrizketa errealera eta errolda zintzora bideratua (IDEA-450 · IDEA-453)",
+            "abans": "Kanpotar Moduko oharrak oztopo zirudien, entitatearen benetako abatarra falta zen eta gordetzeak kopia editagarri nahasiak sortzen zituen.",
+            "ara": "El Rentonarren benetako abatarra, ezkerrean lerrokatutako goiburua, argitalpenaren txaterako sarbide zuzena eta RSS estiloko gordetze garbia erakusten ditu."
+          },
+          {
+            "id": "EVO-03",
+            "superficie": "/page/banc-de-llavors/cv-17-tomaca-valenciana-masclet",
+            "titol": "Hazi Bankua eta Herbarioa koloretako azalekin eta zero alarmarekin (IDEA-418 · IDEA-456)",
+            "abans": "Toxikotasun-oharrek kutxa deigarriak erabiltzen zituzten eta 34 hazi-fitxa karpologiko egiaztatuak falta ziren.",
+            "ara": "Koloretako argazki-azala orriaren goialdean, 34 espezie biometria karpologiko egiaztatuarekin eta ohar botaniko lasaiak alarma-ikurrik gabe."
+          },
+          {
+            "id": "EVO-04",
+            "superficie": "/page/calendari-agricola",
+            "titol": "Nekazaritza Egutegia bere orri eta URL propioarekin",
+            "abans": "Hazi Bankuaren barruko bigarren mailako parametro gisa ezkutatuta zegoen eta zaila zen baratzean aurkitzea.",
+            "ara": "Bere bide kanoniko propioa du (/page/calendari-agricola), H1 izenburu dedikatua eta birbideratze garbia esteka zaharretatik."
+          },
+          {
+            "id": "EVO-05",
+            "superficie": "/notes",
+            "titol": "Lan-eremuak kontagailuekin eta ezarpen bateratuarekin (IDEA-452 · IDEA-454)",
+            "abans": "Gainjarritako bi konfigurazio-botoik modal txiki zaharkituak irekitzen zituzten eta karpetek ez zuten elementu-kopurua erakusten.",
+            "ara": "Karpetako kontagailu ikusgarriak, eskuineko zutabean integratutako ezarpen-orri bakarra eta Iturri Taxonomiko Bakarra partekatua."
+          },
+          {
+            "id": "EVO-06",
+            "superficie": "/comarca/el-comtat, /pobles",
+            "titol": "Eskualde-sare bizia kartografia irekiarekin (IDEA-360)",
+            "abans": "Lurralde-nabigazioak ez zuen eskualdeko orririk maparekin ezta mendiko herrientzako testuinguru bateraturik ere.",
+            "ara": "El Comtateko orriak lurraldeko ogi-apurrak, lizentzia irekiko Wikimedia Commons mapa eta herri aktibo konektatuak eskaintzen ditu."
+          },
+          {
+            "id": "EVO-07",
+            "superficie": "/xat, /el-meu-perfil, /control",
+            "titol": "Bankal Modua · Eguzkia eta Letra Handia ukitu bakarrean (DOL-28 · DOL-29 · DOL-31)",
+            "abans": "Bankal kontrastea ia ez zen nabaritzen, Letra handitik bereizita zegoen eta 320 px-ean sarrera-botoiak mozten ziren.",
+            "ara": "Kontrol bakar batek AAA kontrastea eta letra handitua batera pizten ditu, 48–56 px-eko ukipen-dianekin eta 320 zein 360 px-ean mozketa barik."
+          },
+          {
+            "id": "EVO-08",
+            "superficie": "src/data/taxonomia/fontUnicaTaxonomia.js",
+            "titol": "Garbiketa taxonomikoa eta AST atea modu zorrotzean (IDEA-455)",
+            "abans": "137 kategoria- edo etiketa-zerrenda literal kodean zehar barreiatuta zeuden sinkronizazioa galtzeko arriskuarekin.",
+            "ara": "Gainazal editorialek eta sistemakoek iturri kanoniko bakarretik irakurtzen dute eta domeinu tekniko ez-editorialak ikuskatuta geratzen dira."
+          }
+        ],
+        "reptes_nous": [
+          {
+            "id": "OBS-29-1",
+            "superficie": "/pobles/muro → /pobles/muro-d-alcoi",
+            "titol": "Udalerriaren ezizen laburra URLa eskuz idaztean",
+            "detall": "/comarca/el-comtat orriko txartelek ondo estekatzen dute /pobles/muro-d-alcoi bidera, baina /pobles/muro eskuz irekitzean «Elementua ez da aurkitu» agertzen da ezizen laburraren birbideratzea gehitu arte."
+          },
+          {
+            "id": "OBS-29-2",
+            "superficie": "/versions 320 × 568 px-ean (WCAG 1.4.10)",
+            "titol": "Identifikatzaile federatu luzeen lerro-jauzia 320 px-eko pantailetan",
+            "detall": "320 px-eko zundak acct:socdepoble@socdepoble.org identifikatzailea arkitektura-kroniketan 24 px irteten zela detektatu zuen; lerro barruko kodearen lerro-jauzi seguruarekin zuzendu da eta cdp-zoom-200-senior.mjs atean sartu da."
+          },
+          {
+            "id": "OBS-29-3",
+            "superficie": "/page/banc-de-llavors % 200eko zoomean",
+            "titol": "Goiburu laburrak taula botaniko estuetan",
+            "detall": "Taula zabalek beren kutxa barruan egiten dute korritzea orria gainezkatu gabe, baina Pepica eta Joanen profil simulatuek lehen zutabean etiketa laburrak gomendatzen dituzte 320 px-ean errazago irakurtzeko."
+          }
+        ]
+      },
+      "gl": {
+        "titol": "Evolución en positivo dende a fotografía inicial (v1.2.17 → v1.2.28)",
+        "resum": "O segundo estudo empírico con Chrome Headless CDP (48 sondas sobre 12 rutas reais en móbil 360 px, zoom 200 % 640 px, refluxo WCAG 1.4.10 a 320 px e escritorio 1280 px) e as 7 escolas autorizadas do Nodo 0 confirma canto avanzou a aplicación grazas ao diagnóstico do Atlas 2D, sen cadros nin pictogramas de alarma.",
+        "metode": "48 sondas xeométricas reais sobre localhost:3340 (0 erros de consola, 0 pantallas prerender bloqueadas e 0 px de desbordamento de raíz) contrastadas con 7 perfís simulados rurais no Nodo 0 (Pepica 78 anos, Joan 62, Marta de El Rentonar 41, Rosa 44, Pau 21, Jordi 35 e Toni 49) e automatizadas en tooling/node0/cron-atles2d-usabilitat.mjs.",
+        "titol_millores": "Melloras positivas xa acadadas grazas ao Atlas 2D",
+        "titol_reptes": "Novas observacións de usabilidade rexistradas na pasada de obradoiro post-v1.2.28",
+        "etiqueta_abans": "Fotografía inicial (21-11-2026)",
+        "etiqueta_ara": "Verificado no obradoiro local (CDP · v1.2.28)",
+        "etiqueta_ruta": "Superficie verificada",
+        "enllac_detall": "Consultar o detalle completo de evolución en A aldea virtual",
+        "xifres": [
+          {
+            "id": "sondes",
+            "n": "48 / 48",
+            "t": "sondas CDP con 0 px de desbordamento de raíz",
+            "d": "12 rutas × 4 perfís (320, 360, 640 zoom 200 % e 1280 px)"
+          },
+          {
+            "id": "alarmes",
+            "n": "0",
+            "t": "cadros ou iconas de alarma en Sementes e Atlas 2D",
+            "d": "lectura serena Pedra Seca e portadas fotográficas en cor"
+          },
+          {
+            "id": "escoles",
+            "n": "7 / 7",
+            "t": "escolas do Nodo 0 completas sen abortos",
+            "d": "prompts limpos < 2,5 k caracteres fronte aos 3,21 M da R01"
+          },
+          {
+            "id": "cron",
+            "n": "1 cron",
+            "t": "script autónomo reproducible no Nodo 0",
+            "d": "tooling/node0/cron-atles2d-usabilitat.mjs con comparador histórico"
+          }
+        ],
+        "millores": [
+          {
+            "id": "EVO-01",
+            "superficie": "/, /mur, /xat, /mercat, /versions",
+            "titol": "Arranque limpo e fin do prerender atascado (IDEA-446)",
+            "abans": "En rutas con HTML prerenderizado podía quedar o corpo estático sen montar a barra superior nin a navegación interactiva.",
+            "ara": "As 48 sondas montan a interface completa con 0 erros de consola e 0 restos de corpo prerenderizado."
+          },
+          {
+            "id": "EVO-02",
+            "superficie": "/connectar?item_id=cursos-pedra-en-sec-fageca-alcosser-2026",
+            "titol": "Conectar orientado á conversa real e padrón honesto (IDEA-450 · IDEA-453)",
+            "abans": "O aviso de Modo Forasteiro parecía un freo, faltaba o avatar real da entidade e gardar creaba copias editables confusas.",
+            "ara": "Amosa o avatar de El Rentonar, cabeceira aliñada á esquerda, acceso directo ao chat da publicación e gardado limpo como lector de ligazóns."
+          },
+          {
+            "id": "EVO-03",
+            "superficie": "/page/banc-de-llavors/cv-17-tomaca-valenciana-masclet",
+            "titol": "Banco de Sementes e Herbario con portadas en cor e cero alarmas (IDEA-418 · IDEA-456)",
+            "abans": "As notas de toxicidade empregaban caixas rechamantes e faltaban as 34 fichas carpolóxicas verificadas de semente e propágulo.",
+            "ara": "Portada fotográfica en cor no alto da páxina, 34 especies con biometría carpolóxica verificada e notas botánicas serenas sen iconas de alarma."
+          },
+          {
+            "id": "EVO-04",
+            "superficie": "/page/calendari-agricola",
+            "titol": "Calendario Agrícola emancipado con páxina e URL propias",
+            "abans": "Vivía agochado como parámetro secundario dentro do Banco de Sementes e custaba atopalo dende a horta.",
+            "ara": "Conta con ruta canónica propia (/page/calendari-agricola), título H1 dedicado e redirección limpa dende as ligazóns antigas."
+          },
+          {
+            "id": "EVO-05",
+            "superficie": "/notes",
+            "titol": "Espazos de traballo con contadores e configuración unificada (IDEA-452 · IDEA-454)",
+            "abans": "Dous botóns de configuración solapados abrían modais pequenos desfasados e os cartafoles non indicaban cantos elementos contiñan.",
+            "ara": "Contadores visibles por cartafol, un único acceso de axustes integrado na columna dereita e Fonte Única Taxonómica reactiva compartida."
+          },
+          {
+            "id": "EVO-06",
+            "superficie": "/comarca/el-comtat, /pobles",
+            "titol": "Rede comarcal viva con cartografía libre (IDEA-360)",
+            "abans": "A navegación territorial non ofrecía páxina comarcal con mapa nin contexto mancomunado para as vilas de montaña.",
+            "ara": "A páxina de El Comtat presenta migas de pan territoriais, mapa de Wikimedia Commons con licenza aberta e vilas activas conectadas."
+          },
+          {
+            "id": "EVO-07",
+            "superficie": "/xat, /el-meu-perfil, /control",
+            "titol": "Modo Bancal · Sol e Letra Grande nun só toque (DOL-28 · DOL-29 · DOL-31)",
+            "abans": "O Modo Bancal case non se distinguía, ía separado da Letra grande e a 320 px recortábanse os botóns de entrada.",
+            "ara": "Un só control activa contraste AAA e tipografía ampliada á vez, con dianas de 48–56 px e cero recortes a 320 e 360 px."
+          },
+          {
+            "id": "EVO-08",
+            "superficie": "src/data/taxonomia/fontUnicaTaxonomia.js",
+            "titol": "Saneamento taxonómico e porta AST en modo estrito (IDEA-455)",
+            "abans": "137 catálogos e listas literais de etiquetas ou categorías vivían dispersos polo código con risco de desincronización.",
+            "ara": "As superficies editoriais e de sistema len da fonte única canónica e os dominios técnicos non editoriais quedan auditados e separados."
+          }
+        ],
+        "reptes_nous": [
+          {
+            "id": "OBS-29-1",
+            "superficie": "/pobles/muro → /pobles/muro-d-alcoi",
+            "titol": "Alcume curto de municipio ao escribir a URL á man",
+            "detall": "As tarxetas de /comarca/el-comtat ligan correctamente a /pobles/muro-d-alcoi, pero abrir manualmente /pobles/muro amosa «Elemento non atopado» ata engadir a redirección de alcume curto."
+          },
+          {
+            "id": "OBS-29-2",
+            "superficie": "/versions a 320 × 568 px (WCAG 1.4.10)",
+            "titol": "Quebra de identificadores federados longos en pantallas de 320 px",
+            "detall": "A sonda de 320 px detectou que o identificador acct:socdepoble@socdepoble.org sobresaía 24 px nas crónicas de arquitectura; corrixido con quebra segura de código en liña e incorporado a cdp-zoom-200-senior.mjs."
+          },
+          {
+            "id": "OBS-29-3",
+            "superficie": "/page/banc-de-llavors a zoom 200 %",
+            "titol": "Concisión de cabeceiras en táboas botánicas estreitas",
+            "detall": "As táboas anchas desprázanse dentro da súa propia caixa sen desbordar a páxina, pero os perfís simulados de Pepica e Joan recomendan rótulos curtos na primeira columna para facilitar a lectura a 320 px."
+          }
+        ]
+      }
+    }
+  }
 };

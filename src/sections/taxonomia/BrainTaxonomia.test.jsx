@@ -48,7 +48,7 @@ test('el viewport copia tema/Bancal i fulls adoptats, amb actualització de la p
 
 test('dimensions reals i inspector amb proves documentals, sense categories IA inventades', async () => {
   munta({ model: model() });
-  expect((await screen.findByTestId('graf-taxonomia')).getAttribute('data-nodes')).toBe('55');
+  expect((await screen.findByTestId('graf-taxonomia')).getAttribute('data-nodes')).toBe('54');
   fireEvent.change(screen.getByLabelText('Inspecciona un node'), { target: { value: idEtiquetaBrain('Herbari') } });
   const fitxa = screen.getByRole('region', { name: 'Fitxa MIT del node' });
   expect(within(fitxa).getByRole('link', { name: 'Article del poble' }).getAttribute('href')).toBe('/mur/a');
