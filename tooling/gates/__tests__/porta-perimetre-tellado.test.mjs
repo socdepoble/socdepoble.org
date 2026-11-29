@@ -27,6 +27,14 @@ function creaFixtureBase() {
   fs.mkdirSync(path.join(dir, 'wordpress-plugin/includes'), { recursive: true });
 
   fs.writeFileSync(path.join(dir, 'public/icona-192.png'), creaCabeceraPngMinima(192, 192));
+  /* v1.2.29 · KIT3 de Codex (costura de Claude) · El catàleg ja acredita els cinc mapes comarcals locals amb SHA-256
+     real i la porta falla tancada si un recurs acreditat falta o canvia (TELLADO-MAP-01). La base de les fixtures porta
+     els mateixos bytes que el producte, copiats del repositori: cada prova continua mesurant només el que afig. */
+  const mapes = path.join(ARREL_REPO, 'public/assets/comarques');
+  fs.mkdirSync(path.join(dir, 'public/assets/comarques'), { recursive: true });
+  for (const nom of fs.readdirSync(mapes).filter((f) => f.endsWith('.svg'))) {
+    fs.copyFileSync(path.join(mapes, nom), path.join(dir, 'public/assets/comarques', nom));
+  }
 
   fs.writeFileSync(
     path.join(dir, 'index.html'),

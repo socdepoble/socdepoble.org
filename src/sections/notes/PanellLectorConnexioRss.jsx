@@ -34,6 +34,7 @@ import { extractPlainText } from '../../utils/contentAdapter.js';
 import { rutaVigentDePagina } from '../text/paginaDeText.js';
 import { CARPETA_CONNECTATS } from './carpetes.js';
 import { aHtml, rutaSegura } from './connexions.js';
+import { htmlEsborranyCitantFont } from './esborranyCitantFontHtml.js';
 
 export const adoptaEstilsLectorRss = (node) => {
   if (node) adoptaFullDiferit(node, 'lector-connexio-rss', cssLectorRss);
@@ -244,7 +245,7 @@ export function construeixEsborranyCitantFont({ nota, titolVisible, rutaOriginal
 
   return {
     title: aHtml(`${tx.esborranyPrefixTitol} ${titolNet}`),
-    content: `<blockquote><p>${aHtml(tx.esborranyCitaIntro)} ${referenciaHtml}${blocAutor}.</p></blockquote><p></p>`,
+    content: htmlEsborranyCitantFont({ intro: aHtml(tx.esborranyCitaIntro), referenciaHtml, blocAutor }),
     folderId: nota?.folderId || CARPETA_CONNECTATS,
     categories: Array.isArray(nota?.categories) ? [...nota.categories] : [],
     tags: Array.isArray(nota?.tags) ? [...nota.tags] : [],
