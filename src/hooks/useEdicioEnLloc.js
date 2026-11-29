@@ -108,7 +108,12 @@ export function useEdicioEnLloc({
   sectionId = '',
   item = null,
   notes = null,
-  enContext = false
+  enContext = false,
+  /* v1.2.29 · IDEA-395 (b) (Mestre, 29-11-2026: el ✏️ es queda a la barra blava i edita en el mateix lloc, sense
+     desviar a /notes) · Qui munta la pàgina en el mateix lloc hi passa esta funció: el clic fa el mateix canvi
+     d'identitat, el mateix avís i la mateixa memòria de retorn, però en compte de navegar a /notes crida
+     onObriEnLloc({ notaId, seccio }). Si calia canviar d'identitat i no s'ha pogut, continua el camí de /notes. */
+  onObriEnLloc = null
 } = {}) {
   const sessio = useSessioSegura();
   const identitat = useIdentitatSegura();
@@ -247,7 +252,7 @@ export function useEdicioEnLloc({
     item, esSuperadmin, sectionId, actorType, actorId, currentUser
   ]);
 
-  const onEdit = useCallback(() => {
+  const onEdit = useCallback((event) => {
     if (!resolucio || typeof navigate !== 'function') return;
 
     /* v1.2.28 · C4 · IDEA-412 · El router propi dona `search` sense «?» (RouterContext · useLocation): sense
@@ -311,6 +316,12 @@ export function useEdicioEnLloc({
       }
     }
 
+    if (typeof onObriEnLloc === 'function' && (!resolucio.canviActor || haCanviatActor)) {
+      /* L'origen és el ✏️ clicat: des d'ell es troba la closca de l'app també dins de l'arrel ombra del connector. */
+      onObriEnLloc({ notaId, seccio: resolucio.seccio, origen: event?.currentTarget ?? null });
+      return;
+    }
+
     const params = new URLSearchParams();
     if (resolucio.carpeta) params.set('carpeta', resolucio.carpeta);
     if (notaId) params.set('nota', notaId);
@@ -318,7 +329,19 @@ export function useEdicioEnLloc({
     if (retorn) params.set('retorn', retorn);
 
     navigate(`/notes?${params.toString()}`);
-  }, [resolucio, navigate, location, actorType, actorId, userId, actor, currentUser, memberships, setActor, showToast, t, notes]);
+  }, [resolucio, navigate, location, actorType, actorId, userId, actor, currentUser, memberships, setActor, showToast, t, notes, onObriEnLloc]);
+
+  /* v1.2.29 · IDEA-395 (b) · Revisió adversarial · Si l'edició en el mateix lloc no s'ha pogut obrir (el tros no
+     arriba: sense xarxa o després d'un desplegament), es desfà el canvi d'identitat que el clic havia fet i s'oblida
+     la memòria de retorn: la persona no es queda signant com l'entitat sense saber-ho. */
+  const anulaEnLloc = useCallback(({ notaId = '' } = {}) => {
+    const vigent = llegixCanviIdentitatEdicio(notaId ? { notaId } : undefined);
+    if (vigent?.anterior && typeof setActor === 'function') {
+      if (vigent.anterior.tipus === 'persona') setActor('persona');
+      else if (vigent.anterior.id) setActor('entitat', vigent.anterior.id);
+    }
+    netejaCanviIdentitatEdicio();
+  }, [setActor]);
 
   if (!resolucio) return INACTIU;
 
@@ -326,6 +349,7 @@ export function useEdicioEnLloc({
   return {
     editarVisible: true,
     onEdit,
-    editLabel
+    editLabel,
+    anulaEnLloc
   };
 }

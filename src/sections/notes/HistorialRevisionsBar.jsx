@@ -9,7 +9,7 @@
  * barra de retorn d'identitat, retorna `children` tal qual: zero DOM extra i
  * Llei del Píxel preservada.
  */
-import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowLeft, Download, History, RotateCcw } from 'lucide-react';
 import { Boto } from '../../components/PedraSeca/index.js';
 import { useUIStateOpcional } from '../../app/contexts/UIContext';
@@ -62,6 +62,13 @@ export function HistorialRevisionsBar({
   autorNom = null,
   onRestaura,
   retornIdentitat = null,
+  /* v1.2.29 · IDEA-395 (b) · L'edició en el mateix lloc (TextSection) sempre té una eixida: sense canvi
+     d'identitat, «Tornar a la pàgina»; amb canvi, la de sempre (retornIdentitat), que primer pregunta. */
+  onTornaALaPagina = null,
+  /* v1.2.29 · IDEA-395 (b) · Revisió adversarial · Eixir de l'edició en el mateix lloc amb canvis sense desar ho
+     pregunta abans ({ onDescarta, onContinua }), i en muntar-se el focus va a l'eixida (WCAG 2.4.3). */
+  descartCanvis = null,
+  focusEnMuntar = false,
   children
 }) {
   const arrelRef = useRef(null);
@@ -111,13 +118,22 @@ export function HistorialRevisionsBar({
 
   const teHistorial = actiu && historial.length > 0;
   const teRetorn = Boolean(retornIdentitat);
-  if (!teHistorial && !teRetorn) return children;
+  const teEixidaEnLloc = !teRetorn && typeof onTornaALaPagina === 'function';
+  const teDescart = Boolean(descartCanvis);
+
+  /* Només en muntar-se: el focus no salta mentre la persona escriu. Sense desplaçar la vista. */
+  useEffect(() => {
+    if (!focusEnMuntar) return;
+    arrelRef.current?.querySelector?.('.sdp-retorn-identitat button')?.focus?.({ preventScroll: true });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!teHistorial && !teRetorn && !teEixidaEnLloc && !teDescart) return children;
 
   const ordenades = teHistorial ? [...historial].reverse() : [];
 
   return (
     <div ref={arrelRef} className="sdp-historial-revisions-marc">
-      {teRetorn ? (
+      {teRetorn && !teDescart ? (
         <section
           className="sdp-retorn-identitat"
           aria-label={tx.retornRegio}
@@ -165,6 +181,39 @@ export function HistorialRevisionsBar({
               ) : null}
             </>
           )}
+        </section>
+      ) : null}
+
+      {teDescart ? (
+        <section className="sdp-retorn-identitat" aria-label={tx.edicioEnLlocRegio} data-testid="barra-descart-canvis">
+          <div className="sdp-retorn-identitat__confirmacio" role="group" aria-label={tx.preguntaDescart}>
+            <p className="sdp-retorn-identitat__pregunta">{tx.preguntaDescart}</p>
+            <div className="sdp-retorn-identitat__accions sdp-fila--centrada">
+              <Boto varietat="primari" className="sdp-historial-revisions__boto" onClick={descartCanvis.onContinua}>
+                {tx.continuaEditant}
+              </Boto>
+              <Boto varietat="secundari" className="sdp-historial-revisions__boto" onClick={descartCanvis.onDescarta}>
+                {tx.eixSenseDesar}
+              </Boto>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {teEixidaEnLloc && !teDescart ? (
+        <section
+          className="sdp-retorn-identitat"
+          aria-label={tx.edicioEnLlocRegio}
+          data-testid="barra-edicio-en-lloc"
+        >
+          <Boto
+            varietat="secundari"
+            className="sdp-historial-revisions__boto"
+            onClick={onTornaALaPagina}
+          >
+            <ArrowLeft size={18} aria-hidden="true" focusable="false" />
+            <span>{tx.botoTornarPagina}</span>
+          </Boto>
         </section>
       ) : null}
 

@@ -63,7 +63,11 @@ function useIdiomaUISegur() {
   }
 }
 
-export function PublicacioEditable({ item }) {
+/* v1.2.29 · IDEA-395 (b) (Mestre: el ✏️ es queda a la barra blava i edita en el mateix lloc, sense anar a /notes) ·
+   `enLloc = { onSurt }`: la mateixa edició, muntada dins de la pàgina (TextSection, EdicioDePaginaEnLloc.jsx). No
+   llig ni escriu cap paràmetre de la URL: en compte de navegar al retorn, crida onSurt, i el canvi d'identitat es
+   recupera per la nota (llegixCanviIdentitatEdicio({ notaId })). Sense enLloc, el camí de /notes de sempre. */
+export function PublicacioEditable({ item, enLloc = null }) {
   const base = useNotes();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -83,13 +87,17 @@ export function PublicacioEditable({ item }) {
   viva.current = nota;
   const adoptades = useRef(new Map());
 
-  const retornCru = params?.get?.('retorn') || '';
+  const surtEnLloc = typeof enLloc?.onSurt === 'function' ? enLloc.onSurt : null;
+  const retornCru = surtEnLloc ? '' : (params?.get?.('retorn') || '');
   const retornValid = retornCru && esRutaInterna(retornCru) ? retornCru : '';
-  const canviIdentitat = useMemo(
-    () => (retornValid ? llegixCanviIdentitatEdicio({ retorn: retornValid, notaId: inicial.id }) : null),
-    [retornValid, inicial.id]
-  );
+  const canviIdentitat = useMemo(() => {
+    if (surtEnLloc) return llegixCanviIdentitatEdicio({ notaId: inicial.id });
+    return retornValid ? llegixCanviIdentitatEdicio({ retorn: retornValid, notaId: inicial.id }) : null;
+  }, [surtEnLloc, retornValid, inicial.id]);
   const [confirmantRetorn, setConfirmantRetorn] = useState(false);
+  /* v1.2.29 · IDEA-395 (b) · Revisió adversarial · Eixir de l'edició en el mateix lloc amb canvis sense desar ho
+     pregunta abans: «Continuar editant» o «Eixir sense desar» (els canvis només viuen en esta pantalla). */
+  const [confirmantDescart, setConfirmantDescart] = useState(false);
 
   const surtARetorn = useCallback((restauraAnterior) => {
     if (restauraAnterior && canviIdentitat?.anterior && typeof setActor === 'function') {
@@ -101,19 +109,35 @@ export function PublicacioEditable({ item }) {
     }
     netejaCanviIdentitatEdicio();
     setConfirmantRetorn(false);
-    if (retornValid) {
+    if (surtEnLloc) {
+      surtEnLloc({ desat: true });
+    } else if (retornValid) {
       navigate(retornValid);
     }
-  }, [canviIdentitat, setActor, retornValid, navigate]);
+  }, [canviIdentitat, setActor, retornValid, navigate, surtEnLloc]);
+
+  const eixEnLlocSenseDesar = useCallback(() => {
+    setConfirmantDescart(false);
+    if (canviIdentitat?.anterior) setConfirmantRetorn(true);
+    else surtEnLloc?.({ desat: false });
+  }, [canviIdentitat, surtEnLloc]);
 
   const demanaTornar = useCallback(() => {
+    if (surtEnLloc) {
+      if (!alDia) {
+        setConfirmantDescart(true);
+        return;
+      }
+      eixEnLlocSenseDesar();
+      return;
+    }
     if (!retornValid) return;
     if (canviIdentitat?.anterior) {
       setConfirmantRetorn(true);
       return;
     }
     navigate(retornValid);
-  }, [retornValid, canviIdentitat, navigate]);
+  }, [retornValid, canviIdentitat, navigate, surtEnLloc, alDia, eixEnLlocSenseDesar]);
 
   const escriu = useCallback((id, camp, valor) => {
     if (String(id) !== viva.current.id) return;
@@ -206,17 +230,23 @@ export function PublicacioEditable({ item }) {
       if (base.scopeKey) bgSaveManager.setRevision(base.scopeKey, id, adoptada.revision);
     }
     const { id, revision } = adoptada;
-    setParams(escriuSeleccio(params, { item: id }, CLAUS_BLOC), { replace: true });
+    /* v1.2.29 · IDEA-395 (b) · En el mateix lloc, cap escriptura a la URL: la nota adoptada viu a `adoptades`. */
+    if (!surtEnLloc) setParams(escriuSeleccio(params, { item: id }, CLAUS_BLOC), { replace: true });
     const payloadNota = { ...actual, id, revision, publishedSubmissionId: actual.publishedSubmissionId, isPublished: true };
     return opcions?.poble ? base.publishNote(payloadNota, opcions) : base.publishNote(payloadNota);
-  }, [actor, base, esSuperadmin, idioma, inicial, item, params, setParams, showToast]);
+  }, [actor, base, esSuperadmin, idioma, inicial, item, params, setParams, showToast, surtEnLloc]);
 
   const publicaIMarca = useCallback(async (doc, opcions) => {
     const enviada = viva.current;
     const resultat = opcions?.poble ? await publica(doc, opcions) : await publica(doc);
     if (resultat) {
       setEstat((previ) => (previ.clau === enviada.id ? { ...previ, alMur: enviada } : previ));
-      if (retornValid) {
+      /* v1.2.29 · IDEA-395 (b) · En el mateix lloc: si la identitat havia canviat, primer pregunta (IDEA-324 v3) i
+         només en respondre torna a la pàgina; si no, hi torna de seguida. */
+      if (surtEnLloc) {
+        if (canviIdentitat?.anterior) setConfirmantRetorn(true);
+        else surtEnLloc({ desat: true });
+      } else if (retornValid) {
         if (canviIdentitat?.anterior) {
           setConfirmantRetorn(true);
         } else {
@@ -225,14 +255,14 @@ export function PublicacioEditable({ item }) {
       }
     }
     return resultat;
-  }, [publica, retornValid, canviIdentitat, navigate]);
+  }, [publica, retornValid, canviIdentitat, navigate, surtEnLloc]);
 
   const motiuModeTraduccio = useMemo(
     () => motiuPublicacioDAltri(item, { actor, config: base?.config, esSuperadmin, t: base?.t }),
     [item, actor, base?.config, base?.t, esSuperadmin]
   );
   const modeTraduccioNomesLocal = esRevisioEditorial(item);
-  const edicioDirecta = params?.get?.('plegades') === '1' || Boolean(retornValid);
+  const edicioDirecta = Boolean(surtEnLloc) || params?.get?.('plegades') === '1' || Boolean(retornValid);
 
   const retornIdentitat = useMemo(() => {
     if (!canviIdentitat?.anterior) return null;
@@ -240,11 +270,11 @@ export function PublicacioEditable({ item }) {
       anteriorNom: canviIdentitat.anterior.nom,
       actualNom: actor?.nom || canviIdentitat.desti?.nom || 'Sóc de Poble',
       confirmant: confirmantRetorn,
-      onDemanaTornar: retornValid ? demanaTornar : null,
+      onDemanaTornar: (retornValid || surtEnLloc) ? demanaTornar : null,
       onTornaAAnterior: () => surtARetorn(true),
       onQuedatComActual: () => surtARetorn(false)
     };
-  }, [canviIdentitat, actor?.nom, confirmantRetorn, retornValid, demanaTornar, surtARetorn]);
+  }, [canviIdentitat, actor?.nom, confirmantRetorn, retornValid, surtEnLloc, demanaTornar, surtARetorn]);
 
   const valor = useMemo(() => (base ? {
     ...base,
@@ -279,6 +309,11 @@ export function PublicacioEditable({ item }) {
       autorNom={actor?.nom || null}
       onRestaura={restauraDesDeHistorial}
       retornIdentitat={retornIdentitat}
+      onTornaALaPagina={surtEnLloc ? demanaTornar : null}
+      descartCanvis={surtEnLloc && confirmantDescart
+        ? { onDescarta: eixEnLlocSenseDesar, onContinua: () => setConfirmantDescart(false) }
+        : null}
+      focusEnMuntar={Boolean(surtEnLloc)}
     >
       <ValorDeNotes value={valor}>
         <NotesEditor key={clauEditor} activeNote={nota} />
