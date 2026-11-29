@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from '../../app/contexts/RouterContext.jsx';
 import { MOCK_TOWNS } from './townsSeed.js';
@@ -59,10 +59,12 @@ describe('Lot 3 v1.2.29 · IDEA-447 + IDEA-448 (Gent de Muro, Gent del Comtat i 
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Gent del Comtat' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 4, name: 'Gent de Muro' })).toBeTruthy();
-    expect(container.querySelector('article')?.getAttribute('data-hero')).toContain('commons.wikimedia.org/wiki/Special:FilePath/');
-    /* v1.2.28 · Els 5 mapes de Joan M. Borràs són CC BY-SA 2.5 a Commons ({{Cc-by-sa-2.5}}, verificat a l'API el 29-11-2026), no 3.0. */
-    expect(container.textContent).toContain('Mapa: Joan M. Borràs (ebrenc) · CC BY-SA 2.5 · Wikimedia Commons');
+    // Legal §21: zero connexió automàtica a commons.wikimedia.org abans del clic explícit de la persona
+    expect(container.querySelector('article')?.getAttribute('data-hero')).toBe('');
+    expect(container.textContent).toContain('Joan M. Borràs (ebrenc) · CC BY-SA 2.5 · Wikimedia Commons');
     expect(container.textContent).not.toContain('Borràs (ebrenc) · CC BY-SA 3.0');
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar el mapa comarcal de Wikimedia Commons' }));
+    expect(container.querySelector('article')?.getAttribute('data-hero')).toContain('commons.wikimedia.org/wiki/Special:FilePath/');
   });
 
   test('elementsTerritorialsDe diferencia Samarreta Sóc de Poble i Oli de La Torre', () => {

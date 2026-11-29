@@ -23,6 +23,7 @@ import {
 import { registraEixidaDeVeres } from '../../data/expulsioAmfitrio.js';
 import { delVal, getEfimer, getVal, setVal } from '../../config/storage.js';
 import { oblidaBloquejosAlDispositiu } from '../../config/bloquejosAlDispositiu.js';
+import { oblidaTaxonomiaUsuari } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import {
   baixaAvisosPushEnEixir, baixaLocalAvisosPushEnEntrar, oblidaAvisosPushEnEixir, reprenAvisosPushTrasEixidaFallida
 } from '../../config/avisosPushXat.js';
@@ -223,7 +224,7 @@ const reprenOblitsPendents = () => {
    oblida només si tancar ha anat bé i diu el que queda per a l'avís (C01). */
 const ABANS_DE_TANCAR = Object.freeze([enviaNotesDeLUsuari]);
 /* v1.2.28 · C1 (MOD-UGC-01) · I el record dels bloquejos confirmats de qui ix (config/bloquejosAlDispositiu.js). */
-const DESPRES_DE_TANCAR = Object.freeze([oblidaNotesDeLUsuari, oblidaCarpetesLocalsEnEixir, oblidaTitolsIAIADePersona, oblidaBloquejosAlDispositiu]);
+const DESPRES_DE_TANCAR = Object.freeze([oblidaNotesDeLUsuari, oblidaCarpetesLocalsEnEixir, oblidaTitolsIAIADePersona, oblidaBloquejosAlDispositiu, oblidaTaxonomiaUsuari]);
 const PENDENTS_DE = Object.freeze([pendentsNotesDe]);
 
 /* P1-12 pas 17 (disseny §8.5, D-09) · L'oblit del xat xifrat entra a l'eixida

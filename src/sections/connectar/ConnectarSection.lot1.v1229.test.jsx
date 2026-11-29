@@ -74,9 +74,9 @@ beforeEach(() => {
 });
 
 describe('Lot 1 (v1.2.29) · IDEA-455 + IDEA-423 · Reforma de /connectar i purga de padró', () => {
-  test('El Rentonar té assignat el seu logotip real i la mini-card rep avatarUrl real i text-align: start', () => {
+  test('El Rentonar preserva logo_url buit a ENTITATS_SEED (contracte OG/seed) i la mini-card de /connectar rep l’avatar real i text-align: start', () => {
     const rentonar = ENTITATS_SEED.find((e) => e.id === 'rentonar');
-    expect(rentonar?.logo_url).toBe('/assets/uploads/grup/el-rentonar/avatars/logo-rentonar-socdepoble-1600-c.webp');
+    expect(rentonar?.logo_url).toBe('');
     expect(cssDiferitConnectar).toMatch(/\.sdp-connectar__previsualitzacio\s+\.sp-card\s*\{[^}]*text-align:\s*start;/s);
 
     const { container } = render(<ConnectarSection />);

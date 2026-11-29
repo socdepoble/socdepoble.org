@@ -261,7 +261,11 @@ export async function executaSondaHttp({
 
 function arrencaChromeCdp(chromeBin, tmpDir) {
   const userData = path.join(tmpDir, 'user-data');
+  const diskCache = path.join(tmpDir, 'disk-cache');
+  const homeDir = path.join(tmpDir, 'home');
   fs.mkdirSync(userData, { recursive: true, mode: 0o700 });
+  fs.mkdirSync(diskCache, { recursive: true, mode: 0o700 });
+  fs.mkdirSync(homeDir, { recursive: true, mode: 0o700 });
   return new Promise((resolve, reject) => {
     let resolt = false;
     const proc = spawn(
@@ -272,12 +276,26 @@ function arrencaChromeCdp(chromeBin, tmpDir) {
         '--no-sandbox',
         '--disable-dev-shm-usage',
         '--no-first-run',
+        '--no-default-browser-check',
+        '--disable-background-networking',
+        '--disable-component-update',
+        '--disable-sync',
+        '--disable-default-apps',
+        '--use-mock-keychain',
+        '--password-store=basic',
         '--hide-scrollbars',
         '--remote-debugging-port=0',
         `--user-data-dir=${userData}`,
+        `--disk-cache-dir=${diskCache}`,
+        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost, EXCLUDE ::1',
+        '--proxy-server=http://127.0.0.1:9',
         'about:blank',
       ],
-      { detached: process.platform !== 'win32', stdio: ['ignore', 'ignore', 'pipe'] }
+      {
+        detached: process.platform !== 'win32',
+        stdio: ['ignore', 'ignore', 'pipe'],
+        env: { ...process.env, HOME: homeDir },
+      }
     );
     let buf = '';
     const timer = setTimeout(() => {

@@ -32,6 +32,7 @@ import { useSEO } from '../../hooks/useSEO';
    config/, no de TextSection.jsx: /disseny no carrega cap component de Text. */
 import { opcionsDeLaImatgeSocial } from '../../config/opcionsImatgeSocial.js';
 import { tradueix, useTraductorOpcional } from '../../components/PedraSeca/hooks/useTraductorOpcional.js';
+import { omple } from '../../config/moderacio.js';
 import PeuEditorialIdioma, { etiquetaPeuEditorialIdioma } from '../../components/universal/PeuEditorialIdioma.jsx';
 
 /* IDEA-387 · D5 (Gauntlet cl27_3) · El control d'edició de taxonomia de la portada, en diferit i només
@@ -43,6 +44,8 @@ export const TEXTOS_ESPAI_DISSENY = Object.freeze({
   categories: pDisseny('categories', 'DISSENY'),
   items: pDisseny('items', 'COMPONENTS'),
   tria: pDisseny('tria', 'Tria un component del catàleg.'),
+  recompte: pDisseny('espai.recompte', '{n} espècimens'),
+  recompteU: pDisseny('espai.recompteU', '{n} espècimen'),
 });
 
 /* Família del catàleg on viu l'espècimen (la primera, si en té més d'una). */
@@ -323,7 +326,7 @@ export default function DesignSection() {
         categories: tradueix(t, TEXTOS_ESPAI_DISSENY.categories),
         items: tradueix(t, TEXTOS_ESPAI_DISSENY.items),
         select: tradueix(t, TEXTOS_ESPAI_DISSENY.tria),
-        count: (n) => (n === 1 ? '1 espècimen' : `${n} espècimens`),
+        count: (n) => omple(tradueix(t, n === 1 ? TEXTOS_ESPAI_DISSENY.recompteU : TEXTOS_ESPAI_DISSENY.recompte), { n }),
       }}
       icons={{ categories: LayoutGrid, items: Component }}
 

@@ -44,8 +44,8 @@ const LABELS_MARE_TIC = Object.freeze({
 });
 
 export const CATEGORIES_MARE_VIVES = Object.freeze([
-  Object.freeze({ id: 'natura-patrimoni', nom: CATEGORIA_MARE_NATURA, icon: '🌿' }),
-  Object.freeze({ id: 'tic', nom: CATEGORIA_MARE_TIC, icon: '💻' }),
+  Object.freeze({ id: 'natura-patrimoni', nom: CATEGORIA_MARE_NATURA, nomCanonic: CATEGORIA_MARE_NATURA, icon: '🌿' }),
+  Object.freeze({ id: 'tic', nom: CATEGORIA_MARE_TIC, nomCanonic: CATEGORIA_MARE_TIC, icon: '💻' }),
 ]);
 
 export function categoriesMarePerIdioma(idioma = 'ca') {
@@ -54,11 +54,13 @@ export function categoriesMarePerIdioma(idioma = 'ca') {
     {
       id: 'natura-patrimoni',
       nom: nomCategoriaCanonica('natura-excursions', idioma) || CATEGORIA_MARE_NATURA,
+      nomCanonic: CATEGORIA_MARE_NATURA,
       icon: '🌿',
     },
     {
       id: 'tic',
       nom: LABELS_MARE_TIC[idioma] || CATEGORIA_MARE_TIC,
+      nomCanonic: CATEGORIA_MARE_TIC,
       icon: '💻',
     },
   ];
@@ -119,13 +121,64 @@ const RETIRADES_NORMALITZADES = new Set(
   ETIQUETES_RETIRADES.map((nom) => slugTaxonomia(nom)).filter(Boolean)
 );
 
-/** Retorna quina categoria mare viva agrupa una etiqueta comuna del sistema. */
-export function mareVivaDeLEtiqueta(nomEtiqueta) {
+const CODIS_IDIOMES_TAXONOMIA = ['ca', 'es', 'en', 'eu', 'gl'];
+
+const INDEX_ETIQUETA_A_CANONICA = (() => {
+  const mapa = new Map();
+  for (const e of ETIQUETES_COMUNES) {
+    mapa.set(e.nom.toLocaleLowerCase('ca'), e.nom);
+    const sBase = slugTaxonomia(e.nom);
+    if (sBase) mapa.set(sBase, e.nom);
+    for (const lang of CODIS_IDIOMES_TAXONOMIA) {
+      const trad = nomEtiquetaComuna(e.nom, lang);
+      if (trad) {
+        mapa.set(trad.toLocaleLowerCase('ca'), e.nom);
+        const sTrad = slugTaxonomia(trad);
+        if (sTrad) mapa.set(sTrad, e.nom);
+      }
+    }
+  }
+  return mapa;
+})();
+
+const INDEX_MARE_A_CANONICA = (() => {
+  const mapa = new Map();
+  for (const lang of CODIS_IDIOMES_TAXONOMIA) {
+    for (const m of categoriesMarePerIdioma(lang)) {
+      mapa.set(m.nom.toLocaleLowerCase('ca'), m.nomCanonic);
+      const s = slugTaxonomia(m.nom);
+      if (s) mapa.set(s, m.nomCanonic);
+      mapa.set(m.id, m.nomCanonic);
+    }
+  }
+  mapa.set('🌿 nature & heritage', CATEGORIA_MARE_NATURA);
+  mapa.set('nature-heritage', CATEGORIA_MARE_NATURA);
+  return mapa;
+})();
+
+/** Retorna la clau canònica valenciana d'una etiqueta comuna del sistema (acceptant qualsevol de les 5 llengües). */
+export function clauCanonicaEtiquetaSistema(nomEtiqueta) {
   const net = typeof nomEtiqueta === 'string' ? nomEtiqueta.trim() : '';
   if (!net) return null;
-  const comuna = ETIQUETES_COMUNES.find((e) => e.nom === net || slugTaxonomia(e.nom) === slugTaxonomia(net));
-  if (!comuna) return null;
-  return ETIQUETES_MARE_TIC.has(comuna.nom) ? CATEGORIA_MARE_TIC : CATEGORIA_MARE_NATURA;
+  return INDEX_ETIQUETA_A_CANONICA.get(net.toLocaleLowerCase('ca'))
+    || INDEX_ETIQUETA_A_CANONICA.get(slugTaxonomia(net))
+    || null;
+}
+
+/** Retorna el nom canònic d'una categoria mare viva si el text correspon a una mare en qualsevol de les 5 llengües. */
+export function mareCanonicaDeCategoria(nomCategoria) {
+  const net = typeof nomCategoria === 'string' ? nomCategoria.trim() : '';
+  if (!net) return null;
+  return INDEX_MARE_A_CANONICA.get(net.toLocaleLowerCase('ca'))
+    || INDEX_MARE_A_CANONICA.get(slugTaxonomia(net))
+    || null;
+}
+
+/** Retorna quina categoria mare viva agrupa una etiqueta comuna del sistema (en qualsevol de les 5 llengües). */
+export function mareVivaDeLEtiqueta(nomEtiqueta) {
+  const canonica = clauCanonicaEtiquetaSistema(nomEtiqueta);
+  if (!canonica) return null;
+  return ETIQUETES_MARE_TIC.has(canonica) ? CATEGORIA_MARE_TIC : CATEGORIA_MARE_NATURA;
 }
 
 /** Totes les etiquetes comunes vives del sistema en la llengua indicada (per defecte valencià). */
@@ -134,6 +187,7 @@ export function etiquetesVivesDelSistema(idioma = 'ca') {
     clau: e.nom,
     slug: e.slug,
     label: nomEtiquetaComuna(e.nom, idioma) || e.nom,
+    mareId: ETIQUETES_MARE_TIC.has(e.nom) ? 'tic' : 'natura-patrimoni',
     mare: ETIQUETES_MARE_TIC.has(e.nom) ? CATEGORIA_MARE_TIC : CATEGORIA_MARE_NATURA,
   }));
 }
@@ -168,6 +222,7 @@ function normalitzaLlistaUsuari(llista) {
   return deduplicaLlistaTaxonomia(llista).slice(0, MAX_ELEMENTS_USUARI);
 }
 
+const MAX_CLAU_AMBIT = 320;
 const LLISTA_BUIDA = Object.freeze([]);
 const ESTAT_PER_DEFECTE = Object.freeze({
   mostraCategoriesSistema: true,
@@ -181,7 +236,9 @@ let memoriaCauJson = null;
 let memoriaCauMapa = Object.create(null);
 
 function clauAmbit(scopeKey) {
-  const text = typeof scopeKey === 'string' && scopeKey.trim() ? scopeKey.trim().slice(0, 128) : 'default';
+  const text = typeof scopeKey === 'string' && scopeKey.trim()
+    ? scopeKey.trim().slice(0, MAX_CLAU_AMBIT)
+    : 'default';
   return text;
 }
 
@@ -296,6 +353,57 @@ export function _reiniciaFontUnicaTaxonomia() {
   oients.forEach((fn) => fn());
 }
 
+function esAmbitDUsuari(clau, idNet) {
+  if (!clau || !idNet) return false;
+  if (clau === idNet) return true;
+  if (clau.includes(`]_persona::${idNet}_`) || clau.endsWith(`]_persona::${idNet}`)) return true;
+  if (clau.includes(`_${idNet}_entitat::`) || clau.includes(`]_${idNet}_`)) return true;
+  if (clau.startsWith(`persona::${idNet}_`) || clau === `persona::${idNet}`) return true;
+  if (clau.includes(`_persona::${idNet}_`) || clau.endsWith(`_persona::${idNet}`)) return true;
+  return clau.split(/[:/|]/).includes(idNet);
+}
+
+/**
+ * Purga de privacitat en tancar sessió (IDEA-454 · Troballa #6):
+ * elimina els àmbits de `sdp.taxonomiaUsuari.v1` vinculats a `usuariId` (o tots si no s'indica),
+ * incloent tant el format llarg `backend:[...]_persona::<uuid>_<tenant>` com l'àmbit d'entitat
+ * `backend:[...]_<uuid>_entitat::<org>_<tenant>`, perquè en un ordinador compartit la persona
+ * següent no veja categories ni etiquetes privades.
+ */
+export function oblidaTaxonomiaUsuari(usuariId) {
+  const idNet = usuariId == null ? '' : String(usuariId).trim();
+  const mapa = lligTot();
+  const claus = Object.keys(mapa);
+  if (!claus.length) return;
+  if (!idNet) {
+    _reiniciaFontUnicaTaxonomia();
+    return;
+  }
+  const ambits = Object.create(null);
+  let canviat = false;
+  for (const [k, v] of Object.entries(mapa)) {
+    if (esAmbitDUsuari(k, idNet)) {
+      canviat = true;
+      continue;
+    }
+    ambits[k] = {
+      mostraCategoriesSistema: v.mostraCategoriesSistema,
+      mostraEtiquetesSistema: v.mostraEtiquetesSistema,
+      categoriesUsuari: [...v.categoriesUsuari],
+      etiquetesUsuari: [...v.etiquetesUsuari],
+    };
+  }
+  if (!canviat) return;
+  memoriaCauJson = null;
+  memoriaCauMapa = Object.create(null);
+  if (Object.keys(ambits).length > 0) {
+    setVal(CLAU_STORAGE_FONT_TAXONOMIA, { v: 1, ambits });
+  } else {
+    delVal(CLAU_STORAGE_FONT_TAXONOMIA);
+  }
+  oients.forEach((fn) => fn());
+}
+
 /**
  * Hook reactiu per a `/notes` i `/connectar`.
  */
@@ -312,15 +420,14 @@ export function useFontUnicaTaxonomia(
   return useMemo(() => {
     const etiquetesSistema = etiquetesVivesDelSistema(idioma);
     const maresIdioma = categoriesMarePerIdioma(idioma);
-    const categoriesMare = estat.mostraCategoriesSistema ? maresIdioma : [];
-    const categoriesSistema = estat.mostraCategoriesSistema
-      ? [
-        ...maresIdioma.map((c) => c.nom),
-        ...categoriesPoble
-          .filter((c) => c && !RETIRADES_NORMALITZADES.has(slugTaxonomia(c)))
-          .map((c) => localitzaCategoriaPoble(c, idioma)),
-      ]
-      : [];
+    const categoriesMare = estat.mostraCategoriesSistema ? maresIdioma : LLISTA_BUIDA;
+    const categoriesSerieFixa = deduplicaLlistaTaxonomia([
+      ...maresIdioma.map((c) => c.nom),
+      ...categoriesPoble
+        .filter((c) => c && !RETIRADES_NORMALITZADES.has(slugTaxonomia(c)))
+        .map((c) => localitzaCategoriaPoble(c, idioma)),
+    ]);
+    const categoriesSistema = estat.mostraCategoriesSistema ? categoriesSerieFixa : LLISTA_BUIDA;
 
     const categoriesNotes = [];
     const etiquetesNotes = [];
@@ -341,11 +448,14 @@ export function useFontUnicaTaxonomia(
       ...categoriesNotes,
     ]);
 
+    const etiquetesSerieFixa = deduplicaLlistaTaxonomia([
+      ...etiquetesSistema.map((e) => e.label),
+      ...etiquetesPoble.filter((t) => t && !RETIRADES_NORMALITZADES.has(slugTaxonomia(t))),
+    ]);
+    const etiquetesSerie = estat.mostraEtiquetesSistema ? etiquetesSerieFixa : LLISTA_BUIDA;
+
     const totesEtiquetes = deduplicaLlistaTaxonomia([
-      ...(estat.mostraEtiquetesSistema ? [
-        ...etiquetesSistema.map((e) => e.label),
-        ...etiquetesPoble.filter((t) => t && !RETIRADES_NORMALITZADES.has(slugTaxonomia(t))),
-      ] : []),
+      ...etiquetesSerie,
       ...estat.etiquetesUsuari,
       ...etiquetesNotes,
     ]);
@@ -353,7 +463,11 @@ export function useFontUnicaTaxonomia(
     return {
       ...estat,
       categoriesMare,
+      categoriesSerieFixa,
+      categoriesSistema,
       etiquetesSistema,
+      etiquetesSerieFixa,
+      etiquetesSerie,
       totesCategories,
       totesEtiquetes,
     };

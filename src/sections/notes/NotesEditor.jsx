@@ -258,7 +258,12 @@ export default function NotesEditor({ activeNote, onToast = null }) {
     () => [...new Set([CATEGORIA_GENERAL, ...fontUnica.totesCategories])],
     [fontUnica.totesCategories]
   );
+  const CATEGORIES_SERIE_FIXES = useMemo(
+    () => [...new Set([CATEGORIA_GENERAL, ...(fontUnica.categoriesSerieFixa || [])])],
+    [fontUnica.categoriesSerieFixa]
+  );
   const ETIQUETES_BASE = fontUnica.totesEtiquetes;
+  const ETIQUETES_SERIE_FIXES = fontUnica.etiquetesSerieFixa || [];
   const { showToast } = useToast();
   const mur = useMur();
   /* Fase D (261020, tasca 2) · La porta de les normes de convivència abans de
@@ -1187,7 +1192,7 @@ export default function NotesEditor({ activeNote, onToast = null }) {
     onTanca: tancaDialeg,
     cataleg: cataleg(documents, camp, camp === 'categories' ? CATEGORIES_BASE : ETIQUETES_BASE),
     seleccionats: classificacio[camp],
-    fixos: camp === 'categories' ? CATEGORIES_BASE : ETIQUETES_BASE,
+    fixos: camp === 'categories' ? CATEGORIES_SERIE_FIXES : ETIQUETES_SERIE_FIXES,
     usos: usos(documents, camp),
     onDesa: (valors) => desaValors(camp, valors),
     onReanomena: (vell, nou) => escriu(reanomena(documents, camp, vell, nou)),

@@ -46,9 +46,9 @@ describe('paritat amb la llavor de /pobles', () => {
     }
   });
 
-  test('la regla reproduïx l’autor de tots els pobles de la llavor menys el nom curt de la Torre', () => {
+  test('la regla reproduïx l’autor de tots els pobles de la llavor menys els noms curts propis (la Torre i Muro, IDEA-447)', () => {
     const ambNomPropi = MOCK_TOWNS.filter((town) => town.author !== nomDeLaGent(town.title)).map((town) => town.id);
-    expect(ambNomPropi).toEqual(['la-torre-de-les-macanes']);
+    expect(ambNomPropi).toEqual(['la-torre-de-les-macanes', 'muro-d-alcoi']);
   });
 
   test('sense author, la fitxa rep el nom derivat', () => {

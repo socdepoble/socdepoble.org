@@ -250,14 +250,17 @@ describe('G27-2 · Fitxa botànica multi-foto Pedra Seca reutilitzable (Herbari 
     expect(enllacos).not.toContain('http://example.org/insegur');
   });
 
-  test('reutilització amb dades de mostra: FitxaHerbari i BancLlavorsSection.Fitxa compartixen Banner de Toxicitat dalt, Galeria Multi-Foto i Segell Multi-IA', () => {
+  test('IDEA-456 · reutilització amb dades de mostra: FitxaHerbari i BancLlavorsSection.Fitxa compartixen Galeria Multi-Foto dalt, nota botànica serena de toxicitat i Segell Multi-IA', () => {
     const carrusel = `section[aria-roledescription="${textosFitxaBotanica('ca').rolCarrusel}"]`;
     const teix = ESPECIES_HERBARI_LA_TORRE_117.find((e) => e.slug === 'teix') || ESPECIES_HERBARI_LA_TORRE_117.find((e) => e.esToxica);
     const { container: cHerbari, unmount: uHerbari } = render(
       <FitxaHerbari especie={teix} textos={TEXTOS_HERBARI.ca} llengua="ca" estudi={ESTUDI_TEIX_MOSTRA} fotos={FOTOS_NODE0_MOSTRA} />
     );
-    expect(cHerbari.firstElementChild.firstElementChild.classList.contains('sdp-botanica-toxicitat')).toBe(true);
-    expect(cHerbari.querySelector(carrusel)).toBeTruthy();
+    const nodeCarrusel = cHerbari.querySelector(carrusel);
+    const nodeTox = cHerbari.querySelector('.sdp-botanica-toxicitat');
+    expect(nodeCarrusel).toBeTruthy();
+    expect(nodeTox).toBeTruthy();
+    expect(Boolean(nodeCarrusel.compareDocumentPosition(nodeTox) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
     expect(cHerbari.textContent).toContain(textosFitxaBotanica('ca').segellMultiIa);
     uHerbari();
 

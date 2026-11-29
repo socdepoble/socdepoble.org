@@ -125,7 +125,7 @@ export default function PanellCategoritzacioNotes({ scopeKey }) {
   const [catInput, setCatInput] = useState('');
   const [tagInput, setTagInput] = useState('');
 
-  const textosEstat = { actiu: tx.visible, inactiu: tx.amagada };
+  const textosEstat = { si: tx.visible, no: tx.amagada };
 
   const submitCategoria = () => {
     if (afigCategoriaUsuari(scopeKey, catInput)) setCatInput('');
@@ -181,21 +181,20 @@ export default function PanellCategoritzacioNotes({ scopeKey }) {
           </Boto>
         </div>
         {categoriesUsuari.length > 0 ? (
-          <ul className="sdp-workspace-tags" aria-label={tx.categoriesPropies}>
+          <div role="group" className="sdp-workspace-tags" aria-label={tx.categoriesPropies}>
             {categoriesUsuari.map((cat) => (
-              <li key={cat}>
-                <button
-                  type="button"
-                  className="sdp-workspace-tag"
-                  aria-label={`${tx.llevaCategoria} ${cat}`}
-                  onClick={() => eliminaCategoriaUsuari(scopeKey, cat)}
-                >
-                  {cat}{' '}
-                  <X size={14} aria-hidden="true" focusable="false" />
-                </button>
-              </li>
+              <button
+                key={cat}
+                type="button"
+                className="sdp-workspace-tag"
+                aria-label={`${tx.llevaCategoria} ${cat}`}
+                onClick={() => eliminaCategoriaUsuari(scopeKey, cat)}
+              >
+                {cat}{' '}
+                <X size={14} aria-hidden="true" focusable="false" />
+              </button>
             ))}
-          </ul>
+          </div>
         ) : null}
       </div>
 
@@ -219,21 +218,20 @@ export default function PanellCategoritzacioNotes({ scopeKey }) {
           </Boto>
         </div>
         {etiquetesUsuari.length > 0 ? (
-          <ul className="sdp-workspace-tags" aria-label={tx.etiquetesPropies}>
+          <div role="group" className="sdp-workspace-tags" aria-label={tx.etiquetesPropies}>
             {etiquetesUsuari.map((tag) => (
-              <li key={tag}>
-                <button
-                  type="button"
-                  className="sdp-workspace-tag"
-                  aria-label={`${tx.llevaEtiqueta} ${tag}`}
-                  onClick={() => eliminaEtiquetaUsuari(scopeKey, tag)}
-                >
-                  {tag}{' '}
-                  <X size={14} aria-hidden="true" focusable="false" />
-                </button>
-              </li>
+              <button
+                key={tag}
+                type="button"
+                className="sdp-workspace-tag"
+                aria-label={`${tx.llevaEtiqueta} ${tag}`}
+                onClick={() => eliminaEtiquetaUsuari(scopeKey, tag)}
+              >
+                {tag}{' '}
+                <X size={14} aria-hidden="true" focusable="false" />
+              </button>
             ))}
-          </ul>
+          </div>
         ) : null}
       </div>
     </section>

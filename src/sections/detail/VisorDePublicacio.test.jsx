@@ -214,7 +214,8 @@ describe('/mercat/mac-mini-m4: la foto sola obri el visor', () => {
     expect(fila('Poble').querySelector('a').getAttribute('href')).toBe('/pobles/la-torre-de-les-macanes');
     expect(fila('Publicat a').textContent).toBe(`Mercat · ${mac.title}`);
     expect(fila('Publicat a').querySelector('a')).toBeNull();
-    expect(fila('Drets d’ús').textContent).toBe('No declarats');
+    /* Troballa #1 (v1.2.29) · mac_mini_m4_1787721966622.jpg porta manifest C2PA de Google Generative AI (SynthID): drets d'IA de Sóc de Poble. */
+    expect(fila('Drets d’ús').textContent).toBe('CC BY-NC-SA 4.0 Sóc de Poble / Fet per la IAIA i Nano Banana');
     // Cap xat ni Connectar de la foto: són els de la pàgina.
     expect(fila('Comentar')).toBeUndefined();
     expect(fila('Connectar')).toBeUndefined();

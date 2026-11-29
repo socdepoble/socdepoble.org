@@ -1,7 +1,7 @@
 import { useNavigate } from '../../app/contexts/RouterContext.jsx';
 import { useUIActions, useUIStateOpcional } from '../../app/contexts/UIContext.jsx';
 import { UniversalPage } from '../../components/universal/UniversalPage.jsx';
-import { COPYRIGHT_SDP } from '../../components/universal/editorial.js';
+import { COPYRIGHT_SDP_EDITORIAL } from '../../components/universal/editorial.js';
 import { useSEO } from '../../hooks/useSEO.js';
 import CalendariAgricolaLlavorsView from './CalendariAgricolaLlavorsView.jsx';
 import { codiLlenguaBibliotecaAgricola, textosBibliotecaAgricola } from './i18nBibliotecaAgricola.js';
@@ -34,7 +34,7 @@ export default function CalendariAgricolaPageSection() {
       title={txBib.titolCalendari}
       subtitle={subtitle}
       showLogos={true}
-      copyright={COPYRIGHT_SDP}
+      copyright={COPYRIGHT_SDP_EDITORIAL}
       llenguaDelContingut={codi}
     >
       <div className="content-wrapper">

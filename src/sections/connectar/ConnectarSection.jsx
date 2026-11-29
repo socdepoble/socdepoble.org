@@ -183,7 +183,7 @@ function useIdiomaConnectarOpcional() {
 function idiomaDeTraductor(t, idiomaExplicit = '') {
   if (idiomaExplicit) return idiomaExplicit;
   if (typeof t === 'function') {
-    const pobleNoIndicat = t('editorial.pobleNoIndicat', '');
+    const pobleNoIndicat = t('editorial.pobleNoIndicat', 'Poble no indicat');
     if (pobleNoIndicat === 'Pueblo no indicado') return 'es';
     if (pobleNoIndicat === 'Town not stated') return 'en';
     if (pobleNoIndicat === 'Herria adierazi gabe') return 'eu';
@@ -547,10 +547,14 @@ function ConnectarElementIntern() {
   const imatgeOriginal = original?.imatge || '';
   const autorVisible = original ? original.autor.nom : origen.autorNom;
   const autoriaDeLlavor = useMemo(() => autoriaSeed(itemOriginal), [itemOriginal]);
+  const avatarRentonarReserva = autoriaDeLlavor?.nom === 'Rentonar'
+    ? '/assets/uploads/grup/el-rentonar/avatars/logo-rentonar-socdepoble-1600-c.webp'
+    : '';
   const avatarBrut = original?.autor?.avatar
     || itemOriginal?.author_avatar_url
     || itemOriginal?.avatar_url
     || autoriaDeLlavor?.avatar
+    || avatarRentonarReserva
     || '';
   const avatarOriginal = avatarBrut && esFontImatgePropia(avatarBrut) && esFontImatgePropia(resolveAsset(avatarBrut))
     ? resolveAsset(avatarBrut)
@@ -1021,7 +1025,7 @@ function ConnectarElementIntern() {
      FEDI-26 (Regla 1; correcció connectar-03, 261104) · Només d'un element: mai
      en la vista 'social' d'un perfil. */
   const descriptorXatElement = useMemo(() => {
-    if (esPerfil) return null;
+    if (esPerfil || TIPUS_DE_PERFIL.has(origen.objecte)) return null;
     if (origen.sectionId === 'pobles' && itemOriginal) return objecteDelPobleXat(itemOriginal);
     if (itemOriginal && origen.sectionId) return objecteDe(itemOriginal, origen.sectionId);
     if (origen.objecte === 'pagina' || !origen.sectionId) {
@@ -1035,10 +1039,10 @@ function ConnectarElementIntern() {
       ruta: origen.ruta,
     };
   }, [esPerfil, itemOriginal, origen.itemId, origen.objecte, origen.ruta, origen.sectionId, titolDeLaTargeta]);
-  const rutaXatElement = useMemo(
-    () => (descriptorXatElement ? rutaXatDePagina(descriptorXatElement) : null),
-    [descriptorXatElement]
-  );
+  const rutaXatElement = useMemo(() => {
+    const desti = descriptorXatElement ? rutaXatDePagina(descriptorXatElement) : null;
+    return desti && !/[?&]amb=/i.test(desti) ? desti : null;
+  }, [descriptorXatElement]);
   const targetaXatPublicacio = !social && !esPerfil && rutaXatElement ? (
     <section ref={adoptaEstilsDiferits} className="sdp-connectar__targeta sdp-connectar__xat-publicacio"
       role="group" aria-labelledby={`${id}-xat-publicacio`}>

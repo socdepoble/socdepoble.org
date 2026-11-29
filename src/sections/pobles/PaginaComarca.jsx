@@ -5,13 +5,14 @@
  * Mostra la molla de pa territorial (Xarxa de Pobles → Demarcació → Comarca),
  * els pobles documentats de la comarca i les publicacions/actes del territori.
  */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from '../../app/contexts/RouterContext.jsx';
 import { useCoreContent } from '../../app/contexts/CoreContentContext.jsx';
 import { useMur } from '../mur/MurContext.jsx';
 import { useUIActions } from '../../app/contexts/UIContext.jsx';
 import { useSEO } from '../../hooks/useSEO.js';
 import { UniversalPage } from '../../components/universal/UniversalPage.jsx';
+import { Boto } from '../../components/PedraSeca/atoms/Boto.jsx';
 import { MollaPa } from '../../components/PedraSeca/organismes/navegacio.jsx';
 import { UniversalCard } from '../../components/PedraSeca/organismes/UniversalCard.jsx';
 import { COPYRIGHT_SDP, COPYRIGHT_SDP_EDITORIAL, COPYRIGHT_VIQUIPEDIA, encapcalamentDeTargeta } from '../../components/universal/editorial.js';
@@ -27,11 +28,41 @@ import { netejaCreditVisibleCommons, resolDretsElementAmbImatge } from '../../ut
 const DRETS_MAPA_COMARCAL_BORRAS = 'Mapa: Joan M. Borràs (ebrenc) · CC BY-SA 2.5 · Wikimedia Commons';
 
 const TEXTOS_MAPA_COMARCAL_5L = Object.freeze({
-  ca: Object.freeze({ mapaAlt: 'Mapa comarcal', mapaLabel: 'Mapa', finestraNova: 'obri en una finestra nova' }),
-  es: Object.freeze({ mapaAlt: 'Mapa comarcal', mapaLabel: 'Mapa', finestraNova: 'abre en una ventana nueva' }),
-  en: Object.freeze({ mapaAlt: 'County map', mapaLabel: 'Map', finestraNova: 'opens in a new window' }),
-  eu: Object.freeze({ mapaAlt: 'Eskualdeko mapa', mapaLabel: 'Mapa', finestraNova: 'leiho berri batean irekitzen da' }),
-  gl: Object.freeze({ mapaAlt: 'Mapa comarcal', mapaLabel: 'Mapa', finestraNova: 'abre nunha xanela nova' }),
+  ca: Object.freeze({
+    mapaAlt: 'Mapa comarcal',
+    mapaLabel: 'Mapa',
+    finestraNova: 'obri en una finestra nova',
+    carregaMapa: 'Mostrar el mapa comarcal de Wikimedia Commons',
+    avisPrivacitat: 'Per respectar la teua privacitat (Legal §21), el navegador no es connecta a Wikimedia Commons fins que ho demanes.',
+  }),
+  es: Object.freeze({
+    mapaAlt: 'Mapa comarcal',
+    mapaLabel: 'Mapa',
+    finestraNova: 'abre en una ventana nueva',
+    carregaMapa: 'Mostrar el mapa comarcal de Wikimedia Commons',
+    avisPrivacitat: 'Por respeto a tu privacidad (Legal §21), el navegador no se conecta a Wikimedia Commons hasta que lo solicites.',
+  }),
+  en: Object.freeze({
+    mapaAlt: 'County map',
+    mapaLabel: 'Map',
+    finestraNova: 'opens in a new window',
+    carregaMapa: 'Load county map from Wikimedia Commons',
+    avisPrivacitat: 'To protect your privacy (Legal §21), your browser does not connect to Wikimedia Commons unless you request it.',
+  }),
+  eu: Object.freeze({
+    mapaAlt: 'Eskualdeko mapa',
+    mapaLabel: 'Mapa',
+    finestraNova: 'leiho berri batean irekitzen da',
+    carregaMapa: 'Erakutsi Wikimedia Commonseko eskualdeko mapa',
+    avisPrivacitat: 'Zure pribatutasuna zaintzeko (Lege §21), nabigatzailea ez da Wikimedia Commonsera konektatzen zuk eskatu arte.',
+  }),
+  gl: Object.freeze({
+    mapaAlt: 'Mapa comarcal',
+    mapaLabel: 'Mapa',
+    finestraNova: 'abre nunha xanela nova',
+    carregaMapa: 'Amosar o mapa comarcal de Wikimedia Commons',
+    avisPrivacitat: 'Para respectar a túa privacidade (Legal §21), o navegador non se conecta a Wikimedia Commons ata que o pidas.',
+  }),
 });
 
 function textosMapaComarcal(language = 'ca') {
@@ -114,8 +145,10 @@ export default function PaginaComarca() {
     ? entradetaDeComarca(comarca.nom, language)
     : tx.taxonomiaV26ComarcaNoTrobadaSub;
 
+  const [comarcaAmbMapaActiu, setComarcaAmbMapaActiu] = useState('');
+
   useSEO({
-    title: comarca ? `${titolComarca} (${comarca.nom}) · ${tx.taxonomiaV26XarxaPobles}` : tx.taxonomiaV26ComarcaNoTrobada,
+    title: comarca ? `${comarca.nom} · ${tx.taxonomiaV26XarxaPobles}` : tx.taxonomiaV26ComarcaNoTrobada,
     description: entradeta,
     index: Boolean(comarca && comarca.pobles.length > 0)
   });
@@ -155,6 +188,7 @@ export default function PaginaComarca() {
   const mapaComarcal = Object.hasOwn(MAPES_COMARCALS_COMMONS, comarca.slug)
     ? MAPES_COMARCALS_COMMONS[comarca.slug]
     : null;
+  const mapaActivat = Boolean(mapaComarcal && comarcaAmbMapaActiu === comarca.slug);
   const txMapa = textosMapaComarcal(language);
 
   return (
@@ -163,23 +197,33 @@ export default function PaginaComarca() {
       title={titolComarca}
       subtitle={subtitol}
       lead={entradeta}
-      heroImage={mapaComarcal?.src}
-      heroAlt={mapaComarcal ? `${comarca.nom} · ${txMapa.mapaAlt}` : undefined}
+      heroImage={mapaActivat ? mapaComarcal.src : undefined}
+      heroAlt={mapaActivat ? `${comarca.nom} · ${txMapa.mapaAlt}` : undefined}
       labels={pindolesComarca}
       showLogos={true}
-      copyright={mapaComarcal ? mapaComarcal.drets : COPYRIGHT_SDP_EDITORIAL}
+      copyright={mapaActivat ? mapaComarcal.drets : COPYRIGHT_SDP_EDITORIAL}
       {...dataFractal}
       llenguaDelContingut="ca"
     >
       <div className="content-wrapper">
         <MollaPa className="sdp-molla--panell" passos={passosMolla} />
         {mapaComarcal ? (
-          <p>
-            <a href={mapaComarcal.fontUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-              {`${comarca.nom} · ${txMapa.mapaLabel}: ${mapaComarcal.autor} · ${mapaComarcal.llicencia}`}
-              <span className="sdp-sr-only">{` (${txMapa.finestraNova})`}</span>
-            </a>
-          </p>
+          <div>
+            {!mapaActivat ? (
+              <p>
+                <Boto varietat="secundari" onClick={() => setComarcaAmbMapaActiu(comarca.slug)}>
+                  {txMapa.carregaMapa}
+                </Boto>{' '}
+                <span>{txMapa.avisPrivacitat}</span>
+              </p>
+            ) : null}
+            <p>
+              <a href={mapaComarcal.fontUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+                {`${comarca.nom} · ${txMapa.mapaLabel}: ${mapaComarcal.autor} · ${mapaComarcal.llicencia}`}
+                <span className="sdp-sr-only">{` (${txMapa.finestraNova})`}</span>
+              </a>
+            </p>
+          </div>
         ) : null}
 
         <section aria-labelledby="comarca-pobles-titol">

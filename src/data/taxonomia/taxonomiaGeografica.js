@@ -128,6 +128,7 @@ function trobaPoble(valor, towns = []) {
       || slugDelPoble(t.title) === clau
       || slugDelPoble(t.name) === clau
       || (Array.isArray(t.alies) && t.alies.some((a) => slugDelPoble(a) === clau))
+      || (Array.isArray(t.aliesRuta) && t.aliesRuta.some((a) => slugDelPoble(a) === clau))
     )
   ) || null;
 }

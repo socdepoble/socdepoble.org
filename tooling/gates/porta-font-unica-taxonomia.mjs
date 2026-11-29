@@ -466,9 +466,9 @@ export function main(argv = process.argv.slice(2)) {
 }
 if (esMain(import.meta.url)) {
   try {
-    if (!main().ok) process.exit(1);
+    if (!main().ok) process.exitCode = 1;
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
-    process.exit(1);
+    process.exitCode = 1;
   }
 }

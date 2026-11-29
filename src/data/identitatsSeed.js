@@ -164,7 +164,7 @@ export const ENTITATS_SEED = Object.freeze([Object.freeze({
   lema: 'Natura i Patrimoni',
   description: 'Grup de treball de l’Associació ecologista El Rentonar.',
   parent_organization_id: ENTITAT_PILOT_ID,
-  logo_url: '/assets/uploads/grup/el-rentonar/avatars/logo-rentonar-socdepoble-1600-c.webp',
+  logo_url: '',
   hero_url: '',
   presentacio_html: '',
   copyright: '',

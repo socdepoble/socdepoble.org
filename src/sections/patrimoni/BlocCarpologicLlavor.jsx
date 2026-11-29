@@ -52,14 +52,20 @@ export default function BlocCarpologicLlavor({ carpologia, nom = '', llengua = '
   const llicenciaSegura = fotoCrua ? urlHttpsSegura(fotoCrua.llicencia_url, 'creativecommons.org') : '';
   const commonsSegura = fotoCrua ? urlHttpsSegura(fotoCrua.url_pagina_commons, 'commons.wikimedia.org') : '';
   const fotoPrincipal = fotoCrua && imgSegura && llicenciaSegura && commonsSegura
-    ? {
-        ...fotoCrua,
-        autoria: netejaAutoriaExterna(fotoCrua.autoria),
-        llicencia: normalitzaLlicenciaImatge(fotoCrua.llicencia),
-        url_imatge: imgSegura,
-        llicencia_url: llicenciaSegura,
-        url_pagina_commons: commonsSegura,
-      }
+    ? (() => {
+        const llicenciaNorm = normalitzaLlicenciaImatge(fotoCrua.llicencia);
+        const llicenciaVisible = (llicenciaNorm === 'Domini públic' || /^public\s+domain$/i.test(llicenciaNorm))
+          ? (tx.dominiPublic || llicenciaNorm)
+          : llicenciaNorm;
+        return {
+          ...fotoCrua,
+          autoria: netejaAutoriaExterna(fotoCrua.autoria),
+          llicencia: llicenciaVisible,
+          url_imatge: imgSegura,
+          llicencia_url: llicenciaSegura,
+          url_pagina_commons: commonsSegura,
+        };
+      })()
     : null;
 
   const dimensions = [morf.llarg_mostrar, morf.ample_mostrar, morf.gruix_mostrar]

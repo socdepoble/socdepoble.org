@@ -38,7 +38,7 @@ export const TEXTOS_VISIBILITAT_NOTA = Object.freeze({
   /* F03-UI · Amb la capacitat de retirar, però en una vista que no la porta
      (el lector ConnexioDetall): on es fa, no «encara no». */
   motiuRetiraDesDelBloc: parellVisibilitat('motiu.retiraDesDelBloc', 'Des d’ací no es pot retirar: obri la nota a l’editor del teu Bloc de notes per a retirar-la del Mur. Ací només la pots actualitzar.'),
-  motiuRetiraDesDelBlocConnexio: parellVisibilitat('motiu.retiraDesDelBlocConnexio', 'Des d’este lector no es pot retirar: obri el contingut a l’editor del teu Bloc de notes per a retirar-lo del Mur. Ací només el pots actualitzar.'),
+  motiuRetiraDesDelBlocConnexio: parellVisibilitat('motiu.retiraDesDelBlocConnexio', 'Des d’este diàleg només el pots actualitzar. Si vols retirar la compartició del Mur, fes servir «Borrar» a la tira inferior d’este lector.'),
   /* Verificació R21 (P1) · Una publicació del Mur oberta al Bloc sense cap
      nota (PublicacioEditable, una nota en memòria): la retirada del port va
      per una nota (updateNote) i ací no n'hi ha cap. */
@@ -426,9 +426,10 @@ const PARELLS_NOTA = Object.freeze({
 const PRIVADA_CONNEXIO = parellVisibilitat('connexio.privada.accio', 'Deixar-lo privat');
 const PARELLS_CONNEXIO = Object.freeze({
   titol: parellVisibilitat('connexio.titol', 'Qui pot vore este contingut?'),
-  /* D4 (excepció del Mestre, 260930) · la connexió s'obri a l'editor: és una
-     còpia editable, però l'obra continua sent d'altri i es cita en compartir. */
-  descripcio: parellVisibilitat('connexio.descripcioCita', 'És contingut d’altri: a les teues notes el llegixes i el canvies de carpeta, i el pots editar com una còpia teua; compartir-lo el porta al teu Mur citant-ne l’origen i l’enllaç.'),
+  /* IDEA-455 (v1.2.29) · Al lector de guardats l'obra original no s'edita; es
+     llig, s'ordena per carpeta, se'n pot crear un esborrany propi citant la font
+     i es pot compartir al Mur citant-ne l'origen i l'enllaç. */
+  descripcio: parellVisibilitat('connexio.descripcioCita', 'És contingut d’altri: al teu lector el llegixes i el canvies de carpeta, o en pots crear un esborrany propi citant la font; compartir-lo el porta al teu Mur citant-ne l’origen i l’enllaç.'),
   llegenda: parellVisibilitat('connexio.llegenda', 'Visibilitat del contingut'),
   publica: Object.freeze({
     etiqueta: parellVisibilitat('connexio.publica.etiqueta', 'Compartit al teu Mur'),

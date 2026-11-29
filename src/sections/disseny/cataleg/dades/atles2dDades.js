@@ -94,7 +94,7 @@ export const ATLES = {
       },
       {
         "data": "2026-11-29",
-        "versio": "v1.2.29 (build 34)",
+        "versio": "v1.2.28 (build 31)",
         "dolors": ["DOL-28"]
       }
     ],
@@ -905,9 +905,9 @@ export const ATLES = {
         "severitat": "P1",
         "superficie": "/xat › accés (360×800)",
         "estat": "resolt",
-        "versio_o_kit": "v1.2.29 (build 34) · integrat des de R32.28 lot_01 i Mode Bancal unificat",
+        "versio_o_kit": "v1.2.28 (build 31) · integrat des de R32.28 lot_01 i Mode Bancal unificat",
         "evidencia": "_investigacio_ia_de_poble/261121_r32_28_gemini_senior_c2_iaia_i_assaig_placa_v2/evidencies/comparativa_subpixel_abans_vs_despres_5llengues.json; src/components/universal/ControlModeSenior.jsx; _investigacio_ia_de_poble/261128_onada_v1228_nocturna/gemini/marato_nocturna_v1229/evidencia_cdp_estudi_v1229_3340.json",
-        "nota": "Decisió C-2 tancada i verificada amb Chrome Headless CDP a la v1.2.29: el xip unificat del Mode Bancal es manté en 48 px en vista normal i 56 px en Sènior a 360 i 320 px sense tapar els botons d'accés."
+        "nota": "Decisió C-2 tancada i verificada amb Chrome Headless CDP sobre el candidat post-v1.2.28: el xip unificat del Mode Bancal es manté en 48 px en vista normal i 56 px en Sènior a 360 i 320 px sense tapar els botons d'accés."
       },
       {
         "id": "DOL-29",
@@ -2880,7 +2880,7 @@ export const ATLES = {
   ],
   "evolucio_positiva": {
     "data_estudi": "2026-11-29",
-    "versio_avaluada": "v1.2.29 (build 34)",
+    "versio_avaluada": "v1.2.28 (build 31)",
     "base_comparada": "v1.2.15–v1.2.17 (21-11-2026)",
     "sondes_cdp": 48,
     "rutes_avaluades": 12,
@@ -2898,13 +2898,13 @@ export const ATLES = {
     "evidencia_carpeta": "_investigacio_ia_de_poble/261128_onada_v1228_nocturna/gemini/marato_nocturna_v1229/",
     "idiomes": {
       "ca": {
-        "titol": "Evolució en positiu des de la fotografia inicial (v1.2.17 → v1.2.29)",
+        "titol": "Evolució en positiu des de la fotografia inicial (v1.2.17 → v1.2.28)",
         "resum": "El segon estudi empíric amb Chrome Headless CDP (48 sondes sobre 12 rutes reals en mòbil 360 px, zoom 200 % 640 px, reflux WCAG 1.4.10 a 320 px i escriptori 1280 px) i les 7 escoles autoritzades del Node 0 confirma quant ha avançat l’aplicació gràcies al diagnòstic de l’Atles 2D, sense quadres ni pictogrames d’alarma.",
         "metode": "48 sondes geomètriques reals sobre localhost:3340 (0 errors de consola, 0 pantalles prerender encallades i 0 px de desbordament d’arrel) contrastades amb 7 perfils simulats rurals al Node 0 (Pepica 78 anys, Joan 62, Marta d’El Rentonar 41, Rosa 44, Pau 21, Jordi 35 i Toni 49) i automatitzades a tooling/node0/cron-atles2d-usabilitat.mjs.",
         "titol_millores": "Millores positives ja aconseguides gràcies a l’Atles 2D",
-        "titol_reptes": "Noves observacions d’usabilitat registrades en la passada v1.2.29",
+        "titol_reptes": "Noves observacions d’usabilitat registrades en la passada del taller post-v1.2.28",
         "etiqueta_abans": "Fotografia inicial (21-11-2026)",
-        "etiqueta_ara": "Verificat en viu (v1.2.29)",
+        "etiqueta_ara": "Verificat al taller local (CDP · v1.2.28)",
         "etiqueta_ruta": "Superfície verificada",
         "enllac_detall": "Consultar el detall complet d’evolució a El poble virtual",
         "xifres": [
@@ -2964,7 +2964,7 @@ export const ATLES = {
           },
           {
             "id": "EVO-05",
-            "superficie": "/notes, /disseny",
+            "superficie": "/notes",
             "titol": "Espais de treball amb comptadors i configuració unificada (IDEA-452 · IDEA-454)",
             "abans": "Dos botons de configuració solapats obrien modals menuts desfasats i les carpetes no indicaven quants elements contenien.",
             "ara": "Comptadors visibles per carpeta, un sol accés d’ajustos integrat a la columna dreta i Font Única Taxonòmica reactiva compartida."
@@ -3013,13 +3013,13 @@ export const ATLES = {
         ]
       },
       "es": {
-        "titol": "Evolución en positivo desde la fotografía inicial (v1.2.17 → v1.2.29)",
+        "titol": "Evolución en positivo desde la fotografía inicial (v1.2.17 → v1.2.28)",
         "resum": "El segundo estudio empírico con Chrome Headless CDP (48 sondas sobre 12 rutas reales en móvil 360 px, zoom 200 % 640 px, reflujo WCAG 1.4.10 a 320 px y escritorio 1280 px) y las 7 escuelas autorizadas del Nodo 0 confirma cuánto ha avanzado la aplicación gracias al diagnóstico del Atlas 2D, sin cuadros ni pictogramas de alarma.",
         "metode": "48 sondas geométricas reales sobre localhost:3340 (0 errores de consola, 0 pantallas prerender atascadas y 0 px de desbordamiento de raíz) contrastadas con 7 perfiles simulados rurales en el Nodo 0 (Pepica 78 años, Joan 62, Marta de El Rentonar 41, Rosa 44, Pau 21, Jordi 35 y Toni 49) y automatizadas en tooling/node0/cron-atles2d-usabilitat.mjs.",
         "titol_millores": "Mejoras positivas ya conseguidas gracias al Atlas 2D",
-        "titol_reptes": "Nuevas observaciones de usabilidad registradas en la pasada v1.2.29",
+        "titol_reptes": "Nuevas observaciones de usabilidad registradas en la pasada de taller post-v1.2.28",
         "etiqueta_abans": "Fotografía inicial (21-11-2026)",
-        "etiqueta_ara": "Verificado en vivo (v1.2.29)",
+        "etiqueta_ara": "Verificado en taller local (CDP · v1.2.28)",
         "etiqueta_ruta": "Superficie verificada",
         "enllac_detall": "Consultar el detalle completo de evolución en El pueblo virtual",
         "xifres": [
@@ -3079,7 +3079,7 @@ export const ATLES = {
           },
           {
             "id": "EVO-05",
-            "superficie": "/notes, /disseny",
+            "superficie": "/notes",
             "titol": "Espacios de trabajo con contadores y configuración unificada (IDEA-452 · IDEA-454)",
             "abans": "Dos botones de configuración solapados abrían modales pequeños desfasados y las carpetas no indicaban cuántos elementos contenían.",
             "ara": "Contadores visibles por carpeta, un único acceso de ajustes integrado en la columna derecha y Fuente Única Taxonómica reactiva compartida."
@@ -3128,13 +3128,13 @@ export const ATLES = {
         ]
       },
       "en": {
-        "titol": "Positive evolution since the baseline snapshot (v1.2.17 → v1.2.29)",
+        "titol": "Positive evolution since the baseline snapshot (v1.2.17 → v1.2.28)",
         "resum": "The second empirical study using Chrome Headless CDP (48 probes across 12 live routes on 360 px mobile, 200% zoom at 640 px, WCAG 1.4.10 reflow at 320 px, and 1280 px desktop) plus all 7 authorized Node 0 schools confirms how far the app has progressed thanks to the 2D Atlas diagnosis—with zero alarm boxes or warning icons.",
         "metode": "48 live geometric probes against localhost:3340 (0 console errors, 0 stuck prerender shells, and 0 px root horizontal overflow) cross-checked with 7 rural simulated profiles on Node 0 (Pepica 78, Joan 62, Marta from El Rentonar 41, Rosa 44, Pau 21, Jordi 35, and Toni 49) and automated in tooling/node0/cron-atles2d-usabilitat.mjs.",
         "titol_millores": "Positive improvements already achieved thanks to the 2D Atlas",
-        "titol_reptes": "New usability observations recorded in the v1.2.29 pass",
+        "titol_reptes": "New usability observations recorded in the post-v1.2.28 workshop pass",
         "etiqueta_abans": "Initial baseline (2026-11-21)",
-        "etiqueta_ara": "Verified live (v1.2.29)",
+        "etiqueta_ara": "Verified in local workshop (CDP · v1.2.28)",
         "etiqueta_ruta": "Verified surface",
         "enllac_detall": "View full positive evolution details in The virtual village",
         "xifres": [
@@ -3194,7 +3194,7 @@ export const ATLES = {
           },
           {
             "id": "EVO-05",
-            "superficie": "/notes, /disseny",
+            "superficie": "/notes",
             "titol": "Workspace item counters and unified settings page (IDEA-452 · IDEA-454)",
             "abans": "Two overlapping configuration buttons opened cramped outdated modals and folders hid their item counts.",
             "ara": "Clear item counters per folder, a single settings view in the right column, and a shared reactive Single Taxonomy Source."
@@ -3243,13 +3243,13 @@ export const ATLES = {
         ]
       },
       "eu": {
-        "titol": "Bilakaera positiboa hasierako argazkitik (v1.2.17 → v1.2.29)",
+        "titol": "Bilakaera positiboa hasierako argazkitik (v1.2.17 → v1.2.28)",
         "resum": "Chrome Headless CDP bidezko bigarren azterlan enpirikoak (48 zunda 12 bide errealetan: 360 px mugikorrean, % 200eko zooma 640 px-ean, WCAG 1.4.10 birfluxua 320 px-ean eta 1280 px mahaigainean) eta 0 Nodoko 7 eskola baimenduek baieztatzen dute aplikazioak zenbat aurreratu duen 2D Atlasaren diagnostikoari esker, alarma-koadrorik eta ikurrik gabe.",
         "metode": "48 zunda geometriko erreal localhost:3340 gainean (0 kontsola-errore, 0 prerender pantaila blokeatu eta 0 px erroko gainezkatze) 0 Nodoko landa-inguruneko 7 profil simulaturekin kontrastatuta (Pepica 78 urte, Joan 62, El Rentonarreko Marta 41, Rosa 44, Pau 21, Jordi 35 eta Toni 49) eta tooling/node0/cron-atles2d-usabilitat.mjs scriptean automatizatuta.",
         "titol_millores": "2D Atlasari esker dagoeneko lortutako hobekuntza positiboak",
-        "titol_reptes": "v1.2.29 pasartean erregistratutako erabilgarritasun-ohar berriak",
+        "titol_reptes": "v1.2.28 ondoko tailer-pasartean erregistratutako erabilgarritasun-ohar berriak",
         "etiqueta_abans": "Hasierako argazkia (2026-11-21)",
-        "etiqueta_ara": "Zuzenean egiaztatua (v1.2.29)",
+        "etiqueta_ara": "Tailer lokalean egiaztatua (CDP · v1.2.28)",
         "etiqueta_ruta": "Egiaztatutako gainazala",
         "enllac_detall": "Ikusi bilakaera positiboaren xehetasun osoa Herri birtualean",
         "xifres": [
@@ -3309,7 +3309,7 @@ export const ATLES = {
           },
           {
             "id": "EVO-05",
-            "superficie": "/notes, /disseny",
+            "superficie": "/notes",
             "titol": "Lan-eremuak kontagailuekin eta ezarpen bateratuarekin (IDEA-452 · IDEA-454)",
             "abans": "Gainjarritako bi konfigurazio-botoik modal txiki zaharkituak irekitzen zituzten eta karpetek ez zuten elementu-kopurua erakusten.",
             "ara": "Karpetako kontagailu ikusgarriak, eskuineko zutabean integratutako ezarpen-orri bakarra eta Iturri Taxonomiko Bakarra partekatua."
@@ -3358,13 +3358,13 @@ export const ATLES = {
         ]
       },
       "gl": {
-        "titol": "Evolución en positivo dende a fotografía inicial (v1.2.17 → v1.2.29)",
+        "titol": "Evolución en positivo dende a fotografía inicial (v1.2.17 → v1.2.28)",
         "resum": "O segundo estudo empírico con Chrome Headless CDP (48 sondas sobre 12 rutas reais en móbil 360 px, zoom 200 % 640 px, refluxo WCAG 1.4.10 a 320 px e escritorio 1280 px) e as 7 escolas autorizadas do Nodo 0 confirma canto avanzou a aplicación grazas ao diagnóstico do Atlas 2D, sen cadros nin pictogramas de alarma.",
         "metode": "48 sondas xeométricas reais sobre localhost:3340 (0 erros de consola, 0 pantallas prerender bloqueadas e 0 px de desbordamento de raíz) contrastadas con 7 perfís simulados rurais no Nodo 0 (Pepica 78 anos, Joan 62, Marta de El Rentonar 41, Rosa 44, Pau 21, Jordi 35 e Toni 49) e automatizadas en tooling/node0/cron-atles2d-usabilitat.mjs.",
         "titol_millores": "Melloras positivas xa acadadas grazas ao Atlas 2D",
-        "titol_reptes": "Novas observacións de usabilidade rexistradas na pasada v1.2.29",
+        "titol_reptes": "Novas observacións de usabilidade rexistradas na pasada de obradoiro post-v1.2.28",
         "etiqueta_abans": "Fotografía inicial (21-11-2026)",
-        "etiqueta_ara": "Verificado en vivo (v1.2.29)",
+        "etiqueta_ara": "Verificado no obradoiro local (CDP · v1.2.28)",
         "etiqueta_ruta": "Superficie verificada",
         "enllac_detall": "Consultar o detalle completo de evolución en A aldea virtual",
         "xifres": [
@@ -3424,7 +3424,7 @@ export const ATLES = {
           },
           {
             "id": "EVO-05",
-            "superficie": "/notes, /disseny",
+            "superficie": "/notes",
             "titol": "Espazos de traballo con contadores e configuración unificada (IDEA-452 · IDEA-454)",
             "abans": "Dous botóns de configuración solapados abrían modais pequenos desfasados e os cartafoles non indicaban cantos elementos contiñan.",
             "ara": "Contadores visibles por cartafol, un único acceso de axustes integrado na columna dereita e Fonte Única Taxonómica reactiva compartida."

@@ -58,9 +58,16 @@ describe('Bloc G-N3 · IDEA-418 Fase 2 (34 espècies carpològiques) + IDEA-456 
       .filter((e) => e.fotos_llavor.length === 0)
       .map((e) => e.codi)
       .sort();
-    expect(pendents).toEqual(['L006', 'L019', 'L025', 'L031']);
+    expect(pendents).toEqual(['L006', 'L007', 'L019', 'L025', 'L031']);
     const ambFoto = Object.values(carpologiaDoc.especies).filter((e) => e.fotos_llavor.length > 0);
-    expect(ambFoto).toHaveLength(30);
+    expect(ambFoto).toHaveLength(29);
+    for (const esp of ambFoto) {
+      for (const foto of esp.fotos_llavor) {
+        if (/^public\s+domain$/i.test(foto.llicencia)) {
+          expect(foto.llicencia_url).toBe('https://creativecommons.org/publicdomain/mark/1.0/');
+        }
+      }
+    }
   });
 
   test('carregaCarpologiaLlavors34 resol per base d’amfitrió i rebutja identificadors malformats', async () => {
@@ -87,6 +94,7 @@ describe('Bloc G-N3 · IDEA-418 Fase 2 (34 espècies carpològiques) + IDEA-456 
       );
       expect(cFoto.querySelector('.sdp-taula-prosa table')).toBeTruthy();
       expect(cFoto.querySelector('img.sdp-carpologia-llavor__img')).toBeTruthy();
+      expect(cFoto.textContent).toContain(tx.dominiPublic);
       expect(cFoto.querySelector('.sdp-alerta')).toBeNull();
       expect(cFoto.textContent).not.toMatch(/(?:⚠|☠|🚨)/u);
       u1();

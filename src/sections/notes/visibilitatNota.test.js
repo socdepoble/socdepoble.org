@@ -107,13 +107,13 @@ test('D1 Opció A · sense capacitat no promet retirar del Mur', () => {
 
 /* D2 · T54 · el selector d'una connexió només es veu al lector del MAS, que la
    llig i la canvia de carpeta: les etiquetes es trien en connectar. */
-test('una connexió no diu que al MAS s’etiqueta: diu el que fa el lector', () => {
+test('una connexió no diu que al MAS s’etiqueta ni que l’obra original s’edite: diu el que fa el lector', () => {
   const { descripcio } = textosDeNota({ connexio: true });
   expect(descripcio).not.toMatch(/etiquet/);
   expect(descripcio).toContain('el llegixes i el canvies de carpeta');
   expect(descripcio).toContain('citant-ne l’origen');
-  /* D4 (excepció del Mestre, 260930) · la connexió és una còpia editable. */
-  expect(descripcio).toContain('el pots editar');
+  expect(descripcio).toContain('crear un esborrany propi citant la font');
+  expect(descripcio).not.toContain('el pots editar');
 });
 
 /* D4 · Els drets reservats de l'original s'avisen al selector, i res més canvia. */
@@ -272,7 +272,7 @@ test('F03-UI · amb la capacitat de retirar, els textos ho prometen i cap no diu
   /* L'editor que retira no bloqueja «privada»; el lector que no la porta diu on es fa, no «encara no». */
   expect(bloqueigDeNota({ publicada: true, retirada: 'aci' })).toBeNull();
   expect(bloqueigDeNota({ publicada: true, connexio: true, retirada: 'bloc' })).toEqual({
-    opcio: 'privada', motiu: 'Des d’este lector no es pot retirar: obri el contingut a l’editor del teu Bloc de notes per a retirar-lo del Mur. Ací només el pots actualitzar.'
+    opcio: 'privada', motiu: 'Des d’este diàleg només el pots actualitzar. Si vols retirar la compartició del Mur, fes servir «Borrar» a la tira inferior d’este lector.'
   });
   expect(bloqueigDeNota({ publicada: true, retirada: 'bloc' }).motiu).toMatch(/^Des d’ací no es pot retirar: obri la nota a l’editor del teu Bloc de notes/);
   /* Verificació R21 (P1) · Una publicació oberta sense nota (PublicacioEditable): ni «encara no té contracte» ni cap promesa de retirar-la d'ací. */

@@ -96,9 +96,8 @@ describe('IDEA-457 · Atribució 1:1 d’autor, llicència, Nano Banana i Node 0
     });
     expect(nano.copyright).toBe(COPYRIGHT_SDP);
 
-    expect(propsDePaginaDeText(PAGE_COPY['node-zero'], 'node-zero').copyright).toBe(
-      `Foto: Javi Llinares · ${COPYRIGHT_SDP_EDITORIAL} · Node 0`
-    );
+    // mac_mini_m4_1787721966622.jpg conté manifest C2PA de Google Generative AI (SynthID) -> COPYRIGHT_SDP (IA)
+    expect(propsDePaginaDeText(PAGE_COPY['node-zero'], 'node-zero').copyright).toBe(COPYRIGHT_SDP);
     expect(propsDePaginaDeText(PAGE_COPY.notes_shared, 'notes_shared').copyright).toBe(COPYRIGHT_SDP_EDITORIAL);
     expect(propsDePaginaDeText(PAGE_COPY.herbari, 'herbari').copyright).toBe(COPYRIGHT_SDP);
 
@@ -108,20 +107,45 @@ describe('IDEA-457 · Atribució 1:1 d’autor, llicència, Nano Banana i Node 0
         author_name: 'Javi Llinares',
         image_url: '/assets/uploads/brain/mac_mini_m4_1787721966622.jpg',
       })
-    ).toBe('Foto: Javi Llinares · CC BY-NC-SA 4.0 Sóc de Poble');
+    ).toBe(COPYRIGHT_SDP);
+
+    // Recreació del Node 0 derivada d'una font CC BY-SA conserva autor i llicència
+    const node0Derivat = resolPortadaBotanicaColor({
+      lamina: {
+        variants: [{
+          src: '/assets/patrimoni/lamines-node0/derivada.webp',
+          autor: 'Joanbanjo',
+          llicencia: 'CC BY-SA 4.0',
+          tipusImatge: 'recreacio-auditada',
+        }],
+      },
+    });
+    expect(node0Derivat.copyright).toBe('Recreació Node 0 a partir de: Joanbanjo · CC BY-SA 4.0');
   });
 
-  it('neteja el boilerplate anglés de Wikimedia Commons sense inventar noms', () => {
+  it('neteja el boilerplate anglés, entitats HTML i placeholders de Wikimedia Commons sense inventar noms', () => {
     expect(
       netejaAutoriaExterna('No machine-readable author provided. SalvadorMartinez assumed (based on copyright claims).')
     ).toBe('SalvadorMartinez');
+    expect(
+      netejaAutoriaExterna('No machine-readable author provided. Victor M. Vicente Selvas assumed (based on copyright claims).')
+    ).toBe('Victor M. Vicente Selvas');
+    expect(netejaAutoriaExterna('Forest &amp; Kim Starr')).toBe('Forest & Kim Starr');
+    expect(netejaAutoriaExterna('no rights reserved')).toBe('');
+    expect(
+      formataCreditImatge({
+        autor: 'no rights reserved',
+        llicencia: 'CC0',
+        urlOrigen: 'https://commons.wikimedia.org/wiki/File:Myrtus.jpg',
+      })
+    ).toBe('Foto: CC0 1.0 · Wikimedia Commons');
     expect(
       netejaCreditVisibleCommons(
         'Text: Viquipèdia CC BY-SA 4.0 · Foto: No machine-readable author provided. Joseaperez assumed (based on copyright claims). (Public domain)'
       )
     ).toBe('Text: Viquipèdia CC BY-SA 4.0 · Foto: Joseaperez (atribuït a Commons) (Domini públic)');
-    expect(formataCreditImatge({ autor: 'Joan M. Borràs (ebrenc)', llicencia: 'CC BY-SA 3.0', urlOrigen: 'https://commons.wikimedia.org/wiki/File:Map.svg' }))
-      .toBe('Foto: Joan M. Borràs (ebrenc) · CC BY-SA 3.0 · Wikimedia Commons');
+    expect(formataCreditImatge({ autor: 'Joan M. Borràs (ebrenc)', llicencia: 'CC BY-SA 2.5', urlOrigen: 'https://commons.wikimedia.org/wiki/File:Map.svg' }))
+      .toBe('Foto: Joan M. Borràs (ebrenc) · CC BY-SA 2.5 · Wikimedia Commons');
   });
 
   it('GaleriaBotanicaPedraSeca i creditDeCommons (Benimassot/Tibi) netegen boilerplate Commons al peu i a Multimèdia', async () => {
@@ -146,26 +170,37 @@ describe('IDEA-457 · Atribució 1:1 d’autor, llicència, Nano Banana i Node 0
     }
 
     const benimassotMedia = MEDIA_ITEMS.find((m) => m.id === 'town-benimassot');
-    expect(benimassotMedia?.autor).toBe('SalvadorMartinez');
-    expect(benimassotMedia?.copyright).toBe('Domini públic');
+    expect(
+      formataCreditImatge({
+        autor: benimassotMedia?.autor,
+        llicencia: benimassotMedia?.copyright,
+        urlOrigen: benimassotMedia?.creditCommons?.fontUrl,
+      })
+    ).toBe('Foto: SalvadorMartinez · Domini públic · Wikimedia Commons');
     for (const m of MEDIA_ITEMS) {
-      expect(String(m.autor || ''), m.id).not.toMatch(/No machine-readable author provided/i);
-      expect(String(m.copyright || ''), m.id).not.toBe('Public domain');
+      const creditVisible = formataCreditImatge({
+        autor: m.autor || m.source || '',
+        llicencia: m.copyright || '',
+        urlOrigen: m.creditCommons?.fontUrl || m.src || '',
+        src: m.src || '',
+      });
+      expect(creditVisible, m.id).not.toMatch(/No machine-readable author provided/i);
+      expect(creditVisible, m.id).not.toContain('Public domain');
     }
   });
 
   it('opera en fail-closed contra fals Nano Banana en fotos reals, pujades de veïns, Mac mini .webp/WP i valida URLs D3 i temps O(N)', () => {
-    // 1. Mac mini en .webp, amb domini amfitrió WP o fragment #sdp-crop=
+    // 1. Mac mini .webp (imatge C2PA d'IA) amb domini amfitrió WP o fragment #sdp-crop= conserva COPYRIGHT_SDP
     expect(
       resolDretsElementAmbImatge({
         id: 'mac-mini-m4',
         author_name: 'Javi Llinares',
         images: ['https://gentdelatorre.net/wp-content/plugins/sdp/assets/uploads/brain/mac_mini_m4_1787721966622.webp#sdp-crop=1'],
       })
-    ).toBe('Foto: Javi Llinares · CC BY-NC-SA 4.0 Sóc de Poble');
+    ).toBe(COPYRIGHT_SDP);
     expect(
       propsDePaginaDeText({ title: 'Node 0', image: '/assets/uploads/brain/mac_mini_m4_1787721966622.webp' }, 'node-zero').copyright
-    ).toBe(`Foto: Javi Llinares · ${COPYRIGHT_SDP_EDITORIAL} · Node 0`);
+    ).toBe(COPYRIGHT_SDP);
 
     // 2. Fotos reals de veïns, bucket públic, events i fotos del paquet mai cauen en Nano Banana
     for (const srcFoto of [

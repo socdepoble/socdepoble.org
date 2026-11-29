@@ -33,7 +33,12 @@ import { llicenciaDeLActor } from '../../components/universal/drets/herencia.js'
 import { LLICENCIA_PER_DEFECTE } from '../../components/universal/drets/llicencies.js';
 import { useCoreContent } from '../../app/contexts/CoreContentContext.jsx';
 import { categoriesBase, etiquetesBase } from '../../data/personalitzacio.js';
-import { mareVivaDeLEtiqueta, useFontUnicaTaxonomia } from '../../data/taxonomia/fontUnicaTaxonomia.js';
+import {
+  clauCanonicaEtiquetaSistema,
+  mareCanonicaDeCategoria,
+  mareVivaDeLEtiqueta,
+  useFontUnicaTaxonomia,
+} from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import PanellCategoritzacioNotes from './PanellCategoritzacioNotes.jsx';
 import { CLAUS_BLOC, carpetaDeDesa, esModeDesa, escriuDesa, paramsDeLaNota } from './modeDesa.js';
 import { SnippetCurador } from './SnippetCurador.jsx';
@@ -186,10 +191,20 @@ const toWorkspaceNote = (note, noteFolders) => {
     categoryIds: [
       carpeta,
       ...(tambeAlMur ? [carpetaMur] : []),
-      ...(note.categories || []).map(c => `cat_${c}`),
+      ...(note.categories || []).flatMap((c) => {
+        const mareCanonica = mareCanonicaDeCategoria(c);
+        return mareCanonica && mareCanonica !== c ? [`cat_${c}`, `cat_${mareCanonica}`] : [`cat_${c}`];
+      }),
       ...(note.tags || []).flatMap((tag) => {
-        const mare = mareVivaDeLEtiqueta(tag);
-        return mare ? [`tag_${tag}`, `cat_tag_${tag}`, `cat_${mare}`] : [`tag_${tag}`];
+        const clauCanonica = clauCanonicaEtiquetaSistema(tag);
+        const mare = mareVivaDeLEtiqueta(clauCanonica || tag);
+        const ids = [`tag_${tag}`];
+        if (clauCanonica && clauCanonica !== tag) ids.push(`tag_${clauCanonica}`);
+        if (mare) {
+          ids.push(`cat_tag_${clauCanonica || tag}`);
+          ids.push(`cat_${mare}`);
+        }
+        return ids;
       }),
     ],
     kind: connexio ? 'connexio' : 'note',
@@ -318,10 +333,12 @@ const renderDetall = ({ item }) => {
    publica. Cap cos que buidar ni que confondre amb el text de la persona. */
 function entradaDeNotaNova(categoriaId, categoria) {
   if (categoria?.groupId === 'categories') {
-    if (categoria.mareLabel) return { categories: [categoria.mareLabel], tags: [categoria.label] };
-    return { categories: [categoria.label] };
+    const etiquetaDesar = categoria.clauCanonica || categoria.label;
+    const mareDesar = categoria.mareCanonica || categoria.mareLabel;
+    if (mareDesar) return { categories: [mareDesar], tags: [etiquetaDesar] };
+    return { categories: [categoria.nomCanonic || categoria.label] };
   }
-  if (categoria?.groupId === 'tags') return { tags: [categoria.label] };
+  if (categoria?.groupId === 'tags') return { tags: [categoria.clauCanonica || categoria.label] };
   if (categoriaId != null && categoriaId !== ALL_CATEGORY_ID) return { folderId: categoriaId };
   return {};
 }
@@ -329,9 +346,20 @@ function entradaDeNotaNova(categoriaId, categoria) {
 /* El grup d'una entrada de la navegació: categoria, etiqueta o (null) carpeta. */
 function grupDe(id, categories, etiquetes) {
   const categoria = categories.find((opcio) => opcio.id === id);
-  if (categoria) return { groupId: 'categories', label: categoria.label, mareLabel: categoria.mareLabel || null };
+  if (categoria) {
+    return {
+      groupId: 'categories',
+      label: categoria.label,
+      nomCanonic: categoria.nomCanonic || null,
+      clauCanonica: categoria.clauCanonica || null,
+      mareLabel: categoria.mareLabel || null,
+      mareCanonica: categoria.mareCanonica || null,
+    };
+  }
   const etiqueta = etiquetes.find((opcio) => opcio.id === id);
-  return etiqueta ? { groupId: 'tags', label: etiqueta.label } : null;
+  return etiqueta
+    ? { groupId: 'tags', label: etiqueta.label, clauCanonica: etiqueta.clauCanonica || null }
+    : null;
 }
 
 function NotesSectionBase() {
@@ -496,27 +524,32 @@ function NotesSectionBase() {
     const opcions = [];
     const maresVistes = new Set();
     for (const mare of fontTaxonomia.categoriesMare) {
-      const idMare = `cat_${mare.nom}`;
+      const nomCanonicMare = mare.nomCanonic || mare.nom;
+      const idMare = `cat_${nomCanonicMare}`;
       maresVistes.add(mare.nom);
+      maresVistes.add(nomCanonicMare);
       opcions.push({
         id: idMare,
         label: mare.nom,
+        nomCanonic: nomCanonicMare,
         icon: mare.icon,
         parentId: null,
         expandOnSelect: true,
       });
       for (const filla of fontTaxonomia.etiquetesSistema) {
-        if (filla.mare !== mare.nom) continue;
+        if ((filla.mareId && mare.id ? filla.mareId !== mare.id : filla.mare !== nomCanonicMare)) continue;
         opcions.push({
-          id: `cat_tag_${filla.label}`,
+          id: `cat_tag_${filla.clau}`,
           label: filla.label,
+          clauCanonica: filla.clau,
           parentId: idMare,
           mareLabel: mare.nom,
+          mareCanonica: nomCanonicMare,
         });
       }
     }
     const altres = fontTaxonomia.totesCategories
-      .filter((c) => !maresVistes.has(c))
+      .filter((c) => !maresVistes.has(c) && !maresVistes.has(mareCanonicaDeCategoria(c)))
       .sort((a, b) => a.localeCompare(b, 'ca'));
     for (const c of altres) {
       opcions.push({ id: `cat_${c}`, label: c, parentId: null });
@@ -528,7 +561,14 @@ function NotesSectionBase() {
     () => fontTaxonomia.totesEtiquetes
       .slice()
       .sort((a, b) => a.localeCompare(b, 'ca'))
-      .map((etiqueta) => ({ id: `tag_${etiqueta}`, label: etiqueta })),
+      .map((etiqueta) => {
+        const clauCanonica = clauCanonicaEtiquetaSistema(etiqueta);
+        return {
+          id: `tag_${clauCanonica || etiqueta}`,
+          label: etiqueta,
+          ...(clauCanonica ? { clauCanonica } : {}),
+        };
+      }),
     [fontTaxonomia.totesEtiquetes]
   );
 

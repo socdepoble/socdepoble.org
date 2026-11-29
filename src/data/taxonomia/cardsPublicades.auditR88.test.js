@@ -17,8 +17,8 @@ const invalid=cards.flatMap(card=>(card.labels||[]).filter(l=>!structural.has(l.
 const payload={v:1,categories:mothers,etiquetes:[...active],pagines:{fediversity:{labels:[{text:mothers[0],className:'sdp-badge-category'}]}}};
 const inventory={mothers,activeTags:ETIQUETES_DOCTORAL_SKOS_49,activeCount:active.size,totalSKOS:FACETA_4_ETIQUETES_SKOS.length,systemCards:cards.length,invalidPublicLabels:invalid,adminErrors:validaTaxonomia(payload),missingRoundtripCategories:mothers.filter(c=>!categoriesBase(payload).includes(c)),seedCategoryIds:seeds.map(x=>({id:x.id,categoryId:x.categoria_tematica_id,valid:ids.has(x.categoria_tematica_id)}))};
 
-test('AUDIT R88 · exactament49 etiquetes actives canòniques i cap id/slugs duplicats',()=>{
- expect(ETIQUETES_DOCTORAL_SKOS_49).toHaveLength(49);
+test('AUDIT R88 + IDEA-455 · exactament 48 etiquetes actives canòniques (retirada «Ajuntament de La Torre») i cap id/slugs duplicats',()=>{
+ expect(ETIQUETES_DOCTORAL_SKOS_49).toHaveLength(48);
  expect(new Set(FACETA_4_ETIQUETES_SKOS.map(t=>t.id)).size).toBe(FACETA_4_ETIQUETES_SKOS.length);
  expect(new Set(FACETA_4_ETIQUETES_SKOS.map(t=>t.slug)).size).toBe(FACETA_4_ETIQUETES_SKOS.length);
 });

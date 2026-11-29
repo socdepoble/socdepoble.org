@@ -52,59 +52,35 @@ const munta = (rutaInicial) => render(
       <Route path="/page/herbari" element={<Herbari />} />
       <Route path="/page/banc-de-llavors/:itemSlug" element={<Banc />} />
       <Route path="/page/banc-de-llavors" element={<Banc />} />
+      <Route path="/page/calendari-agricola" element={<Path />} />
+      <Route path="/page/pou-de-la-neu" element={<Path />} />
     </Routes>
   </MemoryRouter>
 );
 const fitxesDeLaLlista = () => document.querySelectorAll('#app-grid-list .sdp-gestor-fitxa');
 
-describe('Espai de Treball únic de l’Herbari', () => {
-  test('/page/herbari obri el Llibre de l’Herbari (117) dins de l’Espai, amb la Base Universal de 147 fitxes d’espècie', async () => {
+describe('Espais de Treball autònoms de l’Herbari i del Banc de Llavors (IDEA-456)', () => {
+  test('/page/herbari obri directament les 117 espècies de l’Herbari sense barra superior de pestanyes', async () => {
     munta('/page/herbari');
-    const pestanyes = screen.getAllByRole('tab');
-    expect(pestanyes).toHaveLength(4);
-    expect(pestanyes[0].getAttribute('aria-selected')).toBe('true');
-    expect(pestanyes[0].textContent).toContain('Herbari de La Torre (117 fitxes)');
-    expect(screen.getByText(/147 fitxes d’espècie: 117 fitxes de l’Herbari i 34 espècies del Banc de Llavors \(4 compartides\)/)).toBeTruthy();
+    expect(screen.queryByRole('tablist')).toBeNull();
     await screen.findByRole('button', { name: /^Olivera/ }, { timeout: 5000 });
     expect(fitxesDeLaLlista()).toHaveLength(117);
   });
 
-  test('/page/banc-de-llavors continua obrint el Llibre del Banc (128), i la pestanya de l’Herbari porta al seu camí', async () => {
+  test('/page/banc-de-llavors obri directament les 128 varietats del Banc sense barra superior de pestanyes', async () => {
     munta('/page/banc-de-llavors');
-    const pestanyes = screen.getAllByRole('tab');
-    expect(pestanyes[1].getAttribute('aria-selected')).toBe('true');
-    expect(fitxesDeLaLlista()).toHaveLength(128);
-    fireEvent.click(pestanyes[0]);
-    expect(screen.getByTestId('path').textContent).toBe('/page/herbari');
-    await screen.findByRole('button', { name: /^Olivera/ }, { timeout: 5000 });
-    // El focus segueix la persona fins a la pestanya del llibre nou.
-    expect(document.activeElement?.getAttribute('role')).toBe('tab');
-    expect(document.activeElement?.textContent).toContain('Herbari de La Torre');
-    fireEvent.click(screen.getAllByRole('tab')[1]);
-    expect(screen.getByTestId('path').textContent).toBe('/page/banc-de-llavors');
+    expect(screen.queryByRole('tablist')).toBeNull();
     expect(fitxesDeLaLlista()).toHaveLength(128);
   });
 
-  test('el Calendari des de l’Herbari porta al camí del Banc amb ?llibre=calendari', async () => {
-    munta('/page/herbari');
-    fireEvent.click(screen.getAllByRole('tab')[2]);
-    expect(screen.getByTestId('path').textContent).toBe('/page/banc-de-llavors?llibre=calendari');
-    expect(screen.getAllByRole('tab')[2].getAttribute('aria-selected')).toBe('true');
+  test('?llibre=calendari redirigix de forma neta a /page/calendari-agricola', () => {
+    munta('/page/banc-de-llavors?llibre=calendari');
+    expect(screen.getByTestId('path').textContent).toBe('/page/calendari-agricola');
   });
 
-  /* Gauntlet v1.2.28 · Dins del camí del Banc, ?llibre= seguix el llibre obert (replace): la URL no es queda en
-     ?llibre=calendari mentre es veu el Banc, ni en el Banc mentre es veu el Calendari. */
-  test('dins del camí del Banc, ?llibre= seguix el llibre obert (Calendari → Banc → Pou de la Neu)', async () => {
-    munta('/page/herbari');
-    fireEvent.click(screen.getAllByRole('tab')[2]);
-    expect(screen.getByTestId('path').textContent).toBe('/page/banc-de-llavors?llibre=calendari');
-    fireEvent.click(screen.getAllByRole('tab')[1]);
-    expect(screen.getByTestId('path').textContent).toBe('/page/banc-de-llavors');
-    expect(screen.getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true');
-    expect(fitxesDeLaLlista()).toHaveLength(128);
-    fireEvent.click(screen.getAllByRole('tab')[3]);
-    expect(screen.getByTestId('path').textContent).toBe('/page/banc-de-llavors?llibre=anatomia');
-    expect(screen.getAllByRole('tab')[3].getAttribute('aria-selected')).toBe('true');
+  test('?llibre=anatomia redirigix de forma neta a /page/pou-de-la-neu', () => {
+    munta('/page/banc-de-llavors?llibre=anatomia');
+    expect(screen.getByTestId('path').textContent).toBe('/page/pou-de-la-neu');
   });
 
   test('l’olivera de l’Herbari enllaça les seues 3 varietats del Banc, i cada varietat torna a la fitxa de l’Herbari', async () => {

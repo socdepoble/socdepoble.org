@@ -17,12 +17,11 @@
  *   5. Ofereix «Crear esborrany propi citant la font» només quan ni l'origen desat
  *      ni l'obra resolta en viu tenen els drets reservats (`©`).
  */
-import { useContext, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { BookOpen, Check, FilePlus2, Tag } from 'lucide-react';
 import { adoptaFullDiferit } from '../../config/fullDiferit.js';
 import cssLectorRss from '../../css/diferit-lector-connexio-rss.css?inline';
-import { UIContext } from '../../app/contexts/objectesDeContext.js';
-import { useUIActions } from '../../app/contexts/UIContext';
+import * as uiContextMod from '../../app/contexts/UIContext';
 import { Boto, Camp, CampText } from '../../components/PedraSeca/index.js';
 import { esConnexio, teDretsReservats } from '../../data/origenNota.js';
 import { categoriesBase, etiquetesBase } from '../../data/personalitzacio.js';
@@ -64,6 +63,8 @@ const TEXTOS_LECTOR_5L = Object.freeze({
     jaGuardadaAjuda: 'Pots obrir directament la teua fitxa de lectura sense crear un marcador duplicat.',
     jaGuardadaBoto: 'Obrir al lector de guardats',
     vistaRapidaResum: 'Llegir ara en vista lector (sense eixir de Connectar)',
+    anotacionsPropiesTitol: 'Les teues anotacions',
+    anotacionsPropiesAjuda: 'Notes privades que havies escrit en esta connexió (només visibles per a tu).',
   }),
   es: Object.freeze({
     insigniaViu: 'Lectura guardada · Sincronizada con el original',
@@ -88,6 +89,8 @@ const TEXTOS_LECTOR_5L = Object.freeze({
     jaGuardadaAjuda: 'Puedes abrir directamente tu ficha de lectura sin crear un marcador duplicado.',
     jaGuardadaBoto: 'Abrir en el lector de guardados',
     vistaRapidaResum: 'Leer ahora en vista lector (sin salir de Conectar)',
+    anotacionsPropiesTitol: 'Tus anotaciones',
+    anotacionsPropiesAjuda: 'Notas privadas que habías escrito en esta conexión (solo visibles para ti).',
   }),
   en: Object.freeze({
     insigniaViu: 'Saved reading · Synced with original',
@@ -112,6 +115,8 @@ const TEXTOS_LECTOR_5L = Object.freeze({
     jaGuardadaAjuda: 'You can open your saved reading entry directly without creating a duplicate bookmark.',
     jaGuardadaBoto: 'Open in saved reader',
     vistaRapidaResum: 'Read now in clean reader view (staying in Connect)',
+    anotacionsPropiesTitol: 'Your personal notes',
+    anotacionsPropiesAjuda: 'Private notes you previously wrote on this saved entry (visible only to you).',
   }),
   eu: Object.freeze({
     insigniaViu: 'Gordetako irakurketa · Jatorrizkoarekin sinkronizatua',
@@ -136,6 +141,8 @@ const TEXTOS_LECTOR_5L = Object.freeze({
     jaGuardadaAjuda: 'Zure irakurketa-fitxa zuzenean ireki dezakezu bikoizturik sortu gabe.',
     jaGuardadaBoto: 'Ireki gordetakoen irakurgailuan',
     vistaRapidaResum: 'Irakurri orain irakurgailu ikuspegian (Konektatu utzi gabe)',
+    anotacionsPropiesTitol: 'Zure oharrak',
+    anotacionsPropiesAjuda: 'Lotura honetan aurrez idatzitako ohar pribatuak (zuk bakarrik ikus ditzakezu).',
   }),
   gl: Object.freeze({
     insigniaViu: 'Lectura gardada · Sincronizada co orixinal',
@@ -160,6 +167,8 @@ const TEXTOS_LECTOR_5L = Object.freeze({
     jaGuardadaAjuda: 'Podes abrir directamente a túa ficha de lectura sen crear un marcador duplicado.',
     jaGuardadaBoto: 'Abrir no lector de gardados',
     vistaRapidaResum: 'Ler agora en vista lector (sen saír de Conectar)',
+    anotacionsPropiesTitol: 'As túas anotacións',
+    anotacionsPropiesAjuda: 'Notas privadas que escribiras nesta conexión (só visibles para ti).',
   }),
 });
 
@@ -247,6 +256,51 @@ const ambValorUnic = (llista, valor) => {
   return !net || llista.includes(net) ? llista : [...llista, net];
 };
 
+function idiomaDesDAjuda(uiActions) {
+  if (uiActions?.language) return uiActions.language;
+  const t = uiActions?.t;
+  if (typeof t === 'function') {
+    const mostra = t('editorial.pobleNoIndicat', 'Poble no indicat');
+    if (mostra === 'Pueblo no indicado') return 'es';
+    if (mostra === 'Town not stated') return 'en';
+    if (mostra === 'Herria adierazi gabe') return 'eu';
+    if (mostra === 'Pobo non indicado') return 'gl';
+  }
+  return 'ca';
+}
+
+const useAccionsUIOpcional = 'useUIActionsOpcional' in uiContextMod
+  ? uiContextMod.useUIActionsOpcional
+  : uiContextMod.useUIActions;
+
+function useLlenguaLectorOpcional() {
+  const uiActions = useAccionsUIOpcional();
+  return idiomaDesDAjuda(uiActions);
+}
+
+export function BlocAnotacionsPropiesConnexio({ titolPersonalitzat = '', children }) {
+  const language = useLlenguaLectorOpcional();
+  const tx = textosLectorRss5L(language);
+  if (!titolPersonalitzat && !children) return null;
+  return (
+    <section
+      ref={adoptaEstilsLectorRss}
+      className="sdp-lector-rss sdp-lector-rss__anotacions"
+      aria-label={tx.anotacionsPropiesTitol}
+      data-sdp-privat="true"
+      translate="no"
+      data-sdp-no-locutar="true"
+    >
+      <p className="sdp-lector-rss__subtitol">{tx.anotacionsPropiesTitol}</p>
+      <p className="sdp-lector-rss__ajuda">{tx.anotacionsPropiesAjuda}</p>
+      {titolPersonalitzat ? (
+        <p className="sdp-lector-rss__titol-propi"><strong>{titolPersonalitzat}</strong></p>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
 export function PanellLectorConnexioRss({
   nota,
   enViu = false,
@@ -262,9 +316,7 @@ export function PanellLectorConnexioRss({
   canCreate = false,
   onNavegaNota = null,
 }) {
-  const uiActions = useUIActions?.() || null;
-  const uiState = useContext(UIContext);
-  const language = uiActions?.language || uiState?.language || 'ca';
+  const language = useLlenguaLectorOpcional();
   const tx = textosLectorRss5L(language);
   const id = useId();
   const origen = nota?.origen || {};

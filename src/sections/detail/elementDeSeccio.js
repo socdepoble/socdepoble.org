@@ -97,6 +97,7 @@ export function trobaElement(section, itemId) {
   const directe = section.items.find((item) => item?.id != null && String(item.id) === clau)
     || section.items.find((item) => item?.slug != null && String(item.slug) === clau)
     || section.items.find((item) => Array.isArray(item?.alies) && item.alies.some((a) => String(a) === clau))
+    || section.items.find((item) => Array.isArray(item?.aliesRuta) && item.aliesRuta.some((a) => String(a) === clau))
     || (clau === 'aplec-pel-territori-2023'
       ? section.items.find((item) => String(item?.id) === 'aplec-2023')
       : null);

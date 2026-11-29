@@ -10091,10 +10091,15 @@ details[open] summary.accordion-header svg:last-child {
     border-radius: var(--sdp-radi-g);
     text-align: start;
   }
-  /* Onada R28 + v1.2.29 (WCAG 1.4.10 320px) · Trencament segur d'URLs i identificadors
-     llargs dins de la prosa de TextSection (.cms-preview, .content-wrapper i les
-     cròniques de /versions) a 320px-393px sense tocar base.css ni encongir taules. */
-  :where(.cms-preview, .content-wrapper, [data-testid="croniques-fites-261104"]) :where(a, code) {
+  /* Onada R28 · Trencament segur d'URLs i identificadors llargs dins de la prosa
+     de TextSection (.cms-preview i .content-wrapper) a 360px-393px sense tocar
+     base.css (prosaRutesLlargues.capes.test.js) ni encongir les taules amb scroll. */
+  :where(.cms-preview, .content-wrapper) :where(a, code) {
+    overflow-wrap: break-word;
+  }
+
+  /* v1.2.29 (WCAG 1.4.10 320px) · Trencament segur d'identificadors com acct:socdepoble@socdepoble.org a /versions. */
+  [data-testid="croniques-fites-261104"] :where(a, code) {
     overflow-wrap: break-word;
   }
 

@@ -648,6 +648,7 @@ describe('Gauntlet R9 · G1-03, G1-04 i G1-05 · la secció d’IA i el Node 0 d
       'porta:conformitat-federacio', 'porta:economia-arrencada', 'porta:imatges-enquadrament', // Codex R32.11, 18-11-2026
       'porta:egress', // Codex R32.13, 19-11-2026: preflight de Hosting, posterior al rebut històric
       'porta:duplicats', // v1.2.23 · L4-09 (ordre del Mestre 261123): duplicats de public/assets enfilats a la cadena
+      'porta:taxonomia-unica', // v1.2.29 · IDEA-455: porta AST de font única taxonòmica posterior al tall 14-11
       ...(teSenseIa ? ['porta:sense-ia'] : []) // v1.2.24 · Codex R32.74: tractor zero dependència IA posterior al tall 14-11
     ];
     const ambMutacions = seleccionaPassos({ cens: true, ambMutacions: true });
@@ -666,9 +667,9 @@ describe('Gauntlet R9 · G1-03, G1-04 i G1-05 · la secció d’IA i el Node 0 d
     expect(declarades.length - tall14_11.length).toBe(POSTERIORS_AL_TALL_14_11.length + SENSE_SCRIPT_POSTERIORS.length);
     expect(tall14_11).toHaveLength(60);
     expect(tall14_11).toContainEqual(expect.objectContaining({ nom: 'Porta Build', potMutar: true }));
-    expect(cens).toHaveLength(67 + (teSenseIa ? 1 : 0));
-    expect(declarades).toHaveLength(68 + (teSenseIa ? 1 : 0));
-    expect(ambMutacions).toHaveLength(68 + (teSenseIa ? 1 : 0));
+    expect(cens).toHaveLength(68 + (teSenseIa ? 1 : 0));
+    expect(declarades).toHaveLength(69 + (teSenseIa ? 1 : 0));
+    expect(ambMutacions).toHaveLength(69 + (teSenseIa ? 1 : 0));
     expect(ambMutacions).toEqual(declarades);
     expect(declarades.filter((pas) => !cens.includes(pas))).toEqual([
       expect.objectContaining({ nom: 'Porta Build', potMutar: true }),

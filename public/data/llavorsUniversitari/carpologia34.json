@@ -178,7 +178,7 @@
           "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Ocimum_basilicum_seeds_1.jpg",
           "mime": "image/jpeg",
           "llicencia": "Public domain",
-          "llicencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
           "autoria": "Tracey Slotta — USDA-NRCS PLANTS Database",
           "thumb_sha256": "804a4612191be27a8e388bc0e7cbfd7783ac78a2144b2d1c98932f3b36b2301f",
           "descripcio_visual_breu": "Mostra quatre llavors de forma ovalada, de color marró fosc a negre, amb una superfície rugosa i irregular. Una de les llavors està trencada, revelant la seua estructura interna."
@@ -229,7 +229,7 @@
           "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/3/31/Solanum_melongena_seeds.jpg",
           "mime": "image/jpeg",
           "llicencia": "Public domain",
-          "llicencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
           "autoria": "Steve Hurst — USDA-NRCS PLANTS Database",
           "thumb_sha256": "24afb59f9d146103182df4afe0217bf20ea774e6e91d8c9fb9b5df5a0aa7a9d9",
           "descripcio_visual_breu": "Mostra sis llavors arrodonides i lleugerament irregulars, de color taronja-groc. Tenen una superfície rugosa."
@@ -464,20 +464,8 @@
         "nivell_llegible": "Risc baix en consum culinari habitual",
         "nota_us_culinari": "Hortalissa plenament comestible, dolça i segura; únicament cal descartar qualsevol fruit excepcionalment amarg (síndrome de la carabassa tòxica per cucurbitacines)."
       },
-      "estat_imatge_commons": "verificada_commons_monoespecifica",
-      "fotos_llavor": [
-        {
-          "titol_fitxer": "File:Cucurbita kabocha o kabutiá o tipo Tetsukabuto 2 zapallos pulpa y semillas.jpg",
-          "url_pagina_commons": "https://commons.wikimedia.org/wiki/File:Cucurbita_kabocha_o_kabuti%C3%A1_o_tipo_Tetsukabuto_2_zapallos_pulpa_y_semillas.jpg",
-          "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Cucurbita_kabocha_o_kabuti%C3%A1_o_tipo_Tetsukabuto_2_zapallos_pulpa_y_semillas.jpg/960px-Cucurbita_kabocha_o_kabuti%C3%A1_o_tipo_Tetsukabuto_2_zapallos_pulpa_y_semillas.jpg",
-          "mime": "image/jpeg",
-          "llicencia": "CC0",
-          "llicencia_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-          "autoria": "RoRo",
-          "thumb_sha256": "a399a15bf9d159b6f20704c094ef200bdbcb8444e51da2554d844d91a8f08ea2",
-          "descripcio_visual_breu": "Mostra dues meitats d'una carabassa de cacauet, amb una polpa de color taronja-groc i una gran quantitat de llavors a l'interior. La forma és rodona i el color predominant és taronja amb un toc verd a l'exterior."
-        }
-      ]
+      "estat_imatge_commons": "pendent_captura_monoespecifica",
+      "fotos_llavor": []
     },
     "L008": {
       "codi": "L008",
@@ -523,7 +511,7 @@
           "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Vigna_unguiculata_03.jpg/960px-Vigna_unguiculata_03.jpg",
           "mime": "image/jpeg",
           "llicencia": "Public domain",
-          "llicencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
           "autoria": "Amada44",
           "thumb_sha256": "5a911abaf150e02d0ff6d23767bde650e66f1e008945b013b4d4fc29a54081dd",
           "descripcio_visual_breu": "Mostra llavors de forma ovalada i allargada, de color marró-rogenc."
@@ -982,7 +970,7 @@
           "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Vicia_faba_seeds_20101107.jpg/960px-Vicia_faba_seeds_20101107.jpg",
           "mime": "image/jpeg",
           "llicencia": "Public domain",
-          "llicencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
           "autoria": "Batholith",
           "thumb_sha256": "b263451d1d68b55af4b8507b764fa4fbde0efd17093f26b7a4146bc434ea0fa2",
           "descripcio_visual_breu": "Mostra llavors de forma ovalada i aplanada, de color marró rogenc."
@@ -1174,7 +1162,7 @@
           "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Raphanus_sativus_seeds.jpg",
           "mime": "image/jpeg",
           "llicencia": "Public domain",
-          "llicencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
           "autoria": "Steve Hurst — USDA-NRCS PLANTS Database",
           "thumb_sha256": "c8d604d549feb9f9d2263185335a6d1e67da03f176766d64c37a36effea6ad7d",
           "descripcio_visual_breu": "Mostra sis llavors de rave. Són de forma ovalada, lleugerament asimètrica i de color marró-rogenc amb una superfície rugosa."
@@ -1327,7 +1315,7 @@
           "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Seeds_inside_C._maxima_fruit.JPG/960px-Seeds_inside_C._maxima_fruit.JPG",
           "mime": "image/jpeg",
           "llicencia": "Public domain",
-          "llicencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
           "autoria": "Juliancolton",
           "thumb_sha256": "3918d702ad01cf88d7a02082f69284cc482c39525209772f2ed269c5fd348564",
           "descripcio_visual_breu": "Mostra la polpa fibrosa d'una carabassa amb nombroses llavors marrons i ovalades disperses. La polpa és de color taronja-groc i la textura és fibrosa i irregular."
@@ -1762,7 +1750,7 @@
           "url_imatge": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tragopogon_porrifolius_SeedsCloseup1_DehesaBoyaldePuertollano.jpg/960px-Tragopogon_porrifolius_SeedsCloseup1_DehesaBoyaldePuertollano.jpg",
           "mime": "image/jpeg",
           "llicencia": "Public domain",
-          "llicencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "llicencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
           "autoria": "Javier martin",
           "thumb_sha256": "c6dd9554d8468946def0fd2fb66091302771a2122abcb9074f76ee3042d91d71",
           "descripcio_visual_breu": "Mostra un cap de llavors blanques i plomoses, disposades radialment des d'un centre. Les llavors són petites i de color blanc translúcid."

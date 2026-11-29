@@ -11,6 +11,7 @@
  *   4. Neteja el boilerplate anglés cru de Wikimedia Commons («No machine-readable author
  *      provided. X assumed...») en temps lineal O(N) amb cota d'entrada estricta.
  */
+import { classificaCamiMitja } from '../data/backendProtocolPublic.js';
 import {
   COPYRIGHT_NODE_ZERO,
   COPYRIGHT_SDP,
@@ -33,7 +34,32 @@ const RE_HTML_TAGS_BOUNDED = /<[^>]{0,512}>/gu;
 const RE_COMMONS_ASSUMED = /^No machine-readable author provided\.\s*([^\n(]{1,160}?)\s+assumed(?:\s*\([^)\n]{0,120}\))?\.?$/iu;
 const RE_COMMONS_INLINE_ASSUMED = /No machine-readable author provided\.\s*([^\n(]{1,160}?)\s+assumed(?:\s*\([^)\n]{0,120}\))?\./giu;
 const RE_NODE0_SRC = /(?:\/lamines(?:-node0|-botaniques)?\/|[-_/]node[-_]?0[-_./])/iu;
-const RE_MAC_MINI_FOTO = /\/assets\/uploads\/brain\/mac_mini_m4_1787721966622\.(?:jpe?g|webp)$/iu;
+const RE_AUTOR_PLACEHOLDER = /^(?:no\s+rights\s+reserved|unknown(?:\s+author)?|author\s+unknown|n\/a|-)$/iu;
+const ENTITATS_AUTORIA = Object.freeze({
+  amp: '&',
+  quot: '"',
+  apos: "'",
+  lt: '<',
+  gt: '>',
+  nbsp: ' ',
+});
+
+function desentitzaAutoria(text) {
+  if (!text.includes('&')) return text;
+  return text.replace(/&(?:#(\d{1,6})|#x([0-9a-f]{1,6})|([a-z]{2,8}));/giu, (sencera, dec, hex, nom) => {
+    if (nom) {
+      const clau = nom.toLowerCase();
+      return Object.hasOwn(ENTITATS_AUTORIA, clau) ? ENTITATS_AUTORIA[clau] : sencera;
+    }
+    const codi = dec ? Number.parseInt(dec, 10) : Number.parseInt(hex, 16);
+    if (!Number.isFinite(codi) || codi <= 31 || (codi >= 0x7f && codi <= 0x9f) || codi > 0x10ffff) return '';
+    try {
+      return String.fromCodePoint(codi);
+    } catch {
+      return '';
+    }
+  });
+}
 
 const RE_FOTO_O_SISTEMA_LOCAL = new RegExp(
   [
@@ -51,7 +77,20 @@ const RE_FOTO_O_SISTEMA_LOCAL = new RegExp(
   'iu'
 );
 
-const RE_MITJA_USUARI_O_REMOT = /^(?:sdp-media:\/\/|blob:|data:image\/)|\/storage\/v1\/object\/public\/|^https?:\/\/socdepoble\.(?:cat|org)\/media\//iu;
+const RE_MITJA_USUARI_O_REMOT = /^(?:sdp-media:\/\/|blob:|data:image\/)|^https?:\/\/socdepoble\.(?:cat|org)\/media\//iu;
+
+function esCamiMitjaProveidor(src) {
+  const cami = camiNetDImatge(src);
+  if (classificaCamiMitja(cami) !== null) return true;
+  if (/^https?:\/\//iu.test(cami)) {
+    try {
+      return classificaCamiMitja(new URL(cami).pathname) !== null;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
 
 function camiNetDImatge(src) {
   if (typeof src !== 'string') return '';
@@ -61,16 +100,16 @@ function camiNetDImatge(src) {
 export function netejaAutoriaExterna(valor) {
   if (typeof valor !== 'string') return '';
   const tallat = valor.length > MAX_INPUT_CREDIT ? valor.slice(0, MAX_INPUT_CREDIT) : valor;
-  let net = tallat
-    .replace(RE_HTML_TAGS_BOUNDED, ' ')
+  let net = desentitzaAutoria(tallat.replace(RE_HTML_TAGS_BOUNDED, ' '))
     .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
-  if (!net) return '';
+  if (!net || RE_AUTOR_PLACEHOLDER.test(net)) return '';
   const m = RE_COMMONS_ASSUMED.exec(net);
   if (m && m[1]) {
     net = m[1].trim();
   }
+  if (!net || RE_AUTOR_PLACEHOLDER.test(net)) return '';
   return net.length > 220 ? `${net.slice(0, 217).trim()}…` : net;
 }
 
@@ -133,18 +172,13 @@ export function urlMiniaturaBotanicaSegura(valor, { permetOriginalCommons = fals
   }
 }
 
-export function esFotoMacMiniNodeZero(src) {
-  const cami = camiNetDImatge(src);
-  return Boolean(cami && RE_MAC_MINI_FOTO.test(cami));
-}
-
 export function esImatgeNoIaia(src) {
   if (typeof src !== 'string') return false;
   const net = src.trim();
   if (!net) return false;
   const cami = camiNetDImatge(net);
-  if (esFotoMacMiniNodeZero(net) || esFontWikimediaCommons(net)) return true;
-  if (RE_MITJA_USUARI_O_REMOT.test(net) || RE_FOTO_O_SISTEMA_LOCAL.test(cami)) return true;
+  if (esFontWikimediaCommons(net)) return true;
+  if (RE_MITJA_USUARI_O_REMOT.test(net) || esCamiMitjaProveidor(net) || RE_FOTO_O_SISTEMA_LOCAL.test(cami)) return true;
   if (/^https?:\/\//iu.test(net) && !/\/assets\//iu.test(cami)) return true;
   return false;
 }
@@ -170,14 +204,23 @@ export function formataCreditImatge({
   dretsText = null,
   inclouDretsText = false,
 } = {}) {
+  const autorNet = netejaAutoriaExterna(autor);
+  const llicNet = normalitzaLlicenciaImatge(llicencia);
+
   if (esNode0 || esImatgeDelNodeZero(src)) {
+    const teAutorFontExterna = Boolean(autorNet && !/^node\s*0$/iu.test(autorNet));
+    const teLlicenciaNoCc0 = Boolean(llicNet && llicNet !== 'CC0 1.0');
+    if (teAutorFontExterna || teLlicenciaNoCc0) {
+      const capNode0 = teAutorFontExterna
+        ? `Recreació Node 0 a partir de: ${autorNet}${llicNet ? ` · ${llicNet}` : ''}`
+        : `Recreació Node 0 · ${llicNet}`;
+      return inclouDretsText && dretsText ? `${capNode0} · Text: ${dretsText}` : capNode0;
+    }
     return inclouDretsText && dretsText
       ? `Imatge: ${COPYRIGHT_NODE_ZERO} · Text: ${dretsText}`
       : COPYRIGHT_NODE_ZERO;
   }
 
-  const autorNet = netejaAutoriaExterna(autor);
-  const llicNet = normalitzaLlicenciaImatge(llicencia);
   const deCommons = esFontWikimediaCommons(urlOrigen) || esFontWikimediaCommons(src);
 
   if (autorNet || llicNet) {
@@ -223,10 +266,6 @@ export function resolDretsElementAmbImatge(item, fallback = COPYRIGHT_SDP) {
 
   if (esImatgeDelNodeZero(item) || esImatgeDelNodeZero(src)) {
     return COPYRIGHT_NODE_ZERO;
-  }
-  if (esFotoMacMiniNodeZero(src)) {
-    const signant = String(item.author_name || item.seller || 'Javi Llinares').trim();
-    return `Foto: ${signant} · ${COPYRIGHT_SDP_EDITORIAL}`;
   }
   const cami = camiNetDImatge(src);
   if (esFontWikimediaCommons(src) || /\/assets\/towns\//iu.test(cami)) {

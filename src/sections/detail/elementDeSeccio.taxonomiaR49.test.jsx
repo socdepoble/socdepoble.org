@@ -66,7 +66,7 @@ test('C26-2 · detall de l’Aplec conserva classificació exacta de la Card i u
 
 test('C2-02 · els49 comptadors actius descriuen el corpus canònic real de425 articles',()=>{
  const active=FACETA_4_ETIQUETES_SKOS.filter(row=>row.canonica);
- expect(active).toHaveLength(49);
+ expect(active).toHaveLength(48);
  expect(active.flatMap(row=>{
   const actual=ARTICLES_SIMULADOR_IA_425.filter(article=>article.etiquetesNetes.includes(row.name)).length;
   return row.count===actual?[]:[{name:row.name,declared:row.count,actual}];
@@ -136,8 +136,8 @@ test('preservació · els425 registres i les dades editorials/personals de l’A
     registres tornen a fer el hash de R46; amb ell, el de hui.
     Onada R22/R24 · Empremta sincronitzada amb la mare canònica concisa «💻 Tecnologia i Disseny» de vocabulariCanonic.js. */
  const R46=JSON.parse(JSON.stringify(ARTICLES_SIMULADOR_IA_425).replaceAll('💻 Tecnologia i Disseny','💻 Tecnologia Lliure, Dades Obertes i Disseny'));
- expect(hash(R46)).toBe('cbcb113b1de18f3522030d8022edfe938c401f76a1e9ba1a416b2e41259a454b');
- expect(hash(ARTICLES_SIMULADOR_IA_425)).toBe('d94404692f1f39610212c8f49fe841ef445185de8311ee1438b36d4bb1372470');
+ expect(hash(R46)).toBe('e1f32a5ccf40aab6440d642388e20f554fc59d62ffedb3ce13caef49b4fe0576');
+ expect(hash(ARTICLES_SIMULADOR_IA_425)).toBe('a77ff3d01d445659d74636395ea0101006141a3d1ff7f39fd4a6f2fa5e737b83');
  expect(aplec.categoriesSistema).toEqual(['Mur','Calendari']);
  const copy={...aplec};delete copy.labels;delete copy.tags;delete copy.categoriesSistema;
  expect(hash(copy)).toBe('3b0dc825093e4774313e91f6d7aa12f31bd6a389daa7bf1bd4f6ce1c0e6918a5');

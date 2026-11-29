@@ -16,7 +16,8 @@ describe('origenDe', () => {
   test('mana el camp de l’element; després el cens; després el camí; en el dubte, foto', () => {
     expect(origenDe({ origen: 'sistema', src: '/assets/nano_cards/x.jpg' })).toBe('sistema');
     expect(origenDe({ src: '/assets/uploads/brain/xat_portada.webp' }, CENS)).toBe('ia');
-    expect(origenDe({ src: '/assets/uploads/brain/mac_mini_m4_1787721966622.jpg' }, CENS)).toBe('foto');
+    /* Troballa #1 (v1.2.29) · mac_mini_m4_1787721966622.jpg porta manifest C2PA de Google Generative AI (SynthID): és 'ia'. */
+    expect(origenDe({ src: '/assets/uploads/brain/mac_mini_m4_1787721966622.jpg' }, CENS)).toBe('ia');
     expect(origenDe({ src: '/assets/system/ui/logo.png' })).toBe('sistema');
     expect(origenDe({ src: '/assets/nano_cards/nova.jpg' })).toBe('ia');
     expect(origenDe({ src: '/assets/ui/plugins/nova_vinyeta.webp' })).toBe('ia');
@@ -55,8 +56,14 @@ describe('dretsDe', () => {
     for (const item of [
       { src: '/assets/fotos/javi-llinares-perfil-1200px.jpg', origen: 'foto' },
       { src: '/assets/uploads/poble/la-torre-de-les-macanes/DSC00320.JPG' },
-      { src: '/assets/uploads/brain/mac_mini_m4_1787721966622.jpg' }
+      { src: '/assets/uploads/poble/penaguila/img-pen-guila-main.jpg' }
     ]) expect(dretsDe(item, { origen: origenDe(item, CENS) }), item.src).toBeNull();
+    expect(
+      dretsDe(
+        { src: '/assets/uploads/brain/mac_mini_m4_1787721966622.jpg' },
+        { origen: origenDe({ src: '/assets/uploads/brain/mac_mini_m4_1787721966622.jpg' }, CENS) }
+      )
+    ).toBe(COPYRIGHT_SDP);
     /* Ni declarat: el text de sèrie de la casa en una foto real no es creu
        (una pujada que l'hereta); en una il·lustració d'IA, sí. */
     expect(dretsDe({ src: '/assets/uploads/poble/x.jpg', copyright: COPYRIGHT_SDP }, { origen: 'foto' })).toBeNull();

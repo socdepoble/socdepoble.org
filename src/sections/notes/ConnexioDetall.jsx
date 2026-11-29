@@ -71,8 +71,8 @@ import { CARPETA_CONNECTATS, NOM_CARPETA_CONNECTATS, carpetesDelBloc, nomDeCarpe
 import { useCarpetesDelBlocVisibles } from '../../components/universal/classificacio/migracioCarpetesLocals.js';
 import { bloqueigDeNota, publicaAmbMotiu, textosDeNota } from './visibilitatNota.js';
 import { autoriaDeLActor } from './autoriaNota.js';
-import { objecteDeConnexio, rutaSegura, senseParagrafHeretat, signaturaDeCaiguda } from './connexions.js';
-import { PanellLectorConnexioRss } from './PanellLectorConnexioRss.jsx';
+import { anotacionsPropiesDeConnexio, objecteDeConnexio, rutaSegura, senseParagrafHeretat, signaturaDeCaiguda } from './connexions.js';
+import { BlocAnotacionsPropiesConnexio, PanellLectorConnexioRss } from './PanellLectorConnexioRss.jsx';
 
 /* Carpetes: el port de dades no té cap mètode per a crear-ne, reanomenar-ne ni
    esborrar-ne (AGENTS §8). El diàleg ho diu, com a l'editor de Notes. */
@@ -222,6 +222,27 @@ export function ConnexioDetall({ nota }) {
     </>
   );
 
+  const anotacionsPropiesHtml = useMemo(
+    () => anotacionsPropiesDeConnexio(nota?.content),
+    [nota?.content]
+  );
+
+  const blocAnotacionsPropies = (titolOriginalViu = '') => {
+    const titolOrigenDesat = String(origen.titol || '').trim();
+    const titolViuNet = String(titolOriginalViu || '').trim();
+    const titolPersonalitzat = (
+      titolNotaPla
+      && titolNotaPla !== titolOrigenDesat
+      && titolNotaPla !== titolViuNet
+    ) ? titolNotaPla : '';
+    if (!anotacionsPropiesHtml && !titolPersonalitzat) return null;
+    return (
+      <BlocAnotacionsPropiesConnexio titolPersonalitzat={titolPersonalitzat}>
+        {anotacionsPropiesHtml ? renderRichText(anotacionsPropiesHtml) : null}
+      </BlocAnotacionsPropiesConnexio>
+    );
+  };
+
   const panellLectorRss = (enViu, titolLector, autorLector = '', dretsVius = '') => (
     origen.objecte === 'persona' ? null : (
       <PanellLectorConnexioRss
@@ -249,6 +270,7 @@ export function ConnexioDetall({ nota }) {
         <UniversalPage chrome="context" layout="contained" {...propsElem}
           onConnect={false} onShare={onShare} {...comentar}>
           {section.renderBody(item)}
+          {blocAnotacionsPropies(propsElem.title || titolCompartit)}
           {panellLectorRss(true, propsElem.title || titolCompartit, propsElem.authorName || origen.autorNom, item?.copyright || '')}
           {tira}
         </UniversalPage>
@@ -269,6 +291,7 @@ export function ConnexioDetall({ nota }) {
         <UniversalPage chrome="context" layout="contained" {...propsPag}
           onConnect={false} onShare={onShare} {...comentar}>
           <article className="cms-preview" dangerouslySetInnerHTML={{ __html: sanitizeHtml(resolRecursosDeHtml(page.html)) }} />
+          {blocAnotacionsPropies(propsPag.title || titolCompartit)}
           {panellLectorRss(true, propsPag.title || titolCompartit, '', page?.copyright || '')}
           {tira}
         </UniversalPage>

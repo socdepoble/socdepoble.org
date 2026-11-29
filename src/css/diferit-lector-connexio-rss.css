@@ -197,4 +197,14 @@
     color: var(--sdp-text-titol);
     font-size: var(--sdp-text-base);
   }
+
+  .sdp-lector-rss__anotacions {
+    background: var(--sdp-fons-targeta);
+  }
+
+  .sdp-lector-rss__titol-propi {
+    margin: 0;
+    color: var(--sdp-text-titol);
+    font-size: var(--sdp-text-base);
+  }
 }

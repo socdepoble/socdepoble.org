@@ -37,7 +37,6 @@ import {
 } from '../../components/universal/editorial.js';
 import {
   esFontWikimediaCommons,
-  esFotoMacMiniNodeZero,
   esImatgeDelNodeZero,
   esImatgeNoIaia,
   netejaCreditVisibleCommons,
@@ -72,9 +71,6 @@ function dretsDePortadaPaginaSistema(page) {
   }
   const src = String(page.image || HERO_PER_DEFECTE).trim();
   if (esImatgeDelNodeZero(src)) return COPYRIGHT_NODE_ZERO;
-  if (esFotoMacMiniNodeZero(src)) {
-    return `Foto: Javi Llinares · ${COPYRIGHT_SDP_EDITORIAL} · Node 0`;
-  }
   if (esFontWikimediaCommons(src) || /\/assets\/towns\//iu.test(src)) {
     return COPYRIGHT_VIQUIPEDIA;
   }

@@ -45,6 +45,7 @@ const TEXTOS = Object.freeze({
     zoomTitol: (nom, etiqueta) => `${nom} · ${etiqueta}`,
     fontOriginal: 'Font original',
     llicencia: 'Llicència',
+    dominiPublic: 'Domini públic',
     autoria: 'Autoria',
     recreacioAuditada: 'Làmina il·lustrada',
     vistes: Object.freeze({
@@ -130,6 +131,7 @@ const TEXTOS = Object.freeze({
     zoomTitol: (nom, etiqueta) => `${nom} · ${etiqueta}`,
     fontOriginal: 'Fuente original',
     llicencia: 'Licencia',
+    dominiPublic: 'Dominio público',
     autoria: 'Autoría',
     recreacioAuditada: 'Lámina ilustrada',
     vistes: Object.freeze({
@@ -215,6 +217,7 @@ const TEXTOS = Object.freeze({
     zoomTitol: (nom, etiqueta) => `${nom} · ${etiqueta}`,
     fontOriginal: 'Original source',
     llicencia: 'License',
+    dominiPublic: 'Public domain',
     autoria: 'Attribution',
     recreacioAuditada: 'Botanical illustration',
     vistes: Object.freeze({
@@ -300,6 +303,7 @@ const TEXTOS = Object.freeze({
     zoomTitol: (nom, etiqueta) => `${nom} · ${etiqueta}`,
     fontOriginal: 'Jatorrizko iturria',
     llicencia: 'Lizentzia',
+    dominiPublic: 'Jabari publikoa',
     autoria: 'Egiletza',
     recreacioAuditada: 'Xafla ilustratua',
     vistes: Object.freeze({
@@ -385,6 +389,7 @@ const TEXTOS = Object.freeze({
     zoomTitol: (nom, etiqueta) => `${nom} · ${etiqueta}`,
     fontOriginal: 'Fonte orixinal',
     llicencia: 'Licenza',
+    dominiPublic: 'Dominio público',
     autoria: 'Autoría',
     recreacioAuditada: 'Lámina ilustrada',
     vistes: Object.freeze({
