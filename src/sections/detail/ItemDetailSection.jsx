@@ -26,7 +26,7 @@ import { QuadreAssistenciaEsdeveniment } from './QuadreAssistenciaEsdeveniment.j
    del disparador de la portada, que detailSectionMeta.jsx ja porta. */
 import { CosAmbVisor } from './VisorDePublicacio.jsx';
 import { useSEO } from '../../hooks/useSEO.js';
-import { useEdicioEnLloc } from '../../hooks/useEdicioEnLloc.js';
+import { useEdicioEnLlocDeLaPagina } from '../../hooks/useEdicioEnLlocDeLaPagina.js';
 import { objecteDe, rutaConnectarObjecte, tipusDeSeccio } from '../../config/navigation.js';
 import { paginaDElement, trobaElement, useElementDeSeccio, useLogoEntitatDElement } from './elementDeSeccio.js';
 import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
@@ -51,7 +51,7 @@ import { destiDeMultimedia } from '../multimedia/rutesMultimedia.js';
 import { primeraImatgeSocial } from '../../config/imatgeSocial.js';
 import { origenPublic } from '../../config/origenPublic.js';
 import { capaDelPaquet } from '../../config/capaDelPaquet.js';
-import { lazyRoute } from '../../apps/plataforma/lazyRoute.js';
+import { BarreraDelTrosAccessori, lazyRoute } from '../../apps/plataforma/lazyRoute.js';
 
 /* Fase D (261020, tasca 2; pla 261020_1300) · Les seccions on la barra
    taronja del detall porta «Més opcions» (denunciar i bloquejar): el
@@ -102,6 +102,9 @@ const SECCIO_DE_RECEPTES = 'receptes';
 const ReceptaDetailSection = lazyRoute(() => import('../patrimoni/ReceptaDetailSection.jsx'));
 /* Onada R32.14 · R29-RUT-01: el diàleg LSSI (Gemini R32.13) també és un tros amb lazyRoute. */
 const DialegDenunciaContingut = lazyRoute(() => import('../../components/universal/DialegDenunciaContingut.jsx'));
+/* v1.2.29 · IDEA-395 (b), tall 2 · L'edició d'una publicació en el mateix lloc és un tros a banda: només el baixa qui
+   clica el ✏️. */
+const EdicioDePublicacioEnLloc = lazyRoute(() => import('./EdicioDePublicacioEnLloc.jsx'));
 function DetallDeRecepta() {
   const { t } = useUIActions();
   return (
@@ -307,7 +310,7 @@ function DetallDElement() {
     );
   }
 
-  return <PaginaDelDetall section={section} sectionId={sectionId} item={itemHidratat} pagina={pagina} notes={notes} towns={towns} chrome="full" plaTraduccio={plaTraduccio} language={language} />;
+  return <PaginaDelDetall section={section} sectionId={sectionId} item={itemHidratat} itemCru={item} pagina={pagina} notes={notes} towns={towns} chrome="full" plaTraduccio={plaTraduccio} language={language} />;
 }
 
 /* Pla 261027_0845 (Guarda Nocturna), P1-55 · La pàgina d'un element ja
@@ -316,7 +319,7 @@ function DetallDElement() {
    (VistaDelPoble, davall). És el mateix codi que vivia al final de
    DetallDElement, mogut sense canvis. `senseXat`: el cos sense el botó blau
    del xat (renderBody de Pobles) i la barra blava sense «Comentar». */
-function PaginaDelDetall({ section, sectionId, item, pagina, notes = null, towns = [], chrome, senseXat = false, plaTraduccio = null, language = 'ca' }) {
+function PaginaDelDetall({ section, sectionId, item, itemCru = null, pagina, notes = null, towns = [], chrome, senseXat = false, plaTraduccio = null, language = 'ca' }) {
   const { t } = useUIActions();
   /* objectesDeContext.test · UIContext només el lligen els seus importadors canònics: l'estat d'UI
      de la taxonomia ve del ganxo de la secció (useTaxonomiaPaginaOverlay.js). */
@@ -332,13 +335,19 @@ function PaginaDelDetall({ section, sectionId, item, pagina, notes = null, towns
     () => (sectionId === 'pobles' ? [] : projectaOverlayATerritori(overlayTaxonomia, item, towns)),
     [sectionId, overlayTaxonomia, item, towns]
   );
-  const edicio = useEdicioEnLloc({
+  /* v1.2.29 · IDEA-395 (b), tall 2 (Mestre, 29-11-2026) · El ✏️ de la barra blava convertix esta mateixa pàgina en
+     l'espai de treball (EdicioDePublicacioEnLloc), sense canviar de ruta ni d'URL, com les pàgines de Sistema
+     (useEdicioEnLlocDeLaPagina). L'editor parteix de l'element cru de la ruta (itemCru), no del traduït ni de
+     l'hidratat per a la lectura. */
+  const {
+    edicio, editant: editantEnLloc, seccio: seccioEnLloc, onSurt: surtDeLEdicio, onFalla: fallaDeLEdicio, textObrint
+  } = useEdicioEnLlocDeLaPagina({
     tipus: 'publicacio',
     sectionId,
     item,
     notes,
     enContext: chrome === 'context' || senseXat
-  });
+  }, { clau: `${sectionId}:${String(item?.id ?? '')}`, language });
   /* Gauntlet R32.14 · L'objectiu de l'avís LSSI passa per les exclusions de la moderació. */
   const moderacio = useModeracio();
   /* Ordre E del Mestre (261007, prompt 261007_1628) · El logotip que la
@@ -428,7 +437,7 @@ function PaginaDelDetall({ section, sectionId, item, pagina, notes = null, towns
     />
   ) : null;
 
-  return (
+  const lectura = (
     <UniversalPage
       onConnect={() => navigate(rutaConnectarObjecte(objecte))}
       objecte={objecteXat}
@@ -506,6 +515,16 @@ function PaginaDelDetall({ section, sectionId, item, pagina, notes = null, towns
         </Suspense>
       ) : null}
     </UniversalPage>
+  );
+  if (!editantEnLloc) return lectura;
+  /* Mentre el tros arriba, la mateixa lectura i un avís per al lector de pantalla; si no arriba, la lectura, el canvi
+     d'identitat desfet i un avís honest. */
+  return (
+    <BarreraDelTrosAccessori fallback={lectura} onFalla={fallaDeLEdicio}>
+      <Suspense fallback={<>{lectura}<p role="status" className="sr-only">{textObrint}</p></>}>
+        <EdicioDePublicacioEnLloc seccio={seccioEnLloc} element={itemCru ?? item} onSurt={surtDeLEdicio} />
+      </Suspense>
+    </BarreraDelTrosAccessori>
   );
 }
 

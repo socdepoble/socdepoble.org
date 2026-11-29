@@ -11,7 +11,7 @@ import { etiquetaEnllacosDImatge } from '../detail/etiquetaEnllacosDImatge.js';
 import { propsDePaginaDeText } from './paginaDeText.js';
 import { ProveidorSincronitzacioTargetes } from '../detail/SincronitzacioTargetes.jsx';
 
-import { Suspense, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Suspense, useContext, useMemo, useSyncExternalStore } from 'react';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { localitzaPagina } from './pageContent.r10.js';
 import { planTraduccioPagina } from './planTraduccioPagina.js';
@@ -39,10 +39,7 @@ const ControlEdicioTaxonomia = lazyRoute(() => import('../taxonomia/ControlEdici
 const EdicioDePaginaEnLloc = lazyRoute(() => import('./EdicioDePaginaEnLloc.jsx'));
 import { projeccioLecturaLegal } from './projeccioLecturaLegal.js';
 import { useSEO } from '../../hooks/useSEO';
-import { useEdicioEnLloc } from '../../hooks/useEdicioEnLloc.js';
-import { desplacadorDeNavegacio } from '../../hooks/useScrollDeNavegacio.js';
-import { useToast } from '@/components/universal/NotificationContext.jsx';
-import { textosEdicioSistema } from '../notes/i18nEdicioSistema.js';
+import { useEdicioEnLlocDeLaPagina } from '../../hooks/useEdicioEnLlocDeLaPagina.js';
 import { resolveAsset, resolRecursosDeHtml } from '../../config/assetResolver.js';
 import { esAppNativa } from '../../config/origenPublic.js';
 /* Pla 261027_1154 (P1-61) · La imatge del <head>: el selector únic i la base
@@ -224,46 +221,13 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
   const overlayTaxonomia = useTaxonomiaPaginaOverlay(idPaginaTaxonomia, externalConfig);
   const potEditarTaxonomia = usePotEditarTaxonomia();
   /* v1.2.29 · IDEA-395 (b) (Mestre, 29-11-2026) · El ✏️ de la barra blava convertix esta mateixa pàgina en l'espai
-     de treball (EdicioDePaginaEnLloc), sense canviar de ruta ni d'URL, i en desar o tornar es torna a pintar la
-     pàgina al mateix punt del desplaçament. L'estat recorda de quina pàgina és l'edició i on estava la lectura. */
-  /* Revisió adversarial · L'estat és d'esta pàgina i d'esta obertura: es busca la closca des del ✏️ clicat (també dins
-     de l'arrel ombra del connector de WordPress), cada obertura porta el seu testimoni (un desat lent d'una obertura
-     anterior no tanca la nova) i, si la pàgina canvia o el permís desapareix, l'estat s'oblida (tornar enrere a la
-     pàgina no reobri l'editor sol). En tornar, el desplaçament i el focus tornen al ✏️ de la lectura. */
-  const { showToast } = useToast();
-  const [enLloc, setEnLloc] = useState(null);
-  const tornada = useRef(null);
-  const obreEnLloc = useCallback(({ notaId = '', origen = null } = {}) => {
-    const content = closcaDeLaRuta(origen);
-    const node = content ? desplacadorDeNavegacio(content) : null;
-    setEnLloc({ clau: pageKey, notaId, content, scrollTop: node ? node.scrollTop : 0, obertura: {} });
-  }, [pageKey]);
-  const surtDeLEdicio = useCallback((obertura) => {
-    setEnLloc((previ) => {
-      if (!previ || previ.obertura !== obertura) return previ;
-      tornada.current = { content: previ.content, scrollTop: previ.scrollTop };
-      return null;
-    });
-  }, []);
-  const edicio = useEdicioEnLloc({ tipus: 'pagina', pageKey, enContext, onObriEnLloc: obreEnLloc });
-  if (enLloc && (enLloc.clau !== pageKey || !edicio.editarVisible)) setEnLloc(null);
-  const editantEnLloc = Boolean(enLloc && enLloc.clau === pageKey && edicio.editarVisible);
-  const oberturaActual = editantEnLloc ? enLloc.obertura : null;
-  const surtDAquestaObertura = useCallback(() => surtDeLEdicio(oberturaActual), [surtDeLEdicio, oberturaActual]);
-  const anulaEdicio = edicio.anulaEnLloc;
-  const notaEnLloc = editantEnLloc ? enLloc.notaId : '';
-  const fallaDeLEdicio = useCallback(() => {
-    anulaEdicio?.({ notaId: notaEnLloc });
-    showToast?.(textosEdicioSistema(language).editorNoDisponible, 'info');
-    surtDeLEdicio(oberturaActual);
-  }, [anulaEdicio, notaEnLloc, showToast, language, surtDeLEdicio, oberturaActual]);
-  useLayoutEffect(() => {
-    const desti = tornada.current;
-    if (editantEnLloc || !desti) return undefined;
-    tornada.current = null;
-    desti.content?.querySelector?.('header.bar-blue .bar-blue-right__editar')?.focus?.({ preventScroll: true });
-    return restauraDesplacament(desti.content, desti.scrollTop);
-  }, [editantEnLloc, pageKey]);
+     de treball (EdicioDePaginaEnLloc), sense canviar de ruta ni d'URL; en desar o tornar es torna a pintar la pàgina al
+     mateix punt del desplaçament i amb el focus al ✏️. La màquina d'estat és compartida amb les publicacions
+     (useEdicioEnLlocDeLaPagina). */
+  const { edicio, editant: editantEnLloc, onSurt: surtDeLEdicio, onFalla: fallaDeLEdicio, textObrint } = useEdicioEnLlocDeLaPagina(
+    { tipus: 'pagina', pageKey, enContext },
+    { clau: pageKey, language }
+  );
   useSEO({
     title: seo.title,
     description: seo.description,
@@ -382,50 +346,9 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
      d'identitat desfet i un avís honest (fallaDeLEdicio). */
   return (
     <BarreraDelTrosAccessori fallback={lectura} onFalla={fallaDeLEdicio}>
-      <Suspense fallback={<>{lectura}<p role="status" className="sr-only">{textosEdicioSistema(language).obrintEditor}</p></>}>
-        <EdicioDePaginaEnLloc pageKey={pageKey} original={original} onSurt={surtDAquestaObertura} />
+      <Suspense fallback={<>{lectura}<p role="status" className="sr-only">{textObrint}</p></>}>
+        <EdicioDePaginaEnLloc pageKey={pageKey} original={original} onSurt={surtDeLEdicio} />
       </Suspense>
     </BarreraDelTrosAccessori>
   );
-}
-
-/* v1.2.29 · IDEA-395 (b) · En tornar de l'edició, la lectura encara no té tota l'alçada (portada, trossos diferits):
-   es torna a posar el desplaçament cada 16 ms durant 1,5 s com a molt, i es para en arribar-hi, en el primer gest de
-   la persona (roda, toc, punter o tecla) o quan la pàgina canvia (la neteja de l'efecte), com el restaurador del
-   router (useScrollDeNavegacio). Temporitzadors i no requestAnimationFrame: una pestanya en segon pla també torna. */
-const GESTOS_QUE_ATUREN = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
-const TERMINI_RESTAURACIO_MS = 1500;
-function restauraDesplacament(content, top) {
-  if (typeof window === 'undefined' || !content || !Number.isFinite(top)) return undefined;
-  const inici = Date.now();
-  let marca = null;
-  let aturat = false;
-  const atura = () => {
-    aturat = true;
-    if (marca != null) window.clearTimeout(marca);
-    for (const gest of GESTOS_QUE_ATUREN) window.removeEventListener(gest, atura, true);
-  };
-  for (const gest of GESTOS_QUE_ATUREN) window.addEventListener(gest, atura, { capture: true, passive: true });
-  const prova = () => {
-    if (aturat) return;
-    const node = desplacadorDeNavegacio(content);
-    if (node) node.scrollTop = top;
-    if (!node || Math.abs(node.scrollTop - top) <= 1 || Date.now() - inici >= TERMINI_RESTAURACIO_MS) {
-      atura();
-      return;
-    }
-    marca = window.setTimeout(prova, 16);
-  };
-  prova();
-  return atura;
-}
-
-/* v1.2.29 · IDEA-395 (b) · La closca de l'app (.app-main__content, la del restaurador del router) buscada des del ✏️
-   clicat: closest funciona dins de l'arrel ombra del connector de WordPress, on document no hi arriba. Sense origen
-   (proves, cridades sense esdeveniment), la del document. */
-function closcaDeLaRuta(origen) {
-  const desDelBoto = origen?.closest?.('.app-main__content');
-  if (desDelBoto) return desDelBoto;
-  if (typeof document === 'undefined') return null;
-  return document.querySelector('.app-main__content');
 }

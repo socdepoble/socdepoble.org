@@ -316,7 +316,17 @@ export function useEdicioEnLloc({
       }
     }
 
-    if (typeof onObriEnLloc === 'function' && (!resolucio.canviActor || haCanviatActor)) {
+    /* Tall 2 · Les pàgines de Sistema s'obrin en el mateix lloc, també amb canvi d'identitat (tall 1). Una publicació
+       només quan és segur (revisió adversarial wf_c3b5b188-6d7, 2 P1): sense canvi d'identitat (el Mur es torna a
+       carregar per a l'actor nou i la pàgina es desmuntaria) i amb desat de revisió editorial (actes i peces del Mur
+       amb slug: cap adopció de nota que, amb el Bloc encara sense carregar, en podria duplicar una d'enllaçada). Una
+       nota pròpia enllaçada, les files UUID del Mur i del Mercat i els canvis d'identitat continuen a /notes. */
+    const enLlocSegur = resolucio.seccio === 'sistema'
+      || (!resolucio.canviActor
+        && (resolucio.seccio === 'events'
+          || (resolucio.seccio === 'mur' && !UUID.test(String(resolucio.publicacioId ?? '')))));
+    if (typeof onObriEnLloc === 'function' && notaId.startsWith('publicacio:') && enLlocSegur
+      && (!resolucio.canviActor || haCanviatActor)) {
       /* L'origen és el ✏️ clicat: des d'ell es troba la closca de l'app també dins de l'arrel ombra del connector. */
       onObriEnLloc({ notaId, seccio: resolucio.seccio, origen: event?.currentTarget ?? null });
       return;

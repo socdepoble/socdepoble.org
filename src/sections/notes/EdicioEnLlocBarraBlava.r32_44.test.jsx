@@ -666,4 +666,106 @@ describe('R32.44 · Lot 03 · Botó Editar a BarraBlava, canvi d’identitat i 2
     act(() => { anula({ notaId: obertes[0].notaId }); });
     expect(estatProva.setActor).toHaveBeenCalledWith('persona');
   });
+  /* v1.2.29 · IDEA-395 (b), tall 2 · Les publicacions (ItemDetailSection · PaginaDelDetall) s'editen en el mateix lloc
+     amb EdicioDePublicacioEnLloc; una nota pròpia del Bloc enllaçada a la publicació continua a /notes. */
+  test('IDEA-395 (b) tall 2 · una publicació d’una entitat s’obri en el mateix lloc; una nota pròpia enllaçada continua a /notes', () => {
+    estatProva.currentUser = { id: '0001', full_name: 'Javi Llinares' };
+    estatProva.actor = { tipus: 'entitat', id: 'rentonar', nom: 'El Rentonar', slug: 'rentonar' };
+    estatProva.actorType = 'entitat';
+    estatProva.actorId = 'rentonar';
+    estatProva.memberships = [{ id: 'rentonar', slug: 'rentonar', name: 'El Rentonar', role: 'admin' }];
+    estatProva.pathname = '/mur/post-rentonar';
+    const obertes = [];
+    function SondaPublicacio({ notes = null, item }) {
+      const res = useEdicioEnLloc({ tipus: 'publicacio', sectionId: 'mur', item, notes, onObriEnLloc: (d) => obertes.push(d) });
+      return res.editarVisible ? <button type="button" onClick={res.onEdit}>Editar</button> : null;
+    }
+    const post = { id: 'post-rentonar', author_org_id: 'rentonar', title: 'Festa Rentonar' };
+    const { unmount } = render(<SondaPublicacio item={post} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    expect(estatProva.navigate).not.toHaveBeenCalled();
+    expect(obertes).toEqual([expect.objectContaining({ notaId: 'publicacio:mur:post-rentonar', seccio: 'mur' })]);
+    unmount();
+
+    // La persona que té la nota de la publicació al seu Bloc: la nota es desa de veres a /notes.
+    estatProva.currentUser = { id: '0001', full_name: 'Javi Llinares' };
+    estatProva.actor = { tipus: 'persona', id: '0001', nom: 'Javi Llinares' };
+    estatProva.actorType = 'persona';
+    estatProva.actorId = '0001';
+    estatProva.memberships = [];
+    const propia = { id: 'post-propi', author_id: '0001', user_id: '0001', author_name: 'Javi Llinares', title: 'Post propi' };
+    const notesPropies = [{ id: 'nota-propia-1', isPublished: true, publishedSubmissionId: 'post-propi' }];
+    obertes.length = 0;
+    render(<SondaPublicacio item={propia} notes={notesPropies} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    expect(obertes).toHaveLength(0);
+    expect(estatProva.navigate.mock.calls[0][0]).toContain('nota=nota-propia-1');
+  });
+
+  test('IDEA-395 (b) tall 2 · EdicioDePublicacioEnLloc munta l’editor de la publicació i en desar torna sense tocar la URL', async () => {
+    estatProva.currentUser = { id: '0001', full_name: 'Javi Llinares' };
+    estatProva.actor = { tipus: 'entitat', id: 'socdepoble', nom: 'Sóc de Poble', slug: 'socdepoble' };
+    estatProva.actorType = 'entitat';
+    estatProva.actorId = 'socdepoble';
+    const { default: EdicioDePublicacioEnLloc } = await import('../detail/EdicioDePublicacioEnLloc.jsx');
+    const onSurt = vi.fn();
+    const element = { id: 'aplec-2023', title: 'Aplec 2023', author_org_id: 'socdepoble', author_name: 'Sóc de Poble', content: '<p>Cos</p>' };
+    render(
+      <ValorDeNotes value={notesEnLloc()}>
+        <EdicioDePublicacioEnLloc seccio="events" element={element} onSurt={onSurt} />
+      </ValorDeNotes>
+    );
+    expect(await screen.findByTestId('doble-editor')).toBeTruthy();
+    expect(screen.getByTestId('titol-nota').textContent).toBe('Aplec 2023');
+    expect(estatProva.editorCtx.edicioDirecta).toBe(true);
+    expect(screen.getByRole('button', { name: 'Tornar a la pàgina' })).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Actualitzar al Mur' }));
+    });
+    await waitFor(() => expect(onSurt).toHaveBeenCalledWith({ desat: true }));
+    expect(estatProva.navigate).not.toHaveBeenCalled();
+    expect(estatProva.paramsNotes.toString()).toBe('');
+  });
+
+  test('IDEA-395 (b) tall 2 · un element sense id no obri cap editor: torna a la lectura', async () => {
+    const { default: EdicioDePublicacioEnLloc } = await import('../detail/EdicioDePublicacioEnLloc.jsx');
+    const onSurt = vi.fn();
+    render(
+      <ValorDeNotes value={notesEnLloc()}>
+        <EdicioDePublicacioEnLloc seccio="mur" element={{ title: 'Sense id' }} onSurt={onSurt} />
+      </ValorDeNotes>
+    );
+    await waitFor(() => expect(onSurt).toHaveBeenCalledWith({ desat: false }));
+    expect(screen.queryByTestId('doble-editor')).toBeNull();
+  });
+  test('IDEA-395 (b) tall 2 · política segura: una fila UUID del Mur i una publicació que demana canviar d’identitat continuen a /notes', () => {
+    const obertes = [];
+    function SondaPublicacio({ item }) {
+      const res = useEdicioEnLloc({ tipus: 'publicacio', sectionId: 'mur', item, onObriEnLloc: (d) => obertes.push(d) });
+      return res.editarVisible ? <button type="button" onClick={res.onEdit}>Editar</button> : null;
+    }
+    // 1. Fila UUID del Mur (adopció de nota): /notes, sense obrir en el mateix lloc.
+    estatProva.currentUser = { id: '0001', full_name: 'Javi Llinares' };
+    estatProva.actor = { tipus: 'entitat', id: 'rentonar', nom: 'El Rentonar', slug: 'rentonar' };
+    estatProva.actorType = 'entitat';
+    estatProva.actorId = 'rentonar';
+    estatProva.memberships = [{ id: 'rentonar', slug: 'rentonar', name: 'El Rentonar', role: 'admin' }];
+    const uuid = '0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e';
+    const { unmount } = render(<SondaPublicacio item={{ id: uuid, author_org_id: 'rentonar', title: 'Fila UUID' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    expect(obertes).toHaveLength(0);
+    expect(estatProva.navigate.mock.calls[0][0]).toContain(`nota=publicacio%3Amur%3A${uuid}`);
+    unmount();
+
+    // 2. Peça amb slug d'una entitat, però actuant com a persona (cal canviar d'identitat): /notes.
+    estatProva.navigate.mockClear();
+    estatProva.actor = { tipus: 'persona', id: '0001', nom: 'Javi Llinares' };
+    estatProva.actorType = 'persona';
+    estatProva.actorId = '0001';
+    render(<SondaPublicacio item={{ id: 'post-rentonar', author_org_id: 'rentonar', title: 'Festa Rentonar' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    expect(estatProva.setActor).toHaveBeenCalledWith('entitat', 'rentonar');
+    expect(obertes).toHaveLength(0);
+    expect(estatProva.navigate.mock.calls[0][0]).toContain('nota=publicacio%3Amur%3Apost-rentonar');
+  });
 });
