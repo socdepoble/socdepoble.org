@@ -818,8 +818,9 @@ test('T3 · la barra mòbil porta Xat, Mur, Panell de Control, Mercat i Pobles, 
     expect([...principal.querySelectorAll('a.nav-item')].slice(0, 4).map((a) => a.getAttribute('href')))
       .toEqual(['/xat', '/mur', '/mercat', '/pobles']);
     /* Onada 5 · Coherència: els enllaços de la barra mòbil són, en el mateix
-       ordre, les quatre primeres de la lateral. Els arrays continuen separats
-       (T3): si algú en canvia un sense l'altre, ho diu esta línia. */
+       ordre, les quatre primeres de la lateral. v1.2.29 · IDEA-397 · Ja no són
+       dues llistes: la barra mòbil es deriva de la lateral (app/barraMobil.js),
+       i esta línia comprova la derivació sobre la closca muntada. */
     expect([...mobil.querySelectorAll('a.nav-item')].map((a) => a.getAttribute('href')))
       .toEqual([...principal.querySelectorAll('a.nav-item')].slice(0, 4).map((a) => a.getAttribute('href')));
     /* Telefonades no és cap ruta, ni a la barra mòbil ni a la lateral. */

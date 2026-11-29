@@ -50,6 +50,7 @@ import { ProveidorXatSocDePoble } from '../sections/control/xatCorporatiu.js';
 import { EstilDelPoble } from './EstilDelPoble.jsx';
 /* T47 · Escriptors de l'autodesament des de l'arrencada (reprenen esborranys pendents). */
 import './autodesamentEscriptors.js';
+import { particioBarraMobil } from './barraMobil.js';
 const XatSection = lazyRoute(() => import('../sections/xat/XatSection'));
 const MurSection = lazyRoute(() => import('../sections/mur/MurSection'));
 const MercatSection = lazyRoute(() => import('../sections/mercat/MercatSection'));
@@ -204,9 +205,10 @@ const AMPLE_MAXIM_COMPACTE = 1023;
    i Pobles: el mateix ordre que les quatre primeres de la barra lateral (ho
    lliga la prova T3). Pobles va l'última perquè no s'hi publica: les dues
    seccions on es publica (Mur i Mercat) flanquegen el botó central. */
-const seccioDeLaBarraMobil = (id) => NAV_SECTIONS.find((section) => section.id === id);
-const MOBILE_NAV_LEADING = ['xat', 'mur'].map(seccioDeLaBarraMobil).filter(Boolean);
-const MOBILE_NAV_TRAILING = ['mercat', 'pobles'].map(seccioDeLaBarraMobil).filter(Boolean);
+/* v1.2.29 · IDEA-397 (ordre del Mestre, 261127_2113) · Deroga la llista explícita de T3: la barra mòbil són les
+   quatre primeres seccions visibles de la barra lateral (NAV_SECTIONS), dues davant del botó central i dues darrere
+   (particioBarraMobil, app/barraMobil.js). El resultat és el de l'Onada 5: Xat, Mur, [Panell], Mercat i Pobles. */
+const { davant: MOBILE_NAV_LEADING, darrere: MOBILE_NAV_TRAILING } = particioBarraMobil(NAV_SECTIONS);
 
 /* v1.2.25 · Poliment P2 de l'auditoria de Codex (Guàrdia #7) · K-CAB-ENT0108 (COMMIT-5) a la tornada de Google per
    redirecció: data/oauthRelay.js (errorDelProveidor) ja porta el codi de les altes tancades, del compte suspés i del
