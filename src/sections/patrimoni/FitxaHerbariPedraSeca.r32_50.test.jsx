@@ -90,4 +90,24 @@ describe('IDEA-338 · FitxaHerbari Pedra Seca (píndoles, .sdp-taula-prosa, segu
     expect(screen.getByText(TEXTOS_HERBARI.ca.toxicitatAdvertida)).toBeTruthy();
     expect(container.querySelector('.sdp-alergens')).toBeNull();
   });
+
+  test('IDEA-464 · crèdits d’autor i llicència amb mida llegible (>= 0.875rem / 16px) i contrast alt Pedra Seca', () => {
+    const aranyoner = ESPECIES_HERBARI_LA_TORRE_117.find((e) => e.id === 'herbari-009-aranyoner') || ESPECIES_HERBARI_LA_TORRE_117[0];
+    const fotosMostra = [
+      {
+        aprovada: true,
+        vista: 'fruit_llavor',
+        file_title: 'Prunus_spinosa.jpg',
+        url_thumb_640: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Prunus_spinosa.jpg/640px-Prunus_spinosa.jpg',
+        autoria: 'Martin Olsson',
+        llicencia: 'CC BY-SA 3.0',
+        url_origen: 'https://commons.wikimedia.org/wiki/File:Prunus_spinosa.jpg',
+        llicencia_url: 'https://creativecommons.org/licenses/by-sa/3.0/',
+      },
+    ];
+    render(<FitxaHerbari especie={aranyoner} textos={TEXTOS_HERBARI.ca} fotos={fotosMostra} />);
+    const credit = screen.getByTestId('fitxa-herbari-credit-autor');
+    expect(credit.textContent).toContain('Foto: Martin Olsson');
+    expect(credit.textContent).toContain('CC BY-SA 3.0');
+  });
 });

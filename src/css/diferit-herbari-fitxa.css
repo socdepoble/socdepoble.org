@@ -48,9 +48,23 @@
     color: var(--sdp-error-text);
   }
 
+  .sdp-herbari-fitxa__credit {
+    margin: 0;
+    padding: var(--sdp-space-2) var(--sdp-space-4);
+    border: 1px solid var(--sdp-vora-control);
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-fons-targeta);
+    color: var(--sdp-text-titol);
+    font-size: var(--sdp-text-small);
+    font-weight: var(--sdp-pes-semi);
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+
   .sdp-herbari-fitxa__nota {
     margin: 0;
-    color: var(--sdp-text-suau);
+    color: var(--sdp-text-cos);
     font-size: var(--sdp-text-small);
     line-height: 1.6;
   }

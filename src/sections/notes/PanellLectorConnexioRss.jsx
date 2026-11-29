@@ -463,7 +463,7 @@ export function PanellLectorConnexioRss({
                             aria-pressed={triada}
                             onClick={() => commutaCategoria(cat)}
                           >
-                            {triada ? <Check size={15} aria-hidden="true" focusable="false" /> : null}
+                            {triada ? <Check size={16} aria-hidden="true" focusable="false" /> : null}
                             <span>{cat}</span>
                           </button>
                         </li>
@@ -502,7 +502,7 @@ export function PanellLectorConnexioRss({
                             aria-pressed={triada}
                             onClick={() => commutaEtiqueta(tg)}
                           >
-                            {triada ? <Check size={15} aria-hidden="true" focusable="false" /> : null}
+                            {triada ? <Check size={16} aria-hidden="true" focusable="false" /> : null}
                             <span>{tg}</span>
                           </button>
                         </li>

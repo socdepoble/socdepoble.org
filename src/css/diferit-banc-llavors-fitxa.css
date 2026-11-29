@@ -174,9 +174,100 @@
   }
 
   .sdp-carpologia-llavor__peu {
-    color: var(--sdp-text-suau);
+    color: var(--sdp-text-cos);
     font-size: var(--sdp-text-small);
+    font-weight: var(--sdp-pes-semi);
     line-height: 1.5;
     overflow-wrap: break-word;
+  }
+
+  /* IDEA-464 · Cotes visuals escanejables i targeta planera d'ús quotidià (Pedra Seca 2.0, WCAG AAA) */
+  .sdp-carpologia-llavor__cotes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--sdp-space-3);
+    min-inline-size: 0;
+  }
+
+  .sdp-carpologia-llavor__cota {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-2);
+    padding: var(--sdp-space-3) var(--sdp-space-4);
+    border: 1px solid var(--sdp-vora);
+    border-radius: var(--sdp-radi-m);
+    background: var(--sdp-fons-targeta);
+    font-variant-numeric: tabular-nums;
+    min-inline-size: 0;
+  }
+
+  .sdp-carpologia-llavor__cota-titol {
+    font-size: var(--sdp-text-meta);
+    font-weight: var(--sdp-pes-extra);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--sdp-accent-titol);
+  }
+
+  .sdp-carpologia-llavor__cota-valors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sdp-space-2);
+    align-items: center;
+  }
+
+  .sdp-carpologia-llavor__xip-dada {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--sdp-space-1);
+    padding: var(--sdp-space-1) var(--sdp-space-3);
+    border: 1px solid var(--sdp-vora);
+    border-radius: var(--sdp-radi-pastilla);
+    background: var(--sdp-fons-subtil);
+    color: var(--sdp-text-titol);
+    font-size: var(--sdp-text-meta);
+    line-height: 1.4;
+  }
+
+  .sdp-carpologia-llavor__cota-destacat {
+    font-size: var(--sdp-text-base);
+    font-weight: var(--sdp-pes-negreta);
+    color: var(--sdp-text-titol);
+    line-height: 1.35;
+  }
+
+  .sdp-carpologia-llavor__us-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-3);
+    padding: var(--sdp-space-4);
+    border: 1px solid var(--sdp-vora);
+    border-inline-start: 4px solid var(--sdp-accio-control);
+    border-radius: var(--sdp-radi-m);
+    background: var(--sdp-fons-targeta);
+  }
+
+  .sdp-carpologia-llavor__us-resum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sdp-space-2);
+  }
+
+  .sdp-carpologia-llavor__us-guia {
+    margin: 0;
+    color: var(--sdp-text-titol);
+    font-size: var(--sdp-text-small);
+    font-weight: var(--sdp-pes-semi);
+    line-height: 1.5;
+  }
+
+  .sdp-carpologia-llavor__us-detall {
+    margin: 0;
+    padding-block-start: var(--sdp-space-2);
+    border-block-start: 1px solid var(--sdp-vora);
+    color: var(--sdp-text-cos);
+    font-size: var(--sdp-text-small);
+    line-height: 1.6;
   }
 }

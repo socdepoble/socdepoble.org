@@ -93,6 +93,15 @@ describe('Bloc G-N3 · IDEA-418 Fase 2 (34 espècies carpològiques) + IDEA-456 
         <BlocCarpologicLlavor carpologia={carpologiaDoc.especies.L001} nom="Alfàbega" llengua={llengua} txBib={txBib} />
       );
       expect(cFoto.querySelector('.sdp-taula-prosa table')).toBeTruthy();
+      expect(cFoto.querySelector('.sdp-carpologia-llavor__cotes')).toBeTruthy();
+      expect(cFoto.querySelector('.sdp-carpologia-llavor__us-card')).toBeTruthy();
+      expect(cFoto.textContent).toContain(tx.carpologiaCotaMida);
+      expect(cFoto.textContent).toContain(tx.carpologiaCotaPes);
+      expect(cFoto.textContent).toContain(tx.carpologiaUsGuiaPlanera);
+      if (llengua === 'ca') {
+        expect(tx.carpologiaUsRiscOrgan).toContain('Fes servir');
+        expect(JSON.stringify(tx)).not.toMatch(/\busa\b/i);
+      }
       expect(cFoto.querySelector('img.sdp-carpologia-llavor__img')).toBeTruthy();
       expect(cFoto.textContent).toContain(tx.dominiPublic);
       expect(cFoto.querySelector('.sdp-alerta')).toBeNull();

@@ -190,8 +190,8 @@ export default function PanellCategoritzacioNotes({ scopeKey }) {
                 aria-label={`${tx.llevaCategoria} ${cat}`}
                 onClick={() => eliminaCategoriaUsuari(scopeKey, cat)}
               >
-                {cat}{' '}
-                <X size={14} aria-hidden="true" focusable="false" />
+                <span>{cat}</span>
+                <X size={16} aria-hidden="true" focusable="false" />
               </button>
             ))}
           </div>
@@ -227,8 +227,8 @@ export default function PanellCategoritzacioNotes({ scopeKey }) {
                 aria-label={`${tx.llevaEtiqueta} ${tag}`}
                 onClick={() => eliminaEtiquetaUsuari(scopeKey, tag)}
               >
-                {tag}{' '}
-                <X size={14} aria-hidden="true" focusable="false" />
+                <span>{tag}</span>
+                <X size={16} aria-hidden="true" focusable="false" />
               </button>
             ))}
           </div>

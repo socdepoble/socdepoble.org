@@ -443,20 +443,43 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
   justify-content: center;
 }
 .sdp-workspace-tag {
-  border: 1px solid var(--sdp-vora);
-  border-radius: var(--sdp-radi-pastilla);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sdp-space-2);
+  min-block-size: var(--sdp-touch);
+  border: 1px solid var(--sdp-vora-control);
+  border-radius: var(--sdp-radi-boto);
   background: var(--sdp-fons-targeta);
-  padding: var(--sdp-space-1) var(--sdp-space-5);
+  padding: var(--sdp-space-2) var(--sdp-space-5);
   font: inherit;
-  font-size: var(--sdp-text-meta);
-  color: var(--sdp-text-cos);
+  font-size: var(--sdp-text-small);
+  font-weight: var(--sdp-pes-negreta);
+  color: var(--sdp-text-titol);
   cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--sdp-t), background-color var(--sdp-t), color var(--sdp-t);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sdp-workspace-tag:hover:not(:disabled) {
+    background: var(--sdp-fons-subtil);
+    border-color: var(--sdp-vora-forta);
+  }
+  .sdp-workspace-tag[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--sdp-accio-control-hover);
+    border-color: var(--sdp-accio-control-hover);
+    color: var(--sdp-sobre-accio);
+  }
 }
 .sdp-workspace-tag[aria-pressed="true"] {
-  background: var(--sdp-accent-subtil);
-  border-color: var(--sdp-accent-text);
-  color: var(--sdp-text-titol);
-  font-weight: bold;
+  background: var(--sdp-accio-control);
+  border-color: var(--sdp-accio-control);
+  color: var(--sdp-sobre-accio);
+  font-weight: var(--sdp-pes-negreta);
+}
+.sdp-workspace-tag:focus-visible {
+  outline: var(--sdp-focus-gruix) solid var(--sdp-focus);
+  outline-offset: var(--sdp-focus-separacio);
 }
 
 .sdp-workspace-state {
@@ -507,8 +530,11 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
 .sdp-workspace-folder-row > .sdp-workspace-folder-count {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
+  min-inline-size: calc(var(--sdp-touch-min) + var(--sdp-space-2));
   flex: none;
   padding: var(--sdp-space-2) var(--sdp-space-4) var(--sdp-space-2) 0;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: background var(--sdp-t), color var(--sdp-t);
 }
@@ -651,6 +677,7 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
    «Javi Llinares», «Sóc de Poble» o «🛡️ Administració del sistema» es lligen
    sencers sense mutilar-se en «...», sense espaiadors ni marges innecessaris. */
 .app-grid-shell[data-layout="estret"][data-dues-columnes="true"][data-panell="left"] .sdp-workspace-folder-count {
+  min-inline-size: var(--sdp-touch-min);
   padding-inline-end: var(--sdp-space-3);
 }
 .app-grid-shell[data-layout="estret"][data-dues-columnes="true"][data-panell="left"] .sdp-workspace-groups .sdp-workspace-nav-item {
@@ -3207,6 +3234,9 @@ details[open] summary.accordion-header svg:last-child {
   .sdp-workspace .app-grid-col-header .app-grid-col-header__accio-text {
     padding-inline: 0 var(--sdp-space-3);
   }
+  .sdp-workspace .app-grid-col-header .app-grid-col-header__accio-text[aria-pressed] {
+    padding-inline: var(--sdp-space-3) var(--sdp-space-4);
+  }
   .sdp-workspace .app-grid-col-header__plec > svg {
     box-sizing: content-box;
     padding-inline: calc((var(--sdp-touch-min) - 20px) / 2);
@@ -3232,6 +3262,10 @@ details[open] summary.accordion-header svg:last-child {
   }
   .sdp-workspace:not(.sdp-xat) .app-grid-column--left .app-grid-col-header .app-grid-col-header__accio-text {
     gap: var(--sdp-space-4);
+  }
+  .sdp-workspace:not(.sdp-xat) .app-grid-column--left .app-grid-col-header .app-grid-col-header__accio-text[aria-pressed] {
+    gap: var(--sdp-space-3);
+    margin-inline-start: calc(-1 * var(--sdp-space-2));
   }
   .sdp-workspace:not(.sdp-xat) .app-grid-column--left .app-grid-col-header__accio-text > svg {
     padding-inline: 0;
@@ -8040,8 +8074,22 @@ details[open] summary.accordion-header svg:last-child {
   }
   .sdp-classificacio-botonera > .sdp-boto svg { width: var(--sdp-icona-xs); height: var(--sdp-icona-xs); }
   .sdp-copyright-control { max-width: 100%; min-width: 0; }
-  .sdp-copyright-selector, .page-title-copyright {
+  .sdp-copyright-selector {
     display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* IDEA-464 · Crèdits d'autor i llicència sota l'H1 (IDEA-457) amb mida >= 0.875rem (1rem / 16px),
+     pes seminegreta, contrast alt WCAG AAA i lectura completa sense retall a 320px/768px/1440px. */
+  header.page-title .page-title-copyright {
+    display: block;
+    max-inline-size: 100%;
+    margin-block-start: var(--sdp-space-3);
+    font-size: var(--sdp-text-small);
+    font-weight: var(--sdp-pes-semi);
+    line-height: var(--sdp-leading-cos);
+    letter-spacing: normal;
+    color: var(--sdp-text-titol);
+    white-space: normal;
+    overflow: visible;
   }
 }
 @layer components {
@@ -8124,7 +8172,7 @@ details[open] summary.accordion-header svg:last-child {
   .sdp-copyright-selector { display: inline-flex; align-items: center; gap: var(--sdp-space-2); padding-inline: var(--sdp-space-5); white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
   .sdp-copyright-selector { padding-inline: var(--sdp-space-5); white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
   .sdp-workspace .app-grid-col-header .app-grid-col-header__plegable,
-  .sdp-workspace .app-grid-col-header .app-grid-col-header__accio-text,
+  .sdp-workspace .app-grid-col-header .app-grid-col-header__accio-text:not([aria-pressed="true"]),
   .sdp-workspace .app-grid-col-header .app-grid-col-header__plegable svg { color: var(--sdp-crom-actiu-fons); }
   .page-title-logo { width: min(100%, 600px); min-width: min(100%, 260px); }
   /* Norma del Mestre, 261004 (logotips) · El logotip d'una altra entitat (una

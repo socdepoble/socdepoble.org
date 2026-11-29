@@ -81,12 +81,15 @@ vi.mock('../xat/XatContext.jsx', () => ({
 
 import { ConnexioDetall } from './ConnexioDetall.jsx';
 import ConnectarSection from '../connectar/ConnectarSection.jsx';
+import PanellCategoritzacioNotes from './PanellCategoritzacioNotes.jsx';
 import {
   construeixEsborranyCitantFont,
   normalitzaRutaInternaComparacio,
   textosLectorRss5L,
   trobaConnexioGuardada,
 } from './PanellLectorConnexioRss.jsx';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const POST_ORIGINAL = {
   id: 'cronica-pedra-seca',
@@ -296,5 +299,22 @@ describe('Sprint 5 · IDEA-455 · Vista Lector RSS net per a publicacions guarda
     expect(tx.derivaError.length).toBeGreaterThan(10);
     expect(tx.jaGuardadaBoto.length).toBeGreaterThan(8);
     expect(JSON.stringify(tx)).not.toMatch(/(?:\u26A0|\u{1F6A8}|\u2620)/u);
+  });
+
+  it('IDEA-464 · unifica estil tàctil Pedra Seca (--sdp-touch, padding-inline --sdp-space-5 i contrast --sdp-text-titol / --sdp-accio-control) en categories i etiquetes', () => {
+    const cssRss = fs.readFileSync(path.resolve(process.cwd(), 'src/css/diferit-lector-connexio-rss.css'), 'utf8');
+    const cssModules = fs.readFileSync(path.resolve(process.cwd(), 'src/css/modules.css'), 'utf8');
+    expect(cssRss).toMatch(/\.sdp-lector-rss__pindola\s*\{[^}]*min-block-size:\s*var\(--sdp-touch\)/);
+    expect(cssRss).toMatch(/\.sdp-lector-rss__pindola\s*\{[^}]*padding:\s*var\(--sdp-space-2\)\s+var\(--sdp-space-5\)/);
+    expect(cssModules).toMatch(/\.sdp-workspace-tag\s*\{[^}]*min-block-size:\s*var\(--sdp-touch\)/);
+    expect(cssModules).toMatch(/\.sdp-workspace-tag\s*\{[^}]*padding:\s*var\(--sdp-space-2\)\s+var\(--sdp-space-5\)/);
+
+    const { container } = render(<PanellCategoritzacioNotes scopeKey="sprint9-taxo-scope" />);
+    const campCat = within(container).getByLabelText('Nova categoria pròpia');
+    fireEvent.change(campCat, { target: { value: 'Horta Viva' } });
+    fireEvent.click(within(container).getByRole('button', { name: 'Afegir categoria' }));
+    const botoCat = within(container).getByRole('button', { name: 'Eliminar la categoria Horta Viva' });
+    expect(botoCat.className).toBe('sdp-workspace-tag');
+    expect(botoCat.querySelector('span')?.textContent).toBe('Horta Viva');
   });
 });

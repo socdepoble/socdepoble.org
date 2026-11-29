@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Insignia } from '../../components/PedraSeca/atoms/Insignia.jsx';
 import { useFullDiferit } from '../../config/fullDiferit.js';
 import cssBancLlavorsFitxa from '../../css/diferit-banc-llavors-fitxa.css?inline';
 import { netejaAutoriaExterna, normalitzaLlicenciaImatge } from '../../utils/atribucioImatgeSistema.js';
@@ -68,12 +69,24 @@ export default function BlocCarpologicLlavor({ carpologia, nom = '', llengua = '
       })()
     : null;
 
-  const dimensions = [morf.llarg_mostrar, morf.ample_mostrar, morf.gruix_mostrar]
-    .filter(Boolean)
-    .join(' × ');
+  const trossosDimensions = [
+    morf.llarg_mostrar ? { clau: 'llarg', etiqueta: tx.carpologiaLlarg, valor: morf.llarg_mostrar } : null,
+    morf.ample_mostrar ? { clau: 'ample', etiqueta: tx.carpologiaAmple, valor: morf.ample_mostrar } : null,
+    morf.gruix_mostrar ? { clau: 'gruix', etiqueta: tx.carpologiaGruix, valor: morf.gruix_mostrar } : null,
+  ].filter(Boolean);
+  const dimensions = trossosDimensions.map((d) => d.valor).join(' × ');
+  const trossosPes = [
+    morf.unitats_per_gram_mostrar ? { clau: 'densitat', etiqueta: tx.carpologiaDensitatCurt, valor: morf.unitats_per_gram_mostrar } : null,
+    morf.pes_mil_unitats_mostrar ? { clau: 'pes1000', etiqueta: tx.carpologiaPesMilCurt, valor: morf.pes_mil_unitats_mostrar } : null,
+  ].filter(Boolean);
   const pesIDensitat = [morf.pes_mil_unitats_mostrar, morf.unitats_per_gram_mostrar]
     .filter(Boolean)
     .join(' · ');
+  const resumUsPlaner = seg.nivell_risc === 'baixa'
+    ? tx.carpologiaUsRiscBaix
+    : seg.nivell_risc === 'moderada_per_organ'
+      ? tx.carpologiaUsRiscOrgan
+      : (seg.nivell_llegible || '');
   const superficie = [morf.forma_geometrica, morf.color_superficie, morf.textura_i_superficie]
     .filter(Boolean)
     .join(' · ');
@@ -101,6 +114,41 @@ export default function BlocCarpologicLlavor({ carpologia, nom = '', llengua = '
         <p className="sdp-carpologia-llavor__intro" lang="ca">{nat.nota_botanica_clara}</p>
       ) : null}
 
+      {trossosDimensions.length > 0 || trossosPes.length > 0 || cons.viabilitat_orientativa ? (
+        <div className="sdp-carpologia-llavor__cotes" role="group" aria-label={tx.carpologiaResumAria}>
+          {trossosDimensions.length > 0 ? (
+            <div className="sdp-carpologia-llavor__cota">
+              <span className="sdp-carpologia-llavor__cota-titol">{tx.carpologiaCotaMida}</span>
+              <div className="sdp-carpologia-llavor__cota-valors">
+                {trossosDimensions.map((d) => (
+                  <span key={d.clau} className="sdp-carpologia-llavor__xip-dada">
+                    <strong>{d.etiqueta}:</strong> <span lang="ca">{d.valor}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {trossosPes.length > 0 ? (
+            <div className="sdp-carpologia-llavor__cota">
+              <span className="sdp-carpologia-llavor__cota-titol">{tx.carpologiaCotaPes}</span>
+              <div className="sdp-carpologia-llavor__cota-valors">
+                {trossosPes.map((p) => (
+                  <span key={p.clau} className="sdp-carpologia-llavor__xip-dada">
+                    <strong>{p.etiqueta}:</strong> <span lang="ca">{p.valor}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {cons.viabilitat_orientativa ? (
+            <div className="sdp-carpologia-llavor__cota">
+              <span className="sdp-carpologia-llavor__cota-titol">{tx.carpologiaCotaViabilitat}</span>
+              <strong className="sdp-carpologia-llavor__cota-destacat" lang="ca">{cons.viabilitat_orientativa}</strong>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="sdp-taula-prosa" tabIndex={0}>
         <table>
           <caption className="sdp-sr-only">{ariaRegio}</caption>
@@ -126,13 +174,27 @@ export default function BlocCarpologicLlavor({ carpologia, nom = '', llengua = '
             {dimensions ? (
               <tr>
                 <th scope="row">{tx.carpologiaDimensions}</th>
-                <td lang="ca">{dimensions}</td>
+                <td>
+                  {trossosDimensions.map((d, idx) => (
+                    <span key={d.clau}>
+                      {idx > 0 ? ' · ' : ''}
+                      <strong>{d.etiqueta}:</strong> <span lang="ca">{d.valor}</span>
+                    </span>
+                  ))}
+                </td>
               </tr>
             ) : null}
             {pesIDensitat ? (
               <tr>
                 <th scope="row">{tx.carpologiaPesMil}</th>
-                <td lang="ca">{pesIDensitat}</td>
+                <td>
+                  {trossosPes.map((p, idx) => (
+                    <span key={p.clau}>
+                      {idx > 0 ? ' · ' : ''}
+                      <strong>{p.etiqueta}:</strong> <span lang="ca">{p.valor}</span>
+                    </span>
+                  ))}
+                </td>
               </tr>
             ) : null}
             {superficie ? (
@@ -206,9 +268,15 @@ export default function BlocCarpologicLlavor({ carpologia, nom = '', llengua = '
       {seg.nota_us_culinari ? (
         <div className="sdp-carpologia-llavor__us-segur">
           <h5>{tx.carpologiaUsSegurTitol}</h5>
-          <blockquote className="sdp-prosa-cita">
-            <p lang="ca">{seg.nota_us_culinari}</p>
-          </blockquote>
+          <div className="sdp-carpologia-llavor__us-card">
+            {resumUsPlaner ? (
+              <div className="sdp-carpologia-llavor__us-resum">
+                <Insignia to="neutre">{resumUsPlaner}</Insignia>
+              </div>
+            ) : null}
+            <p className="sdp-carpologia-llavor__us-guia">{tx.carpologiaUsGuiaPlanera}</p>
+            <p className="sdp-carpologia-llavor__us-detall" lang="ca">{seg.nota_us_culinari}</p>
+          </div>
         </div>
       ) : null}
     </section>

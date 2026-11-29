@@ -42,14 +42,15 @@
 
   .sdp-lector-rss__ajuda {
     margin: 0;
-    font-size: var(--sdp-text-meta);
+    font-size: var(--sdp-text-small);
     line-height: 1.5;
-    color: var(--sdp-text-suau);
+    color: var(--sdp-text-cos);
   }
 
   .sdp-lector-rss__pindoles-actives {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--sdp-space-2);
     margin: 0;
     padding: 0;
@@ -59,13 +60,14 @@
   .sdp-lector-rss__xip {
     display: inline-flex;
     align-items: center;
+    min-block-size: var(--sdp-space-8);
     padding: var(--sdp-space-1) var(--sdp-space-3);
-    border: 1px solid var(--sdp-vora);
+    border: 1px solid var(--sdp-vora-control);
     border-radius: var(--sdp-radi-boto);
     background: var(--sdp-fons-targeta);
     color: var(--sdp-text-titol);
     font-size: var(--sdp-text-meta);
-    font-weight: 700;
+    font-weight: var(--sdp-pes-negreta);
   }
 
   .sdp-lector-rss__desplegable {
@@ -95,8 +97,8 @@
   }
 
   .sdp-lector-rss__resum:focus-visible {
-    outline: 3px solid var(--sdp-focus);
-    outline-offset: 2px;
+    outline: var(--sdp-focus-gruix) solid var(--sdp-focus);
+    outline-offset: var(--sdp-focus-separacio);
   }
 
   .sdp-lector-rss__cos {
@@ -125,6 +127,7 @@
   .sdp-lector-rss__pindoles {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--sdp-space-2);
     margin: 0;
     padding: 0;
@@ -134,23 +137,31 @@
   .sdp-lector-rss__pindola {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--sdp-space-2);
     min-block-size: var(--sdp-touch);
-    padding: 0 var(--sdp-space-4);
+    padding: var(--sdp-space-2) var(--sdp-space-5);
     border: 1px solid var(--sdp-vora-control);
     border-radius: var(--sdp-radi-boto);
     background: var(--sdp-fons-targeta);
-    color: var(--sdp-text-cos);
+    color: var(--sdp-text-titol);
     font: inherit;
     font-size: var(--sdp-text-small);
-    font-weight: 700;
+    font-weight: var(--sdp-pes-negreta);
     cursor: pointer;
-    transition: border-color var(--sdp-t), background-color var(--sdp-t);
+    touch-action: manipulation;
+    transition: border-color var(--sdp-t), background-color var(--sdp-t), color var(--sdp-t);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .sdp-lector-rss__pindola:hover {
+    .sdp-lector-rss__pindola:hover:not(:disabled) {
+      background: var(--sdp-fons-subtil);
       border-color: var(--sdp-vora-forta);
+    }
+    .sdp-lector-rss__pindola[aria-pressed="true"]:hover:not(:disabled) {
+      background: var(--sdp-accio-control-hover);
+      border-color: var(--sdp-accio-control-hover);
+      color: var(--sdp-sobre-accio);
     }
   }
 
@@ -161,14 +172,15 @@
   }
 
   .sdp-lector-rss__pindola:focus-visible {
-    outline: 3px solid var(--sdp-focus);
-    outline-offset: 2px;
+    outline: var(--sdp-focus-gruix) solid var(--sdp-focus);
+    outline-offset: var(--sdp-focus-separacio);
   }
 
   .sdp-lector-rss__entrada {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
+    justify-content: center;
     gap: var(--sdp-space-2);
   }
 
@@ -181,6 +193,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: var(--sdp-space-2);
   }
 

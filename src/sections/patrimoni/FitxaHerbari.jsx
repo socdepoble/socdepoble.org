@@ -7,8 +7,11 @@ import { USOS_HERBARI_CANONICS } from '../../data/patrimoni/herbariLaTorre117.js
 import BlocAcademicBotanic from './BlocAcademicBotanic.jsx';
 import BlocToxicitatBotanica from './BlocToxicitatBotanica.jsx';
 import GaleriaBotanicaPedraSeca from './GaleriaBotanicaPedraSeca.jsx';
+import { resolPortadaBotanicaColor } from './portadaBotanicaColor.js';
 import { TEXTOS_HERBARI } from './textosHerbari.js';
 import { useLaminesBotaniquesNode0 } from './useLaminesBotaniquesNode0.js';
+
+const DRETS_TEXT_HERBARI_FITXA = 'CC BY-NC-SA 4.0 Sóc de Poble · Herbari de La Torre';
 
 const CLAUS_USOS = ['tots', 'aliment', 'aromatica', 'medicinal', 'ornamental', 'artesanal', 'toxic'];
 
@@ -117,6 +120,19 @@ export default function FitxaHerbari({
   const lamina = cataleg?.obteLaminaBotanicaNode0(especie.id);
   const estudiActiu = estudi || especie?.estudiUniversitari || null;
   const fotosActives = fotos || especie?.fotosVerificades || null;
+  const teImatgesVerificades = (Array.isArray(fotosActives) && fotosActives.length > 0)
+    || (Array.isArray(especie?.imatgesDoctorals) && especie.imatgesDoctorals.length > 0)
+    || Boolean(lamina);
+  const portadaCredit = teImatgesVerificades
+    ? resolPortadaBotanicaColor({
+        fotos: fotosActives,
+        imatgesDoctorals: especie?.imatgesDoctorals,
+        lamina,
+        fallbackUrl: especie?.imageUrl,
+        dretsText: DRETS_TEXT_HERBARI_FITXA,
+        inclouDretsText: true,
+      })
+    : null;
   const zones = Array.isArray(especie.zonesHerbari) && especie.zonesHerbari.length > 0
     ? especie.zonesHerbari
     : (especie.zonaHerbari ? [especie.zonaHerbari] : []);
@@ -154,6 +170,12 @@ export default function FitxaHerbari({
           </li>
         ))}
       </ul>
+
+      {portadaCredit?.copyright ? (
+        <p className="sdp-herbari-fitxa__credit" lang="ca" data-testid="fitxa-herbari-credit-autor">
+          {portadaCredit.copyright}
+        </p>
+      ) : null}
 
       <p className="sdp-herbari-fitxa__nota">{tx.documental}</p>
 

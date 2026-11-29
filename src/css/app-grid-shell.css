@@ -599,6 +599,7 @@
 }
 
 .app-grid-col-header__plec--fix { cursor: default; }
+.app-grid-col-header__plec--fix:empty { display: none; }
 .app-grid-col-header__plec:focus-visible { outline: 2px solid var(--sdp-crom-focus); }
 
 /* Ordre d'usabilitat del Mestre (30-10-2026) · La icona de la columna
@@ -718,6 +719,39 @@
 
 .app-grid-col-header__accio-text {
   overflow: hidden;
+}
+
+/* IDEA-464 · Botó «Tot» de la Columna 1 amb contrast solar WCAG AAA (>= 7:1)
+   tant en repòs (fons roca + vora nítida pedra-300 + lletra blanca 19,42:1 + icona taronja 7,12:1)
+   com en estat actiu (blau de selecció + vora blau-400 + lletra i icona blanques 7,20:1). */
+.app-grid-col-header__accio-text[aria-pressed] {
+  padding: 0 var(--sdp-space-4);
+  border: 1px solid var(--sdp-crom-text-secundari);
+  border-radius: var(--sdp-radi-boto);
+  background: var(--sdp-crom-fons);
+  color: var(--sdp-crom-actiu-fons);
+  transition: background-color var(--sdp-t), border-color var(--sdp-t), color var(--sdp-t);
+}
+
+.app-grid-col-header__accio-text[aria-pressed="true"] {
+  border-color: var(--sdp-crom-seleccio-vora);
+  background: var(--sdp-crom-seleccio-fons);
+  color: var(--sdp-crom-seleccio-text);
+}
+
+.app-grid-col-header__accio-text[aria-pressed="true"] > span,
+.app-grid-col-header__accio-text[aria-pressed="true"] > svg {
+  color: var(--sdp-crom-seleccio-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app-grid-col-header__accio-text[aria-pressed]:hover:not(:disabled) {
+    border-color: var(--sdp-crom-text);
+  }
+  .app-grid-col-header__accio-text[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--sdp-crom-control-fons);
+    border-color: var(--sdp-crom-text);
+  }
 }
 
 /* C4 · El rètol de les accions de text («Tot») i el del títol plegable,

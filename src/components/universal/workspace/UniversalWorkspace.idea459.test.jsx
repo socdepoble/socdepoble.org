@@ -58,7 +58,7 @@ describe('IDEA-459 · UniversalWorkspace, CatalegWorkspace i AppGridColumn', () 
           ruta="/page/receptes"
           model={model}
           labels={{ categories: 'Catàlegs', items: 'Receptes', all: 'Totes les receptes impossibles (999)' }}
-          renderDetail={() => <article><p>Detall</p></article>}
+          renderDetail={() => <article><header className="page-title"><h1>Detall</h1></header></article>}
         />
       </MemoryRouter>
     );
@@ -180,5 +180,92 @@ describe('IDEA-459 · UniversalWorkspace, CatalegWorkspace i AppGridColumn', () 
     expect(iniciaProps).toContain('flex:0 1 auto');
     expect(iniciaProps).toContain('min-width:0');
     expect(accionsProps).toContain('flex:none');
+  });
+
+  test('f) IDEA-464 · contrast solar WCAG AAA (>= 7:1) del botó «Tot» (repòs i actiu) i alineació dreta consistent a 320/768/1440px', () => {
+    const tokensCss = `${llig('src/css/design-tokens.css')}\n${llig('src/css/tokens.css')}`.replace(/\/\*[\s\S]*?\*\//g, '');
+    const shellCss = llig('src/css/app-grid-shell.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const modulesCss = llig('src/css/modules.css').replace(/\/\*[\s\S]*?\*\//g, '');
+
+    const mapaClar = new Map();
+    const tallDark = tokensCss.indexOf(':root[data-theme="dark"]');
+    for (const m of tokensCss.slice(0, tallDark > 0 ? tallDark : tokensCss.length).matchAll(/(--sdp-[\w-]+)\s*:\s*([^;}]+)/g)) {
+      if (!mapaClar.has(m[1])) mapaClar.set(m[1], m[2].trim());
+    }
+    const resolHex = (token, prof = 0) => {
+      const val = mapaClar.get(token);
+      const ref = /^var\(\s*(--[\w-]+)\s*\)$/.exec(val || '');
+      return ref && prof < 16 ? resolHex(ref[1], prof + 1) : val;
+    };
+    const lum = (hex) => {
+      const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+      expect(m, `hex vàlid per a ${hex}`).not.toBeNull();
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255)
+        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (tA, tB) => {
+      const [a, b] = [lum(resolHex(tA)), lum(resolHex(tB))];
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+
+    // En repòs: text blanc (--sdp-crom-text) i icona taronja (--sdp-crom-actiu-fons) sobre roca (--sdp-crom-fons), vora pedra-300
+    expect(shellCss).toContain('.app-grid-col-header__accio-text[aria-pressed]');
+    expect(ratio('--sdp-crom-text', '--sdp-crom-fons')).toBeGreaterThanOrEqual(7);
+    expect(ratio('--sdp-crom-actiu-fons', '--sdp-crom-fons')).toBeGreaterThanOrEqual(7);
+    expect(ratio('--sdp-crom-text-secundari', '--sdp-crom-subcapcalera-fosca')).toBeGreaterThanOrEqual(7);
+
+    // En actiu: text i icona blancs (--sdp-crom-seleccio-text) sobre blau fort (--sdp-crom-seleccio-fons), vora blau-400 >= 3:1
+    expect(shellCss).toContain('.app-grid-col-header__accio-text[aria-pressed="true"]');
+    expect(ratio('--sdp-crom-seleccio-text', '--sdp-crom-seleccio-fons')).toBeGreaterThanOrEqual(7);
+    expect(ratio('--sdp-crom-seleccio-vora', '--sdp-crom-subcapcalera-fosca')).toBeGreaterThanOrEqual(3);
+
+    // Alineació dreta de recompte (justify-content: flex-end + min-inline-size + tabular-nums) i plec buit plegat
+    expect(shellCss).toContain('.app-grid-col-header__plec--fix:empty');
+    expect(modulesCss).toMatch(/\.sdp-workspace-folder-row > \.sdp-workspace-folder-count\s*\{[^}]*justify-content:\s*flex-end/);
+    expect(modulesCss).toMatch(/\.sdp-workspace-folder-row > \.sdp-workspace-folder-count\s*\{[^}]*font-variant-numeric:\s*tabular-nums/);
+
+    // Verificació multi-amplària (320px, 768px, 1440px): «Tot» commuta aria-pressed i la roda ⚙️ es manté present a la dreta
+    for (const width of [320, 768, 1440]) {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);
+      sessionStorage.clear();
+      const { container, unmount } = render(
+        <UniversalWorkspace
+          mestreDetall="navegacio"
+          model={{
+            status: 'ready',
+            itemsComplete: true,
+            navigationGroups: [
+              {
+                id: 'cat',
+                label: null,
+                options: [
+                  { id: 'c1', label: 'Principals', count: 140 },
+                  { id: 'c1-sub', label: 'Sub', parentId: 'c1', count: 3 },
+                  { id: 'c2', label: 'Postres', count: 6 }
+                ]
+              }
+            ],
+            items: [{ id: 'i1', title: 'Element', categoryIds: ['c2'] }]
+          }}
+        />
+      );
+      const sidebar = container.querySelector('#app-grid-sidebar');
+      if (sidebar.getAttribute('aria-hidden') === 'true') {
+        fireEvent.click(container.querySelector('[data-obri-columna][aria-controls="app-grid-sidebar"]'));
+      }
+      const botoTot = within(sidebar).getByRole('button', { name: 'Tot', exact: true });
+      const roda = within(sidebar).getByRole('button', { name: 'Configuració de l’espai de treball' });
+      expect(botoTot.getAttribute('aria-pressed')).toBe('true');
+      expect(roda.closest('.app-grid-col-header__accions')).not.toBeNull();
+      expect(botoTot.closest('.app-grid-col-header')).toBe(roda.closest('.app-grid-col-header'));
+
+      fireEvent.click(within(sidebar).getByRole('button', { name: 'Postres 6 sense llegir' }));
+      if (sidebar.getAttribute('aria-hidden') === 'true') {
+        fireEvent.click(container.querySelector('[data-obri-columna][aria-controls="app-grid-sidebar"]'));
+      }
+      expect(within(sidebar).getByRole('button', { name: 'Tot', exact: true }).getAttribute('aria-pressed')).toBe('false');
+      unmount();
+    }
   });
 });
