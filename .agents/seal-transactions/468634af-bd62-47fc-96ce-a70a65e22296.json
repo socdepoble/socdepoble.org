@@ -1,0 +1,25 @@
+{
+  "kind": "frontissa-human",
+  "action": "aprova",
+  "key": "disseny",
+  "actor": "Javi Llinares",
+  "reason": "v1.2.28 · conciliació editorial i FITA_V1228",
+  "acceptaRetall": false,
+  "invocation": [
+    "--aprova",
+    "disseny",
+    "--per",
+    "Javi Llinares",
+    "--motiu",
+    "v1.2.28 · conciliació editorial i FITA_V1228"
+  ],
+  "id": "468634af-bd62-47fc-96ce-a70a65e22296",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "c999bad8981297fbb77471211decb06c33ce3869f9b7cc35e97cadd0d2768715",
+      "after": "14251dab8b0317f3b00411a72acce0202b2f47838c1c6285344c4018e6a22b63"
+    }
+  ],
+  "state": "accepted"
+}

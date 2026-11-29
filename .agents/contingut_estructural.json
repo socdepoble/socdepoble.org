@@ -8,10 +8,10 @@
       "data": "2026-11-26"
     },
     "anima": {
-      "sha256": "11401627464b3296149a5166052d407bd2c75b462c380b18f532d70dfe84b6b4",
-      "html": 14926,
-      "aprovat_per": "Mestre Javi",
-      "data": "2026-11-26"
+      "sha256": "8f69e92a84a56497400b8ab1b9d8f0dcf0100d618868841f1339d287085ab62f",
+      "html": 14933,
+      "aprovat_per": "Javi Llinares",
+      "data": "2026-11-29"
     },
     "arbres-monumentals": {
       "sha256": "7bbc79e72d6c9200b704745e6da02c740bb43bb64e9e7ec34c315cd98e9546ef",
@@ -62,10 +62,10 @@
       "data": "2026-11-14"
     },
     "disseny": {
-      "sha256": "4bc105dd4160981b6587056a838a829ac5149c5a02c562d9ac302675c5d5993a",
-      "html": 10415,
-      "aprovat_per": "Mestre Javi",
-      "data": "2026-11-26"
+      "sha256": "4b1f0589eb7127bc6765d3df263ceef923873c2236e0d09409841df8844e4bef",
+      "html": 10429,
+      "aprovat_per": "Javi Llinares",
+      "data": "2026-11-29"
     },
     "drets-autor": {
       "sha256": "85fc8584081133ca665243796c6f2c76d75cdff8039526d1ef6e49d18714c4f4",
@@ -74,16 +74,16 @@
       "data": "2026-11-26"
     },
     "fedivers": {
-      "sha256": "e010d95e3bd191249a016e8917f5616aa2d8fad6c8487487c588aeca7c0f624e",
+      "sha256": "2a053586ec1b414af04c34903bfcf1823c0b3573ef6ea4b40bd82b38e5f1e385",
       "html": 21960,
-      "aprovat_per": "Mestre Javi",
-      "data": "2026-11-26"
+      "aprovat_per": "Javi Llinares",
+      "data": "2026-11-29"
     },
     "fediversity": {
-      "sha256": "dd9e19264931f6468690f716a914e23488aeaddb928bd7cea89a38bbfef08c79",
-      "html": 67044,
-      "aprovat_per": "Mestre Javi",
-      "data": "2026-11-26"
+      "sha256": "0321d0c5df7bb750a73ac29a9da4034ea75484cdfb936e34cc9e3b4abb88c109",
+      "html": 67092,
+      "aprovat_per": "Javi Llinares",
+      "data": "2026-11-29"
     },
     "habitatge": {
       "sha256": "e8e137761baa2ca489835db5685f33c614aec8c6ca755942f9c8c047dfa00392",
@@ -110,10 +110,10 @@
       "data": "2026-11-26"
     },
     "node-zero": {
-      "sha256": "f70e280f168a65a586fd5100586081e9a77e0267d144027464113f048df76706",
-      "html": 31799,
-      "aprovat_per": "Mestre Javi",
-      "data": "2026-11-26"
+      "sha256": "f1d6109bd2ea29a200b42a78188ff83aa677538c06d14eea7c6007386d43b70c",
+      "html": 31820,
+      "aprovat_per": "Javi Llinares",
+      "data": "2026-11-29"
     },
     "notes": {
       "sha256": "a8e2da16ee65ed12d4ec2569e1ebe7028174dcf230f29799538b7c2679183fb3",
@@ -122,10 +122,10 @@
       "data": "2026-11-26"
     },
     "projecte": {
-      "sha256": "7276bee6bd2c461b828d010d5dc1133b971550f73e03123ae1be3e1b1b67222e",
-      "html": 12710,
-      "aprovat_per": "Mestre Javi",
-      "data": "2026-11-26"
+      "sha256": "0d9ec904d524913bbdcda0e69ba103fbb7b302a3408b71256e0397aa9d9a47e9",
+      "html": 12717,
+      "aprovat_per": "Javi Llinares",
+      "data": "2026-11-29"
     },
     "publicar_mapa": {
       "sha256": "426fa85c2f89438e803d851a52ce0da0a85a9f5b5c6e76c7710b67ee164ba08c",
@@ -164,10 +164,10 @@
       "data": "2026-11-26"
     },
     "versions": {
-      "sha256": "654f4014d0c38b32c02e1f98c79b96d21d3683ec90f9033a5de4d2a5802d425d",
-      "html": 31153,
-      "aprovat_per": "Mestre Javi Llinares",
-      "data": "2026-11-28"
+      "sha256": "32ac06887796757f58dc2d0afa1bebb2072cfcb81363b7fdcba978a00e649577",
+      "html": 33516,
+      "aprovat_per": "Javi Llinares",
+      "data": "2026-11-29"
     },
     "wikidepoble": {
       "sha256": "a471629dc17eb9ff7850c27717dde9c14a3727975267ac1e777e9729a457c054",
