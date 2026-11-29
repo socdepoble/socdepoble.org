@@ -613,7 +613,15 @@ test('IDEA-397 + IDEA-443 · 4 principals, «Sistema» en l’ordre del Mestre s
     expect(legal.classList.contains('nav-item--legal-peu')).toBe(true);
     const versio = within(barra).getByTestId('barra-versio-peu');
     expect(versio.nextElementSibling).toBe(legal);
-    expect(seccions.lastElementChild).toBe(legal);
+    /* v1.2.29 · IDEA-397 (resposta del Mestre, 29-11-2026) · El peu fix ja no és dins de la llista que fa scroll: és
+       el seu germà, l'últim fill de .app-sidebar-nav, i «Legal i privacitat» en tanca la barra. La llista acaba en
+       el grup «Sistema». */
+    const peu = within(barra).getByTestId('barra-peu-fix');
+    expect(seccions.contains(versio)).toBe(false);
+    expect(peu.previousElementSibling).toBe(seccions);
+    expect(peu.parentElement.lastElementChild).toBe(peu);
+    expect([...peu.children]).toEqual([versio, legal]);
+    expect(seccions.lastElementChild).toBe(sistema);
     expect(barra.querySelector('a[href="/traduccions"]')).toBeNull();
     expect(within(barra).queryByRole('link', { name: 'Idioma' })).toBeNull();
     const mobil = screen.getByRole('navigation', { name: 'Navegació mòbil' });

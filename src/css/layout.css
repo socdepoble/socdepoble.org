@@ -168,6 +168,16 @@ nav.app-sidebar > .app-sidebar-nav > .app-sidebar-nav__llista {
   scrollbar-color: var(--sdp-crom-scroll) transparent;
 }
 nav.app-sidebar > .app-sidebar-nav > .app-sidebar-nav__llista > * { flex: none; }
+/* v1.2.29 · IDEA-397 (resposta del Mestre, 29-11-2026: «Legal i privacitat + v1.2.X van SEMPRE VISIBLES I FIXOS a
+   baix del tot sense moure's amb l'scroll») · El peu és germà de la llista, no fill: la llista l'empeny avall amb el
+   seu flex 1 i llisca per damunt d'ell. Amb la llista curta, el peu cau al mateix lloc on el duia el margin-top:
+   auto de la versió (cap píxel nou); amb «Sistema» obert en una pantalla baixa, ja no ix de la vista. */
+nav.app-sidebar > .app-sidebar-nav > .app-sidebar-nav__peu {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+nav.app-sidebar > .app-sidebar-nav > .app-sidebar-nav__peu > * { flex: none; }
 
 /* B · tot fa scroll
 nav.app-sidebar {
@@ -1237,9 +1247,10 @@ nav.mobile-nav { display: none; }
   nav.app-sidebar .nav-item--versio-peu:focus-visible {
     color: var(--sdp-crom-text);
   }
-  /* v1.2.28 · C4 · IDEA-397 · Tots dos al peu de la llista. IDEA-443 (Mestre, v1.2.28) invertix l'ordre: el número de
-     versió va damunt i porta el marge automàtic de sempre (la regla de dalt), i «Legal i privacitat» tanca la llista,
-     apegat davall d'ell. Cap altra regla del peu depén de l'ordre: el rail plegat (margin: 0, @layer legacy) no
+  /* v1.2.28 · C4 · IDEA-397 · Tots dos al peu. IDEA-443 (Mestre, v1.2.28) invertix l'ordre: el número de
+     versió va damunt i porta el marge automàtic de sempre (la regla de dalt), i «Legal i privacitat» tanca la barra,
+     apegat davall d'ell. v1.2.29 · IDEA-397 · El peu ja és el seu propi contenidor fix (.app-sidebar-nav__peu,
+     § SIDEBAR · SCROLL): el marge automàtic de la versió ja no hi mou res, i es conserva perquè llevar-lo no canviaria cap píxel. Cap altra regla del peu depén de l'ordre: el rail plegat (margin: 0, @layer legacy) no
      guanya esta capa. */
   nav.app-sidebar .nav-item--versio-peu + .nav-item--legal-peu {
     margin-top: 0;

@@ -342,8 +342,9 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
         )}
         </div>
 
-        {/* Sense peu: la llista sencera fa scroll (layout.css § SIDEBAR · SCROLL).
-            «Seccions» i «Sistema» són grups (role), no divs genèrics amb nom. */}
+        {/* La llista fa scroll (layout.css § SIDEBAR · SCROLL) i el peu no: v1.2.29 · IDEA-397 (resposta del Mestre,
+            29-11-2026, via MarIA e_14e3e91f: «Legal i privacitat + v1.2.X van SEMPRE VISIBLES I FIXOS a baix del tot
+            sense moure's amb l'scroll»). «Seccions» i «Sistema» són grups (role), no divs genèrics amb nom. */}
         <div className="app-sidebar-nav">
           <div className="app-sidebar-nav__llista" role="group" aria-label={nom(NOMS_CLOSCA.seccions)}>
             {NAV_SECTIONS.map((section) => enllac(section))}
@@ -356,10 +357,14 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
             <div id="app-sidebar-sistema" role="group" aria-label={nom(NOMS_CLOSCA.sistema)} hidden={!sistemaObert}>
               {SYSTEM_SECTIONS.map((section) => enllac(section))}
             </div>
-            {/* IDEA-443 (Mestre, v1.2.28) · La barra CONTROL ja no porta l'entrada «Idioma»: la ruta /traduccions
-                continua viva per al Xat, l'entrada i el registre, la icona d'usuari i el peu editorial
-                (PeuEditorialIdioma). El peu s'invertix respecte d'IDEA-397: el número de versió va damunt, amb el
-                seu margin-top: auto, i «Legal i privacitat» tanca la llista (layout.css, § IDEA-397/IDEA-443). */}
+          </div>
+          {/* IDEA-443 (Mestre, v1.2.28) · La barra CONTROL ja no porta l'entrada «Idioma»: la ruta /traduccions
+              continua viva per al Xat, l'entrada i el registre, la icona d'usuari i el peu editorial
+              (PeuEditorialIdioma). El peu s'invertix respecte d'IDEA-397: el número de versió va damunt i «Legal i
+              privacitat» tanca la barra. v1.2.29 · IDEA-397 · El peu ix de la llista que fa scroll i queda fix a
+              baix (layout.css, § IDEA-397/IDEA-443): amb «Sistema» obert en una pantalla baixa, la llista llisca
+              per damunt i el peu no es mou. */}
+          <div className="app-sidebar-nav__peu" data-testid="barra-peu-fix">
             <NavLink
               to={RUTA_REGISTRE_CANVIS_PEU}
               transicio
