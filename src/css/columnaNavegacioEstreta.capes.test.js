@@ -61,15 +61,9 @@ const MODULS = regles(llig('src/css/modules.css'));
 const ARREL = '.app-grid-shell[data-layout="ample"] > .app-grid-content > .app-grid-column--left .sdp-workspace-groups';
 const CONSULTA = '@container sdp-navegacio (max-width: 239.98px)';
 const XARXA = '@media (min-width: 1024px) and (max-width: 1121.98px)';
-const ESPAIADOR = '.sdp-workspace-folder-row > .sdp-workspace-folder-toggle-spacer';
 const NOM_AMB_FILLS = '.sdp-workspace-folder-row > .sdp-workspace-nav-item[aria-expanded]:not(.sdp-workspace-folder-toggle)';
-const INSIGNIA_FULLA = '.sdp-workspace-folder-row > .sdp-workspace-nav-item:not([aria-expanded]) > .sdp-insignia';
-const INSIGNIA_CARPETA = `${NOM_AMB_FILLS} > .sdp-insignia`;
 const ESPERAT = {
-  [ESPAIADOR]: { display: 'none' },
   [NOM_AMB_FILLS]: { 'padding-inline-end': '0' },
-  [INSIGNIA_FULLA]: { 'margin-inline-end': 'var(--sdp-touch-min)' },
-  [INSIGNIA_CARPETA]: { 'margin-inline-end': 'var(--sdp-space-4)' },
   '.sdp-workspace-folder-row .sdp-workspace-nav-item__label': { 'white-space': 'normal' }
 };
 const dins = (pare) => MODULS.filter((r) => r.pares.includes(pare));
@@ -103,7 +97,7 @@ describe('P1-28 · la Columna 1 estreta no talla paraules', () => {
     expect(llig('src/components/universal/workspace/UniversalWorkspace.jsx')).toContain('<div className="sdp-workspace-groups"');
   });
 
-  test('a l’arbre estret: sense espaiador, sense coixí final al nom amb fills, la Insígnia al seu lloc i salt de línia per l’espai', () => {
+  test('a l’arbre estret: sense coixí final al nom amb fills i salt de línia per l’espai (sense espaiador)', () => {
     const consulta = dins(CONSULTA);
     expect(consulta.map((r) => r.prelud).sort()).toEqual(Object.keys(ESPERAT).sort());
     for (const r of consulta) {
@@ -123,21 +117,18 @@ describe('P1-28 · la Columna 1 estreta no talla paraules', () => {
     }
   });
 
-  test('la Insígnia de recompte no es mou: rep de marge el que la fila deixa de reservar', () => {
-    /* Fulla: l'amplària de l'espaiador que s'amaga. Nom amb fills: el coixí
-       final que es lleva. Així continua a 64 px de la vora (16 + 48), com a
-       l'arbre ample i com la de la carpeta: la columna de recomptes no es mou. */
-    const espaiador = MODULS.find((r) => r.prelud.includes(ESPAIADOR) && r.pares.length === 1 && /width/.test(r.cos));
+  test('IDEA-459 · el recompte viu sempre a ras de la vora dreta i sense espaiadors', () => {
+    expect(MODULS.filter((r) => r.prelud.includes('sdp-workspace-folder-toggle-spacer'))).toEqual([]);
     const fila = MODULS.filter((r) => r.prelud === '.sdp-workspace-nav-item' && r.pares.length === 1 && 'padding' in declaracions(r.cos));
     expect(fila).toHaveLength(1);
     const [, coixiFinal] = declaracions(fila[0].cos).padding.split(/\s+/);
-    expect(ESPERAT[INSIGNIA_FULLA]['margin-inline-end']).toBe(declaracions(espaiador.cos).width);
-    expect(ESPERAT[INSIGNIA_CARPETA]['margin-inline-end']).toBe(coixiFinal);
-    /* La regla base de la Insígnia de la fila no porta cap marge final: el de
-       la consulta no en trepitja cap altre. */
-    const base = MODULS.filter((r) => r.prelud === '.sdp-workspace-nav-item > .sdp-insignia' && r.pares.length === 1);
+    const recompte = MODULS.filter((r) => r.prelud === '.sdp-workspace-folder-row > .sdp-workspace-folder-count' && r.pares.length === 1);
+    expect(recompte).toHaveLength(1);
+    expect(declaracions(recompte[0].cos).flex).toBe('none');
+    expect(declaracions(recompte[0].cos).padding).toContain(coixiFinal);
+    const base = MODULS.filter((r) => r.prelud === '.sdp-workspace-folder-count > .sdp-insignia' && r.pares.length === 1);
     expect(base).toHaveLength(1);
-    expect(declaracions(base[0].cos)).toEqual({ 'margin-inline-start': 'auto', flex: 'none' });
+    expect(declaracions(base[0].cos)).toEqual({ flex: 'none' });
   });
 
   test('mai a mitja paraula: cap overflow-wrap, word-break ni hyphens, i cap mida ni espaiat de lletra', () => {
@@ -146,12 +137,12 @@ describe('P1-28 · la Columna 1 estreta no talla paraules', () => {
     }
   });
 
-  test('fora de l’arbre estret res no canvia: el rètol de sempre, en una línia amb el·lipsi, i l’espaiador de 48', () => {
+  test('fora de l’arbre estret res no canvia: el rètol de sempre, en una línia amb el·lipsi, i el desplegador de 44', () => {
     const base = MODULS.filter((r) => r.prelud === '.sdp-workspace-nav-item__label' && r.pares.length === 1);
     expect(base).toHaveLength(1);
     expect(declaracions(base[0].cos)).toMatchObject({ 'white-space': 'nowrap', 'text-overflow': 'ellipsis', overflow: 'hidden' });
-    const espaiador = MODULS.find((r) => r.prelud.includes('.sdp-workspace-folder-row > .sdp-workspace-folder-toggle-spacer') && r.pares.length === 1 && /width/.test(r.cos));
-    expect(declaracions(espaiador.cos)).toMatchObject({ width: 'var(--sdp-touch-min)', flex: 'none' });
+    const desplegador = MODULS.find((r) => r.prelud.includes('.sdp-workspace-folder-row > .sdp-workspace-folder-toggle') && r.pares.length === 1 && /width/.test(r.cos));
+    expect(declaracions(desplegador.cos)).toMatchObject({ width: 'var(--sdp-touch-min)', flex: 'none' });
   });
 });
 

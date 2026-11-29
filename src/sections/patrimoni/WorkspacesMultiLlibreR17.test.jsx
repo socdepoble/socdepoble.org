@@ -81,7 +81,7 @@ describe('AH-R17-13 / AH-R17-15 / P0-95 · Workspaces Multi-Llibre Lazy', () => 
 
     fireEvent.click(screen.getByRole('button', { name: 'Torna a la portada del llibre' }));
     await within(detall).findByText(/WP #619/);
-    fireEvent.click(screen.getByRole('button', { name: /^Tots els arbres/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tot', exact: true }));
     expect(screen.getByText('Intro')).toBeTruthy();
     expect(within(llista).queryAllByRole('heading', { level: 3 })).toHaveLength(0);
   });

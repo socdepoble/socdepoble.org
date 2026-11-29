@@ -386,7 +386,7 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
     </Suspense></BarreraDelTrosAccessori>
   ) : null;
   const gestor = <GestorDeLaFitxa peticio={peticio} atesa={atesa} />;
-  return <UniversalWorkspace idEspai={id} model={modelVisible} labels={{ count: textos.count, ...labels }} tagFilter={false}
+  return <UniversalWorkspace idEspai={id} model={modelVisible} labels={{ count: textos.count, ...labels, all: textos.all }} tagFilter={false}
     selection={selection} onSelectionChange={canviaSeleccio} inclouDescendents={inclouDescendents}
     collapsibleNavigation={false} mestreDetall={{ clau: id, element: navegacioLlibres?.portadaInicial || fitxaEnllacada }}
     ajustosEnDetall={true}

@@ -691,6 +691,12 @@
   flex: none;
 }
 
+.app-grid-col-header__accions--inici {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .univ-manager-inbox-header-btn,
 .univ-manager-header-search-trigger,
 .app-grid-col-header__accio-text {
@@ -698,6 +704,7 @@
   align-items: center;
   gap: var(--sdp-space-2);
   min-width: 0;
+  max-width: 100%;
   min-height: var(--sdp-touch-min);
   padding: 0;
   border: 0;
@@ -709,6 +716,10 @@
   cursor: pointer;
 }
 
+.app-grid-col-header__accio-text {
+  overflow: hidden;
+}
+
 /* C4 · El rètol de les accions de text («Tot») i el del títol plegable,
    en lletra del crom. El color va al rètol, no al botó: la icona germana
    continua heretant el taronja, també dins del Workspace, on modules.css
@@ -716,6 +727,13 @@
 .app-grid-col-header__accio-text > span,
 .app-grid-col-header__plegable .sdp-workspace-nav-item__label {
   color: var(--sdp-crom-text);
+}
+
+.app-grid-col-header__accio-text > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .univ-manager-header-search-trigger span {

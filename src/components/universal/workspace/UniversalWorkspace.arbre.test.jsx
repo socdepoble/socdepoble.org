@@ -110,7 +110,8 @@ test('una carpeta sense fills no canvia: selecciona sempre, no plega res i no de
   const { container, onSelectionChange } = renderArbre();
   const mur = nom('Mur');
   expect(mur.hasAttribute('aria-expanded')).toBe(false);
-  expect(mur.closest('.sdp-workspace-folder-row').querySelector('.sdp-workspace-folder-toggle-spacer')).toBeTruthy();
+  expect(mur.closest('.sdp-workspace-folder-row').querySelector('.sdp-workspace-folder-toggle')).toBeNull();
+  expect(mur.closest('.sdp-workspace-folder-row').querySelector('.sdp-workspace-folder-toggle-spacer')).toBeNull();
 
   fireEvent.click(mur);
   fireEvent.click(mur);
@@ -131,7 +132,7 @@ test('Llei del Píxel: una navegació plana (Notes, Disseny) no guanya cap aria-
   );
   expect(container.querySelectorAll('.sdp-workspace-categories [aria-expanded]')).toHaveLength(0);
   expect(container.querySelectorAll('.sdp-workspace-folder-toggle')).toHaveLength(0);
-  expect(container.querySelectorAll('.sdp-workspace-folder-toggle-spacer')).toHaveLength(2);
+  expect(container.querySelectorAll('.sdp-workspace-folder-toggle-spacer')).toHaveLength(0);
 });
 
 test('teclat: el nom és un botó natiu amb aria-expanded i conserva el focus en plegar i desplegar', () => {

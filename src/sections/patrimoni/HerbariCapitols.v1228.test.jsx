@@ -51,7 +51,7 @@ test('a «Tots» hi ha la Card de Portada; triar «Tòxic» la lleva i obri la p
   const primeraToxica = ESPECIES_HERBARI_LA_TORRE_117.find(especie => especie.usos.includes('Tòxic'));
   expect(screen.getByTestId('ruta').textContent).toBe(`/page/herbari/${primeraToxica.id}`);
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(primeraToxica.nomValencia);
-  fireEvent.click(screen.getByRole('button', { name: /^Tots/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tot', exact: true }));
   await marcs();
   expect(screen.getByTestId('portada-llibre-columna2')).toBeTruthy();
 });

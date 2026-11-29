@@ -493,13 +493,24 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
    la fila (44, o 48 al Bloc). L'espaiador és un div buit i, centrat, feia
    16px d'alt: el taronja de la T26.1 quedava en una franja. */
 .sdp-workspace-folder-row { display: flex; align-items: stretch; color: var(--sdp-crom-text); }
-.sdp-workspace-folder-row > .sdp-workspace-nav-item { min-width: 0; }
-.sdp-workspace-folder-row > .sdp-workspace-folder-toggle,
-.sdp-workspace-folder-row > .sdp-workspace-folder-toggle-spacer {
+.sdp-workspace-folder-row > .sdp-workspace-nav-item:not(.sdp-workspace-folder-toggle) {
+  flex: 1 1 0%;
+  width: auto;
+  min-width: 0;
+}
+.sdp-workspace-folder-row > .sdp-workspace-folder-toggle {
   width: var(--sdp-touch-min);
   flex: none;
   padding: var(--sdp-space-2);
   justify-content: center;
+}
+.sdp-workspace-folder-row > .sdp-workspace-folder-count {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: var(--sdp-space-2) var(--sdp-space-4) var(--sdp-space-2) 0;
+  cursor: pointer;
+  transition: background var(--sdp-t), color var(--sdp-t);
 }
 .sdp-workspace-folder-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .sdp-workspace-nav-item {
@@ -526,7 +537,13 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
   transition: background var(--sdp-t), color var(--sdp-t);
 }
 @media (hover: hover) and (pointer: fine) {
-  .sdp-workspace-nav-item:hover { background: var(--sdp-crom-hover); color: var(--sdp-crom-text); }
+  .sdp-workspace-nav-item:hover,
+  .sdp-workspace-folder-row > .sdp-workspace-nav-item:hover + .sdp-workspace-folder-count,
+  .sdp-workspace-folder-row > .sdp-workspace-nav-item:hover + .sdp-workspace-folder-toggle + .sdp-workspace-folder-count,
+  .sdp-workspace-folder-row > .sdp-workspace-nav-item:not([aria-current="page"]) ~ .sdp-workspace-folder-count:hover {
+    background: var(--sdp-crom-hover);
+    color: var(--sdp-crom-text);
+  }
 }
 /* T62 · L'entrada activa de la 1a columna va en blau de crom
    (--sdp-crom-seleccio-*, tokens.css). T62b (ordre del Mestre, 260928):
@@ -553,13 +570,14 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
   background: var(--sdp-crom-seleccio-text);
   pointer-events: none;
 }
-/* T26.1 (ordre del Mestre, 260927 nit) · La fila de l'arbre acaba en un
-   botó de desplegar o en un espaiador de 44px (CategoryBranch):
-   quan l'entrada és l'activa, eixa cel·la també va del color de la
-   selecció, i el fons arriba a la vora dreta com al rail del Xat, que no en
-   té. Germà adjacent en lloc de :has() (Baseline 2022). */
+/* T26.1 / IDEA-459 · La fila de l'arbre mostra a la dreta el desplegador (si té
+   fills) i, sempre a ras de la vora dreta, el recompte (`count`) dins de
+   .sdp-workspace-folder-count sense espaiador buit. Quan l'entrada és l'activa,
+   tota la banda dreta hereta el color de la selecció per germans adjacents en
+   lloc de :has() (Baseline 2022). */
 .sdp-workspace-folder-row > .sdp-workspace-nav-item[aria-current="page"] + .sdp-workspace-folder-toggle,
-.sdp-workspace-folder-row > .sdp-workspace-nav-item[aria-current="page"] + .sdp-workspace-folder-toggle-spacer {
+.sdp-workspace-folder-row > .sdp-workspace-nav-item[aria-current="page"] + .sdp-workspace-folder-count,
+.sdp-workspace-folder-row > .sdp-workspace-nav-item[aria-current="page"] + .sdp-workspace-folder-toggle + .sdp-workspace-folder-count {
   background: var(--sdp-crom-seleccio-fons);
   color: var(--sdp-crom-seleccio-text);
 }
@@ -614,14 +632,12 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Bloc 0 del Gauntlet (ordre del Mestre, 261016) · El recompte d'una fila de
-   l'arbre (`count`, el Lector a la manera de Feedly): la Insignia de Pedra
-   Seca, fill directe del botó, va a l'extrem de la fila, darrere del nom, i
-   no s'encongix. Només la porta l'arbre de l'espai (CategoryBranch): cap altra
-   Insignia viu dins d'una fila de navegació. Sense recompte, cap node: res no
-   canvia. */
-.sdp-workspace-nav-item > .sdp-insignia {
-  margin-inline-start: auto;
+/* Bloc 0 del Gauntlet + IDEA-459 · El recompte d'una fila de l'arbre
+   (`count`) viu sempre a ras de la vora dreta dins de .sdp-workspace-folder-count
+   i la Insignia no s'encongix. Només la porta l'arbre de l'espai
+   (CategoryBranch): el text accessible continua dins del botó principal amb
+   .sdp-sr-only. Sense recompte, cap node: res no canvia. */
+.sdp-workspace-folder-count > .sdp-insignia {
   flex: none;
 }
 .sdp-workspace-nav-item:focus-visible {
@@ -630,12 +646,12 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
   outline-offset: -2px;
 }
 
-/* R32.3 · En mòbil dues columnes (duesColumnesEstret), les entrades de PERFIL
-   (162px a 360px) retiren l'espaiador buit de 44px de subcarpetes inexistents i
-   admeten fins a 2 línies netes perquè noms com «Javi Llinares», «Sóc de Poble»
-   o «🛡️ Administració del sistema» es lligen sencers sense mutilar-se en «...». */
-.app-grid-shell[data-layout="estret"][data-dues-columnes="true"][data-panell="left"] .sdp-workspace-folder-toggle-spacer {
-  display: none;
+/* R32.3 / IDEA-459 · En mòbil dues columnes (duesColumnesEstret), les entrades
+   de PERFIL (162px a 360px) admeten fins a 3 línies netes perquè noms com
+   «Javi Llinares», «Sóc de Poble» o «🛡️ Administració del sistema» es lligen
+   sencers sense mutilar-se en «...», sense espaiadors ni marges innecessaris. */
+.app-grid-shell[data-layout="estret"][data-dues-columnes="true"][data-panell="left"] .sdp-workspace-folder-count {
+  padding-inline-end: var(--sdp-space-3);
 }
 .app-grid-shell[data-layout="estret"][data-dues-columnes="true"][data-panell="left"] .sdp-workspace-groups .sdp-workspace-nav-item {
   gap: var(--sdp-space-2);
@@ -3121,18 +3137,12 @@ details[open] summary.accordion-header svg:last-child {
     container-type: inline-size;
   }
   @container sdp-navegacio (max-width: 239.98px) {
-    .sdp-workspace-folder-row > .sdp-workspace-folder-toggle-spacer { display: none; }
     .sdp-workspace-folder-row > .sdp-workspace-nav-item[aria-expanded]:not(.sdp-workspace-folder-toggle) { padding-inline-end: 0; }
-    .sdp-workspace-folder-row > .sdp-workspace-nav-item:not([aria-expanded]) > .sdp-insignia { margin-inline-end: var(--sdp-touch-min); }
-    .sdp-workspace-folder-row > .sdp-workspace-nav-item[aria-expanded]:not(.sdp-workspace-folder-toggle) > .sdp-insignia { margin-inline-end: var(--sdp-space-4); }
     .sdp-workspace-folder-row .sdp-workspace-nav-item__label { white-space: normal; }
   }
   @supports not (container-type: inline-size) {
     @media (min-width: 1024px) and (max-width: 1121.98px) {
-      .app-grid-shell[data-layout="ample"] > .app-grid-content > .app-grid-column--left .sdp-workspace-groups .sdp-workspace-folder-row > .sdp-workspace-folder-toggle-spacer { display: none; }
       .app-grid-shell[data-layout="ample"] > .app-grid-content > .app-grid-column--left .sdp-workspace-groups .sdp-workspace-folder-row > .sdp-workspace-nav-item[aria-expanded]:not(.sdp-workspace-folder-toggle) { padding-inline-end: 0; }
-      .app-grid-shell[data-layout="ample"] > .app-grid-content > .app-grid-column--left .sdp-workspace-groups .sdp-workspace-folder-row > .sdp-workspace-nav-item:not([aria-expanded]) > .sdp-insignia { margin-inline-end: var(--sdp-touch-min); }
-      .app-grid-shell[data-layout="ample"] > .app-grid-content > .app-grid-column--left .sdp-workspace-groups .sdp-workspace-folder-row > .sdp-workspace-nav-item[aria-expanded]:not(.sdp-workspace-folder-toggle) > .sdp-insignia { margin-inline-end: var(--sdp-space-4); }
       .app-grid-shell[data-layout="ample"] > .app-grid-content > .app-grid-column--left .sdp-workspace-groups .sdp-workspace-folder-row .sdp-workspace-nav-item__label { white-space: normal; }
     }
   }
@@ -13397,15 +13407,11 @@ details[open] summary.accordion-header svg:last-child {
     }
   }
 
-  /* Onada R32.14 · T3-UI-01 · Les categories fulla i subtítols de categoria
-     del catàleg d'una micro-app (.sdp-app-unica .sdp-cataleg-workspace, ex.
-     «Ingredients i espècies» del Rebost) alliberen l'espaiador buit de
-     subcarpeta i admeten salt de línia net en qualsevol amplària (320 px–1280 px),
-     sense alterar l'extracte d'una línia de les seccions documentals (Wiki). */
-  .sdp-app-unica .sdp-cataleg-workspace .sdp-workspace-folder-row > .sdp-workspace-folder-toggle-spacer {
-    display: none;
-  }
-
+  /* Onada R32.14 / IDEA-459 · Les categories i subtítols del catàleg d'una
+     micro-app (.sdp-app-unica .sdp-cataleg-workspace, ex. «Ingredients i
+     espècies» del Rebost) admeten salt de línia net en qualsevol amplària
+     (320 px–1280 px), sense alterar l'extracte d'una línia de les seccions
+     documentals (Wiki) i amb el recompte sempre a ras de la vora dreta. */
   .sdp-app-unica .sdp-cataleg-workspace .sdp-workspace-folder-row .sdp-workspace-nav-item__label,
   .sdp-app-unica .sdp-cataleg-workspace .sdp-cataleg-workspace__canonica .sdp-gestor-fitxa__subtitol {
     white-space: normal;

@@ -215,7 +215,7 @@ export default function NaturaPatrimoniWorkspaceSection({
         activa={selection?.itemId == null} onObrePortada={() => onObrePortada('__all__')} />;
     }}
     ajustosAddicionals={<AjustosCompartible llibres={llibres} textos={textos} />}
-    labels={{ categories: textos.llibreria, items: textos.exemplars, all: `${textos.tots} (${totalArbres})`,
+    labels={{ categories: textos.llibreria, items: textos.exemplars,
       search: textos.cerca, empty: textos.buit, noResults: textos.senseResultats }}
     renderDetail={({ item, selection, onClose, onTriaCategoria }) => {
       const categoria = model.categories.find(row => row.id === selection.categoryId);

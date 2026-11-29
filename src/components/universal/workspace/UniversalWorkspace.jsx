@@ -1632,10 +1632,7 @@ function CategoryBranch({
                 {recompte ? (
                   <>
                     {' '}
-                    <Insignia>
-                      <span aria-hidden="true">{xifraDelRecompte(recompte)}</span>
-                      <span className="sdp-sr-only">{textDelRecompte(textRecompte, recompte)}</span>
-                    </Insignia>
+                    <span className="sdp-sr-only">{textDelRecompte(textRecompte, recompte)}</span>
                   </>
                 ) : null}
               </button>
@@ -1650,9 +1647,16 @@ function CategoryBranch({
                 >
                   <ChevronDown size={18} aria-hidden="true" focusable="false" />
                 </button>
-              ) : (
-                <div className="sdp-workspace-folder-toggle-spacer" aria-hidden="true" />
-              )}
+              ) : null}
+              {recompte ? (
+                <span
+                  className="sdp-workspace-folder-count"
+                  aria-hidden="true"
+                  onClick={() => (hasChildren ? chooseFolder(category.id, key, category) : chooseCategory(category.id))}
+                >
+                  <Insignia>{xifraDelRecompte(recompte)}</Insignia>
+                </span>
+              ) : null}
             </div>
             {expanded && hasChildren && (
               <CategoryBranch

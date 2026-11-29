@@ -223,7 +223,7 @@ export default function AppGridColumn({
     <div className={classeCapcaleraOberta(esAcordio, esDark)}>
       {esquerra}
       {startActions.length > 0 && (
-        <div className="app-grid-col-header__accions">
+        <div className="app-grid-col-header__accions app-grid-col-header__accions--inici">
           {renderActions(startActions)}
         </div>
       )}

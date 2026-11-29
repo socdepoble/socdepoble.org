@@ -50,18 +50,15 @@ const SELECCIO = Object.freeze({ categoryId: 'f-ia', itemId: 'a' });
 const net = (html) => html.replace(/<svg\b[^>]*\bclass="([^"]*)"[^>]*>[\s\S]*?<\/svg>/g, '<svg class="$1"/>');
 const FOLDER = '<svg class="lucide lucide-folder"/>';
 const fila = (atributs, nom) => `<button type="button"${atributs} class="sdp-workspace-nav-item"><span class="sdp-workspace-nav-item__icon" aria-hidden="true">${FOLDER}</span><span class="sdp-workspace-nav-item__label">${nom}</span></button>`;
-const BUIT = '<div class="sdp-workspace-folder-toggle-spacer" aria-hidden="true"></div>';
-/* La captura del component sense recompte (16-10-2026, abans del camp).
-   v1.2.24 · costura R32.75 · R32.48 (Llei de la Icona Viva, IDEA-330) dona al
-   botó de plegar un title igual que el seu aria-label, com ja el porta el rail;
-   no és del recompte: la resta és la captura de sempre. */
+/* La captura del component sense recompte (16-10-2026, abans del camp),
+   actualitzada amb IDEA-459 (sense .sdp-workspace-folder-toggle-spacer). */
 const ARBRE_DABANS = [
   '<nav class="sdp-workspace-column__body" aria-label="CATEGORIES"><div class="sdp-workspace-groups">',
   '<div class="sdp-workspace-group" data-group="fonts" data-obert="true"><ul class="sdp-workspace-categories" aria-label="CATEGORIES">',
   `<li><div class="sdp-workspace-folder-row">${fila(' aria-expanded="true"', 'Tecnologia')}`,
   '<button type="button" class="sdp-workspace-nav-item sdp-workspace-folder-toggle" aria-label="Plegar Tecnologia" title="Plegar Tecnologia" aria-expanded="true"><svg class="lucide lucide-chevron-down"/></button></div>',
-  `<ul class="sdp-workspace-categories" aria-label="Tecnologia"><li><div class="sdp-workspace-folder-row">${fila(' aria-current="page"', 'IA')}${BUIT}</div></li></ul></li>`,
-  `<li><div class="sdp-workspace-folder-row">${fila('', 'Poble')}${BUIT}</div></li>`,
+  `<ul class="sdp-workspace-categories" aria-label="Tecnologia"><li><div class="sdp-workspace-folder-row">${fila(' aria-current="page"', 'IA')}</div></li></ul></li>`,
+  `<li><div class="sdp-workspace-folder-row">${fila('', 'Poble')}</div></li>`,
   '</ul></div></div></nav>'
 ].join('');
 const RAIL_DABANS = [
@@ -105,39 +102,48 @@ describe('Llei del Píxel: sense recompte, cap node canvia', () => {
 });
 
 describe('amb recompte', () => {
-  test('la fila porta una sola peça més, al final del nom: la Insignia neutra amb la xifra i el text', () => {
+  test('la fila porta el text accessible al botó i la Insignia neutra a la dreta del toggle dins .sdp-workspace-folder-count', () => {
     const nav = arbre(ambRecomptes({ 'f-tec': 6 }));
     const boto = within(nav).getByRole('button', { name: 'Tecnologia 6 sense llegir' });
-    const insignia = boto.lastElementChild;
+    const srOnly = boto.lastElementChild;
+    expect(srOnly.className).toBe('sdp-sr-only');
+    expect(srOnly.previousElementSibling.className).toBe('sdp-workspace-nav-item__label');
+    expect(srOnly.textContent).toBe('6 sense llegir');
+    const row = boto.closest('.sdp-workspace-folder-row');
+    const recompte = row.lastElementChild;
+    expect(recompte.className).toBe('sdp-workspace-folder-count');
+    expect(recompte.getAttribute('aria-hidden')).toBe('true');
+    expect(recompte.previousElementSibling.className).toContain('sdp-workspace-folder-toggle');
+    const insignia = recompte.firstElementChild;
     expect(insignia.className).toBe('sdp-insignia sdp-insignia--neutre');
-    expect(insignia.previousElementSibling.className).toBe('sdp-workspace-nav-item__label');
-    expect(insignia.querySelector('[aria-hidden="true"]').textContent).toBe('6');
-    expect(insignia.querySelector('.sdp-sr-only').textContent).toBe('6 sense llegir');
+    expect(insignia.textContent).toBe('6');
     expect(nav.querySelectorAll('.sdp-insignia')).toHaveLength(1);
     /* L'espai que separa el nom del text al nom accessible: un text només
        d'espais entre fills d'un flex, que no es pinta. */
-    const espai = insignia.previousSibling;
+    const espai = srOnly.previousSibling;
     expect([espai.nodeType, espai.textContent]).toEqual([Node.TEXT_NODE, ' ']);
-    /* Llevats l'espai i la insígnia, la resta és node a node la d'abans. */
+    /* Llevats l'espai, el text accessible i el recompte, la resta és node a node la d'abans. */
     espai.remove();
-    insignia.remove();
+    srOnly.remove();
+    recompte.remove();
     expect(net(nav.outerHTML)).toBe(ARBRE_DABANS);
   });
 
   test('la subcarpeta també el porta (la branca niada rep el text), i més de 99 es veu «99+» amb el número sencer al nom', () => {
     const nav = arbre(ambRecomptes({ 'f-ia': 120, 'f-poble': 1 }));
     const ia = within(nav).getByRole('button', { name: 'IA 120 sense llegir' });
-    expect(ia.querySelector('.sdp-insignia [aria-hidden="true"]').textContent).toBe('99+');
+    expect(ia.closest('.sdp-workspace-folder-row').querySelector('.sdp-workspace-folder-count .sdp-insignia').textContent).toBe('99+');
     expect(ia.getAttribute('aria-current')).toBe('page');
-    expect(within(nav).getByRole('button', { name: 'Poble 1 sense llegir' }).querySelector('.sdp-insignia').textContent).toBe('11 sense llegir');
+    const poble = within(nav).getByRole('button', { name: 'Poble 1 sense llegir' });
+    expect(poble.closest('.sdp-workspace-folder-row').querySelector('.sdp-workspace-folder-count .sdp-insignia').textContent).toBe('1');
     /* Tecnologia, sense recompte, és com sempre. */
-    expect(within(nav).getByRole('button', { name: 'Tecnologia' }).querySelector('.sdp-insignia')).toBeNull();
+    expect(within(nav).getByRole('button', { name: 'Tecnologia' }).closest('.sdp-workspace-folder-row').querySelector('.sdp-workspace-folder-count')).toBeNull();
   });
 
   test('labels.count canvia el text per al lector de pantalla, no la xifra', () => {
     const nav = arbre(ambRecomptes({ 'f-poble': 3 }), { labels: { count: '{n} noves' } });
     const poble = within(nav).getByRole('button', { name: 'Poble 3 noves' });
-    expect(poble.querySelector('.sdp-insignia [aria-hidden="true"]').textContent).toBe('3');
+    expect(poble.closest('.sdp-workspace-folder-row').querySelector('.sdp-workspace-folder-count .sdp-insignia').textContent).toBe('3');
   });
 
   test.each([['arbre', arbre], ['rail', rail]])('ARB-07 · %s usa el recompte singular o plural sense canviar les xifres', (_nom, pinta) => {
@@ -148,7 +154,7 @@ describe('amb recompte', () => {
     expect(within(nav).getByRole('button', { name: 'Tecnologia 2 resultats' })).toBeTruthy();
     if (_nom === 'arbre') {
       expect(within(nav).getByRole('button', { name: 'IA 1 resultat' })).toBeTruthy();
-      expect(poble.querySelector('.sdp-insignia [aria-hidden="true"]').textContent).toBe('1');
+      expect(poble.closest('.sdp-workspace-folder-row').querySelector('.sdp-workspace-folder-count .sdp-insignia').textContent).toBe('1');
     } else {
       expect(poble.getAttribute('title')).toBe('Poble 1 resultat');
       expect(nav.querySelector('.sdp-insignia')).toBeNull();
@@ -181,7 +187,10 @@ describe('amb recompte', () => {
       />
     );
     const nav = screen.getByRole('navigation', { name: 'CATEGORIES' });
-    expect(within(nav).getByRole('button', { name: 'Fonaments 2 sense llegir' }).lastElementChild.className).toBe('sdp-insignia sdp-insignia--neutre');
-    expect(within(nav).getByRole('button', { name: 'Estructura' }).querySelector('.sdp-insignia')).toBeNull();
+    const fonaments = within(nav).getByRole('button', { name: 'Fonaments 2 sense llegir' });
+    const recompte = fonaments.closest('.sdp-workspace-folder-row').lastElementChild;
+    expect(recompte.className).toBe('sdp-workspace-folder-count');
+    expect(recompte.firstElementChild.className).toBe('sdp-insignia sdp-insignia--neutre');
+    expect(within(nav).getByRole('button', { name: 'Estructura' }).closest('.sdp-workspace-folder-row').querySelector('.sdp-workspace-folder-count')).toBeNull();
   });
 });

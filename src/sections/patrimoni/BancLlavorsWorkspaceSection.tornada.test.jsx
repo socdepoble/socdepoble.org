@@ -32,7 +32,7 @@ const [primera, germana] = valencianes.filter((entrada, _i, totes) => totes.filt
 test('Tancar torna el focus a l’element de la llista i una germana el porta al títol nou', async () => {
   expect(primera && germana).toBeTruthy();
   const { container } = render(<MemoryRouter rutaInicial="/page/banc-de-llavors"><BancLlavorsWorkspaceSection page={{}} /></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button', { name: 'Tots els catàlegs', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tot', exact: true }));
   const element = id => container.querySelector(`#app-grid-list [data-element="${id}"]`);
   const titol = () => container.querySelector('.sdp-fitxa-didactica__titol');
   fireEvent.click(element(primera.id));
@@ -63,7 +63,7 @@ test('el cos de la pàgina es pinta sense fitxa, desapareix amb una fitxa oberta
   const titol = () => container.querySelector('.sdp-fitxa-didactica__titol');
   expect(cos()).toBeTruthy();
   expect(cos().closest('article.cms-preview')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Tots els catàlegs', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tot', exact: true }));
   expect(cos()).toBeTruthy();
 
   fireEvent.click(element(primera.id));

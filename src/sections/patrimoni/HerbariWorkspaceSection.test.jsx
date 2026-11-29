@@ -101,7 +101,7 @@ test('the left use filter and accent-insensitive central search use the shared W
   expect(llista().querySelectorAll('.sdp-gestor-fitxa')).toHaveLength(
     ESPECIES_HERBARI_LA_TORRE_117.filter((e) => e.usos.includes('Tòxic')).length
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Tots' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tot', exact: true }));
   fireEvent.click(within(llista()).getByRole('button', { name: 'Cerca pel nom o pel paratge' }));
   fireEvent.change(within(llista()).getByRole('searchbox'), { target: { value: 'alber blanc' } });
   expect(llista().querySelectorAll('.sdp-gestor-fitxa')).toHaveLength(1);

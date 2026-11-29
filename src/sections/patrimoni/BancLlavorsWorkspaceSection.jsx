@@ -281,7 +281,7 @@ export default function BancLlavorsWorkspaceSection({ page, accioPrincipal, chil
           />
         );
       }}
-      labels={{ categories: txPat.catalegs, items: txPat.varietats, all: txPat.totsElsCatalegs }}
+      labels={{ categories: txPat.catalegs, items: txPat.varietats }}
       renderDetail={({ item, selection, onClose, onTriaItem }) => {
         if (item) {
           return (

@@ -107,7 +107,7 @@ export default function RutesWorkspaceSection({ page = null, accioPrincipal = nu
           onObrePortada={() => onObrePortada(selection?.categoryId ?? '__all__')}
         />
       )}
-      labels={{ categories: tx.llibres, items: tx.rutes, all: tx.totes(total), search: tx.cerca, empty: tx.buit, noResults: tx.buit }}
+      labels={{ categories: tx.llibres, items: tx.rutes, search: tx.cerca, empty: tx.buit, noResults: tx.buit }}
       renderDetail={({ item, onClose }) => {
         if (item?.ruta) return <PaginaDeRuta key={item.id} item={item} conjunt={conjunt} tr={tr} onClose={onClose} />;
         const consulta = <RutesDePobleSection conjunt={conjunt} ambAfig={false} />;

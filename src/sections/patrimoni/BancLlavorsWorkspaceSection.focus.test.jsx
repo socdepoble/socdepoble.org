@@ -25,7 +25,7 @@ test('la fitxa autònoma conserva el focus inicial al títol', () => {
 test.each([768, 1440])('el Workspace a %ipx conserva les fletxes en la llista quan es munta una fitxa nova', width => {
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);
   const { container } = render(<MemoryRouter rutaInicial="/page/banc-de-llavors"><BancLlavorsWorkspaceSection page={{}} /></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button', { name: 'Tots els catàlegs', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tot', exact: true }));
   fireEvent.click(screen.getByRole('button', { name: 'Quadrícula 2×2', exact: true }));
   fireEvent.click(screen.getByRole('button', { name: 'Canònica', exact: true }));
   const overlays = () => [...container.querySelectorAll('#app-grid-list .sdp-gestor-fitxa')];

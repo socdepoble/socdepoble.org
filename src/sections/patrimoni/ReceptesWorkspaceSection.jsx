@@ -155,7 +155,7 @@ export default function ReceptesWorkspaceSection({ page, accioPrincipal, childre
           onObrePortada={() => onObrePortada(ID_LLIBRE_QUE_DINEM)}
         />
       )}
-      labels={{ categories: 'Catàlegs', items: 'Receptes', all: `Totes les receptes (${RECEPTES_QUE_DINEM.length})` }}
+      labels={{ categories: 'Catàlegs', items: 'Receptes' }}
       renderDetail={({ item, selection, onClose }) => {
         if (item) {
           return <PaginaDeRecepta key={item.id} recepta={item.recepta} onTornaAlReceptari={onClose} />;

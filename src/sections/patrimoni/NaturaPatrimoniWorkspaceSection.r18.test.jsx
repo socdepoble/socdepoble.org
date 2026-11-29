@@ -89,7 +89,7 @@ describe('R18 · Llibreria, exemplars i portada original dins del Workspace', ()
     expect(screen.queryByText(/WP #619/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Torna a la portada del llibre' }));
     await screen.findByText(/WP #619/, {}, { timeout: 5000 });
-    fireEvent.click(screen.getByRole('button', { name: /^Tots els arbres/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tot', exact: true }));
     expect(screen.getByRole('heading', { name: paginaGeneral.title })).toBeTruthy();
     expect(llista(container).queryByRole('heading', { name: `#1 · ${primer.nom}` })).toBeNull();
   });
@@ -97,7 +97,7 @@ describe('R18 · Llibreria, exemplars i portada original dins del Workspace', ()
   test('un enllaç a un exemplar obri el seu llibre i «Tots els arbres» retira llibre i fitxa de la ruta', async () => {
     munta({ ruta: `/page/arbres-monumentals?llibre=arbres&fitxa=${primer.id}&conserva=1` });
     await screen.findByRole('heading', { name: `#1 · ${primer.nom}`, level: 1 });
-    fireEvent.click(screen.getByRole('button', { name: /^Tots els arbres/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tot', exact: true }));
     expect(screen.getByRole('heading', { name: paginaGeneral.title })).toBeTruthy();
     expect(screen.getByTestId('ruta').textContent).toBe('/page/arbres-monumentals?conserva=1');
   });
@@ -191,12 +191,18 @@ describe('R18 · Llibreria, exemplars i portada original dins del Workspace', ()
       await waitFor(() => expect(screen.getByTestId('ruta').textContent).toBe(desti));
     });
 
-  test.each(['ca', 'es', 'en', 'gl', 'eu'])('els controls de la llibreria són localitzats en %s', language => {
+  test.each([
+    ['ca', 'Tot'],
+    ['es', 'Todo'],
+    ['en', 'All'],
+    ['gl', 'Todo'],
+    ['eu', 'Dena']
+  ])('els controls de la llibreria són localitzats en %s', (language, etiquetaTot) => {
     ui.language = language;
     const textos = textosArbresWorkspace(language);
     expect(modelLlibresArbres(LLIBRES_ARBRES_MONUMENTALS, textos).items[0].lang).toBe(language);
     munta();
-    expect(screen.getByRole('button', { name: new RegExp(textos.tots) })).toBeTruthy();
+    expect(screen.getByRole('button', { name: etiquetaTot, exact: true })).toBeTruthy();
     expect(screen.getByRole('complementary', { name: textos.exemplars })).toBeTruthy();
   });
 });
@@ -291,11 +297,12 @@ test('P116 · el comptador de l’arrel suma identitats de font i els enllaços 
   const base = LLIBRES_ARBRES_MONUMENTALS[0];
   const segon = { ...base, id: 'segon-poble', fontDoctoral: { ...base.fontDoctoral, id: 'font-segon-poble' }, exemplars: [primer] };
   const view = munta({ llibres: [base, segon] });
-  expect(screen.getByRole('button', { name: 'Tots els arbres (20)', exact: true })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Tot', exact: true })).toBeTruthy();
+  expect(view.container.querySelectorAll('#app-grid-list .sdp-gestor-fitxa')).toHaveLength(20);
   view.unmount();
   const { container } = munta({ ruta: `/page/arbres-monumentals?fitxa=portada-${base.id}` });
   await screen.findByText(/WP #619/, {}, { timeout: 5000 });
-  expect(screen.getByRole('button', { name: 'Tots els arbres (19)', exact: true })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Tot', exact: true })).toBeTruthy();
   expect(container.querySelectorAll('#app-grid-list .sdp-gestor-fitxa')).toHaveLength(19);
 });
 

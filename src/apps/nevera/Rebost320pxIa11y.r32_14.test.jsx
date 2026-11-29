@@ -46,7 +46,7 @@ describe('Onada R32.14 · T3-UI-01 i T3-UI-02 · Rebost a 320 px sense truncamen
     expect(cssCataleg).toContain('@media (max-width: 25rem) and (max-height: 46rem)');
     expect(cssCataleg).toContain('position: sticky;');
 
-    expect(cssModuls).toContain('.sdp-app-unica .sdp-cataleg-workspace .sdp-workspace-folder-row > .sdp-workspace-folder-toggle-spacer');
+    expect(cssModuls).not.toContain('.sdp-workspace-folder-toggle-spacer');
     expect(cssModuls).toContain('.sdp-app-unica .sdp-cataleg-workspace .sdp-workspace-folder-row .sdp-workspace-nav-item__label');
     expect(cssModuls).toContain('.sdp-app-unica .sdp-cataleg-workspace .sdp-cataleg-workspace__canonica .sdp-gestor-fitxa__subtitol');
   });

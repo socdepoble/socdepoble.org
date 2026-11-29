@@ -185,7 +185,6 @@ export default function HerbariWorkspaceSection({
       labels={{
         categories: textos.us,
         items: textos.titol,
-        all: textos.tots,
         search: textos.cerca,
         empty: textos.buit,
         noResults: textos.buit
