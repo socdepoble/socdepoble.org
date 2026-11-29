@@ -12,12 +12,12 @@ import { useMultimedia } from '../../sections/multimedia/MultimediaContext';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { useSession } from '../../app/contexts/SessionContext';
 import { BlocTerritoriTargeta } from '../../components/PedraSeca/organismes/BlocTerritoriTargeta.jsx';
-import ControlEdicioTaxonomia from '../taxonomia/ControlEdicioTaxonomia.jsx';
 import {
   idPaginaValidTaxonomia,
   projectaOverlayALabels,
   projectaOverlayATerritori,
   useEstatUITaxonomia,
+  usePotEditarTaxonomia,
   useTaxonomiaPaginaOverlay
 } from '../taxonomia/useTaxonomiaPaginaOverlay.js';
 import { avatarAutorDElement, buildDetailSectionMeta, portadaDElement, visorDelCosDElement } from './detailSectionMeta.jsx';
@@ -105,6 +105,10 @@ const DialegDenunciaContingut = lazyRoute(() => import('../../components/univers
 /* v1.2.29 · IDEA-395 (b), tall 2 · L'edició d'una publicació en el mateix lloc és un tros a banda: només el baixa qui
    clica el ✏️. */
 const EdicioDePublicacioEnLloc = lazyRoute(() => import('./EdicioDePublicacioEnLloc.jsx'));
+/* v1.2.29 · Tall 3 (revisió adversarial: deute preexistent) · IDEA-387 · D5 · El control de taxonomia de la lectura
+   d'una publicació, com el de TextSection: un tros a banda que només baixa i pinta una sessió superadmin AAL2
+   (usePotEditarTaxonomia). Abans viatjava estàticament (amb el seu diccionari en 5 llengües) a tot visitant. */
+const ControlEdicioTaxonomia = lazyRoute(() => import('../taxonomia/ControlEdicioTaxonomia.jsx'));
 function DetallDeRecepta() {
   const { t } = useUIActions();
   return (
@@ -340,7 +344,7 @@ function PaginaDelDetall({ section, sectionId, item, itemCru = null, pagina, not
      (useEdicioEnLlocDeLaPagina). L'editor parteix de l'element cru de la ruta (itemCru), no del traduït ni de
      l'hidratat per a la lectura. */
   const {
-    edicio, editant: editantEnLloc, seccio: seccioEnLloc, onSurt: surtDeLEdicio, onFalla: fallaDeLEdicio, textObrint
+    edicio, editant: editantEnLloc, seccio: seccioEnLloc, taxonomiaEnLloc, onSurt: surtDeLEdicio, onFalla: fallaDeLEdicio, textObrint
   } = useEdicioEnLlocDeLaPagina({
     tipus: 'publicacio',
     sectionId,
@@ -348,6 +352,11 @@ function PaginaDelDetall({ section, sectionId, item, itemCru = null, pagina, not
     notes,
     enContext: chrome === 'context' || senseXat
   }, { clau: `${sectionId}:${String(item?.id ?? '')}`, language });
+  /* IDEA-387 · El control de taxonomia de la lectura i el de l'edició en el mateix lloc (tall 3) parteixen del mateix. */
+  const potEditarTaxonomia = usePotEditarTaxonomia();
+  const ambControlTaxonomia = Boolean(chrome !== 'context' && !senseXat && idPaginaTaxonomia);
+  const categoriesSistemaTaxonomia = Array.isArray(item?.categoriesSistema) && item.categoriesSistema.length ? item.categoriesSistema : ['Mur'];
+  const etiquetesTaxonomia = Array.isArray(item?.tags) ? item.tags : [];
   /* Gauntlet R32.14 · L'objectiu de l'avís LSSI passa per les exclusions de la moderació. */
   const moderacio = useModeracio();
   /* Ordre E del Mestre (261007, prompt 261007_1628) · El logotip que la
@@ -490,12 +499,16 @@ function PaginaDelDetall({ section, sectionId, item, itemCru = null, pagina, not
           {section.renderBody(item, senseXat ? { detall: true, senseXat: true } : { detall: true })}
         </CosAmbVisor>
       </ProveidorSincronitzacioTargetes>
-      {chrome !== 'context' && !senseXat && idPaginaTaxonomia ? (
-        <ControlEdicioTaxonomia
-          idPagina={idPaginaTaxonomia}
-          categoriesSistemaInicials={Array.isArray(item?.categoriesSistema) && item.categoriesSistema.length ? item.categoriesSistema : ['Mur']}
-          etiquetesInicials={Array.isArray(item?.tags) ? item.tags : []}
-        />
+      {ambControlTaxonomia && potEditarTaxonomia ? (
+        <BarreraDelTrosAccessori>
+          <Suspense fallback={null}>
+            <ControlEdicioTaxonomia
+              idPagina={idPaginaTaxonomia}
+              categoriesSistemaInicials={categoriesSistemaTaxonomia}
+              etiquetesInicials={etiquetesTaxonomia}
+            />
+          </Suspense>
+        </BarreraDelTrosAccessori>
       ) : null}
       {potNotificarLssi ? (
         <div className="sdp-alerta__accions sdp-alerta__accions--centrades">
@@ -522,7 +535,16 @@ function PaginaDelDetall({ section, sectionId, item, itemCru = null, pagina, not
   return (
     <BarreraDelTrosAccessori fallback={lectura} onFalla={fallaDeLEdicio}>
       <Suspense fallback={<>{lectura}<p role="status" className="sr-only">{textObrint}</p></>}>
-        <EdicioDePublicacioEnLloc seccio={seccioEnLloc} element={itemCru ?? item} onSurt={surtDeLEdicio} />
+        <EdicioDePublicacioEnLloc
+          seccio={seccioEnLloc}
+          element={itemCru ?? item}
+          onSurt={surtDeLEdicio}
+          /* v1.2.29 · Tall 3 · IDEA-387 · La mateixa taxonomia del control de la lectura, dins de l'«Edició
+             avançada», només per a superadmin AAL2 (taxonomiaEnLloc). */
+          taxonomia={taxonomiaEnLloc && ambControlTaxonomia
+            ? { idPagina: idPaginaTaxonomia, categoriesSistemaInicials: categoriesSistemaTaxonomia, etiquetesInicials: etiquetesTaxonomia }
+            : null}
+        />
       </Suspense>
     </BarreraDelTrosAccessori>
   );

@@ -26,7 +26,9 @@ export default function ControlEdicioTaxonomia({
   etiquetesInicials,
   geografiaInicial,
   labelsActuals,
-  onDesat
+  onDesat,
+  /* v1.2.29 · Tall 3 · Dins de l'editor en el mateix lloc (PublicacioEditable): canvis del panell sense desar. */
+  onBrut
 }) {
   const sessio = useSessioOpcional();
   const idioma = useAccionsUITaxonomia()?.language || 'ca';
@@ -58,6 +60,7 @@ export default function ControlEdicioTaxonomia({
               geografiaInicial={geografiaInicial}
               labelsActuals={labelsActuals}
               onDesat={onDesat}
+              onBrut={onBrut}
               onTanca={() => setObert(false)}
             />
           </Suspense>

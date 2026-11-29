@@ -66,7 +66,10 @@ export default function PanellEdicioTaxonomia({
   geografiaInicial = null,
   labelsActuals = null,
   onDesat = null,
-  onTanca = null
+  onTanca = null,
+  /* v1.2.29 · Tall 3 (revisió adversarial, P2-1) · Qui munta el panell dins d'un editor (PublicacioEditable) sap si hi
+     ha canvis sense desar: cert des del primer canvi, fals en desar-los, en tornar a llegir-los o en tancar el panell. */
+  onBrut = null
 }) {
   const sessio = useSessioOpcional();
   const uiActions = useAccionsUITaxonomia();
@@ -102,11 +105,27 @@ export default function PanellEdicioTaxonomia({
   const [desant, setDesant] = useState(false);
   const [error, setError] = useState(null);
   const [missatgeOk, setMissatgeOk] = useState(null);
+  const [brut, setBrut] = useState(false);
+  useEffect(() => { onBrut?.(brut); }, [brut, onBrut]);
+  useEffect(() => () => { onBrut?.(false); }, [onBrut]);
+  const canvia = (setter) => (event) => {
+    setBrut(true);
+    setter(event.target.value);
+  };
 
   useEffect(() => {
     if (!autoritzat || !idPagina || typeof lligTaxonomiaPagina !== 'function') return undefined;
     let viu = true;
-    Promise.resolve(lligTaxonomiaPagina(idPagina, externalConfig))
+    /* v1.2.29 · Tall 3 (revisió) · Un backend sense el mètode (seed, local) el rebutja de manera SÍNCRONA: dins de
+       Promise.resolve(...) l'excepció escapava de l'efecte i tombava el tros. El formulari es queda amb la taxonomia
+       de la capçalera, com quan el servidor no respon. */
+    let lectura;
+    try {
+      lectura = Promise.resolve(lligTaxonomiaPagina(idPagina, externalConfig));
+    } catch {
+      return undefined;
+    }
+    lectura
       .then((res) => {
         if (!viu) return;
         const fila = res?.overlay ?? res ?? null;
@@ -124,6 +143,7 @@ export default function PanellEdicioTaxonomia({
           setPobles(juntaComes(fila.geografia.pobles));
           setParatges(juntaComes(fila.geografia.paratges));
         }
+        setBrut(false);
       })
       .catch(() => {});
     return () => { viu = false; };
@@ -134,6 +154,7 @@ export default function PanellEdicioTaxonomia({
   const commuta = (llista, valor, setter) => {
     setError(null);
     setMissatgeOk(null);
+    setBrut(true);
     setter(llista.includes(valor) ? llista.filter((x) => x !== valor) : [...llista, valor]);
   };
 
@@ -189,6 +210,7 @@ export default function PanellEdicioTaxonomia({
       if (Number.isSafeInteger(desada.versio)) setVersio(desada.versio);
       registraOverlayTaxonomiaLocal(idPagina, desada);
       setMissatgeOk(tx.taxonomiaV26EditorDesatOk);
+      setBrut(false);
       onDesat?.(desada);
     } catch (err) {
       const codi = String(err?.code || err?.codi || '').toLowerCase();
@@ -198,6 +220,7 @@ export default function PanellEdicioTaxonomia({
         setVersio(localDesada.versio);
         persisteixOverlayTaxonomiaLocal(idPagina, localDesada);
         setMissatgeOk(tx.taxonomiaV26EditorDesatLocal);
+        setBrut(false);
         onDesat?.(localDesada);
       } else {
         setError(codi.includes('conflicte') || codi.includes('versio') || missatge.includes('conflicte') || missatge.includes('409')
@@ -284,7 +307,7 @@ export default function PanellEdicioTaxonomia({
               type="text"
               value={novaEtiqueta}
               placeholder={tx.taxonomiaV26EditorEtiquetaNova}
-              onChange={(e) => setNovaEtiqueta(e.target.value)}
+              onChange={canvia(setNovaEtiqueta)}
             />
             <Boto varietat="secundari" type="button" onClick={afigEtiquetaLliure}>
               {tx.taxonomiaV26EditorAfegirEtiqueta}
@@ -297,23 +320,23 @@ export default function PanellEdicioTaxonomia({
           <div className="sdp-taxonomia-editor__camps-geo">
             <label htmlFor={`${baseId}-xarxa`}>
               {tx.taxonomiaV26EditorXarxa}
-              <input id={`${baseId}-xarxa`} type="text" value={xarxa} onChange={(e) => setXarxa(e.target.value)} />
+              <input id={`${baseId}-xarxa`} type="text" value={xarxa} onChange={canvia(setXarxa)} />
             </label>
             <label htmlFor={`${baseId}-demarcacions`}>
               {tx.taxonomiaV26EditorDemarcacions}
-              <input id={`${baseId}-demarcacions`} type="text" value={demarcacions} onChange={(e) => setDemarcacions(e.target.value)} />
+              <input id={`${baseId}-demarcacions`} type="text" value={demarcacions} onChange={canvia(setDemarcacions)} />
             </label>
             <label htmlFor={`${baseId}-comarques`}>
               {tx.taxonomiaV26EditorComarques}
-              <input id={`${baseId}-comarques`} type="text" value={comarques} onChange={(e) => setComarques(e.target.value)} />
+              <input id={`${baseId}-comarques`} type="text" value={comarques} onChange={canvia(setComarques)} />
             </label>
             <label htmlFor={`${baseId}-pobles`}>
               {tx.taxonomiaV26EditorPobles}
-              <input id={`${baseId}-pobles`} type="text" value={pobles} onChange={(e) => setPobles(e.target.value)} />
+              <input id={`${baseId}-pobles`} type="text" value={pobles} onChange={canvia(setPobles)} />
             </label>
             <label htmlFor={`${baseId}-paratges`}>
               {tx.taxonomiaV26EditorParatges}
-              <input id={`${baseId}-paratges`} type="text" value={paratges} onChange={(e) => setParatges(e.target.value)} />
+              <input id={`${baseId}-paratges`} type="text" value={paratges} onChange={canvia(setParatges)} />
             </label>
           </div>
         </fieldset>

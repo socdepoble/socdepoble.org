@@ -224,7 +224,7 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
      de treball (EdicioDePaginaEnLloc), sense canviar de ruta ni d'URL; en desar o tornar es torna a pintar la pàgina al
      mateix punt del desplaçament i amb el focus al ✏️. La màquina d'estat és compartida amb les publicacions
      (useEdicioEnLlocDeLaPagina). */
-  const { edicio, editant: editantEnLloc, onSurt: surtDeLEdicio, onFalla: fallaDeLEdicio, textObrint } = useEdicioEnLlocDeLaPagina(
+  const { edicio, editant: editantEnLloc, taxonomiaEnLloc, onSurt: surtDeLEdicio, onFalla: fallaDeLEdicio, textObrint } = useEdicioEnLlocDeLaPagina(
     { tipus: 'pagina', pageKey, enContext },
     { clau: pageKey, language }
   );
@@ -347,7 +347,16 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
   return (
     <BarreraDelTrosAccessori fallback={lectura} onFalla={fallaDeLEdicio}>
       <Suspense fallback={<>{lectura}<p role="status" className="sr-only">{textObrint}</p></>}>
-        <EdicioDePaginaEnLloc pageKey={pageKey} original={original} onSurt={surtDeLEdicio} />
+        <EdicioDePaginaEnLloc
+          pageKey={pageKey}
+          original={original}
+          onSurt={surtDeLEdicio}
+          /* v1.2.29 · Tall 3 · IDEA-387 · La mateixa taxonomia del control de la lectura (K4: l'únic control de
+             `page/<pageKey>`), dins de l'«Edició avançada», només per a superadmin AAL2. */
+          taxonomia={taxonomiaEnLloc && idPaginaTaxonomia
+            ? { idPagina: idPaginaTaxonomia, categoriesSistemaInicials: ['Sistema'], labelsActuals: labelsTaxonomia }
+            : null}
+        />
       </Suspense>
     </BarreraDelTrosAccessori>
   );

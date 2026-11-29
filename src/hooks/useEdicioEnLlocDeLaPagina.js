@@ -11,12 +11,19 @@
  *   · en tornar, la lectura recupera el desplaçament i el focus torna al ✏️;
  *   · si el tros de l'editor no arriba, es desfà el canvi d'identitat del clic i s'avisa.
  * Revisió adversarial del tall 1 (workflow wf_903639ac-121, 3 P1 confirmades i corregides).
+ *
+ * v1.2.29 · Tall 3 · IDEA-387 (decisió del Mestre, 29-11-2026 19:36: «Només superadmin AAL2») · `taxonomiaEnLloc` diu
+ * si l'editor obert en el mateix lloc porta, dins de l'«Edició avançada», el control de categories, etiquetes i
+ * geografia de la pàgina (`taxonomia_pagines`, migració 140). Només amb l'editor obert i amb la mateixa autoritat del
+ * control de la lectura (usePotEditarTaxonomia: superadmin amb nivell AAL2, D4/D5); la resta de persones editen el text
+ * sense cap byte del control (el tros el baixa PublicacioEditable només quan cal).
  */
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/universal/NotificationContext.jsx';
 import { textosEdicioSistema } from '../sections/notes/i18nEdicioSistema.js';
 import { useEdicioEnLloc } from './useEdicioEnLloc.js';
 import { desplacadorDeNavegacio } from './useScrollDeNavegacio.js';
+import { usePotEditarTaxonomia } from '../sections/taxonomia/useTaxonomiaPaginaOverlay.js';
 
 export function useEdicioEnLlocDeLaPagina(opcionsEdicio = {}, { clau = '', language = 'ca' } = {}) {
   const { showToast } = useToast();
@@ -28,6 +35,7 @@ export function useEdicioEnLlocDeLaPagina(opcionsEdicio = {}, { clau = '', langu
     setEnLloc({ clau, notaId, seccio, content, scrollTop: node ? node.scrollTop : 0, obertura: {} });
   }, [clau]);
   const edicio = useEdicioEnLloc({ ...opcionsEdicio, onObriEnLloc: obreEnLloc });
+  const potEditarTaxonomia = usePotEditarTaxonomia();
 
   if (enLloc && (enLloc.clau !== clau || !edicio.editarVisible)) setEnLloc(null);
   const editant = Boolean(enLloc && enLloc.clau === clau && edicio.editarVisible);
@@ -62,6 +70,7 @@ export function useEdicioEnLlocDeLaPagina(opcionsEdicio = {}, { clau = '', langu
     editant,
     notaId,
     seccio: editant ? enLloc.seccio : '',
+    taxonomiaEnLloc: editant && potEditarTaxonomia,
     onSurt,
     onFalla,
     textObrint: textosEdicioSistema(language).obrintEditor

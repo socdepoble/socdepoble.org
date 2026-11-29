@@ -209,7 +209,10 @@ export default function NotesEditor({ activeNote, onToast = null }) {
     /* v1.2.20 · Gauntlet R1 (L2-01) · Un embolcall que escriu només en memòria (PublicacioEditable, la
        revisió d'una pàgina WP) ho declara: l'estat visible no hi pot anunciar cap desat. */
     desatEnMemoria = false,
-    edicioDirecta = false
+    edicioDirecta = false,
+    /* v1.2.29 · Tall 3 · IDEA-387 · La taxonomia de la pàgina oberta en el mateix lloc (PublicacioEditable, només
+       superadmin AAL2): a la ranura de l'«Edició avançada», davant de la revisora. Fora d'eixe embolcall, null. */
+    ranuraTaxonomiaEnLloc = null
   } = useNotes();
   // D-7 · Fora d'IdentitatProvider, la reserva anònima de només lectura (useIdentitatOReserva.js).
   const { actorId, actor, memberships } = useIdentitatOReserva();
@@ -745,8 +748,8 @@ export default function NotesEditor({ activeNote, onToast = null }) {
   const fitxaImportacio = useMemo(() => (wpIdImportacio == null ? null : (
     <FitxaRevisioImportacioWp key={`importacio:${wpIdImportacio}`} wpId={wpIdImportacio} disabled={nomesLectura} />
   )), [wpIdImportacio, nomesLectura]);
-  const ranuraRevisio = useMemo(() => (fitxaImportacio || revisorEditorial || blocTraduccio
-    ? <>{fitxaImportacio}{revisorEditorial}{blocTraduccio}</> : null), [fitxaImportacio, revisorEditorial, blocTraduccio]);
+  const ranuraRevisio = useMemo(() => (ranuraTaxonomiaEnLloc || fitxaImportacio || revisorEditorial || blocTraduccio
+    ? <>{ranuraTaxonomiaEnLloc}{fitxaImportacio}{revisorEditorial}{blocTraduccio}</> : null), [ranuraTaxonomiaEnLloc, fitxaImportacio, revisorEditorial, blocTraduccio]);
 
   /* Onada R20 (Bucle 1) · Secció i poble publicats com a primitius estables fora
      de notesAdapter perquè nous arrays buits de useMur() no refacen l'adaptador. */

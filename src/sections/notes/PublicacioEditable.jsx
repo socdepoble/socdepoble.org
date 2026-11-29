@@ -6,7 +6,7 @@
  * de retorn d'identitat d'1 clic («Vols tornar a ser Javi?») quan s'ha commutat
  * automàticament de perfil per entrar a editar.
  */
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from '../../app/contexts/RouterContext';
 import { useIdentitatOpcional } from '../../app/contexts/IdentitatContext';
 import { useUIStateOpcional } from '../../app/contexts/UIContext';
@@ -33,6 +33,7 @@ import {
 } from '../../data/retornIdentitatEdicio.js';
 import { useIdentitatOReserva } from '../../app/contexts/useIdentitatOReserva.js';
 import { useSuperadminEstable } from '../../hooks/useSuperadminEstable.js';
+import { BarreraDelTrosAccessori, lazyRoute } from '../../apps/plataforma/lazyRoute.js';
 import {
   avisRevisioDesada,
   campsDeLAdopcio,
@@ -45,6 +46,12 @@ import {
 } from './publicacioEditable.js';
 
 const MODES_LOCALS = new Set(['seed', 'local']);
+
+/* v1.2.29 · Tall 3 · IDEA-387 (Mestre, 29-11-2026 19:36: «Només superadmin AAL2») · El control de taxonomia de la
+   pàgina, dins de l'«Edició avançada» de l'editor obert en el mateix lloc. D5 · Tros a banda: només el baixa qui el
+   pinta, i només el pinta qui té `enLloc.taxonomia` (useEdicioEnLlocDeLaPagina · taxonomiaEnLloc: superadmin AAL2 amb
+   l'editor obert); el mateix control torna a comprovar l'autoritat (i el panell i el servidor, també). */
+const ControlEdicioTaxonomia = lazyRoute(() => import('../taxonomia/ControlEdicioTaxonomia.jsx'));
 
 function useSetActorSegur() {
   try {
@@ -66,7 +73,9 @@ function useIdiomaUISegur() {
 /* v1.2.29 · IDEA-395 (b) (Mestre: el ✏️ es queda a la barra blava i edita en el mateix lloc, sense anar a /notes) ·
    `enLloc = { onSurt }`: la mateixa edició, muntada dins de la pàgina (TextSection, EdicioDePaginaEnLloc.jsx). No
    llig ni escriu cap paràmetre de la URL: en compte de navegar al retorn, crida onSurt, i el canvi d'identitat es
-   recupera per la nota (llegixCanviIdentitatEdicio({ notaId })). Sense enLloc, el camí de /notes de sempre. */
+   recupera per la nota (llegixCanviIdentitatEdicio({ notaId })). Sense enLloc, el camí de /notes de sempre.
+   v1.2.29 · Tall 3 · `enLloc.taxonomia = { idPagina, categoriesSistemaInicials, etiquetesInicials, labelsActuals }`:
+   la taxonomia de la pàgina (taxonomia_pagines) s'edita a la mateixa «Edició avançada». Sense, cap control. */
 export function PublicacioEditable({ item, enLloc = null }) {
   const base = useNotes();
   const navigate = useNavigate();
@@ -88,6 +97,48 @@ export function PublicacioEditable({ item, enLloc = null }) {
   const adoptades = useRef(new Map());
 
   const surtEnLloc = typeof enLloc?.onSurt === 'function' ? enLloc.onSurt : null;
+  /* Tall 3 · La taxonomia es fixa en entrar, com l'element (EdicioDePaginaEnLloc): les píndoles que la lectura
+     recalcula a cada render no refan la ranura (la closca de l'editor no es reconstruïx mentre s'escriu), i el panell
+     ja parteix de la taxonomia desada al servidor. Si l'autoritat desapareix (enLloc.taxonomia buit), la ranura també. */
+  const taxonomiaRebuda = surtEnLloc && enLloc?.taxonomia?.idPagina ? enLloc.taxonomia : null;
+  const [taxonomiaFixa, setTaxonomiaFixa] = useState(taxonomiaRebuda);
+  if (taxonomiaRebuda && taxonomiaRebuda.idPagina !== taxonomiaFixa?.idPagina) setTaxonomiaFixa(taxonomiaRebuda);
+  const taxonomia = taxonomiaRebuda && taxonomiaFixa?.idPagina === taxonomiaRebuda.idPagina ? taxonomiaFixa : null;
+  /* Revisió adversarial del tall 3 · P2-1 · El panell avisa si té canvis sense desar: eixir de l'editor (o el tancament
+     sol d'Actualitzar) ho pregunta abans, amb la mateixa pregunta dels canvis del text. Un ref: es llig en el gest. */
+  const taxonomiaBruta = useRef(false);
+  const marcaTaxonomiaBruta = useCallback((bruta) => { taxonomiaBruta.current = Boolean(bruta); }, []);
+  /* P2-2 · En desar, el descriptor es refixa amb la fila desada (i sense les píndoles d'abans): tancar i tornar a obrir
+     el panell dins del mateix editor parteix del que s'acaba de desar, també quan només s'ha pogut desar en este
+     navegador (D4). La ranura canvia una sola volta per desat, mai mentre s'escriu. */
+  const refixaTaxonomia = useCallback((desada) => {
+    if (!desada || typeof desada !== 'object') return;
+    setTaxonomiaFixa((previ) => (previ ? {
+      ...previ,
+      categoriesSistemaInicials: Array.isArray(desada.categoriesSistema) && desada.categoriesSistema.length
+        ? desada.categoriesSistema : previ.categoriesSistemaInicials,
+      categoriesTematiquesInicials: Array.isArray(desada.categoriesTematiques) ? desada.categoriesTematiques : [],
+      etiquetesInicials: Array.isArray(desada.etiquetes) ? desada.etiquetes : [],
+      geografiaInicial: desada.geografia && typeof desada.geografia === 'object' ? desada.geografia : null,
+      labelsActuals: null
+    } : previ));
+  }, []);
+  const ranuraTaxonomia = useMemo(() => (taxonomia ? (
+    <BarreraDelTrosAccessori>
+      <Suspense fallback={null}>
+        <ControlEdicioTaxonomia
+          idPagina={taxonomia.idPagina}
+          categoriesSistemaInicials={taxonomia.categoriesSistemaInicials}
+          categoriesTematiquesInicials={taxonomia.categoriesTematiquesInicials}
+          etiquetesInicials={taxonomia.etiquetesInicials}
+          geografiaInicial={taxonomia.geografiaInicial}
+          labelsActuals={taxonomia.labelsActuals}
+          onDesat={refixaTaxonomia}
+          onBrut={marcaTaxonomiaBruta}
+        />
+      </Suspense>
+    </BarreraDelTrosAccessori>
+  ) : null), [taxonomia, refixaTaxonomia, marcaTaxonomiaBruta]);
   const retornCru = surtEnLloc ? '' : (params?.get?.('retorn') || '');
   const retornValid = retornCru && esRutaInterna(retornCru) ? retornCru : '';
   const canviIdentitat = useMemo(() => {
@@ -124,7 +175,7 @@ export function PublicacioEditable({ item, enLloc = null }) {
 
   const demanaTornar = useCallback(() => {
     if (surtEnLloc) {
-      if (!alDia) {
+      if (!alDia || taxonomiaBruta.current) {
         setConfirmantDescart(true);
         return;
       }
@@ -244,7 +295,10 @@ export function PublicacioEditable({ item, enLloc = null }) {
       /* v1.2.29 · IDEA-395 (b) · En el mateix lloc: si la identitat havia canviat, primer pregunta (IDEA-324 v3) i
          només en respondre torna a la pàgina; si no, hi torna de seguida. */
       if (surtEnLloc) {
-        if (canviIdentitat?.anterior) setConfirmantRetorn(true);
+        /* Tall 3 · P2-1 · El text ja s'ha desat; si la taxonomia té canvis sense desar, no s'ix sola: la mateixa pregunta
+           de descartar («Continuar editant» hi resta; «Eixir sense desar» descarta només la taxonomia). */
+        if (taxonomiaBruta.current) setConfirmantDescart(true);
+        else if (canviIdentitat?.anterior) setConfirmantRetorn(true);
         else surtEnLloc({ desat: true });
       } else if (retornValid) {
         if (canviIdentitat?.anterior) {
@@ -281,6 +335,7 @@ export function PublicacioEditable({ item, enLloc = null }) {
     motiuModeTraduccio,
     modeTraduccioNomesLocal,
     edicioDirecta,
+    ranuraTaxonomiaEnLloc: ranuraTaxonomia,
     setLocalNoteField: escriu,
     saveNoteField: (id, camp, nou) => {
       escriu(id, camp, nou);
@@ -296,7 +351,7 @@ export function PublicacioEditable({ item, enLloc = null }) {
     potEsborrar: false,
     retiraDelMur: undefined,
     retiradaPendentDeNota: undefined
-  } : null), [base, escriu, publicaIMarca, motiuModeTraduccio, modeTraduccioNomesLocal, edicioDirecta, nota.id, alDia]);
+  } : null), [base, escriu, publicaIMarca, motiuModeTraduccio, modeTraduccioNomesLocal, edicioDirecta, ranuraTaxonomia, nota.id, alDia]);
 
   if (!valor) return null;
   const { seccio, item: publicacio } = item?.data || {};
