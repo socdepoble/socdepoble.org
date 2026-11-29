@@ -538,6 +538,37 @@ export const SVG_DOCUMENTATS_ARXIU = Object.freeze({
     commit: 'dbc5a1c14',
     motiu: 'insígnia vectorial NGI Fediversity per a la pàgina institucional /fediversity',
     consumidors: Object.freeze(['src/sections/text/pageContent.js'])
+  }),
+  /* v1.2.29 · KIT3 de Codex (costura de Claude) · Els cinc mapes comarcals locals de /comarca/:slug. */
+  '/assets/comarques/el-comtat.svg': Object.freeze({
+    ambit: 'poble',
+    commit: 'v1.2.29-kit3',
+    motiu: 'mapa comarcal local de el Comtat (Joan M. Borràs, ebrenc, CC BY-SA 2.5, original de Wikimedia Commons byte a byte, amb .svg.license REUSE i SHA-256 al catàleg Tellado); el carrega /comarca/:slug amb gest opt-in',
+    consumidors: Object.freeze(['src/sections/pobles/PaginaComarca.jsx'])
+  }),
+  '/assets/comarques/l-alacanti.svg': Object.freeze({
+    ambit: 'poble',
+    commit: 'v1.2.29-kit3',
+    motiu: 'mapa comarcal local de l’Alacantí (Joan M. Borràs, ebrenc, CC BY-SA 2.5, original de Wikimedia Commons byte a byte, amb .svg.license REUSE i SHA-256 al catàleg Tellado); el carrega /comarca/:slug amb gest opt-in',
+    consumidors: Object.freeze(['src/sections/pobles/PaginaComarca.jsx'])
+  }),
+  '/assets/comarques/l-alcoia.svg': Object.freeze({
+    ambit: 'poble',
+    commit: 'v1.2.29-kit3',
+    motiu: 'mapa comarcal local de l’Alcoià (Joan M. Borràs, ebrenc, CC BY-SA 2.5, original de Wikimedia Commons byte a byte, amb .svg.license REUSE i SHA-256 al catàleg Tellado); el carrega /comarca/:slug amb gest opt-in',
+    consumidors: Object.freeze(['src/sections/pobles/PaginaComarca.jsx'])
+  }),
+  '/assets/comarques/la-marina-alta.svg': Object.freeze({
+    ambit: 'poble',
+    commit: 'v1.2.29-kit3',
+    motiu: 'mapa comarcal local de la Marina Alta (Joan M. Borràs, ebrenc, CC BY-SA 2.5, original de Wikimedia Commons byte a byte, amb .svg.license REUSE i SHA-256 al catàleg Tellado); el carrega /comarca/:slug amb gest opt-in',
+    consumidors: Object.freeze(['src/sections/pobles/PaginaComarca.jsx'])
+  }),
+  '/assets/comarques/la-marina-baixa.svg': Object.freeze({
+    ambit: 'poble',
+    commit: 'v1.2.29-kit3',
+    motiu: 'mapa comarcal local de la Marina Baixa (Joan M. Borràs, ebrenc, CC BY-SA 2.5, original de Wikimedia Commons byte a byte, amb .svg.license REUSE i SHA-256 al catàleg Tellado); el carrega /comarca/:slug amb gest opt-in',
+    consumidors: Object.freeze(['src/sections/pobles/PaginaComarca.jsx'])
   })
 });
 

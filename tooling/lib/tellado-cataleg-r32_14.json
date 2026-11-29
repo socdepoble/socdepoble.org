@@ -811,29 +811,107 @@
   ],
   "mapesComarcalsPrevistos": [
     {
-      "ruta": "/assets/uploads/patrimoni/comarques/el-comtat.svg",
-      "sha256": null,
-      "estat": "previst-sense-recurs-acreditat"
+      "ruta": "/assets/comarques/el-comtat.svg",
+      "sha256": "ae103e34c2cdd2ffa9b138177cdb850a4b194ee866d7b99a956f13ccce99d8e8",
+      "estat": "bytes-acreditats",
+      "fontUrl": "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_del_Comtat_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+      "spdx": "CC-BY-SA-2.5"
     },
     {
-      "ruta": "/assets/uploads/patrimoni/comarques/l-alacanti.svg",
-      "sha256": null,
-      "estat": "previst-sense-recurs-acreditat"
+      "ruta": "/assets/comarques/l-alacanti.svg",
+      "sha256": "f002583dc5c979ed2ad68d46d6bb6499e7278b094b84850b9147a7c4f8c266bc",
+      "estat": "bytes-acreditats",
+      "fontUrl": "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_l%27Alacant%C3%AD_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+      "spdx": "CC-BY-SA-2.5"
     },
     {
-      "ruta": "/assets/uploads/patrimoni/comarques/l-alcoia.svg",
-      "sha256": null,
-      "estat": "previst-sense-recurs-acreditat"
+      "ruta": "/assets/comarques/l-alcoia.svg",
+      "sha256": "a7b3b713d81635d2d4535e4f327b74e48b424af634b674d30916a686e98b6ee0",
+      "estat": "bytes-acreditats",
+      "fontUrl": "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_l%27Alcoi%C3%A0_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+      "spdx": "CC-BY-SA-2.5"
     },
     {
-      "ruta": "/assets/uploads/patrimoni/comarques/la-marina-alta.svg",
-      "sha256": null,
-      "estat": "previst-sense-recurs-acreditat"
+      "ruta": "/assets/comarques/la-marina-alta.svg",
+      "sha256": "c9e3fda2ddb2621d0f3489cfaa177360f26a4b85a782b4a9c2e11dccebd0e594",
+      "estat": "bytes-acreditats",
+      "fontUrl": "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_la_Marina_Alta_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+      "spdx": "CC-BY-SA-2.5"
     },
     {
-      "ruta": "/assets/uploads/patrimoni/comarques/la-marina-baixa.svg",
-      "sha256": null,
-      "estat": "previst-sense-recurs-acreditat"
+      "ruta": "/assets/comarques/la-marina-baixa.svg",
+      "sha256": "73113011513f6648f174673020a793303725ead32bbec5624ded7768d4cfe7a9",
+      "estat": "bytes-acreditats",
+      "fontUrl": "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_la_Marina_Baixa_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+      "spdx": "CC-BY-SA-2.5"
     }
-  ]
+  ],
+  "mapesComarcalsLocals": {
+    "esquema": "sdp.tellado.actius-locals.v1",
+    "fontRevisada": "src/sections/pobles/PaginaComarca.jsx",
+    "sha256": "68c97e8e024b6ff18ba008f988f3241476a1ef6efb37b88053a12d578638aecb",
+    "limit": "Inventari de bytes SVG originals, atribució i recursos locals. No amplia ni altera les signatures de xarxa runtime. Els enllaços de procedència només naveguen amb una acció explícita de la persona.",
+    "actius": [
+      {
+        "slug": "el-comtat",
+        "cami": "public/assets/comarques/el-comtat.svg",
+        "sha256": "ae103e34c2cdd2ffa9b138177cdb850a4b194ee866d7b99a956f13ccce99d8e8",
+        "bytes": 90122,
+        "spdx": "CC-BY-SA-2.5",
+        "autor": "Joan M. Borràs (ebrenc)",
+        "fontUrl": "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_del_Comtat_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Localitzaci%C3%B3_del_Comtat_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+        "canvis": "cap; bytes originals",
+        "evidencia": "commons-comtat.json"
+      },
+      {
+        "slug": "l-alacanti",
+        "cami": "public/assets/comarques/l-alacanti.svg",
+        "sha256": "f002583dc5c979ed2ad68d46d6bb6499e7278b094b84850b9147a7c4f8c266bc",
+        "bytes": 90126,
+        "spdx": "CC-BY-SA-2.5",
+        "autor": "Joan M. Borràs (ebrenc)",
+        "fontUrl": "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_l%27Alacant%C3%AD_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/83/Localitzaci%C3%B3_de_l%27Alacant%C3%AD_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+        "canvis": "cap; bytes originals",
+        "evidencia": "commons-1.json"
+      },
+      {
+        "slug": "l-alcoia",
+        "cami": "public/assets/comarques/l-alcoia.svg",
+        "sha256": "a7b3b713d81635d2d4535e4f327b74e48b424af634b674d30916a686e98b6ee0",
+        "bytes": 90124,
+        "spdx": "CC-BY-SA-2.5",
+        "autor": "Joan M. Borràs (ebrenc)",
+        "fontUrl": "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_l%27Alcoi%C3%A0_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/81/Localitzaci%C3%B3_de_l%27Alcoi%C3%A0_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+        "canvis": "cap; bytes originals",
+        "evidencia": "commons-2.json"
+      },
+      {
+        "slug": "la-marina-alta",
+        "cami": "public/assets/comarques/la-marina-alta.svg",
+        "sha256": "c9e3fda2ddb2621d0f3489cfaa177360f26a4b85a782b4a9c2e11dccebd0e594",
+        "bytes": 90129,
+        "spdx": "CC-BY-SA-2.5",
+        "autor": "Joan M. Borràs (ebrenc)",
+        "fontUrl": "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_la_Marina_Alta_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Localitzaci%C3%B3_de_la_Marina_Alta_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+        "canvis": "cap; bytes originals",
+        "evidencia": "commons-3.json"
+      },
+      {
+        "slug": "la-marina-baixa",
+        "cami": "public/assets/comarques/la-marina-baixa.svg",
+        "sha256": "73113011513f6648f174673020a793303725ead32bbec5624ded7768d4cfe7a9",
+        "bytes": 90130,
+        "spdx": "CC-BY-SA-2.5",
+        "autor": "Joan M. Borràs (ebrenc)",
+        "fontUrl": "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_la_Marina_Baixa_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Localitzaci%C3%B3_de_la_Marina_Baixa_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+        "canvis": "cap; bytes originals",
+        "evidencia": "commons-4.json"
+      }
+    ]
+  }
 }

@@ -24,7 +24,7 @@ import { entradetaDeComarca, textosTaxonomiaV26 } from '../../data/taxonomia/i18
 import { CATEGORIA_POBLES_CANONICA, pindolaCategoriaSistema } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import { netejaCreditVisibleCommons, resolDretsElementAmbImatge } from '../../utils/atribucioImatgeSistema.js';
 
-/* v1.2.28 · Llicència verificada a l'API de Commons (29-11-2026): els 5 mapes porten {{Cc-by-sa-2.5|Joan M. Borràs (ebrenc)}}. */
+/* v1.2.28 · Originals locals sense transformació; procedència i SHA-256 verificats al catàleg Tellado. CC BY-SA 2.5, Joan M. Borràs (ebrenc). */
 const DRETS_MAPA_COMARCAL_BORRAS = 'Mapa: Joan M. Borràs (ebrenc) · CC BY-SA 2.5 · Wikimedia Commons';
 
 const TEXTOS_MAPA_COMARCAL_5L = Object.freeze({
@@ -32,36 +32,36 @@ const TEXTOS_MAPA_COMARCAL_5L = Object.freeze({
     mapaAlt: 'Mapa comarcal',
     mapaLabel: 'Mapa',
     finestraNova: 'obri en una finestra nova',
-    carregaMapa: 'Mostrar el mapa comarcal de Wikimedia Commons',
-    avisPrivacitat: 'Per respectar la teua privacitat (Legal §21), el navegador no es connecta a Wikimedia Commons fins que ho demanes.',
+    carregaMapa: 'Mostrar el mapa comarcal local',
+    avisPrivacitat: 'El mapa es carrega des del mateix paquet, sense connectar a Wikimedia Commons.',
   }),
   es: Object.freeze({
     mapaAlt: 'Mapa comarcal',
     mapaLabel: 'Mapa',
     finestraNova: 'abre en una ventana nueva',
-    carregaMapa: 'Mostrar el mapa comarcal de Wikimedia Commons',
-    avisPrivacitat: 'Por respeto a tu privacidad (Legal §21), el navegador no se conecta a Wikimedia Commons hasta que lo solicites.',
+    carregaMapa: 'Mostrar el mapa comarcal local',
+    avisPrivacitat: 'El mapa se carga desde el mismo paquete, sin conectar a Wikimedia Commons.',
   }),
   en: Object.freeze({
     mapaAlt: 'County map',
     mapaLabel: 'Map',
     finestraNova: 'opens in a new window',
-    carregaMapa: 'Load county map from Wikimedia Commons',
-    avisPrivacitat: 'To protect your privacy (Legal §21), your browser does not connect to Wikimedia Commons unless you request it.',
+    carregaMapa: 'Show the local county map',
+    avisPrivacitat: 'The map loads from this package, without connecting to Wikimedia Commons.',
   }),
   eu: Object.freeze({
     mapaAlt: 'Eskualdeko mapa',
     mapaLabel: 'Mapa',
     finestraNova: 'leiho berri batean irekitzen da',
-    carregaMapa: 'Erakutsi Wikimedia Commonseko eskualdeko mapa',
-    avisPrivacitat: 'Zure pribatutasuna zaintzeko (Lege §21), nabigatzailea ez da Wikimedia Commonsera konektatzen zuk eskatu arte.',
+    carregaMapa: 'Erakutsi tokiko eskualdeko mapa',
+    avisPrivacitat: 'Mapa pakete honetatik kargatzen da, Wikimedia Commonsera konektatu gabe.',
   }),
   gl: Object.freeze({
     mapaAlt: 'Mapa comarcal',
     mapaLabel: 'Mapa',
     finestraNova: 'abre nunha xanela nova',
-    carregaMapa: 'Amosar o mapa comarcal de Wikimedia Commons',
-    avisPrivacitat: 'Para respectar a túa privacidade (Legal §21), o navegador non se conecta a Wikimedia Commons ata que o pidas.',
+    carregaMapa: 'Amosar o mapa comarcal local',
+    avisPrivacitat: 'O mapa cárgase desde este paquete, sen conectar a Wikimedia Commons.',
   }),
 });
 
@@ -70,37 +70,37 @@ function textosMapaComarcal(language = 'ca') {
   return Object.hasOwn(TEXTOS_MAPA_COMARCAL_5L, base) ? TEXTOS_MAPA_COMARCAL_5L[base] : TEXTOS_MAPA_COMARCAL_5L.ca;
 }
 
-const MAPES_COMARCALS_COMMONS = Object.freeze({
+const MAPES_COMARCALS_LOCALS = Object.freeze({
   'el-comtat': Object.freeze({
-    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_del_Comtat_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960',
+    src: '/assets/comarques/el-comtat.svg',
     fontUrl: 'https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_del_Comtat_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg',
     autor: 'Joan M. Borràs (ebrenc)',
     llicencia: 'CC BY-SA 2.5 · Wikimedia Commons',
     drets: DRETS_MAPA_COMARCAL_BORRAS,
   }),
   'l-alacanti': Object.freeze({
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_de_l'Alacant%C3%AD_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960",
+    src: '/assets/comarques/l-alacanti.svg',
     fontUrl: "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_l'Alacant%C3%AD_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
     autor: 'Joan M. Borràs (ebrenc)',
     llicencia: 'CC BY-SA 2.5 · Wikimedia Commons',
     drets: DRETS_MAPA_COMARCAL_BORRAS,
   }),
   'l-alcoia': Object.freeze({
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_de_l'Alcoi%C3%A0_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960",
+    src: '/assets/comarques/l-alcoia.svg',
     fontUrl: "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_l'Alcoi%C3%A0_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
     autor: 'Joan M. Borràs (ebrenc)',
     llicencia: 'CC BY-SA 2.5 · Wikimedia Commons',
     drets: DRETS_MAPA_COMARCAL_BORRAS,
   }),
   'la-marina-alta': Object.freeze({
-    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_de_la_Marina_Alta_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960',
+    src: '/assets/comarques/la-marina-alta.svg',
     fontUrl: 'https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_la_Marina_Alta_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg',
     autor: 'Joan M. Borràs (ebrenc)',
     llicencia: 'CC BY-SA 2.5 · Wikimedia Commons',
     drets: DRETS_MAPA_COMARCAL_BORRAS,
   }),
   'la-marina-baixa': Object.freeze({
-    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_de_la_Marina_Baixa_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960',
+    src: '/assets/comarques/la-marina-baixa.svg',
     fontUrl: 'https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_la_Marina_Baixa_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg',
     autor: 'Joan M. Borràs (ebrenc)',
     llicencia: 'CC BY-SA 2.5 · Wikimedia Commons',
@@ -185,8 +185,8 @@ export default function PaginaComarca() {
     { text: comarca.nom, className: 'sdp-badge-tag', href: `/comarca/${encodeURIComponent(comarca.slug)}` }
   ];
   const dataFractal = dataUltimaPublicacio([...publicacionsTerritori, ...comarca.pobles]);
-  const mapaComarcal = Object.hasOwn(MAPES_COMARCALS_COMMONS, comarca.slug)
-    ? MAPES_COMARCALS_COMMONS[comarca.slug]
+  const mapaComarcal = Object.hasOwn(MAPES_COMARCALS_LOCALS, comarca.slug)
+    ? MAPES_COMARCALS_LOCALS[comarca.slug]
     : null;
   const mapaActivat = Boolean(mapaComarcal && comarcaAmbMapaActiu === comarca.slug);
   const txMapa = textosMapaComarcal(language);

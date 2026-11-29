@@ -46,7 +46,7 @@ describe('Lot 3 v1.2.29 · IDEA-447 + IDEA-448 (Gent de Muro, Gent del Comtat i 
     expect(poble.comarca).toBe('El Comtat');
   });
 
-  test('/comarca/el-comtat mostra Gent del Comtat, mapa comarcal de Commons i Gent de Muro activa', () => {
+  test('/comarca/el-comtat mostra Gent del Comtat, mapa comarcal local (KIT3) i Gent de Muro activa', () => {
     const comarca = resolComarcaPerSlug('el-comtat', MOCK_TOWNS);
     expect(comarca?.pobles.some((p) => p.id === 'muro-d-alcoi')).toBe(true);
 
@@ -59,12 +59,16 @@ describe('Lot 3 v1.2.29 · IDEA-447 + IDEA-448 (Gent de Muro, Gent del Comtat i 
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Gent del Comtat' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 4, name: 'Gent de Muro' })).toBeTruthy();
-    // Legal §21: zero connexió automàtica a commons.wikimedia.org abans del clic explícit de la persona
+    // Legal §21: zero connexió automàtica a commons.wikimedia.org abans del clic explícit de la persona.
+    // v1.2.29 · KIT3 de Codex (costura de Claude): el mapa és un SVG local del paquet (CC BY-SA 2.5, SPDX i SHA-256
+    // reals, public/assets/comarques/), carregat amb el mateix gest opt-in; mai cap petició a Commons.
     expect(container.querySelector('article')?.getAttribute('data-hero')).toBe('');
     expect(container.textContent).toContain('Joan M. Borràs (ebrenc) · CC BY-SA 2.5 · Wikimedia Commons');
     expect(container.textContent).not.toContain('Borràs (ebrenc) · CC BY-SA 3.0');
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar el mapa comarcal de Wikimedia Commons' }));
-    expect(container.querySelector('article')?.getAttribute('data-hero')).toContain('commons.wikimedia.org/wiki/Special:FilePath/');
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar el mapa comarcal local' }));
+    const hero = container.querySelector('article')?.getAttribute('data-hero') ?? '';
+    expect(hero).toContain('/assets/comarques/el-comtat.svg');
+    expect(hero).not.toContain('wikimedia.org');
   });
 
   test('elementsTerritorialsDe diferencia Samarreta Sóc de Poble i Oli de La Torre', () => {

@@ -39,6 +39,8 @@
     "tests/destins-canonics.test.mjs",
     "tests/destins-hook.test.mjs",
     "tests/dist-secrets.test.mjs",
+    "tests/document-context-replacement-independent.v1229.test.mjs",
+    "tests/document-context-replacement.v1229.test.mjs",
     "tests/document-fixed-blocks.test.mjs",
     "tests/document-links-prose.test.mjs",
     "tests/documental.test.mjs",
@@ -74,6 +76,7 @@
     "tests/lint_enxufe.test.mjs",
     "tests/llaurador-managed-region.test.mjs",
     "tests/mapa-consola.test.mjs",
+    "tests/mapes-comarcals-locals-v1229.test.mjs",
     "tests/migracio-admin-resum-sessions-dispositius.test.mjs",
     "tests/migracio-convergencia-perfil.test.mjs",
     "tests/migracio-cua-purga-storage-ugc.test.mjs",
@@ -667,6 +670,16 @@
       "reason": "Regressió portable del producte o d’una eina permanent; s’executa a la cadena primària, també quan està roja."
     },
     {
+      "path": "tests/document-context-replacement-independent.v1229.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 KIT1 de Codex: substitució explícita d’un context de document no materialitzat (minut creuat), revisió independent."
+    },
+    {
+      "path": "tests/document-context-replacement.v1229.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 KIT1 de Codex: un context reservat en un minut i creat en el següent ja no dona «Document eliminat sense relleu»."
+    },
+    {
       "path": "tests/document-corpus.test.mjs",
       "suite": "primary",
       "reason": "Regressió portable del producte o d’una eina permanent; s’executa a la cadena primària, també quan està roja."
@@ -1028,6 +1041,11 @@
       "path": "tests/mapa-consola.test.mjs",
       "suite": "primary",
       "reason": "Regressió portable del producte o d’una eina permanent; s’executa a la cadena primària, també quan està roja."
+    },
+    {
+      "path": "tests/mapes-comarcals-locals-v1229.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 KIT3 de Codex: cinc mapes comarcals locals CC-BY-SA-2.5 amb SPDX, SHA-256 reals i catàleg Tellado."
     },
     {
       "path": "tests/membres-i-seguiments-concurrents-postgres.test.mjs",

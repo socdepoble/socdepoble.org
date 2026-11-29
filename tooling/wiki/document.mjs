@@ -58,7 +58,7 @@ async function main() {
   const o=options(), root=path.resolve(o.arrel || ROOT), command=o._[0];
   let result;
   if(o.help || !command) {
-    console.log('Ús: document.mjs context|create|plan|check|own|handoff|import --turn-id ID --route ID --file CAMÍ\ncreate: --title TÍTOL --description DESCRIPCIÓ [--actor NOM]\nown: --file CAMÍ (repetix la comanda per cada fitxer)\nhandoff: --file ORIGEN --to DESTÍ (després del moviment explícit)\nRutes: '+loadContract(root,{templates:false}).router.rutes.map(r=>r.id).join(', '));
+    console.log('Ús: document.mjs context|create|plan|check|own|handoff|import --turn-id ID --route ID --file CAMÍ\ncreate: --title TÍTOL --description DESCRIPCIÓ [--actor NOM] [--replace-context REBUT]\nown: --file CAMÍ (repetix la comanda per cada fitxer)\nhandoff: --file ORIGEN --to DESTÍ (després del moviment explícit)\nRutes: '+loadContract(root,{templates:false}).router.rutes.map(r=>r.id).join(', '));
     return;
   }
   if(command==='import') {const {importDocument}=await import('../documental/import.mjs');result=importDocument(root,o['turn-id'],o);}
@@ -68,7 +68,7 @@ async function main() {
     const d=deliverContext(root,o['turn-id'],{route:o.route,file:o.file});
     result={reflex:d.reflex,route:d.route.id,template:d.template};
     avisa(d.avisos);
-  } else if(command==='create') { result=createDraft(root,o['turn-id'],{route:o.route,file:o.file,title:o.title,description:o.description,actor:o.actor}); avisa(result.avisos); }
+  } else if(command==='create') { result=createDraft(root,o['turn-id'],{route:o.route,file:o.file,title:o.title,description:o.description,actor:o.actor,replaceContext:o['replace-context']}); avisa(result.avisos); }
   else if(command==='plan') {const t=bindPlan(root,o['turn-id'],o.file);result={turn_id:t.turn_id,state:t.state,plan:t.plan};}
   else if(command==='check') {const errors=validateDocument(root,fs.readFileSync(path.join(root,o.file),'utf8'),o.file,{closed:true});result={valid:!errors.length,errors};process.exitCode=errors.length?1:0;}
   else throw new Error('Ús: document.mjs context|create|plan|check --turn-id ID --route ID --file CAMÍ');

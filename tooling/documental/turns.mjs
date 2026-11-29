@@ -285,6 +285,7 @@ export function openTurn(root, { actor = 'agent-local', scope = 'code' } = {}) {
 }
 // Els rebuts de context legacy no tenen fase de creació i conserven el contracte.
 export function isActiveReceipt(receipt) {
+  if (receipt.supersededBy) return false;
   if (!Object.hasOwn(receipt, 'creation')) return true;
   const phase = receipt.creation;
   if (!phase || !['prepared', 'committed', 'failed'].includes(phase.state) || !Number.isFinite(Date.parse(phase.preparedAt))) throw new Error('Fase de creació del rebut invàlida');
@@ -295,6 +296,17 @@ export function isActiveReceipt(receipt) {
 export function activeReceipts(turn) {
   return Object.values(turn.receipts).filter(receipt => {
     if (isActiveReceipt(receipt)) return true;
+    if (receipt.supersededBy) {
+      const replacement = turn.receipts[receipt.supersededBy];
+      if (receipt.creation || !replacement || replacement.supersededBy || replacement.creation?.state !== 'committed'
+          || replacement.replacesContext !== `sdp:${turn.turn_id}:${receipt.id}` || replacement.file === receipt.file
+          || replacement.route !== receipt.route || replacement.contractSnapshot !== receipt.contractSnapshot
+          || !turn.history.some(e => e.action === 'context-superseded' && e.receiptId === receipt.id && e.by === replacement.id && e.file === receipt.file && e.absent === true)) {
+        throw new Error('Context substituït sense traça consolidada');
+      }
+      isActiveReceipt(replacement);
+      return false;
+    }
     if (!turn.history.some(event => event.action === 'create-failed' && event.receiptId === receipt.id && event.file === receipt.file && event.absent === true && event.at === receipt.creation.failedAt)) throw new Error('Creació fallida sense traça d’absència');
     return false;
   });
@@ -341,13 +353,33 @@ function creationReceipt(turn, reflex) {
   isActiveReceipt(receipt);
   return receipt;
 }
+// Substitució explícita: mai inferida pel minut ni pel nom. Es revalida sota
+// el mateix lock en preparar i consolidar create; un error conserva el context.
+export function replacementContext(root, turn, reflex, next) {
+  const m = receiptPattern.exec(reflex || '');
+  const old = m && m[1] === turn.turn_id && turn.receipts[m[2]];
+  if (!old || !isActiveReceipt(old) || old.creation || old.moves?.length || old.file === next.file
+      || old.route !== next.route || old.contractSnapshot !== next.contractSnapshot) throw new Error('Substitució de context invàlida');
+  if (Object.hasOwn(inventariInicial(root, turn), old.file)
+      || Object.values(turn.receipts).some(r => r.file === old.file && r.creation)
+      || turn.history.some(e => e.file === old.file && ['create-committed', 'handoff', 'archive-links'].includes(e.action))) {
+    throw new Error('Context materialitzat: cal conservar el relleu documental');
+  }
+  if (creationFile(root, old.file).exists) throw new Error('Context materialitzat: el fitxer encara existix');
+  return old;
+}
 export function commitCreation(root, id, reflex, raw) {
   return mutateTurn(root, id, turn => {
     const receipt = creationReceipt(turn, reflex);
     const observed = creationFile(root, receipt.file);
     const index = creationFile(root, `${DESK}/00_index_escriptori.md`);
     if (!observed.exists || observed.raw !== raw || parseDocument(raw).data.reflex !== reflex || !index.exists || !anchored(index.raw, receipt.file)) throw new Error('Creació pendent: fitxer, empremta o àncora divergent');
+    const old = receipt.replacesContext ? replacementContext(root, turn, receipt.replacesContext, receipt) : null;
     const at = new Date().toISOString();
+    if (old) {
+      old.supersededBy = receipt.id;
+      turn.history.push({ action: 'context-superseded', receiptId: old.id, by: receipt.id, file: old.file, absent: true, at });
+    }
     receipt.creation = { ...receipt.creation, state: 'committed', committedAt: at, documentHash: sha(raw) };
     turn.verification = null;
     turn.history.push({ action: 'create-committed', receiptId: receipt.id, file: receipt.file, at, hash: sha(raw) });
@@ -363,7 +395,7 @@ export function failCreation(root, id, reflex) {
     turn.history.push({ action: 'create-failed', receiptId: receipt.id, file: receipt.file, at, absent: true });
   });
 }
-export function deliverContext(root, id, {route:routeId, file, creation = false}) {
+export function deliverContext(root, id, {route:routeId, file, creation = false, replaceContext}) {
   const contract = loadContract(root, {route:routeId}), route = resolveRoute(contract, {route:routeId});
   const rel = relativePath(root, file);
   if (!(route.destins || [DESK]).some(dir=>rel.startsWith(`${dir}/`)) || humanZone(rel) || path.basename(rel) === '00_index_escriptori.md') throw new Error('Destí de document no autoritzat');
@@ -383,6 +415,11 @@ export function deliverContext(root, id, {route:routeId, file, creation = false}
     const receiptId = randomUUID();
     const receipt = {id:receiptId, route:route.id, routeVersion:route.version, file:rel,
       contractSnapshot:saveContract(root,contract), template:route.plantilla, templateHash:route.templateHash, issuedAt:new Date().toISOString()};
+    if (replaceContext !== undefined) {
+      if (!creation) throw new Error('Substitució de context només amb create');
+      replacementContext(root, turn, replaceContext, receipt);
+      receipt.replacesContext = replaceContext;
+    }
     if (creation) receipt.creation = {state:'prepared', preparedAt:new Date().toISOString()};
     turn.receipts[receiptId] = receipt;
     // New context invalidates verification, but retains an already bound plan.
@@ -408,7 +445,7 @@ export function validateDocument(root, content, file, { closed = false, readReco
       const turn = readRecord ? readRecord(m[1]) : readTurn(root, m[1], {closed});
       const receipt = turn.receipts[m[2]];
       if (!receipt || receipt.id !== m[2] || receipt.file !== rel) throw new Error('Rebut absent o vinculat a un altre document');
-      if (!isActiveReceipt(receipt)) throw new Error('Rebut de creació fallida: no autoritza cap document');
+      if (!isActiveReceipt(receipt)) throw new Error('Rebut inactiu: creació fallida o context substituït; no autoritza cap document');
       if (receipt.creation?.state === 'prepared') throw new Error('Rebut de creació pendent de consolidar');
       const contract = receipt.contractSnapshot ? readContract(root,receipt.contractSnapshot,readSnapshot) : loadContract(root,{route:receipt.route});
       if (!receipt.contractSnapshot && turn.contractHash !== contract.hash) throw new Error('Contracte del rebut caducat');

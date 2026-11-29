@@ -255,11 +255,17 @@ describe('el cens de l’Arxiu visual', () => {
     expect(mitjans.find((m) => m.src === '/assets/notes/bloc_notes_vintage.jpg')).not.toHaveProperty('poble');
   });
 
-  test('P1-29 · els tres SVG de public/assets fora de system/ (inclosa ngi-fediversity-tag.svg de dbc5a1c14) estan traçats a SVG_DOCUMENTATS_ARXIU i fora del ràster', () => {
+  /* v1.2.29 · KIT3 de Codex · I els cinc mapes comarcals locals de /comarca/:slug (CC BY-SA 2.5). */
+  test('P1-29 · els huit SVG de public/assets fora de system/ (inclosa ngi-fediversity-tag.svg de dbc5a1c14 i els cinc mapes comarcals del KIT3) estan traçats a SVG_DOCUMENTATS_ARXIU i fora del ràster', () => {
     const delCens = new Set(CENS_IMATGES.map((entrada) => entrada.src));
     const svgsAlDisc = DISC.filter((src) => /\.svg$/i.test(src) && !src.startsWith('/assets/system/')).sort();
     expect(svgsAlDisc).toEqual([
       '/assets/cc-by-nc-sa.svg',
+      '/assets/comarques/el-comtat.svg',
+      '/assets/comarques/l-alacanti.svg',
+      '/assets/comarques/l-alcoia.svg',
+      '/assets/comarques/la-marina-alta.svg',
+      '/assets/comarques/la-marina-baixa.svg',
       '/assets/uploads/empresa/soc-de-poble/avatars/logo-socdepoble-cuadrat-verd.svg',
       '/assets/uploads/ngi-fediversity-tag.svg'
     ]);

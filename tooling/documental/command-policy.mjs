@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {DESK, humanZone, loadContract, resolveRoute, parseDocument, validateSchema, turnPattern, sha} from './core.mjs';
-import {readTurn, validateDocument, activeReceipts} from './turns.mjs';
+import {readTurn, validateDocument, activeReceipts, replacementContext} from './turns.mjs';
 import {normalizeShellCommand} from '../gates/mutation-policy.mjs';
 
 // A deliberately small argv language. No shell expansion, escapes, globs or operators.
@@ -75,7 +75,7 @@ export function authorizeDocumentCommand(payload, root) {
     return {kind:'document-mutation',command:'open'};
   }
   const action=argv[2];
-  const specifications={context:[['turn-id','route','file'],['turn-id','route','file']],create:[['turn-id','route','file','title','description','actor'],['turn-id','route','file','title','description']],plan:[['turn-id','file'],['turn-id','file']],check:[['file'],['file']],own:[['turn-id','file'],['turn-id','file']]};
+  const specifications={context:[['turn-id','route','file'],['turn-id','route','file']],create:[['turn-id','route','file','title','description','actor','replace-context'],['turn-id','route','file','title','description']],plan:[['turn-id','file'],['turn-id','file']],check:[['file'],['file']],own:[['turn-id','file'],['turn-id','file']]};
   if(!Object.hasOwn(specifications,action))throw new Error('Operació fora del circuit documental ordinari');
   const opts=flags(argv.slice(3),...specifications[action]);
   const file=documentPath(root,opts.file,{named:action!=='check'});
@@ -89,7 +89,8 @@ export function authorizeDocumentCommand(payload, root) {
     physical(root,`.agents/runtime/contracts/${sha(JSON.stringify(contract))}.json`);
     if(!(route.destins||[DESK]).some(dir=>opts.file.startsWith(`${dir}/`)))throw new Error('Destí divergent de ruta');
     if(action==='create') {
-      if(!activeReceipts(turn).some(receipt=>receipt.route===route.id&&receipt.file===opts.file))throw new Error('Cal context entregat per a este document abans de create');
+      if (opts['replace-context']) replacementContext(root, turn, opts['replace-context'], { file: opts.file, route: route.id, contractSnapshot: sha(JSON.stringify(contract)) });
+      else if(!activeReceipts(turn).some(receipt=>receipt.route===route.id&&receipt.file===opts.file))throw new Error('Cal context entregat per a este document abans de create');
       if(fs.existsSync(file))throw new Error('create no sobreescriu documents');
       if(opts.title.length>300||opts.description.length>1000||opts.actor?.length>120)throw new Error('Metadades documentals massa llargues');
       const errors=validateSchema({...route.output,description:opts.description,visibility:'private'},contract.schema);

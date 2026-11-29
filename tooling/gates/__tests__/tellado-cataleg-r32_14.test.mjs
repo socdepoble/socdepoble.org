@@ -167,11 +167,11 @@ test('CX-1b · la 42 exigix ruta carpològica literal, omit, contracte34/128 i c
 
 test('CX-1b · cinc rutes exactes de mapa; query, fragment, traversal, sufix i sisena ruta no són excepcions', t => {
   const rutes = MAPES_COMARCALS_TELLADO.map(s => s.ruta);
-  assert.deepEqual(rutes, ['el-comtat', 'l-alacanti', 'l-alcoia', 'la-marina-alta', 'la-marina-baixa'].map(n => `/assets/uploads/patrimoni/comarques/${n}.svg`));
+  assert.deepEqual(rutes, ['el-comtat', 'l-alacanti', 'l-alcoia', 'la-marina-alta', 'la-marina-baixa'].map(n => `/assets/comarques/${n}.svg`));
   for (const ruta of rutes) assert.equal(esRutaMapaComarcalTellado(ruta), true);
   const hostils = [rutes[0] + '?dest=extern', rutes[0] + '#fragment', rutes[0] + '.js',
-    '/assets/uploads/patrimoni/comarques/../fora.svg', '/assets/uploads/patrimoni/comarques/%2e%2e/fora.svg',
-    '/assets/uploads/patrimoni/comarques/sisena.svg', 'https://extern.example' + rutes[0]];
+    '/assets/comarques/../fora.svg', '/assets/comarques/%2e%2e/fora.svg',
+    '/assets/comarques/sisena.svg', 'https://extern.example' + rutes[0]];
   for (const ruta of hostils) assert.equal(esRutaMapaComarcalTellado(ruta), false);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-tellado-map-routes-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -185,11 +185,11 @@ test('CX-1b · cinc rutes exactes de mapa; query, fragment, traversal, sufix i s
   assert.equal(resultat.catalegDinamic.pendents, hostils.length);
 });
 
-test('CX-1b · absència pendent, bytes només amb SHA acreditat i recurs alterat falla tancat', t => {
+test('CX-1b · absència de bytes acreditats revoca el segell; recurs alterat falla tancat', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-tellado-map-bytes-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const buit = inspeccionaMapesComarcalsTellado(root);
-  assert.deepEqual([buit.previstos, buit.acreditats, buit.pendents, buit.errors.length], [5, 0, 5, 0]);
+  assert.deepEqual([buit.previstos, buit.acreditats, buit.pendents, buit.errors.length], [5, 0, 5, 5]);
   assert.equal(buit.certificaMigracioConsumidors, false);
   const aprovats = MAPES_COMARCALS_TELLADO.map((mapa, index) => {
     const bytes = Buffer.from(`<svg data-fixture="${index}"/>`);
@@ -197,7 +197,7 @@ test('CX-1b · absència pendent, bytes només amb SHA acreditat i recurs altera
     fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, bytes);
     return { ...mapa, sha256: createHash('sha256').update(bytes).digest('hex') };
   });
-  assert.equal(inspeccionaMapesComarcalsTellado(root).errors.length, 5, 'un fitxer sense empremta revisada no és verd');
+  assert.equal(inspeccionaMapesComarcalsTellado(root).errors.length, 5, 'un fitxer diferent dels bytes revisats no és verd');
   const bo = inspeccionaMapesComarcalsTellado(root, aprovats);
   assert.deepEqual([bo.acreditats, bo.pendents, bo.errors.length], [5, 0, 0]);
   assert.ok(bo.recursos.every(r => r.certificaDesti === false));
@@ -213,10 +213,17 @@ test('CX-1b · absència pendent, bytes només amb SHA acreditat i recurs altera
 test('CX-1b · un directori de mapes enllaçat no es travessa ni acredita recursos externs', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-tellado-map-link-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const parent = path.join(root, 'public/assets/uploads/patrimoni');
+  const parent = path.join(root, 'public/assets');
   fs.mkdirSync(parent, { recursive: true });
   fs.symlinkSync(os.tmpdir(), path.join(parent, 'comarques'));
   const r = inspeccionaMapesComarcalsTellado(root);
   assert.equal(r.errors.length, 5); assert.equal(r.acreditats, 0);
   assert.ok(r.errors.every(e => e.motiu === 'enllac-simbolic-no-permes'));
+});
+
+// KIT3: el mateix inspector CX1 verifica ara els bytes reals descarregats.
+test('KIT3 · inventari CX1 de cinc SVG locals, signatures de xarxa preservades', () => {
+  const r = inspeccionaMapesComarcalsTellado(ROOT);
+  assert.deepEqual([r.previstos, r.acreditats, r.pendents, r.errors.length], [5, 5, 0, 0]);
+  assert.equal(r.certificaMigracioConsumidors, false);
 });

@@ -56,7 +56,7 @@ export function resumCatalegTellado(revisions, totalDesconeguts, desconegutsTrun
 /** CX-1b: inventari previst, separat de les observacions de xarxa. Un nom
  * conegut no acredita bytes ni migració de cap consumidor. */
 export const MAPES_COMARCALS_TELLADO = Object.freeze(dades.mapesComarcalsPrevistos.map(s => Object.freeze({ ...s })));
-export const PREFIX_MAPES_COMARCALS_TELLADO = '/assets/uploads/patrimoni/comarques/';
+export const PREFIX_MAPES_COMARCALS_TELLADO = '/assets/comarques/';
 export const esRutaMapaComarcalTellado = valor => MAPES_COMARCALS_TELLADO.some(s => s.ruta === valor);
 const MAX_BYTES_MAPA = 2 * 1024 * 1024;
 
