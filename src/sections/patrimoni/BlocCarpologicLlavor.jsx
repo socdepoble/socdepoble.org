@@ -1,14 +1,19 @@
 import { useRef } from 'react';
 import { useFullDiferit } from '../../config/fullDiferit.js';
 import cssBancLlavorsFitxa from '../../css/diferit-banc-llavors-fitxa.css?inline';
+import { netejaAutoriaExterna, normalitzaLlicenciaImatge } from '../../utils/atribucioImatgeSistema.js';
 import { textosFitxaBotanica } from './i18nFitxaBotanica.js';
 
-function urlHttpsSegura(url, hostPrefix = '') {
+function urlHttpsSegura(url, hostsPermesos = '') {
   if (typeof url !== 'string') return '';
   try {
     const parsed = new URL(url.trim());
     if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return '';
-    if (hostPrefix && parsed.hostname !== hostPrefix && !parsed.hostname.endsWith(`.${hostPrefix}`)) {
+    const llista = Array.isArray(hostsPermesos) ? hostsPermesos : (hostsPermesos ? [hostsPermesos] : []);
+    if (
+      llista.length > 0
+      && !llista.some((h) => parsed.hostname === h || parsed.hostname.endsWith(`.${h}`))
+    ) {
       return '';
     }
     return parsed.href;
@@ -43,11 +48,18 @@ export default function BlocCarpologicLlavor({ carpologia, nom = '', llengua = '
   const seg = carpologia.seguretat_alimentaria || {};
   const fotos = Array.isArray(carpologia.fotos_llavor) ? carpologia.fotos_llavor : [];
   const fotoCrua = fotos[0] || null;
-  const imgSegura = fotoCrua ? urlHttpsSegura(fotoCrua.url_imatge, 'upload.wikimedia.org') : '';
+  const imgSegura = fotoCrua ? urlHttpsSegura(fotoCrua.url_imatge, ['upload.wikimedia.org', 'thumb.wikimedia.org']) : '';
   const llicenciaSegura = fotoCrua ? urlHttpsSegura(fotoCrua.llicencia_url, 'creativecommons.org') : '';
   const commonsSegura = fotoCrua ? urlHttpsSegura(fotoCrua.url_pagina_commons, 'commons.wikimedia.org') : '';
   const fotoPrincipal = fotoCrua && imgSegura && llicenciaSegura && commonsSegura
-    ? { ...fotoCrua, url_imatge: imgSegura, llicencia_url: llicenciaSegura, url_pagina_commons: commonsSegura }
+    ? {
+        ...fotoCrua,
+        autoria: netejaAutoriaExterna(fotoCrua.autoria),
+        llicencia: normalitzaLlicenciaImatge(fotoCrua.llicencia),
+        url_imatge: imgSegura,
+        llicencia_url: llicenciaSegura,
+        url_pagina_commons: commonsSegura,
+      }
     : null;
 
   const dimensions = [morf.llarg_mostrar, morf.ample_mostrar, morf.gruix_mostrar]

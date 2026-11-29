@@ -22,7 +22,8 @@ import { useUIActions } from '../../app/contexts/UIContext.jsx';
 import { useSEO } from '../../hooks/useSEO.js';
 import { UniversalPage } from '../../components/universal/UniversalPage.jsx';
 import { UniversalCard } from '../../components/PedraSeca/organismes/UniversalCard.jsx';
-import { COPYRIGHT_SDP, encapcalamentDeTargeta } from '../../components/universal/editorial.js';
+import { COPYRIGHT_SDP, COPYRIGHT_SDP_EDITORIAL, encapcalamentDeTargeta } from '../../components/universal/editorial.js';
+import { resolDretsElementAmbImatge } from '../../utils/atribucioImatgeSistema.js';
 import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import {
   resolPaginaEditorialTaxonomia,
@@ -214,7 +215,7 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
         subtitle={tx.taxonomiaV26EditorialNoTrobadaSub}
         chrome="system"
         showLogos={true}
-        copyright={COPYRIGHT_SDP}
+        copyright={COPYRIGHT_SDP_EDITORIAL}
       >
         <div className="content-wrapper">
           <Link className="sdp-boto sdp-boto--primari" to="/mur">
@@ -250,7 +251,7 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
       lead={editorial.entradeta}
       labels={labels}
       showLogos={true}
-      copyright={COPYRIGHT_SDP}
+      copyright={COPYRIGHT_SDP_EDITORIAL}
       {...dataFractal}
       llenguaDelContingut={editorial.automatica ? null : 'ca'}
       accioPrincipal={mostraRutaDedicada ? (
@@ -294,7 +295,7 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
                     mainHref={ruta}
                     labels={Array.isArray(item.labels) ? item.labels : []}
                     territori={elementsTerritorialsDe(item, towns)}
-                    copyright={item.copyright || COPYRIGHT_SDP}
+                    copyright={resolDretsElementAmbImatge(item, COPYRIGHT_SDP)}
                     authorHref={boina.authorHref}
                     avatarUrl={boina.avatarUrl}
                     {...encapcalamentDeTargeta(item, {

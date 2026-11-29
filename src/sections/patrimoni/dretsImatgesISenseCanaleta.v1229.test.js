@@ -8,10 +8,12 @@ import {
 } from '../text/pageContent.dretsPatrimoni.js';
 import { resolPortadaBotanicaColor } from './portadaBotanicaColor.js';
 import {
+  esFontWikimediaCommons,
   formataCreditImatge,
   netejaAutoriaExterna,
   netejaCreditVisibleCommons,
   resolDretsElementAmbImatge,
+  urlMiniaturaBotanicaSegura,
 } from '../../utils/atribucioImatgeSistema.js';
 import { PAGE_COPY } from '../text/pageContent.js';
 import { propsDePaginaDeText } from '../text/paginaDeText.js';
@@ -120,6 +122,86 @@ describe('IDEA-457 · Atribució 1:1 d’autor, llicència, Nano Banana i Node 0
     ).toBe('Text: Viquipèdia CC BY-SA 4.0 · Foto: Joseaperez (atribuït a Commons) (Domini públic)');
     expect(formataCreditImatge({ autor: 'Joan M. Borràs (ebrenc)', llicencia: 'CC BY-SA 3.0', urlOrigen: 'https://commons.wikimedia.org/wiki/File:Map.svg' }))
       .toBe('Foto: Joan M. Borràs (ebrenc) · CC BY-SA 3.0 · Wikimedia Commons');
+  });
+
+  it('GaleriaBotanicaPedraSeca i creditDeCommons (Benimassot/Tibi) netegen boilerplate Commons al peu i a Multimèdia', async () => {
+    const { normalitzaFotosBotaniques } = await import('./GaleriaBotanicaPedraSeca.jsx');
+    const { textosFitxaBotanica } = await import('./i18nFitxaBotanica.js');
+    const { MEDIA_ITEMS } = await import('../multimedia/mediaContent.js');
+    const nesto = JSON.parse(fs.readFileSync(path.join(DIR_HERBARI_JSON, 'herbari-081-nesto-nyestro.json'), 'utf8'));
+    const vareta = JSON.parse(fs.readFileSync(path.join(DIR_HERBARI_JSON, 'herbari-116-vareta-de-sant-josep.json'), 'utf8'));
+
+    for (const fitxa of [nesto, vareta]) {
+      const imatges = normalitzaFotosBotaniques({
+        fotos: fitxa.fotos,
+        nom: fitxa.estudi.nom_valencia,
+        binomi: fitxa.estudi.taxonomia_verificada.nom_cientific_acceptat,
+        tx: textosFitxaBotanica('ca'),
+      });
+      expect(imatges.length).toBeGreaterThan(0);
+      for (const img of imatges) {
+        expect(img.autoria).not.toMatch(/No machine-readable author provided/i);
+        expect(img.llicencia).not.toBe('Public domain');
+      }
+    }
+
+    const benimassotMedia = MEDIA_ITEMS.find((m) => m.id === 'town-benimassot');
+    expect(benimassotMedia?.autor).toBe('SalvadorMartinez');
+    expect(benimassotMedia?.copyright).toBe('Domini públic');
+    for (const m of MEDIA_ITEMS) {
+      expect(String(m.autor || ''), m.id).not.toMatch(/No machine-readable author provided/i);
+      expect(String(m.copyright || ''), m.id).not.toBe('Public domain');
+    }
+  });
+
+  it('opera en fail-closed contra fals Nano Banana en fotos reals, pujades de veïns, Mac mini .webp/WP i valida URLs D3 i temps O(N)', () => {
+    // 1. Mac mini en .webp, amb domini amfitrió WP o fragment #sdp-crop=
+    expect(
+      resolDretsElementAmbImatge({
+        id: 'mac-mini-m4',
+        author_name: 'Javi Llinares',
+        images: ['https://gentdelatorre.net/wp-content/plugins/sdp/assets/uploads/brain/mac_mini_m4_1787721966622.webp#sdp-crop=1'],
+      })
+    ).toBe('Foto: Javi Llinares · CC BY-NC-SA 4.0 Sóc de Poble');
+    expect(
+      propsDePaginaDeText({ title: 'Node 0', image: '/assets/uploads/brain/mac_mini_m4_1787721966622.webp' }, 'node-zero').copyright
+    ).toBe(`Foto: Javi Llinares · ${COPYRIGHT_SDP_EDITORIAL} · Node 0`);
+
+    // 2. Fotos reals de veïns, bucket públic, events i fotos del paquet mai cauen en Nano Banana
+    for (const srcFoto of [
+      'sdp-media://mitjans_privats/u1/hort.jpg',
+      'https://abc.supabase.co/storage/v1/object/public/mitjans/fira.webp',
+      '/assets/events/cursos_pedra_en_sec_2026_poster.webp',
+      '/assets/fotos/javi-llinares-perfil-1200px.jpg',
+      '/assets/uploads/poble/benimassot/img-benimassot-main.jpg',
+      '/assets/uploads/empresa/soc-de-poble/mercat/samarreta-soc-de-poble/08-javi-llinares-perfil-1024px.jpg',
+    ]) {
+      const cr = resolDretsElementAmbImatge({ id: 'x', image_url: srcFoto });
+      expect(cr, srcFoto).toBe(COPYRIGHT_SDP_EDITORIAL);
+      expect(cr, srcFoto).not.toContain('Nano Banana');
+    }
+
+    // 3. Anti-spoofing d'URL Wikimedia Commons i D3 miniatures segures
+    expect(esFontWikimediaCommons('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/640px-X.jpg')).toBe(true);
+    expect(esFontWikimediaCommons('https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/640px-X.jpg')).toBe(true);
+    expect(esFontWikimediaCommons('http://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/640px-X.jpg')).toBe(false);
+    expect(esFontWikimediaCommons('https://upload.wikimedia.org.evil.tld/x.jpg')).toBe(false);
+    expect(esFontWikimediaCommons('https://evil.tld/?u=commons.wikimedia.org')).toBe(false);
+
+    expect(urlMiniaturaBotanicaSegura('ametler_nu.jpg')).toBe('');
+    expect(urlMiniaturaBotanicaSegura('http://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/640px-X.jpg')).toBe('');
+    expect(urlMiniaturaBotanicaSegura('https://upload.wikimedia.org/wikipedia/commons/a/ab/Original_pesat.jpg')).toBe('');
+    expect(urlMiniaturaBotanicaSegura('https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/640px-X.jpg')).toContain('thumb.wikimedia.org');
+
+    // 4. Temps O(N) fita superior anti-ReDoS amb cadenes patològiques repetides
+    const patologica = 'No machine-readable author provided. '.repeat(300) + '<'.repeat(1000);
+    const t0 = performance.now();
+    const res1 = netejaCreditVisibleCommons(patologica);
+    const res2 = netejaAutoriaExterna(patologica);
+    const dt = performance.now() - t0;
+    expect(dt).toBeLessThan(50);
+    expect(res1.length).toBeLessThanOrEqual(2048);
+    expect(res2.length).toBeLessThanOrEqual(220);
   });
 });
 

@@ -29,6 +29,7 @@
  *     GPS. No depén del cens, que arriba tard: l'arxiu ho diu al seu camp.
  */
 import { COPYRIGHT_SDP, COPYRIGHT_VIQUIPEDIA } from '../text/pageContent.dretsPatrimoni.js';
+import { netejaAutoriaExterna, normalitzaLlicenciaImatge } from '../../utils/atribucioImatgeSistema.js';
 
 export const ORIGENS = Object.freeze(['ia', 'foto', 'sistema']);
 
@@ -88,7 +89,7 @@ export function origenDe(item, cens) {
 /** És una foto de la Viquipèdia: les dels pobles baixades de Wikimedia Commons. */
 export function esDeLaViquipedia(src) {
   const net = typeof src === 'string' ? src.trim() : '';
-  return /^\/assets\/towns\//.test(net) || /^https:\/\/upload\.wikimedia\.org\//.test(net);
+  return /^\/assets\/towns\//.test(net) || /^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(net);
 }
 
 const textNet = (valor) => (typeof valor === 'string' && valor.trim() !== '' ? valor.trim() : null);
@@ -107,10 +108,11 @@ export function creditDeCommons(item) {
   if (esDUnVei(item)) return null;
   const foto = item?.creditCommons;
   const fontUrl = urlDeCommons(foto?.fontUrl);
-  const llicencia = textNet(foto?.llicencia);
+  const llicencia = textNet(normalitzaLlicenciaImatge(foto?.llicencia));
   if (!fontUrl || !llicencia || llicencia.length > 200) return null;
+  const autorNet = textNet(netejaAutoriaExterna(foto?.autor));
   return {
-    fitxer: textNet(foto.fitxer), autor: textNet(foto.autor), llicencia,
+    fitxer: textNet(foto.fitxer), autor: autorNet, llicencia,
     fontUrl, llicenciaUrl: urlDeCommons(foto.llicenciaUrl, true)
   };
 }

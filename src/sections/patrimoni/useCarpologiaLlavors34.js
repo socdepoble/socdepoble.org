@@ -14,7 +14,7 @@ let generacioCau = 0;
 
 const CODI_RE = /^L0(?:0[1-9]|[12]\d|3[0-4])$/;
 const RE_COMMONS_PAGE = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^\s"'<>\\]+$/;
-const RE_COMMONS_IMG = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/[0-9a-f]\/[0-9a-f]{2}\/[^\s"'<>\\]+\/\d+px-[^\s"'<>\\]+|[0-9a-f]\/[0-9a-f]{2}\/[^\s"'<>\\]+)$/;
+const RE_COMMONS_IMG = /^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/[0-9a-f]\/[0-9a-f]{2}\/[^\s"'<>\\]+\/\d+px-[^\s"'<>\\]+|[0-9a-f]\/[0-9a-f]{2}\/[^\s"'<>\\]+)$/;
 const RE_CC_URL = /^https:\/\/creativecommons\.org\/[^\s"'<>\\]+$/;
 const RE_MIME_IMG = /^image\/(?:jpeg|png|webp|gif)$/;
 

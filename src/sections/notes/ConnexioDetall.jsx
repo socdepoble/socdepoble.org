@@ -2,10 +2,10 @@
  * ConnexioDetall.jsx — T54 · El lector d'una connexió del MAS (Safata
  * d’Entrada): contingut d'altri connectat per a llegir-lo després.
  *
- * D4 (excepció del Mestre, 260930) · La connexió ara és una còpia editable i
- * NotesDetail l'obri amb NotesEditor: este lector ja no el munta cap vista.
- * Es conserva (amb les seues proves) fins que el Mestre decidisca si torna
- * com a vista de lectura o es retira; no s'ha esborrat cap fitxer.
+ * IDEA-455 (v1.2.29) · Vista activa de lectura guardada estil Lector RSS net:
+ * `NotesDetail` obri les connexions amb este lector sense forçar `NotesEditor`
+ * ni permetre mutar l'obra d'una altra persona, amb classificació personal
+ * reactiva i opció explícita de crear un esborrany propi citant la font.
  *
  *   · Si l'original és a les dades que ja tenen els proveïdors (Mur, Mercat,
  *     agenda, Pobles, Multimèdia), es pinta la pàgina de l'autor tal com és
@@ -47,7 +47,9 @@ import { ExternalLink, Folder, Globe, Trash2 } from 'lucide-react';
 import { useNavigate } from '../../app/contexts/RouterContext';
 import { useToast } from '@/components/universal/NotificationContext.jsx';
 import { useSession } from '../../app/contexts/SessionContext.jsx';
+import { useCoreContent } from '../../app/contexts/CoreContentContext';
 import { useIdentitatOReserva } from '../../app/contexts/useIdentitatOReserva.js';
+import { extractPlainText } from '../../utils/contentAdapter.js';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { UniversalPage } from '../../components/universal/UniversalPage';
 import { dataHoraDeBarra } from '../../components/universal/editorial.js';
@@ -70,6 +72,7 @@ import { useCarpetesDelBlocVisibles } from '../../components/universal/classific
 import { bloqueigDeNota, publicaAmbMotiu, textosDeNota } from './visibilitatNota.js';
 import { autoriaDeLActor } from './autoriaNota.js';
 import { objecteDeConnexio, rutaSegura, senseParagrafHeretat, signaturaDeCaiguda } from './connexions.js';
+import { PanellLectorConnexioRss } from './PanellLectorConnexioRss.jsx';
 
 /* Carpetes: el port de dades no té cap mètode per a crear-ne, reanomenar-ne ni
    esborrar-ne (AGENTS §8). El diàleg ho diu, com a l'editor de Notes. */
@@ -84,6 +87,7 @@ export function ConnexioDetall({ nota }) {
   const router = useUbicacioApp();
   const { showToast } = useToast();
   const { currentUser } = useSession();
+  const { personalitzacio } = useCoreContent() || {};
   // D-7 · Fora d'IdentitatProvider, la reserva anònima de només lectura (useIdentitatOReserva.js).
   const { actor } = useIdentitatOReserva();
   const { t } = useUIActions();
@@ -91,7 +95,7 @@ export function ConnexioDetall({ nota }) {
   const textosMur = useMemo(() => textosDeNota({ connexio: true, t }), [t]);
   const {
     noteFolders, notes, scopeKey, setLocalNoteField, mouNota, esborraNota, compartirNota, potEsborrar = false, config,
-    potRetirarDelMur = false
+    potRetirarDelMur = false, creaNota, canCreate = false
   } = useNotes() || {};
   /* Onada R30 · PF-01 (àrbitre) · Sense la rèplica remota d'una carpeta local migrada, com la
      columna del Bloc: el diàleg de carpeta no hi ofereix cap opció nova. */
@@ -111,7 +115,8 @@ export function ConnexioDetall({ nota }) {
   const rutaDesada = rutaSegura(origen);
   const esPagina = !origen.objecte || origen.objecte === 'pagina';
   const ruta = esPagina ? rutaVigentDePagina(rutaDesada) : rutaDesada;
-  const titolOrigen = origen.titol || nota?.title || t('section.notes.connexio.titol', 'Element connectat');
+  const titolNotaPla = extractPlainText(nota?.title || '', Infinity).trim();
+  const titolOrigen = origen.titol || titolNotaPla || t('section.notes.connexio.titol', 'Element connectat');
   /* Resolt l'original, el seu títol; si no, el que recorda l'origen. */
   const titolCompartit = targeta?.titol || titolOrigen;
   const onShare = () => (ruta
@@ -217,12 +222,34 @@ export function ConnexioDetall({ nota }) {
     </>
   );
 
+  const panellLectorRss = (enViu, titolLector, autorLector = '', dretsVius = '') => (
+    origen.objecte === 'persona' ? null : (
+      <PanellLectorConnexioRss
+        nota={nota}
+        enViu={enViu}
+        titolVisible={titolLector}
+        rutaOriginal={ruta}
+        autorOriginal={autorLector}
+        dretsVius={dretsVius}
+        personalitzacio={personalitzacio}
+        scopeKey={scopeKey || ''}
+        notes={notes}
+        setLocalNoteField={setLocalNoteField}
+        creaNota={creaNota}
+        canCreate={canCreate}
+        onNavegaNota={(desti) => navigate(desti)}
+      />
+    )
+  );
+
   if (item) {
+    const propsElem = paginaDElement(section, item);
     return (
       <>
-        <UniversalPage chrome="context" layout="contained" {...paginaDElement(section, item)}
+        <UniversalPage chrome="context" layout="contained" {...propsElem}
           onConnect={false} onShare={onShare} {...comentar}>
           {section.renderBody(item)}
+          {panellLectorRss(true, propsElem.title || titolCompartit, propsElem.authorName || origen.autorNom, item?.copyright || '')}
           {tira}
         </UniversalPage>
         {dialegs}
@@ -236,11 +263,13 @@ export function ConnexioDetall({ nota }) {
      signa amb el de sèrie. Sense els logos ni els fills vius de la ruta (el
      tauler de /legal): és una lectura dins de la columna. */
   if (page) {
+    const propsPag = propsDePaginaDeText(page, pageKey, t);
     return (
       <>
-        <UniversalPage chrome="context" layout="contained" {...propsDePaginaDeText(page, pageKey, t)}
+        <UniversalPage chrome="context" layout="contained" {...propsPag}
           onConnect={false} onShare={onShare} {...comentar}>
           <article className="cms-preview" dangerouslySetInnerHTML={{ __html: sanitizeHtml(resolRecursosDeHtml(page.html)) }} />
+          {panellLectorRss(true, propsPag.title || titolCompartit, '', page?.copyright || '')}
           {tira}
         </UniversalPage>
         {dialegs}
@@ -281,6 +310,7 @@ export function ConnexioDetall({ nota }) {
         }}
         onConnect={false}
         onShare={onShare}
+        traduccio={false}
         {...comentar}
       >
         {estat === 'carregant' ? <Carregant etiqueta={t("section.notes.connexio.carregantOriginal", "Carregant l’original…")} /> : null}
@@ -301,6 +331,7 @@ export function ConnexioDetall({ nota }) {
           </Alerta>
         ) : null}
         {renderRichText(senseParagrafHeretat(nota?.content))}
+        {panellLectorRss(false, titolOrigen, signatura?.nom || '')}
         {tira}
       </UniversalPage>
       {dialegs}

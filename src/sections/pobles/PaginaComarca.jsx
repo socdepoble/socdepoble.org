@@ -26,6 +26,19 @@ import { netejaCreditVisibleCommons, resolDretsElementAmbImatge } from '../../ut
 /* v1.2.28 · Llicència verificada a l'API de Commons (29-11-2026): els 5 mapes porten {{Cc-by-sa-2.5|Joan M. Borràs (ebrenc)}}. */
 const DRETS_MAPA_COMARCAL_BORRAS = 'Mapa: Joan M. Borràs (ebrenc) · CC BY-SA 2.5 · Wikimedia Commons';
 
+const TEXTOS_MAPA_COMARCAL_5L = Object.freeze({
+  ca: Object.freeze({ mapaAlt: 'Mapa comarcal', mapaLabel: 'Mapa', finestraNova: 'obri en una finestra nova' }),
+  es: Object.freeze({ mapaAlt: 'Mapa comarcal', mapaLabel: 'Mapa', finestraNova: 'abre en una ventana nueva' }),
+  en: Object.freeze({ mapaAlt: 'County map', mapaLabel: 'Map', finestraNova: 'opens in a new window' }),
+  eu: Object.freeze({ mapaAlt: 'Eskualdeko mapa', mapaLabel: 'Mapa', finestraNova: 'leiho berri batean irekitzen da' }),
+  gl: Object.freeze({ mapaAlt: 'Mapa comarcal', mapaLabel: 'Mapa', finestraNova: 'abre nunha xanela nova' }),
+});
+
+function textosMapaComarcal(language = 'ca') {
+  const base = String(language || 'ca').toLowerCase().split('-')[0];
+  return Object.hasOwn(TEXTOS_MAPA_COMARCAL_5L, base) ? TEXTOS_MAPA_COMARCAL_5L[base] : TEXTOS_MAPA_COMARCAL_5L.ca;
+}
+
 const MAPES_COMARCALS_COMMONS = Object.freeze({
   'el-comtat': Object.freeze({
     src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_del_Comtat_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960',
@@ -142,6 +155,7 @@ export default function PaginaComarca() {
   const mapaComarcal = Object.hasOwn(MAPES_COMARCALS_COMMONS, comarca.slug)
     ? MAPES_COMARCALS_COMMONS[comarca.slug]
     : null;
+  const txMapa = textosMapaComarcal(language);
 
   return (
     <UniversalPage
@@ -150,7 +164,7 @@ export default function PaginaComarca() {
       subtitle={subtitol}
       lead={entradeta}
       heroImage={mapaComarcal?.src}
-      heroAlt={mapaComarcal ? `${comarca.nom} · Mapa comarcal` : undefined}
+      heroAlt={mapaComarcal ? `${comarca.nom} · ${txMapa.mapaAlt}` : undefined}
       labels={pindolesComarca}
       showLogos={true}
       copyright={mapaComarcal ? mapaComarcal.drets : COPYRIGHT_SDP_EDITORIAL}
@@ -161,8 +175,9 @@ export default function PaginaComarca() {
         <MollaPa className="sdp-molla--panell" passos={passosMolla} />
         {mapaComarcal ? (
           <p>
-            <a href={mapaComarcal.fontUrl} target="_blank" rel="noopener noreferrer">
-              {`${comarca.nom} · Mapa: ${mapaComarcal.autor} · ${mapaComarcal.llicencia}`}
+            <a href={mapaComarcal.fontUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+              {`${comarca.nom} · ${txMapa.mapaLabel}: ${mapaComarcal.autor} · ${mapaComarcal.llicencia}`}
+              <span className="sdp-sr-only">{` (${txMapa.finestraNova})`}</span>
             </a>
           </p>
         ) : null}

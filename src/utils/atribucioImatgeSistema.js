@@ -4,27 +4,65 @@
  * Regles canòniques ordenades pel Mestre Javi (29/11/2026):
  *   1. Quan es mostra una fotografia d'un autor humà o extern conegut (Wikimedia Commons,
  *      USDA, GBIF, fotògraf municipal o veïnal), el copyright sota l'H1 / targeta MAI pot
- *      dir «Nano Banana» ni «Fet per la IAIA»: ha de mostrar l'autor i la seua llicència.
- *   2. Quan la imatge és creada pel Nano Banana / IAIA, es mostra COPYRIGHT_SDP.
+ *      dir «Nano Banana» ni «Fet per la IAIA»: ha de mostrar l'autor i la seua llicència
+ *      o l'atribució editorial neutra quan no hi ha fotògraf individual declarat.
+ *   2. Quan la imatge mostrada és creada pel Nano Banana / IAIA, es mostra COPYRIGHT_SDP.
  *   3. Quan la imatge és generada pel Node 0, es mostra explícitament «Fet pel Node 0».
  *   4. Neteja el boilerplate anglés cru de Wikimedia Commons («No machine-readable author
- *      provided. X assumed...») sense inventar cap autoria.
+ *      provided. X assumed...») en temps lineal O(N) amb cota d'entrada estricta.
  */
 import {
   COPYRIGHT_NODE_ZERO,
   COPYRIGHT_SDP,
   COPYRIGHT_SDP_EDITORIAL,
+  COPYRIGHT_VIQUIPEDIA,
 } from '../sections/text/pageContent.dretsPatrimoni.js';
 
-const RE_HTML_TAGS = /<[^>]*>/gu;
-const RE_COMMONS_ASSUMED = /^No machine-readable author provided\.\s*([^.(]+?)\s+assumed(?:\s*\([^)]*\))?\.?$/iu;
-const RE_COMMONS_INLINE_ASSUMED = /No machine-readable author provided\.\s*([^.(]+?)\s+assumed(?:\s*\([^)]*\))?\./giu;
+const MAX_INPUT_CREDIT = 2048;
+const HOSTS_WIKIMEDIA_COMMONS = new Set([
+  'commons.wikimedia.org',
+  'upload.wikimedia.org',
+  'thumb.wikimedia.org',
+]);
+const HOSTS_MINIATURES_COMMONS = new Set([
+  'upload.wikimedia.org',
+  'thumb.wikimedia.org',
+]);
+
+const RE_HTML_TAGS_BOUNDED = /<[^>]{0,512}>/gu;
+const RE_COMMONS_ASSUMED = /^No machine-readable author provided\.\s*([^\n(]{1,160}?)\s+assumed(?:\s*\([^)\n]{0,120}\))?\.?$/iu;
+const RE_COMMONS_INLINE_ASSUMED = /No machine-readable author provided\.\s*([^\n(]{1,160}?)\s+assumed(?:\s*\([^)\n]{0,120}\))?\./giu;
 const RE_NODE0_SRC = /(?:\/lamines(?:-node0|-botaniques)?\/|[-_/]node[-_]?0[-_./])/iu;
+const RE_MAC_MINI_FOTO = /\/assets\/uploads\/brain\/mac_mini_m4_1787721966622\.(?:jpe?g|webp)$/iu;
+
+const RE_FOTO_O_SISTEMA_LOCAL = new RegExp(
+  [
+    '\\/assets\\/system\\/',
+    '\\/assets\\/towns\\/',
+    '\\/assets\\/arbres-monumentals\\/',
+    '\\/assets\\/uploads\\/poble\\/',
+    '\\/assets\\/uploads\\/ajuntament\\/[^/]+\\/avatar\\/',
+    '\\/assets\\/img\\/(?:pi-pla-verd|que-es-socdepoble-)',
+    '\\/assets\\/events\\/(?!nano_)',
+    '\\/assets\\/fotos\\/(?!(?:carla-soriano|el-viatjant|iaia-maria|sultan)\\.png$)',
+    '\\/assets\\/uploads\\/patrimoni\\/(?:pou-neu-rentonar-|que-dinem-portada-original-)',
+    '\\/assets\\/uploads\\/empresa\\/soc-de-poble\\/mercat\\/samarreta-soc-de-poble\\/(?:02-samarreta|08-javi-llinares|samarreta-socdepoble-verd)',
+  ].join('|'),
+  'iu'
+);
+
+const RE_MITJA_USUARI_O_REMOT = /^(?:sdp-media:\/\/|blob:|data:image\/)|\/storage\/v1\/object\/public\/|^https?:\/\/socdepoble\.(?:cat|org)\/media\//iu;
+
+function camiNetDImatge(src) {
+  if (typeof src !== 'string') return '';
+  return src.trim().split(/[?#]/)[0];
+}
 
 export function netejaAutoriaExterna(valor) {
   if (typeof valor !== 'string') return '';
-  let net = valor
-    .replace(RE_HTML_TAGS, ' ')
+  const tallat = valor.length > MAX_INPUT_CREDIT ? valor.slice(0, MAX_INPUT_CREDIT) : valor;
+  let net = tallat
+    .replace(RE_HTML_TAGS_BOUNDED, ' ')
     .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
@@ -38,14 +76,16 @@ export function netejaAutoriaExterna(valor) {
 
 export function netejaCreditVisibleCommons(creditText) {
   if (typeof creditText !== 'string' || !creditText.trim()) return creditText;
-  return creditText
+  const tallat = creditText.length > MAX_INPUT_CREDIT ? creditText.slice(0, MAX_INPUT_CREDIT) : creditText;
+  return tallat
     .replace(RE_COMMONS_INLINE_ASSUMED, (_tot, autor) => `${String(autor).trim()} (atribuït a Commons)`)
     .replace(/\(Public domain\)/giu, '(Domini públic)');
 }
 
 export function normalitzaLlicenciaImatge(valor) {
   if (typeof valor !== 'string') return '';
-  const net = valor.replace(/\s+/gu, ' ').trim();
+  const tallat = valor.length > 512 ? valor.slice(0, 512) : valor;
+  const net = tallat.replace(/\s+/gu, ' ').trim();
   if (!net) return '';
   if (/^(?:public\s+domain|pd|pdm\b.*)$/iu.test(net)) return 'Domini públic';
   if (/^cc0(?:\s+1\.0)?$/iu.test(net)) return 'CC0 1.0';
@@ -54,7 +94,59 @@ export function normalitzaLlicenciaImatge(valor) {
 
 export function esFontWikimediaCommons(urlValor) {
   if (typeof urlValor !== 'string' || !urlValor.trim()) return false;
-  return /(?:commons\.wikimedia\.org|upload\.wikimedia\.org)/iu.test(urlValor);
+  try {
+    const parsed = new URL(urlValor.trim());
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return false;
+    return HOSTS_WIKIMEDIA_COMMONS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+export function urlMiniaturaBotanicaSegura(valor, { permetOriginalCommons = false } = {}) {
+  if (typeof valor !== 'string') return '';
+  const net = valor.trim();
+  if (!net) return '';
+  if (net.startsWith('/') && !net.startsWith('//')) {
+    if (/[%\\]/.test(net)) return '';
+    const segments = net.split(/[?#]/)[0].split('/');
+    if (segments.some((s) => s === '.' || s === '..')) return '';
+    return net;
+  }
+  try {
+    const parsed = new URL(net);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return '';
+    const host = parsed.hostname.toLowerCase();
+    if (!HOSTS_MINIATURES_COMMONS.has(host)) return '';
+    if (parsed.pathname.startsWith('/wikipedia/commons/thumb/')) return parsed.href;
+    if (
+      permetOriginalCommons
+      && host === 'upload.wikimedia.org'
+      && /^\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\/[^\s"'<>\\]+$/iu.test(parsed.pathname)
+      && !/\.svgz?$/iu.test(parsed.pathname)
+    ) {
+      return parsed.href;
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+export function esFotoMacMiniNodeZero(src) {
+  const cami = camiNetDImatge(src);
+  return Boolean(cami && RE_MAC_MINI_FOTO.test(cami));
+}
+
+export function esImatgeNoIaia(src) {
+  if (typeof src !== 'string') return false;
+  const net = src.trim();
+  if (!net) return false;
+  const cami = camiNetDImatge(net);
+  if (esFotoMacMiniNodeZero(net) || esFontWikimediaCommons(net)) return true;
+  if (RE_MITJA_USUARI_O_REMOT.test(net) || RE_FOTO_O_SISTEMA_LOCAL.test(cami)) return true;
+  if (/^https?:\/\//iu.test(net) && !/\/assets\//iu.test(cami)) return true;
+  return false;
 }
 
 export function esImatgeDelNodeZero(itemOSrc) {
@@ -106,22 +198,56 @@ export function formataCreditImatge({
   return dretsText || COPYRIGHT_SDP_EDITORIAL;
 }
 
+function imatgePrincipalMostrada(item) {
+  const propies = Array.isArray(item.images)
+    ? item.images.find((u) => typeof u === 'string' && u.trim() && !/\/assets\/system\//iu.test(u))
+    : '';
+  return String(
+    propies
+    || item.image_url
+    || item.image
+    || item.cover_image
+    || item.imageSrc
+    || (Array.isArray(item.images) && item.images[0])
+    || ''
+  ).trim();
+}
+
 export function resolDretsElementAmbImatge(item, fallback = COPYRIGHT_SDP) {
   if (!item || typeof item !== 'object') return fallback;
   if (typeof item.copyright === 'string' && item.copyright.trim()) {
-    return item.copyright;
+    return netejaCreditVisibleCommons(item.copyright.trim());
   }
-  const src = String(
-    item.image_url || item.image || item.cover_image || item.imageSrc
-    || (Array.isArray(item.images) && item.images[0]) || ''
-  ).trim();
+  const src = imatgePrincipalMostrada(item);
+  if (!src) return fallback;
 
   if (esImatgeDelNodeZero(item) || esImatgeDelNodeZero(src)) {
     return COPYRIGHT_NODE_ZERO;
   }
-  if (src === '/assets/uploads/brain/mac_mini_m4_1787721966622.jpg') {
+  if (esFotoMacMiniNodeZero(src)) {
     const signant = String(item.author_name || item.seller || 'Javi Llinares').trim();
     return `Foto: ${signant} · ${COPYRIGHT_SDP_EDITORIAL}`;
+  }
+  const cami = camiNetDImatge(src);
+  if (esFontWikimediaCommons(src) || /\/assets\/towns\//iu.test(cami)) {
+    const autorDeclarat = String(item.autoria || item.autor || '').trim();
+    const llicDeclarada = String(item.llicencia || '').trim();
+    if (autorDeclarat || llicDeclarada) {
+      return formataCreditImatge({
+        autor: autorDeclarat,
+        llicencia: llicDeclarada,
+        urlOrigen: item.fontUrl || src,
+        src,
+        dretsText: COPYRIGHT_VIQUIPEDIA,
+      });
+    }
+    return COPYRIGHT_VIQUIPEDIA;
+  }
+  if (/\/assets\/system\//iu.test(cami)) {
+    return fallback;
+  }
+  if (esImatgeNoIaia(src)) {
+    return COPYRIGHT_SDP_EDITORIAL;
   }
   return fallback;
 }

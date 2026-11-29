@@ -40,6 +40,7 @@ import { useCoreContent } from '../../app/contexts/CoreContentContext';
 import { UniversalPage } from '../../components/universal/UniversalPage';
 import { Boto, PillToggle, Taula } from '../../components/PedraSeca/index.js';
 import { COPYRIGHT_SDP, COPYRIGHT_NODE_ZERO, dataHoraDeBarra } from '../../components/universal/editorial.js';
+import { esImatgeDelNodeZero } from '../../utils/atribucioImatgeSistema.js';
 import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { gestionaTeclaGraella } from '../../components/universal/workspace/navegacioTeclat.js';
 import { resolRecursPropi } from '../../config/assetResolver.js';
@@ -301,7 +302,7 @@ export function FitxaWeb({ espai, item }) {
   const dretsFoto = dretsDe(item, { origen: origenFoto, copyrightExif: exif?.copyright });
   const copyrightCapcalera = origenFoto === 'ia'
     ? COPYRIGHT_SDP
-    : origenFoto === 'node0'
+    : esImatgeDelNodeZero(item)
       ? COPYRIGHT_NODE_ZERO
       : (autorFoto && dretsFoto
         ? (dretsFoto.includes(autorFoto) ? dretsFoto : `Foto: ${autorFoto} · ${dretsFoto}`)

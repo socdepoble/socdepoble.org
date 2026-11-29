@@ -111,9 +111,10 @@ describe('Bloc G-N3 · IDEA-418 Fase 2 (34 espècies carpològiques) + IDEA-456 
     expect(segDoc.insigniaTo).toBe('neutre');
 
     const espL001 = carpologiaDoc.especies.L001;
+    const urlVivaThumb = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Planta_viva.jpg/640px-Planta_viva.jpg';
     const heroAmbViva = triaPortadaBotanicaColor({
       fotos: [
-        { verificacio_visio: { vista: 'flor_fulla' }, file_title: 'Planta_viva.jpg', url_thumb_640: 'https://upload.wikimedia.org/viva.jpg' },
+        { verificacio_visio: { vista: 'flor_fulla' }, file_title: 'Planta_viva.jpg', url_thumb_640: urlVivaThumb },
         ...espL001.fotos_llavor.map((f) => ({
           vista: 'llavor_seca',
           file_title: f.titol_fitxer,
@@ -121,7 +122,7 @@ describe('Bloc G-N3 · IDEA-418 Fase 2 (34 espècies carpològiques) + IDEA-456 
         })),
       ],
     });
-    expect(heroAmbViva).toBe('https://upload.wikimedia.org/viva.jpg');
+    expect(heroAmbViva).toBe(urlVivaThumb);
 
     const heroReservaLlavor = triaPortadaBotanicaColor({
       fotos: [

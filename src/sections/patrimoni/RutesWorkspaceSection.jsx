@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import CatalegWorkspace from '../../components/universal/CatalegWorkspace.jsx';
 import { UniversalPage } from '../../components/universal/UniversalPage.jsx';
+import { COPYRIGHT_SDP_EDITORIAL } from '../../components/universal/editorial.js';
 import { useSessioOpcional } from '../../app/contexts/SessionContext.jsx';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { adoptaFullDiferit } from '../../config/fullDiferit.js';
@@ -65,7 +66,7 @@ function PaginaDeRuta({ item, conjunt, tr, onClose }) {
   });
   return (
     <UniversalPage chrome="full" title={item.title} subtitle={item.subtitle} llenguaDelContingut="ca" showLogos={true}
-      topBarData={{ showPin: false }} onBack={onClose}>
+      copyright={COPYRIGHT_SDP_EDITORIAL} topBarData={{ showPin: false }} onBack={onClose}>
       <section ref={adoptaEstilsRutesPoble} className="sdp-rutes-poble sdp-cataleg-workspace__fitxa" aria-label={item.title}>
         <Ruta ruta={item.ruta} tr={tr} ambTitol={false} />
         <EmpremtaFont font={font} tr={tr} />
@@ -111,7 +112,7 @@ export default function RutesWorkspaceSection({ page = null, accioPrincipal = nu
         if (item?.ruta) return <PaginaDeRuta key={item.id} item={item} conjunt={conjunt} tr={tr} onClose={onClose} />;
         const consulta = <RutesDePobleSection conjunt={conjunt} ambAfig={false} />;
         /* Integració v1.2.28 · IDEA-23 (barra sencera amb CONNECTAR): també la caiguda sense pàgina de text porta la barra. */
-        if (!page) return <UniversalPage chrome="full" title={titolLlibre} llenguaDelContingut="ca">{consulta}{children}</UniversalPage>;
+        if (!page) return <UniversalPage chrome="full" title={titolLlibre} copyright={COPYRIGHT_SDP_EDITORIAL} llenguaDelContingut="ca">{consulta}{children}</UniversalPage>;
         return (
           <TextSection page={page} pageKey="rutes-de-poble" accioPrincipal={accioPrincipal}>
             {consulta}

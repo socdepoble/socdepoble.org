@@ -1469,11 +1469,13 @@ export function ImatgeDePortada({ src, className, onLoad, fetchpriority, loading
      s'omet per mantindre el DOM net i deixar actuar l'heurística nativa. */
   const prioritatEfectiva = fetchpriority === 'auto' ? undefined : fetchpriority;
   const carregaEfectiva = prioritatEfectiva === 'high' && loading === 'lazy' ? undefined : loading;
+  const politicaReferrer = /^https?:\/\//i.test(pintor.src || font || '') ? 'no-referrer' : undefined;
   return font ? (
     <img
       {...props}
       fetchpriority={prioritatEfectiva}
       loading={carregaEfectiva}
+      referrerPolicy={politicaReferrer}
       ref={pintor.ref}
       src={pintor.src}
       className={ambClassesDelMarc(className, pintor.className)}

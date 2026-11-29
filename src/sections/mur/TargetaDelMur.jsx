@@ -392,7 +392,7 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
       onDateTime={arquetipDeLaData(original, { alertaMunicipal }) === 'efimer' ? false : undefined}
       /* T39 · els drets triats a la publicació (payload.copyright); el
          text de sèrie, només per a la llavor i les d'abans de T39. */
-      copyright={item.copyright || (item._murPublic ? undefined : resolDretsElementAmbImatge(item, COPYRIGHT_SDP))}
+      copyright={item._murPublic && !item.copyright ? undefined : resolDretsElementAmbImatge(item, COPYRIGHT_SDP)}
       calendarBadge={null}
       /* v1.2.21 · L3-05 (Gauntlet R1 de la v1.2.20) · Un producte del Mercat porta al Mur el mateix
          preu que la seua targeta de /mercat i que la variant que obri el detall (preuInicialDelProducte,

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { resolveAsset } from '../../config/assetResolver.js';
 import { useFullDiferit } from '../../config/fullDiferit.js';
 import cssFitxaBotanica from '../../css/diferit-fitxa-botanica-pedra-seca.css?inline';
+import { netejaAutoriaExterna, normalitzaLlicenciaImatge } from '../../utils/atribucioImatgeSistema.js';
 import { textosFitxaBotanica } from './i18nFitxaBotanica.js';
 
 const ORDRE_VISTES = Object.freeze({
@@ -30,12 +31,12 @@ function urlSegura(valor) {
    làmina del Node 0) o una miniatura de Wikimedia Commons (upload.wikimedia.org/…/thumb/…). L'original de
    diversos MB (`url_original`) no entra mai en cap <img>, i cap altre host no hi entra. Cada candidat es valida
    abans de triar-lo: un `thumb_local` nu (el nom del fitxer, sense ruta) no descarta la miniatura de Commons. */
-const HOST_MINIATURES_COMMONS = 'upload.wikimedia.org';
+const HOSTS_MINIATURES_COMMONS = new Set(['upload.wikimedia.org', 'thumb.wikimedia.org']);
 function urlMiniatura(valor) {
   const segura = urlSegura(valor);
   if (!segura || segura.startsWith('/')) return segura;
   const { hostname, pathname } = new URL(segura);
-  return hostname === HOST_MINIATURES_COMMONS && pathname.includes('/thumb/') ? segura : '';
+  return HOSTS_MINIATURES_COMMONS.has(hostname) && pathname.includes('/thumb/') ? segura : '';
 }
 
 function esSvg(valor, mime = '') {
@@ -87,8 +88,8 @@ export function normalitzaFotosBotaniques({ fotos = null, lamina = null, nom = '
       width: Number.isFinite(f.width) && f.width > 0 ? f.width : undefined,
       height: Number.isFinite(f.height) && f.height > 0 ? f.height : undefined,
       titol: f.file_title || f.descripcio_commons || `${nom} · ${etiquetaVista}`,
-      autoria: String(f.autoria || '').trim(),
-      llicencia: String(f.llicencia || '').trim(),
+      autoria: netejaAutoriaExterna(f.autoria),
+      llicencia: normalitzaLlicenciaImatge(f.llicencia),
       llicenciaUrl,
       urlOrigen,
       esRecreacio: false,
@@ -116,8 +117,8 @@ export function normalitzaFotosBotaniques({ fotos = null, lamina = null, nom = '
       width: Number.isFinite(v.width) && v.width > 0 ? v.width : undefined,
       height: Number.isFinite(v.height) && v.height > 0 ? v.height : undefined,
       titol: v.titolImatge || etiquetaVista,
-      autoria: String(v.autor || '').trim(),
-      llicencia: String(v.llicencia || '').trim(),
+      autoria: netejaAutoriaExterna(v.autor),
+      llicencia: normalitzaLlicenciaImatge(v.llicencia),
       llicenciaUrl: urlSegura(v.llicenciaUrl),
       urlOrigen: urlSegura(v.urlOrigen),
       esRecreacio: v.tipusImatge === 'recreacio-auditada',

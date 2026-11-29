@@ -1,6 +1,7 @@
 import { UniversalCard } from './../PedraSeca';
 import { resolveAsset } from '../../config/assetResolver';
 import { COPYRIGHT_SDP, RUTA_CALENDARI, dataDElement, dataHoraDeBarra, insigniaDeCalendari, rutaCalendariDeLaData } from './editorial.js';
+import { resolDretsElementAmbImatge } from '../../utils/atribucioImatgeSistema.js';
 import { DEFAULT_AUTHOR } from './UniversalUtils.js';
 import { esRutaInterna } from '../../config/objecteConnectable.js';
 import { ofereixTraduir, planTraduccioPublicacio, propia } from './traduccio/planTraduccioPublicacio.js';
@@ -186,7 +187,7 @@ export function EventCard({ item, esdeveniment = null, onConnect, objecte, autho
       dateTime={data.dateTime}
       onDateTime={alDia.onClick || undefined}
       etiquetaData={alDia.onClick ? alDia.etiqueta : undefined}
-      copyright={item.copyright || COPYRIGHT_SDP}
+      copyright={resolDretsElementAmbImatge(item, COPYRIGHT_SDP)}
       calendarBadge={insignia}
       labels={labels}
       /* Auditoria 261007 (B) · Defensa en profunditat: l'enllaç de tota la

@@ -33,8 +33,15 @@ import {
   COPYRIGHT_NODE_ZERO,
   COPYRIGHT_SDP,
   COPYRIGHT_SDP_EDITORIAL,
+  COPYRIGHT_VIQUIPEDIA,
 } from '../../components/universal/editorial.js';
-import { esImatgeDelNodeZero } from '../../utils/atribucioImatgeSistema.js';
+import {
+  esFontWikimediaCommons,
+  esFotoMacMiniNodeZero,
+  esImatgeDelNodeZero,
+  esImatgeNoIaia,
+  netejaCreditVisibleCommons,
+} from '../../utils/atribucioImatgeSistema.js';
 import { dataRealPaginaSistema, marcaRevisioVisible } from '../../config/datesModificacioPagines.js';
 import { esAppNativa } from '../../config/origenPublic.js';
 import { esPaginaVisible } from '../../config/systemPages.js';
@@ -60,13 +67,18 @@ const ALT_PER_DEFECTE = "Panoràmica d'un poble fictici";
  * que posa qui la munta.
  */
 function dretsDePortadaPaginaSistema(page) {
-  if (typeof page.copyright === 'string' && page.copyright) return page.copyright;
+  if (typeof page.copyright === 'string' && page.copyright.trim()) {
+    return netejaCreditVisibleCommons(page.copyright.trim());
+  }
   const src = String(page.image || HERO_PER_DEFECTE).trim();
   if (esImatgeDelNodeZero(src)) return COPYRIGHT_NODE_ZERO;
-  if (src === '/assets/uploads/brain/mac_mini_m4_1787721966622.jpg') {
+  if (esFotoMacMiniNodeZero(src)) {
     return `Foto: Javi Llinares · ${COPYRIGHT_SDP_EDITORIAL} · Node 0`;
   }
-  if (src.startsWith('/assets/system/')) return COPYRIGHT_SDP_EDITORIAL;
+  if (esFontWikimediaCommons(src) || /\/assets\/towns\//iu.test(src)) {
+    return COPYRIGHT_VIQUIPEDIA;
+  }
+  if (esImatgeNoIaia(src)) return COPYRIGHT_SDP_EDITORIAL;
   return COPYRIGHT_SDP;
 }
 

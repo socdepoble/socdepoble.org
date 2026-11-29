@@ -3,24 +3,41 @@
  *
  * Selecciona com a `heroImage` d'`UniversalPage` la fotografia verificada més viva i
  * acolorida disponible (prioritzant fotos reals en color del fruit, flor o planta viva
- * sobre làmines il·lustrades o monocromes), i en resol simultàniament el crèdit d'autor i
- * llicència real (Wikimedia Commons, USDA, Node 0 o Nano Banana) perquè el `copyright`
- * davall l'H1 estiga sempre unit 1:1 a la imatge mostrada.
+ * sobre làmines il·lustrades o monocromes), validant estrictament les miniatures segures
+ * (D3: https + hosts oficials Wikimedia amb /thumb/, o fitxer propi del paquet) i resolent
+ * simultàniament el crèdit d'autor i llicència netejat perquè el `copyright` davall l'H1
+ * estiga sempre unit 1:1 a la imatge mostrada.
  */
 import { COPYRIGHT_SDP, COPYRIGHT_SDP_EDITORIAL } from '../text/pageContent.dretsPatrimoni.js';
 import { PATRONS_IA } from '../multimedia/origenImatges.js';
-import { esImatgeDelNodeZero, formataCreditImatge } from '../../utils/atribucioImatgeSistema.js';
+import {
+  esImatgeDelNodeZero,
+  formataCreditImatge,
+  netejaAutoriaExterna,
+  normalitzaLlicenciaImatge,
+  urlMiniaturaBotanicaSegura,
+} from '../../utils/atribucioImatgeSistema.js';
 
 const RE_MONOCROMA_O_LAMINA = /(?:plate|illustration|drawing|lamina|l[aà]mina|herbarium|specimen|gravat|sketch|monochrom|b[_-]?w\b|\.svg(?:$|\?))/iu;
 
-function puntuacioFotoColor(foto) {
+function urlCandidataFoto(foto) {
+  if (!foto || typeof foto !== 'object') return '';
+  const vista = String(foto.vista || foto.verificacio_visio?.vista || '').trim().toLowerCase();
+  const permetOriginalCommons = vista === 'llavor_seca';
+  return (
+    urlMiniaturaBotanicaSegura(foto.url_thumb_640, { permetOriginalCommons })
+    || urlMiniaturaBotanicaSegura(foto.thumb_local, { permetOriginalCommons })
+    || urlMiniaturaBotanicaSegura(foto.src, { permetOriginalCommons })
+  );
+}
+
+function puntuacioFotoColor(foto, urlValidada) {
   if (!foto || typeof foto !== 'object') return -1;
   if (foto.aprovada === false) return -1;
-  const url = String(foto.url_thumb_640 || foto.thumb_local || foto.src || '').trim();
-  if (!url) return -1;
+  if (!urlValidada) return -1;
   const titol = String(foto.file_title || foto.titol || '').trim();
   const vista = String(foto.vista || foto.verificacio_visio?.vista || '').trim().toLowerCase();
-  if (vista === 'lamina' || RE_MONOCROMA_O_LAMINA.test(titol) || RE_MONOCROMA_O_LAMINA.test(url)) {
+  if (vista === 'lamina' || RE_MONOCROMA_O_LAMINA.test(titol) || RE_MONOCROMA_O_LAMINA.test(urlValidada)) {
     return 1;
   }
   if (vista === 'fruit_llavor') return 40;
@@ -49,31 +66,31 @@ export function resolPortadaBotanicaColor({
   let millorPunts = -1;
 
   for (const foto of llistaFotos) {
-    const punts = puntuacioFotoColor(foto);
-    if (punts > millorPunts) {
-      const candUrl = String(foto.url_thumb_640 || foto.thumb_local || foto.src || '').trim();
-      if (candUrl) {
-        millorPunts = punts;
-        millorUrl = candUrl;
-        millorFoto = foto;
-      }
+    const candUrl = urlCandidataFoto(foto);
+    const punts = puntuacioFotoColor(foto, candUrl);
+    if (punts > millorPunts && candUrl) {
+      millorPunts = punts;
+      millorUrl = candUrl;
+      millorFoto = foto;
     }
   }
 
   const triaFotoGuanyadora = (foto, src) => {
-    const autor = String(foto?.autoria || foto?.autor || '').trim();
-    const llicencia = String(foto?.llicencia || '').trim();
+    const autorCru = String(foto?.autoria || foto?.autor || '').trim();
+    const llicenciaCrua = String(foto?.llicencia || '').trim();
+    const autorNet = netejaAutoriaExterna(autorCru);
+    const llicenciaNeta = normalitzaLlicenciaImatge(llicenciaCrua);
     const fontUrl = String(foto?.url_origen || foto?.urlOrigen || foto?.url_original || '').trim();
     const esNode0 = esImatgeDelNodeZero(foto) || esImatgeDelNodeZero(src);
     return {
       src,
-      autor: autor || (esNode0 ? 'Node 0' : null),
-      llicencia: llicencia || null,
+      autor: autorNet || (esNode0 ? 'Node 0' : null),
+      llicencia: llicenciaNeta || null,
       fontUrl: fontUrl || null,
       origen: esNode0 ? 'node0' : 'foto',
       copyright: formataCreditImatge({
-        autor,
-        llicencia,
+        autor: autorNet,
+        llicencia: llicenciaNeta,
         urlOrigen: fontUrl,
         src,
         esNode0,
@@ -89,15 +106,15 @@ export function resolPortadaBotanicaColor({
 
   const docObj = Array.isArray(imatgesDoctorals) && imatgesDoctorals[0]?.src ? imatgesDoctorals[0] : null;
   if (docObj) {
-    const docSrc = String(docObj.src).trim();
+    const docSrc = urlMiniaturaBotanicaSegura(docObj.src, { permetOriginalCommons: true });
     if (docSrc) return triaFotoGuanyadora(docObj, docSrc);
   }
 
   const variantNode0 = Array.isArray(lamina?.variants)
-    ? lamina.variants.find((v) => v && typeof v.src === 'string' && v.src.trim())
+    ? lamina.variants.find((v) => v && urlMiniaturaBotanicaSegura(v.src))
     : null;
   if (variantNode0) {
-    const varSrc = variantNode0.src.trim();
+    const varSrc = urlMiniaturaBotanicaSegura(variantNode0.src);
     return triaFotoGuanyadora(
       {
         autoria: variantNode0.autor,
@@ -113,7 +130,7 @@ export function resolPortadaBotanicaColor({
     return triaFotoGuanyadora(millorFoto, millorUrl);
   }
 
-  const reserva = typeof fallbackUrl === 'string' && fallbackUrl.trim() ? fallbackUrl.trim() : undefined;
+  const reserva = urlMiniaturaBotanicaSegura(fallbackUrl) || undefined;
   if (reserva) {
     if (esImatgeDelNodeZero(reserva) || Boolean(lamina?.imatgePrincipal && lamina.imatgePrincipal === reserva)) {
       return {
