@@ -23,7 +23,7 @@ import {
 import { registraEixidaDeVeres } from '../../data/expulsioAmfitrio.js';
 import { delVal, getEfimer, getVal, setVal } from '../../config/storage.js';
 import { oblidaBloquejosAlDispositiu } from '../../config/bloquejosAlDispositiu.js';
-import { oblidaTaxonomiaUsuari } from '../../data/taxonomia/fontUnicaTaxonomia.js';
+import { oblidaTaxonomiaUsuari } from '../../data/taxonomia/oblitTaxonomiaUsuari.js';
 import {
   baixaAvisosPushEnEixir, baixaLocalAvisosPushEnEntrar, oblidaAvisosPushEnEixir, reprenAvisosPushTrasEixidaFallida
 } from '../../config/avisosPushXat.js';

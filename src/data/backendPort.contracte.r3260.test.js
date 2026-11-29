@@ -335,7 +335,7 @@ test('calibraciÃ³ negativa: swap real de dos ordinals del contracte fa fallar lâ
 });
 
 test('lector/RSS: el motor pur viu fora de backendPort (+0 B al nucli WP) i no inventa cap capacitat remota', async () => {
-  const motor = await import('./connexionsLectorRss.js');
+  const motor = await import('../../tests/fixtures/contracts/connexionsLectorRss.js');
   expect(typeof motor.creaConnexioLectorRss).toBe('function');
   expect(motor.CONTRACTE_CONNEXIONS_LECTOR_RSS.editable).toBe(false);
   expect(port.teCapacitat('connexionsLectorRss')).toBe(false);

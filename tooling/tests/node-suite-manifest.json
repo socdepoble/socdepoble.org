@@ -193,6 +193,7 @@
     "tests/verificador-scc.test.mjs",
     "tests/vite-empremta-dev.test.mjs",
     "tests/wiki-backlinks-readonly.test.mjs",
+    "tests/wp-core-taxonomia-limits.v1229.test.mjs",
     "tooling/gates/guarda-nocturna.test.mjs",
     "tooling/gates/teclat-superficies.test.mjs",
     "tooling/gates/tractor-zero-dependencia-ia.test.mjs",
@@ -2182,6 +2183,11 @@
       "path": "tests/wiki-publicacio-r329.test.mjs",
       "suite": "primary",
       "reason": "R32.9: metadades editorials, historial Git i resolució pública de fonts de la Wiki."
+    },
+    {
+      "path": "tests/wp-core-taxonomia-limits.v1229.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 KIT_A de Codex: la purga de taxonomia en eixir no arrossega la font reactiva al nucli WP i els dos motors sense consumidor viuen com a contractes de prova."
     },
     {
       "path": "tests/xat-directe-canonic-r24-postgres.test.mjs",

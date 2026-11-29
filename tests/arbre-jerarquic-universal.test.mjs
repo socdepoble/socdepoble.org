@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   creaArbreJerarquicUniversal, creaArbreTerritorial, resolAliasTerritorial, titolGentDe
-} from '../src/data/taxonomia/arbreJerarquicUniversal.js';
+} from './fixtures/contracts/arbreJerarquicUniversal.js';
 
 test('4+1 nivells: agregat hereta i directe només etiqueta explícita', () => {
   const arbre = creaArbreTerritorial([

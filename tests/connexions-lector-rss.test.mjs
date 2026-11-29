@@ -5,7 +5,7 @@ import {
   CONTRACTE_CONNEXIONS_LECTOR_RSS, LIMITS_CONNEXIONS_LECTOR_RSS,
   creaConnexioLectorRss, classificaConnexioLectorRss, creaCauConnexionsLectorRss,
   desaConnexioLectorRss, resolConnexioLectorRss, derivaEsborranyPropi
-} from '../src/data/connexionsLectorRss.js';
+} from './fixtures/contracts/connexionsLectorRss.js';
 
 const origen = Object.freeze({ item_id: 'nota-1', sectionId: 'mur', ruta: '/mur/nota-1',
   autorId: 'autora-1', autorNom: 'Maria', autorTipus: 'persona', copyright: 'Maria',
@@ -225,7 +225,7 @@ test('rehidratar descarta toJSON desconegut i refusa esquema/versions incompatib
 
 test('contracte i dependències: transport/persistència explícits i cap React, DOM o proveïdor', async () => {
   assert.equal(CONTRACTE_CONNEXIONS_LECTOR_RSS.persistencia, 'injectada');
-  const source = await readFile(new URL('../src/data/connexionsLectorRss.js', import.meta.url), 'utf8');
+  const source = await readFile(new URL('./fixtures/contracts/connexionsLectorRss.js', import.meta.url), 'utf8');
   assert.equal(/^import\s/m.test(source), false);
   assert.equal(/\b(?:document|window|localStorage|indexedDB|fetch)\s*\./u.test(source), false);
 });

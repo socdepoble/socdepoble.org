@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DADES_POBLES_APLEC_VIQUIPEDIA } from '../../sections/pobles/poblesAplecViquipedia.js';
-import { creaArbreTerritorial } from './arbreJerarquicUniversal.js';
+import { creaArbreTerritorial } from '../../../tests/fixtures/contracts/arbreJerarquicUniversal.js';
 
 describe('integració del motor amb el nomenclàtor editorial vigent', () => {
   it('projecta cada poble de l’Aplec sense inventar fitxes i resol Muro en lectura', () => {

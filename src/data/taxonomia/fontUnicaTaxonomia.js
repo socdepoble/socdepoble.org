@@ -14,10 +14,11 @@ import { getVal, setVal, delVal } from '../../config/storage.js';
 import { ETIQUETES_COMUNES, SISTEMA_CATEGORIES_12, labelsSistema, nomEtiquetaComuna, slugTaxonomia } from './taxonomiaPublicacio.js';
 import { localitzaCategoriesMares, nomCategoriaCanonica, nomEstructural } from './taxonomiaCanonica.js';
 import { ETIQUETES_RETIRADES } from './vocabulariCanonic.js';
+import { CLAU_STORAGE_FONT_TAXONOMIA, subscriuOblitTaxonomia } from './oblitTaxonomiaUsuari.js';
+export { CLAU_STORAGE_FONT_TAXONOMIA, oblidaTaxonomiaUsuari } from './oblitTaxonomiaUsuari.js';
 
 export { labelsSistema };
 
-export const CLAU_STORAGE_FONT_TAXONOMIA = 'sdp.taxonomiaUsuari.v1';
 
 export const CATEGORIA_SISTEMA_CANONICA = 'Sistema';
 export const CATEGORIA_MUR_CANONICA = 'Mur';
@@ -353,56 +354,13 @@ export function _reiniciaFontUnicaTaxonomia() {
   oients.forEach((fn) => fn());
 }
 
-function esAmbitDUsuari(clau, idNet) {
-  if (!clau || !idNet) return false;
-  if (clau === idNet) return true;
-  if (clau.includes(`]_persona::${idNet}_`) || clau.endsWith(`]_persona::${idNet}`)) return true;
-  if (clau.includes(`_${idNet}_entitat::`) || clau.includes(`]_${idNet}_`)) return true;
-  if (clau.startsWith(`persona::${idNet}_`) || clau === `persona::${idNet}`) return true;
-  if (clau.includes(`_persona::${idNet}_`) || clau.endsWith(`_persona::${idNet}`)) return true;
-  return clau.split(/[:/|]/).includes(idNet);
-}
-
-/**
- * Purga de privacitat en tancar sessió (IDEA-454 · Troballa #6):
- * elimina els àmbits de `sdp.taxonomiaUsuari.v1` vinculats a `usuariId` (o tots si no s'indica),
- * incloent tant el format llarg `backend:[...]_persona::<uuid>_<tenant>` com l'àmbit d'entitat
- * `backend:[...]_<uuid>_entitat::<org>_<tenant>`, perquè en un ordinador compartit la persona
- * següent no veja categories ni etiquetes privades.
- */
-export function oblidaTaxonomiaUsuari(usuariId) {
-  const idNet = usuariId == null ? '' : String(usuariId).trim();
-  const mapa = lligTot();
-  const claus = Object.keys(mapa);
-  if (!claus.length) return;
-  if (!idNet) {
-    _reiniciaFontUnicaTaxonomia();
-    return;
-  }
-  const ambits = Object.create(null);
-  let canviat = false;
-  for (const [k, v] of Object.entries(mapa)) {
-    if (esAmbitDUsuari(k, idNet)) {
-      canviat = true;
-      continue;
-    }
-    ambits[k] = {
-      mostraCategoriesSistema: v.mostraCategoriesSistema,
-      mostraEtiquetesSistema: v.mostraEtiquetesSistema,
-      categoriesUsuari: [...v.categoriesUsuari],
-      etiquetesUsuari: [...v.etiquetesUsuari],
-    };
-  }
-  if (!canviat) return;
+// El canal lleuger compartit conserva la purga síncrona encara que este tros
+// s’haja carregat abans: invalida el mapa i avisa els hooks ja subscrits.
+subscriuOblitTaxonomia(() => {
   memoriaCauJson = null;
   memoriaCauMapa = Object.create(null);
-  if (Object.keys(ambits).length > 0) {
-    setVal(CLAU_STORAGE_FONT_TAXONOMIA, { v: 1, ambits });
-  } else {
-    delVal(CLAU_STORAGE_FONT_TAXONOMIA);
-  }
   oients.forEach((fn) => fn());
-}
+});
 
 /**
  * Hook reactiu per a `/notes` i `/connectar`.

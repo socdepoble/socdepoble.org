@@ -13,8 +13,8 @@
  * Filtrar és O(nodes del subarbre + assignacions visitades + resultat), sense
  * cost amagat de copiar tots els resultats a cada node durant la construcció.
  */
-import { nomDeLaGent, slugDelPoble } from '../../sections/pobles/nomsDelPoble.js';
-import { DEMARCACIONS } from '../../sections/pobles/territoriDelPoble.js';
+import { nomDeLaGent, slugDelPoble } from '../../../src/sections/pobles/nomsDelPoble.js';
+import { DEMARCACIONS } from '../../../src/sections/pobles/territoriDelPoble.js';
 
 // L'id de la fitxa canònica existent a poblesAplecViquipedia.js és muro-d-alcoi.
 export const ALIAS_TERRITORIALS = Object.freeze({ muro: 'muro-d-alcoi' });

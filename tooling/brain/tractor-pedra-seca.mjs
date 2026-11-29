@@ -496,12 +496,6 @@ const EXCEPCIONS_ORFE = {
      proveïx, per què encara no té consumidor i quina prova la cobrix. El contracte del port no declara cap capacitat de
      mencions; la costura és de la vista, no del port. */
   'src/data/taxonomia/mencionsEntitats.js': 'biblioteca pura del graf de mencions (IDEA-368, C26-3 de Codex; esmenes #8 del Gauntlet C26-3): parser lineal @Entitat, desvinculació amb autoritat i persistència injectades, graf tancat fins que està preparat i filtre dels marcadors de mur_public_eligible; sense consumidor de producció perquè la pestanya «Mencions / On ens citen» de la pàgina d’entitat és la costura declarada per a G26-2 i encara no hi és; el cobrix src/data/taxonomia/mencionsEntitats.test.js · v1.2.26; es retira quan la vista el cablege o s’esborre · pendent del Mestre',
-  /* v1.2.29 · Costura r29-costura-v1229 (Claude, Carril 1 del Pla 261129_1941) · Dos motors purs de l'Arbre B sense
-     consumidor de producció després de Sprint 6: el precedent 261103_0522 (qui la proveïx, per què encara no té
-     consumidor i quina prova la cobrix). Codex (kit3) els va mesurar com a orfes nous sobre 4adde75dc. Es retiren quan
-     es cableguen o s'esborren; queden a la Bústia per a la ratificació del Mestre. */
-  'src/data/connexionsLectorRss.js': 'motor pur del lector de connexions RSS (Sprint 5 de Gemini, IDEA-455): Sprint 6 en va retirar el reexport de backendPort.js per pressupost del nucli WP (CX-1a de Codex hi vigila que no torne a la clausura estàtica) i el panell del lector encara no el carrega en diferit; el cobrixen src/data/backendPort.contracte.r3260.test.js i tests/connexions-lector-rss.test.mjs · v1.2.29, pendent del Mestre (cablejar-lo en diferit o retirar-lo)',
-  'src/data/taxonomia/arbreJerarquicUniversal.js': 'motor pur de carpetes i territori amb recomptes LCA (IDEA-449/IDEA-447, Arbre B de Gemini): cap pantalla no el consumix encara; el cobrixen src/data/taxonomia/arbreJerarquicUniversal.test.js i tests/arbre-jerarquic-universal.test.mjs · v1.2.29, pendent del Mestre (cablejar-lo o retirar-lo)',
 };
 /* Decisió del Mestre (30-10-2026) · Una fixture (dins de __fixtures__/) que una
    prova importa és part de la prova, amb el criteri de la línia de les proves.
