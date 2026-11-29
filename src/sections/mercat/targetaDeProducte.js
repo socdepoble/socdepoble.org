@@ -1,5 +1,5 @@
 import { destinsDeProducte } from '../../data/taxonomia/destinsDeProducte.js';
-import { labelsSistema } from '../../data/taxonomia/taxonomiaPublicacio.js';
+import { labelsSistema } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import { rutaDePindola } from '../../components/PedraSeca/organismes/rutaDePindola.js';
 /**
  * targetaDeProducte.js — les props de la UniversalCard d'un producte del
@@ -15,13 +15,14 @@ import { rutaDePindola } from '../../components/PedraSeca/organismes/rutaDePindo
 import { getSectionItemPath, rutaDePerfilPublicDAutor } from '../../config/navigation';
 import { resolRecursPropi } from '../../config/assetResolver.js';
 import { COPYRIGHT_SDP, dataDElement } from '../../components/universal/editorial.js';
+import { resolDretsElementAmbImatge } from '../../utils/atribucioImatgeSistema.js';
 import { FORASTER } from '../../components/universal/UniversalUtils.js';
 import { fotoDeLaTargeta } from './imatgesDeProducte.js';
 import { preuInicialDelProducte } from './variacionsDeProducte.js';
 import { formataEtiquetaHumana, senseHtmlCru } from './etiquetesMercat.js';
 import { signaturaDeQuiSigna } from '../../data/identitatsSeed.js';
 import { fontVideoPropia } from '../../utils/sanitize.js';
-import { etiquetaDelPoble, pobleDeLElement } from '../pobles/etiquetaDelPoble.js';
+import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
 
 /* Sense traductor, la reserva en valencià. */
 const senseTraduccio = (_clau, reserva) => reserva;
@@ -82,7 +83,7 @@ export function propsDeTargetaDeProducte(item, t = senseTraduccio, { towns, idio
        (COPYRIGHT_SDP), el mateix que la seua targeta al Mur i la seua pàgina.
        Abans, un literal que no llegia item.copyright (revisió del 261007,
        I1 i M3-02). */
-    copyright: item.copyright || COPYRIGHT_SDP,
+    copyright: resolDretsElementAmbImatge(item, COPYRIGHT_SDP),
     date: data.date,
     time: data.time,
     dateTime: data.dateTime,
@@ -105,10 +106,10 @@ export function propsDeTargetaDeProducte(item, t = senseTraduccio, { towns, idio
       /* R22 · Ordre canònic [Mercat] → [categoria curta] → [subfamília humana] → [poble]:
          el recompte de variants no s'interposa; va just davant del poble.
          C26-2 (D3 de l'integrador) · El recompte no és taxonomia: text inert, sense /etiqueta/2-variants. */
-      item.variations?.length ? { text: `${item.variations.length} ${t('section.mercat.variations', 'variants')}`, className: 'sdp-badge-accent', inerta: true } : null,
-      /* R22 · El poble, sempre l'últim: porta a /pobles/<slug>, no al perfil de qui ven (authorHref). */
-      etiquetaDelPoble(pobleDeLElement(item, towns))
+      item.variations?.length ? { text: `${item.variations.length} ${t('section.mercat.variations', 'variants')}`, className: 'sdp-badge-accent', inerta: true } : null
     ].filter(Boolean),
+    /* IDEA-448 (v1.2.29) · Geoetiquetes unificades davall de les píndoles (fora pastilla crema de poble). */
+    territori: elementsTerritorialsDe(item, towns),
     location: item.author_location || item.population || 'La Torre de les Maçanes',
     mainHref: getSectionItemPath('mercat', item.id),
     subtitle: item.subtitle || '',

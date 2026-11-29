@@ -109,6 +109,7 @@ export const passos = [
      a package.json: es crida amb node, com la Higiene de paquets, i la Porta Cadena la compta per l'ordre. Anàlisi
      estàtica (cap mòdul de l'aplicació s'importa ni s'executa); sense xarxa ni escriptura. Ix amb 1 si ok és false. */
   { nom: 'Porta Maquetació Canònica (IDEA-319)', cmd: 'node', args: ['tooling/gates/tractor-maquetacio-canonica.mjs'], readOnly: true },
+  { nom: 'Porta Font Única Taxonomia (IDEA-455)', cmd: 'node', args: ['tooling/gates/porta-font-unica-taxonomia.mjs', '--strict'], script: 'porta:taxonomia-unica', readOnly: true },
   { nom: 'Porta Olivera', cmd: 'node', args: ['tooling/gates/porta-olivera.mjs', '--informe'], script: 'porta:olivera' },
   { nom: 'Porta RLS', cmd: 'node', args: ['tooling/gates/tractor-rls.mjs'], script: 'porta:rls' },
   { nom: 'Porta Catàleg', cmd: 'node', args: ['tooling/gates/tractor-cataleg.mjs'], script: 'porta:cataleg' },

@@ -72,26 +72,23 @@ describe('C26-2 #1 · IDEA-365 · la Card del Mur d’un producte és la Card de
     expect(mur).toEqual(pagina);
     // Regla 1 (21:40): els destins de sistema davant, Mur + Mercat, en la llengua de la interfície.
     expect(mur.slice(0, 2)).toEqual([[nomEstructural('Mur', idioma), 'sdp-badge-system', '/mur'], [nomEstructural('Mercat', idioma), 'sdp-badge-system', '/mercat']]);
-    // Res no es perd: categoria, etiqueta, recompte de variants i el poble, l'últim.
-    expect(mur.map(([, classe]) => classe)).toEqual(['sdp-badge-system', 'sdp-badge-system', 'sdp-badge-category', 'sdp-badge-tag', 'sdp-badge-accent', 'sdp-badge-tag sp-card-label--enllac']);
+    // IDEA-448 (v1.2.29): categoria, etiqueta i recompte de variants a les píndoles; el poble va al bloc territorial unificat.
+    expect(mur.map(([, classe]) => classe)).toEqual(['sdp-badge-system', 'sdp-badge-system', 'sdp-badge-category', 'sdp-badge-tag', 'sdp-badge-accent']);
     expect(mur[4][0]).toBe(`3 ${mocks.t('section.mercat.variations', 'variants')}`);
-    expect(mur.at(-1)).toEqual(['La Torre', 'sdp-badge-tag sp-card-label--enllac', '/pobles/la-torre-de-les-macanes']);
-    /* C26-2 · D3 de l'integrador (IDEA-365, 21:40, regla 3; línia 3820) · Cap píndola porta a «no trobada»: el
-       recompte de variants no és taxonomia (text inert), i la categoria i l'etiqueta porten a la ruta del seu
-       slug intern, la MATEIXA en les 5 llengües (abans «Food» portava a /categoria/food). Cada ruta és dedicada
-       (/mur, /mercat, la fitxa de /pobles) o és /categoria|/etiqueta/<slug>, que resol la pàgina editorial o
-       l'automàtica (R2-4) perquè este producte ja porta eixa categoria i eixa etiqueta. */
     expect(mur[4][2]).toBeNull();
     expect(mur.slice(2, 4).map(([, , ruta]) => ruta)).toEqual([`/categoria/${OLI.category_slug}`, `/etiqueta/${OLI.tag}`]);
     for (const [text, , ruta] of mur.filter(([, , r]) => r !== null)) {
-      expect([text, RUTES_DEDICADES.includes(ruta) || /^\/pobles\/[a-z0-9-]+$/.test(ruta) || /^\/(?:categoria|etiqueta)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ruta)]).toEqual([text, true]);
+      expect([text, RUTES_DEDICADES.includes(ruta) || /^\/(?:categoria|etiqueta)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ruta)]).toEqual([text, true]);
     }
   });
 
   test('ca i es, lletra a lletra (el cas de l’Oli de La Torre del Llibre Mestre)', () => {
     mocks.towns = [TORRE];
-    expect(pastilles(render(<TargetaDelMur item={OLI} />).container).map(([text]) => text))
-      .toEqual(['Mur', 'Mercat', 'Alimentació', 'Oli Verge Extra', '3 variants', 'La Torre']);
+    const murRender = render(<TargetaDelMur item={OLI} />);
+    expect(pastilles(murRender.container).map(([text]) => text))
+      .toEqual(['Mur', 'Mercat', 'Alimentació', 'Oli Verge Extra', '3 variants']);
+    expect([...murRender.container.querySelectorAll('.sp-card-territori a')].map((a) => a.textContent))
+      .toEqual(["L'Alacantí", 'La Torre de les Maçanes']);
     cleanup();
     mocks.language = 'es';
     mocks.t = createTranslator('es');

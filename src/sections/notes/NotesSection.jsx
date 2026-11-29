@@ -1,6 +1,7 @@
 import { Suspense, useMemo, useCallback, useEffect, useRef, useState } from 'react';
 import { NotebookPen, Folder, SmilePlus } from 'lucide-react';
 import { useNavigate, useSearchParams } from '../../app/contexts/RouterContext';
+import { useUIStateOpcional } from '../../app/contexts/UIContext';
 import { useIdentitatOReserva } from '../../app/contexts/useIdentitatOReserva.js';
 import { esIdentitatDeLectura } from '../../app/contexts/identitatDeReserva.js';
 import { useNotes, ValorDeNotes, etiquetesDeNota } from './NotesContext';
@@ -32,6 +33,8 @@ import { llicenciaDeLActor } from '../../components/universal/drets/herencia.js'
 import { LLICENCIA_PER_DEFECTE } from '../../components/universal/drets/llicencies.js';
 import { useCoreContent } from '../../app/contexts/CoreContentContext.jsx';
 import { categoriesBase, etiquetesBase } from '../../data/personalitzacio.js';
+import { mareVivaDeLEtiqueta, useFontUnicaTaxonomia } from '../../data/taxonomia/fontUnicaTaxonomia.js';
+import PanellCategoritzacioNotes from './PanellCategoritzacioNotes.jsx';
 import { CLAUS_BLOC, carpetaDeDesa, esModeDesa, escriuDesa, paramsDeLaNota } from './modeDesa.js';
 import { SnippetCurador } from './SnippetCurador.jsx';
 import { NotaPreparadaContext, TITOL_NOTA_PREPARADA, useNotaPreparada } from './notaPreparada.js';
@@ -58,6 +61,14 @@ function useNavigateSegur() {
   }
 }
 
+function useIdiomaNotesOpcional() {
+  try {
+    return useUIStateOpcional()?.language || 'ca';
+  } catch {
+    return 'ca';
+  }
+}
+
 /* Onada R29 · R29-RUT-01 · Amb lazyRoute: un tros que no arriba dona LazyRouteError i la barrera de la
    ruta oferix «Recarrega l’aplicació» (el lazy nu de React donava un reintent fals). */
 const ImportacioPaginaWpNotes = lazyRoute(() => import('./ImportacioPaginaWpNotes.jsx'));
@@ -75,7 +86,8 @@ const TEXTOS_ESPAI_NOTES = Object.freeze({
   /* P4 · Només sense sessió i amb dades remotes (reglaDEntrada). */
   calEntrar: parellEspai('calEntrar', 'Connecta per veure les teues notes.'),
   categories: parellEspai('categories', 'CATEGORIES'),
-  etiquetes: parellEspai('etiquetes', 'ETIQUETES')
+  etiquetes: parellEspai('etiquetes', 'ETIQUETES'),
+  recompte: parellEspai('recompte', '{n} elements')
 });
 /* Les etiquetes que el Bloc passa a l'espai de treball, en la llengua de `t`
    (sense traductor, les de sempre). La resta són les de l'espai. */
@@ -84,7 +96,8 @@ const etiquetesDelBloc = (t, calEntrar) => Object.freeze({
   items: tradueix(t, TEXTOS_ESPAI_NOTES.notes),
   create: tradueix(t, TEXTOS_ESPAI_NOTES.crea),
   search: tradueix(t, TEXTOS_ESPAI_NOTES.cerca),
-  empty: tradueix(t, calEntrar ? TEXTOS_ESPAI_NOTES.calEntrar : TEXTOS_ESPAI_NOTES.buit)
+  empty: tradueix(t, calEntrar ? TEXTOS_ESPAI_NOTES.calEntrar : TEXTOS_ESPAI_NOTES.buit),
+  count: tradueix(t, TEXTOS_ESPAI_NOTES.recompte)
 });
 const ICONES = { categories: Folder, items: NotebookPen };
 const CAP = Object.freeze([]);
@@ -174,7 +187,10 @@ const toWorkspaceNote = (note, noteFolders) => {
       carpeta,
       ...(tambeAlMur ? [carpetaMur] : []),
       ...(note.categories || []).map(c => `cat_${c}`),
-      ...(note.tags || []).map(t => `tag_${t}`)
+      ...(note.tags || []).flatMap((tag) => {
+        const mare = mareVivaDeLEtiqueta(tag);
+        return mare ? [`tag_${tag}`, `cat_tag_${tag}`, `cat_${mare}`] : [`tag_${tag}`];
+      }),
     ],
     kind: connexio ? 'connexio' : 'note',
     title,
@@ -301,7 +317,10 @@ const renderDetall = ({ item }) => {
    cartell guia reversible (llavorNota.js · GUIA_NOTA), que no es desa ni es
    publica. Cap cos que buidar ni que confondre amb el text de la persona. */
 function entradaDeNotaNova(categoriaId, categoria) {
-  if (categoria?.groupId === 'categories') return { categories: [categoria.label] };
+  if (categoria?.groupId === 'categories') {
+    if (categoria.mareLabel) return { categories: [categoria.mareLabel], tags: [categoria.label] };
+    return { categories: [categoria.label] };
+  }
   if (categoria?.groupId === 'tags') return { tags: [categoria.label] };
   if (categoriaId != null && categoriaId !== ALL_CATEGORY_ID) return { folderId: categoriaId };
   return {};
@@ -310,7 +329,7 @@ function entradaDeNotaNova(categoriaId, categoria) {
 /* El grup d'una entrada de la navegació: categoria, etiqueta o (null) carpeta. */
 function grupDe(id, categories, etiquetes) {
   const categoria = categories.find((opcio) => opcio.id === id);
-  if (categoria) return { groupId: 'categories', label: categoria.label };
+  if (categoria) return { groupId: 'categories', label: categoria.label, mareLabel: categoria.mareLabel || null };
   const etiqueta = etiquetes.find((opcio) => opcio.id === id);
   return etiqueta ? { groupId: 'tags', label: etiqueta.label } : null;
 }
@@ -389,7 +408,7 @@ function NotesSectionBase() {
     || Boolean(params.get('nota')?.startsWith('publicacio:sistema:'));
   const {
     status, error, notes, noteFolders, creaNota, setLocalNoteField, updateNote, desaNotaPreparada,
-    informaError, obriConfiguracioNotes, refresh, canCreate, teSessio = false,
+    informaError, refresh, canCreate, teSessio = false,
     notesComplete, resolveNote, workspaceKey, scopeKey
   } = notesContextValue || {
     status: 'error', error: new Error('NotesContext no disponible'), notes: [], noteFolders: []
@@ -465,17 +484,53 @@ function NotesSectionBase() {
   const taxonomia = personalitzacio?.taxonomia?.payload;
   const categoriesDeSerie = categoriesBase(taxonomia);
   const etiquetesDeSerie = etiquetesBase(taxonomia);
-  const allCategories = useMemo(() => {
-    const cats = new Set(categoriesDeSerie);
-    notes.forEach(n => (n.categories || []).forEach(c => cats.add(c)));
-    return Array.from(cats).sort().map(c => ({ id: `cat_${c}`, label: c }));
-  }, [notes, categoriesDeSerie]);
+  const idiomaNotes = useIdiomaNotesOpcional();
+  const fontTaxonomia = useFontUnicaTaxonomia(scopeKey, {
+    idioma: idiomaNotes,
+    categoriesPoble: categoriesDeSerie,
+    etiquetesPoble: taxonomia?.etiquetes ? etiquetesDeSerie : [],
+    notes,
+  });
 
-  const allTags = useMemo(() => {
-    const tags = new Set(etiquetesDeSerie);
-    notes.forEach(n => (n.tags || []).forEach(etiqueta => tags.add(etiqueta)));
-    return Array.from(tags).sort().map(etiqueta => ({ id: `tag_${etiqueta}`, label: etiqueta }));
-  }, [notes, etiquetesDeSerie]);
+  const allCategories = useMemo(() => {
+    const opcions = [];
+    const maresVistes = new Set();
+    for (const mare of fontTaxonomia.categoriesMare) {
+      const idMare = `cat_${mare.nom}`;
+      maresVistes.add(mare.nom);
+      opcions.push({
+        id: idMare,
+        label: mare.nom,
+        icon: mare.icon,
+        parentId: null,
+        expandOnSelect: true,
+      });
+      for (const filla of fontTaxonomia.etiquetesSistema) {
+        if (filla.mare !== mare.nom) continue;
+        opcions.push({
+          id: `cat_tag_${filla.label}`,
+          label: filla.label,
+          parentId: idMare,
+          mareLabel: mare.nom,
+        });
+      }
+    }
+    const altres = fontTaxonomia.totesCategories
+      .filter((c) => !maresVistes.has(c))
+      .sort((a, b) => a.localeCompare(b, 'ca'));
+    for (const c of altres) {
+      opcions.push({ id: `cat_${c}`, label: c, parentId: null });
+    }
+    return opcions;
+  }, [fontTaxonomia.categoriesMare, fontTaxonomia.etiquetesSistema, fontTaxonomia.totesCategories]);
+
+  const allTags = useMemo(
+    () => fontTaxonomia.totesEtiquetes
+      .slice()
+      .sort((a, b) => a.localeCompare(b, 'ca'))
+      .map((etiqueta) => ({ id: `tag_${etiqueta}`, label: etiqueta })),
+    [fontTaxonomia.totesEtiquetes]
+  );
 
   // Sense sessió o amb el backend apagat l'adaptador torna [] de carpetes:
   // pintem el catàleg de carpetes de sèrie perquè la vista siga sempre completa.
@@ -801,18 +856,61 @@ function NotesSectionBase() {
   }, [esEntitatProjecte, mirantTot, clausSistemaEditables, publicacions, enUrl.item]);
 
   const model = useMemo(() => {
+    const notesMapejades = notes.map((note) => toWorkspaceNote(
+      String(note.id) === preparada.id ? { ...note, ...preparada.camps } : note,
+      noteFolders
+    ));
+    const elementsReals = [...notesMapejades, ...publicacionsSenseDuplicatTot];
+    const mapaElementsPerCat = new Map();
+    for (const item of elementsReals) {
+      for (const cid of item.categoryIds || []) {
+        let conjunt = mapaElementsPerCat.get(cid);
+        if (!conjunt) {
+          conjunt = new Set();
+          mapaElementsPerCat.set(cid, conjunt);
+        }
+        conjunt.add(item.id);
+      }
+    }
+    const recompteAmbDescendents = (opcioId, llistaOpcions) => {
+      const vistos = new Set(mapaElementsPerCat.get(String(opcioId)) || []);
+      const cua = [String(opcioId)];
+      while (cua.length > 0) {
+        const pare = cua.shift();
+        for (const filla of llistaOpcions) {
+          if (filla.parentId != null && String(filla.parentId) === pare) {
+            const idFilla = String(filla.id);
+            cua.push(idFilla);
+            for (const itemId of mapaElementsPerCat.get(idFilla) || []) vistos.add(itemId);
+          }
+        }
+      }
+      return vistos.size;
+    };
     const grupCarpetes = {
       id: 'folders',
       label: null,
       options: carpetes
-        .map((folder, order) => ({
-          id: folder.id,
-          label: folder.nom,
-          icon: iconaDeCarpeta(folder.id),
-          order,
-          parentId: folder.parentId
-        }))
+        .map((folder, order) => {
+          const count = modeDesa ? 0 : recompteAmbDescendents(folder.id, carpetes);
+          return {
+            id: folder.id,
+            label: folder.nom,
+            icon: iconaDeCarpeta(folder.id),
+            order,
+            parentId: folder.parentId,
+            ...(count > 0 ? { count } : {}),
+          };
+        })
     };
+    const categoriesAmbRecompte = allCategories.map((opcio) => {
+      const count = recompteAmbDescendents(opcio.id, allCategories);
+      return count > 0 ? { ...opcio, count } : opcio;
+    });
+    const etiquetesAmbRecompte = allTags.map((opcio) => {
+      const count = mapaElementsPerCat.get(opcio.id)?.size || 0;
+      return count > 0 ? { ...opcio, count } : opcio;
+    });
     return {
       // En entrar, la primera carpeta (Mur) es pinta activa: la mateixa cara
       // que Wiki i Disseny (pla 260924_1710 §3.4).
@@ -832,15 +930,14 @@ function NotesSectionBase() {
          carpetes. Categories i etiquetes es trien a la botonera. */
       navigationGroups: modeDesa ? [grupCarpetes] : [
         grupCarpetes,
-        { id: 'categories', label: tradueix(t, TEXTOS_ESPAI_NOTES.categories), options: allCategories },
-        { id: 'tags', label: tradueix(t, TEXTOS_ESPAI_NOTES.etiquetes), options: allTags }
+        { id: 'categories', label: tradueix(t, TEXTOS_ESPAI_NOTES.categories), options: categoriesAmbRecompte },
+        { id: 'tags', label: tradueix(t, TEXTOS_ESPAI_NOTES.etiquetes), options: etiquetesAmbRecompte }
       ],
       /* P4 · La nota preparada que acaba d'arribar a la llista porta damunt,
          en este render, el que s'hi ha escrit mentre es creava: l'editor (el
          mateix id, cap remuntatge) no rep mai un cos vell. */
       items: [
-        ...notes.map(note => toWorkspaceNote(
-          String(note.id) === preparada.id ? { ...note, ...preparada.camps } : note, noteFolders)),
+        ...notesMapejades,
         ...publicacionsSenseDuplicatTot,
         ...(conservada ? [conservada] : []),
         ...(itemDeTutorial ? [itemDeTutorial] : []),
@@ -1068,7 +1165,9 @@ function NotesSectionBase() {
         inclouDescendents={true}
         onCreate={modeDesa ? undefined : onCreate}
         onCreateError={informaError}
-        onManageCategories={obriConfiguracioNotes}
+        ajustosEnDetall={!modeDesa}
+        titolTornadaAjustos={tradueix(t, TEXTOS_ESPAI_NOTES.notes)}
+        ajustosAddicionals={!modeDesa ? <PanellCategoritzacioNotes scopeKey={scopeKey} /> : null}
         sortable={true}
         labels={etiquetesEspai}
         icons={ICONES}

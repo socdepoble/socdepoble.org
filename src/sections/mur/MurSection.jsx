@@ -50,6 +50,7 @@ import { CASOS_US_EDITORIALS, desaRevisioArticleImportat } from '../../utils/rev
 import { carregaArticlesImportats } from '../../utils/articlesImportatsMandros.js';
 import { textosMurA11y } from './i18nMurA11y.js';
 import { ComptadorDePublicacions } from './ComptadorDePublicacions.jsx';
+import { CATEGORIA_SISTEMA_CANONICA } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 
 /* P1-64 (pla 261028_1526 §3.7.1; decisions 1 i 9 del Mestre, 261028) · El
    Mapa Fotogràfic es carrega en diferit, només quan s'obri la pestanya
@@ -169,15 +170,19 @@ const adoptaEstilsLlistesEscalables = (node) => {
    graella i per al calendari de la pestanya. */
 function perCategoria(items, categoria) {
   if (!categoria) return items;
+  const objectiu = categoria.toLowerCase();
   return items.filter(i => {
-    const labels = i.labels || [{ text: i.isSystem ? 'Sistema' : (i.type || 'Publicació') }];
     /* Auditoria de seguretat 261019 (F3) · Una etiqueta de text pla (la
        targeta també les pinta, UniversalCard · Etiqueta) o una sense text de
        cadena no tomba el filtre: abans, l.text.toLowerCase() llançava i
        /mur?category= deixava la pestanya en error per a tot el poble. */
-    return labels.some((l) => {
+    if (!Array.isArray(i.labels)) {
+      const reserva = i.isSystem ? CATEGORIA_SISTEMA_CANONICA : (i.type || 'Publicació');
+      return typeof reserva === 'string' && reserva.toLowerCase() === objectiu;
+    }
+    return i.labels.some((l) => {
       const text = typeof l === 'string' ? l : l?.text;
-      return typeof text === 'string' && text.toLowerCase() === categoria.toLowerCase();
+      return typeof text === 'string' && text.toLowerCase() === objectiu;
     });
   });
 }

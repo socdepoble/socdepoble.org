@@ -528,3 +528,12 @@ export const listPublicProfiles = metodesDelContracte[192];
    La interfície pregunta abans amb teCapacitat i, sense ella, ho diu sense cridar res.
    Integració v1.2.28 · Va després de perfilsPublics (C3/CX-2, 192): índex 193, sense moure cap ordinal anterior. */
 export const llistaDenunciesModeracio = metodesDelContracte[193];
+
+/* IDEA-455 · Contracte lector/RSS v1. El motor rep lligOriginal injectat:
+   no es declara cap RPC ni capacitat remota encara inexistent. L'adaptador
+   de la vista resol per item_id + sectionId amb els seus permisos de lectura
+   i ha de cancel·lar signal quan canvia la identitat. El cau es persistix
+   separat per propietariId; guardar una connexió no crida createNote. */
+export { CONTRACTE_CONNEXIONS_LECTOR_RSS, LIMITS_CONNEXIONS_LECTOR_RSS,
+  creaConnexioLectorRss, classificaConnexioLectorRss, creaCauConnexionsLectorRss,
+  desaConnexioLectorRss, resolConnexioLectorRss, derivaEsborranyPropi } from './connexionsLectorRss.js';

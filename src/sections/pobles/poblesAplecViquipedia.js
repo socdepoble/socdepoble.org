@@ -587,6 +587,9 @@ export const DADES_POBLES_APLEC_VIQUIPEDIA = Object.freeze({
   },
   "muro-d-alcoi": {
     "id": "muro-d-alcoi",
+    "alies": ["muro", "muro-del-comtat"],
+    "author": "Gent de Muro",
+    "linkTo": "Gent de Muro",
     "title": "Muro d'Alcoi",
     "provincia": "Alacant",
     "comarca": "El Comtat",

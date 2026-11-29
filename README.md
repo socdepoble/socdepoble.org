@@ -149,7 +149,7 @@ Una **porta** és un programa que s'executa sol i bloqueja un commit o una integ
 1. `tooling/gates/frontissa-contingut.mjs`, `porta-taxonomia.mjs --staged` i `porta-plantilla-viva.mjs --staged`.
 2. `tooling/gates/git-staged.mjs`, que materialitza **l'arbre preparat** en un directori temporal i hi executa els passos següents.
 3. `porta-documents.mjs --staged` i `tancament.mjs --check`.
-4. `run-portes.mjs --nomes-portes`: 69 portes, ESLint inclòs (`npm run lint`, amb `--max-warnings=0`).
+4. `run-portes.mjs --nomes-portes`: 70 portes, ESLint inclòs (`npm run lint`, amb `--max-warnings=0`).
 5. `teclat-superficies.mjs`, proves de teclat sobre components reals.
 6. `npm run test:precommit`: escaneig de secrets literals, una selecció de Vitest i les proves Node de seguretat, migracions i documental.
 
@@ -157,11 +157,11 @@ Els límits de temps per pas són de 120 s, 600 s per a les portes i 300 s per a
 
 ### Cadena completa i integració contínua
 
-`tooling/gates/run-portes.mjs` (`npm run porta`) declara **73 passos**: 69 portes i 4 bateries de proves.
+`tooling/gates/run-portes.mjs` (`npm run porta`) declara **74 passos**: 70 portes i 4 bateries de proves.
 
-- **`--nomes-portes`:** les 69 portes, sense bateries.
-- **`--cens`:** 68 portes sense parar a la primera roja; omet la Porta Build perquè pot escriure l'arbre.
-- **`--diagnostic`:** 18 portes de només lectura; no autoritza cap commit ni desplegament.
+- **`--nomes-portes`:** les 70 portes, sense bateries.
+- **`--cens`:** 69 portes sense parar a la primera roja; omet la Porta Build perquè pot escriure l'arbre.
+- **`--diagnostic`:** 19 portes de només lectura; no autoritza cap commit ni desplegament.
 - **`.github/workflows/wiki-integrity.yml`:** en cada push a `main` o `master` i en cada PR, executa `npm run test:ci`, `porta-documents.mjs`, `npm run porta -- --nomes-portes` i `npm run lint`.
 - **`.github/workflows/sdp_lock_ci.yml`:** executa `npm run gate`, la cadena completa, en push i PR a `main`.
 

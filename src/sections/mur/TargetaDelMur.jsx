@@ -40,6 +40,7 @@
  * targeta pinta /calendari i l'històric de l'actor (PublicacionsDeLActor).
  */
 import { UniversalCard } from '../../components/PedraSeca';
+import { resolDretsElementAmbImatge } from '../../utils/atribucioImatgeSistema.js';
 import { PortaDePagina } from '../../components/PedraSeca/organismes/PortesTargeta.jsx';
 import { EventCard } from '../../components/universal/EventCard';
 import { useNavigate } from '../../app/contexts/RouterContext';
@@ -290,15 +291,16 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
      taxonomia i continuen clicables. */
   const esProducte = item.type === 'market' || item.type === 'product';
   const destinsDeReserva = Array.isArray(item.categoriesSistema) ? labelsSistema(item.categoriesSistema, language) : [];
-  const sistemaDeReserva = item.isSystem ? [{ text: 'Sistema', className: 'sdp-badge-system' }]
-    : esProducte ? [{ text: 'Mercat', className: 'sdp-badge-system' }]
+  const sistemaDeReserva = item.isSystem ? labelsSistema(['Sistema'], language).map(({ text, className }) => ({ text, className }))
+    : esProducte ? labelsSistema(['Mercat'], language).map(({ text, className }) => ({ text, className }))
       : (destinsDeReserva.length ? destinsDeReserva : labelsSistema(['Mur'], language));
-  const etiquetesDelMercatDeReserva = [
-    esProducte && item.variations?.length ? { text: `${item.variations.length} ${t('section.mercat.variations', 'variants')}`, className: 'sdp-badge-accent', inerta: true } : null,
-    esProducte && item.category_slug ? { text: item.category_slug, className: 'sdp-badge-category' } : null,
-    esProducte && item.tag ? { text: item.tag, className: 'sdp-badge-tag' } : null
-  ].filter(Boolean);
-  const etiquetesDeSempre = item.labels || [...sistemaDeReserva, ...etiquetesDelMercatDeReserva];
+  const xipsMercatReserva = [];
+  if (esProducte && item.variations?.length) {
+    xipsMercatReserva.push({ text: `${item.variations.length} ${t('section.mercat.variations', 'variants')}`, className: 'sdp-badge-accent', inerta: true });
+  }
+  if (esProducte && item.category_slug) xipsMercatReserva.push({ text: item.category_slug, className: 'sdp-badge-category' });
+  if (esProducte && item.tag) xipsMercatReserva.push({ text: item.tag, className: 'sdp-badge-tag' });
+  const etiquetesDeSempre = item.labels || [...sistemaDeReserva, ...xipsMercatReserva];
   /* C26-2 #1 (Gauntlet c13) · IDEA-365 (21:40, regla 1; 21:58, punts 1 i 2) · Un producte del
      Mercat que també ix al Mur pinta ací EXACTAMENT les pastilles de la seua Card del Mercat i de
      la seua UniversalPage (propsDeTargetaDeProducte): els destins de sistema davant (Mur + Mercat,
@@ -307,7 +309,7 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
      («Mercat · 2 variants · roba · samarreta»), i amb C26-2 només «Mur · Mercat». Una fitxa
      d'àmbit conserva el seu contracte (IDEA-61). */
   const etiquetes = fitxaDAmbit
-    ? [...etiquetesDAmbit(item, t), ...(Array.isArray(item.labels) ? item.labels : etiquetesDelMercatDeReserva)]
+    ? [...etiquetesDAmbit(item, t), ...(Array.isArray(item.labels) ? item.labels : xipsMercatReserva)]
     : seccio === 'mercat' ? propsDeTargetaDeProducte(item, t, { towns, idioma: language }).labels : etiquetesDeSempre;
   /* IDEA-61 · El resum de la fitxa («Oferisc places · La Torre → Alcoi …»)
      fa de subtítol quan n'hi ha; sense àmbit, el subtítol de sempre. */
@@ -316,8 +318,7 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
      sempre per a la resta. */
   const rutaDeSempre = getSectionItemPath(item.type === 'event' ? 'events' : ((item.type === 'market' || item.type === 'product') ? 'mercat' : (item.type === 'poble' ? 'pobles' : 'mur')), item.id);
 
-  const esProducteLlegatSenseTerritori = (item.type === 'product' || item.type === 'market') && !item.geografia && !item.paratges;
-  const territoriCard = (objecte?.tipus === 'persona' || esProducteLlegatSenseTerritori)
+  const territoriCard = objecte?.tipus === 'persona'
     ? undefined
     : elementsTerritorialsDe(item, towns);
 
@@ -391,7 +392,7 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
       onDateTime={arquetipDeLaData(original, { alertaMunicipal }) === 'efimer' ? false : undefined}
       /* T39 · els drets triats a la publicació (payload.copyright); el
          text de sèrie, només per a la llavor i les d'abans de T39. */
-      copyright={item.copyright || (item._murPublic ? undefined : COPYRIGHT_SDP)}
+      copyright={item.copyright || (item._murPublic ? undefined : resolDretsElementAmbImatge(item, COPYRIGHT_SDP))}
       calendarBadge={null}
       /* v1.2.21 · L3-05 (Gauntlet R1 de la v1.2.20) · Un producte del Mercat porta al Mur el mateix
          preu que la seua targeta de /mercat i que la variant que obri el detall (preuInicialDelProducte,

@@ -122,4 +122,61 @@
     font-size: var(--sdp-text-small);
     line-height: 1.5;
   }
+
+  /* IDEA-418 Fase 2 + IDEA-456 (v1.2.29) · Fitxa carpològica serena Pedra Seca */
+  .sdp-carpologia-llavor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-3);
+    min-inline-size: 0;
+  }
+
+  .sdp-carpologia-llavor :where(h5) {
+    margin: 0;
+    color: var(--sdp-text-titol);
+    font-size: var(--sdp-text-cos);
+    font-weight: 700;
+  }
+
+  .sdp-carpologia-llavor__intro,
+  .sdp-carpologia-llavor__pendent {
+    margin: 0;
+    color: var(--sdp-text-cos);
+    line-height: 1.6;
+  }
+
+  .sdp-carpologia-llavor__visual,
+  .sdp-carpologia-llavor__us-segur {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-2);
+    min-inline-size: 0;
+  }
+
+  .sdp-carpologia-llavor__figura {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-2);
+    padding: var(--sdp-space-3);
+    border: 1px solid var(--sdp-vora);
+    border-radius: var(--sdp-radi-m);
+    background: var(--sdp-fons-targeta);
+  }
+
+  .sdp-carpologia-llavor__img {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 20rem;
+    object-fit: cover;
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-fons-subtil);
+  }
+
+  .sdp-carpologia-llavor__peu {
+    color: var(--sdp-text-suau);
+    font-size: var(--sdp-text-small);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
 }

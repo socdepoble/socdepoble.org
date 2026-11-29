@@ -107,15 +107,15 @@ test('Wiki · la roda obri l’amplada i les carpetes a la vista; amagar SER la 
 
 test('Disseny · la roda obri les carpetes a la vista (una per família del catàleg) i la preferència es desa a l’espai «disseny»', () => {
   const { container } = render(<MemoryRouter rutaInicial="/disseny"><DesignSection /></MemoryRouter>);
-  const inventari = CATALOG_CATEGORIES.find((categoria) => categoria.label === 'Recursos');
-  expect(inventari).toBeTruthy();
-  expect(enNavegacio(container, 'Recursos')).toBeTruthy();
+  const estructura = CATALOG_CATEGORIES.find((categoria) => categoria.label === 'Estructura');
+  expect(estructura).toBeTruthy();
+  expect(within(navegacio(container)).queryByRole('button', { name: /^Estructura\b/ })).toBeTruthy();
   const { dialeg } = obriRoda(container);
   expect(dialeg.getByRole('heading', { level: 3, name: 'Carpetes a la vista' })).toBeTruthy();
   expect(dialeg.getAllByRole('switch').length).toBeGreaterThan(1);
-  fireEvent.click(dialeg.getByRole('switch', { name: 'Vull vore Recursos' }));
-  expect(enNavegacio(container, 'Recursos')).toBeNull();
-  expect(amagades()).toEqual({ disseny: { [String(inventari.id)]: false } });
+  fireEvent.click(dialeg.getByRole('switch', { name: 'Vull vore Estructura' }));
+  expect(within(navegacio(container)).queryByRole('button', { name: /^Estructura\b/ })).toBeNull();
+  expect(amagades()).toEqual({ disseny: { [String(estructura.id)]: false } });
 });
 
 /* Correcció R1 del verificador · La Wiki entra a «Wiki de Poble»

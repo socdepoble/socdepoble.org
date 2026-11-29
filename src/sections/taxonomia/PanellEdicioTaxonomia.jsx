@@ -15,6 +15,7 @@ import {
   SISTEMA_CATEGORIES_12
 } from '../../data/taxonomia/taxonomiaCanonica.js';
 import { NOM_TIC_5L } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
+import { CATEGORIES_SISTEMA_INICIALS } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import { capturaTaxonomiaPagina } from '../../data/taxonomia/taxonomiaPagina.js';
 import { textosTaxonomiaV26 } from '../../data/taxonomia/i18nTaxonomiaV26.js';
 import { useFullDiferit } from '../../config/fullDiferit.js';
@@ -60,7 +61,7 @@ const ambValors = (llista) => Array.isArray(llista) && llista.length > 0;
 
 export default function PanellEdicioTaxonomia({
   idPagina: idPaginaCru,
-  categoriesSistemaInicials = ['Sistema'],
+  categoriesSistemaInicials = CATEGORIES_SISTEMA_INICIALS,
   categoriesTematiquesInicials = [],
   etiquetesInicials = [],
   geografiaInicial = null,
@@ -85,7 +86,7 @@ export default function PanellEdicioTaxonomia({
   const [deLaCapcalera] = useState(() => taxonomiaDeLabels(labelsActuals));
   const [categoriesSistema, setCategoriesSistema] = useState(() => {
     if (deLaCapcalera.sistema.length > 0) return deLaCapcalera.sistema;
-    return ambValors(categoriesSistemaInicials) ? [...new Set(categoriesSistemaInicials)] : ['Sistema'];
+    return ambValors(categoriesSistemaInicials) ? [...new Set(categoriesSistemaInicials)] : [...CATEGORIES_SISTEMA_INICIALS];
   });
   const [categoriesTematiques, setCategoriesTematiques] = useState(() => (
     ambValors(categoriesTematiquesInicials) ? [...new Set(categoriesTematiquesInicials)] : deLaCapcalera.tematiques

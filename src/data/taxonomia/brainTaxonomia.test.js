@@ -9,8 +9,8 @@ const observades = (model) => model.links.filter((link) => link.tipus === 'coapa
 test('el vocabulari real manté55nodes, quatre dimensions de lectura i zero conceptes inventats', () => {
   const model = construeixBrainTaxonomia();
   expect(model.nodes).toHaveLength(Object.keys(CATEGORIES_CANONIQUES_BASE).length + NOMS_ETIQUETES_CANONIQUES_49.length);
-  expect(model.nodes).toHaveLength(55);
-  expect(model.nodes.filter((node) => node.faceta === 'entitat')).toHaveLength(13);
+  expect(model.nodes).toHaveLength(54);
+  expect(model.nodes.filter((node) => node.faceta === 'entitat')).toHaveLength(12);
   expect(model.nodes.filter((node) => node.faceta === 'format')).toHaveLength(8);
   expect(model.nodes.filter((node) => node.faceta === 'tema')).toHaveLength(28);
   for (const nom of ['Opinió', 'Noticies', 'Propostes']) expect(model.nodes.find((node) => node.label === nom).faceta).toBe('format');
@@ -69,7 +69,7 @@ test('corpus històric real425: conserva originals i declara l’absència de ca
   expect(model.documents).toHaveLength(425);
   const categories = model.nodes.filter((node) => node.type === 'category');
   expect(categories).toHaveLength(6);
-  expect(model.nodes.filter((node) => node.type !== 'category')).toHaveLength(49);
+  expect(model.nodes.filter((node) => node.type !== 'category')).toHaveLength(48);
   expect(categories.every((node) => node.documents.length === 0)).toBe(true);
   expect(model.cobertura.vivaParcial).toBe(true);
   expect(model.cobertura.nomsNoCanonics.length).toBeGreaterThan(0);

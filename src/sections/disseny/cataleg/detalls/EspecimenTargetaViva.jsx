@@ -2,6 +2,7 @@ import { Especimen } from '../Especimen.jsx';
 import { Llinatge } from '../Llinatge.jsx';
 import { AVISOS_TARGETA_VIVA, BotoTargetaViva, TargetaViva } from '../../../../components/universal/TargetaViva.jsx';
 import { RUTA_PERFIL_PROJECTE } from '../../../../config/navigation.js';
+import { CATEGORIA_MARE_NATURA, pindolaCategoriaMare, pindolaEtiquetaComuna } from '../../../../data/taxonomia/fontUnicaTaxonomia.js';
 
 /* T50 (decisió del Mestre, 260928: «Llista + dreta si hi cap») · La targeta
    viva REAL (TargetaViva i el xip BotoTargetaViva), amb els textos d'avís de
@@ -21,7 +22,7 @@ import { RUTA_PERFIL_PROJECTE } from '../../../../config/navigation.js';
 
 /* Onada 8 (261009) · La boina porta al perfil de qui signa, com a l'editor. */
 const AUTORIA = Object.freeze({ nom: 'Sóc de Poble', poble: 'La Torre de les Maçanes', avatar: '/assets/system/ui/logo-socdepoble-cuadrat-verd-256x256.png', ruta: RUTA_PERFIL_PROJECTE });
-const ETIQUETES = Object.freeze([{ text: 'Agricultura', className: 'sdp-badge-category' }, { text: 'tomaca', className: 'sdp-badge-tag' }]);
+const MOSTRA_PINDOLES = Object.freeze([pindolaCategoriaMare(CATEGORIA_MARE_NATURA), pindolaEtiquetaComuna('Llavors')]);
 
 const NOTA_SENSE = Object.freeze({
   title: 'Planter de tomaques de la Font',
@@ -87,10 +88,10 @@ export default function EspecimenTargetaViva() {
         <h4>Amb l’avís del Bloc de Notes (només al catàleg): sense emoticona i amb emoticona</h4>
         <div className="sdp-especimen__targetes">
           <Mostra peu="Sense emoticona ni data triada: la caputxa no té centre i la data és la d’ara.">
-            <TargetaViva document={NOTA_SENSE} autor={AUTORIA} etiquetes={ETIQUETES} avis={AVISOS_TARGETA_VIVA.notes} />
+            <TargetaViva document={NOTA_SENSE} autor={AUTORIA} etiquetes={MOSTRA_PINDOLES} avis={AVISOS_TARGETA_VIVA.notes} />
           </Mostra>
           <Mostra peu="Amb 🍅, capçalera i una data triada al calendari: l’emoticona al centre de la caputxa i la data triada.">
-            <TargetaViva document={NOTA_AMB} autor={AUTORIA} etiquetes={ETIQUETES} avis={AVISOS_TARGETA_VIVA.notes} />
+            <TargetaViva document={NOTA_AMB} autor={AUTORIA} etiquetes={MOSTRA_PINDOLES} avis={AVISOS_TARGETA_VIVA.notes} />
           </Mostra>
         </div>
         <h4>Perfil: la fitxa en format targeta</h4>
@@ -101,7 +102,7 @@ export default function EspecimenTargetaViva() {
         </div>
         <h4>El xip «Vista targeta», sense cap editor que el munte</h4>
         <p>Cap editor el munta ja: l’aside de la dreta i este xip han eixit de DocumentEditor (el Bloc de Notes els va llevar a P4 i el Perfil, al pla 261015). Es conserva com a peça de TargetaViva.jsx, ací amb el text del Bloc de Notes; muntar-lo en una pantalla és decisió del Mestre:</p>
-        <BotoTargetaViva document={NOTA_AMB} autor={AUTORIA} etiquetes={ETIQUETES} avis={AVISOS_TARGETA_VIVA.notes} />
+        <BotoTargetaViva document={NOTA_AMB} autor={AUTORIA} etiquetes={MOSTRA_PINDOLES} avis={AVISOS_TARGETA_VIVA.notes} />
         <p>Al Perfil, l’apartat «Les vistes» pinta la targeta en línia, amb l’avís del Perfil, com la fitxa de dalt.</p>
       </Especimen>
     </>

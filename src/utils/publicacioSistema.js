@@ -66,8 +66,8 @@ export function categoriesSistemaPerPublicar(payload, sectionId) {
   } else {
     const ambit = typeof font.ambit === 'string' && Object.hasOwn(DESTINS, font.ambit) ? font.ambit : null;
     const compatible = ambit && (ambit === 'mercat' ? sectionId === 'mercat' : sectionId === 'mur');
-    categories = sectionId === 'mercat' ? destinsPerDefecteDeProducte(font)
-      : [compatible ? DESTINS[ambit] : sectionId === 'events' ? 'Calendari' : 'Mur'];
+    const destiUnic = compatible ? DESTINS[ambit] : sectionId === 'events' ? DESTINS.calendari : DESTINS.mur;
+    categories = sectionId === 'mercat' ? destinsPerDefecteDeProducte(font) : [destiUnic];
   }
   return { ...font, categoriesSistema: [...new Set([...categories, ...formatsDelsAdjunts(font)])] };
 }

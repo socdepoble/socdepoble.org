@@ -186,7 +186,7 @@ test('F1 · una nota fantasma a Multimèdia no fixa la preparada abans que arrib
 test('F2 · triar Multimèdia pendent conserva la carpeta sense preparada i obri la foto quan arriba', () => {
  Object.assign(dades,{mediaStatus:'loading'});
  const repinta=munta('/notes?carpeta=f-notes&nota=uuid-a');
- fireEvent.click(within(rail()).getByRole('button',{name:'Multimèdia'}));
+ fireEvent.click(within(rail()).getByRole('button',{name:/^Multimèdia(?:\s|$)/}));
  expect(nota()).toBeNull();
  Object.assign(dades,{mediaStatus:'ready',media:[FOTO]});repinta();
  expect(nota()).toBe(FOTO_ID);expect(detall()).toBe(FOTO_ID);
@@ -198,7 +198,7 @@ for(const source of ['media','mur'])for(const status of ['loading','revalidating
   const folder=source==='media'?'f-media':'f-mur',name=source==='media'?'Multimèdia':'Mur';
   Object.assign(dades,{[`${source}Status`]:status});
   const repinta=munta('/notes?carpeta=f-notes&nota=uuid-a',{estricte:true});
-  fireEvent.click(within(rail()).getByRole('button',{name}));expect(nota()).toBeNull();
+  fireEvent.click(within(rail()).getByRole('button',{name:new RegExp(`^${name}(?:\\s|$)`)}));expect(nota()).toBeNull();
   const collection=source==='media'?'media':'feed',item=source==='media'?FOTO:POST;
   Object.assign(dades,{[`${source}Status`]:'ready',[collection]:[item]});repinta();
   const id=source==='media'?FOTO_ID:'publicacio:mur:p2';
@@ -211,7 +211,7 @@ for(const source of ['media','mur'])for(const status of ['loading','revalidating
 for(const status of ['loading','revalidating','error'])test(`F4-autotria · una nota ordinària de la carpeta ${status} continua obrint-se`,()=>{
  Object.assign(dades,{mediaStatus:status,notes:[...ALTRES,{id:'nota-media',folderId:'f-media',title:'Nota pròpia'}]});
  const repinta=munta('/notes?carpeta=f-notes&nota=uuid-a');
- fireEvent.click(within(rail()).getByRole('button',{name:'Multimèdia'}));
+ fireEvent.click(within(rail()).getByRole('button',{name:/^Multimèdia(?:\s|$)/}));
  expect(nota()).toBe('nota-media');expect(detall()).toBe('nota-media');
  Object.assign(dades,{mediaStatus:'ready',media:[FOTO]});repinta();
  expect(nota()).toBe('nota-media');expect(detall()).toBe('nota-media');
@@ -242,7 +242,7 @@ for (const source of ['media', 'mur']) {
     await waitFor(() => expect(nota()).toMatch(/^[0-9a-f-]{36}$/));
     const preparadaId = nota();
     expect(detall()).toBe(preparadaId);
-    fireEvent.click(within(rail()).getByRole('button', { name }));
+    fireEvent.click(within(rail()).getByRole('button', { name: new RegExp(`^${name}(?:\\s|$)`) }));
     expect(nota()).toBeNull();
     expect(new URL(screen.getByTestId('url').textContent, 'http://localhost').searchParams.get('carpeta')).toBe(folder);
     Object.assign(dades, { [`${source}Status`]: 'ready', [collection]: [publicacio] });

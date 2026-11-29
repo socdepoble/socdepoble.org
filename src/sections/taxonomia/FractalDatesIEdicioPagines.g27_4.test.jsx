@@ -277,7 +277,7 @@ describe('IDEA-380 · K5 · l’última publicació no és mai la data de celebr
       towns: TOWNS,
       mur: { feedPosts: [POST_TERRITORI], events: [ACTE_FUTUR], marketItems: [] }
     }));
-    expect(screen.getByRole('heading', { level: 1, name: "L'Alacantí" })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: "Gent de l'Alacantí" })).toBeTruthy();
     expect(pastillaDeLaBarra(container)).toEqual(pastillaEsperada(BARRA_DEL_POST));
   });
 

@@ -81,26 +81,26 @@ test('Notes · la roda del rail obri «Carpetes a la vista»: les carpetes de si
   const navegacio = container.querySelector('#app-grid-sidebar');
   const rail = () => within(navegacio).getByRole('navigation', { name: 'CARPETES' });
   const carpetesDelRail = () => within(rail()).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-  expect(carpetesDelRail()).toContain(nom('f-mercat'));
-  /* La roda, al costat de «Configurar categories», a la capçalera del rail. */
-  expect(within(navegacio).getByRole('button', { name: 'Configurar categories' })).toBeTruthy();
+  expect(carpetesDelRail().some((label) => label?.startsWith(nom('f-mercat')))).toBe(true);
+  /* IDEA-452/453 · Fora «Configurar categories»; la roda ⚙️ obri el panell complet a la columna dreta. */
+  expect(within(navegacio).queryByRole('button', { name: 'Configurar categories' })).toBeNull();
   const roda = within(navegacio).getByRole('button', { name: RODA });
   roda.focus();
   fireEvent.click(roda);
-  const dialeg = within(screen.getByRole('dialog', { name: RODA }));
-  expect(dialeg.getByRole('heading', { level: 3, name: 'Carpetes a la vista' })).toBeTruthy();
+  const panell = within(screen.getByTestId('workspace-settings-inline-panel'));
+  expect(panell.getByRole('heading', { level: 3, name: 'Carpetes a la vista' })).toBeTruthy();
+  expect(panell.getByRole('heading', { level: 3, name: 'Categorització i etiquetes' })).toBeTruthy();
   for (const id of ['f-mur', 'f-mercat', 'f-pobles', 'f-media', 'f-events', 'f-mapa', 'f-connectats', 'f-notes']) {
-    const interruptor = dialeg.getByRole('switch', { name: `Vull vore ${nom(id)}` });
+    const interruptor = panell.getByRole('switch', { name: `Vull vore ${nom(id)}` });
     expect(interruptor.getAttribute('aria-checked')).toBe('true');
     expect(interruptor.closest('.sdp-interruptor').querySelector('.sdp-workspace-settings__glif svg')).toBeTruthy();
   }
 
-  fireEvent.click(dialeg.getByRole('switch', { name: `Vull vore ${nom('f-mercat')}` }));
-  expect(carpetesDelRail()).not.toContain(nom('f-mercat'));
-  expect(carpetesDelRail()).toContain(nom('f-mur'));
+  fireEvent.click(panell.getByRole('switch', { name: `Vull vore ${nom('f-mercat')}` }));
+  expect(carpetesDelRail().some((label) => label?.startsWith(nom('f-mercat')))).toBe(false);
+  expect(carpetesDelRail().some((label) => label?.startsWith(nom('f-mur')))).toBe(true);
   expect(getVal(CLAU_CARPETES_VISIBLES, null)).toEqual({ v: 1, espais: { notes: { 'f-mercat': false } } });
-  fireEvent.click(dialeg.getByRole('button', { name: 'Fet' }));
-  expect(document.activeElement).toBe(roda);
+  fireEvent.click(panell.getByTestId('workspace-settings-inline-top-back'));
   /* La nota de Mercat continua a la llista de «Tot»: amagar no esborra res. */
   fireEvent.click(within(navegacio).getByRole('button', { name: 'Expandir CARPETES' }));
   fireEvent.click(within(navegacio).getByRole('button', { name: 'Tot' }));
@@ -123,7 +123,7 @@ test('Notes · amb Mur (la carpeta d’entrada) amagat, /notes entra a «Tot» i
   const { container } = render(<MemoryRouter rutaInicial="/notes"><NotesSection /></MemoryRouter>);
   const navegacio = container.querySelector('#app-grid-sidebar');
   const rail = within(navegacio).getByRole('navigation', { name: 'CARPETES' });
-  expect(within(rail).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).not.toContain(nom('f-mur'));
+  expect(within(rail).getAllByRole('button').map((b) => b.getAttribute('aria-label')).some((l) => l?.startsWith(nom('f-mur')))).toBe(false);
   expect(marcadesDelRail(navegacio)).toEqual([]);
   /* La nota de Mercat és a la llista: no és la d'una carpeta que no es veu. */
   expect(within(container.querySelector('#app-grid-list')).getByRole('button', { name: 'Primera' })).toBeTruthy();

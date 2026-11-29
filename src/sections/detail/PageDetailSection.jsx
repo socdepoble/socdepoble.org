@@ -43,6 +43,7 @@ const WORKSPACES_PATRIMONI = {
   'rutes-de-poble': lazyRoute(() => import('../patrimoni/RutesWorkspaceSection.jsx'))
 };
 const NodrirLaIaiaSection = lazyRoute(() => import('../patrimoni/NodrirLaIaiaSection.jsx'));
+const CalendariAgricolaPageSection = lazyRoute(() => import('../patrimoni/CalendariAgricolaPageSection.jsx'));
 const PaginesImportadesSection = lazyRoute(() => import('../text/PaginesImportadesSection.jsx'));
 const AparadorFediversity = lazyRoute(() => import('../text/AparadorFediversity.jsx'));
 const AparadorGuiaPasAPas = lazyRoute(() => import('../text/AparadorGuiaPasAPas.jsx'));
@@ -231,12 +232,14 @@ export default function PageDetailSection() {
   if (!esPaginaVisible(slug, { nativa: esAppNativa() })) return <Navigate to="/" replace />;
   if (itemSlug && !Object.hasOwn(WORKSPACES_PATRIMONI, slug)) return <NotFoundPage />;
   if (slug === CLAU_PAGINES_IMPORTADES) return <Suspense fallback={null}><PaginesImportadesSection /></Suspense>;
+  if (slug === 'calendari-agricola') return <Suspense fallback={null}><CalendariAgricolaPageSection /></Suspense>;
 
   // El slug ve de la URL: només claus pròpies («constructor» no és cap pàgina).
   const propia = (taula) => (Object.hasOwn(taula, slug) ? taula[slug] : null);
   const page = propia(pageCopy)
     || pages.find((p) => p && (String(p.slug) === slug || String(p.id) === slug))
-    || propia(PAGE_COPY);
+    || propia(PAGE_COPY)
+    || (slug === 'pou-de-la-neu' ? PAGE_COPY['anatomia-rural'] : null);
   if (page) {
     let accioPrincipal = null;
     if (destiDePagina(slug)) accioPrincipal = <PublicarDeLaPagina clau={slug} lloc="dalt" />;
@@ -245,7 +248,7 @@ export default function PageDetailSection() {
     let alFinal = <PublicarDeLaPagina clau={slug} />;
     if (accioAlFinal(slug)) alFinal = <AccioDeLaPagina clau={slug} lloc="baix" />;
     else if (instalacio) alFinal = <InstalaLaPwa instalacio={instalacio} lloc="baix" />;
-    if (slug === PAGINA_DEL_VISOR) alFinal = <><Suspense fallback={<div role="status" aria-live="polite"><CarregantElVisor /></div>}><PouDeLaNeuAnatomiaCard /></Suspense>{alFinal}</>;
+    if (slug === PAGINA_DEL_VISOR || slug === 'pou-de-la-neu') alFinal = <><Suspense fallback={<div role="status" aria-live="polite"><CarregantElVisor /></div>}><PouDeLaNeuAnatomiaCard /></Suspense>{alFinal}</>;
     else if (Object.hasOwn(WORKSPACES_PATRIMONI, slug)) {
       const Workspace = WORKSPACES_PATRIMONI[slug];
       return (

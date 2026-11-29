@@ -44,6 +44,14 @@
     max-width: calc(var(--sdp-space-16) * 5);
     margin: 0 auto;
     content-visibility: visible;
+    text-align: start;
+  }
+
+  .sdp-connectar__xat-publicacio {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-3);
+    text-align: start;
   }
 
   /* No és cap enllaç: el hover no l'alça com les targetes del Mur. */

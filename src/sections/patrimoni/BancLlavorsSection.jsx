@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alerta, Boto, Camp, CampText, IconesAlergens, Insignia, Selector } from '../../components/PedraSeca/index.js';
+import { Boto, Camp, CampText, IconesAlergens, Insignia, Selector } from '../../components/PedraSeca/index.js';
 import { useUIActions } from '../../app/contexts/UIContext';
 import { useFullDiferit } from '../../config/fullDiferit.js';
 import cssBancLlavorsFitxa from '../../css/diferit-banc-llavors-fitxa.css?inline';
 import cssLlistesEscalables from '../../css/diferit-llistes-escalables.css?inline';
 import { FONTS_BANC_LLAVORS, entradesDelCataleg, filtraEntrades } from '../../data/patrimoni/bancLlavors.js';
 import BlocAcademicBotanic from './BlocAcademicBotanic.jsx';
+import BlocCarpologicLlavor from './BlocCarpologicLlavor.jsx';
 import BlocToxicitatBotanica from './BlocToxicitatBotanica.jsx';
 import GaleriaBotanicaPedraSeca from './GaleriaBotanicaPedraSeca.jsx';
+import { useCarpologiaLlavors34 } from './useCarpologiaLlavors34.js';
 import { useLaminesBotaniquesNode0 } from './useLaminesBotaniquesNode0.js';
 import EmpremtaFont from './EmpremtaFont.jsx';
 import { FASES_CALENDARI, ambComa, barra12MesosDe, fasesAmbMesos, nutricioDe } from './fitxaDidactica.js';
@@ -44,7 +46,7 @@ export function resolSeguretatIAlergensLlavor(entrada, registreAlergens, txBib) 
     return {
       esToxica: true,
       esNoComestible: false,
-      insigniaTo: 'error',
+      insigniaTo: 'neutre',
       insigniaText: txBib.aptitudToxica,
       alergens: [],
       traces: [],
@@ -96,7 +98,7 @@ export function resolSeguretatIAlergensLlavor(entrada, registreAlergens, txBib) 
     (v) => v === 'conte' || v === 'ingredient' || v === 'traca' || v === 'absent'
   );
 
-  let insigniaTo = 'avis';
+  let insigniaTo = 'neutre';
   let insigniaText = txBib.aptitudCultiuDocumental;
   if (aptitud === 'aromatica_infusio') {
     insigniaTo = 'info';
@@ -149,9 +151,12 @@ export function FitxaDeLaFont({ font, tr, llengua = 'ca' }) {
     <div ref={arrelRef} className="sdp-llavors-font">
       <p lang="ca">{font.nota}</p>
       {font.discrepancies.length > 0 && (
-        <Alerta to="avis" viva={false} titol={tr('patrimoni.font.discrepancia', 'Discrepància')}>
-          <span lang="ca">{font.discrepancies.join(' ')}</span>
-        </Alerta>
+        <blockquote className="sdp-prosa-cita">
+          <p>
+            <strong>{tr('patrimoni.font.discrepancia', 'Discrepància')}:</strong>{' '}
+            <span lang="ca">{font.discrepancies.join(' ')}</span>
+          </p>
+        </blockquote>
       )}
       <TaulaDadesPedraSeca
         caption={`${tr('patrimoni.font.titol', 'La font')} · ${font.autoria}`}
@@ -402,6 +407,7 @@ export function Fitxa({
   registreAlergens = null,
   estudi = null,
   fotos = null,
+  carpologia = null,
 }) {
   const { dada } = entrada;
   const arrelRef = useRef(null);
@@ -427,12 +433,6 @@ export function Fitxa({
         <h4 ref={titol} tabIndex={-1} className="sdp-fitxa-didactica__titol">{entrada.nom}</h4>
         <Boto varietat="secundari" mida="p" onClick={onTanca}>{tr('common.tanca', 'Tancar')}</Boto>
       </header>
-
-      <BlocToxicitatBotanica
-        estudi={estudiActiu}
-        esToxica={seguretat.esToxica}
-        llengua={llengua}
-      />
 
       <div className="sdp-llavors-fitxa__pindoles">
         <span className="sdp-llavors-fitxa__pindola">
@@ -473,15 +473,28 @@ export function Fitxa({
         subtitolElement="h5"
       />
 
+      <BlocCarpologicLlavor
+        carpologia={carpologia || entrada?.carpologia34 || dada?.carpologia34 || null}
+        nom={entrada.nom}
+        llengua={llengua}
+        txBib={txBib}
+      />
+
+      <BlocToxicitatBotanica
+        estudi={estudiActiu}
+        esToxica={seguretat.esToxica}
+        llengua={llengua}
+      />
+
       <section className="sdp-fitxa-didactica__bloc" aria-label={txBib.seguretatTitol}>
         <h4>{txBib.seguretatTitol}</h4>
         <div className="sdp-llavors-fitxa__seguretat">
           <div className="sdp-llavors-fitxa__aptitud">
             <Insignia to={seguretat.insigniaTo}>{seguretat.insigniaText}</Insignia>
           </div>
-          <Alerta to={seguretat.esToxica || seguretat.esNoComestible ? 'avis' : 'info'} viva={false}>
+          <blockquote className="sdp-prosa-cita">
             <p>{seguretat.esToxica || seguretat.esNoComestible ? txBib.avisToxicaLlavors : txBib.avisPreventiuLlavors}</p>
-          </Alerta>
+          </blockquote>
           {seguretat.estatAlergens === 'declarat' ? (
             <div className="sdp-llavors-fitxa__alergens">
               {seguretat.alergens.length > 0 ? (
@@ -526,6 +539,7 @@ export default function BancLlavorsSection() {
   const [limit, setLimit] = useState(MIDA);
   const [seleccio, setSeleccio] = useState(null);
   const [tornada, setTornada] = useState(null);
+  const carpologiaSeleccio = useCarpologiaLlavors34(seleccio?.id ?? null);
   const llista = useRef(null);
   useFullDiferit(llista, 'llistes-escalables', cssLlistesEscalables);
   const font = FONTS_BANC_LLAVORS.find((f) => f.id === idFont) ?? FONTS_BANC_LLAVORS[0];
@@ -543,7 +557,9 @@ export default function BancLlavorsSection() {
   return (
     <section aria-label={titol}>
       <h3>{titol}</h3>
-      <Alerta to="info" viva={false}>{tr('patrimoni.llavors.avis', 'No és cap banc d’intercanvi: ací no es reserven ni s’intercanvien llavors, i no hi ha custodis ni lots.')}</Alerta>
+      <blockquote className="sdp-prosa-cita">
+        <p>{tr('patrimoni.llavors.avis', 'No és cap banc d’intercanvi: ací no es reserven ni s’intercanvien llavors, i no hi ha custodis ni lots.')}</p>
+      </blockquote>
       <p>{tr('patrimoni.font.llengua', 'El contingut documental es manté en la llengua de la font: no es traduïx.')}</p>
       <Camp etiqueta={tr('patrimoni.llavors.cataleg', 'Catàleg')}>
         <Selector
@@ -558,7 +574,7 @@ export default function BancLlavorsSection() {
       </Camp>
       <p role="status">{tr('patrimoni.font.resultats', '{n} de {total}', { n: entrades.length, total: totes.length })}</p>
       {seleccio && (
-        <Fitxa key={seleccio.id} entrada={seleccio} totes={totes} onTriaEntrada={setSeleccio} font={font} onTanca={tanca} tr={tr} llengua={language} />
+        <Fitxa key={seleccio.id} entrada={seleccio} totes={totes} onTriaEntrada={setSeleccio} font={font} onTanca={tanca} tr={tr} llengua={language} carpologia={carpologiaSeleccio} />
       )}
       {entrades.length ? (
         <ol lang="ca" ref={llista} className="sdp-llista-escalable">

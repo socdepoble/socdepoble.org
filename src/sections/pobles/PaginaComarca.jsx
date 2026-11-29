@@ -14,12 +14,55 @@ import { useSEO } from '../../hooks/useSEO.js';
 import { UniversalPage } from '../../components/universal/UniversalPage.jsx';
 import { MollaPa } from '../../components/PedraSeca/organismes/navegacio.jsx';
 import { UniversalCard } from '../../components/PedraSeca/organismes/UniversalCard.jsx';
-import { COPYRIGHT_SDP, COPYRIGHT_VIQUIPEDIA, encapcalamentDeTargeta } from '../../components/universal/editorial.js';
+import { COPYRIGHT_SDP, COPYRIGHT_SDP_EDITORIAL, COPYRIGHT_VIQUIPEDIA, encapcalamentDeTargeta } from '../../components/universal/editorial.js';
 import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { rutaTerritorial } from './territoriDelPoble.js';
 import { nomDeLaGent, slugDelPoble } from './nomsDelPoble.js';
 import { resolComarcaPerSlug, RUTA_XARXA_DE_POBLES } from '../../data/taxonomia/taxonomiaGeografica.js';
 import { entradetaDeComarca, textosTaxonomiaV26 } from '../../data/taxonomia/i18nTaxonomiaV26.js';
+import { CATEGORIA_POBLES_CANONICA, pindolaCategoriaSistema } from '../../data/taxonomia/fontUnicaTaxonomia.js';
+import { netejaCreditVisibleCommons, resolDretsElementAmbImatge } from '../../utils/atribucioImatgeSistema.js';
+
+/* v1.2.28 · Llicència verificada a l'API de Commons (29-11-2026): els 5 mapes porten {{Cc-by-sa-2.5|Joan M. Borràs (ebrenc)}}. */
+const DRETS_MAPA_COMARCAL_BORRAS = 'Mapa: Joan M. Borràs (ebrenc) · CC BY-SA 2.5 · Wikimedia Commons';
+
+const MAPES_COMARCALS_COMMONS = Object.freeze({
+  'el-comtat': Object.freeze({
+    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_del_Comtat_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960',
+    fontUrl: 'https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_del_Comtat_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg',
+    autor: 'Joan M. Borràs (ebrenc)',
+    llicencia: 'CC BY-SA 2.5 · Wikimedia Commons',
+    drets: DRETS_MAPA_COMARCAL_BORRAS,
+  }),
+  'l-alacanti': Object.freeze({
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_de_l'Alacant%C3%AD_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960",
+    fontUrl: "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_l'Alacant%C3%AD_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+    autor: 'Joan M. Borràs (ebrenc)',
+    llicencia: 'CC BY-SA 2.5 · Wikimedia Commons',
+    drets: DRETS_MAPA_COMARCAL_BORRAS,
+  }),
+  'l-alcoia': Object.freeze({
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_de_l'Alcoi%C3%A0_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960",
+    fontUrl: "https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_l'Alcoi%C3%A0_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg",
+    autor: 'Joan M. Borràs (ebrenc)',
+    llicencia: 'CC BY-SA 2.5 · Wikimedia Commons',
+    drets: DRETS_MAPA_COMARCAL_BORRAS,
+  }),
+  'la-marina-alta': Object.freeze({
+    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_de_la_Marina_Alta_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960',
+    fontUrl: 'https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_la_Marina_Alta_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg',
+    autor: 'Joan M. Borràs (ebrenc)',
+    llicencia: 'CC BY-SA 2.5 · Wikimedia Commons',
+    drets: DRETS_MAPA_COMARCAL_BORRAS,
+  }),
+  'la-marina-baixa': Object.freeze({
+    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Localitzaci%C3%B3_de_la_Marina_Baixa_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg?width=960',
+    fontUrl: 'https://commons.wikimedia.org/wiki/File:Localitzaci%C3%B3_de_la_Marina_Baixa_respecte_del_Pa%C3%ADs_Valenci%C3%A0.svg',
+    autor: 'Joan M. Borràs (ebrenc)',
+    llicencia: 'CC BY-SA 2.5 · Wikimedia Commons',
+    drets: DRETS_MAPA_COMARCAL_BORRAS,
+  }),
+});
 
 export default function PaginaComarca() {
   const { slug = '' } = useParams();
@@ -47,10 +90,11 @@ export default function PaginaComarca() {
     });
   }, [comarca, feedPosts, events, marketItems]);
 
+  const titolComarca = comarca ? nomDeLaGent(comarca.nom) : tx.taxonomiaV26ComarcaNoTrobada;
   const subtitol = comarca
-    ? tx.taxonomiaV26ComarcaSubtitol
+    ? `${comarca.nom} · ${tx.taxonomiaV26ComarcaSubtitol
       .replace('{demarcacio}', () => comarca.demarcacio?.etiqueta || tx.taxonomiaV26XarxaPobles)
-      .replace('{n}', () => String(comarca.pobles.length))
+      .replace('{n}', () => String(comarca.pobles.length))}`
     : tx.taxonomiaV26ComarcaNoTrobadaSub;
 
   const entradeta = comarca
@@ -58,7 +102,7 @@ export default function PaginaComarca() {
     : tx.taxonomiaV26ComarcaNoTrobadaSub;
 
   useSEO({
-    title: comarca ? `${comarca.nom} · ${tx.taxonomiaV26XarxaPobles}` : tx.taxonomiaV26ComarcaNoTrobada,
+    title: comarca ? `${titolComarca} (${comarca.nom}) · ${tx.taxonomiaV26XarxaPobles}` : tx.taxonomiaV26ComarcaNoTrobada,
     description: entradeta,
     index: Boolean(comarca && comarca.pobles.length > 0)
   });
@@ -70,7 +114,7 @@ export default function PaginaComarca() {
         subtitle={tx.taxonomiaV26ComarcaNoTrobadaSub}
         chrome="system"
         showLogos={true}
-        copyright={COPYRIGHT_SDP}
+        copyright={COPYRIGHT_SDP_EDITORIAL}
       >
         <div className="content-wrapper">
           <Link className="sdp-boto sdp-boto--primari" to={RUTA_XARXA_DE_POBLES}>
@@ -87,57 +131,71 @@ export default function PaginaComarca() {
     { etiqueta: comarca.nom }
   ];
 
-  const labels = [
-    { text: 'Pobles', className: 'sdp-badge-system', href: RUTA_XARXA_DE_POBLES },
+  const pindolesComarca = [
+    pindolaCategoriaSistema(CATEGORIA_POBLES_CANONICA, { idioma: language, href: RUTA_XARXA_DE_POBLES }),
     ...(comarca.demarcacio
       ? [{ text: comarca.demarcacio.etiqueta, className: 'sdp-badge-category', href: rutaTerritorial(comarca.demarcacio.id) }]
       : []),
     { text: comarca.nom, className: 'sdp-badge-tag', href: `/comarca/${encodeURIComponent(comarca.slug)}` }
   ];
   const dataFractal = dataUltimaPublicacio([...publicacionsTerritori, ...comarca.pobles]);
+  const mapaComarcal = Object.hasOwn(MAPES_COMARCALS_COMMONS, comarca.slug)
+    ? MAPES_COMARCALS_COMMONS[comarca.slug]
+    : null;
 
   return (
     <UniversalPage
       chrome="system"
-      title={comarca.nom}
+      title={titolComarca}
       subtitle={subtitol}
       lead={entradeta}
-      labels={labels}
+      heroImage={mapaComarcal?.src}
+      heroAlt={mapaComarcal ? `${comarca.nom} · Mapa comarcal` : undefined}
+      labels={pindolesComarca}
       showLogos={true}
-      copyright={COPYRIGHT_SDP}
+      copyright={mapaComarcal ? mapaComarcal.drets : COPYRIGHT_SDP_EDITORIAL}
       {...dataFractal}
       llenguaDelContingut="ca"
     >
       <div className="content-wrapper">
         <MollaPa className="sdp-molla--panell" passos={passosMolla} />
+        {mapaComarcal ? (
+          <p>
+            <a href={mapaComarcal.fontUrl} target="_blank" rel="noopener noreferrer">
+              {`${comarca.nom} · Mapa: ${mapaComarcal.autor} · ${mapaComarcal.llicencia}`}
+            </a>
+          </p>
+        ) : null}
 
         <section aria-labelledby="comarca-pobles-titol">
           <h3 id="comarca-pobles-titol">{tx.taxonomiaV26ComarcaPoblesTitol}</h3>
           <div className="sdp-card-grid">
             {comarca.pobles.map((poble) => {
               const nomPoble = poble.title || poble.name || poble.id;
+              const nomGent = poble.author || nomDeLaGent(nomPoble);
               const ruta = `/pobles/${encodeURIComponent(poble.id || poble.slug || slugDelPoble(nomPoble))}`;
+              const pindolesFitxaPoble = [
+                pindolaCategoriaSistema(CATEGORIA_POBLES_CANONICA, { idioma: language, href: RUTA_XARXA_DE_POBLES }),
+                { text: comarca.nom, className: 'sdp-badge-tag', href: `/comarca/${encodeURIComponent(comarca.slug)}` }
+              ];
               return (
                 <UniversalCard
                   key={poble.id || nomPoble}
                   headingLevel="h4"
-                  title={nomPoble}
-                  subtitle={poble.author || nomDeLaGent(nomPoble)}
+                  title={nomGent}
+                  subtitle={nomPoble}
                   body={poble.entradilla || poble.subtitle || undefined}
                   imageUrl={poble.image_url || poble.avatar_url || undefined}
                   imageAlt={nomPoble}
                   authorHref={ruta}
                   mainHref={ruta}
-                  labels={[
-                    { text: 'Pobles', className: 'sdp-badge-system', href: RUTA_XARXA_DE_POBLES },
-                    { text: comarca.nom, className: 'sdp-badge-tag', href: `/comarca/${encodeURIComponent(comarca.slug)}` }
-                  ]}
-                  copyright={poble.copyright || COPYRIGHT_VIQUIPEDIA}
+                  labels={pindolesFitxaPoble}
+                  copyright={poble.copyright ? netejaCreditVisibleCommons(poble.copyright) : COPYRIGHT_VIQUIPEDIA}
                   /* LU02 · La capçalera de lectura completa, de la font
                      editorial compartida (encapcalamentDeTargeta, que llig la
                      data amb dataDElement): sense data, el marcador honest. */
                   {...encapcalamentDeTargeta(poble, {
-                    author: poble.author || nomDeLaGent(nomPoble),
+                    author: nomGent,
                     location: nomPoble,
                     idioma: language
                   })}
@@ -165,7 +223,7 @@ export default function PaginaComarca() {
                     imageAlt={item.title || ''}
                     mainHref={ruta}
                     labels={Array.isArray(item.labels) ? item.labels : []}
-                    copyright={item.copyright || COPYRIGHT_SDP}
+                    copyright={resolDretsElementAmbImatge(item, COPYRIGHT_SDP)}
                     {...encapcalamentDeTargeta(item, {
                       author: item.author_name || 'Sóc de Poble',
                       location: item.town_name || item.location || comarca.nom,

@@ -1,5 +1,9 @@
 /** Signatura compartida de les pàgines i targetes del sistema. Mòdul de dades pur per al generador social. */
 export const COPYRIGHT_SDP = 'CC BY-NC-SA 4.0 Sóc de Poble / Fet per la IAIA i Nano Banana';
+/** IDEA-457 (ordre directa del Mestre, 261129) · Pàgines i recursos editorials propis de Sóc de Poble sense il·lustració del Nano Banana. */
+export const COPYRIGHT_SDP_EDITORIAL = 'CC BY-NC-SA 4.0 Sóc de Poble';
+/** IDEA-457 (ordre directa del Mestre, 261129) · Creacions i recreacions generades al servidor local Node 0. */
+export const COPYRIGHT_NODE_ZERO = 'CC0 1.0 Sóc de Poble / Fet pel Node 0';
 /**
  * Onada 5 (ordre del Mestre, 261008) · Copyright d'un poble: l'entradilla i
  * les fotos són de la Viquipèdia i de Wikimedia Commons, amb CC BY-SA. El

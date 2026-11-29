@@ -228,7 +228,7 @@ describe('triar: la URL reflectix l’estat', () => {
 
   test('una carpeta triada al rail és on arriba: replace, sense obrir cap nota', () => {
     munta(DESA);
-    fireEvent.click(within(railCarpetes()).getByRole('button', { name: 'Mur' }));
+    fireEvent.click(within(railCarpetes()).getByRole('button', { name: /^Mur(?:\s|$)/ }));
     expect(consulta().get('carpeta')).toBe('f-mur');
     expect(carpetaActiva()).toEqual([['Mur', 'page']]);
     expect(pindola('Carpetes').getAttribute('aria-label')).toBe('Carpetes: Mur');

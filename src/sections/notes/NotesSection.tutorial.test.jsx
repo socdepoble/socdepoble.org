@@ -136,7 +136,7 @@ test('la Card és la nota tutorial de la llavor: títol i imatge de la mà amb l
 
 test('la Card només és a «Tot»: triar una carpeta no la porta, i tornar a «Tot» sí', () => {
   munta();
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Pobles' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Pobles(?:\s|$)/ }));
   expect(card()).toHaveLength(0);
   expect(detall()).toBe(NOTA_B.id);
   fireEvent.click(screen.getByRole('button', { name: 'Tot' }));
@@ -311,7 +311,7 @@ test('D-4 · en mode «seed», la n1 de veres (editable) és la primera fila de 
   expect(card()[0].dataset.kind).toBe('note');
   expect(titolsDeLaLlista()[0]).toBe('Bloc de notes');
   // A la carpeta «Mur» la n1 no va fixada: per data, la nota més nova davant.
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Mur' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Mur(?:\s|$)/ }));
   const titols = titolsDeLaLlista();
   expect(titols).toContain('Bloc de notes');
   expect(titols.indexOf(NOTA_C.title)).toBeLessThan(titols.indexOf('Bloc de notes'));

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import CatalegWorkspace from '../../components/universal/CatalegWorkspace.jsx';
 import { UniversalPage } from '../../components/universal/UniversalPage';
-import { COPYRIGHT_SDP } from '../../components/universal/editorial.js';
+import { COPYRIGHT_SDP_EDITORIAL } from '../../components/universal/editorial.js';
 import { usePublicadorsRegistrats } from '../../hooks/usePublicadorsRegistrats.js';
 import { useSEO } from '../../hooks/useSEO';
 import { useUIActions } from '../../app/contexts/UIContext';
@@ -15,9 +15,11 @@ import TextSection from '../text/TextSection';
 import FitxaHerbari from './FitxaHerbari.jsx';
 import { useEstudiUniversitariHerbari } from './useEstudiUniversitariHerbari.js';
 import PortadaLlibreColumna2 from './PortadaLlibreColumna2.jsx';
+import { resolPortadaBotanicaColor } from './portadaBotanicaColor.js';
 import { useLaminesBotaniquesNode0 } from './useLaminesBotaniquesNode0.js';
 import { textosHerbari } from './textosHerbari.js';
 import { modelHerbariWorkspace } from './modelHerbariWorkspace.js';
+import { CATEGORIA_CATALEGS_CANONICA, pindolaCategoriaSistema } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 
 function useSearchHerbari() {
   try {
@@ -27,8 +29,12 @@ function useSearchHerbari() {
   }
 }
 
-function PaginaPresentacioHerbari({ item, onClose, children }) {
+function PaginaPresentacioHerbari({ item, language = 'ca', onClose, children }) {
   const { presentacio } = item;
+  const pindolesPresentacio = [
+    pindolaCategoriaSistema(CATEGORIA_CATALEGS_CANONICA, { idioma: language, href: '/categoria/catalegs' }),
+    { text: presentacio.procedencia || 'La Torre de les Maçanes', className: 'sdp-badge-category' }
+  ];
   return (
     <UniversalPage
       chrome="full"
@@ -39,11 +45,8 @@ function PaginaPresentacioHerbari({ item, onClose, children }) {
       showLogos={true}
       topBarData={{ showPin: false }}
       onBack={onClose}
-      copyright={COPYRIGHT_SDP}
-      labels={[
-        { text: 'Catàlegs', className: 'sdp-badge-system', href: '/categoria/catalegs' },
-        { text: presentacio.procedencia || 'La Torre de les Maçanes', className: 'sdp-badge-category' }
-      ]}
+      copyright={presentacio.llicencia || COPYRIGHT_SDP_EDITORIAL}
+      labels={pindolesPresentacio}
     >
       <div className="sdp-cataleg-workspace__fitxa">
         <p lang="ca">{presentacio.lead}</p>
@@ -76,15 +79,25 @@ function VarietatsAlBancDeLlavors({ idFitxa, llengua }) {
   );
 }
 
-/* CL27-3 (v1.2.27) · La fitxa amb el seu estudi universitari i les fotos verificades, quan n'hi ha. */
-function FitxaHerbariAmbEstudi({ especie, textos, llengua }) {
-  const dades = useEstudiUniversitariHerbari(especie?.id);
+function FitxaHerbariAmbEstudi({ especie, textos, llengua, dadesCarregades }) {
+  const dadesHook = useEstudiUniversitariHerbari(dadesCarregades !== undefined ? null : especie?.id);
+  const dades = dadesCarregades !== undefined ? dadesCarregades : dadesHook;
   return <FitxaHerbari especie={especie} textos={textos} llengua={llengua} estudi={dades?.estudi || null} fotos={dades?.fotos || null} />;
 }
 
-function PaginaFitxaHerbari({ item, textos, onClose, children }) {
+const DRETS_TEXT_HERBARI = 'CC BY-NC-SA 4.0 Sóc de Poble · Herbari de La Torre';
+
+function PaginaFitxaHerbari({ item, textos, language, lamina = null, onClose, children }) {
   const { dadesBarra } = usePublicadorsRegistrats({ recursTipus: 'planta', recursId: item.id });
-  const imatgeHero = item.dades?.imatgesDoctorals?.[0]?.src || item.imageUrl || undefined;
+  const dadesEstudi = useEstudiUniversitariHerbari(item.id);
+  const portada = resolPortadaBotanicaColor({
+    fotos: dadesEstudi?.fotos,
+    imatgesDoctorals: item.dades?.imatgesDoctorals,
+    lamina,
+    fallbackUrl: item.imageUrl,
+    dretsText: DRETS_TEXT_HERBARI,
+  });
+  const imatgeHero = portada.src;
   useSEO({
     title: `${item.title} (${item.subtitle}) · ${textos.titol}`,
     description: `${item.title} (${item.subtitle}) · Herbari etnobotànic de La Torre de les Maçanes.`,
@@ -102,8 +115,17 @@ function PaginaFitxaHerbari({ item, textos, onClose, children }) {
       showLogos={true}
       topBarData={{ showPin: false, ...dadesBarra }}
       onBack={onClose}
-      copyright={COPYRIGHT_SDP}
+      copyright={portada.copyright}
     >
+      <section className="sdp-cataleg-workspace__fitxa" aria-label={item.title}>
+        <FitxaHerbariAmbEstudi
+          key={item.id}
+          especie={item.dades}
+          textos={textos}
+          llengua={language}
+          dadesCarregades={dadesEstudi}
+        />
+      </section>
       {children}
     </UniversalPage>
   );
@@ -129,13 +151,7 @@ export default function HerbariWorkspaceSection({
     return Array.isArray(model.llibres) ? resolRutaCataleg(search, model.llibres) : null;
   }, [search, model.llibres]);
 
-  const fitxa = (item) => (item ? (
-    <section className="sdp-cataleg-workspace__fitxa" aria-label={item.title}>
-      <FitxaHerbariAmbEstudi key={item.id} especie={item.dades} textos={textos} llengua={language} />
-    </section>
-  ) : (
-    <p>{textos.documental}</p>
-  ));
+  const textDocumental = () => <p>{textos.documental}</p>;
 
   return (
     <CatalegWorkspace
@@ -177,8 +193,14 @@ export default function HerbariWorkspaceSection({
       renderDetail={({ item, onClose, portadaOberta }) => {
         if (item) {
           return (
-            <PaginaFitxaHerbari key={item.id} item={item} textos={textos} onClose={onClose}>
-              {fitxa(item)}
+            <PaginaFitxaHerbari
+              key={item.id}
+              item={item}
+              textos={textos}
+              language={language}
+              lamina={cataleg?.obteLaminaBotanicaNode0(item.id) || null}
+              onClose={onClose}
+            >
               <VarietatsAlBancDeLlavors idFitxa={item.id} llengua={language} />
               {children}
             </PaginaFitxaHerbari>
@@ -190,16 +212,17 @@ export default function HerbariWorkspaceSection({
             <PaginaPresentacioHerbari
               key={presentacio.id}
               item={{ presentacio }}
+              language={language}
               onClose={onClose}
             >
               {children}
             </PaginaPresentacioHerbari>
           );
         }
-        if (!page) return fitxa(null);
+        if (!page) return textDocumental();
         return (
           <TextSection page={page} pageKey="herbari" accioPrincipal={accioPrincipal}>
-            {fitxa(null)}
+            {textDocumental()}
             {children}
           </TextSection>
         );

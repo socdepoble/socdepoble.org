@@ -67,6 +67,7 @@ import {
   useTaxonomiaPaginaOverlay
 } from '../taxonomia/useTaxonomiaPaginaOverlay.js';
 import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
+import { CATEGORIES_SISTEMA_INICIALS } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
 import { useCoreContent } from '../../app/contexts/CoreContentContext';
 
@@ -324,7 +325,7 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
           <Suspense fallback={null}>
             <ControlEdicioTaxonomia
               idPagina={idPaginaTaxonomia}
-              categoriesSistemaInicials={['Sistema']}
+              categoriesSistemaInicials={CATEGORIES_SISTEMA_INICIALS}
               labelsActuals={labelsTaxonomia}
             />
           </Suspense>

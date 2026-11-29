@@ -35,10 +35,10 @@ test('D01: sense conflicte no hi ha cap pregunta; amb conflicte, la decisió és
    editable: s'obri amb l'editor, com qualsevol nota, i ja no amb el lector
    (ConnexioDetall). Les proves T54 que fixaven «obri el lector i no munta
    l'editor» s'han actualitzat a l'ordre nova. */
-test('D4: una connexió obri l’editor (còpia editable), no el lector', () => {
+test('IDEA-455: una connexió obri el lector (ConnexioDetall), no l’editor', () => {
   render(<NotesDetail activeNote={{ id: 'c', revision: 1, content: 'cos', origen: ORIGEN }} />);
-  expect(screen.getByTestId('editor').textContent).toBe('cos');
-  expect(screen.queryByTestId('lector')).toBeNull();
+  expect(screen.getByTestId('lector').textContent).toBe('Samarreta');
+  expect(screen.queryByTestId('editor')).toBeNull();
 });
 
 test('D4: en remot el resum no porta origen; l’editor espera el cos complet i després obri la connexió', async () => {
@@ -48,8 +48,8 @@ test('D4: en remot el resum no porta origen; l’editor espera el cos complet i 
   expect(screen.queryByTestId('lector')).toBeNull();
   await waitFor(() => expect(m.resolve).toHaveBeenCalled());
   rerender(<NotesDetail activeNote={{ id: 'c', revision: 1, contentLoaded: true, content: 'cos', origen: ORIGEN }} />);
-  expect(screen.getByTestId('editor').textContent).toBe('cos');
-  expect(screen.queryByTestId('lector')).toBeNull();
+  expect(screen.getByTestId('lector').textContent).toBe('Samarreta');
+  expect(screen.queryByTestId('editor')).toBeNull();
 });
 
 /* La connexió també espera el resum pendent: amb l'origen ja al resum (seed,
@@ -63,10 +63,10 @@ test('T54: amb origen però sense el cos complet, «Carregant la nota…» i ni 
   await waitFor(() => expect(m.resolve).toHaveBeenCalled());
 });
 
-test('D4: la decisió D01 també hi és per a una connexió, oberta a l’editor', () => {
+test('IDEA-455: la decisió D01 també es conserva si una connexió porta conflicte pendent', () => {
   const nota = { id: 'c', revision: 3, origen: ORIGEN, draftConflict: { baseRevision: 1, remoteRevision: 3 } };
   render(<NotesDetail activeNote={nota} />);
-  expect(screen.getByTestId('editor')).toBeTruthy();
-  expect(screen.queryByTestId('lector')).toBeNull();
+  expect(screen.getByTestId('lector')).toBeTruthy();
+  expect(screen.queryByTestId('editor')).toBeNull();
   expect(screen.getByRole('button', { name: 'Conservar el meu i sobreescriure', hidden: true })).toBeTruthy();
 });

@@ -10,6 +10,7 @@ import { UniversalWorkspace } from '../../components/universal/workspace/Univers
 import { COPYRIGHT_SDP, dataHoraDeBarra, pindolesUniques } from '../../components/universal/editorial.js';
 import { BarreraDelTrosAccessori, lazyRoute } from '../../apps/plataforma/lazyRoute.js';
 import { projectaOverlayAPaginaDeSistema, useEstatUITaxonomia, usePotEditarTaxonomia, useTaxonomiaPaginaOverlay } from '../taxonomia/useTaxonomiaPaginaOverlay.js';
+import { CATEGORIES_SISTEMA_INICIALS } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
 import { BlocTerritoriTargeta } from '../../components/PedraSeca/organismes/BlocTerritoriTargeta.jsx';
@@ -162,7 +163,7 @@ function CatalogDetail({ item }) {
             <Suspense fallback={null}>
               <ControlEdicioTaxonomia
                 idPagina="page/disseny"
-                categoriesSistemaInicials={['Sistema']}
+                categoriesSistemaInicials={CATEGORIES_SISTEMA_INICIALS}
                 labelsActuals={overlayDisseny ? labelsDisseny : labelsBaseDisseny}
               />
             </Suspense>
@@ -232,41 +233,59 @@ function useLlenguaOpcional() {
   return accions?.language || estat?.language || 'ca';
 }
 
+const ALIES_CATEGORIA_DISSENY = Object.freeze({
+  inventari: Object.freeze({ categoryId: 'fonaments', itemFallback: 'inventari-global' }),
+  emoticones: Object.freeze({ categoryId: 'fonaments', itemFallback: 'emoticones-xl' }),
+});
+
 export default function DesignSection() {
   const t = useTraductorOpcional();
   const [params, setParams] = useSearchParams();
-  const categoryId = params.get('categoria') ?? 'fonaments';
-  const itemId = params.get('item'); // If null, UniversalWorkspace won't auto-select the first item
+  const rawCategoryId = params.get('categoria') ?? 'fonaments';
+  const aliesCat = Object.hasOwn(ALIES_CATEGORIA_DISSENY, rawCategoryId) ? ALIES_CATEGORIA_DISSENY[rawCategoryId] : null;
+  const categoryId = aliesCat ? aliesCat.categoryId : rawCategoryId;
+  const rawItemId = params.get('item');
+  const itemId = rawItemId ?? (aliesCat ? aliesCat.itemFallback : null);
   /* 261001 · La llista i el detall lligen el mateix copy (copyDeLaPortada). */
   const { pageCopy } = useCoreContent();
   const language = useLlenguaOpcional();
   const portada = copyDeLaPortada(pageCopy, language);
-  const categoriesLocalitzades = useMemo(() => {
-    const nomRc = TEXTOS_REGISTRE_CANVIS[normalitzaLlenguaRc(language)].categoriaNom;
-    return CATALOG_CATEGORIES.map((c) => (c.id === 'registre-de-canvis' ? { ...c, label: nomRc } : c));
-  }, [language]);
   const itemsLocalitzats = useMemo(
     () => CATALOG_ITEMS.map((item) => localitzaEspecimenDisseny(item, language)),
     [language]
   );
+  const itemsTotals = useMemo(() => ([
+    {
+      id: '__intro',
+      categoryId: 'fonaments',
+      categoryIds: ['fonaments'],
+      title: portada.title,
+      subtitle: portada.subtitle,
+      image: portada.image
+    },
+    ...itemsLocalitzats
+  ]), [portada, itemsLocalitzats]);
+  const categoriesLocalitzades = useMemo(() => {
+    const nomRc = TEXTOS_REGISTRE_CANVIS[normalitzaLlenguaRc(language)].categoriaNom;
+    const recomptes = new Map();
+    for (const item of itemsTotals) {
+      for (const cid of item.categoryIds || []) {
+        recomptes.set(cid, (recomptes.get(cid) || 0) + 1);
+      }
+    }
+    return CATALOG_CATEGORIES.map((c) => ({
+      ...(c.id === 'registre-de-canvis' ? { ...c, label: nomRc } : c),
+      count: recomptes.get(c.id) || 0,
+    }));
+  }, [language, itemsTotals]);
   const model = useMemo(() => ({
     status: 'ready',
     /* Onada R29 · R29-02-1 · El catàleg és estàtic i complet (CATALOG_ITEMS i la portada): un ?item= que
        no hi és es reconcilia amb la fitxa de reserva de la categoria, no amb un error de càrrega. */
     itemsComplete: true,
     categories: categoriesLocalitzades,
-    items: [
-      {
-        id: '__intro',
-        categoryId: 'fonaments',
-        categoryIds: ['fonaments'],
-        title: portada.title,
-        subtitle: portada.subtitle,
-        image: portada.image
-      },
-      ...itemsLocalitzats
-    ]
-  }), [portada, categoriesLocalitzades, itemsLocalitzats]);
+    items: itemsTotals
+  }), [categoriesLocalitzades, itemsTotals]);
 
   const handleSelectionChange = useCallback((selection, meta) => {
     const currentCategory = params.get('categoria');
@@ -304,6 +323,7 @@ export default function DesignSection() {
         categories: tradueix(t, TEXTOS_ESPAI_DISSENY.categories),
         items: tradueix(t, TEXTOS_ESPAI_DISSENY.items),
         select: tradueix(t, TEXTOS_ESPAI_DISSENY.tria),
+        count: (n) => (n === 1 ? '1 espècimen' : `${n} espècimens`),
       }}
       icons={{ categories: LayoutGrid, items: Component }}
 

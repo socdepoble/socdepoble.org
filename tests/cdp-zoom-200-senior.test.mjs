@@ -22,9 +22,9 @@ test('P-AUT-08 config: les 9 rutes crítiques existixen de veres a App.jsx (cap 
   const { patrons } = rutesDeLApp(appSource);
   const patronsReals = patrons.filter((p) => p !== '/*');
 
-  assert.equal(RUTES_CRITIQUES_ZOOM200.length, 9);
+  assert.equal(RUTES_CRITIQUES_ZOOM200.length, 11);
   assert.ok(!RUTES_CRITIQUES_ZOOM200.includes('/el-meu-poble'), '/el-meu-poble no existix al router');
-  for (const ruta of ['/', '/pobles', '/xat', '/mercat', '/versions', '/mur', '/control', '/legal', '/projecte']) {
+  for (const ruta of ['/', '/pobles', '/xat', '/mercat', '/versions', '/mur', '/control', '/legal', '/projecte', '/disseny', '/page/banc-de-llavors']) {
     assert.ok(RUTES_CRITIQUES_ZOOM200.includes(ruta), `Falta ruta crítica ${ruta}`);
     assert.ok(
       patronsReals.some((p) => casaPatroDeRuta(p, ruta)),
@@ -37,7 +37,12 @@ test('P-AUT-08 config: les 9 rutes crítiques existixen de veres a App.jsx (cap 
     'desktop_200pct_reflow_senior',
     'desktop_1280_root32px_senior',
     'mobile_390_senior_bancal_fosc',
+    'wcag_1410_320px_reflow_senior',
   ]);
+  const perfil320 = PERFILS_ZOOM200.find((p) => p.id === 'wcag_1410_320px_reflow_senior');
+  assert.equal(perfil320?.width, 320);
+  assert.equal(perfil320?.senior, true);
+  assert.equal(perfil320?.bancal, true);
   for (const p of PERFILS_ZOOM200) {
     if (p.senior) {
       assert.equal(p.bancal, true, `${p.id}: DOL-31 exigix bancal=true quan senior=true`);
@@ -124,8 +129,9 @@ test('Craft Anything 200 % zoom amb Chrome real: aprova vista neta i caça overf
   );
   const rOk = await executaAuditoriaZoom200({ distDir: tmpOk, rutes: ['/'] });
   assert.equal(rOk.ok, true, JSON.stringify(rOk.infraccions));
-  assert.equal(rOk.totalComprovacions, 3);
+  assert.equal(rOk.totalComprovacions, 4);
   assert.equal(rOk.resultats.find((r) => r.perfil === 'desktop_1280_root32px_senior').rootFontSizePx, 32);
+  assert.equal(rOk.resultats.find((r) => r.perfil === 'wcag_1410_320px_reflow_senior').viewport[0], 320);
 
   /* Vista defectuosa: main amb overflow-x:hidden però botó desbordat, barra fixed tapant botó al capdamunt, solapament directe i 404 */
   fs.writeFileSync(
@@ -173,4 +179,36 @@ test('IDEA-446 · el text de lectura prerenderitzat sense SPA muntada és una in
   const fila = r.infraccions.filter((x) => x.codi === 'ZOOM200_SPA_NO_MUNTADA');
   assert.equal(fila.length, r.totalComprovacions, JSON.stringify(r.infraccions));
   assert.match(fila[0].detall, /1 cos de lectura al DOM i barra negra absent/);
+});
+
+test('WCAG 1.4.10 320 px: caça un identificador acct:socdepoble@socdepoble.org sense overflow-wrap dins main clipat i aprova amb break-word', async (t) => {
+  if (!trobaBinariChrome()) {
+    t.skip('Chrome no disponible en este entorn');
+    return;
+  }
+  const tmpTrencat = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-320-bad-'));
+  const tmpBo = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-320-ok-'));
+  t.after(() => {
+    fs.rmSync(tmpTrencat, { recursive: true, force: true });
+    fs.rmSync(tmpBo, { recursive: true, force: true });
+  });
+
+  const htmlDe = (reglaCode) => `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>html,body{margin:0;overflow-x:hidden}
+    header.bar-black{height:48px;background:#111;color:#fff;display:flex;align-items:center;padding:0 12px}
+    main{overflow-x:hidden;padding:16px 28px;font-size:18px}
+    code{font-family:monospace;font-size:18px;${reglaCode}}</style></head>
+    <body><header class="bar-black"><span>Sóc de Poble</span></header>
+    <main><section data-testid="croniques-fites-261104"><p>Identitat canònica <strong><code>acct:socdepoble@socdepoble.org</code></strong></p></section></main></body></html>`;
+
+  fs.writeFileSync(path.join(tmpTrencat, 'index.html'), htmlDe('white-space:nowrap;'));
+  const rBad = await executaAuditoriaZoom200({ distDir: tmpTrencat, rutes: ['/'] });
+  const inf320 = rBad.infraccions.filter(
+    (x) => x.perfil === 'wcag_1410_320px_reflow_senior' && x.codi === 'ZOOM200_OVERFLOW_HORIZONTAL'
+  );
+  assert.equal(inf320.length, 1, 'El perfil 320 px ha de caçar l’overflow del <code> llarg');
+
+  fs.writeFileSync(path.join(tmpBo, 'index.html'), htmlDe('overflow-wrap:break-word;'));
+  const rGood = await executaAuditoriaZoom200({ distDir: tmpBo, rutes: ['/'] });
+  assert.equal(rGood.ok, true, JSON.stringify(rGood.infraccions));
 });

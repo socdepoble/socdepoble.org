@@ -62,7 +62,7 @@ const columna = () => screen.getByRole('complementary', { name: 'NOTES' });
 const files = () => [...columna().querySelectorAll('.fitxa-prova')];
 const detall = () => screen.queryByTestId('detall')?.textContent ?? null;
 const notaUrl = () => new URL(screen.getByTestId('url').textContent, 'http://localhost').searchParams.get('nota');
-const carpeta = nom => fireEvent.click(within(screen.getByRole('navigation', { name: 'CARPETES' })).getByRole('button', { name: nom, exact: true }));
+const carpeta = nom => fireEvent.click(within(screen.getByRole('navigation', { name: 'CARPETES' })).getByRole('button', { name: new RegExp(`^${nom}(?:\\s|$)`) }));
 const preparada = () => within(columna()).getByRole('button', { name: 'Nota sense títol', exact: true });
 const perNom = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Ordenar per data o nom' }));

@@ -1,62 +1,49 @@
 /**
- * R22 (Llibre Mestre, «4a Etiqueta Geogràfica Final») · Les etiquetes d'una
- * targeta del Mercat es lligen d'esquerra a dreta: Mercat → categoria curta →
- * subfamília humana → poble, i el poble va SEMPRE l'últim i porta a
- * /pobles/<slug>, no al perfil de qui ven. El text és el nom curt si la fitxa
- * del poble porta etiqueta_curta_poble o, sense, el nom oficial. Hui cap fitxa
- * real no el porta ni el pot posar ningú: «La Torre» només ix de les dades
- * sintètiques d'estes proves.
+ * IDEA-448 (v1.2.29) · Unificació de geoetiquetes a /mercat:
+ *   · Fora pastilla crema de poble al final de `labels`.
+ *   · `props.territori` projecta `Comarca · Poble` per als productes locals
+ *     (`L'Alacantí · La Torre de les Maçanes`) i `Xarxa de Pobles · Poble`
+ *     per als productes institucionals de Sóc de Poble (`Samarreta Sóc de Poble`).
  */
 import { describe, expect, test } from 'vitest';
 import { propsDeTargetaDeProducte } from './targetaDeProducte.js';
 
-const TORRE = { id: 'la-torre-de-les-macanes', title: 'La Torre de les Maçanes', etiqueta_curta_poble: 'La Torre' };
+const TORRE = { id: 'la-torre-de-les-macanes', title: 'La Torre de les Maçanes', comarca: "L'Alacantí" };
 const OLI = {
   id: 'oli-sintetic', type: 'product', title: 'Oli sintètic', category_slug: 'alimentacio', tag: 'oli-verge-extra',
   author_name: 'Venedora sintètica', author_role: 'business', author_entity_id: 'almassera-sintetica',
   poble_id: 'la-torre-de-les-macanes'
 };
+const SAMARRETA = {
+  id: 'samarreta-socdepoble', type: 'product', title: 'Samarreta Sóc de Poble', category_slug: 'roba', tag: 'samarreta',
+  author_name: 'Sóc de Poble', author_entity_id: 'socdepoble', poble_id: 'la-torre-de-les-macanes'
+};
 const textos = (props) => props.labels.map((l) => l.text);
 
-describe('propsDeTargetaDeProducte · la pastilla del poble', () => {
-  test('ordre canònic amb Mur+Mercat, amb el nom curt al final i enllaçat a la pàgina del poble', () => {
+describe('propsDeTargetaDeProducte · IDEA-448 geoetiquetes unificades sense pastilla crema de poble', () => {
+  test('producte local: fora pastilla crema de poble a labels i territori Comarca · Poble', () => {
     const props = propsDeTargetaDeProducte(OLI, undefined, { towns: [TORRE] });
-    expect(textos(props)).toEqual(['Mur', 'Mercat', 'Alimentació', 'Oli Verge Extra', 'La Torre']);
-    expect(props.labels.at(-1)).toEqual({ text: 'La Torre', href: '/pobles/la-torre-de-les-macanes', className: 'sdp-badge-tag sp-card-label--enllac' });
+    expect(textos(props)).toEqual(['Mur', 'Mercat', 'Alimentació', 'Oli Verge Extra']);
+    expect(props.territori.map((e) => [e.text, e.href])).toEqual([
+      ["L'Alacantí", '/comarca/l-alacanti'],
+      ['La Torre de les Maçanes', '/pobles/la-torre-de-les-macanes'],
+    ]);
     expect(props.authorHref).toBeTruthy();
     expect(props.authorHref.startsWith('/pobles')).toBe(false);
   });
 
-  test('sense nom curt (null, buit o només espais), el nom oficial de la fitxa', () => {
-    for (const etiqueta_curta_poble of [null, undefined, '', '   ', 7, 'x'.repeat(61)]) {
-      const props = propsDeTargetaDeProducte(OLI, undefined, { towns: [{ ...TORRE, etiqueta_curta_poble }] });
-      expect(props.labels.at(-1).text).toBe('La Torre de les Maçanes');
-    }
+  test('producte institucional (@Sóc de Poble): territori Xarxa de Pobles · La Torre de les Maçanes', () => {
+    const props = propsDeTargetaDeProducte(SAMARRETA, undefined, { towns: [TORRE] });
+    expect(textos(props)).toEqual(['Mur', 'Mercat', 'Roba', 'Samarreta']);
+    expect(props.territori.map((e) => [e.text, e.href])).toEqual([
+      ['Xarxa de Pobles', '/pobles'],
+      ['La Torre de les Maçanes', '/pobles/la-torre-de-les-macanes'],
+    ]);
   });
 
-  test('també casa pel lloc de qui publica quan no declara poble_id', () => {
-    const props = propsDeTargetaDeProducte({ ...OLI, poble_id: undefined, population: 'La Torre de les Maçanes' }, undefined, { towns: [TORRE] });
-    expect(props.labels.at(-1).href).toBe('/pobles/la-torre-de-les-macanes');
-  });
-
-  test('amb variants, la categoria va després dels dos sistemes i el recompte va just davant del poble', () => {
+  test('amb variants, el recompte tanca labels sense pastilla de poble', () => {
     const variacions = [{ id: 'a' }, { id: 'b' }];
     const props = propsDeTargetaDeProducte({ ...OLI, variations: variacions }, undefined, { towns: [TORRE] });
-    expect(textos(props)).toEqual(['Mur', 'Mercat', 'Alimentació', 'Oli Verge Extra', '2 variants', 'La Torre']);
-    expect(textos(propsDeTargetaDeProducte({ ...OLI, variations: variacions }))).toEqual(['Mur', 'Mercat', 'Alimentació', 'Oli Verge Extra', '2 variants']);
-  });
-
-  test('sense fitxes, sense fitxa que hi case o amb un slug que no és canònic: cap pastilla de poble i les altres intactes', () => {
-    const esperat = ['Mur', 'Mercat', 'Alimentació', 'Oli Verge Extra'];
-    expect(textos(propsDeTargetaDeProducte(OLI))).toEqual(esperat);
-    expect(textos(propsDeTargetaDeProducte(OLI, undefined, { towns: [] }))).toEqual(esperat);
-    expect(textos(propsDeTargetaDeProducte(OLI, undefined, { towns: [{ id: 'penaguila', title: 'Penàguila' }] }))).toEqual(esperat);
-    expect(textos(propsDeTargetaDeProducte(OLI, undefined, { towns: [{ ...TORRE, id: 'La Torre!', title: 'La Torre de les Maçanes' }] }))).toEqual(esperat);
-    expect(textos(propsDeTargetaDeProducte({ ...OLI, poble_id: undefined }, undefined, { towns: [TORRE] }))).toEqual(esperat);
-  });
-
-  test('el text no ve mai del payload de la publicació', () => {
-    const props = propsDeTargetaDeProducte({ ...OLI, town: { slug: 'la-torre-de-les-macanes', name: 'Falsa', etiqueta_curta_poble: 'Falsa' } }, undefined, { towns: [TORRE] });
-    expect(props.labels.at(-1).text).toBe('La Torre');
+    expect(textos(props)).toEqual(['Mur', 'Mercat', 'Alimentació', 'Oli Verge Extra', '2 variants']);
   });
 });

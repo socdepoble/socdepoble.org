@@ -49,6 +49,7 @@ import { BlocModeTraduccio } from '../../components/universal/traduccio/BlocMode
 import { ambModeTraduccio, modeDeLaPublicacio } from '../../components/universal/traduccio/modesTraduccioLocals.js';
 import { useUIStateOpcional } from '../../app/contexts/UIContext.jsx';
 import { categoriesBase, etiquetesBase } from '../../data/personalitzacio.js';
+import { useFontUnicaTaxonomia } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import { useMur } from '../mur/MurContext';
 import { esAppNativa } from '../../config/origenPublic.js';
 import { esPaginaVisible } from '../../config/systemPages.js';
@@ -240,10 +241,24 @@ export default function NotesEditor({ activeNote, onToast = null }) {
   /* P1-20 · D15 (T4a) · El tros de la geo de publishNote (NotesContext) es demana en obrir
      l'editor: en publicar ja hi és i no depén d'una baixada nova. És un import(), no estàtic. */
   useEffect(() => { import('./geoDeLesFotos.js').catch(() => {}); }, []);
-  /* Onada 11 · Les llistes de sèrie, ampliades per la taxonomia del poble si n'hi ha. */
+  /* Onada 11 + IDEA-454 (v1.2.29) · Les llistes de l'editor es connecten a la Font Única Taxonòmica
+     reactiva (categories mare vives, etiquetes del sistema, taxonomia del poble i pròpies de l'usuari),
+     conservant CATEGORIA_GENERAL al capdamunt per a la regla d'orfandat. */
+  const idiomaFontUnica = useLlenguaDeLaInterficie();
   const taxonomia = personalitzacio?.taxonomia?.payload;
-  const CATEGORIES_BASE = categoriesBase(taxonomia);
-  const ETIQUETES_BASE = etiquetesBase(taxonomia);
+  const categoriesPobleBase = useMemo(() => categoriesBase(taxonomia), [taxonomia]);
+  const etiquetesPobleBase = useMemo(() => etiquetesBase(taxonomia), [taxonomia]);
+  const fontUnica = useFontUnicaTaxonomia(scopeKey, {
+    idioma: idiomaFontUnica,
+    categoriesPoble: categoriesPobleBase,
+    etiquetesPoble: etiquetesPobleBase,
+    notes,
+  });
+  const CATEGORIES_BASE = useMemo(
+    () => [...new Set([CATEGORIA_GENERAL, ...fontUnica.totesCategories])],
+    [fontUnica.totesCategories]
+  );
+  const ETIQUETES_BASE = fontUnica.totesEtiquetes;
   const { showToast } = useToast();
   const mur = useMur();
   /* Fase D (261020, tasca 2) · La porta de les normes de convivència abans de

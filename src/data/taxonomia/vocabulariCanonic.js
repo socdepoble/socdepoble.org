@@ -8,9 +8,9 @@ export const CATEGORIES_CANONIQUES_BASE=Object.freeze({
   "tecnologia-lliure": "💻 Tecnologia i Disseny"
 });
 export const NOMS_CATEGORIES_CANONIQUES=Object.freeze(Object.values(CATEGORIES_CANONIQUES_BASE));
-export const ETIQUETES_RETIRADES = Object.freeze(['Esdeveniments','Posant en Valor els Recursos Locals','Reivindicant','Noves Tecnologies','Projecte TIC','Gent de La Torre']);
+export const ETIQUETES_RETIRADES = Object.freeze(['Esdeveniments','Posant en Valor els Recursos Locals','Reivindicant','Noves Tecnologies','Projecte TIC','Gent de La Torre','Ajuntament de La Torre','Ajuntament de la Torre de les Maçanes']);
 export const NOMS_ETIQUETES_CANONIQUES_49 = Object.freeze([
- 'Associacionisme','Activitats','Ajuntament de La Torre','Aplec pel Territori','Arbres Monumentals','Bioconstrucció','Brull Viu','Camí de Santiago','Cims per la llengua',
+ 'Associacionisme','Activitats','Aplec pel Territori','Arbres Monumentals','Bioconstrucció','Brull Viu','Camí de Santiago','Cims per la llengua',
  "Coordinadora d'Estudis Eòlics del Comtat",'Desenvolupament Sostenible','Documentació','El Camí','El Carreró Centre Cultural i Tecnològic',"El Planet Centre Rural d'Experimentació",'El Rentonar','Esports','Rutes','Fadrins','Festes dels Pobles','Font Roja','Fotos','Gent que Fa Música','Gent Sostenible','Incendis','Llibres','Memfotisme','Noticies','Opinió','Patrimoni','Pla Eòlic','Plànols','Pou de neu','Projecte Sóc de Poble','Projectes','Propostes','Radar No','Rentonar Informa','Replantacions','Reunions','Sant Gregori','Serra dels Plans','Trobades','Vídeos',
  'Pedra Seca','Herbari','Llavors','NGI Fediversity','Node 0'
 ]);

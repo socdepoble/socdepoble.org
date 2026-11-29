@@ -1,5 +1,5 @@
 import { webcrypto } from 'node:crypto';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from '../../app/contexts/RouterContext';
 import NaturaPatrimoniWorkspaceSection from './NaturaPatrimoniWorkspaceSection.jsx';
@@ -125,30 +125,15 @@ describe('AH-R17-13 / AH-R17-15 / P0-95 · Workspaces Multi-Llibre Lazy', () => 
     expect(onObrirVarietat).toHaveBeenCalledTimes(1);
   });
 
-  it('Workspace 2 (Biblioteca Agrícola i Banc de Llavors) articula Llavors (128), Calendari Agrícola i Pou de la Neu 3D', async () => {
+  it('Workspace 2 (Banc de Llavors · IDEA-456) pinta les 128 fitxes directament sense banner superior de pestanyes', () => {
     const { container } = render(
       <MemoryRouter rutaInicial="/page/banc-de-llavors">
         <BancLlavorsWorkspaceSection page={{ title: 'Banc de llavors', html: '<p>Cos banc</p>' }} />
       </MemoryRouter>
     );
 
-    // v1.2.22 · R32.42 lot 02 afig la font GVA/IVIA amb tres oliveres (Alfafarenca, Blanqueta i Villalonga): 45 + 65 + 15 + 3 = 128.
+    expect(container.querySelector('.sdp-workspace-llibres__barra')).toBeNull();
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
     expect(container.querySelectorAll('#app-grid-list .sdp-gestor-fitxa')).toHaveLength(128);
-
-    // Passem al Llibre 2: Calendari Agrícola i obrim una varietat cap al Llibre 1
-    fireEvent.click(screen.getByRole('tab', { name: /Calendari Agrícola i Tomaques/i }));
-    const titolCalendari = await screen.findByRole('heading', { level: 3, name: /Calendari agrícola de cultius i tomaques tradicionals/i });
-    expect(titolCalendari).toBeTruthy();
-
-    const primerBotoObrir = screen.getAllByRole('button', { name: 'Obrir fitxa de varietat' })[0];
-    await act(async () => {
-      fireEvent.click(primerBotoObrir);
-    });
-    expect(container.querySelector('.sdp-fitxa-didactica__titol')).toBeTruthy();
-
-    // Passem al Llibre 3: Anatomia Rural · Pou de la Neu 3D
-    fireEvent.click(screen.getByRole('tab', { name: /Anatomia Rural · Pou de la Neu 3D/i }));
-    // El chunk 3D real pot arribar en fred alhora que les altres suites.
-    expect(await screen.findByRole('heading', { level: 3, name: /Pou de neu del Rentonar · Anatomia 3D/i }, { timeout: 5000 })).toBeTruthy();
   });
 });

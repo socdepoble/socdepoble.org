@@ -42,6 +42,7 @@ import { textPlaSenseMarkdown } from '../../config/textPlaSenseMarkdown.js';
 import {
   COPYRIGHT_SDP, COPYRIGHT_VIQUIPEDIA, RUTA_CALENDARI, dataDElement, dataHoraDeBarra, insigniaDeCalendari, rutaCalendariDeLaData
 } from '../../components/universal/editorial.js';
+import { netejaCreditVisibleCommons, resolDretsElementAmbImatge } from '../../utils/atribucioImatgeSistema.js';
 import { acteAEsdeveniment } from '../mur/agendaMur.js';
 import { revisaElement } from '../../data/revisionsEditorials.js';
 import { DEFAULT_AUTHOR, esAvatarSegur, esMarcaDeLEntitat, esRutaDelProjecte } from '../../components/universal/UniversalUtils.js';
@@ -95,6 +96,7 @@ export function trobaElement(section, itemId) {
   const clau = String(itemId);
   const directe = section.items.find((item) => item?.id != null && String(item.id) === clau)
     || section.items.find((item) => item?.slug != null && String(item.slug) === clau)
+    || section.items.find((item) => Array.isArray(item?.alies) && item.alies.some((a) => String(a) === clau))
     || (clau === 'aplec-pel-territori-2023'
       ? section.items.find((item) => String(item?.id) === 'aplec-2023')
       : null);
@@ -304,8 +306,11 @@ function etiquetesDelDetall(section, item, idioma, t) {
    cauria al poble per defecte (clauDelPoble.js · esDeSistema) i la pastilla
    afirmaria un poble que no és el seu. Una pastilla que ja porta al mateix
    poble no es repetix. */
+/* IDEA-448 (v1.2.29) · /mercat ja no pinta la píndola crema de poble a labels:
+   mostra les geoetiquetes unificades (territori) davall, igual que el Mur. */
 function etiquetesAmbElPoble(section, item, idioma, t) {
   const etiquetes = etiquetesDelDetall(section, item, idioma, t);
+  if (section?.listPath === '/mercat') return etiquetes;
   const delPoble = typeof section?.getPoble === 'function' ? etiquetaDelPoble(section.getPoble(item)) : null;
   if (!delPoble) return etiquetes;
   return [...etiquetes.filter((l) => !(l && typeof l === 'object' && l.href === delPoble.href)), delPoble];
@@ -409,7 +414,9 @@ export function paginaDElement(section, item, { idioma = section?.idioma ?? 'ca'
       : etiquetesAmbElPoble(section, item, idioma, t),
     /* T39 · els drets triats a la publicació; el text de sèrie, només si no en porta.
        Onada 5 · El d'un poble és el de la Viquipèdia (CC BY-SA), el de la seua targeta. */
-    copyright: item.copyright || (esPoble ? COPYRIGHT_VIQUIPEDIA : COPYRIGHT_SDP),
+    copyright: esPoble
+      ? (item.copyright ? netejaCreditVisibleCommons(item.copyright) : COPYRIGHT_VIQUIPEDIA)
+      : resolDretsElementAmbImatge(item, COPYRIGHT_SDP),
     authorName,
     authorLocation,
     authorAvatar: imatgePropiaDelDetall(section, authorAvatar),
@@ -478,7 +485,13 @@ function targetaDElement(section, item) {
     subtitol: props.subtitle ? String(props.subtitle) : '',
     entradilla: props.lead ? String(props.lead) : '',
     imatge: resolveAsset(props.heroImage || ''),
-    autor: { nom: props.authorName || DEFAULT_AUTHOR.name, propi, ruta: props.authorHref || (propi ? null : DEFAULT_AUTHOR.href) },
+    autor: {
+      nom: props.authorName || DEFAULT_AUTHOR.name,
+      propi,
+      ruta: props.authorHref || (propi ? null : DEFAULT_AUTHOR.href),
+      avatar: props.authorAvatar !== undefined ? props.authorAvatar : (propi ? null : DEFAULT_AUTHOR.avatarUrl),
+      poble: props.authorLocation || (propi ? '' : DEFAULT_AUTHOR.location)
+    },
     data: dataDeProps(props)
   };
 }
@@ -496,7 +509,13 @@ function targetaDePagina(page, pageKey, t) {
     subtitol: props.subtitle ? String(props.subtitle) : '',
     entradilla: props.lead ? String(props.lead) : '',
     imatge: props.heroImage || '',
-    autor: { nom: DEFAULT_AUTHOR.name, propi: false, ruta: DEFAULT_AUTHOR.href },
+    autor: {
+      nom: DEFAULT_AUTHOR.name,
+      propi: false,
+      ruta: DEFAULT_AUTHOR.href,
+      avatar: DEFAULT_AUTHOR.avatarUrl,
+      poble: DEFAULT_AUTHOR.location
+    },
     data: dataDeProps(props)
   };
 }

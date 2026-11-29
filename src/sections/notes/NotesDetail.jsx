@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import NotesEditor from './NotesEditor.jsx';
+import { ConnexioDetall } from './ConnexioDetall.jsx';
+import { esConnexio } from '../../data/origenNota.js';
 import { useNotesData } from './NotesDataContext.jsx';
 import { useNotes } from './NotesContext.jsx';
 import { useUIStateOpcional } from '../../app/contexts/UIContext';
@@ -91,11 +93,18 @@ export default function NotesDetail({ activeNote }) {
     }
     return <p role="status" className="sdp-paragraf-centrat">{tx.carregant}</p>;
   }
-  /* D4 (excepció del Mestre, 260930; desfà T54) · Una connexió és una còpia
-     editable: s'obri amb l'editor, com qualsevol nota, que ja en porta l'avís
-     d'autoria i «Compartir» (NotesEditor). L'editor va DESPRÉS de resoldre la
-     nota: en remot, el resum del llistat no porta `origen` i només arriba amb
-     el cos complet. */
+  /* IDEA-455 (v1.2.29) · Model «Guardar per llegir (estil Lector / RSS)»:
+     una publicació d'altri guardada des de /connectar s'obri en format lector
+     (ConnexioDetall), conservant la referència a l'original sense forçar ni
+     prometre que editaràs l'obra d'una altra persona. */
+  if (esConnexio(activeNote)) {
+    return (
+      <>
+        <ConnexioDetall nota={activeNote} />
+        <DecisioConflicte note={activeNote} onDescartat={() => setMuntatge(value => value + 1)} tx={tx} />
+      </>
+    );
+  }
   return (
     <>
       <NotesEditor key={muntatge} activeNote={activeNote} />

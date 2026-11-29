@@ -387,7 +387,7 @@ test('R6b · /notes?carpeta=f-mur amb el Mur en error: triar Multimèdia al rail
   Object.assign(dades, { murStatus: 'error', media: [FOTO] });
   munta('/notes?carpeta=f-mur');
   expect(screen.getByRole('alert').textContent).toContain('No s’han pogut carregar les dades.');
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Multimèdia' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Multimèdia(?:\s|$)/ }));
   expect(nota()).toBe(FOTO_ID);
   expect(detall()).toBe(FOTO_ID);
   expect(carpetaUrl()).toBe('f-media');
@@ -479,7 +479,7 @@ const carpetaActiva = () => {
 test('R8.9 · Multimèdia (carregant) triada al rail des d’una nota no peta ni crida resolveNote', () => {
   ambSondaUrl();
   munta('/notes?nota=n1');
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Multimèdia' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: /^Multimèdia(?:\s|$)/ }));
   expect(carpetaActiva()).toBe('Multimèdia');
   expect(dades.resolveNote).not.toHaveBeenCalled();
 });

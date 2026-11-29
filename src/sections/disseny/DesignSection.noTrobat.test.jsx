@@ -28,7 +28,7 @@ vi.mock('./cataleg/detailRegistry', () => ({
 import DesignSection from './DesignSection.jsx';
 import { CATALOG_ITEMS } from './cataleg/manifest';
 
-const ESPECIMEN = CATALOG_ITEMS.find((item) => item.id === 'inventari-global');
+const ESPECIMEN = CATALOG_ITEMS.find((item) => item.categoryIds[0] === 'estructura');
 
 let restaura = () => {};
 function ambAmplada(amplada) {
@@ -75,12 +75,12 @@ const url = () => screen.getByTestId('url').textContent;
 const titol = (c) => within(detall(c)).getByRole('heading', { level: 1 }).textContent;
 
 test('la premissa: l’espècimen de reserva de Recursos (inventari) és al catàleg', () => {
-  expect(ESPECIMEN?.title).toBe('Inventari Global');
+  expect(ESPECIMEN?.title).toBe('Botigues, verificadors i flota');
 });
 
 test.each([1400, 375])('a %i px, ?item= desconegut a Recursos (inventari) porta a la primera fitxa, sense cap alerta', (amplada) => {
   const buida = ambAmplada(amplada);
-  const { container } = munta('/disseny?categoria=inventari&item=no-existix');
+  const { container } = munta('/disseny?categoria=estructura&item=no-existix');
   buida();
   expect(detall(container).querySelector('[role="alert"]')).toBeNull();
   expect(url()).toContain(`item=${ESPECIMEN.id}`);
@@ -100,7 +100,7 @@ test.each([1400, 375])('a %i px, ?item= desconegut a Fonaments porta a la portad
 
 test('la reconciliació és un replace: l’Arrere no torna a l’enllaç trencat', () => {
   const buida = ambAmplada(1400);
-  munta('/disseny?categoria=inventari&item=no-existix');
+  munta('/disseny?categoria=estructura&item=no-existix');
   buida();
   expect(url()).toContain(`item=${ESPECIMEN.id}`);
   fireEvent.click(screen.getByRole('button', { name: 'Arrere de la prova' }));

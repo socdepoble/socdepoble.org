@@ -230,7 +230,10 @@ const CUSTOM = Object.freeze({
 const GENERIC = ABI.filter(name => !Object.hasOwn(CUSTOM, name));
 const READS = ['loadCoreContent', 'loadMur', 'loadMultimedia', 'loadNotes', 'loadNotesPage'];
 const HELPERS = ['destroy', 'freezeImplementation', 'getBackendImplementation',
-  'setBackendImplementation', 'teCapacitat', 'validaBackendImplementation'];
+  'setBackendImplementation', 'teCapacitat', 'validaBackendImplementation',
+  'CONTRACTE_CONNEXIONS_LECTOR_RSS', 'LIMITS_CONNEXIONS_LECTOR_RSS',
+  'creaConnexioLectorRss', 'classificaConnexioLectorRss', 'creaCauConnexionsLectorRss',
+  'desaConnexioLectorRss', 'resolConnexioLectorRss', 'derivaEsborranyPropi'];
 const sha = text => createHash('sha256').update(text).digest('hex');
 const readSource = () => fs.readFileSync(new URL('./backendPort.js', import.meta.url), 'utf8');
 const parseSource = text => parse(text, { sourceType: 'module' }).program.body;
@@ -332,4 +335,16 @@ test('calibraciÃ³ negativa: swap real de dos ordinals del contracte fa fallar lâ
   const mutant = await import('./backendPort.js?c8-order-drift');
   try { await expect(checkForwarding(mutant, ABI[0])).rejects.toThrow('ABI drift'); }
   finally { mutant.destroy(); vi.doUnmock('./contracte.js'); }
+});
+
+test('lector/RSS: el port exposa el motor pur sense inventar una capacitat remota', async () => {
+  const motor = await import('./connexionsLectorRss.js');
+  for (const name of ['creaConnexioLectorRss', 'classificaConnexioLectorRss', 'creaCauConnexionsLectorRss',
+    'desaConnexioLectorRss', 'resolConnexioLectorRss', 'derivaEsborranyPropi']) {
+    expect(port[name]).toBe(motor[name]);
+  }
+  expect(port.CONTRACTE_CONNEXIONS_LECTOR_RSS.editable).toBe(false);
+  expect(port.teCapacitat('connexionsLectorRss')).toBe(false);
+  expect(port.creaCauConnexionsLectorRss('persona-1').connexions).toEqual([]);
+  expect(estatPort.currentImpl).toBeNull();
 });

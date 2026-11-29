@@ -103,7 +103,7 @@ test('MD · /notes a 375 px: primer les CARPETES; carpeta → NOTES → editor; 
   expect(obertes(container)).toEqual(['#app-grid-sidebar']);
   expect(within(columna(container, 'app-grid-sidebar')).getByRole('navigation', { name: 'CARPETES' })).toBeTruthy();
 
-  fireEvent.click(within(columna(container, 'app-grid-sidebar')).getByRole('button', { name: MUR }));
+  fireEvent.click(within(columna(container, 'app-grid-sidebar')).getByRole('button', { name: new RegExp(`^${MUR}(?:\\s|$)`) }));
   expect(panell(container)).toBe('middle');
   expect(obertes(container)).toEqual(['#app-grid-list']);
   buida();
@@ -211,7 +211,7 @@ test('MD · si la persona era a l’editor quan va eixir, l’Arrere hi torna; i
   dades.notes = [BLOC, NOTA];
   const buida = ambAmplada(375);
   const { container } = muntaApp('/notes');
-  fireEvent.click(within(columna(container, 'app-grid-sidebar')).getByRole('button', { name: MUR }));
+  fireEvent.click(within(columna(container, 'app-grid-sidebar')).getByRole('button', { name: new RegExp(`^${MUR}(?:\\s|$)`) }));
   buida();
   fireEvent.click(within(columna(container, 'app-grid-list')).getByRole('button', { name: 'Primera' }));
   buida();

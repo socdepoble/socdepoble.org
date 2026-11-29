@@ -39,7 +39,7 @@ import { Link, useNavigate } from '../../app/contexts/RouterContext';
 import { useCoreContent } from '../../app/contexts/CoreContentContext';
 import { UniversalPage } from '../../components/universal/UniversalPage';
 import { Boto, PillToggle, Taula } from '../../components/PedraSeca/index.js';
-import { COPYRIGHT_SDP, dataHoraDeBarra } from '../../components/universal/editorial.js';
+import { COPYRIGHT_SDP, COPYRIGHT_NODE_ZERO, dataHoraDeBarra } from '../../components/universal/editorial.js';
 import { dataUltimaPublicacio } from '../../components/universal/dataUltimaPublicacio.js';
 import { gestionaTeclaGraella } from '../../components/universal/workspace/navegacioTeclat.js';
 import { resolRecursPropi } from '../../config/assetResolver.js';
@@ -57,7 +57,7 @@ import { AccionsCarpetaLocal } from './AccionsCarpetaLocal.jsx';
 import { DetallArxiuLocal } from './DetallArxiuLocal.jsx';
 import { MissatgeLocal, PanellGestorLocal } from './GestorMultimediaLocal.jsx';
 import { formatKb } from './motorMultimediaLocal.js';
-import { esFotoDePersona } from './origenImatges.js';
+import { dretsDe, esFotoDePersona, origenDe } from './origenImatges.js';
 import { filesDelPanell, formataDataHora, nomDAutoriaDeLaFoto } from './panellDeLaFoto.js';
 import { nomVisibleLocal } from './suportGestorLocal.js';
 import { TEXTOS_ESPAI as E, segonsNombre } from './textosEspaiMultimedia.js';
@@ -296,6 +296,16 @@ export function FitxaWeb({ espai, item }) {
   const titol = textNet(item.title) || textNet(item.tag) || tr(E.senseTitol);
   const src = typeof item.src === 'string' && item.src && !esMitjaOpac(item.src) ? item.src : null;
   const subtitol = textNet(item.tag) || textNet(item.source) || undefined;
+  const autorFoto = nomDAutoriaDeLaFoto(item, { exif });
+  const origenFoto = origenDe(item, cens);
+  const dretsFoto = dretsDe(item, { origen: origenFoto, copyrightExif: exif?.copyright });
+  const copyrightCapcalera = origenFoto === 'ia'
+    ? COPYRIGHT_SDP
+    : origenFoto === 'node0'
+      ? COPYRIGHT_NODE_ZERO
+      : (autorFoto && dretsFoto
+        ? (dretsFoto.includes(autorFoto) ? dretsFoto : `Foto: ${autorFoto} · ${dretsFoto}`)
+        : (dretsFoto || (autorFoto ? `Foto: ${autorFoto}` : undefined)));
   return (
     <UniversalPage
       chrome="context"
@@ -304,6 +314,7 @@ export function FitxaWeb({ espai, item }) {
       labels={[{ text: tr(E.publicada), className: 'sdp-badge-system' }]}
       heroImage={src || undefined}
       heroAlt={titol}
+      copyright={copyrightCapcalera}
       showLogos
       objecte={objecte}
       onConnect={() => navigate(rutaConnectarObjecte(objecte))}

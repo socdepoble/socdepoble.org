@@ -19,6 +19,7 @@ import { sanitizeHtml } from '../../utils/sanitize.js';
 import { extreuEditorial, parseMarkdown, parseMarkdownEnLinia } from './parseMarkdown.js';
 import { textosWikiV26 } from './i18nWikiV26.js';
 import { esUrlSkillSegura } from './useSkillsPubliques.js';
+import { CATEGORIA_SISTEMA_CANONICA, pindolaCategoriaSistema } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 
 /** Retira un bloc frontmatter YAML al principi del fitxer en temps O(n). */
 export function retiraFrontmatterLineal(brut) {
@@ -78,8 +79,8 @@ export default function LectorSkillWiki({ item, idioma = 'ca' }) {
   const urlBaixada = urlSegura ? resolveAsset(urlSegura) : null;
   const esEsborrany = item?.esborrany === true || skill?.esborrany === true;
 
-  const labels = [
-    { text: 'Sistema', className: 'sdp-badge-system' },
+  const pindolesSkill = [
+    pindolaCategoriaSistema(CATEGORIA_SISTEMA_CANONICA, { idioma }),
     { text: tx.wikidepobleSkillsCarpeta, className: 'sdp-badge-category' },
     ...(esEsborrany ? [{ text: tx.wikidepobleEsborranyEtiqueta, className: 'sdp-badge-category' }] : []),
     ...(skill?.tags || []).map((tag) => ({ text: tag, className: 'sdp-badge-tag' }))
@@ -95,7 +96,7 @@ export default function LectorSkillWiki({ item, idioma = 'ca' }) {
       title={editorial.titol || skill?.title || item?.title || nomSkill}
       subtitle={nomSkill}
       lead={entradeta}
-      labels={labels}
+      labels={pindolesSkill}
       showLogos={true}
       copyright={COPYRIGHT_SDP}
       llenguaDelContingut="ca"

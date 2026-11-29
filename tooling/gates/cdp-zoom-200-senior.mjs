@@ -46,6 +46,8 @@ export const RUTES_CRITIQUES_ZOOM200 = Object.freeze([
   '/control',
   '/legal',
   '/projecte',
+  '/disseny',
+  '/page/banc-de-llavors',
 ]);
 
 /* DOL-31 (src/config/theme.js:306): senior === true implica sempre contrast 'bancal'. */
@@ -78,6 +80,16 @@ export const PERFILS_ZOOM200 = Object.freeze([
     senior: true,
     bancal: true,
     dark: true,
+    rootFontSizePx: null,
+  }),
+  Object.freeze({
+    id: 'wcag_1410_320px_reflow_senior',
+    width: 320,
+    height: 568,
+    deviceScaleFactor: 2,
+    senior: true,
+    bancal: true,
+    dark: false,
     rootFontSizePx: null,
   }),
 ]);
@@ -492,21 +504,26 @@ const SCRIPT_AUDITORIA_DOM = `(async () => {
     return false;
   };
 
-  /* 1. Overflow horitzontal: tant a documentElement com dins contenidors principals amb overflow-x: hidden/clip. */
+  /* 1. Overflow horitzontal: tant a documentElement com dins contenidors principals i de bloc amb overflow-x: hidden/clip. */
   let maxOverflowPx = Math.max(0, Math.round(document.documentElement.scrollWidth - vw));
-  const contenidors = Array.from(document.querySelectorAll('main, .app-main, .app-main__content, [role="main"]'));
+  const contenidors = Array.from(
+    document.querySelectorAll('main, .app-main, .app-main__content, [role="main"], .content-wrapper, .sdp-fitxa-didactica, article, section')
+  );
   for (const cont of contenidors) {
-    if (esOcultAriaODecoratiu(cont)) continue;
+    if (esOcultAriaODecoratiu(cont) || enContenidorDesplacableX(cont, document.body)) continue;
     const st = window.getComputedStyle(cont);
     if (st.overflowX === 'auto' || st.overflowX === 'scroll') continue;
+    if (st.textOverflow === 'ellipsis' && st.whiteSpace === 'nowrap') continue;
     const cr = cont.getBoundingClientRect();
     if (cr.width <= 0 || cr.height <= 0) continue;
     const diffCont = Math.round(cont.scrollWidth - cont.clientWidth);
     if (diffCont > 2 && cr.right <= vw + 2) {
-      /* Comprova que el desbordament prové d'un element interactiu o de text real, no d'una ombra decorativa. */
-      const fills = cont.querySelectorAll('h1, h2, h3, p, button, a[href], input, select, textarea, [role="button"]');
+      /* Comprova que el desbordament prové d'un element interactiu o de text real, no d'una ombra decorativa ni d'un ellipsis intencional. */
+      const fills = cont.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, td, dd, code, strong, span, button, a[href], input, select, textarea, [role="button"]');
       for (const fill of fills) {
         if (esOcultAriaODecoratiu(fill) || enContenidorDesplacableX(fill, cont)) continue;
+        const fst = window.getComputedStyle(fill);
+        if (fst.textOverflow === 'ellipsis' && fst.whiteSpace === 'nowrap') continue;
         const fr = fill.getBoundingClientRect();
         if (fr.width < 4 || fr.height < 4) continue;
         const exc = Math.round(fr.right - Math.min(vw, cr.right));

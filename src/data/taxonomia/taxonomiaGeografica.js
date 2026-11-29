@@ -11,8 +11,74 @@
  */
 import { DEMARCACIONS, comarcaDelPoble, provinciaDelPoble, rutaTerritorial } from '../../sections/pobles/territoriDelPoble.js';
 import { slugDelPoble } from '../../sections/pobles/nomsDelPoble.js';
+import { ENTITAT_PILOT_ID, ENTITAT_PILOT_SLUG, ENTITATS_SEED } from '../identitatsSeed.js';
 
 export const RUTA_XARXA_DE_POBLES = '/pobles';
+
+const ALIES_SLUG_POBLE = Object.freeze({
+  muro: 'muro-d-alcoi',
+  'muro-del-comtat': 'muro-d-alcoi',
+});
+
+function canonitzaSlugPoble(slugBrut) {
+  const s = slugDelPoble(slugBrut);
+  if (!s) return null;
+  return Object.hasOwn(ALIES_SLUG_POBLE, s) ? ALIES_SLUG_POBLE[s] : s;
+}
+
+const IDS_ENTITAT_PROJECTE = new Set([
+  ENTITAT_PILOT_ID,
+  ENTITAT_PILOT_SLUG,
+  ...ENTITATS_SEED.filter((e) => e.id === ENTITAT_PILOT_ID).flatMap((e) => e.alies || []),
+].map(String));
+
+const COMARCA_DE_POBLE_CONEGUT = Object.freeze({
+  'la-torre-de-les-macanes': "L'Alacantí",
+  'xixona': "L'Alacantí",
+  'muro-d-alcoi': 'El Comtat',
+  'muro': 'El Comtat',
+  'alcoleja': 'El Comtat',
+  'balones': 'El Comtat',
+  'benillup': 'El Comtat',
+  'benimassot': 'El Comtat',
+  'fageca': 'El Comtat',
+  'famorca': 'El Comtat',
+  'gorga': 'El Comtat',
+  'millena': 'El Comtat',
+  'planes': 'El Comtat',
+  'quatretondeta': 'El Comtat',
+  'tollos': 'El Comtat',
+  'penaguila': "L'Alcoià",
+  'benifallim': "L'Alcoià",
+  'tibi': "L'Alcoià",
+  'sella': 'La Marina Baixa',
+  'orxeta': 'La Marina Baixa',
+  'relleu': 'La Marina Baixa',
+  'callosa-d-en-sarria': 'La Marina Baixa',
+  'castell-de-castells': 'La Marina Alta',
+  'la-vall-d-alcala': 'La Marina Alta',
+  'la-vall-de-gallinera': 'La Marina Alta',
+  'la-vall-d-ebo': 'La Marina Alta',
+  'l-atzubia': 'La Marina Alta',
+  'pego': 'La Marina Alta',
+  'tormos': 'La Marina Alta',
+});
+
+function esProducteMercat(item) {
+  return Boolean(item && (item.type === 'product' || item.type === 'market' || item.section === 'mercat'));
+}
+
+function esProducteDelProjecte(item) {
+  if (!item || typeof item !== 'object') return false;
+  const entitatId = item.author_org_id ?? item.authorOrgId ?? item.author_entity_id ?? null;
+  if (entitatId != null && IDS_ENTITAT_PROJECTE.has(String(entitatId))) return true;
+  if (String(item.id || '') === 'samarreta-socdepoble') return true;
+  if (!entitatId && !item.ownerUserId && !item.owner_user_id && !item.author_user_id && !item.author_id) {
+    const autor = String(item.author_name || item.seller || '').trim();
+    if (autor === 'Sóc de Poble' || autor === '@Sóc de Poble') return true;
+  }
+  return false;
+}
 
 /* IDEA-394 (v1.2.27 · G27-7) · Regla «Xarxa de Pobles» per a pàgines de Sistema i
    Biblioteques multipoble (Xarxa de Pobles + comarques reals contingudes). */
@@ -61,6 +127,7 @@ function trobaPoble(valor, towns = []) {
       || slugDelPoble(t.slug) === clau
       || slugDelPoble(t.title) === clau
       || slugDelPoble(t.name) === clau
+      || (Array.isArray(t.alies) && t.alies.some((a) => slugDelPoble(a) === clau))
     )
   ) || null;
 }
@@ -131,6 +198,39 @@ export function elementsTerritorialsDe(item, towns = [], overlayGeografia = null
   }
 
   if (!item || typeof item !== 'object') return [];
+
+  /* IDEA-448 (v1.2.29) · Geoetiquetes unificades de /mercat:
+     · Producte institucional (@Sóc de Poble, ex. Samarreta): Xarxa de Pobles · La Torre de les Maçanes
+     · Producte local (ex. Oli de La Torre): Comarca · Poble (L'Alacantí · La Torre de les Maçanes) */
+  if (esProducteMercat(item)) {
+    const candidats = [item.poble_id, item.town_name, item.population, item.author_location]
+      .filter((v) => typeof v === 'string' && v.trim());
+    const candidatPrincipal = candidats[0] || (esProducteDelProjecte(item) ? 'la-torre-de-les-macanes' : '');
+    const fitxa = candidatPrincipal ? trobaPoble(candidatPrincipal, towns) : null;
+    const slugPoble = fitxa?.id || fitxa?.slug || canonitzaSlugPoble(candidatPrincipal);
+    const nomPoble = fitxa?.title || fitxa?.name || (
+      slugPoble === 'la-torre-de-les-macanes' ? 'La Torre de les Maçanes'
+        : slugPoble === 'muro-d-alcoi' ? "Muro d'Alcoi"
+          : candidatPrincipal
+    );
+    if (esProducteDelProjecte(item)) {
+      afig('xarxa-de-pobles', 'Xarxa de Pobles', RUTA_XARXA_DE_POBLES, 'xarxa');
+      if (slugPoble && nomPoble) {
+        afig(slugPoble, nomPoble, `/pobles/${encodeURIComponent(slugPoble)}`, 'poble');
+      }
+      return entrades;
+    }
+    if (!slugPoble || !nomPoble) return [];
+    const comarca = fitxa?.comarca
+      || (typeof item.comarca === 'string' && item.comarca.trim() ? item.comarca.trim() : null)
+      || (Object.hasOwn(COMARCA_DE_POBLE_CONEGUT, slugPoble) ? COMARCA_DE_POBLE_CONEGUT[slugPoble] : null);
+    if (comarca) {
+      const hrefComarca = rutaDeComarca(comarca);
+      if (hrefComarca) afig(comarca, comarca, hrefComarca, 'comarca');
+    }
+    afig(slugPoble, nomPoble, `/pobles/${encodeURIComponent(slugPoble)}`, 'poble');
+    return entrades;
+  }
 
   const nomsPobles = [];
   if (Array.isArray(item.pobles_esmentats)) nomsPobles.push(...item.pobles_esmentats);
