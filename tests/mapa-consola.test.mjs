@@ -324,6 +324,7 @@ test('portes 261026: porta-documents i run-portes --diagnostic mesuren conformit
   // R31 incorpora Coherència editorial viva com a pas de lectura real; el
   // denominador del diagnòstic l'ha de comptar sense convertir-lo en N/A.
   // v1.2.23 · L4-09 (ordre del Mestre 261123) · la Porta Duplicats Públics entra a la cadena com a pas de només lectura.
+  // v1.2.29 · CX-1b: IDEA-455 afig un pas readOnly; es fixa també el seu nom en l’ordre exacte.
   // v1.2.23 · L4-01 i L8-07 (Gauntlet R1) · la Porta Maquetació Canònica (IDEA-319) entra a la cadena com a pas de només lectura.
   assert.deepEqual(PASSOS_DIAGNOSTIC.map((pas) => pas.nom), ['Contracte sense dependència IA', 'Contracte de plantilles', 'Autoritat i arrencada', 'Segell de skills',
     'Consola neta (motor; imatges com a dependència explícita)',

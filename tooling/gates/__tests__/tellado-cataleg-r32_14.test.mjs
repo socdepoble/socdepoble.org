@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CATALEG_TELLADO_R3214, catalogaTellado, compleixObligacionsTellado, preparaRevisioTellado } from '../../lib/tellado-cataleg-r32_14.mjs';
+import { CATALEG_TELLADO_R3214, catalogaTellado, compleixObligacionsTellado, preparaRevisioTellado, MAPES_COMARCALS_TELLADO, esRutaMapaComarcalTellado, inspeccionaMapesComarcalsTellado } from '../../lib/tellado-cataleg-r32_14.mjs';
 import { avaluaPerimetreTellado, netejaComentarisLineal } from '../porta-perimetre-tellado.mjs';
 import { analitzaVigilant } from '../tractor-vigilant.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -13,7 +14,7 @@ const net = (text, s) => netejaComentarisLineal(text, path.extname(s.fontRevisad
 const observacio = s => ({ tipus: s.tipus, regla: s.regla, linia: s.linia, fitxer: 'src/qualsevol_nom.js' });
 
 // v1.2.26 · G26-3 · La 40 cataloga el Lector diferit de skills (LectorSkillWiki.jsx): 38 → 39.
-test('R32.14 · catàleg exacte de 40 signatures (35 de R32.14, la 37 de la v1.2.23, L2-01, la 38 de la v1.2.24, la 39 del joc R32.86 i la 40 del Lector de skills G26-3 i la 41 del JSON de Llavors INT-3; la 32 es va retirar amb F4D/P08-04), IDs únics, límits i cap certificació de destí', () => {
+test('R32.14 · catàleg exacte de 41 signatures (35 de R32.14, la 37 de la v1.2.23, L2-01, la 38 de la v1.2.24, la 39 del joc R32.86 i la 40 del Lector de skills G26-3 i la 41 del JSON de Llavors INT-3 i la 42 carpològica CX-1b; la 32 es va retirar amb F4D/P08-04), IDs únics, límits i cap certificació de destí', () => {
   assert.equal(CATALEG_TELLADO_R3214.length, 41);
   assert.equal(new Set(CATALEG_TELLADO_R3214.map(s=>s.id)).size, 41);
   assert.ok(CATALEG_TELLADO_R3214.every(s=>s.certificaDesti===false && s.limit.length>50));
@@ -47,7 +48,7 @@ test('R32.14 · nom, línia, nom de variable i fragments de guarda no són una e
 });
 
 // v1.2.26 · G26-3 · El Lector de skills afig un desconegut viu (39) que la 40 cataloga amb límit; cap pendent.
-test('R32.14 · repo: 40 catalogades, 0 pendents i 0 infraccions; els 35 desconeguts originals vius, la lectura de la foto d’identitat (v1.2.23), la Caixa d’Estat dels Canals (v1.2.24), la importació del joc (R32.86), el Lector de skills (G26-3), el JSON de Llavors (INT-3) i el veredicte es conserven', () => {
+test('R32.14 · repo: 41 catalogades, 0 pendents i 0 infraccions; els 35 desconeguts originals vius, la lectura de la foto d’identitat (v1.2.23), la Caixa d’Estat dels Canals (v1.2.24), la importació del joc (R32.86), el Lector de skills (G26-3), el JSON de Llavors (INT-3) i el veredicte es conserven', () => {
   const r=avaluaPerimetreTellado(ROOT);
   assert.equal(r.totalInfraccions,0);
   assert.equal(r.totalDesconeguts,41);
@@ -142,4 +143,80 @@ test('v1.2.27 · INT-3 · la 41 fixa el JSON públic de Llavors, la base captura
   assert.equal(s.certificaDesti, false);
   assert.match(s.limit, /redireccions per defecte/);
   assert.match(s.limit, /no resol la URL ni certifica el destí/);
+});
+
+
+// CX-1b: el catàleg fixa el comportament actual, sense certificar cap destí dinàmic.
+test('CX-1b · la 42 exigix ruta carpològica literal, omit, contracte34/128 i cau immutable amb generació', () => {
+  const s = CATALEG_TELLADO_R3214.find(x => x.id === 'TELLADO-R3214-42');
+  assert.equal(s.fontRevisada, 'src/sections/patrimoni/useCarpologiaLlavors34.js');
+  assert.equal(s.linia, 98);
+  assert.equal(s.regla, 'window.fetch');
+  for (const obligacio of [
+    "const url = resolveAsset('/data/llavorsUniversitari/carpologia34.json');",
+    "if (!documentCarpologia34Valid(doc)) throw new Error('carpologia-invalida');",
+    'const congelat = congelaProfund(doc);',
+    'if (generacioCau === genCaptura)',
+    "doc.schema_version !== 'carpologia_llavors_34_v1229'",
+    'doc.total_especies !== 34',
+    'doc.total_entrades !== 128',
+  ]) assert.ok(s.requisits.includes(obligacio), obligacio);
+  assert.equal(s.certificaDesti, false);
+  assert.match(s.limit, /redireccions per defecte/);
+});
+
+test('CX-1b · cinc rutes exactes de mapa; query, fragment, traversal, sufix i sisena ruta no són excepcions', t => {
+  const rutes = MAPES_COMARCALS_TELLADO.map(s => s.ruta);
+  assert.deepEqual(rutes, ['el-comtat', 'l-alacanti', 'l-alcoia', 'la-marina-alta', 'la-marina-baixa'].map(n => `/assets/uploads/patrimoni/comarques/${n}.svg`));
+  for (const ruta of rutes) assert.equal(esRutaMapaComarcalTellado(ruta), true);
+  const hostils = [rutes[0] + '?dest=extern', rutes[0] + '#fragment', rutes[0] + '.js',
+    '/assets/uploads/patrimoni/comarques/../fora.svg', '/assets/uploads/patrimoni/comarques/%2e%2e/fora.svg',
+    '/assets/uploads/patrimoni/comarques/sisena.svg', 'https://extern.example' + rutes[0]];
+  for (const ruta of hostils) assert.equal(esRutaMapaComarcalTellado(ruta), false);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-tellado-map-routes-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'src'));
+  const calls = values => values.map(url => `fetch(${JSON.stringify(url)});`).join('\n');
+  fs.writeFileSync(path.join(root, 'src/maps.js'), calls(rutes));
+  assert.equal(avaluaPerimetreTellado(root).totalDesconeguts, 0);
+  fs.writeFileSync(path.join(root, 'src/maps.js'), calls([...rutes, ...hostils]));
+  const resultat = avaluaPerimetreTellado(root);
+  assert.equal(resultat.totalDesconeguts, hostils.length);
+  assert.equal(resultat.catalegDinamic.pendents, hostils.length);
+});
+
+test('CX-1b · absència pendent, bytes només amb SHA acreditat i recurs alterat falla tancat', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-tellado-map-bytes-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const buit = inspeccionaMapesComarcalsTellado(root);
+  assert.deepEqual([buit.previstos, buit.acreditats, buit.pendents, buit.errors.length], [5, 0, 5, 0]);
+  assert.equal(buit.certificaMigracioConsumidors, false);
+  const aprovats = MAPES_COMARCALS_TELLADO.map((mapa, index) => {
+    const bytes = Buffer.from(`<svg data-fixture="${index}"/>`);
+    const file = path.join(root, 'public', mapa.ruta.slice(1));
+    fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, bytes);
+    return { ...mapa, sha256: createHash('sha256').update(bytes).digest('hex') };
+  });
+  assert.equal(inspeccionaMapesComarcalsTellado(root).errors.length, 5, 'un fitxer sense empremta revisada no és verd');
+  const bo = inspeccionaMapesComarcalsTellado(root, aprovats);
+  assert.deepEqual([bo.acreditats, bo.pendents, bo.errors.length], [5, 0, 0]);
+  assert.ok(bo.recursos.every(r => r.certificaDesti === false));
+  fs.appendFileSync(path.join(root, 'public', aprovats[0].ruta.slice(1)), 'mutat');
+  const mal = inspeccionaMapesComarcalsTellado(root, aprovats);
+  assert.equal(mal.errors.length, 1); assert.match(mal.errors[0].motiu, /sha256-diferent/);
+  assert.ok(avaluaPerimetreTellado(root).infraccions.some(r => r.regla === 'TELLADO-MAP-01'));
+  fs.unlinkSync(path.join(root, 'public', aprovats[1].ruta.slice(1)));
+  const absent = inspeccionaMapesComarcalsTellado(root, aprovats);
+  assert.equal(absent.errors.length, 2, 'un recurs ja acreditat absent revoca la mesura');
+});
+
+test('CX-1b · un directori de mapes enllaçat no es travessa ni acredita recursos externs', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-tellado-map-link-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const parent = path.join(root, 'public/assets/uploads/patrimoni');
+  fs.mkdirSync(parent, { recursive: true });
+  fs.symlinkSync(os.tmpdir(), path.join(parent, 'comarques'));
+  const r = inspeccionaMapesComarcalsTellado(root);
+  assert.equal(r.errors.length, 5); assert.equal(r.acreditats, 0);
+  assert.ok(r.errors.every(e => e.motiu === 'enllac-simbolic-no-permes'));
 });

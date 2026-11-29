@@ -4,7 +4,9 @@ import { construeixBrainTaxonomia, idEtiquetaBrain, PROPOSTES_MESTRE_BRAIN, proj
 test('els gèneres editorials són formats i les sis propostes no alteren el cens canònic', () => {
   const model = construeixBrainTaxonomia();
   for (const etiqueta of ['Opinió', 'Noticies', 'Propostes']) expect(model.nodes.find((node) => node.id === idEtiquetaBrain(etiqueta)).faceta).toBe('format');
+  // CX-1b: sis mares + 48 etiquetes; cap node de l’entitat fictícia retirada.
   expect(model.nodes).toHaveLength(54);
+  expect(model.nodes.some((node) => node.label === 'Ajuntament de La Torre')).toBe(false);
   expect(model.nodes.some((node) => node.label === '🏛️ Govern i Poble')).toBe(false);
   expect(PROPOSTES_MESTRE_BRAIN).toEqual(['⚖️ Defensa del Territori', '🌾 Terra i Rebost', '🏛️ Govern i Poble', '🌿 Natura i Patrimoni', '🎭 Cultura i Festa', '🤝 Comunitat i Cures']);
 });

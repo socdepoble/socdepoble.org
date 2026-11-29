@@ -343,3 +343,54 @@ test('lector/RSS: el motor pur viu fora de backendPort (+0 B al nucli WP) i no i
   expect(motor.creaCauConnexionsLectorRss('persona-1').connexions).toEqual([]);
   expect(estatPort.currentImpl).toBeNull();
 });
+
+// CX-1a · El lector local pertany a la ruta diferida del Bloc, no al port.
+// El límit és la clausura estàtica: també detecta un import de side effects
+// o un barrel intermedi que no ampliara els exports públics del port.
+function clausuraEstaticaSenseLector(entry, read = url => fs.readFileSync(url, 'utf8')) {
+  const seen = new Set();
+  const pending = [entry];
+  const localRoot = new URL('../', import.meta.url);
+  while (pending.length) {
+    const url = pending.pop();
+    if (seen.has(url.href)) continue;
+    seen.add(url.href);
+    if (!/\.[cm]?jsx?$/u.test(url.pathname)) continue;
+    const body = parse(read(url), { sourceType: 'module', plugins: ['jsx'] }).program.body;
+    for (const node of body) {
+      if (!['ImportDeclaration', 'ExportNamedDeclaration', 'ExportAllDeclaration'].includes(node.type) || !node.source) continue;
+      const specifier = node.source.value;
+      if (/connexionsLectorRss|repositoriConnexionsLectorRss/iu.test(specifier))
+        throw new Error(`RSS dins de l’arrencada estàtica: ${url.pathname} → ${specifier}`);
+      if (!specifier.startsWith('.') && !specifier.startsWith('@/')) continue;
+      const resolved = specifier.startsWith('@/') ? new URL(specifier.slice(2), localRoot) : new URL(specifier, url);
+      const candidates = /\.[a-z0-9]+$/iu.test(resolved.pathname) ? [resolved]
+        : [resolved, new URL(`${resolved.href}.js`), new URL(`${resolved.href}.jsx`), new URL(`${resolved.href}/index.js`)];
+      const target = candidates.find(candidate => {
+        try { read(candidate); return true; } catch (error) { if (error.code === 'ENOENT' || error.code === 'EISDIR') return false; throw error; }
+      });
+      if (!target) throw new Error(`Import estàtic local sense resoldre: ${specifier}`);
+      pending.push(target);
+    }
+  }
+  return seen;
+}
+
+test('CX-1a · RSS no forma part de la clausura estàtica ni del contracte del port', () => {
+  expect(clausuraEstaticaSenseLector(new URL('./backendPort.js', import.meta.url)).size).toBeGreaterThan(1);
+  for (const name of [...Object.keys(port), ...contract.CONTRACTE_BACKEND])
+    expect(name).not.toMatch(/ConnexioLectorRss|ConnexionsLectorRss|CauConnexionsLectorRss|derivaEsborranyPropi/iu);
+});
+
+test('CX-1a · calibració negativa: reexport, side effect i barrel transitiu tornen a fallar; lazy continua separat', () => {
+  const root = new URL('file:///cx1a/port.js');
+  const check = files => clausuraEstaticaSenseLector(root, url => {
+    if (!Object.hasOwn(files, url.pathname)) throw Object.assign(new Error('Absent'), { code: 'ENOENT' });
+    return files[url.pathname];
+  });
+  for (const code of ["export * from './connexionsLectorRss.js';", "import './connexionsLectorRss.js';"])
+    expect(() => check({ '/cx1a/port.js': code })).toThrow('RSS dins de l’arrencada estàtica');
+  expect(() => check({ '/cx1a/port.js': "export * from './barrel.js';", '/cx1a/barrel.js': "import './connexionsLectorRss.js';" }))
+    .toThrow('RSS dins de l’arrencada estàtica');
+  expect(() => check({ '/cx1a/port.js': "export const carrega = () => import('./connexionsLectorRss.js');" })).not.toThrow();
+});

@@ -53,7 +53,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { arrelSegura, esMain } from '../lib/arrel.mjs';
-import { preparaRevisioTellado, catalogaTellado, resumCatalegTellado } from '../lib/tellado-cataleg-r32_14.mjs';
+import { preparaRevisioTellado, catalogaTellado, resumCatalegTellado, PREFIX_MAPES_COMARCALS_TELLADO, esRutaMapaComarcalTellado, inspeccionaMapesComarcalsTellado } from '../lib/tellado-cataleg-r32_14.mjs';
 
 export const VERSIO_PORTA_TELLADO = '1.5.0';
 export const MAX_BYTES_FITXER_ESCANEIG = 8 * 1024 * 1024;
@@ -1295,6 +1295,9 @@ function classificaDesti(text, idxParen) {
   if (f < n && text[f] !== ',' && text[f] !== ')') return dinamic();
   const valor = descodificaEscapamentsJs(text.slice(j + 1, k));
   const c = classificaUrlDesti(valor);
+  if (valor.startsWith(PREFIX_MAPES_COMARCALS_TELLADO) && !esRutaMapaComarcalTellado(valor)) {
+    return { tipus: 'DESTI_XARXA_DINAMIC', motiu: 'Ruta de mapa comarcal fora dels cinc literals inventariats; cap excepció de directori.' };
+  }
   if (c.tipus === 'relatiu' || c.tipus === 'local') return null; // mateix origen, data: o blob:, coberts
   if (c.tipus === 'extern') return { tipus: 'DESTI_XARXA_EXTERN', origen: c.origen, motiu: `Destí literal extern no certificat: ${c.origen}` };
   return { tipus: 'DESTI_XARXA_DINAMIC', motiu: c.tipus === 'invalid' ? `Destí literal que no es pot resoldre: ${valor.slice(0, 40)}` : `Esquema no cobert: ${valor.slice(0, 40)}` };
@@ -1925,6 +1928,8 @@ export function avaluaPerimetreTellado(arrel = arrelSegura(), opcions = {}) {
     }
   }
 
+  const mapesComarcals = inspeccionaMapesComarcalsTellado(arrelAbs);
+  for (const error of mapesComarcals.errors) registra('TELLADO-MAP-01', `public${error.ruta}`, 1, `Recurs de mapa comarcal no acreditat: ${error.motiu}`);
   revisaFirebaseHeaders(arrelAbs, registra);
   revisaFaviconSeoGoogle(arrelAbs, registra);
 
@@ -2011,7 +2016,7 @@ export function avaluaPerimetreTellado(arrel = arrelSegura(), opcions = {}) {
     cobertura: 'signatures-estatiques-acotades',
     abast: {
       certificaZeroExfiltracio: false,
-      signatures: ['TELLADO-EXF-01..04', 'TELLADO-HDR-00..04', 'TELLADO-WP-01..03', 'VIG-07..10', 'TELLADO-LIMIT-01/02'],
+      signatures: ['TELLADO-EXF-01..04', 'TELLADO-HDR-00..04', 'TELLADO-WP-01..03', 'VIG-07..10', 'TELLADO-LIMIT-01/02', 'TELLADO-MAP-01'],
       embornalsXarxa: [...EMBORNALS_XARXA.map((e) => e.nom), "createElement('script')"],
       noCobreix: [
         'XMLHttpRequest, window.open, formularis, <img>/<a> generats i URL construïdes fora dels embornals llistats',
@@ -2034,6 +2039,7 @@ export function avaluaPerimetreTellado(arrel = arrelSegura(), opcions = {}) {
     desconegutsTruncats: totalDesconeguts > desconeguts.length,
     desconeguts,
     destinsXarxa,
+    mapesComarcals,
     catalegDinamic: resumCatalegTellado(revisionsDinamiques, totalDesconeguts, totalDesconeguts > desconeguts.length),
   };
 }

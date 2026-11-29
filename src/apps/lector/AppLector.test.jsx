@@ -47,7 +47,9 @@ const idDeLaUrl = () => new URLSearchParams(window.location.search).get('article
 /* Una fila de l'arbre pel seu nom, i el que s'hi veu: el nom i la xifra del recompte. */
 const filaDeLArbre = (nom) => within(document.querySelector('#app-grid-sidebar nav.sdp-workspace-column__body'))
   .getByRole('button', { name: new RegExp(`^${nom}(?: \\d+ sense llegir)?$`) });
-const recompteDe = (nom) => filaDeLArbre(nom).querySelector('.sdp-insignia [aria-hidden="true"]')?.textContent ?? null;
+/* v1.2.29 · IDEA-459 (Sprint 7) · La xifra és al germà `.sdp-workspace-folder-count` de la fila, fora del botó. */
+const recompteDe = (nom) => filaDeLArbre(nom).closest('.sdp-workspace-folder-row')
+  ?.querySelector(':scope > .sdp-workspace-folder-count > .sdp-insignia')?.textContent ?? null;
 /* El detall és la Pàgina Universal: l'H1 (dins del detall) i l'article de la pàgina (el cos). */
 async function titolDelLector(titol) {
   const h1 = await screen.findByRole('heading', { level: 1, name: titol });

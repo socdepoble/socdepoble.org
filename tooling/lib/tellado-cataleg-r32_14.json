@@ -1,6 +1,6 @@
 {
   "esquema": "sdp.tellado.cataleg-dinamic.v1",
-  "base": "898fb36ad + R32.13 adaptat S2 · v1.2.24 F5A: 13 represes revisades, la 32 retirada (F4D/P08-04: fitxerDeDataUrl ja no fa fetch(dataUrl), descodifica el base64 sense xarxa) i la 38 nova (QuadreEstatCanalsVersions) · v1.2.26 R2-8: 07, 08 i 09 represes (auth.js, #9 P2 sense canvi de xarxa) i la 40 nova (LectorSkillWiki, G26-3) · v1.2.27 INT-3: la 41 nova documenta el carregador JSON públic de Llavors; 40 signatures totals, destinacions runtime encara desconegudes",
+  "base": "898fb36ad + R32.13 adaptat S2 · v1.2.24 F5A: 13 represes revisades, la 32 retirada (F4D/P08-04: fitxerDeDataUrl ja no fa fetch(dataUrl), descodifica el base64 sense xarxa) i la 38 nova (QuadreEstatCanalsVersions) · v1.2.26 R2-8: 07, 08 i 09 represes (auth.js, #9 P2 sense canvi de xarxa) i la 40 nova (LectorSkillWiki, G26-3) · v1.2.27 INT-3: la 41 nova documenta el carregador JSON públic de Llavors; 40 signatures totals, destinacions runtime encara desconegudes · v1.2.29 CX-1b: signatura42 carpològica i represa40; 41 observacions, rutes de mapes previstes sense recursos acreditats",
   "signatures": [
     {
       "id": "TELLADO-R3214-01",
@@ -752,7 +752,7 @@
       ],
       "limit": "Lectura GET, a demanda, del Markdown públic /md/skills/<nom>.md del contracte C26-4: esUrlSkillSegura (useSkillsPubliques.js) només admet un camí relatiu /md/skills/[a-z0-9._-]+.md sense '..', barres inverses ni espais, i resolveAsset el penja de la base del paquet (la de l'amfitrió en WordPress; la política de mitjans externs només toca assets/). Sense galetes ni credencials (credentials 'omit'), sense redirecció (redirect 'error'), sense cos i amb Accept com a única capçalera; la resposta es llig com a text i passa per sanitizeHtml abans d'entrar a l'arbre. No hi ha sostre de bytes ni temps límit propi (només l'abort en desmuntar). Esta regla no executa esUrlSkillSegura ni resolveAsset i no certifica el destí.",
       "certificaDesti": false,
-      "revisio": "v1.2.26 · G26-3 (Claude, corrector R2-8 de la segona ronda del Lot C1-3) · Signatura nova: el Lector diferit de skills de la Wiki de Poble (D4 Opció B, Gemini G26-3), carregat amb lazyRoute des de WikiDePobleSection (fora del nucli WP), baixa el fitxer que tria la persona. Revisada al codi: camí acotat a /md/skills/ i revalidat al Lector, cap capçalera d'autenticació, cap dada privada ni cos de petició, cap xarxa fora de la base del paquet; R2-8 hi afig credentials 'omit' i redirect 'error' (firebase.json i vercel.json no redirigixen /md/). Obligacions cobertes a WikiDePobleV1226.test.jsx (opcions de la crida i cap petició per a una URL fora de /md/skills/). Re-ancorada a v1.2.29 (IDEA-455): únic canvi d'importació de pindolaCategoriaSistema des de fontUnicaTaxonomia.js; l'embornal i totes les obligacions de seguretat es conserven intactes."
+      "revisio": "v1.2.26 · G26-3 (Claude, corrector R2-8 de la segona ronda del Lot C1-3) · Signatura nova: el Lector diferit de skills de la Wiki de Poble (D4 Opció B, Gemini G26-3), carregat amb lazyRoute des de WikiDePobleSection (fora del nucli WP), baixa el fitxer que tria la persona. Revisada al codi: camí acotat a /md/skills/ i revalidat al Lector, cap capçalera d'autenticació, cap dada privada ni cos de petició, cap xarxa fora de la base del paquet; R2-8 hi afig credentials 'omit' i redirect 'error' (firebase.json i vercel.json no redirigixen /md/). Obligacions cobertes a WikiDePobleV1226.test.jsx (opcions de la crida i cap petició per a una URL fora de /md/skills/). · CX-1b 29-11-2026: font íntegra revisada de nou; canvi editorial de taxonomia/píndoles, mateixa guarda de ruta i crida de xarxa amb omit/error; empremta i línia represes sense alterar obligacions."
     },
     {
       "id": "TELLADO-R3214-41",
@@ -783,7 +783,7 @@
     },
     {
       "id": "TELLADO-R3214-42",
-      "categoria": "lectura-json-public-paquet-cami-acotat",
+      "categoria": "lectura-json-public-paquet-carpologia",
       "fontRevisada": "src/sections/patrimoni/useCarpologiaLlavors34.js",
       "sha256": "061b4217bd92a2b787ad422d5225129559821a04b3979af216e1b362611dfba5",
       "linia": 98,
@@ -792,15 +792,48 @@
       "embornal": "const promesa = globalThis.fetch(url, { credentials: 'omit' })",
       "requisits": [
         "import { resolveAsset } from '../../config/assetResolver.js';",
-        "if (typeof idVarietat !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(idVarietat)) {",
+        "if (typeof globalThis.fetch !== 'function') return Promise.resolve(null);",
         "const url = resolveAsset('/data/llavorsUniversitari/carpologia34.json');",
-        "credentials: 'omit'",
         "if (!documentCarpologia34Valid(doc)) throw new Error('carpologia-invalida');",
-        "const congelat = congelaProfund(doc);"
+        "const congelat = congelaProfund(doc);",
+        "if (generacioCau === genCaptura)",
+        "if (!doc || !Object.hasOwn(doc.entrades, idVarietat)) return null;",
+        "return Object.hasOwn(doc.especies, codi) ? doc.especies[codi] : null;",
+        "doc.schema_version !== 'carpologia_llavors_34_v1229'",
+        "doc.total_especies !== 34",
+        "doc.total_entrades !== 128",
+        "if (typeof idVarietat !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(idVarietat))"
       ],
-      "limit": "Lectura GET, a demanda, sense cos ni capçalera d’autenticació i amb credentials 'omit', del catàleg públic /data/llavorsUniversitari/carpologia34.json. L’id de varietat queda acotat a [a-z0-9-], i documentCarpologia34Valid comprova les 34 espècies, 128 varietats, URLs HTTPS de Wikimedia Commons/Creative Commons i congelació profunda sense prototip. resolveAsset conserva la base configurable de l’amfitrió i el fetch seguix redireccions per defecte sense timeout propi: esta regla no resol la URL ni certifica el destí.",
+      "limit": "Lectura GET implícita, sense cos ni capçalera d’autenticació i amb credentials 'omit', del JSON públic /data/llavorsUniversitari/carpologia34.json del paquet. La font valida l’esquema 34 espècies/128 varietats, la pertinença i els camps carpològics abans de retornar una còpia congelada. resolveAsset conserva la base configurable de l’amfitrió: esta revisió no resol la URL ni certifica el destí. El fetch seguix redireccions per defecte, no té sostre de bytes, timeout ni abort propi. Les URL de fotos Commons contingudes al JSON són dades i este catàleg no certifica les peticions d’imatges que puga fer el consumidor ni la seua revisió humana.",
       "certificaDesti": false,
-      "revisio": "v1.2.29 · Sprint 6 (IDEA-418 Fase 2) · Signatura nova per al carregador diferit carpològic de les 34 espècies del Banc de Llavors (+0 B al nucli WP). Revisió completa dels bytes del SHA indicat: camí públic constant sota resolveAsset, credentials 'omit', validació estructural estricta i congelaProfund."
+      "revisio": "v1.2.29 CX-1b 29-11-2026: revisió íntegra GPT-6 del hook carpològic; alta explícita del nou sink amb obligacions i empremta. Cap canvi al total de desconeguts ni cap autorització de destí runtime."
+    }
+  ],
+  "mapesComarcalsPrevistos": [
+    {
+      "ruta": "/assets/uploads/patrimoni/comarques/el-comtat.svg",
+      "sha256": null,
+      "estat": "previst-sense-recurs-acreditat"
+    },
+    {
+      "ruta": "/assets/uploads/patrimoni/comarques/l-alacanti.svg",
+      "sha256": null,
+      "estat": "previst-sense-recurs-acreditat"
+    },
+    {
+      "ruta": "/assets/uploads/patrimoni/comarques/l-alcoia.svg",
+      "sha256": null,
+      "estat": "previst-sense-recurs-acreditat"
+    },
+    {
+      "ruta": "/assets/uploads/patrimoni/comarques/la-marina-alta.svg",
+      "sha256": null,
+      "estat": "previst-sense-recurs-acreditat"
+    },
+    {
+      "ruta": "/assets/uploads/patrimoni/comarques/la-marina-baixa.svg",
+      "sha256": null,
+      "estat": "previst-sense-recurs-acreditat"
     }
   ]
 }

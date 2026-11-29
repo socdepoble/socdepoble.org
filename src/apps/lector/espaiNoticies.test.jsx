@@ -56,9 +56,12 @@ const desat = (idb) => idb.files(NOM_BASE, STORE)[0];
 const arbre = () => within(document.getElementById('app-grid-sidebar').querySelector('nav.sdp-workspace-column__body'));
 /* Una fila de l'arbre pel seu nom (el nom accessible suma el recompte: «Hui 6 sense llegir»). */
 const filaDeLArbre = (nom) => arbre().getByRole('button', { name: new RegExp(`^${nom}(?: \\d+ sense llegir)?$`) });
-/* El que es veu d'una fila: el nom i, si n'hi ha, la xifra de la Insignia. */
+/* El que es veu d'una fila: el nom i, si n'hi ha, la xifra de la Insignia.
+   v1.2.29 · IDEA-459 (Sprint 7, ordre del Mestre 261129_1648) · El recompte ja no viu dins del botó: és el germà
+   `.sdp-workspace-folder-count` de la fila (aria-hidden), a ras de la vora dreta; el botó en porta el text accessible. */
+const insigniaDe = (fila) => fila.closest('.sdp-workspace-folder-row')?.querySelector(':scope > .sdp-workspace-folder-count > .sdp-insignia') ?? null;
 const vistaDe = (fila) => {
-  const xifra = fila.querySelector('.sdp-insignia [aria-hidden="true"]');
+  const xifra = insigniaDe(fila);
   return [fila.querySelector('.sdp-workspace-nav-item__label').textContent, xifra ? xifra.textContent : null];
 };
 /* Les files de la llista: la fitxa per defecte de l'espai (DefaultItemCard). */
@@ -137,8 +140,9 @@ describe('en ample: l’arbre, la llista i la lectura de costat', () => {
     expect(arrels.map(vistaDe)).toEqual([
       ['Hui', '6'], ['Per a després', null], ['Ajuntament i serveis', '7'], ['Cultura i festes', '3'], ['Camp i temps', '3'], ['Esports', '3']
     ]);
-    expect(hui.querySelector('.sdp-insignia').className).toBe('sdp-insignia sdp-insignia--neutre');
-    expect(hui.querySelector('.sdp-insignia .sdp-sr-only').textContent).toBe('6 sense llegir');
+    expect(insigniaDe(hui).className).toBe('sdp-insignia sdp-insignia--neutre');
+    expect(hui.querySelector('.sdp-sr-only').textContent).toBe('6 sense llegir');
+    expect(insigniaDe(hui).closest('[aria-hidden="true"]')).not.toBeNull();
     expect(filaDeLArbre('Ajuntament i serveis').getAttribute('aria-expanded')).toBe('false');
     /* Les fonts, dins de la seua categoria: en desplegar-la, amb el seu recompte. */
     fireEvent.click(arbre().getByRole('button', { name: 'Desplegar Ajuntament i serveis' }));
@@ -159,14 +163,16 @@ describe('en ample: l’arbre, la llista i la lectura de costat', () => {
 
   /* La regla de modules.css que porta la Insignia del recompte a l'extrem de la fila. jsdom no
      aplica el full: es llig el text, dins de la capa de components del bloc de l'espai, i es
-     comprova que el seu selector casa amb la insígnia de l'arbre i amb cap altra de la pantalla. */
+     comprova que el seu selector casa amb la insígnia de l'arbre i amb cap altra de la pantalla.
+     v1.2.29 · IDEA-459 · La insígnia viu dins de `.sdp-workspace-folder-count`, l'últim germà de la fila (flex: none,
+     a ras de la dreta): ella només no s'encongix. */
   test('la insígnia del recompte va a l’extrem de la fila i no s’encongix (modules.css)', async () => {
-    const SELECTOR = '.sdp-workspace-nav-item > .sdp-insignia';
+    const SELECTOR = '.sdp-workspace-folder-count > .sdp-insignia';
     const modules = readFileSync(path.join(process.cwd(), 'src/css/modules.css'), 'utf8');
     const capa = modules.slice(modules.indexOf('@layer components {'), modules.indexOf('@layer legacy {'));
     const regla = capa.match(new RegExp(`\\n${SELECTOR.replace(/[.>]/g, (c) => `\\${c}`)} \\{([^}]*)\\}`));
     expect(regla, 'la regla és a la primera capa de components').not.toBeNull();
-    expect(regla[1].replace(/\s+/g, ' ').trim()).toBe('margin-inline-start: auto; flex: none;');
+    expect(regla[1].replace(/\s+/g, ' ').trim()).toBe('flex: none;');
     munta('/app/lector/noticies/hui');
     await screen.findByRole('region', { name: 'Hui' });
     const insignies = [...document.querySelectorAll('.sdp-insignia')];
