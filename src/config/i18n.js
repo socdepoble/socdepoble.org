@@ -119,8 +119,12 @@ export function llenguaDelDispositiu(etiquetes) {
      import() es resol en microtasques, abans del primer pintat.
    · Mentre un diccionari no hi és, el text és el valencià sencer: cap cadena
      buida, cap clau crua.
-   · Límit mesurat (Chromium, VisorDePublicacio.jsx): un import() fallit queda
-     fallit fins que es recarrega la pàgina; tornar a triar no el reintenta. */
+   · Sonda R7 (Chromium 158): el mapa de mòduls de Chromium 158 no fixa una
+     fallada de transport d'import() (a diferència de la mesura antiga en
+     Chromium 151 / modulepreload de VisorDePublicacio.jsx); ací
+     `enVol.delete(codi)` l'oblida i una crida nova a `carrega(codi)` torna a
+     demanar `import()` a la xarxa (sense reintent automàtic en segon pla per
+     evitar bucles). */
 const CARREGADORS = Object.freeze({
   es: () => import('./idiomes/es.js'),
   en: () => import('./idiomes/en.js'),

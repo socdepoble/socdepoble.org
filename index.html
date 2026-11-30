@@ -16,9 +16,11 @@
     <!-- CSP estricte: Sense unsafe-inline en scripts. Connect-src acotat. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https:; script-src 'self'; worker-src 'self' blob:; connect-src 'self' data: https: wss: ws://localhost:* http://localhost:* http://127.0.0.1:*; img-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:* sdp-media:; media-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:*; font-src 'self' https: data:; frame-src 'self' https:; object-src 'none'; base-uri 'self';">
     <!-- v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · Títol i descripció base canònics, els de
-         CAP_SOCIAL_BASE (src/config/imatgeSocialBase.js) i del manifest de la PWA: la portada
-         (/ i /xat sense fil) es presenta amb el nom sencer i una descripció que la deslliga de
-         les botigues alienes amb el mateix nom. imatgeSocial.test.js en fixa la igualtat. -->
+         CAP_SOCIAL_BASE (src/config/imatgeSocialBase.js) i del manifest de la PWA, amb una
+         descripció que deslliga la portada (/ i /xat sense fil, amb la consulta buida o només utm_*) de les botigues
+         alienes amb el mateix nom. El títol base només el porta este HTML inicial: en muntar,
+         la vista del Xat el reemplaça per «Xat | Sóc de Poble» (decisió pendent del Mestre).
+         imatgeSocial.test.js en fixa la igualtat. -->
     <meta name="description" content="Sóc de Poble - Portal de pobles connectats. Xarxa lliure per compartir informació, experiències i idees pel desenvolupament sostenible rural." />
     <!-- Noto Sans de casa (261004): cap servidor de fonts de tercers. El preload avança el woff2 llatí
          i, des de P1-67 (261028), el variable amb l'eix wdth de les barres semi-condensades. -->

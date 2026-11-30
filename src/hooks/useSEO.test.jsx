@@ -360,6 +360,34 @@ test('IDEA-466 · el canonical de la portada seguix l’origen públic (sense el
   expect(document.querySelector('link[rel="canonical"]').href).toBe(`${origenPublic()}/`);
   expect(valor('og:url')).toBe(`${origenPublic()}/`);
 });
+/* v1.2.29 · Revisió hostil d'a9facdbef (P2) · La portada és /xat sense fil i SENSE consulta. /xat?amb=<uuid> (indexCerca.js
+   i Conversa.jsx el publiquen en pàgines públiques), ?comunitat=, ?sobre=, ?obri= i ?vista= obrin una vista del Xat:
+   tornen a eixir amb noindex, nofollow, sense canonical ni og:url i amb la descripció de la vista, com abans
+   d'IDEA-466. Només els paràmetres de campanya (utm_*) no la canvien. Per a la mateixa adreça, routeAllowsIndex i
+   esPortadaDelXat diuen el mateix que el <head> que pinta useSEO. */
+const UUID_DE_PROVA = '11111111-2222-3333-4444-555555555555';
+test('IDEA-466 · /xat amb consulta no és la portada: noindex, nofollow i sense canonical; utm_* la conserva', () => {
+  vi.stubEnv('VITE_CANONICAL_URL', ORIGEN_SOCIAL_PER_DEFECTE);
+  render(<MemoryRouter rutaInicial="/xat"><PortadaDelXat /></MemoryRouter>);
+  for (const adreca of [`/xat?amb=${UUID_DE_PROVA}`, '/xat?comunitat=c1', `/xat/?amb=${UUID_DE_PROVA}`, '/xat?sobre=pagina:projecte',
+    '/xat?obri=no-llegits', '/xat?vista=multimedia', '/xat?comunitat=c1&vista=comunitats', '/xat?utm_source=butlleti&amb=1', '/xat?amb']) {
+    act(() => navigate(adreca));
+    expect([adreca, valor('robots')]).toEqual([adreca, 'noindex, nofollow']);
+    expect(document.querySelector('link[rel="canonical"]'), adreca).toBeNull();
+    expect(valor('og:url'), adreca).toBeNull();
+    expect(valor('description'), adreca).toBe('Parla amb el teu poble');
+    expect([adreca, esPortadaDelXat(adreca), routeAllowsIndex(adreca)]).toEqual([adreca, false, false]);
+  }
+  for (const adreca of ['/xat', '/xat/', '/xat?utm_source=butlleti&utm_medium=correu&utm_campaign=tardor']) {
+    act(() => navigate(adreca));
+    expect([adreca, valor('robots')]).toEqual([adreca, null]);
+    expect(document.querySelectorAll('link[rel="canonical"]'), adreca).toHaveLength(1);
+    expect(document.querySelector('link[rel="canonical"]').href, adreca).toBe('https://socdepoble.org/');
+    expect(valor('og:url'), adreca).toBe('https://socdepoble.org/');
+    expect(valor('description'), adreca).toBe(CAP_SOCIAL_BASE.description);
+    expect([adreca, esPortadaDelXat(adreca), routeAllowsIndex(adreca)]).toEqual([adreca, true, true]);
+  }
+});
 
 /* Bloc 3.5.5 (Gauntlet 261016) · La targeta d'un enllaç compartit en una app de
    missatgeria. Les apps de missatgeria i les xarxes no executen JavaScript:

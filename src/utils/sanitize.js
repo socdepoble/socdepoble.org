@@ -19,23 +19,45 @@ let enllacosEditorials = false;
 let enllacosPatrocinats = false;
 
 const textNet = (v) => (typeof v === 'string' ? v.trim() : '');
-const origenActual = (reserva = 'http://localhost') => (typeof window !== 'undefined' ? window.location.origin : reserva);
+const origenActual = (reserva = 'http://localhost') => (
+  typeof window !== 'undefined'
+  && typeof window.location?.origin === 'string'
+  && window.location.origin
+  && window.location.origin !== 'null'
+    ? window.location.origin
+    : reserva
+);
 const esHttp = (u) => u.protocol === 'https:' || u.protocol === 'http:';
-const esMateixOrigen = (u) => typeof window !== 'undefined' && u.origin === window.location.origin;
+const esMateixOrigen = (u) => (
+  typeof window !== 'undefined'
+  && Boolean(window.location?.origin)
+  && window.location.origin !== 'null'
+  && u.origin === window.location.origin
+);
 
 const HOSTS_AVATAR_OAUTH = Object.freeze(['platform-lookaside.fbsbx.com', 'graph.facebook.com', 'avatars.githubusercontent.com']);
 const DOMINIS_AVATAR_OAUTH = Object.freeze(['googleusercontent.com', 'ggpht.com', 'gravatar.com']);
 const ORIGENS_OAUTH = Object.freeze(['https://lh3.googleusercontent.com', ...HOSTS_AVATAR_OAUTH.map((h) => `https://${h}`)]);
+const MAXIM_ORIGENS_PROPIS = 64;
 const origensPropis = [];
 
 export function permetOrigenMitjans(url) {
-  if (!url) return;
+  const net = textNet(url);
+  if (!net) return;
   try {
-    const origen = new URL(url).origin;
-    if (!origensPropis.includes(origen) && !ORIGENS_OAUTH.includes(origen)) origensPropis.push(origen);
+    const u = new URL(net);
+    if (!esHttp(u)) return;
+    const origen = u.origin;
+    if (origensPropis.includes(origen) || ORIGENS_OAUTH.includes(origen)) return;
+    if (origensPropis.length >= MAXIM_ORIGENS_PROPIS) return;
+    origensPropis.push(origen);
   } catch (err) {
     void err;
   }
+}
+
+export function _reiniciaOrigensPropisPerAProves() {
+  origensPropis.length = 0;
 }
 
 const MARCA_TAULA = (() => {
@@ -168,8 +190,8 @@ export function netejaText(valor, maxim = 4000) {
 }
 
 function admetFont(url, admetOrigen) {
-  if (!url) return false;
-  const net = String(url).trim();
+  const net = textNet(url);
+  if (!net) return false;
   if (/^data:image\/(png|jpeg|jpg|webp|gif|avif);/i.test(net) || /^sdp-media:\/\/(mitjans_privats|mitjans)\//i.test(net)) return true;
   try {
     const u = new URL(net, origenActual());
@@ -195,7 +217,7 @@ export function esFontImatgePropia(url) {
 }
 
 export function fontImatgePropia(url) {
-  return esFontImatgePropia(url) ? url : null;
+  return esFontImatgePropia(url) ? url.trim() : null;
 }
 
 export function esAvatarDeProveidorOAuth(url) {

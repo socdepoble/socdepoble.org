@@ -70,13 +70,16 @@ function regexAcotada(font) {
   if (typeof font !== 'string' || font.length > 512 || !font.startsWith('^') || !font.endsWith('$')) throw new Error('Regex de cache no acotada/ancorada');
   // Accept a deliberately small, linear subset of RE2. Unknown grammar fails
   // closed, never passes an attacker-controlled regex to the JS backtracker.
-  let classe = false, escapada = false, oberts = 0, illimitats = 0, opcionals = 0, grups = 0;
+  let classe = false, iniciClasse = -1, escapada = false, oberts = 0, illimitats = 0, opcionals = 0, grups = 0;
   for (let i = 0; i < font.length; i++) {
     const c = font[i];
     if (escapada) { if (/[1-9pPkK]/.test(c)) throw new Error('Regex de cache no suportada'); escapada = false; continue; }
     if (c === '\\') { escapada = true; continue; }
-    if (c === '[') { if (classe) throw new Error('Classe regex invàlida'); classe = true; continue; }
-    if (c === ']' && classe) { classe = false; continue; }
+    if (c === '[') { if (classe) throw new Error('Classe regex invàlida'); classe = true; iniciClasse = i; continue; }
+    if (c === ']' && classe) {
+      if (i === iniciClasse + 1 || (i === iniciClasse + 2 && font[iniciClasse + 1] === '^')) throw new Error('Classe regex buida');
+      classe = false; iniciClasse = -1; continue;
+    }
     if (classe) continue;
     if (c === '(') { if (++oberts > 1 || ++grups > 1 || font[i + 1] === '?') throw new Error('Grup regex no suportat'); }
     if (c === ')') {
@@ -113,6 +116,91 @@ function cacheImmutable(nom, regles) {
   const edats = directives.filter(s => s.startsWith('max-age='));
   return directives.includes('immutable') && !directives.some(s => ['no-cache', 'no-store', 'private'].includes(s))
     && edats.length === 1 && /^max-age=[0-9]{1,10}$/.test(edats[0]) && Number(edats[0].slice(8)) >= 31_536_000;
+}
+function cacheNoCache(nom, regles) {
+  let valor = '';
+  for (const regla of regles) if (regla.coincideix(nom)) valor = regla.valor;
+  const directives = valor.toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+  return directives.includes('no-cache') && !directives.includes('immutable')
+    && !directives.some(s => s.startsWith('max-age=') && (!/^max-age=[0-9]{1,10}$/.test(s) || Number(s.slice(8)) > 0));
+}
+function regexVercelAcotada(font) {
+  if (typeof font !== 'string' || !font.startsWith('/') || font.length > 512 || /[\p{Cc}\p{Cf}\p{Cs}]/u.test(font)) {
+    throw new Error('Source de Vercel no acotada');
+  }
+  let out = '^', classe = false, iniciClasse = -1, escapada = false, oberts = 0, illimitats = 0, opcionals = 0, rangs = 0;
+  const tipusGrup = [];
+  for (let i = 0; i < font.length; i++) {
+    const c = font[i];
+    if (escapada) {
+      if (/[1-9pPkK]/.test(c)) throw new Error('Escape regex de Vercel no suportat');
+      out += '\\' + c; escapada = false; continue;
+    }
+    if (c === '\\') {
+      if (oberts === 0) throw new Error('Escape fora de grup a Vercel');
+      escapada = true; continue;
+    }
+    if (oberts === 0) {
+      if (c === ':') return null;
+      if ('[]*+?{}|^$'.includes(c)) throw new Error('Metacaràcter fora de grup a Vercel');
+      if (c === '(') {
+        if (font[i + 1] === '?') throw new Error('Vercel prohibix (? al nivell superior');
+        oberts = 1; tipusGrup.push('captura'); out += '(';
+      } else if (c === ')') throw new Error('Parèntesis desbalancejats a Vercel');
+      else if (c === '.') out += '\\.';
+      else out += c;
+      continue;
+    }
+    if (c === '[') { if (classe) throw new Error('Classe regex invàlida a Vercel'); classe = true; iniciClasse = i; out += '['; continue; }
+    if (c === ']' && classe) {
+      if (i === iniciClasse + 1 || (i === iniciClasse + 2 && font[iniciClasse + 1] === '^')) return null;
+      classe = false; iniciClasse = -1; out += ']'; continue;
+    }
+    if (classe) { out += c; continue; }
+    if (c === '(') {
+      if (oberts >= 2) throw new Error('Profunditat regex excessiva a Vercel');
+      if (font.slice(i, i + 3) === '(?:') { oberts++; tipusGrup.push('nocap'); out += '(?:'; i += 2; continue; }
+      if (font.slice(i, i + 3) === '(?!') { oberts++; tipusGrup.push('negla'); out += '(?!'; i += 2; continue; }
+      throw new Error('Subgrup regex de Vercel no suportat');
+    }
+    if (c === ')') {
+      tipusGrup.pop(); oberts--;
+      if ('*+{?'.includes(font[i + 1] || '\0')) throw new Error('Grup regex quantificat a Vercel');
+      out += ')'; continue;
+    }
+    const enLookahead = tipusGrup.includes('negla');
+    if (c === '?' && (++opcionals > 2 || enLookahead)) throw new Error('Regex de Vercel amb opcionals excessius');
+    if ((c === '*' || c === '+') && (++illimitats > 1 || enLookahead)) throw new Error('Regex de Vercel amb quantificadors oberts múltiples');
+    if (c === '{') {
+      const fi = font.indexOf('}', i + 1), valor = fi < 0 ? '' : font.slice(i + 1, fi);
+      const m = /^([0-9]{1,3})(?:,([0-9]{1,3}))?$/.exec(valor);
+      if (!m) throw new Error('Quantificador regex no acotat a Vercel');
+      const mn = Number(m[1]), mx = m[2] === undefined ? mn : Number(m[2]);
+      if (enLookahead && (mn !== mx || mx < 1 || mx > 16)) throw new Error('Quantificador dins de lookahead a Vercel');
+      if (mx < mn || mx > 128 || (mx > mn && ++rangs > 1)) throw new Error('Rang quantificador excessiu a Vercel');
+      out += `{${valor}}`; i = fi; continue;
+    }
+    out += c;
+  }
+  if (classe || oberts !== 0 || escapada) throw new Error('Regex de Vercel incompleta');
+  return new RegExp(out + '$');
+}
+function reglesCacheVercel(vercel) {
+  if (!vercel || typeof vercel !== 'object' || Array.isArray(vercel)) throw new Error('Configuració Vercel invàlida');
+  if (vercel.headers !== undefined && !Array.isArray(vercel.headers)) throw new Error('Headers de Vercel no són una llista');
+  return (vercel.headers || []).flatMap(regla => {
+    if (!regla || typeof regla !== 'object' || typeof regla.source !== 'string' || !Array.isArray(regla.headers)) {
+      throw new Error('Regla de headers de Vercel invàlida');
+    }
+    const valors = regla.headers.filter(h => typeof h?.key === 'string' && h.key.toLowerCase() === 'cache-control');
+    if (!valors.length) return [];
+    if (valors.length !== 1 || typeof valors[0].value !== 'string' || valors[0].value.length > 1024 || /[\r\n]/.test(valors[0].value)) {
+      throw new Error('Cache-Control de Vercel ambigu/invàlid');
+    }
+    const re = regexVercelAcotada(regla.source);
+    if (!re) throw new Error('Source de Vercel rebutjada (paràmetre :param o classe buida)');
+    return [{ coincideix: nom => re.test(nom), valor: valors[0].value }];
+  });
 }
 
 /** Extract static string literals while skipping comments. Template literals
@@ -199,10 +287,41 @@ export function inspeccionaEgress(arrel, { requireBuild = false } = {}) {
         if (!font && ignorat(nom, ignore)) { exclosos++; continue; }
         fitxers++; bytes += stat.size;
         if (VIDEO.test(nom) && stat.size > MAX_VIDEO_BYTES) afegix(cami, 'Vídeo superior a 15 MB dins de Hosting/font pública');
-        if (cache && assetAmbHash(entrada.name) && !assetPublicEstatic(nom, path.join(base, entrada.name), stat)) { assetsHash++; if (!cacheImmutable('/' + nom, cache)) afegix(cami, 'Asset amb hash sense Cache-Control immutable >= 1 any'); }
+        if (cache && assetAmbHash(entrada.name) && !assetPublicEstatic(nom, path.join(base, entrada.name), stat)) {
+          assetsHash++;
+          if (!cacheImmutable('/' + nom, cache)) afegix(cami, 'Asset amb hash sense Cache-Control immutable >= 1 any');
+          if (cacheVercel && !cacheImmutable('/' + nom, cacheVercel)) afegix(`vercel.json#${cami}`, 'Asset amb hash sense Cache-Control immutable >= 1 any a Vercel');
+        }
       }
     }
   }
+  let cacheVercel = null;
+  try {
+    const estatVercel = comprovaAncestres(root, 'vercel.json');
+    if (estatVercel) {
+      const vercel = JSON.parse(llig(root, 'vercel.json'));
+      cacheVercel = reglesCacheVercel(vercel);
+      if (!cacheImmutable('/assets/prova-AbCd1234.js', cacheVercel)
+        || !cacheImmutable('/assets/picture-CoTRNpyq.webp', cacheVercel)
+        || !cacheImmutable('/assets/motor-CoTRNpyq.wasm', cacheVercel)) {
+        afegix('vercel.json#headers', 'Falta política immutable per a assets Vite Base64URL amb hash');
+      }
+      if (!cacheImmutable('/assets/foto-0123456789abcdef.webp', cacheVercel)) afegix('vercel.json#headers', 'Falta política immutable per a assets amb digest hexadecimal');
+      for (const rutaNoCache of ['/', '/index.html', '/sw.js', '/manifest.webmanifest']) {
+        if (!cacheNoCache(rutaNoCache, cacheVercel)) {
+          afegix('vercel.json#headers', 'Falta Cache-Control no-cache per a /, /index.html, /sw.js i /manifest.webmanifest');
+          break;
+        }
+      }
+      if (cacheImmutable('/assets/og/portada-0123456789abcdef.png', cacheVercel)
+        || cacheImmutable('/assets/pedra-seca.css', cacheVercel)
+        || cacheImmutable('/assets/cc-by-nc-sa.svg', cacheVercel)
+        || cacheImmutable('/assets/foto-20261130.jpg', cacheVercel)
+        || cacheImmutable('/assets/mur/foto-20261130.jpg', cacheVercel)) {
+        afegix('vercel.json#headers', 'Política immutable indeguda sobre /assets/og, recursos sense hash o sufixos de data');
+      }
+    }
+  } catch (e) { afegix('vercel.json', e.message); }
   // Pre-build source is inspected even if Hosting output has not been built.
   recorre('public', { font: true });
   for (const [i, hosting] of hosts.entries()) {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { inspeccionaEgress, MAX_VIDEO_BYTES, MAX_ZIP_OPENDATA_BYTES } from '../tooling/gates/tractor-anti-factura-egress.mjs';
 const immutable = { source: '/assets/**', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] };
 function fixture(t, extra = {}) {
@@ -166,4 +167,83 @@ test('R32.14 · un ZIP OpenData de més de 2 MB, niat, d’un altre format o for
 test('R32.14 · un directori amb nom de ZIP OpenData no és cap excepció', t => {
   const f = fixture(t); f.put('dist/opendata/paquet.zip/a.txt', 'x');
   assert.equal(inspeccionaEgress(f.root, { requireBuild: true }).valid, false);
+});
+
+/* v1.2.29 · KIT_M4-C (KIT_N3 #9) · Paritat multi-host HTTP-CACHE immutable a vercel.json */
+function vercelValid() {
+  return {
+    headers: [
+      { source: '/((?!assets/|fonts/).*)', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+      { source: '/assets/(.*)', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
+      {
+        source: '/assets/((?!cc-by-nc-sa[.]svg$)[^/]+-(?![0-9]{8}[.])[A-Za-z0-9_-]{8}[.](?:js|mjs|css|woff2?|png|jpe?g|gif|webp|avif|svg|wasm))',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]
+      },
+      {
+        source: '/assets/((?!og/).+-[a-f0-9]{16}[.](?:png|jpe?g|gif|webp|avif|svg|wasm))',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]
+      },
+      { source: '/assets/og/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600' }] }
+    ]
+  };
+}
+
+test('M4-C · quan vercel.json existix, valida immutable per a JS/WOFF2/imatges Vite Base64URL i digest hex-16, i no-cache per a /, /index.html, /sw.js i /manifest.webmanifest', t => {
+  const f = fixture(t);
+  f.put('dist/assets/picture-CoTRNpyq.webp', 'vite-webp');
+  f.put('dist/assets/motor-CoTRNpyq.wasm', 'vite-wasm');
+  f.put('dist/assets/foto-0123456789abcdef.webp', 'webp-hex16');
+  f.put('vercel.json', JSON.stringify(vercelValid()));
+  const ok = inspeccionaEgress(f.root, { requireBuild: true });
+  assert.equal(ok.valid, true, JSON.stringify(ok.incidencies));
+});
+
+test('M4-C · vercel.json negatius: rebutja :param fora de grup, classes [] i [^], fals positiu -20261130.jpg, pèrdua de no-cache i imatges Base64URL sense immutable', t => {
+  const mutacions = [
+    ['sense regles immutable a vercel.json', v => { v.headers = v.headers.filter(r => !r.headers.some(h => h.value.includes('immutable'))); }],
+    ['sense immutable per a imatges Vite Base64URL (/assets/picture-CoTRNpyq.webp)', v => {
+      v.headers[2].source = '/assets/([^/]+-[A-Za-z0-9_-]{8}[.](?:js|mjs|css|woff2?))';
+    }],
+    ['sense immutable per a digest hex-16 a vercel.json', v => { v.headers = v.headers.filter(r => !r.source.includes('a-f0-9')); }],
+    ['fals positiu -20261130.jpg amb hex {8,64} en lloc de {16}', v => {
+      v.headers[3].source = '/assets/((?!og/).+-[a-f0-9]{8,64}[.](?:png|jpe?g|gif|webp|avif|svg|wasm))';
+    }],
+    ['fals positiu -20261130.jpg sense guarda de data a la regla Base64URL', v => {
+      v.headers[2].source = '/assets/((?!cc-by-nc-sa[.]svg$)[^/]+-[A-Za-z0-9_-]{8}[.](?:js|mjs|css|woff2?|png|jpe?g|gif|webp|avif|svg|wasm))';
+    }],
+    ['fals positiu sobre llicència estàtica /assets/cc-by-nc-sa.svg', v => {
+      v.headers[2].source = '/assets/([^/]+-(?![0-9]{8}[.])[A-Za-z0-9_-]{8}[.](?:js|mjs|css|woff2?|png|jpe?g|gif|webp|avif|svg|wasm))';
+    }],
+    ['sense no-cache global', v => { v.headers = v.headers.filter(r => r.headers[0]?.value !== 'no-cache'); }],
+    ['arrel / sobreescrita sense no-cache', v => { v.headers.push({ source: '/', headers: [{ key: 'Cache-Control', value: 'public, max-age=600' }] }); }],
+    ['manifest.webmanifest sobreescrit sense no-cache', v => { v.headers.push({ source: '/manifest.webmanifest', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }] }); }],
+    ['sw.js sobreescrit amb max-age llarg', v => { v.headers.push({ source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }] }); }],
+    ['immutable indiscriminat a tot /assets/(.*)', v => { v.headers.push({ source: '/assets/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }); }],
+    ['bypass :param fora de parèntesis (/assets/:fitxer)', v => { v.headers.push({ source: '/assets/:fitxer', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }); }],
+    ['classe de caràcters buida [] a vercel.json', v => { v.headers.push({ source: '/assets/([]a)', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }); }],
+    ['classe negada buida [^] a vercel.json', v => { v.headers.push({ source: '/assets/([^]+)', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }); }],
+    ['immutable aplicat a /assets/og/(.*)', v => { v.headers.at(-1).headers = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]; }],
+    ['claudàtors fora de grup path-to-regexp', v => { v.headers.push({ source: '/assets/[a-z]+.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }); }],
+    ['grup (? al nivell 1 de vercel.json', v => { v.headers.push({ source: '/(?:sw).js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }); }],
+    ['regex adversarial ReDoS a vercel.json', v => { v.headers.push({ source: '/assets/((a+)+)', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }); }],
+    ['CRLF en valor Cache-Control de vercel.json', v => { v.headers[0].headers[0].value = 'no-cache\r\nX-Injected: 1'; }]
+  ];
+
+  for (const [nom, muta] of mutacions) {
+    const f = fixture(t);
+    const vc = vercelValid();
+    muta(vc);
+    f.put('vercel.json', JSON.stringify(vc));
+    const r = inspeccionaEgress(f.root, { requireBuild: true });
+    assert.equal(r.valid, false, `Havia de fallar: ${nom}`);
+  }
+});
+
+test('M4-C · el repositori real passa inspeccionaEgress amb vercel.json immutable acotat i public/_headers sense splats immutable insegurs', () => {
+  const arrelRepo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const r = inspeccionaEgress(arrelRepo);
+  assert.equal(r.valid, true, JSON.stringify(r.incidencies));
+
+  const headersTxt = fs.readFileSync(path.join(arrelRepo, 'public/_headers'), 'utf8');
+  assert.doesNotMatch(headersTxt, /immutable/i, 'public/_headers no pot declarar splats immutable sense validació de hash');
 });

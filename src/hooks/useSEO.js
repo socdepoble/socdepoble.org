@@ -20,8 +20,11 @@ const PRIVATE = new Set(['notes', 'xat', 'chat', 'chats', 'control-xat', 'login'
    (/pob%6Ces/<poble>, /%6Eotes), però el router en descodifica els
    paràmetres. Les dues regles decidixen amb el tram descodificat
    (tramsDeRuta), no amb el text de la URL. */
-export function routeAllowsIndex(pathname, metadata) {
-  if (esPortadaDelXat(pathname)) return true;
+/* v1.2.29 · Revisió hostil d'a9facdbef (P2) · `search` és la consulta que
+   useLocation dona a banda (amb o sense «?»): l'adreça és pathname + search,
+   i routeAllowsIndex('/xat?amb=1') diu el mateix que useSEO a /xat?amb=1. */
+export function routeAllowsIndex(pathname, metadata, search = '') {
+  if (esPortadaDelXat(pathname, search)) return true;
   return !PRIVATE.has(tramsDeRuta(pathname)[0]) && pobleAllowsIndex(pathname, metadata);
 }
 /* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · La portada (/) redirigix a
@@ -32,11 +35,22 @@ export function routeAllowsIndex(pathname, metadata) {
    base. 'xat' es queda a PRIVATE (i a PRIVATE_ROUTES del servidor) perquè
    cada fil (/xat/:threadId, més d'un tram), /chat/* i /control-xat continuen
    amb noindex, nofollow. useSEO.test.jsx fixa que DEFAULT_SECTION_PATH és
-   '/xat': si canvia la secció per defecte, esta regla s'ha de revisar. */
+   '/xat': si canvia la secció per defecte, esta regla s'ha de revisar.
+   Revisió hostil d'a9facdbef (P2) · I SENSE consulta: /xat?amb=<uuid> (que
+   publiquen indexCerca.js i Conversa.jsx), ?comunitat=, ?sobre=, ?obri= o
+   ?vista= obrin una vista del Xat i tornen a eixir amb noindex, nofollow i
+   sense canonical, com abans d'IDEA-466. Només els paràmetres de campanya
+   (utm_*) no la canvien. La consulta pot vindre dins de l'adreça
+   (routeAllowsIndex('/xat?amb=1')) o a banda (`search` de useLocation); el
+   fragment (#…) no compta, com per al navegador i per al rastrejador. */
 const TRAM_DE_LA_PORTADA = 'xat';
-export function esPortadaDelXat(pathname) {
-  const trams = tramsDeRuta(String(pathname ?? '').replace(/\/+$/, ''));
-  return trams.length === 1 && trams[0] === TRAM_DE_LA_PORTADA;
+const CLAU_DE_CAMPANYA = /^utm_[a-z_]+$/i;
+const nomesCampanya = (consulta) => [...new URLSearchParams(String(consulta ?? '').replace(/^\?/, '')).keys()]
+  .every((clau) => CLAU_DE_CAMPANYA.test(clau));
+export function esPortadaDelXat(adreca, search = '') {
+  const [, cami, consulta = ''] = /^([^?#]*)(?:\?([^#]*))?/.exec(String(adreca ?? ''));
+  const trams = tramsDeRuta(cami.replace(/\/+$/, ''));
+  return trams.length === 1 && trams[0] === TRAM_DE_LA_PORTADA && nomesCampanya(consulta) && nomesCampanya(search);
 }
 
 /* Pla 261027_1154 (P1-61) · S3. És CAP_SOCIAL_BASE.image.url (useSEO.test.jsx
@@ -107,8 +121,8 @@ export function useSEO({ title, description, canonical: canonicalExplicit, image
   const jsonLdString = useMemo(() => jsonLd ? JSON.stringify(jsonLd) : null, [jsonLd]);
   // Clau primitiva: un objecte d'imatge literal nou a cada render no torna a registrar.
   const imatgeClau = JSON.stringify(image || null);
-  const rutaIndexable = routeAllowsIndex(pathname, metadata);
-  const portada = esPortadaDelXat(pathname);
+  const rutaIndexable = routeAllowsIndex(pathname, metadata, search);
+  const portada = esPortadaDelXat(pathname, search);
 
   useLayoutEffect(() => {
     // El <head> és de qui l'amfitrió declara: només s'hi escriu amb manageDocumentHead === true

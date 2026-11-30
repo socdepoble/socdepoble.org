@@ -13,6 +13,7 @@
     "tests/alergens-bar-nevera.r3251.test.mjs",
     "tests/alergens-mercat-botiga.r3252.test.mjs",
     "tests/alergens-unanimitat.test.mjs",
+    "tests/almassera-certifica.test.mjs",
     "tests/almassera-independent-review.test.mjs",
     "tests/almassera-llibre-mestre.test.mjs",
     "tests/antigravity-hook.test.mjs",
@@ -206,6 +207,7 @@
     "tooling/media/sentinella-video-aplec2023.test.mjs",
     "tooling/seo/genera-llms.test.mjs",
     "tooling/seo/genera-opendata.test.mjs",
+    "tooling/seo/lectura-anonima.test.mjs",
     "tooling/seo/projeccio-publica.test.mjs",
     "tooling/vite/fotos-parroquia-privades.r15_2.test.mjs",
     "tooling/vite/opendata-publica.test.mjs",
@@ -422,6 +424,11 @@
       "path": "tests/alergens-unanimitat.test.mjs",
       "suite": "primary",
       "reason": "R32.51 IDEA-336: contracte pur de JSONL i projecció14, identitat/vots de huit escoles, sis corpus, pending i protecció d’aptitud sense acreditació de consum."
+    },
+    {
+      "path": "tests/almassera-certifica.test.mjs",
+      "suite": "primary",
+      "reason": "KIT_N1 recompost sobre r30 (IDEA-468): selecció determinista FASE_1_ARA, validació fail-closed de rebuts Node/Vitest i certificació no destructiva d'Almàssera."
     },
     {
       "path": "tests/almassera-independent-review.test.mjs",

@@ -6,9 +6,13 @@ export function configuraRecuperacioLazy(recupera) {
   recuperaErrorChunkDeploy = typeof recupera === 'function' ? recupera : () => false;
 }
 
-/** An import failure stays rejected in React and the browser module cache.
- * Only the owned web entry may confirm a deployment and reserve one reload;
- * otherwise recovery continues to belong to the route owner. */
+/** Sonda R7 (Chromium 158): una fallada de transport queda rebutjada dins d'eixa
+ * instància `React.lazy`, no al mapa de mòduls de Chromium (on un nou `import()`
+ * sí torna a la xarxa). R7 no va servir cap mòdul que petara en avaluar-se: que
+ * un error determinista d'avaluació quede fixat és l'especificació (HTML: el mapa
+ * de mòduls guarda l'error d'avaluació), no una mesura d'esta sonda.
+ * Només l'entrada web pròpia pot confirmar un desplegament i reservar una recàrrega;
+ * altrament la recuperació pertany al propietari de la ruta (`lazyRouteRenovable`). */
 export class LazyRouteError extends Error {
   constructor(cause) {
     super('No s’ha pogut carregar el mòdul d’esta vista.', { cause });
