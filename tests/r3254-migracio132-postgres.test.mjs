@@ -16,7 +16,8 @@ const countMissing = async db => (await db.query(FK_SQL)).rows.length;
 // Requerix PostgreSQL natiu i dos sessions; PGlite no acredita concurrència.
 // L'orquestradora executa este fitxer amb el permís SysV del seu entorn.
 test('R32.54 · native 131→132, bounded admission and lock consequences', { timeout: 240000 }, async t => {
-  const cluster = await startLocalPostgres({ dataRoot: resolve('.r3254/native-pg') });
+  /* v1.2.29 · r31 (deute 261130_1333) · Les dades i l'evidència van a node_modules/.cache (abans .r3254/ a l'arrel). */
+  const cluster = await startLocalPostgres({ dataRoot: resolve('node_modules/.cache/sdp-r3254/native-pg') });
   const db = cluster.db, other = await cluster.connect();
   const evidence = { production_observed: false, engine: null, cases: [], limits: [
     'Normal CREATE INDEX holds SHARE locks until transaction end; incoming writers can block.',
@@ -96,7 +97,7 @@ test('R32.54 · native 131→132, bounded admission and lock consequences', { ti
       assert.deepEqual((await db.query("SELECT current_setting('lock_timeout') AS locks,current_setting('statement_timeout') AS statements")).rows[0], baselineSettings);
       evidence.cases.push({ name: 'full_132_repeat', fk_before: 78, fk_after: 0, indexes_added: 76, wrapper_and_original_idempotent: true });
     });
-    fs.mkdirSync(resolve('.r3254/evidencies/lot01'), { recursive: true });
-    fs.writeFileSync(resolve('.r3254/evidencies/lot01/native-locks.json'), JSON.stringify(evidence, null, 2) + '\n', { mode: 0o600 });
+    fs.mkdirSync(resolve('node_modules/.cache/sdp-r3254/evidencies/lot01'), { recursive: true });
+    fs.writeFileSync(resolve('node_modules/.cache/sdp-r3254/evidencies/lot01/native-locks.json'), JSON.stringify(evidence, null, 2) + '\n', { mode: 0o600 });
   } finally { await db.query('ROLLBACK').catch(() => {}); await other.query('ROLLBACK').catch(() => {}); await cluster.close(); }
 });

@@ -42,7 +42,7 @@ import { STORAGE_PREFIX, getVal, setVal } from '../../../config/storage.js';
 import { NOTE_FOLDERS_SEED } from '../../../data/carpetesSeed.js';
 import { nomDeCarpetaValid } from '../../../data/carpetesNotes.js';
 import {
-  AMBITS_MAXIMS, CARPETES_MAXIMES, ambitDeCarpetes, carpetesCreades, clauDeNom, esIdReservat, slugDelNom, useCarpetesCreades
+  AMBITS_MAXIMS, AMBIT_COMU, CARPETES_MAXIMES, ambitDeCarpetes, carpetesCreades, clauDeNom, esIdReservat, slugDelNom, useCarpetesCreades
 } from './carpetesCreades.js';
 
 export const CLAU_CARPETES_MIGRADES = 'classificacio-carpetes-migrades';
@@ -128,8 +128,15 @@ export function registraReplica(ambit, { local, remot } = {}) {
   if (actuals.some((r) => r.local === entrada.local)) return true;
   if (actuals.length >= CARPETES_MAXIMES) return false;
   const ambits = Object.assign(mapaBuit(), estat().ambits);
-  /* Com carpetesCreades.js: un àmbit nou quan ja n'hi ha el màxim fa lloc traient el més antic. */
-  if (!(clau in ambits) && Object.keys(ambits).length >= AMBITS_MAXIMS) delete ambits[Object.keys(ambits)[0]];
+  /* Com carpetesCreades.js: un àmbit nou quan ja n'hi ha el màxim fa lloc traient el més antic.
+     v1.2.29 · r31 (deute 261130_1333, simètric de G2-R1-01) · Mai 'comu': si les rèpliques del
+     llegat se n'anaren, la rèplica remota es tornaria a pintar al costat de la local (Llei del Píxel). */
+  if (!(clau in ambits) && Object.keys(ambits).length >= AMBITS_MAXIMS) {
+    const mesAntic = Object.keys(ambits).find((ambit) => ambit !== AMBIT_COMU);
+    /* Sense cap àmbit que es puga traure no s'apunta res (i no es dona per apuntat). */
+    if (mesAntic === undefined) return false;
+    delete ambits[mesAntic];
+  }
   ambits[clau] = [...actuals, entrada];
   const nou = normalitzaCarpetesMigrades({ v: VERSIO, ambits });
   /* Si el storage no l'ha guardada (mode privat, quota), no es dona per migrada:

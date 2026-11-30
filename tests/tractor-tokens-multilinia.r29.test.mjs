@@ -121,6 +121,9 @@ for (const [etiqueta, fragmentCss, tokenEsperat] of [
   ['padding-inline dins calc() amb color-mix()', '.x { padding-inline: calc(var(--sdp-tinta-mix) * 2); }', '--sdp-tinta-mix'],
   ['gap amb primitiva de paleta (--sdp-pedra-700)', '.x { gap: var(--sdp-pedra-700); }', '--sdp-pedra-700'],
   ['border-radius multilínia amb token de color', '.x {\n  border-radius:\n    var(\n      --sdp-text-cos\n    );\n}', '--sdp-text-cos'],
+  /* v1.2.29 · r31 (deute 261130_1333) · la forma abreujada `font:` tampoc admet tokens de color. */
+  ['font abreujat amb àlies de color a la mida (r31)', '.x { font: 600 var(--sdp-text-cos)/1.4 serif; }', '--sdp-text-cos'],
+  ['font abreujat amb color a l\'interlineat (r31)', '.x { font: 600 var(--sdp-text-base)/var(--sdp-text-suau) serif; }', '--sdp-text-suau'],
 ]) test(`T7 · rebutja ${etiqueta}`, t => {
   const run = executa(t, fragmentCss, 'T7', TOKENS_T7);
   assert.equal(run.status, 1, run.sortida);
@@ -147,6 +150,19 @@ test('T7 · rebutja estils JSX inline i plantilles CSS amb tokens de color en mi
   const roig = spawnSync(process.execPath, [porta, '--root', root, '--nomes', 'T7'], { encoding: 'utf8' });
   assert.equal(roig.status, 1, roig.stdout + roig.stderr);
   assert.match(roig.stdout + roig.stderr, /fontSize: 'var\(--sdp-text-cos\)'/);
+});
+
+test('T7 · r31 · admet `font:` abreujat amb tokens tipogràfics i rebutja l\'objecte d\'estil `font` amb color', t => {
+  const valid = executa(t, '.x { font: 600 var(--sdp-text-base)/var(--sdp-leading-cos) serif; color: var(--sdp-text-cos); }', 'T7', TOKENS_T7);
+  assert.equal(valid.status, 0, valid.sortida);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-t7-font-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'src/css'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'src/css/tokens.css'), TOKENS_T7);
+  fs.writeFileSync(path.join(root, 'src/MutantFont.jsx'), "export const M = () => <div style={{ font: '600 var(--sdp-text-cos) serif' }} />;\n");
+  const roig = spawnSync(process.execPath, [porta, '--root', root, '--nomes', 'T7'], { encoding: 'utf8' });
+  assert.equal(roig.status, 1, roig.stdout + roig.stderr);
+  assert.match(roig.stdout + roig.stderr, /--sdp-text-cos/);
 });
 
 test('T7 · admet tokens tipogràfics/dimensionals en mides i tokens de color en color, background, border i box-shadow', t => {

@@ -26,7 +26,8 @@
  *   T7 · Tipus compatible. Cap token de color (`--sdp-text-cos`,
  *        `--sdp-text-suau`, `--sdp-pedra-*` o qualsevol token el valor
  *        resolt del qual siga un color CSS) pot anar dins de `font-size`,
- *        `line-height`, `letter-spacing` o propietats dimensionals (IACVT).
+ *        `line-height`, `letter-spacing`, la forma abreujada `font` o
+ *        propietats dimensionals (IACVT).
  *
  * Ús:
  *   node tooling/gates/tractor-tokens.mjs
@@ -419,8 +420,10 @@ if (actiu('T7 · Tipus de token incompatible')) {
     }
   }
 
+  /* v1.2.29 · r31 (deute 261130_1333) · `font` (forma abreujada) no admet cap color: un token de
+     color dins de `font: 600 var(--sdp-text-cos)/1.4 serif` també fa IACVT i la regla cau sencera. */
   const PROPIETATS_SENSE_COLOR = new Set([
-    'font-size', 'line-height', 'letter-spacing', 'word-spacing', 'text-indent', 'font-weight', 'font-stretch',
+    'font', 'font-size', 'line-height', 'letter-spacing', 'word-spacing', 'text-indent', 'font-weight', 'font-stretch',
     'width', 'min-width', 'max-width', 'height', 'min-height', 'max-height',
     'inline-size', 'min-inline-size', 'max-inline-size', 'block-size', 'min-block-size', 'max-block-size', 'flex-basis',
     'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',

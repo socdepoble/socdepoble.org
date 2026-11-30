@@ -1,16 +1,17 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { registreFixture, jsonlFixture } from './fixtures/alergens-unanimitat.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const tmp = path.join(root, '.r3258/tmp/lot01');
-fs.mkdirSync(tmp, { recursive: true });
+/* v1.2.29 · r31 (deute 261130_1333) · Fora de l'arrel del repositori: abans deixava .r3258/ en cada CI. */
+const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'sdp-r3258-'));
 const dir = fs.mkdtempSync(path.join(tmp, 'partial-cli-'));
-after(() => fs.rmSync(dir, { recursive: true, force: true }));
+after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const ready = registreFixture({ uid: 'quedinem:allioli', corpus: '1_receptes_que_dinem' });
 const pending = registreFixture({ uid: 'quedinem:pa-rustic', corpus: '1_receptes_que_dinem', estatConsens: 'PRECAUCIO_MAXIMA_REVISIO_MESTRE', rondesUsades: 3, discrepantsFinals: ['aptitud'] });
 function file(name, value) { const p = path.join(dir, name); fs.writeFileSync(p, value); return p; }

@@ -1,6 +1,7 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -8,9 +9,10 @@ import { createHash } from 'node:crypto';
 import { verificaFitxerUnanimitat, executaVerificadorUnanimitat } from '../tooling/gates/verifica-alergens-unanimitat.mjs';
 import { CORPUS_FIXTURE, registreFixture, jsonlFixture } from './fixtures/alergens-unanimitat.mjs';
 const arrel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const tmp = process.env.TMPDIR ? path.resolve(process.env.TMPDIR, 'alergens-cli') : path.join(arrel, '.r3258/tmp/lot01');
-fs.mkdirSync(tmp, { recursive: true });
+/* v1.2.29 · r31 (deute 261130_1333) · Sempre fora de l'arrel del repositori (abans, sense TMPDIR, .r3258/) i es retira en acabar. */
+const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'sdp-alergens-cli-'));
 const dir = fs.mkdtempSync(path.join(tmp, 'cli-'));
+after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 function fitxer(nom, text) { const p = path.join(dir, nom); fs.writeFileSync(p, text); return p; }
 const complet = fitxer('validat.jsonl', jsonlFixture(...CORPUS_FIXTURE.map(([, corpus, uid]) => registreFixture({ corpus, uid }))));
 const pendent = fitxer('pendent.jsonl', jsonlFixture(registreFixture({ estatConsens: 'PRECAUCIO_MAXIMA_REVISIO_MESTRE', rondesUsades: 3, discrepantsFinals: ['falten_escoles'], votsPerEscola: {} })));

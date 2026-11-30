@@ -8,7 +8,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { STORAGE_PREFIX } from '../../../config/storage.js';
-import { CLAU_CARPETES_CREADES, _reiniciaCarpetesCreades, carpetesCreades, creaCarpetaCreada, desaCarpetaCreada } from './carpetesCreades.js';
+import {
+  AMBITS_MAXIMS, AMBIT_COMU, CLAU_CARPETES_CREADES, _reiniciaCarpetesCreades, carpetesCreades, creaCarpetaCreada, desaCarpetaCreada
+} from './carpetesCreades.js';
 import {
   CLAU_CARPETES_MIGRADES, _reiniciaMigracioCarpetes, carpetesPendentsDeMigrar, migraCarpetesLocals,
   normalitzaCarpetesMigrades, registraReplica, repliquesAmagades, repliquesDeCarpetes, senseRepliques,
@@ -293,6 +295,35 @@ describe('registre de rèpliques', () => {
     expect(registraReplica(AMBIT, { local: 'f-festes', remot: DEL_SERVIDOR })).toBe(true);
     expect(registraReplica(AMBIT, { local: 'f-festes', remot: 'f-00000000-0000-4000-8000-000000000009' })).toBe(true);
     expect(repliquesDeCarpetes(AMBIT)).toEqual([{ local: 'f-festes', remot: DEL_SERVIDOR }]);
+  });
+
+  /* v1.2.29 · r31 (deute 261130_1333, simètric de G2-R1-01) · Amb el registre ple (AMBITS_MAXIMS), un
+     àmbit nou fa fora el més antic, però mai «comu»: sense les seues rèpliques, la remota es tornaria a pintar. */
+  test('(r31) amb «comu» i 15 àmbits més al registre, un àmbit nou no fa fora les rèpliques del llegat', () => {
+    const altres = Array.from({ length: AMBITS_MAXIMS - 1 }, (_, i) => `notes-persona-${String(i).padStart(2, '0')}`);
+    const remot = (i) => `f-00000000-0000-4000-8000-${String(i + 100).padStart(12, '0')}`;
+    const ambits = { [AMBIT_COMU]: [{ local: 'f-antiga', remot: DEL_SERVIDOR }] };
+    altres.forEach((ambit, i) => { ambits[ambit] = [{ local: `f-p${i}`, remot: remot(i) }]; });
+    localStorage.setItem(CLAU_REGISTRE, JSON.stringify({ v: 1, ambits }));
+    _reiniciaMigracioCarpetes();
+    expect(registraReplica(AMBIT, { local: 'f-festes', remot: remot(99) })).toBe(true);
+    const desat = JSON.parse(localStorage.getItem(CLAU_REGISTRE)).ambits;
+    expect(Object.keys(desat)).toEqual([AMBIT_COMU, ...altres.slice(1), AMBIT]);
+    expect(repliquesDeCarpetes(undefined)).toEqual([{ local: 'f-antiga', remot: DEL_SERVIDOR }]);
+    _reiniciaMigracioCarpetes();
+    expect(repliquesDeCarpetes(undefined)).toEqual([{ local: 'f-antiga', remot: DEL_SERVIDOR }]);
+    expect(repliquesDeCarpetes(AMBIT)).toEqual([{ local: 'f-festes', remot: remot(99) }]);
+  });
+
+  test('(r31) control · sense «comu» al registre, un àmbit nou continua fent fora el més antic', () => {
+    const altres = Array.from({ length: AMBITS_MAXIMS }, (_, i) => `notes-persona-${String(i).padStart(2, '0')}`);
+    const remot = (i) => `f-00000000-0000-4000-8000-${String(i + 100).padStart(12, '0')}`;
+    const ambits = {};
+    altres.forEach((ambit, i) => { ambits[ambit] = [{ local: `f-p${i}`, remot: remot(i) }]; });
+    localStorage.setItem(CLAU_REGISTRE, JSON.stringify({ v: 1, ambits }));
+    _reiniciaMigracioCarpetes();
+    expect(registraReplica(AMBIT, { local: 'f-festes', remot: remot(99) })).toBe(true);
+    expect(Object.keys(JSON.parse(localStorage.getItem(CLAU_REGISTRE)).ambits)).toEqual([...altres.slice(1), AMBIT]);
   });
 
   test('una rèplica és un slug local i un id de servidor: mai el mateix id, mai un slug com a rèplica', () => {

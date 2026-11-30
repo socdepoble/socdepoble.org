@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import util from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { ClauAsc, ErrorAsc, ascDisponible, clientAsc, consultaAppStore, preparaProduccio, resolAppId } from '../scripts/botigues/app-store-connect.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIGEST = 'ab'.repeat(32), VERSION = '1.2.24', BUILD = '29';
 const PEM = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1', privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
 const KID = 'SYNTHKEY01', ISSUER = '11111111-2222-3333-4444-555555555555';
@@ -242,7 +241,8 @@ test('ASC request timeout also bounds a transport that ignores AbortSignal; no r
 });
 
 test('ASC key path is bounded, outside repository, mode0600 and not a final symlink', async (t) => {
-  const tmpRoot = path.join(ROOT, '.r3278', 'tmp'); fs.mkdirSync(tmpRoot, { recursive: true });
+  /* v1.2.29 · r31 (deute 261130_1333) · Fora de l'arrel (abans .r3278/); realpath perquè /var de macOS és un enllaç. */
+  const tmpRoot = fs.realpathSync(os.tmpdir());
   const tmp = fs.mkdtempSync(path.join(tmpRoot, 'asc-')); t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const repo = path.join(tmp, 'repo'); fs.mkdirSync(repo); const file = path.join(tmp, 'synthetic.p8'); fs.writeFileSync(file, PEM.privateKey, { mode: 0o600 });
   const vals = { SDP_ASC_KEY_ID: KID, SDP_ASC_ISSUER_ID: ISSUER, SDP_ASC_KEY_PATH: file };
