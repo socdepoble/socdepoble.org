@@ -36,21 +36,26 @@
    Onada v1.2.16 (ordres del Mestre del 21-11-2026, 01:32 i 01:55: ZERO APK fora de
    botiga) · Les dues redireccions de l'APK públic (302 cap al mirall del Node 0)
    es retiren: firebase.json no té cap redirecció, i l'adreça vella de l'APK cau a
-   l'SPA, que hi diu «Element no trobat» (prova de l'APK, més avall). */
+   l'SPA, que hi diu «Element no trobat» (prova de l'APK, més avall).
+   v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · Una sola redirecció, i cap de l'APK: el 301 de l'adreça
+   vella /el-projecte a /projecte (prova pròpia, més avall). */
 import { expect, test } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { urlDeCanal } from './canalsDeBotiga.js';
 
 const hosting = JSON.parse(readFileSync(path.join(process.cwd(), 'firebase.json'), 'utf8')).hosting;
+/* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · Inventari exacte de les redireccions de Firebase. */
+const REDIRECCIONS = [{ source: '/el-projecte', destination: '/projecte', type: 301 }];
 
 test('dist, sense barra final i sense URL netes', () => {
   expect(hosting.public).toBe('dist');
   expect(hosting.trailingSlash).toBe(false);
   expect(hosting.cleanUrls).toBe(false);
-  /* Onada v1.2.16 (ZERO APK fora de botiga, ordre del Mestre 261121) · Cap redirecció: les dues de l'APK
-     (Onada v1.2.6) s'han retirat i no n'hi ha cap altra (contracte a la prova de l'APK, més avall). */
-  expect(Object.hasOwn(hosting, 'redirects')).toBe(false);
+  /* Onada v1.2.16 (ZERO APK fora de botiga, ordre del Mestre 261121) · Les dues redireccions de l'APK
+     (Onada v1.2.6) s'han retirat (contracte a la prova de l'APK, més avall).
+     v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · L'única redirecció és el 301 de /el-projecte a /projecte. */
+  expect(hosting.redirects).toEqual(REDIRECCIONS);
   // Els fitxers amb punt no es despleguen (el prerender no n'escriu cap); .well-known/ sí (vegeu la prova de WebFinger).
   /* O4-CLAUDE-3 · O3-GEMINI-1 (261102) hi afig _headers i _redirects: són les
      regles del domini per a Netlify i Cloudflare Pages (public/, Vite les copia
@@ -643,8 +648,10 @@ const NOM_APK_PUBLIC = /export const NOM_APK_PUBLIC = '([^']+)';/
 test('Onada v1.2.16 · ZERO APK: cap redirecció de l’APK (ni a socdepoble.cat ni enlloc), l’adreça vella cau a l’SPA i la ranura apk-directe no s’obri', () => {
   expect(NOM_APK_PUBLIC).toBe('socdepoble-android-latest.apk');
   const camins = [`/descarregues/${NOM_APK_PUBLIC}`, `/descarregues/${NOM_APK_PUBLIC}.sha256`];
-  // Cap regla de redirecció, de cap mena: ni les dues de l'APK ni cap altra que les substituïsca.
-  expect(hosting.redirects ?? []).toEqual([]);
+  // Cap regla de redirecció de l'APK ni cap que les substituïsca. v1.2.29 · IDEA-466 · L'única que hi ha és la de
+  // /el-projecte (prova pròpia, més avall): cap redirecció nomena cap .apk, cap /descarregues/ ni cap mirall.
+  expect(hosting.redirects ?? []).toEqual(REDIRECCIONS);
+  expect((hosting.redirects ?? []).filter((r) => /\.apk|descarregues|socdepoble\.cat/.test(JSON.stringify(r)))).toEqual([]);
   // Cap destí al mirall del Node 0, i els únics «.apk» de la configuració són els dos de l'ignore.
   expect(JSON.stringify(hosting)).not.toMatch(/socdepoble\.cat/);
   expect(JSON.stringify(hosting).match(/[^"]*\.apk[^"]*/g)).toEqual(['**/*.apk', '**/*.apk.sha256']);
@@ -652,6 +659,30 @@ test('Onada v1.2.16 · ZERO APK: cap redirecció de l’APK (ni a socdepoble.cat
   for (const cami of [...camins, '/descarregues', '/page/descarregues']) expect(reescritA(cami), cami).toBe('/index.html');
   // I l'adreça canònica de la ranura ja no obri res (canalsDeBotiga.js, FORMES['apk-directe']: ZERO APK).
   expect(urlDeCanal({ id: 'apk-directe', url: `https://socdepoble.org${camins[0]}` })).toBeNull();
+});
+
+/* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · L'adreça vella /el-projecte (la del lloc anterior i de l'àlies de
+   PAGE_ROUTE_MAP, navigation.js) fa un 301 a /projecte al servidor, abans que cap fitxer o reescriptura: el
+   cercador consolida el senyal a la pàgina canònica en lloc de rebre l'SPA amb un 200. El format és el de les
+   redireccions de l'APK de la v1.2.6 (source, destination, type). El destí és relatiu (el mateix origen) i és una
+   ruta del Router amb head prerenderitzat (/projecte, SYSTEM_PAGES). El patró és exacte: no captura cap subcamí,
+   ni /projecte, ni /page/el-projecte (que continua resolent-se al client, PAGE_ROUTE_MAP). Firebase normalitza la
+   barra final abans (trailingSlash: false), de manera que /el-projecte/ acaba també a /projecte. */
+test('IDEA-466 · 301 de /el-projecte a /projecte: exacte, relatiu, davant de l’SPA i sense capturar cap altra ruta', () => {
+  const [redireccio] = hosting.redirects;
+  expect(redireccio).toEqual({ source: '/el-projecte', destination: '/projecte', type: 301 });
+  expect(Object.keys(redireccio)).toEqual(['source', 'destination', 'type']);
+  expect(redireccio.destination.startsWith('/') && !redireccio.destination.startsWith('//')).toBe(true);
+  expect(casaGlob(redireccio.source, '/el-projecte')).toBe(true);
+  for (const cami of ['/projecte', '/el-projecte/x', '/page/el-projecte', '/el-projectes', '/', '/xat', '/assets/el-projecte.png']) {
+    expect([cami, (hosting.redirects ?? []).filter((r) => casaGlob(r.source, cami))]).toEqual([cami, []]);
+  }
+  // Sense la redirecció, l'adreça vella cauria a l'SPA (200 amb index.html): és el que el 301 evita.
+  expect(reescritA('/el-projecte')).toBe('/index.html');
+  // El destí és una pàgina del sistema amb ruta pròpia, i l'àlies del client apunta al mateix lloc.
+  const systemPages = readFileSync(path.join(process.cwd(), 'src/config/systemPages.js'), 'utf8');
+  expect(systemPages).toMatch(/\{ key: 'projecte', isAvis: false, href: '\/projecte' \}/);
+  expect(readFileSync(path.join(process.cwd(), 'src/config/navigation.js'), 'utf8')).toMatch(/'el-projecte': '\/projecte'/);
 });
 
 test('Onada v1.2.6 · cap APK entra al paquet de Firebase (les dues lectures de l’ignore); v1.2.16 · i cap APK a dist/', () => {

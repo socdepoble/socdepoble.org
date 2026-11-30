@@ -21,7 +21,22 @@ const PRIVATE = new Set(['notes', 'xat', 'chat', 'chats', 'control-xat', 'login'
    paràmetres. Les dues regles decidixen amb el tram descodificat
    (tramsDeRuta), no amb el text de la URL. */
 export function routeAllowsIndex(pathname, metadata) {
+  if (esPortadaDelXat(pathname)) return true;
   return !PRIVATE.has(tramsDeRuta(pathname)[0]) && pobleAllowsIndex(pathname, metadata);
+}
+/* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · La portada (/) redirigix a
+   DEFAULT_SECTION_PATH, '/xat' (App.jsx i config/sections.js), i amb 'xat' a
+   PRIVATE tota la portada ixia amb noindex: Google la desindexava. /xat sense
+   fil (un sol tram, també amb la barra final o escrit amb %XX) és la portada:
+   indexable, amb el canonical a l'arrel de l'origen públic i la descripció
+   base. 'xat' es queda a PRIVATE (i a PRIVATE_ROUTES del servidor) perquè
+   cada fil (/xat/:threadId, més d'un tram), /chat/* i /control-xat continuen
+   amb noindex, nofollow. useSEO.test.jsx fixa que DEFAULT_SECTION_PATH és
+   '/xat': si canvia la secció per defecte, esta regla s'ha de revisar. */
+const TRAM_DE_LA_PORTADA = 'xat';
+export function esPortadaDelXat(pathname) {
+  const trams = tramsDeRuta(String(pathname ?? '').replace(/\/+$/, ''));
+  return trams.length === 1 && trams[0] === TRAM_DE_LA_PORTADA;
 }
 
 /* Pla 261027_1154 (P1-61) · S3. És CAP_SOCIAL_BASE.image.url (useSEO.test.jsx
@@ -93,6 +108,7 @@ export function useSEO({ title, description, canonical: canonicalExplicit, image
   // Clau primitiva: un objecte d'imatge literal nou a cada render no torna a registrar.
   const imatgeClau = JSON.stringify(image || null);
   const rutaIndexable = routeAllowsIndex(pathname, metadata);
+  const portada = esPortadaDelXat(pathname);
 
   useLayoutEffect(() => {
     // El <head> és de qui l'amfitrió declara: només s'hi escriu amb manageDocumentHead === true
@@ -106,13 +122,24 @@ export function useSEO({ title, description, canonical: canonicalExplicit, image
     const origin = origenPublic();
     const imatge = imatgeSocial(JSON.parse(imatgeClau), resolveAsset(IMATGE_BASE), origin);
     const canIndex = index !== false && rutaIndexable;
-    const canonical = canonicalExplicit || `${String(origin).replace(/\/$/, '')}${basename || ''}${clau}`;
+    /* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · A la portada (/xat sense fil)
+       el canonical és l'arrel, sobre el mateix origen públic que la resta de
+       rutes (origenPublic: el canònic del build, socdepoble.org dins de l'app
+       nativa o l'origen de la pàgina) i la base del router. Al connector de
+       WordPress no s'arriba ací: l'amfitrió no declara manageDocumentHead i el
+       <head> és seu. La descripció és la base (CAP_SOCIAL_BASE), la mateixa
+       que servix index.html a «/», siga qui siga la vista que es registra
+       (RouteSEO, el Xat o un document muntat al Xat). */
+    const origen = String(origin).replace(/\/$/, '');
+    const canonical = canonicalExplicit
+      || (portada ? `${origen}${String(basename || '').replace(/\/+$/, '')}/` : `${origen}${basename || ''}${clau}`);
+    const descripcio = portada ? CAP_SOCIAL_BASE.description : description;
     const structuredData = jsonLdString ? JSON.stringify({
       '@context': 'https://schema.org', '@type': type, image: imatge.url, ...JSON.parse(jsonLdString)
     }).replace(/<\//g, '<\\/') : null;
     const tipusOg = typeof ogType === 'string' && ogType.trim() ? ogType.trim() : null;
     return registerSeo(owner.current, { path: clau, priority: fallback ? 0 : 1,
-      title, description, image: imatge, ogType: tipusOg, index: canIndex, canonical, jsonLd: structuredData }, { manageDocumentHead: true });
-  }, [pathname, clau, basename, title, description, canonicalExplicit, index, rutaIndexable, imatgeClau, type, ogType, jsonLdString, fallback,
+      title, description: descripcio, image: imatge, ogType: tipusOg, index: canIndex, canonical, jsonLd: structuredData }, { manageDocumentHead: true });
+  }, [pathname, clau, basename, title, description, canonicalExplicit, index, rutaIndexable, portada, imatgeClau, type, ogType, jsonLdString, fallback,
     externalConfig?.manageDocumentHead, externalConfig?.pluginUrl, resolveAsset]);
 }

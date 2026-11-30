@@ -130,9 +130,12 @@ function firebaseEstatic({ hosting, dist, descodifica }) {
      contingut estàtic. La simulació només sap casar noms literals de /descarregues/, i els aplica
      primer; cap camí de WebFinger no hi casa. Onada v1.2.16 (ZERO APK fora de botiga, ordre del
      Mestre 261121) · Les dues de l'APK s'han retirat i firebase.json ja no en té cap
-     (firebaseHosting.test.js): la llista és buida i la simulació no en aplica cap. */
+     (firebaseHosting.test.js): la llista és buida i la simulació no en aplica cap.
+     v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · Hi torna una redirecció, el 301 de /el-projecte a /projecte
+     (firebaseHosting.test.js en fixa l'inventari). La simulació continua sabent casar només noms literals
+     (cap comodí ni regex), que és el que porta cada redirecció; cap camí de WebFinger no hi casa. */
   const redireccions = hosting.redirects ?? [];
-  for (const r of redireccions) assert.match(r.source, /^\/descarregues\/[a-z0-9.-]+$/);
+  for (const r of redireccions) assert.match(r.source, /^\/[a-z0-9.-]+(?:\/[a-z0-9.-]+)*$/);
   return (url) => {
     const cru = new URL(url).pathname;
     const cami = descodifica ? decodeURIComponent(cru) : cru;

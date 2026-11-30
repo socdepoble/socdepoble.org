@@ -222,5 +222,6 @@ test('el chrome del copy mana i els fills van davall del text', () => {
   expect(fills[0].tagName).toBe('ARTICLE');
   expect(fills[1].className).toBe('viu');
   // Sense entradeta ni subtítol, la descripció genèrica (CAP_SOCIAL_BASE), com el prerender.
-  expect(mocks.seo).toHaveBeenCalledWith(expect.objectContaining({ description: 'Portal de pobles connectats' }));
+  // v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · La descripció base canònica nova.
+  expect(mocks.seo).toHaveBeenCalledWith(expect.objectContaining({ description: 'Sóc de Poble - Portal de pobles connectats. Xarxa lliure per compartir informació, experiències i idees pel desenvolupament sostenible rural.' }));
 });

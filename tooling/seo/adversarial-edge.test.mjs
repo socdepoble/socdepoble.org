@@ -5,6 +5,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {prepareShell} from './prepare-social-shell.mjs';
 import {createSocialHandler,sha256} from './social-edge.mjs';
+import {CAP_SOCIAL_BASE} from '../../src/config/imatgeSocial.js';
 const projectRoot=process.env.SDP_PROJECT_ROOT || process.cwd();
 const {JSDOM}=createRequire(path.join(projectRoot,'package.json'))('jsdom');
 const origin='https://socdepoble.org';
@@ -36,7 +37,8 @@ test('desconegut, privat i item repetit no tenen canonical ni titol específic',
   const handle=create();
   for(const route of ['/notes?item=a','/wikidepoble?item=private','/wikidepoble?item=a&item=b','/wikidepoble?item=a&%69tem=b','/wikidepoble?item=__proto__']){
     const response=await handle(request(route));const document=parse(await response.text());
-    assert.equal(document.title,'Sóc de Poble');assert.equal(document.querySelector('link[rel="canonical"]'),null);assert.equal(document.querySelector('meta[name="robots"]').content,'noindex, nofollow');
+    // v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · El títol genèric és el base canònic (CAP_SOCIAL_BASE), no cap títol de ruta.
+    assert.equal(document.title,CAP_SOCIAL_BASE.title);assert.equal(document.querySelector('link[rel="canonical"]'),null);assert.equal(document.querySelector('meta[name="robots"]').content,'noindex, nofollow');
   }
 });
 test('títols hostils són text i no creen script ni atributs',async()=>{

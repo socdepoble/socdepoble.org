@@ -33,12 +33,13 @@ const jpegBaseline=(w,h,cos=Buffer.alloc(8))=>Buffer.concat([Buffer.from([0xff,0
 const convertidorFals=(crides=[])=>({convertix:async (bytes,{mode,qualitat})=>{crides.push({mode,qualitat});return jpegBaseline(1200,630,Buffer.from(`${sha(bytes)}:${mode}`,'latin1'));}});
 const webpVp8l=(w,h)=>{const b=Buffer.alloc(30);b.write('RIFF',0,'latin1');b.write('WEBP',8,'latin1');b.write('VP8L',12,'latin1');b[20]=0x2f;b.writeUInt32LE(((w-1)&0x3fff)|(((h-1)&0x3fff)<<14),21);return b;};
 
+/* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · El shell de la fixture porta el títol i la descripció base d'index.html. */
 const SHELL=`<!doctype html><html lang="ca"><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="script-src 'self'">
-<meta name="description" content="Portal de pobles connectats"><meta property="og:title" content="Sóc de Poble">
+<meta name="description" content="Sóc de Poble - Portal de pobles connectats. Xarxa lliure per compartir informació, experiències i idees pel desenvolupament sostenible rural."><meta property="og:title" content="Sóc de Poble · Portal de Pobles Connectats">
 <meta property="og:site_name" content="Sóc de Poble"><meta property="og:locale" content="ca_ES">
 <meta property="og:image" content="https://socdepoble.org/assets/system/ui/og-socdepoble-1200x630.png"><meta name="twitter:card" content="summary_large_image">
-<title>Sóc de Poble</title><script type="application/ld+json">{"@type":"WebSite"}</script>
+<title>Sóc de Poble · Portal de Pobles Connectats</title><script type="application/ld+json">{"@type":"WebSite"}</script>
 <script type="module" crossorigin src="/assets/index-AbCdEf12.js"></script><link rel="stylesheet" crossorigin href="/assets/index-XyZw9876.css">
 <link rel="manifest" href="/manifest.webmanifest"></head><body><div id="root"></div></body></html>`;
 

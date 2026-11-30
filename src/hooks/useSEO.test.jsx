@@ -4,13 +4,14 @@ import path from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { MemoryRouter, useRouter } from '../app/contexts/RouterContext';
-import { routeAllowsIndex, useSEO } from './useSEO';
+import { esPortadaDelXat, routeAllowsIndex, useSEO } from './useSEO';
 import { RouteSEO } from './RouteSEO';
 import { RouteTelemetria } from './RouteTelemetria';
 import { DEFAULT_AUTHOR, MARQUES_SVG_ANTIGUES } from '../components/universal/UniversalUtils.js';
 import { ENTITATS_SEED } from '../data/identitatsSeed.js';
 import { ATRIBUT_SSR, CAP_SOCIAL_BASE, ORIGEN_SOCIAL_PER_DEFECTE } from '../config/imatgeSocial.js';
 import { origenPublic } from '../config/origenPublic.js';
+import { DEFAULT_SECTION_PATH } from '../config/sections.js';
 const AMA = Object.freeze({ manageDocumentHead: true });
 const state = vi.hoisted(() => ({ config: {}, asset: (path) => path, foraDeBase: false, registraVisita: vi.fn(), declaraEncastada: vi.fn() }));
 vi.mock('../app/contexts/UIContext', () => ({ useUIState: () => ({ externalConfig: state.config }), useUIActions: () => ({ resolveAsset: state.asset }) }));
@@ -297,11 +298,67 @@ test('S5 · routeAllowsIndex tanca gestoria i tractors també amb consulta o fra
 /* Ordre del Mestre (30-10-2026, prompt 2208, T2.1) · /disseny i /consola són
    públiques i indexables («dejar público lo máximo posible»); les eines
    personals continuen fora. */
-test('/disseny i /consola són indexables; /notes, /xat i el Panell, no', () => {
+/* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · /xat sense fil és la portada (la redirecció de «/») i ix de la llista:
+   cada fil del Xat, /chat i el control del Xat continuen sense indexar. */
+test('/disseny i /consola són indexables; /notes, els fils del Xat i el Panell, no', () => {
   for (const ruta of ['/disseny', '/disseny?item=inventari-global', '/consola', '/consola/govern/balanc', '/consola/pols', '/plugin/mapa', '/page/notes', '/page/wikidepoble', '/wikidepoble']) {
     expect(routeAllowsIndex(ruta), ruta).toBe(true);
   }
-  for (const ruta of ['/notes', '/xat', '/control', '/el-meu-perfil', '/gestoria']) expect(routeAllowsIndex(ruta), ruta).toBe(false);
+  for (const ruta of ['/notes', '/xat/fil-1', '/control', '/el-meu-perfil', '/gestoria']) expect(routeAllowsIndex(ruta), ruta).toBe(false);
+});
+
+/* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · P0 d'indexació. «/» redirigix a DEFAULT_SECTION_PATH (/xat) i, amb tot
+   'xat' sense indexar, la portada ixia amb noindex. La portada és /xat sense fil (un sol tram): indexable, canonical
+   a l'arrel i la descripció base, la registre qui la registre. Cada fil, /chat/* i /control-xat, noindex estricte. */
+function PortadaDelXat() {
+  const router = useRouter(); navigate = router.navigate;
+  return <><RouteSEO />{/^\/xat(?:\/|$)/.test(router.currentPath) && <SeoDelXatDeProva />}</>;
+}
+function SeoDelXatDeProva() { useSEO({ title: 'Xat', description: 'Parla amb el teu poble' }); return null; }
+test('IDEA-466 · la regla de la portada val per a /xat sense fil i per a res més', () => {
+  expect(DEFAULT_SECTION_PATH).toBe('/xat');
+  for (const ruta of ['/xat', '/xat/', '/x%61t', '/xat//']) {
+    expect([ruta, esPortadaDelXat(ruta), routeAllowsIndex(ruta)]).toEqual([ruta, true, true]);
+  }
+  for (const ruta of ['/', '/xat/fil-1', '/xat/fil-1/', '/x%61t/1', '/xat/a/b', '/xat%2Ffil', '/chat', '/chat/fil-1', '/chats', '/control-xat',
+    '/xatx', '/mur/xat', '', null, undefined]) {
+    expect([ruta, esPortadaDelXat(ruta)]).toEqual([ruta, false]);
+  }
+  for (const ruta of ['/xat/fil-1', '/x%61t/1', '/xat/a/b', '/chat', '/chat/fil-1', '/chats', '/control-xat']) {
+    expect([ruta, routeAllowsIndex(ruta)]).toEqual([ruta, false]);
+  }
+});
+test('IDEA-466 · /xat: indexable, canonical i og:url a l’arrel i la descripció base; un fil, /chat/* i /control-xat, noindex', () => {
+  vi.stubEnv('VITE_CANONICAL_URL', ORIGEN_SOCIAL_PER_DEFECTE);
+  render(<MemoryRouter rutaInicial="/xat"><PortadaDelXat /></MemoryRouter>);
+  const portada = () => {
+    expect(valor('robots')).toBeNull();
+    expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://socdepoble.org/');
+    expect(valor('og:url')).toBe('https://socdepoble.org/');
+    // La vista del Xat diu una altra descripció; a la portada mana la base (la mateixa que servix index.html).
+    expect(['description', 'og:description', 'twitter:description'].map(valor)).toEqual(Array(3).fill(CAP_SOCIAL_BASE.description));
+  };
+  portada();
+  expect(document.title).toBe('Xat | Sóc de Poble');
+  act(() => navigate('/xat/'));
+  portada();
+  for (const ruta of ['/xat/fil-1', '/chat/fil-1', '/chat', '/control-xat']) {
+    act(() => navigate(ruta));
+    expect([ruta, valor('robots')]).toEqual([ruta, 'noindex, nofollow']);
+    expect(document.querySelector('link[rel="canonical"]'), ruta).toBeNull();
+    expect(valor('og:url'), ruta).toBeNull();
+  }
+  // Un fil conserva la descripció pròpia del Xat: la regla de la portada no s'hi estén.
+  act(() => navigate('/xat/fil-2'));
+  expect(valor('description')).toBe('Parla amb el teu poble');
+  act(() => navigate('/xat'));
+  portada();
+});
+test('IDEA-466 · el canonical de la portada seguix l’origen públic (sense el canònic del build, el de la pàgina)', () => {
+  render(<MemoryRouter rutaInicial="/xat"><PortadaDelXat /></MemoryRouter>);
+  expect(document.querySelector('link[rel="canonical"]').href).toBe(`${origenPublic()}/`);
+  expect(valor('og:url')).toBe(`${origenPublic()}/`);
 });
 
 /* Bloc 3.5.5 (Gauntlet 261016) · La targeta d'un enllaç compartit en una app de
@@ -325,7 +382,8 @@ const etiquetesXarxes = () => Object.fromEntries(ETIQUETES_XARXES.map(clau => [c
 
 test('Bloc 3.5.5 · la capçalera estàtica porta, sense JS, títol, descripció, og:* amb la imatge absoluta de 1200×630 i la targeta gran, sense og:url ni canonical', () => {
   const head = capcaleraEstatica();
-  expect(head.querySelector('title').textContent.trim()).toBe('Sóc de Poble');
+  // v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · El títol base canònic (CAP_SOCIAL_BASE, el mateix literal que index.html).
+  expect(head.querySelector('title').textContent.trim()).toBe(CAP_SOCIAL_BASE.title);
   for (const clau of ETIQUETES_XARXES) {
     const nodes = etiquetesDe(head, clau);
     expect(nodes, clau).toHaveLength(1);
@@ -390,7 +448,8 @@ test('Bloc 3.5.5 · sobre la capçalera real, useSEO conserva el conjunt de les 
   expect(etiquetesXarxes()).toEqual(abans);
   expect(valor('og:url')).toBeNull();
   expect(document.querySelector('link[rel="canonical"]')).toBeNull();
-  expect(document.title).toBe('Sóc de Poble');
+  // v1.2.29 · IDEA-466 · En desmuntar torna el títol d'index.html, que és el base canònic.
+  expect(document.title).toBe(CAP_SOCIAL_BASE.title);
 });
 
 /* Pla 261027_1154 (P1-61) · S3 (AT8). Entrada directa per la samarreta amb
@@ -475,13 +534,22 @@ test('S3 · AT8 · entrada amb el head servit de la samarreta → /mur → /xat 
   expect(valor('og:url')).toBe('https://socdepoble.org/mur');
   expect(document.querySelector('link[rel="canonical"]').href).toBe('https://socdepoble.org/mur');
   metesDe(document.head);
-  // /xat, privada: noindex i la targeta genèrica; ni canonical ni og:url.
+  /* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · /xat sense fil és la portada: indexable, amb la targeta i la
+     descripció genèriques i el canonical (i l'og:url) a l'arrel de l'origen públic. */
   act(() => navigate('/xat'));
+  expect(document.title).toBe('Xat | Sóc de Poble');
+  expect(valor('robots')).toBeNull();
+  senseRastreDelProducte();
+  expect(valor('og:url')).toBe('https://socdepoble.org/');
+  expect(document.querySelector('link[rel="canonical"]').href).toBe('https://socdepoble.org/');
+  // Un fil del Xat continua privat: noindex i la targeta genèrica; ni canonical ni og:url.
+  act(() => navigate('/xat/fil-1'));
   expect(document.title).toBe('Xat | Sóc de Poble');
   expect(valor('robots')).toBe('noindex, nofollow');
   senseRastreDelProducte();
   expect(valor('og:url')).toBeNull();
   expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+  act(() => navigate(-1));
   // Arrere: /mur torna genèrica, sense la foto de cap ruta anterior.
   act(() => navigate(-1));
   expect(valor('robots')).toBeNull();

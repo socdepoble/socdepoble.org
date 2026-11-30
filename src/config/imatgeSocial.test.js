@@ -228,10 +228,11 @@ describe('el <head> genèric és el d’index.html (OG-1)', () => {
     });
   });
 
+  /* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · El títol i la descripció base canònics (la descripció, 141 caràcters). */
   test('els valors del Mestre, literals, i congelats sencers', () => {
     expect(CAP_SOCIAL_BASE).toEqual({
-      title: 'Sóc de Poble',
-      description: 'Portal de pobles connectats',
+      title: 'Sóc de Poble · Portal de Pobles Connectats',
+      description: 'Sóc de Poble - Portal de pobles connectats. Xarxa lliure per compartir informació, experiències i idees pel desenvolupament sostenible rural.',
       ogType: 'website',
       twitterCard: 'summary_large_image',
       image: {
@@ -242,6 +243,7 @@ describe('el <head> genèric és el d’index.html (OG-1)', () => {
         alt: 'Logotip de Sóc de Poble, Portal de Pobles Connectats, sobre el mapa verd'
       }
     });
+    expect(CAP_SOCIAL_BASE.description).toHaveLength(141);
     expect(Object.isFrozen(CAP_SOCIAL_BASE)).toBe(true);
     expect(Object.isFrozen(CAP_SOCIAL_BASE.image)).toBe(true);
     expect(existsSync(path.join(ARREL, 'public', CAP_SOCIAL_BASE.image.url))).toBe(true);

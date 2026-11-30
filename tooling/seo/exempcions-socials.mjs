@@ -33,7 +33,11 @@ export const EXEMPCIONS_SOCIALS = Object.freeze([
   exempcio({ruta: '/admin/*', classe: 'sessio', motiu: 'Administració: només amb sessió de superadmin (RequireAuth).'}),
   exempcio({ruta: '/el-meu-perfil', classe: 'sessio', motiu: 'El workspace privat de cada identitat: només amb sessió (RequireAuth).'}),
 
-  exempcio({ruta: '/xat', classe: 'eina', motiu: 'El Xat és una eina personal: sense indexar i sense targeta pròpia.'}),
+  /* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · /xat sense fil és la portada (la redirecció de «/»): useSEO l'indexa
+     al client amb el canonical a l'arrel i la descripció base, i el servidor hi servix dist/index.html, el head
+     genèric (CAP_SOCIAL_BASE), sense robots. Continua sense targeta pròpia i el tram 'xat' continua a les dues
+     llistes privades (cada fil, sense indexar): per això la classe 'eina' es queda. */
+  exempcio({ruta: '/xat', classe: 'eina', motiu: 'El Xat és la portada: sense targeta pròpia; servix el head genèric de dist/index.html i el client hi posa el canonical de l’arrel.'}),
   exempcio({ruta: '/xat/:threadId', classe: 'eina', motiu: 'Un fil del Xat és una conversa: mai es prerenderitza.'}),
   exempcio({ruta: '/control-xat', classe: 'eina', motiu: 'El control del Xat és una eina interna, sense indexar.'}),
   exempcio({ruta: '/notes', classe: 'eina', motiu: 'El Bloc de notes és privat: cap nota ix mai a un head públic.'}),

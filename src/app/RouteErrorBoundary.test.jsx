@@ -45,6 +45,19 @@ test('un import fallat profund arriba a l’únic propietari i no recarrega ni r
   expect(reload).toHaveBeenCalledTimes(1);
 });
 
+/* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · L'avís d'error (el de «Recarregar…» i el del reintent) porta
+   data-nosnippet: cap cercador el pren com a fragment de la pàgina. */
+test('IDEA-466 · el bloc d’error porta data-nosnippet, amb l’import fallat i amb el render fallat', async () => {
+  render(view(lazyRoute(unavailable)));
+  const alerta = await screen.findByRole('alert');
+  expect(alerta.hasAttribute('data-nosnippet')).toBe(true);
+  expect(alerta.contains(screen.getByText(/^Recarregar reinicia l’aplicació/))).toBe(true);
+  cleanup();
+  const Peta = () => { throw new Error('vista trencada'); };
+  render(<RouteErrorBoundary resetKey="/mur" externalConfig={config} mostraDetall={false}><Peta /></RouteErrorBoundary>);
+  expect(screen.getByRole('alert').hasAttribute('data-nosnippet')).toBe(true);
+});
+
 test.each([false, undefined])('un document alié amb manageDocumentHead=%s no oferix recàrrega operativa', async (manageDocumentHead) => {
   render(view(lazyRoute(unavailable), { externalConfig: { manageDocumentHead } }));
   await screen.findByRole('alert');

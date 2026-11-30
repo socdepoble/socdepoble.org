@@ -15,7 +15,11 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <!-- CSP estricte: Sense unsafe-inline en scripts. Connect-src acotat. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https:; script-src 'self'; worker-src 'self' blob:; connect-src 'self' data: https: wss: ws://localhost:* http://localhost:* http://127.0.0.1:*; img-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:* sdp-media:; media-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:*; font-src 'self' https: data:; frame-src 'self' https:; object-src 'none'; base-uri 'self';">
-    <meta name="description" content="Portal de pobles connectats" />
+    <!-- v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · Títol i descripció base canònics, els de
+         CAP_SOCIAL_BASE (src/config/imatgeSocialBase.js) i del manifest de la PWA: la portada
+         (/ i /xat sense fil) es presenta amb el nom sencer i una descripció que la deslliga de
+         les botigues alienes amb el mateix nom. imatgeSocial.test.js en fixa la igualtat. -->
+    <meta name="description" content="Sóc de Poble - Portal de pobles connectats. Xarxa lliure per compartir informació, experiències i idees pel desenvolupament sostenible rural." />
     <!-- Noto Sans de casa (261004): cap servidor de fonts de tercers. El preload avança el woff2 llatí
          i, des de P1-67 (261028), el variable amb l'eix wdth de les barres semi-condensades. -->
     <link rel="preload" href="/fonts/o-0bIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjc5a7duw.woff2" as="font" type="font/woff2" crossorigin />
@@ -25,8 +29,8 @@
     <!-- SEO tags · Onada 5 (261009): la imatge per defecte és el logotip verd de
          Sóc de Poble en panoràmica 1200×630 (la mateixa IMATGE_BASE de useSEO.js),
          perquè les xarxes no pinten l'SVG quadrat. Sense JS també és visible. -->
-    <meta property="og:title" content="Sóc de Poble" />
-    <meta property="og:description" content="Portal de pobles connectats" />
+    <meta property="og:title" content="Sóc de Poble · Portal de Pobles Connectats" />
+    <meta property="og:description" content="Sóc de Poble - Portal de pobles connectats. Xarxa lliure per compartir informació, experiències i idees pel desenvolupament sostenible rural." />
     <meta property="og:site_name" content="Sóc de Poble" />
     <meta property="og:locale" content="ca_ES" />
     <meta property="og:image" content="https://socdepoble.org/assets/system/ui/og-socdepoble-1200x630.png" />
@@ -44,29 +48,47 @@
          Sense ell, el rastrejador pren l'URL que ha demanat. Tots dos els posa
          useSEO per ruta al navegador. -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Sóc de Poble" />
-    <meta name="twitter:description" content="Portal de pobles connectats" />
+    <meta name="twitter:title" content="Sóc de Poble · Portal de Pobles Connectats" />
+    <meta name="twitter:description" content="Sóc de Poble - Portal de pobles connectats. Xarxa lliure per compartir informació, experiències i idees pel desenvolupament sostenible rural." />
     <meta name="twitter:image" content="https://socdepoble.org/assets/system/ui/og-socdepoble-1200x630.png" />
     <meta name="twitter:image:alt" content="Logotip de Sóc de Poble, Portal de Pobles Connectats, sobre el mapa verd" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icona-app-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>Sóc de Poble</title>
+    <title>Sóc de Poble · Portal de Pobles Connectats</title>
     
-    <!-- Schema.org JSON-LD -->
+    <!-- Schema.org JSON-LD
+         v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · L'editor (publisher) és l'Organization/NGO del
+         projecte: nom legal, noms alternatius (amb i sense accent), una desambiguació sòbria que
+         el separa de les botigues de roba alienes amb el mateix nom (sense citar cap domini aliè)
+         i els perfils propis a sameAs. El WebSite continua al primer nivell: prepare-social-shell
+         el conserva a cada pàgina prerenderitzada i useSEO.test.jsx en compta el tipus. És un
+         bloc de dades (application/ld+json): la CSP (script-src 'self') no l'executa ni en
+         demana cap hash. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "Sóc de Poble",
       "url": "https://socdepoble.org",
-      "description": "Portal de pobles connectats",
+      "description": "Sóc de Poble - Portal de pobles connectats. Xarxa lliure per compartir informació, experiències i idees pel desenvolupament sostenible rural.",
       "publisher": {
-        "@type": "Organization",
+        "@type": ["Organization", "NGO"],
         "name": "Sóc de Poble",
+        "legalName": "Projecte Sóc de Poble",
+        "alternateName": ["Soc de Poble", "Soc de poble", "Projecte Sóc de Poble", "Associació Sóc de Poble"],
+        "disambiguatingDescription": "Xarxa lliure i portal de pobles connectats per al desenvolupament sostenible rural, feta amb programari lliure. No té cap relació amb les botigues ni les marques de roba que fan servir el mateix nom.",
         "logo": {
           "@type": "ImageObject",
           "url": "https://socdepoble.org/assets/system/ui/logo-socdepoble-cuadrat-verd-256x256.png"
-        }
+        },
+        "sameAs": [
+          "https://socdepoble.net",
+          "https://socdepoble.cat",
+          "https://wordpress.org/plugins/soc-de-poble/",
+          "https://www.facebook.com/socdepoble",
+          "https://www.instagram.com/projectesocdepoble/",
+          "https://www.threads.net/@projectesocdepoble"
+        ]
       }
     }
     </script>
@@ -88,8 +110,12 @@
   </head>
   <body class="sdp-root">
     <div id="root"></div>
-    <noscript>
-      <div class="sdp-noscript">
+    <!-- v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · data-nosnippet: l'avís sense JavaScript no ha
+         d'eixir com a fragment del cercador. Va al <noscript> (amb JavaScript actiu, l'analitzador
+         en llig el contingut com a text) i al <div> de dins (Google només l'honora en div, span i
+         section). No canvia res del que es pinta. -->
+    <noscript data-nosnippet>
+      <div class="sdp-noscript" data-nosnippet>
         <h1>Sóc de Poble</h1>
         <p>Aquesta aplicació necessita JavaScript per a funcionar. Si el teu navegador no l'executa, pots contactar amb nosaltres a <a href="mailto:socdepoble@socdepoble.org">socdepoble@socdepoble.org</a>.</p>
       </div>

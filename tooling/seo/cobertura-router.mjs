@@ -29,7 +29,12 @@
  *   S9 · Una exempció 'redireccio' només val si el destí és exempt: si el destí és
  *        una ruta coberta i estàtica, l'origen ha de ser un àlies del manifest.
  */
+import {CAP_SOCIAL_BASE} from '../../src/config/imatgeSocial.js';
 import {patroARegex, rutaQueServix} from './rutes-del-router.mjs';
+
+/* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · El head genèric per defecte és CAP_SOCIAL_BASE, no una còpia
+   literal: el títol i la descripció base han canviat i la còpia deixava S6 comparant amb la parella vella. */
+const GENERIC = Object.freeze({title: CAP_SOCIAL_BASE.title, description: CAP_SOCIAL_BASE.description});
 
 const DETALL_GENERIC = 'ItemDetailSection';
 const primerTram = cami => String(cami).replace(/^\/+/, '').split(/[/?#]/)[0];
@@ -72,7 +77,7 @@ export function rutesJutjables(router) {
  * Torna { cobertes, exemptes, pendents, infraccions, diferenciaDePrivades }.
  */
 export function coberturaDelRouter({router, manifest, camins, exempcions = [], indexable = () => true, privades = {client: [], servidor: []},
-  universos = {instancies: [], redireccionsDePagina: {}}, sintetic = null, generic = {title: 'Sóc de Poble', description: 'Portal de pobles connectats'}} = {}) {
+  universos = {instancies: [], redireccionsDePagina: {}}, sintetic = null, generic = GENERIC} = {}) {
   const infraccions = [];
   const roja = (llei, detall) => infraccions.push({llei, detall});
   for (const infraccio of router.infraccions) roja(infraccio.llei || 'S4', infraccio.detall);

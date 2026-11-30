@@ -88,8 +88,11 @@ class BarreraDeRuta extends Component {
     const idioma = String(this.props.idioma || 'ca').trim().toLowerCase().split(/[-_]/)[0] || 'ca';
     const tx = mod ? mod.textosRecuperacioRuta(idioma) : CA;
     const Deploy = importFallat && esFalladaDeTransport(error) && mod ? mod.DetallContextDeploy : null;
+    /* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · data-nosnippet: si el rastrejador renderitza la ruta en un moment
+       de fallada (un tros que no arriba), l'avís «Hi ha hagut un problema… Recarregar…» no ha d'eixir com a fragment
+       de la pàgina al cercador. És un atribut de dades: no canvia res del que es pinta. */
     return (
-      <div className="sdp-route-error" role="alert" lang={idioma}>
+      <div className="sdp-route-error" role="alert" lang={idioma} data-nosnippet="">
         <h2 className="sdp-route-error__titol" tabIndex={-1} ref={this.titolRef}>{tx.titol}</h2>
         <p>{tx.subtitolGeneral}</p>
         {Deploy ? <Deploy tx={tx} ruta={mod.rutaContextSegura(this.props.resetKey)} /> : null}

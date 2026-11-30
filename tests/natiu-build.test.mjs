@@ -178,9 +178,10 @@ test('transformaIndexNatiu sobre l\'index.html real: entrada nativa, CSP del §4
 
   // La resta queda intacta, també les fonts de casa i el seu preload: només es
   // lleven 10 línies i en canvien 2 (entrada i CSP).
+  // v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · El <title> és el títol base canònic (CAP_SOCIAL_BASE), també a l'app nativa.
   for (const intacte of ['<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />',
     '<meta name="theme-color" content="#fff4ef" />', '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
-    '<link rel="icon" type="image/png" sizes="192x192" href="/icona-app-192.png" />', '<title>Sóc de Poble</title>', '<div id="root"></div>',
+    '<link rel="icon" type="image/png" sizes="192x192" href="/icona-app-192.png" />', '<title>Sóc de Poble · Portal de Pobles Connectats</title>', '<div id="root"></div>',
     ENLLAC_FONTS_LOCALS, '<link rel="preload" href="/fonts/o-0bIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjc5a7duw.woff2" as="font" type="font/woff2" crossorigin />']) {
     assert.ok(html.includes(intacte), intacte);
   }

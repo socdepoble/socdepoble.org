@@ -13,6 +13,7 @@ import {CLASSES_D_EXEMPCIO, EXEMPCIONS_SOCIALS} from './exempcions-socials.mjs';
 import {extrauRutes, FITXERS_AMB_ROUTES, patroARegex, rutaQueServix} from './rutes-del-router.mjs';
 import {camisServits} from './prerender-social.mjs';
 import {cobertura, FITXES_SINTETIQUES} from '../gates/tractor-cobertura-social.mjs';
+import {CAP_SOCIAL_BASE} from '../../src/config/imatgeSocial.js';
 
 const projectRoot = process.env.SDP_PROJECT_ROOT || process.cwd();
 const PORTA = path.join(projectRoot, 'tooling/gates/tractor-cobertura-social.mjs');
@@ -164,7 +165,8 @@ test('S4 · una infracció de l’extractor, una secció de detall nova i una ap
 test('S5 i S6 · un camí que el Router enviaria a la 404 i un head que no és específic', async () => {
   roig(await aplica(d => { d.manifest.routes['/a/b/c'] = {...d.manifest.routes['/projecte'], canonical: 'https://socdepoble.org/a/b/c'}; }), 'S5', /\/a\/b\/c: el Router no el servix/);
   roig(await aplica(d => { d.manifest.routes['/fira/nadal'] = {...d.manifest.routes['/projecte'], canonical: 'https://socdepoble.org/fira/nadal'}; }), 'S5', /\/fira\/nadal/);
-  roig(await aplica(d => { Object.assign(d.manifest.routes['/mapa'], {title: 'Sóc de Poble', description: 'Portal de pobles connectats'}); }), 'S6', /\/mapa: el títol i la descripció són els genèrics/);
+  // v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · La parella genèrica és la de CAP_SOCIAL_BASE (el títol i la descripció base nous).
+  roig(await aplica(d => { Object.assign(d.manifest.routes['/mapa'], {title: CAP_SOCIAL_BASE.title, description: CAP_SOCIAL_BASE.description}); }), 'S6', /\/mapa: el títol i la descripció són els genèrics/);
   roig(await aplica(d => { d.manifest.routes['/mapa'].description = ' '; }), 'S6', /\/mapa: sense descripció/);
   roig(await aplica(d => { d.manifest.routes['/mapa'].image = {url: '/assets/x.png'}; }), 'S6', /\/mapa: sense imatge absoluta/);
   roig(await aplica(d => { d.manifest.routes['/mapa'].canonical = 'https://socdepoble.org/altra'; }), 'S6', /\/mapa: l'adreça de l'entrada/);
