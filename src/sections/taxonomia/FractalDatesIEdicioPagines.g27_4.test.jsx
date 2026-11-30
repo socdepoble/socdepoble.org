@@ -551,7 +551,10 @@ describe('IDEA-387 · /disseny: edició de taxonomia de la portada', () => {
     const marcades = screen.getAllByRole('checkbox').filter((casella) => casella.checked)
       .map((casella) => casella.closest('label')?.textContent?.trim());
     expect(marcades).toEqual(['Sistema', 'Mur', '💻 TIC', 'Documentació']);
-    expect(mockLligTaxonomiaPagina).toHaveBeenCalledWith('page/disseny', null);
+    expect(mockLligTaxonomiaPagina).toHaveBeenCalledWith(
+      'page/disseny',
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    );
   }, 20000);
 
   test.each([['anònim', ANONIM], ['AAL1', AAL1]])('%s: cap control i les píndoles projectades d’IDEA-392/393', async (_nom, sessio) => {

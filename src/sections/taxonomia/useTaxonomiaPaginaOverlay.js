@@ -6,11 +6,17 @@
  * actualitzar la vista a l'instant en desar i projecta l'overlay en `labels` i
  * `geografia` compatibles amb UniversalCard i UniversalPage.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSessioOpcional } from '../../app/contexts/SessionContext.jsx';
 import { useUIActionsOpcional, useUIStateOpcional } from '../../app/contexts/UIContext.jsx';
+import { backendScope } from '../../config/backendConfig.js';
 import { delVal, getVal, setVal } from '../../config/storage.js';
 import { lligTaxonomiaPagina, teCapacitat } from '../../data/backendPort.js';
+import {
+  CLAU_STORAGE_PAGINES_TAXONOMIA,
+  subscriuOblitTaxonomia
+} from '../../data/taxonomia/oblitTaxonomiaUsuari.js';
+import { FASE, estatArrencada } from '../../hostEstatIntern.js';
 import {
   CATEGORIES_CANONIQUES,
   ETIQUETES_COMUNES,
@@ -32,11 +38,74 @@ import { esCategoriaTic, esEtiquetaDeSistemaV27, localitzaUsuariV27, NOM_TIC_5L,
    ni sessió tancada no la veu. El storage és de la persona, no de confiança:
    cada fila passa capturaTaxonomiaPagina, la mateixa captura dels ports, en
    hidratar i en desar; una fila malmesa es descarta. */
-const CLAU_STORAGE_TAXONOMIA = 'taxonomia.pagines.local.v1';
+const CLAU_STORAGE_TAXONOMIA = CLAU_STORAGE_PAGINES_TAXONOMIA;
 const cauOverlays = new Map();
 const cauLocals = new Map();
 const oients = new Set();
 let storageHidratat = false;
+let generacioGlobal = 0;
+const generacioCauOverlay = new Map();
+let hostPromise = null;
+
+function versioMutacioClau(clau) {
+  return `${generacioGlobal}:${clau ? (generacioCauOverlay.get(clau) ?? 0) : 0}`;
+}
+
+function esperaHostLlest(signal) {
+  hostPromise ||= import('../../host.js').catch((err) => {
+    hostPromise = null;
+    throw err;
+  });
+  return hostPromise.then((host) => (typeof host.quanLlest === 'function' ? host.quanLlest({ signal }) : undefined));
+}
+
+export function ambitDeConfig(externalConfig = null) {
+  try {
+    return backendScope(externalConfig || {});
+  } catch {
+    return 'backend:invalid';
+  }
+}
+
+function ambitPerDefecte() {
+  try {
+    return backendScope({});
+  } catch {
+    return 'backend:default';
+  }
+}
+
+function clauCauOverlay(idPagina, externalConfig = null) {
+  if (!idPagina) return null;
+  return JSON.stringify([ambitDeConfig(externalConfig), idPagina]);
+}
+
+function clauCauPublicada(clauBase, autoritat = 'public') {
+  if (!clauBase) return null;
+  return `${autoritat}:${clauBase}`;
+}
+
+function clauStorageLocal(idPagina, externalConfig = null) {
+  const ambit = ambitDeConfig(externalConfig);
+  return ambit === ambitPerDefecte() ? idPagina : JSON.stringify([ambit, idPagina]);
+}
+
+/* Les reserves D4 d'abans de qualificar-les per àmbit es van desar amb la clau plana (idPagina),
+   que hidrataStorageLocal porta a l'àmbit per defecte. Un àmbit sense reserva pròpia (un embed
+   amb externalConfig propi) llig la plana com a seua: cap D4 antiga no queda òrfena. */
+function clauLocalVigent(idPagina, externalConfig = null) {
+  const clau = clauCauOverlay(idPagina, externalConfig);
+  if (!clau || cauLocals.has(clau)) return clau;
+  const plana = JSON.stringify([ambitPerDefecte(), idPagina]);
+  return cauLocals.has(plana) ? plana : clau;
+}
+
+function lligOverlayDeCau(clauPub) {
+  if (!clauPub || !cauOverlays.has(clauPub)) return { trobat: false, fila: null };
+  const valor = cauOverlays.get(clauPub);
+  if (!valor) return { trobat: false, fila: null };
+  return { trobat: true, fila: valor };
+}
 
 function filaLocalNeta(idPagina, fila) {
   try {
@@ -49,14 +118,40 @@ function filaLocalNeta(idPagina, fila) {
   }
 }
 
+function parsejaClauStorageLocal(clauCrua) {
+  if (typeof clauCrua !== 'string' || !clauCrua) return null;
+  if (clauCrua.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(clauCrua);
+      if (!Array.isArray(parsed) || parsed.length !== 2) return null;
+      const [ambit, idCru] = parsed;
+      if (typeof ambit !== 'string' || !ambit.startsWith('backend:')) return null;
+      const valid = idPaginaValidTaxonomia(idCru);
+      if (valid !== idCru) return null;
+      const canonica = JSON.stringify([ambit, valid]);
+      return { clauStorage: canonica, clauMemoria: canonica, idPagina: valid };
+    } catch {
+      return null;
+    }
+  }
+  const valid = idPaginaValidTaxonomia(clauCrua);
+  if (valid !== clauCrua) return null;
+  return {
+    clauStorage: valid,
+    clauMemoria: JSON.stringify([ambitPerDefecte(), valid]),
+    idPagina: valid
+  };
+}
+
 function mapaLocalNet() {
   const net = {};
   try {
     const mapa = getVal(CLAU_STORAGE_TAXONOMIA, null);
     if (!mapa || typeof mapa !== 'object' || Array.isArray(mapa)) return net;
-    for (const [id, fila] of Object.entries(mapa)) {
-      const neta = idPaginaValidTaxonomia(id) === id ? filaLocalNeta(id, fila) : null;
-      if (neta) net[id] = neta;
+    for (const [clauCrua, fila] of Object.entries(mapa)) {
+      const info = parsejaClauStorageLocal(clauCrua);
+      const neta = info ? filaLocalNeta(info.idPagina, fila) : null;
+      if (info && neta) net[info.clauStorage] = neta;
     }
   } catch {
     /* sense storage disponible */
@@ -67,16 +162,19 @@ function mapaLocalNet() {
 function hidrataStorageLocal() {
   if (storageHidratat) return;
   storageHidratat = true;
-  for (const [id, fila] of Object.entries(mapaLocalNet())) {
-    if (!cauLocals.has(id)) cauLocals.set(id, fila);
+  for (const [clauStorage, fila] of Object.entries(mapaLocalNet())) {
+    const info = parsejaClauStorageLocal(clauStorage);
+    if (info && !cauLocals.has(info.clauMemoria)) {
+      cauLocals.set(info.clauMemoria, fila);
+    }
   }
 }
 
-function persisteixMapaLocal(idPagina, overlay) {
+function persisteixMapaLocal(clauStorage, overlay) {
   try {
     const seguent = mapaLocalNet();
-    if (overlay) seguent[idPagina] = overlay;
-    else delete seguent[idPagina];
+    if (overlay) seguent[clauStorage] = overlay;
+    else delete seguent[clauStorage];
     if (Object.keys(seguent).length) setVal(CLAU_STORAGE_TAXONOMIA, seguent);
     else delVal(CLAU_STORAGE_TAXONOMIA);
     return true;
@@ -85,36 +183,70 @@ function persisteixMapaLocal(idPagina, overlay) {
   }
 }
 
-function notificaCanvi(idPagina) {
-  for (const fn of oients) fn(idPagina);
+function notificaCanvi(idPagina, origen = 'servidor') {
+  for (const fn of oients) fn(idPagina, origen);
 }
+
+/* Llei T47 (F4) · En tancar sessió, buidar caus d'esborranys locals i d'overlays i notificar les vistes. */
+subscriuOblitTaxonomia(() => {
+  generacioGlobal += 1;
+  generacioCauOverlay.clear();
+  cauOverlays.clear();
+  cauLocals.clear();
+  storageHidratat = false;
+  notificaCanvi(null, 'servidor');
+});
 
 /* La taxonomia que el servidor ha acceptat: la pinta tothom, i la còpia que
-   este navegador guardava de la pàgina ja no fa falta. */
-export function registraOverlayTaxonomiaLocal(idPagina, overlay) {
-  if (!idPagina) return;
-  if (overlay) cauOverlays.set(idPagina, overlay);
-  else cauOverlays.delete(idPagina);
-  if (overlay && cauLocals.delete(idPagina)) persisteixMapaLocal(idPagina, null);
-  notificaCanvi(idPagina);
+   este navegador guardava de la pàgina en este àmbit ja no fa falta. Si l'àmbit
+   llegia la clau plana com a reserva (clauLocalVigent), la consumix com feia la
+   base: si es quedara, una D4 de versió local més alta taparia el que s'acaba de desar. */
+export function registraOverlayTaxonomiaLocal(idPagina, overlay, externalConfig = null) {
+  const valid = idPaginaValidTaxonomia(idPagina);
+  if (!valid) return;
+  const clau = clauCauOverlay(valid, externalConfig);
+  generacioCauOverlay.set(clau, (generacioCauOverlay.get(clau) ?? 0) + 1);
+  const clauAal2 = clauCauPublicada(clau, 'aal2');
+  const clauPublic = clauCauPublicada(clau, 'public');
+  cauOverlays.delete(clauPublic);
+  if (overlay) cauOverlays.set(clauAal2, overlay);
+  else cauOverlays.delete(clauAal2);
+  if (overlay) {
+    hidrataStorageLocal();
+    const clauLocal = clauLocalVigent(valid, externalConfig);
+    if (cauLocals.delete(clauLocal)) {
+      persisteixMapaLocal(clauLocal === clau ? clauStorageLocal(valid, externalConfig) : valid, null);
+    }
+  }
+  notificaCanvi(valid, 'servidor');
 }
 
-/* Degradació honesta davant `no-disponible`: només este navegador i només per
-   a superadmin AAL2 (useTaxonomiaPaginaOverlay). Una fila que no passa la
-   captura no es desa. */
-export function persisteixOverlayTaxonomiaLocal(idPagina, overlay) {
+/* Degradació honesta davant `no-disponible`: només este navegador, aïllat per àmbit de backend,
+   i només per a superadmin AAL2 (useTaxonomiaPaginaOverlay). Una fila que no passa la captura no es desa. */
+export function persisteixOverlayTaxonomiaLocal(idPagina, overlay, externalConfig = null) {
   const valid = idPaginaValidTaxonomia(idPagina);
   if (!valid) return false;
   const neta = overlay ? filaLocalNeta(valid, overlay) : null;
   if (overlay && !neta) return false;
   hidrataStorageLocal();
-  if (neta) cauLocals.set(valid, neta);
-  else cauLocals.delete(valid);
-  notificaCanvi(valid);
-  return persisteixMapaLocal(valid, neta);
+  const clauMem = clauCauOverlay(valid, externalConfig);
+  const clauDisk = clauStorageLocal(valid, externalConfig);
+  if (neta) cauLocals.set(clauMem, neta);
+  else cauLocals.delete(clauMem);
+  notificaCanvi(valid, 'local');
+  return persisteixMapaLocal(clauDisk, neta);
+}
+
+export function lligOverlayTaxonomiaLocal(idPagina, externalConfig = null) {
+  const valid = idPaginaValidTaxonomia(idPagina);
+  if (!valid) return null;
+  hidrataStorageLocal();
+  return cauLocals.get(clauLocalVigent(valid, externalConfig)) ?? null;
 }
 
 export function resetOverlaysTaxonomiaPerTests() {
+  generacioGlobal += 1;
+  generacioCauOverlay.clear();
   cauOverlays.clear();
   cauLocals.clear();
   storageHidratat = false;
@@ -141,7 +273,7 @@ export function usePotEditarTaxonomia() {
 
 /* Per a superadmin AAL2, el que ha desat en este navegador guanya, llevat que la
    taxonomia publicada siga d'una versió igual o posterior. */
-function triaOverlay(publicat, local) {
+export function triaOverlay(publicat, local) {
   if (!local) return publicat;
   if (publicat && Number.isSafeInteger(publicat.versio) && publicat.versio >= local.versio) return publicat;
   return local;
@@ -260,54 +392,117 @@ export function projectaOverlayATerritori(overlay, itemBase, towns = []) {
   return elementsTerritorialsDe(itemBase, towns, null);
 }
 
-export function useTaxonomiaPaginaOverlay(idPaginaCru, externalConfig = null) {
-  const potVeureLocal = usePotEditarTaxonomia();
+export function useTaxonomiaPaginaOverlay(idPaginaCru, explicitConfig) {
+  const sessio = useSessioTaxonomia();
+  const uiState = useEstatUITaxonomia();
+  const externalConfig = explicitConfig !== undefined ? explicitConfig : (uiState?.externalConfig ?? null);
+  const configRef = useRef(externalConfig);
+  useLayoutEffect(() => {
+    configRef.current = externalConfig;
+  });
+  const potVeureLocal = sessio?.esSuperadmin === true && sessio?.nivell === 'aal2';
+  const autoritat = potVeureLocal ? 'aal2' : 'public';
+  const usuariKey = sessio?.currentUser?.id ? String(sessio.currentUser.id) : 'anon';
   if (potVeureLocal) hidrataStorageLocal();
   const idPagina = idPaginaValidTaxonomia(idPaginaCru);
-  const [overlay, setOverlay] = useState(() => (idPagina ? (cauOverlays.get(idPagina) ?? null) : null));
+  const clau = clauCauOverlay(idPagina, externalConfig);
+  const clauPub = clauCauPublicada(clau, autoritat);
+  const [estat, setEstat] = useState(() => ({
+    clau: clauPub,
+    usuariKey,
+    fila: lligOverlayDeCau(clauPub).fila
+  }));
   const [versioSub, setVersioSub] = useState(0);
+  const [, setTickLocal] = useState(0);
+  const fixaEstat = (seguentClau, seguentUsuari, seguentFila) => {
+    setEstat((prev) => (
+      prev.clau === seguentClau
+      && prev.usuariKey === seguentUsuari
+      && Object.is(prev.fila, seguentFila)
+        ? prev
+        : { clau: seguentClau, usuariKey: seguentUsuari, fila: seguentFila }
+    ));
+  };
+  const overlay = estat.clau === clauPub && estat.usuariKey === usuariKey
+    ? estat.fila
+    : lligOverlayDeCau(clauPub).fila;
 
   useEffect(() => {
-    const escolta = (canviat) => {
+    const escolta = (canviat, origen) => {
       if (!canviat || canviat === idPagina) {
-        setOverlay(idPagina ? (cauOverlays.get(idPagina) ?? null) : null);
-        setVersioSub((v) => v + 1);
+        fixaEstat(clauPub, usuariKey, lligOverlayDeCau(clauPub).fila);
+        if (origen === 'local') setTickLocal((v) => v + 1);
+        else setVersioSub((v) => v + 1);
       }
     };
     oients.add(escolta);
-    return () => oients.delete(escolta);
-  }, [idPagina]);
+    return () => { oients.delete(escolta); };
+  }, [clauPub, idPagina, usuariKey]);
 
   useEffect(() => {
-    if (!idPagina) {
-      setOverlay(null);
+    if (!idPagina || !clau || !clauPub) {
+      fixaEstat(null, usuariKey, null);
       return undefined;
     }
-    if (cauOverlays.has(idPagina)) {
-      setOverlay(cauOverlays.get(idPagina));
+    const enCau = lligOverlayDeCau(clauPub);
+    if (enCau.trobat) {
+      fixaEstat(clauPub, usuariKey, enCau.fila);
       return undefined;
     }
-    if (typeof lligTaxonomiaPagina !== 'function') return undefined;
-    try {
-      if (typeof teCapacitat === 'function' && !teCapacitat('taxonomiaPagines', externalConfig)) {
-        return undefined;
-      }
-    } catch {
+    if (typeof lligTaxonomiaPagina !== 'function') {
+      fixaEstat(clauPub, usuariKey, null);
       return undefined;
     }
+    const ctrl = new AbortController();
+    const genInicial = versioMutacioClau(clau);
+    const configActual = configRef.current;
     let viu = true;
-    Promise.resolve(lligTaxonomiaPagina(idPagina, externalConfig))
-      .then((res) => {
-        if (!viu) return;
+    const teCap = () => {
+      try {
+        return typeof teCapacitat === 'function' ? Boolean(teCapacitat('taxonomiaPagines', configActual)) : true;
+      } catch {
+        return false;
+      }
+    };
+    (async () => {
+      let disponible = teCap();
+      if (!disponible && estatArrencada.fase !== FASE.SEGELLAT) {
+        try {
+          await esperaHostLlest(ctrl.signal);
+        } catch {
+          if (viu && !ctrl.signal.aborted) fixaEstat(clauPub, usuariKey, null);
+          return;
+        }
+        if (!viu || ctrl.signal.aborted || versioMutacioClau(clau) !== genInicial) return;
+        disponible = teCap();
+      }
+      if (!disponible) {
+        if (viu && !ctrl.signal.aborted) fixaEstat(clauPub, usuariKey, null);
+        return;
+      }
+      try {
+        const opcionsLectura = configActual ? { ...configActual, signal: ctrl.signal } : { signal: ctrl.signal };
+        const res = await Promise.resolve(lligTaxonomiaPagina(idPagina, opcionsLectura));
+        if (!viu || ctrl.signal.aborted || versioMutacioClau(clau) !== genInicial) return;
         const fila = res?.overlay ?? res ?? null;
         if (fila && typeof fila === 'object' && Array.isArray(fila.categoriesSistema)) {
-          cauOverlays.set(idPagina, fila);
-          setOverlay(fila);
+          cauOverlays.set(clauPub, fila);
+          fixaEstat(clauPub, usuariKey, fila);
+        } else {
+          cauOverlays.delete(clauPub);
+          fixaEstat(clauPub, usuariKey, null);
         }
-      })
-      .catch(() => {});
-    return () => { viu = false; };
-  }, [idPagina, externalConfig, versioSub]);
+      } catch {
+        if (viu && !ctrl.signal.aborted && versioMutacioClau(clau) === genInicial) {
+          fixaEstat(clauPub, usuariKey, null);
+        }
+      }
+    })();
+    return () => {
+      viu = false;
+      ctrl.abort();
+    };
+  }, [clau, clauPub, idPagina, usuariKey, versioSub]);
 
-  return triaOverlay(overlay, potVeureLocal && idPagina ? (cauLocals.get(idPagina) ?? null) : null);
+  return triaOverlay(overlay, potVeureLocal && clau ? (cauLocals.get(clauLocalVigent(idPagina, externalConfig)) ?? null) : null);
 }

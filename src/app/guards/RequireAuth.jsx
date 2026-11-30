@@ -1,5 +1,5 @@
 // src/app/guards/RequireAuth.jsx
-import { useRef } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Navigate, useLocation } from '../contexts/RouterContext';
 import { useSession, ESTAT } from '../contexts/SessionContext';
 import { RUTA_ENTRADA, rutaDEntrada } from '../../config/rutaEntrada.js';
@@ -36,18 +36,26 @@ function SenseRol({ rol }) {
 export function RequireAuth({ children, rol = null, fallback = RUTA_ENTRADA }) {
   const { currentUser, estat, rol: rolActual } = useSession();
   const location = useLocation();
-  /* Compte al qual ja s'ha mostrat el contingut. La renovació del JWT torna a llegir
-     el rol ('comprovant' amb el mateix usuari): desmuntar els fills perdria el que
-     s'hi estava fent. Un compte nou sí que espera. */
-  const mostrat = useRef(null);
+  /* Compte al qual ja s'ha mostrat el contingut al DOM compromés (F7 + A2: estat
+     sincronitzat només en commit via useLayoutEffect, sense mutar ni llegir .current
+     durant el render). La renovació del JWT torna a llegir el rol ('comprovant' amb
+     el mateix usuari): desmuntar els fills perdria el que s'hi estava fent. */
+  const [usuariMostrat, setUsuariMostrat] = useState(null);
+  const usuariId = currentUser?.id ?? null;
+  const mostraEnRenovacio = estat === ESTAT.COMPROVANT && usuariId != null && usuariMostrat === usuariId;
+  const mostraResolt = estat !== ESTAT.COMPROVANT && Boolean(currentUser) && (!rol || rolActual === rol);
+  const mostrantContingut = mostraEnRenovacio || mostraResolt;
+
+  useLayoutEffect(() => {
+    const seguent = mostrantContingut ? usuariId : null;
+    setUsuariMostrat((previ) => (previ === seguent ? previ : seguent));
+  }, [mostrantContingut, usuariId]);
 
   if (estat === ESTAT.COMPROVANT) {
-    if (currentUser?.id != null && mostrat.current === currentUser.id) return children;
-    return <Comprovant />;
+    return mostraEnRenovacio ? children : <Comprovant />;
   }
 
   if (!currentUser) {
-    mostrat.current = null;
     const desti = location.pathname + (location.search ? `?${location.search}` : '');
     /* T4 (ordre del Mestre, 260930) · una pàgina protegida és de qui ja té
        compte: /registre s'obri en «Entrar», amb la tornada validada. */
@@ -59,9 +67,8 @@ export function RequireAuth({ children, rol = null, fallback = RUTA_ENTRADA }) {
 
   if (rol) {
     if (rolActual === null) return <Comprovant />;   // rol encara en vol
-    if (rolActual !== rol) { mostrat.current = null; return <SenseRol rol={rol} />; }
+    if (rolActual !== rol) return <SenseRol rol={rol} />;
   }
 
-  mostrat.current = currentUser.id;
   return children;
 }

@@ -25,20 +25,39 @@
  *
  * @returns {{ esSuperadmin: boolean, rolPendent: boolean }}
  */
-import { useRef } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useSessioOpcional } from '../app/contexts/SessionContext.jsx';
 
 export function useSuperadminEstable() {
   const sessio = useSessioOpcional();
   const usuariId = sessio?.currentUser?.id ?? null;
   const comprovant = sessio?.estat === 'comprovant';
-  /* L'últim estat resolt: { usuariId, esSuperadmin }. S'escriu en pintar, com
-     el `mostrat` de RequireAuth; és idempotent (StrictMode pinta dues voltes). */
-  const resolt = useRef(null);
-  if (sessio && !comprovant) resolt.current = { usuariId, esSuperadmin: sessio.esSuperadmin === true };
-  const heretaRol = comprovant && usuariId != null && resolt.current?.usuariId === usuariId;
+  const esSuperadminActual = sessio?.esSuperadmin === true;
+  const teSessio = Boolean(sessio);
+  /* L'últim estat compromés al DOM: { usuariId, esSuperadmin }. Es manté com a
+     estat React sincronitzat només en commit (useLayoutEffect, F7 + A2): zero
+     mutació ni lectura impura de .current en fase de render (100 % compatible
+     amb React Compiler i <StrictMode> + startTransition). */
+  const [ultimCompromes, setUltimCompromes] = useState(null);
+
+  useLayoutEffect(() => {
+    if (!teSessio) {
+      setUltimCompromes((previ) => (previ === null ? previ : null));
+      return;
+    }
+    if (!comprovant) {
+      setUltimCompromes((previ) => (
+        previ && previ.usuariId === usuariId && previ.esSuperadmin === esSuperadminActual
+          ? previ
+          : { usuariId, esSuperadmin: esSuperadminActual }
+      ));
+    }
+  }, [teSessio, comprovant, usuariId, esSuperadminActual]);
+
+  const ultimResolt = teSessio ? ultimCompromes : null;
+  const heretaRol = comprovant && usuariId != null && ultimResolt?.usuariId === usuariId;
   return {
-    esSuperadmin: sessio?.esSuperadmin === true || (heretaRol && resolt.current.esSuperadmin === true),
+    esSuperadmin: esSuperadminActual || (heretaRol && ultimResolt.esSuperadmin === true),
     rolPendent: comprovant && !heretaRol,
   };
 }

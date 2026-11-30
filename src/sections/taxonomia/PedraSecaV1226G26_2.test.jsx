@@ -515,7 +515,10 @@ describe('G26-2 · IDEA-375 ControlEdicioTaxonomia i PanellEdicioTaxonomia (C26-
     });
 
     await waitFor(() => {
-      expect(mockLligTaxonomiaPagina).toHaveBeenCalledWith('page/projecte', null);
+      expect(mockLligTaxonomiaPagina).toHaveBeenCalledWith(
+        'page/projecte',
+        expect.objectContaining({ signal: expect.any(AbortSignal) })
+      );
     });
 
     const casellaSistema = screen.getByRole('checkbox', { name: 'Sistema' });

@@ -5,6 +5,7 @@
 import { getVal, setVal, delVal } from '../../config/storage.js';
 
 export const CLAU_STORAGE_FONT_TAXONOMIA = 'sdp.taxonomiaUsuari.v1';
+export const CLAU_STORAGE_PAGINES_TAXONOMIA = 'taxonomia.pagines.local.v1';
 const oients = new Set();
 
 export function subscriuOblitTaxonomia(oient) {

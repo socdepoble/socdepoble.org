@@ -4,7 +4,7 @@
  *
  * Carregat sempre via `lazyRoute` (+0 B al nucli WP d'arrencada).
  */
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Boto } from '../../components/PedraSeca/atoms/Boto.jsx';
 import { Alerta } from '../../components/PedraSeca/molecules/Alerta.jsx';
 import { useSessioOpcional } from '../../app/contexts/SessionContext.jsx';
@@ -21,11 +21,14 @@ import { textosTaxonomiaV26 } from '../../data/taxonomia/i18nTaxonomiaV26.js';
 import { useFullDiferit } from '../../config/fullDiferit.js';
 import cssTaxonomiaV26 from '../../css/diferit-taxonomia-v26.css?inline';
 import {
+  ambitDeConfig,
   classeTaxonomicaDePindola,
   idPaginaValidTaxonomia,
+  lligOverlayTaxonomiaLocal,
   nomCanonicDePindola,
   persisteixOverlayTaxonomiaLocal,
   registraOverlayTaxonomiaLocal,
+  triaOverlay,
   useAccionsUITaxonomia,
   useEstatUITaxonomia
 } from './useTaxonomiaPaginaOverlay.js';
@@ -59,6 +62,28 @@ function taxonomiaDeLabels(labels) {
 }
 const ambValors = (llista) => Array.isArray(llista) && llista.length > 0;
 
+function calculaValorsInicials({
+  categoriesSistemaInicials = CATEGORIES_SISTEMA_INICIALS,
+  categoriesTematiquesInicials = [],
+  etiquetesInicials = [],
+  geografiaInicial = null,
+  labelsActuals = null
+} = {}) {
+  const capcalera = taxonomiaDeLabels(labelsActuals);
+  return {
+    sistema: capcalera.sistema.length > 0
+      ? capcalera.sistema
+      : (ambValors(categoriesSistemaInicials) ? [...new Set(categoriesSistemaInicials)] : [...CATEGORIES_SISTEMA_INICIALS]),
+    tematiques: ambValors(categoriesTematiquesInicials) ? [...new Set(categoriesTematiquesInicials)] : capcalera.tematiques,
+    etiquetes: ambValors(etiquetesInicials) ? [...new Set(etiquetesInicials)] : capcalera.etiquetes,
+    xarxa: juntaComes(geografiaInicial?.xarxa),
+    demarcacions: juntaComes(geografiaInicial?.demarcacions),
+    comarques: juntaComes(geografiaInicial?.comarques),
+    pobles: juntaComes(geografiaInicial?.pobles),
+    paratges: juntaComes(geografiaInicial?.paratges)
+  };
+}
+
 export default function PanellEdicioTaxonomia({
   idPagina: idPaginaCru,
   categoriesSistemaInicials = CATEGORIES_SISTEMA_INICIALS,
@@ -76,7 +101,7 @@ export default function PanellEdicioTaxonomia({
   const uiActions = useAccionsUITaxonomia();
   const uiState = useEstatUITaxonomia();
   const idioma = uiActions?.language || uiState?.language || 'ca';
-  const externalConfig = uiState?.externalConfig || null;
+  const externalConfig = uiState?.externalConfig ?? null;
   const tx = textosTaxonomiaV26(idioma);
   const arrelRef = useRef(null);
   const baseId = useId();
@@ -84,84 +109,184 @@ export default function PanellEdicioTaxonomia({
 
   const autoritzat = sessio?.esSuperadmin === true && sessio?.nivell === 'aal2';
   const idPagina = idPaginaValidTaxonomia(idPaginaCru);
+  const ambitConfig = ambitDeConfig(externalConfig);
+
+  const configRef = useRef(externalConfig);
+  const onBrutRef = useRef(onBrut);
+  const propsInicialsRef = useRef(null);
+  /* La pàgina que pinta el DOM compromés, per a la guarda de desa(): s'actualitza en layout, en el
+     mateix commit que canvia idPagina. ultimIdRef (efecte passiu) governa només el reinici del formulari;
+     una resposta de desa() de la pàgina vella que arribe entre el commit i l'efecte ja no passa. */
+  const idPaginaVigentRef = useRef(idPagina);
+  useLayoutEffect(() => {
+    idPaginaVigentRef.current = idPagina;
+    configRef.current = externalConfig;
+    onBrutRef.current = onBrut;
+    propsInicialsRef.current = {
+      categoriesSistemaInicials,
+      categoriesTematiquesInicials,
+      etiquetesInicials,
+      geografiaInicial,
+      labelsActuals
+    };
+  });
 
   const [versio, setVersio] = useState(0);
-  const [deLaCapcalera] = useState(() => taxonomiaDeLabels(labelsActuals));
-  const [categoriesSistema, setCategoriesSistema] = useState(() => {
-    if (deLaCapcalera.sistema.length > 0) return deLaCapcalera.sistema;
-    return ambValors(categoriesSistemaInicials) ? [...new Set(categoriesSistemaInicials)] : [...CATEGORIES_SISTEMA_INICIALS];
-  });
-  const [categoriesTematiques, setCategoriesTematiques] = useState(() => (
-    ambValors(categoriesTematiquesInicials) ? [...new Set(categoriesTematiquesInicials)] : deLaCapcalera.tematiques
-  ));
-  const [etiquetes, setEtiquetes] = useState(() => (
-    ambValors(etiquetesInicials) ? [...new Set(etiquetesInicials)] : deLaCapcalera.etiquetes
-  ));
+  const versioServidorRef = useRef(0);
+  const fixaVersioServidor = (v) => {
+    const neta = Number.isSafeInteger(v) && v >= 0 ? v : 0;
+    versioServidorRef.current = neta;
+    setVersio(neta);
+  };
+  const [inicials] = useState(() => calculaValorsInicials({
+    categoriesSistemaInicials,
+    categoriesTematiquesInicials,
+    etiquetesInicials,
+    geografiaInicial,
+    labelsActuals
+  }));
+  const [categoriesSistema, setCategoriesSistema] = useState(inicials.sistema);
+  const [categoriesTematiques, setCategoriesTematiques] = useState(inicials.tematiques);
+  const [etiquetes, setEtiquetes] = useState(inicials.etiquetes);
   const [novaEtiqueta, setNovaEtiqueta] = useState('');
-  const [xarxa, setXarxa] = useState(() => juntaComes(geografiaInicial?.xarxa));
-  const [demarcacions, setDemarcacions] = useState(() => juntaComes(geografiaInicial?.demarcacions));
-  const [comarques, setComarques] = useState(() => juntaComes(geografiaInicial?.comarques));
-  const [pobles, setPobles] = useState(() => juntaComes(geografiaInicial?.pobles));
-  const [paratges, setParatges] = useState(() => juntaComes(geografiaInicial?.paratges));
+  const [xarxa, setXarxa] = useState(inicials.xarxa);
+  const [demarcacions, setDemarcacions] = useState(inicials.demarcacions);
+  const [comarques, setComarques] = useState(inicials.comarques);
+  const [pobles, setPobles] = useState(inicials.pobles);
+  const [paratges, setParatges] = useState(inicials.paratges);
   const [desant, setDesant] = useState(false);
   const [error, setError] = useState(null);
   const [missatgeOk, setMissatgeOk] = useState(null);
   const [brut, setBrut] = useState(false);
-  useEffect(() => { onBrut?.(brut); }, [brut, onBrut]);
-  useEffect(() => () => { onBrut?.(false); }, [onBrut]);
+  const brutRef = useRef(false);
+  const montatRef = useRef(true);
+  const ultimIdRef = useRef(idPagina);
+  const marcaBrut = (seguent) => {
+    brutRef.current = seguent;
+    setBrut(seguent);
+  };
+  useEffect(() => { onBrutRef.current?.(brut); }, [brut]);
+  useEffect(() => {
+    montatRef.current = true;
+    return () => {
+      montatRef.current = false;
+      onBrutRef.current?.(false);
+    };
+  }, []);
   const canvia = (setter) => (event) => {
-    setBrut(true);
+    setError(null);
+    setMissatgeOk(null);
+    marcaBrut(true);
     setter(event.target.value);
   };
 
   useEffect(() => {
-    if (!autoritzat || !idPagina || typeof lligTaxonomiaPagina !== 'function') return undefined;
-    let viu = true;
-    /* v1.2.29 · Tall 3 (revisió) · Un backend sense el mètode (seed, local) el rebutja de manera SÍNCRONA: dins de
-       Promise.resolve(...) l'excepció escapava de l'efecte i tombava el tros. El formulari es queda amb la taxonomia
-       de la capçalera, com quan el servidor no respon. */
+    const configActual = configRef.current;
+    if (ultimIdRef.current !== idPagina) {
+      ultimIdRef.current = idPagina;
+      const baseNova = calculaValorsInicials(propsInicialsRef.current || {});
+      marcaBrut(false);
+      setDesant(false);
+      fixaVersioServidor(0);
+      setError(null);
+      setMissatgeOk(null);
+      setNovaEtiqueta('');
+      setCategoriesSistema(baseNova.sistema);
+      setCategoriesTematiques(baseNova.tematiques);
+      setEtiquetes(baseNova.etiquetes);
+      setXarxa(baseNova.xarxa);
+      setDemarcacions(baseNova.demarcacions);
+      setComarques(baseNova.comarques);
+      setPobles(baseNova.pobles);
+      setParatges(baseNova.paratges);
+    }
+    if (!autoritzat || !idPagina) return undefined;
+    const ctrl = new AbortController();
+    const aplicaCampsFila = (fila) => {
+      if (ctrl.signal.aborted || brutRef.current || !fila || typeof fila !== 'object') return false;
+      if (Array.isArray(fila.categoriesSistema) && fila.categoriesSistema.length > 0) {
+        setCategoriesSistema(fila.categoriesSistema);
+      }
+      if (Array.isArray(fila.categoriesTematiques)) setCategoriesTematiques(fila.categoriesTematiques);
+      if (Array.isArray(fila.etiquetes)) setEtiquetes(fila.etiquetes);
+      if (fila.geografia && typeof fila.geografia === 'object') {
+        setXarxa(juntaComes(fila.geografia.xarxa));
+        setDemarcacions(juntaComes(fila.geografia.demarcacions));
+        setComarques(juntaComes(fila.geografia.comarques));
+        setPobles(juntaComes(fila.geografia.pobles));
+        setParatges(juntaComes(fila.geografia.paratges));
+      } else {
+        setXarxa('');
+        setDemarcacions('');
+        setComarques('');
+        setPobles('');
+        setParatges('');
+      }
+      return true;
+    };
+    const hidrataReservaLocalSenseServidor = () => {
+      if (ctrl.signal.aborted || brutRef.current) return;
+      const local = lligOverlayTaxonomiaLocal(idPagina, configActual);
+      if (local && aplicaCampsFila(local)) {
+        marcaBrut(false);
+      }
+    };
+    if (typeof lligTaxonomiaPagina !== 'function') {
+      hidrataReservaLocalSenseServidor();
+      return () => { ctrl.abort(); };
+    }
+    /* v1.2.29 · Tall 3 + Passada 2 (v3) · `versio` i `versioServidorRef` reflectixen sempre la versió d'autoritat
+       del servidor (`0` quan resol `null`), mentre que els camps mostrats s'arbitren amb la mateixa `triaOverlay`
+       de la capçalera: zero bucle `409`, zero `onBrut(true)` espuri en muntar i coherència 1:1 amb `TextSection`. */
     let lectura;
     try {
-      lectura = Promise.resolve(lligTaxonomiaPagina(idPagina, externalConfig));
+      const opcionsLectura = configActual ? { ...configActual, signal: ctrl.signal } : { signal: ctrl.signal };
+      lectura = Promise.resolve(lligTaxonomiaPagina(idPagina, opcionsLectura));
     } catch {
-      return undefined;
+      hidrataReservaLocalSenseServidor();
+      return () => { ctrl.abort(); };
     }
     lectura
       .then((res) => {
-        if (!viu) return;
+        if (ctrl.signal.aborted) return;
         const fila = res?.overlay ?? res ?? null;
-        if (!fila || typeof fila !== 'object') return;
-        if (Number.isSafeInteger(fila.versio)) setVersio(fila.versio);
-        if (Array.isArray(fila.categoriesSistema) && fila.categoriesSistema.length > 0) {
-          setCategoriesSistema(fila.categoriesSistema);
+        const filaServidor = fila && typeof fila === 'object' && !Array.isArray(fila) && Array.isArray(fila.categoriesSistema)
+          ? fila
+          : null;
+        /* La versió s'adopta també si la persona ja ha editat: sense ella, el Desa enviaria 0 i el CAS
+           respondria 40001 per sempre. La guarda brutRef només salta l'aplicació dels camps.
+           v1.2.29 · Gauntlet r30 (lot M) · La versió del servidor només creix: una lectura inicial lenta que
+           resol després d'un desat ja confirmat no la pot fer baixar (null → 0 desfaria la v1 del desat). */
+        const versioLlegida = filaServidor && Number.isSafeInteger(filaServidor.versio) ? filaServidor.versio : 0;
+        fixaVersioServidor(Math.max(versioServidorRef.current, versioLlegida));
+        if (brutRef.current) return;
+        const local = lligOverlayTaxonomiaLocal(idPagina, configActual);
+        const vigent = triaOverlay(filaServidor, local);
+        if (vigent && aplicaCampsFila(vigent)) {
+          marcaBrut(false);
         }
-        if (Array.isArray(fila.categoriesTematiques)) setCategoriesTematiques(fila.categoriesTematiques);
-        if (Array.isArray(fila.etiquetes)) setEtiquetes(fila.etiquetes);
-        if (fila.geografia && typeof fila.geografia === 'object') {
-          setXarxa(juntaComes(fila.geografia.xarxa));
-          setDemarcacions(juntaComes(fila.geografia.demarcacions));
-          setComarques(juntaComes(fila.geografia.comarques));
-          setPobles(juntaComes(fila.geografia.pobles));
-          setParatges(juntaComes(fila.geografia.paratges));
-        }
-        setBrut(false);
       })
-      .catch(() => {});
-    return () => { viu = false; };
-  }, [autoritzat, idPagina, externalConfig]);
+      .catch(() => {
+        hidrataReservaLocalSenseServidor();
+      });
+    return () => { ctrl.abort(); };
+  }, [autoritzat, idPagina, ambitConfig]);
 
   if (!autoritzat || !idPagina) return null;
 
   const commuta = (llista, valor, setter) => {
     setError(null);
     setMissatgeOk(null);
-    setBrut(true);
+    marcaBrut(true);
     setter(llista.includes(valor) ? llista.filter((x) => x !== valor) : [...llista, valor]);
   };
 
   const afigEtiquetaLliure = () => {
     const noves = parseComes(novaEtiqueta);
     if (!noves.length) return;
+    setError(null);
+    setMissatgeOk(null);
+    marcaBrut(true);
     setEtiquetes((actual) => [...new Set([...actual, ...noves])]);
     setNovaEtiqueta('');
   };
@@ -182,6 +307,7 @@ export default function PanellEdicioTaxonomia({
       ...(parseComes(paratges).length ? { paratges: parseComes(paratges) } : {})
     };
     let payloadValid;
+    const versioAutoritat = Number.isSafeInteger(versioServidorRef.current) ? versioServidorRef.current : versio;
     try {
       payloadValid = capturaTaxonomiaPagina(idPagina, {
         idPagina,
@@ -190,46 +316,54 @@ export default function PanellEdicioTaxonomia({
         etiquetes,
         geografia,
         mencions: [],
-        versio
+        versio: versioAutoritat
       });
     } catch {
       setError(tx.taxonomiaV26EditorErrorDesat);
       return;
     }
 
+    const idDesat = idPagina;
+    const configDesat = configRef.current;
     setDesant(true);
     try {
-      const resposta = await actualitzaTaxonomiaPagina(idPagina, {
+      const resposta = await actualitzaTaxonomiaPagina(idDesat, {
         categoriesSistema: payloadValid.categoriesSistema,
         categoriesTematiques: payloadValid.categoriesTematiques,
         etiquetes: payloadValid.etiquetes,
         geografia: payloadValid.geografia,
         mencions: payloadValid.mencions,
         versio: payloadValid.versio
-      }, externalConfig);
-      const desada = resposta?.overlay ?? resposta ?? { ...payloadValid, versio: versio + 1 };
-      if (Number.isSafeInteger(desada.versio)) setVersio(desada.versio);
-      registraOverlayTaxonomiaLocal(idPagina, desada);
+      }, configDesat);
+      const desada = resposta?.overlay ?? resposta ?? { ...payloadValid, versio: versioAutoritat + 1 };
+      registraOverlayTaxonomiaLocal(idDesat, desada, configDesat);
+      if (!montatRef.current || idPaginaVigentRef.current !== idDesat) return;
+      if (Number.isSafeInteger(desada.versio)) fixaVersioServidor(desada.versio);
       setMissatgeOk(tx.taxonomiaV26EditorDesatOk);
-      setBrut(false);
+      marcaBrut(false);
       onDesat?.(desada);
     } catch (err) {
       const codi = String(err?.code || err?.codi || '').toLowerCase();
       const missatge = String(err?.message || '').toLowerCase();
       if (codi === 'no-disponible') {
-        const localDesada = { ...payloadValid, versio: versio + 1, _desti: 'navegador' };
-        setVersio(localDesada.versio);
-        persisteixOverlayTaxonomiaLocal(idPagina, localDesada);
+        const versioLocalPrevia = lligOverlayTaxonomiaLocal(idDesat, configDesat)?.versio ?? 0;
+        const versioLocal = Math.max(versioAutoritat, versioLocalPrevia) + 1;
+        const localDesada = { ...payloadValid, versio: versioLocal, _desti: 'navegador' };
+        persisteixOverlayTaxonomiaLocal(idDesat, localDesada, configDesat);
+        if (!montatRef.current || idPaginaVigentRef.current !== idDesat) return;
         setMissatgeOk(tx.taxonomiaV26EditorDesatLocal);
-        setBrut(false);
+        marcaBrut(false);
         onDesat?.(localDesada);
       } else {
+        if (!montatRef.current || idPaginaVigentRef.current !== idDesat) return;
         setError(codi.includes('conflicte') || codi.includes('versio') || missatge.includes('conflicte') || missatge.includes('409')
           ? tx.taxonomiaV26EditorErrorConflicte
           : tx.taxonomiaV26EditorErrorDesat);
       }
     } finally {
-      setDesant(false);
+      if (montatRef.current && idPaginaVigentRef.current === idDesat) {
+        setDesant(false);
+      }
     }
   };
 

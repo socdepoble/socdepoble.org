@@ -22,6 +22,24 @@ export function useCapturaDeNavegacio() {
 
 const CONTAINED = 'sdp-universal-page-container--contained';
 const GESTOS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+export const MAX_POSICIONS_SCROLL = 200;
+
+function desaPosicioLRU(mapa, clau, valor) {
+  if (mapa.has(clau)) mapa.delete(clau);
+  mapa.set(clau, valor);
+  while (mapa.size > MAX_POSICIONS_SCROLL) {
+    const mesVella = mapa.keys().next().value;
+    mapa.delete(mesVella);
+  }
+}
+
+function lligPosicioLRU(mapa, clau) {
+  if (!mapa.has(clau)) return undefined;
+  const valor = mapa.get(clau);
+  mapa.delete(clau);
+  mapa.set(clau, valor);
+  return valor;
+}
 
 /** Només els dos desplaçadors de ruta del CSS. Cap taula, xat o diàleg intern. */
 export function desplacadorDeNavegacio(content) {
@@ -54,7 +72,7 @@ export function useScrollDeNavegacio({ contentRef, pathname, search = '', hash =
       if (pendent.current?.alie()) pendent.current.atura();
       if (event && pendent.current) return;
       const top = pendent.current?.top ?? node?.scrollTop;
-      if (Number.isFinite(top)) posicions.current.set(current.clau, Math.max(0, top));
+      if (Number.isFinite(top)) desaPosicioLRU(posicions.current, current.clau, Math.max(0, top));
     };
     content.addEventListener('scroll', desa, { capture: true, passive: true });
     const unsubscribe = subscriuAbansDeNavegar?.(() => desa());
@@ -72,7 +90,7 @@ export function useScrollDeNavegacio({ contentRef, pathname, search = '', hash =
     if (!content || !pathname || clau == null || navegacio.accio === 'INITIAL') return undefined;
     // L'àncora existent governa el seu desplaçador, també en POP.
     if (hash || new URLSearchParams(search).has('seccio')) return undefined;
-    const top = navegacio.accio === 'POP' ? posicions.current.get(clau) ?? 0 : 0;
+    const top = navegacio.accio === 'POP' ? lligPosicioLRU(posicions.current, clau) ?? 0 : 0;
     let cancelat = false, marc = null;
     const view = content.ownerDocument.defaultView;
     const gestos = content.parentElement || content;

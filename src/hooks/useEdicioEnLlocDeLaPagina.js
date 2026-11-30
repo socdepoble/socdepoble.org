@@ -83,21 +83,53 @@ export function useEdicioEnLlocDeLaPagina(opcionsEdicio = {}, { clau = '', langu
    (useScrollDeNavegacio). Temporitzadors i no requestAnimationFrame: una pestanya en segon pla també hi torna. */
 const GESTOS_QUE_ATUREN = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 const TERMINI_RESTAURACIO_MS = 1500;
-function restauraDesplacament(content, top) {
+export function restauraDesplacament(content, top) {
   if (typeof window === 'undefined' || !content || !Number.isFinite(top)) return undefined;
   const inici = Date.now();
   let marca = null;
   let aturat = false;
-  const atura = () => {
+  let escrit = null;
+  const geometria = (node) => ({
+    node,
+    valor: node.scrollTop,
+    alt: node.scrollHeight,
+    vista: node.clientHeight
+  });
+  /* Guarda A11y (com a useScrollDeNavegacio): VoiceOver, TalkBack o NVDA desplacen el visor sense
+     wheel/touchstart/pointerdown/keydown. Si scrollTop canvia respecte del que s'ha escrit sense que
+     haja canviat la geometria del desplaçador, el desplaçament és aliè i acaba la restauració. */
+  const alie = () => {
+    const node = desplacadorDeNavegacio(content);
+    if (!node || !escrit || escrit.node !== node || Math.abs(node.scrollTop - escrit.valor) <= 1) return false;
+    if (node.scrollHeight === escrit.alt && node.clientHeight === escrit.vista) return true;
+    escrit = geometria(node);
+    return false;
+  };
+  const enScroll = (event) => {
+    const node = desplacadorDeNavegacio(content);
+    if (event && event.target !== content && event.target !== node) return;
+    if (alie()) atura();
+  };
+  function atura() {
+    if (aturat) return;
     aturat = true;
     if (marca != null) window.clearTimeout(marca);
+    content.removeEventListener?.('scroll', enScroll, true);
     for (const gest of GESTOS_QUE_ATUREN) window.removeEventListener(gest, atura, true);
-  };
+  }
+  content.addEventListener?.('scroll', enScroll, { capture: true, passive: true });
   for (const gest of GESTOS_QUE_ATUREN) window.addEventListener(gest, atura, { capture: true, passive: true });
   const prova = () => {
     if (aturat) return;
+    if (alie()) {
+      atura();
+      return;
+    }
     const node = desplacadorDeNavegacio(content);
-    if (node) node.scrollTop = top;
+    if (node) {
+      node.scrollTop = top;
+      escrit = geometria(node);
+    }
     if (!node || Math.abs(node.scrollTop - top) <= 1 || Date.now() - inici >= TERMINI_RESTAURACIO_MS) {
       atura();
       return;
