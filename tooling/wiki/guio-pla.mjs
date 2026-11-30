@@ -804,22 +804,28 @@ export function verifyHandoff({ root, file, id, artifactRoot }) {
   };
 }
 
+const RECOVERABLE_WATCH = new Set(['EMFILE', 'ENFILE', 'ENOSPC']);
+
 /** Espera esdeveniments nous amb fs.watch sobre el directori pare i reconciliació per snapshot, sense polling.
  * No executa mai el contingut dels missatges, no acredita identitat d'actor i no reactiva converses tancades per si sol.
+ * Excepció declarada i acotada (KIT_G31): si fs.watch falla amb EMFILE, ENFILE o ENOSPC (síncron o per l'event `error`),
+ * passa a mode `degradat-interval`: reconciliació per snapshot cada `intervalMs` (250..10000, 1000 per defecte) amb el mateix
+ * cursor i el mateix readEvents, i ho declara al resultat (`mode`, `watchError`) i a `onDegraded`. Qualsevol altre error continua fallant.
  */
-export async function watchEvents({ root, file, after, timeoutMs = 30_000, debounceMs = 40, signal, watch = fs.watch }) {
+export async function watchEvents({ root, file, after, timeoutMs = 30_000, debounceMs = 40, intervalMs = 1000, onDegraded, signal, watch = fs.watch }) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 86_400_000
-    || !Number.isSafeInteger(debounceMs) || debounceMs < 0 || debounceMs > 1000) fail('watch_time_invalid');
+    || !Number.isSafeInteger(debounceMs) || debounceMs < 0 || debounceMs > 1000
+    || !Number.isSafeInteger(intervalMs) || intervalMs < 250 || intervalMs > 10_000) fail('watch_time_invalid');
   const target = destination(root, file);
   const baseline = after === undefined ? readEvents({ root, file }).cursor : after;
-  let watcher, debounce, timeout, stop, onError;
+  let watcher, debounce, timeout, interval, stop, onError;
   try {
     return await new Promise((resolve, reject) => {
-      let settled = false, cursor = baseline, last;
+      let settled = false, cursor = baseline, last, degraded, pendingDegrade;
       const finish = (result, error) => {
         if (settled) return;
         settled = true;
-        if (error) reject(error); else resolve(result);
+        if (error) reject(error); else resolve(degraded ? { ...result, ...degraded } : result);
       };
       const reconcile = () => {
         try {
@@ -827,28 +833,51 @@ export async function watchEvents({ root, file, after, timeoutMs = 30_000, debou
           if (last.events.length) finish({ ...last, reason: 'events' });
         } catch (error) { finish(null, error); }
       };
+      const declare = error => {
+        if (degraded) return;
+        degraded = { mode: 'degradat-interval', watchError: error.code };
+        try { Promise.resolve(onDegraded?.({ watchError: error.code, intervalMs })).catch(() => {}); } catch { /* l'avís no pot trencar l'espera */ }
+      };
+      const degrade = error => {
+        if (settled || degraded) return;
+        declare(error);
+        clearTimeout(debounce); debounce = undefined;
+        if (watcher) {
+          const closing = watcher; watcher = undefined;
+          try { if (onError) closing.removeListener('error', onError); closing.close(); } catch { /* el descriptor ja és inservible */ }
+        }
+        reconcile();
+        if (!settled) interval = setInterval(reconcile, intervalMs);
+      };
       const notify = (_eventType, filename) => {
-        if (settled || filename !== null && filename !== undefined && String(filename) !== path.basename(target.absolute)) return;
+        if (settled || degraded || filename !== null && filename !== undefined && String(filename) !== path.basename(target.absolute)) return;
         if (debounce === undefined) debounce = setTimeout(() => { debounce = undefined; reconcile(); }, debounceMs);
       };
-      onError = error => finish(null, error);
-      watcher = watch(target.parent, { persistent: true }, notify);
-      watcher.on('error', onError);
+      onError = error => (RECOVERABLE_WATCH.has(error?.code) ? degrade(error) : finish(null, error));
+      try {
+        watcher = watch(target.parent, { persistent: true }, notify);
+        watcher.on('error', onError);
+      } catch (error) {
+        if (!RECOVERABLE_WATCH.has(error?.code)) { finish(null, error); return; }
+        pendingDegrade = error;
+      }
       stop = () => finish(null, new Error('guio_watch_aborted'));
       signal?.addEventListener('abort', stop, { once: true });
       if (signal?.aborted) { stop(); return; }
       try {
         last = readEvents({ root, file, after: cursor });
-        if (last.events.length) { finish({ ...last, reason: 'events' }); return; }
+        if (last.events.length) { if (pendingDegrade) declare(pendingDegrade); finish({ ...last, reason: 'events' }); return; }
         cursor = last.cursor;
       } catch (error) { finish(null, error); return; }
+      if (pendingDegrade) degrade(pendingDegrade);
+      if (settled) return;
       timeout = setTimeout(() => {
         reconcile();
         if (!settled) finish({ ...last, reason: 'timeout', events: [] });
       }, timeoutMs);
     });
   } finally {
-    clearTimeout(debounce); clearTimeout(timeout);
+    clearTimeout(debounce); clearTimeout(timeout); clearInterval(interval);
     if (watcher) { if (onError) watcher.removeListener('error', onError); watcher.close(); }
     if (stop) signal?.removeEventListener('abort', stop);
   }
@@ -875,14 +904,14 @@ const ALL_COMMANDS = new Set([
 
 export async function main(argv = process.argv.slice(2)) {
   if (argv.length === 1 && argv[0] === '--help') {
-    process.stdout.write(`Ús: node tooling/wiki/guio-pla.mjs ask|reply|pending|say|propose|handoff|claim|release|events|watch|conflicts|digest|verify-handoff --root DIR --file ${DESK}/AAMMDD_HHMM_pla_implementacio_titol.md\nask/reply: --actor ACTOR --question TEXT|--message TEXT [--id q_UUID --expected-sha256 HASH]. reply exigix MARIA.\nsay: --actor ACTOR --message TEXT [--to ACTOR|ALL --reply-to q_UUID|e_UUID --id e_UUID --expected-sha256 HASH].\npropose/handoff/claim/release: igual que say més [--paths GLOB1,GLOB2]; claim exigix --paths; handoff exigix --to concret i admet [--artifact-path REL --artifact-sha256 HASH64].\nconflicts: detecta intersecció de globs actius entre carrils sense cap escriptura.\ndigest: [--tail N] resum compacte amb ask pendents, handoff no absorbits, globs actius i últims N esdeveniments.\nverify-handoff: --id e_UUID [--artifact-root DIR] comprova el fitxer regular (O_NOFOLLOW|O_NONBLOCK) i el SHA-256.\nevents/watch: [--after CURSOR]; watch [--timeout-ms MS] usa fs.watch+debounce, sense polling.\nNota: actor és autoria declarada (no autentica identitat); si la neteja post-rename falla, stderr indica committed=true; repetir el mateix e_UUID i càrrega en v2 és idempotent.\n`);
+    process.stdout.write(`Ús: node tooling/wiki/guio-pla.mjs ask|reply|pending|say|propose|handoff|claim|release|events|watch|conflicts|digest|verify-handoff --root DIR --file ${DESK}/AAMMDD_HHMM_pla_implementacio_titol.md\nask/reply: --actor ACTOR --question TEXT|--message TEXT [--id q_UUID --expected-sha256 HASH]. reply exigix MARIA.\nsay: --actor ACTOR --message TEXT [--to ACTOR|ALL --reply-to q_UUID|e_UUID --id e_UUID --expected-sha256 HASH].\npropose/handoff/claim/release: igual que say més [--paths GLOB1,GLOB2]; claim exigix --paths; handoff exigix --to concret i admet [--artifact-path REL --artifact-sha256 HASH64].\nconflicts: detecta intersecció de globs actius entre carrils sense cap escriptura.\ndigest: [--tail N] resum compacte amb ask pendents, handoff no absorbits, globs actius i últims N esdeveniments.\nverify-handoff: --id e_UUID [--artifact-root DIR] comprova el fitxer regular (O_NOFOLLOW|O_NONBLOCK) i el SHA-256.\nevents/watch: [--after CURSOR]; watch [--timeout-ms MS] [--interval-ms MS] usa fs.watch+debounce, sense polling. Sense descriptors (EMFILE/ENFILE/ENOSPC) passa a mode degradat-interval (per defecte 1000 ms, entre 250 i 10000), declarat al resultat (mode, watchError) i avisat una vegada per stderr; la resta d'errors fallen.\nNota: actor és autoria declarada (no autentica identitat); si la neteja post-rename falla, stderr indica committed=true; repetir el mateix e_UUID i càrrega en v2 és idempotent.\n`);
     return undefined;
   }
   const [command, ...args] = argv, options = {};
   if (!ALL_COMMANDS.has(command)) fail('command_invalid');
   const allowed = ['--root', '--file'];
   if (command === 'events' || command === 'watch') allowed.push('--after');
-  if (command === 'watch') allowed.push('--timeout-ms');
+  if (command === 'watch') allowed.push('--timeout-ms', '--interval-ms');
   if (command === 'digest') allowed.push('--tail');
   if (command === 'verify-handoff') allowed.push('--id', '--artifact-root');
   if (command === 'ask' || command === 'reply' || CONVERSATION.has(command)) {
@@ -927,9 +956,11 @@ export async function main(argv = process.argv.slice(2)) {
   } else if (CONVERSATION.has(command)) result = appendConversation(input);
   else {
     if (options['--timeout-ms'] !== undefined && !/^(0|[1-9]\d*)$/.test(options['--timeout-ms'])) fail('watch_time_invalid');
+    if (options['--interval-ms'] !== undefined && !/^(0|[1-9]\d*)$/.test(options['--interval-ms'])) fail('watch_time_invalid');
     const controller = new AbortController(), stop = () => controller.abort();
     process.once('SIGINT', stop); process.once('SIGTERM', stop);
-    try { result = await watchEvents({ ...input, timeoutMs: options['--timeout-ms'] === undefined ? undefined : Number(options['--timeout-ms']), signal: controller.signal }); }
+    const onDegraded = info => process.stderr.write(JSON.stringify({ ok: true, warning: 'guio_watch_degradat', ...info }) + '\n');
+    try { result = await watchEvents({ ...input, timeoutMs: options['--timeout-ms'] === undefined ? undefined : Number(options['--timeout-ms']), intervalMs: options['--interval-ms'] === undefined ? undefined : Number(options['--interval-ms']), onDegraded, signal: controller.signal }); }
     finally { process.removeListener('SIGINT', stop); process.removeListener('SIGTERM', stop); }
   }
   process.stdout.write(JSON.stringify(result) + '\n');

@@ -251,3 +251,101 @@ test('CLI v2 real té replay, errors JSON i termina en timeout sense procés res
   const invalid = await cli(['watch', '--timeout-ms', '-1']); assert.equal(invalid.code, 1); assert.match(invalid.stderr, /watch_time_invalid/);
   const wrong = await cli(['handoff', '--actor', 'CODEX', '--to', 'ALL', '--message', 'No']); assert.equal(wrong.code, 1);
 });
+
+const resourceError = code => Object.assign(new Error(`${code}: too many open files, watch`), { code });
+const liveTimers = () => process.getActiveResourcesInfo().filter(r => r === 'Timeout').length;
+
+test('KIT_G31 · EMFILE síncron de fs.watch passa a degradat-interval i no perd l’esdeveniment', async t => {
+  const f = setup(t), after = readEvents(f).cursor; const avisos = [];
+  const waiting = watchEvents({ ...f, after, watch() { throw resourceError('EMFILE'); }, intervalMs: 250, timeoutMs: 3000, onDegraded: info => avisos.push(info) });
+  await pause(50); say(f, 'Durant el mode degradat');
+  const result = await waiting;
+  assert.equal(result.reason, 'events'); assert.equal(result.mode, 'degradat-interval'); assert.equal(result.watchError, 'EMFILE');
+  assert.deepEqual(result.events.map(e => e.message), ['Durant el mode degradat']);
+  assert.deepEqual(avisos, [{ watchError: 'EMFILE', intervalMs: 250 }]);
+  for (const code of ['ENFILE', 'ENOSPC']) {
+    const next = readEvents(f).cursor, again = watchEvents({ ...f, after: next, watch() { throw resourceError(code); }, intervalMs: 250, timeoutMs: 3000 });
+    await pause(20); say(f, `Amb ${code}`);
+    const out = await again; assert.equal(out.watchError, code); assert.equal(out.mode, 'degradat-interval');
+  }
+});
+
+test('KIT_G31 · event error EMFILE després de l’alta tanca el watcher i entrega en mode degradat', async t => {
+  const f = setup(t), after = readEvents(f).cursor, watcher = fakeWatcher(); let avisos = 0;
+  const waiting = watchEvents({ ...f, after, watch: watcher.watch, intervalMs: 250, timeoutMs: 3000, onDegraded: () => { avisos += 1; } });
+  watcher.error(resourceError('EMFILE'));
+  await pause(30); say(f, 'Després de l’error');
+  const result = await waiting;
+  assert.equal(result.mode, 'degradat-interval'); assert.equal(result.watchError, 'EMFILE'); assert.equal(result.events.length, 1);
+  assert.equal(watcher.closes, 1); assert.equal(watcher.errorListeners, 0); assert.equal(avisos, 1);
+});
+
+test('KIT_G31 · finestra de canvi de mode: zero pèrdues i zero duplicats', async t => {
+  const f = setup(t);
+  const sync = await watchEvents({ ...f, after: readEvents(f).cursor, intervalMs: 250, timeoutMs: 2000, watch() { say(f, 'Just abans del llançament'); throw resourceError('EMFILE'); } });
+  assert.equal(sync.mode, 'degradat-interval'); assert.equal(sync.events.length, 1); assert.equal(readEvents({ ...f, after: sync.cursor }).events.length, 0);
+  const watcher = fakeWatcher(), waiting = watchEvents({ ...f, after: sync.cursor, watch: watcher.watch, intervalMs: 250, timeoutMs: 2000 });
+  say(f, 'Just abans de l’error'); watcher.error(resourceError('EMFILE'));
+  const event = await waiting;
+  assert.equal(event.mode, 'degradat-interval'); assert.deepEqual(event.events.map(e => e.message), ['Just abans de l’error']);
+  assert.equal(readEvents({ ...f, after: event.cursor }).events.length, 0);
+});
+
+test('KIT_G31 · abort i timeout dins del mode degradat', async t => {
+  const f = setup(t), after = readEvents(f).cursor, controller = new AbortController();
+  const aborted = watchEvents({ ...f, after, watch() { throw resourceError('EMFILE'); }, intervalMs: 250, timeoutMs: 5000, signal: controller.signal });
+  await pause(20); controller.abort(); await assert.rejects(aborted, /guio_watch_aborted/);
+  assert.equal(getEventListeners(controller.signal, 'abort').length, 0);
+  const quiet = await watchEvents({ ...f, after, watch() { throw resourceError('EMFILE'); }, intervalMs: 250, timeoutMs: 300 });
+  assert.equal(quiet.reason, 'timeout'); assert.equal(quiet.mode, 'degradat-interval'); assert.equal(quiet.watchError, 'EMFILE'); assert.deepEqual(quiet.events, []);
+});
+
+test('KIT_G31 · els errors no recuperables continuen fallant sense mode degradat', async t => {
+  const f = setup(t), after = readEvents(f).cursor; let avisos = 0;
+  await assert.rejects(watchEvents({ ...f, after, watch() { throw resourceError('EACCES'); }, onDegraded: () => { avisos += 1; }, timeoutMs: 500 }), /EACCES/);
+  const watcher = fakeWatcher(), waiting = watchEvents({ ...f, after, watch: watcher.watch, onDegraded: () => { avisos += 1; }, timeoutMs: 1000 });
+  watcher.error(resourceError('EACCES')); await assert.rejects(waiting, /EACCES/);
+  assert.equal(watcher.closes, 1); assert.equal(avisos, 0);
+  await assert.rejects(watchEvents({ ...f, after, watch() { throw new Error('boom sense code'); }, timeoutMs: 500 }), /boom sense code/);
+});
+
+test('KIT_G31 · el mode degradat no deixa cap temporitzador viu', async t => {
+  const f = setup(t), before = liveTimers(), controller = new AbortController();
+  const events = watchEvents({ ...f, after: readEvents(f).cursor, watch() { throw resourceError('EMFILE'); }, intervalMs: 250, timeoutMs: 5000 });
+  await pause(20); say(f, 'Temporitzadors'); await events;
+  await watchEvents({ ...f, after: readEvents(f).cursor, watch() { throw resourceError('EMFILE'); }, intervalMs: 250, timeoutMs: 260 });
+  const aborted = watchEvents({ ...f, after: readEvents(f).cursor, watch() { throw resourceError('EMFILE'); }, intervalMs: 250, timeoutMs: 5000, signal: controller.signal });
+  await pause(20); controller.abort(); await assert.rejects(aborted, /guio_watch_aborted/);
+  await pause(10); assert.equal(liveTimers(), before);
+});
+
+test('KIT_G31 · intervalMs fora de 250..10000 es rebutja i la CLI valida --interval-ms', async t => {
+  const f = setup(t);
+  for (const intervalMs of [249, 10_001, 1.5, '1000']) await assert.rejects(watchEvents({ ...f, intervalMs, timeoutMs: 0 }), /watch_time_invalid/);
+  const bad = spawnSync(process.execPath, [path.resolve('tooling/wiki/guio-pla.mjs'), 'watch', '--interval-ms', '-5', '--root', f.root, '--file', f.file], { encoding: 'utf8', timeout: 4000 });
+  assert.equal(bad.status, 1); assert.match(bad.stderr, /watch_time_invalid/);
+  const low = spawnSync(process.execPath, [path.resolve('tooling/wiki/guio-pla.mjs'), 'watch', '--interval-ms', '100', '--timeout-ms', '1', '--root', f.root, '--file', f.file], { encoding: 'utf8', timeout: 4000 });
+  assert.equal(low.status, 1); assert.match(low.stderr, /watch_time_invalid/);
+  const ok = spawnSync(process.execPath, [path.resolve('tooling/wiki/guio-pla.mjs'), 'watch', '--interval-ms', '250', '--timeout-ms', '1', '--root', f.root, '--file', f.file], { encoding: 'utf8', timeout: 4000 });
+  // L'entorn pot esgotar fs.watch real (Codex e_70929d5d): el camí normal es prova determinista en procés, més avall.
+  assert.equal(ok.status, 0); const parsed = JSON.parse(ok.stdout); assert.equal(parsed.reason, 'timeout');
+  if (Object.hasOwn(parsed, 'mode')) { assert.equal(parsed.mode, 'degradat-interval'); assert.ok(['EMFILE', 'ENFILE', 'ENOSPC'].includes(parsed.watchError)); } else assert.equal(Object.hasOwn(parsed, 'watchError'), false);
+  const quiet = fakeWatcher(), normal = await watchEvents({ ...f, watch: quiet.watch, intervalMs: 250, timeoutMs: 20 });
+  assert.equal(normal.reason, 'timeout'); assert.equal(Object.hasOwn(normal, 'mode'), false); assert.equal(Object.hasOwn(normal, 'watchError'), false); assert.equal(quiet.closes, 1);
+});
+
+test('KIT_G31 · CLI real amb fs.watch forçat a EMFILE avisa una sola vegada per stderr i declara el mode', async t => {
+  const f = setup(t), after = readEvents(f).cursor, preload = path.join(f.root, 'preload-emfile.mjs');
+  fs.writeFileSync(preload, "import fs from 'node:fs';\nfs.watch = () => { throw Object.assign(new Error('EMFILE: too many open files, watch'), { code: 'EMFILE' }); };\n");
+  const child = spawn(process.execPath, ['--import', `file://${preload}`, path.resolve('tooling/wiki/guio-pla.mjs'), 'watch', '--after', after, '--timeout-ms', '4000', '--interval-ms', '250', '--root', f.root, '--file', f.file], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let stdout = '', stderr = '';
+  child.stdout.on('data', chunk => { stdout += chunk; }); child.stderr.on('data', chunk => { stderr += chunk; });
+  const closed = new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+  await pause(500); say(f, 'CLI degradada');
+  assert.equal(await closed, 0);
+  const lines = stderr.split('\n').filter(Boolean);
+  assert.equal(lines.length, 1); assert.deepEqual(JSON.parse(lines[0]), { ok: true, warning: 'guio_watch_degradat', watchError: 'EMFILE', intervalMs: 250 });
+  const result = JSON.parse(stdout);
+  assert.equal(result.reason, 'events'); assert.equal(result.mode, 'degradat-interval'); assert.equal(result.watchError, 'EMFILE');
+  assert.deepEqual(result.events.map(e => e.message), ['CLI degradada']);
+});
