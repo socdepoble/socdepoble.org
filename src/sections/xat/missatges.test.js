@@ -247,6 +247,41 @@ describe('mapejaMissatge', () => {
 });
 
 describe('fusionaPerSeq', () => {
+  function oracleLent(existents, nous) {
+    const seqDeRef = (missatge) => {
+      if (!missatge || missatge.seq == null) return null;
+      const n = Number(missatge.seq);
+      return Number.isFinite(n) ? n : null;
+    };
+    const comparaDataRef = (a, b) => {
+      const ta = a.creatAl ? new Date(a.creatAl).getTime() : 0;
+      const tb = b.creatAl ? new Date(b.creatAl).getTime() : 0;
+      return (Number.isNaN(ta) ? 0 : ta) - (Number.isNaN(tb) ? 0 : tb);
+    };
+    const comparaSeqRef = (a, b) => {
+      const sa = seqDeRef(a);
+      const sb = seqDeRef(b);
+      if (sa == null && sb == null) return comparaDataRef(a, b);
+      if (sa == null) return 1;
+      if (sb == null) return -1;
+      return sa - sb;
+    };
+    const perId = new Map();
+    for (const x of existents || []) perId.set(x.id, x);
+    for (const x of nous || []) perId.set(x.id, perId.has(x.id) ? { ...perId.get(x.id), ...x } : x);
+    return [...perId.values()].sort(comparaSeqRef);
+  }
+
+  function creaPrng(llavorInicial) {
+    let estat = llavorInicial >>> 0;
+    return () => {
+      estat = (estat + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(estat ^ (estat >>> 15), 1 | estat);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
   it('lleva duplicats per id, ordena per seq i deixa els sense seq al final', () => {
     const existents = [m('a', 1), m('b', 3), m('p', null, { creatAl: '2026-09-24T12:00:00Z' })];
     const nous = [m('c', 2), m('b', 3, { text: 'editat' })];
@@ -257,6 +292,206 @@ describe('fusionaPerSeq', () => {
     expect(seqMinim(fusio)).toBe(1);
     expect(seqMaxim([])).toBeNull();
     expect(seqMinim([m('p', null)])).toBeNull();
+  });
+
+  it('camí ràpid en un fil gran de 500 missatges, nous buit i fallback quan hi ha pendent abans d’un confirmat', () => {
+    const filGran = Array.from({ length: 500 }, (_, idx) => m(`m-${idx + 1}`, idx + 1));
+    const lotNou = [
+      m('m-501', 501, { text: 'v1', origen: 'realtime' }),
+      m('m-501', 501, { text: 'v2' }),
+      m('m-502', 502),
+      m('m-503', 503)
+    ];
+
+    const espiaSort = vi.spyOn(Array.prototype, 'sort');
+    try {
+      const resultatRapid = fusionaPerSeq(filGran, lotNou);
+      expect(resultatRapid).toHaveLength(503);
+      expect(resultatRapid).not.toBe(filGran);
+      for (let i = 0; i < 500; i += 1) {
+        expect(resultatRapid[i]).toBe(filGran[i]);
+      }
+      expect(resultatRapid[500]).toEqual({
+        ...lotNou[0],
+        text: 'v2'
+      });
+      expect(resultatRapid[501]).toBe(lotNou[2]);
+      expect(resultatRapid[502]).toBe(lotNou[3]);
+      /* El camí ràpid només ordena els 3 nous deduplicats, mai els 503 missatges. */
+      const midesOrdenadesRapid = espiaSort.mock.calls.map((_, idx) => espiaSort.mock.contexts[idx].length);
+      expect(midesOrdenadesRapid).toEqual([3]);
+
+      /* `nous` buit / null / undefined sobre fil ordenat retorna una còpia fresca sense tocar `filGran`. */
+      for (const buit of [[], null, undefined]) {
+        const copia = fusionaPerSeq(filGran, buit);
+        expect(copia).toEqual(filGran);
+        expect(copia).not.toBe(filGran);
+        expect(copia[0]).toBe(filGran[0]);
+        expect(copia[499]).toBe(filGran[499]);
+        copia.push(m('mutacio-local', 9999));
+        expect(filGran).toHaveLength(500);
+      }
+
+      expect(fusionaPerSeq([], [])).toEqual([]);
+      expect(fusionaPerSeq(null, undefined)).toEqual([]);
+
+      /* Pendent `seq: null` al final d'`existents` + confirmat `seq: 501` a `nous` -> fallback complet. */
+      espiaSort.mockClear();
+      const pendentLocal = m('pendent-local', null, { creatAl: '2026-09-24T12:05:00Z' });
+      const ambPendent = [...filGran, pendentLocal];
+      const confirmatNou = m('m-501', 501);
+      const resultatFallback = fusionaPerSeq(ambPendent, [confirmatNou]);
+      expect(resultatFallback).toHaveLength(502);
+      expect(resultatFallback[500]).toBe(confirmatNou);
+      expect(resultatFallback[501]).toBe(pendentLocal);
+      const midesFallback = espiaSort.mock.calls.map((_, idx) => espiaSort.mock.contexts[idx].length);
+      expect(midesFallback).toContain(502);
+    } finally {
+      espiaSort.mockRestore();
+    }
+  });
+
+  it('equivalència determinista (fuzz de 1.500 casos amb PRNG fix) contra oracleLent i identitat referencial', () => {
+    const rand = creaPrng(0x5d901229);
+    const enter = (min, max) => min + Math.floor(rand() * (max - min + 1));
+    const tria = (llista) => llista[enter(0, llista.length - 1)];
+
+    const DATES = [
+      '2026-09-24T09:59:59.000Z',
+      '2026-09-24T10:00:00.000Z',
+      '2026-09-24T10:00:00.500Z',
+      '2026-09-24T10:00:01.000Z',
+      '2026-09-24T12:30:00+02:00',
+      'data-invalida',
+      '',
+      null,
+      undefined
+    ];
+
+    const SEQS_ESTRANY = [
+      0,
+      -0,
+      1,
+      -1,
+      -25,
+      42,
+      '0',
+      '-0',
+      '7',
+      ' 15 ',
+      '',
+      false,
+      null,
+      undefined,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY
+    ];
+
+    const IDS_ESPECIALS = ['id-0', 'id-1', '', '0', 0, -0, Number.NaN];
+
+    const construeixMissatge = (id, seq, etiqueta) => {
+      const obj = { id, seq, etiqueta };
+      const modeData = enter(0, 5);
+      if (modeData < 4) {
+        obj.creatAl = tria(DATES);
+      }
+      if (rand() < 0.35) obj.extraA = enter(1, 100);
+      if (rand() < 0.35) obj.extraB = `v-${etiqueta}`;
+      return obj;
+    };
+
+    let acumulat = [];
+
+    for (let cas = 0; cas < 1500; cas += 1) {
+      const mode = cas % 5;
+      let existents;
+      let nous;
+
+      if (cas < 12) {
+        /* Primers casos: combinacions buides / null / undefined / iterables Set. */
+        const variantsBuides = [[], null, undefined, new Set()];
+        existents = variantsBuides[cas % variantsBuides.length];
+        nous = variantsBuides[Math.floor(cas / variantsBuides.length) % variantsBuides.length];
+      } else if (mode === 0 || mode === 1) {
+        /* Mode camí ràpid candidat: existents ja ordenats sense duplicats + nous al final (amb possibles empats o duplicats interns a nous). */
+        const nExist = enter(0, 60);
+        const nNous = enter(0, 15);
+        let cursorSeq = enter(-10, 5);
+        existents = [];
+        for (let i = 0; i < nExist; i += 1) {
+          cursorSeq += rand() < 0.2 ? 0 : enter(1, 4);
+          const seq = cursorSeq === 0 && rand() < 0.5 ? -0 : (rand() < 0.15 ? String(cursorSeq) : cursorSeq);
+          existents.push(construeixMissatge(`ex-${cas}-${i}`, seq, `e${i}`));
+        }
+        nous = [];
+        let cursorNou = cursorSeq + (rand() < 0.25 ? 0 : enter(1, 3));
+        for (let j = 0; j < nNous; j += 1) {
+          cursorNou += rand() < 0.3 ? 0 : enter(1, 4);
+          const repeteixIdNou = j > 0 && rand() < 0.25;
+          const id = repeteixIdNou ? nous[enter(0, j - 1)].id : `nou-${cas}-${j}`;
+          const seq = rand() < 0.15 ? null : cursorNou;
+          nous.push(construeixMissatge(id, seq, `n${j}`));
+        }
+      } else if (mode === 2) {
+        /* Mode acumulació sobre una llista retornada prèviament i mutada després d'una còpia. */
+        existents = acumulat.slice(0, enter(0, Math.min(60, acumulat.length)));
+        const nNous = enter(0, 15);
+        nous = [];
+        for (let j = 0; j < nNous; j += 1) {
+          const colideix = existents.length > 0 && rand() < 0.35;
+          const id = colideix ? tria(existents).id : `ac-${cas}-${j}`;
+          const seq = rand() < 0.5 ? enter(-5, 80) : tria(SEQS_ESTRANY);
+          nous.push(construeixMissatge(id, seq, `a${j}`));
+        }
+      } else {
+        /* Mode caos complet: duplicats dins d'existents, dins de nous, creuats, seqs estranys i ids especials. */
+        const nExist = enter(0, 60);
+        const nNous = enter(0, 15);
+        const piscinaIds = [
+          ...Array.from({ length: Math.max(2, Math.ceil((nExist + nNous) * 0.65)) }, (_, k) => `m-${k}`),
+          ...(rand() < 0.3 ? IDS_ESPECIALS : [])
+        ];
+        existents = Array.from({ length: nExist }, (_, i) => (
+          construeixMissatge(tria(piscinaIds), rand() < 0.55 ? enter(-15, 40) : tria(SEQS_ESTRANY), `ce${i}`)
+        ));
+        nous = Array.from({ length: nNous }, (_, j) => (
+          construeixMissatge(tria(piscinaIds), rand() < 0.55 ? enter(-15, 40) : tria(SEQS_ESTRANY), `cn${j}`)
+        ));
+      }
+
+      const llistaEx = existents ? [...existents] : [];
+      const llistaNo = nous ? [...nous] : [];
+      const copiaEx = llistaEx.slice();
+      const copiaNo = llistaNo.slice();
+
+      const esperat = oracleLent(existents, nous);
+      const resultat = fusionaPerSeq(existents, nous);
+
+      expect(resultat).toEqual(esperat);
+      expect(resultat).toHaveLength(esperat.length);
+      if (Array.isArray(existents)) expect(resultat).not.toBe(existents);
+      if (Array.isArray(nous)) expect(resultat).not.toBe(nous);
+
+      const referenciesEntrada = new Set([...llistaEx, ...llistaNo]);
+      for (let k = 0; k < esperat.length; k += 1) {
+        expect(Object.is(resultat[k].id, esperat[k].id)).toBe(true);
+        expect(Object.is(resultat[k].seq, esperat[k].seq)).toBe(true);
+        if (referenciesEntrada.has(esperat[k])) {
+          /* Sense fusió d'`id`, tant l'oracle com el camí ràpid conserven la mateixa referència d'objecte. */
+          expect(resultat[k]).toBe(esperat[k]);
+        } else {
+          expect(referenciesEntrada.has(resultat[k])).toBe(false);
+          expect(Object.keys(resultat[k])).toEqual(Object.keys(esperat[k]));
+        }
+      }
+
+      /* Mutar in-place l'array retornat mai contamina les entrades i la pròpia llista mutada continua funcionant com a entrada següent. */
+      resultat.push({ id: `fantasma-${cas}`, seq: cas % 2 === 0 ? 999999 : -999999 });
+      expect(llistaEx).toEqual(copiaEx);
+      expect(llistaNo).toEqual(copiaNo);
+      acumulat = resultat.length > 60 ? resultat.slice(resultat.length - 60) : resultat;
+    }
   });
 });
 

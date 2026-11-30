@@ -20,7 +20,8 @@
     border-top: 1px solid var(--sdp-vora);
     border-bottom: 1px solid var(--sdp-vora);
     text-align: center;
-    font-size: var(--sdp-text-cos);
+    /* v1.2.29 · Costura final (M7-B, Mestre 261130_1257) · Era var(--sdp-text-cos), token de COLOR (IACVT -> inherit 1rem); s'alinea amb .sp-card-text (--sdp-text-small, 1rem). */
+    font-size: var(--sdp-text-small);
     line-height: 1.55;
     color: var(--sdp-text-titol);
   }

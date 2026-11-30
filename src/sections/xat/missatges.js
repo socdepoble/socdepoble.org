@@ -202,16 +202,53 @@ function comparaSeq(a, b) {
   return sa - sb;
 }
 
+function fusionaPerSeqComplet(llistaExistents, llistaNous) {
+  const perId = new Map();
+  for (const m of llistaExistents) perId.set(m.id, m);
+  for (const m of llistaNous) perId.set(m.id, perId.has(m.id) ? { ...perId.get(m.id), ...m } : m);
+  return [...perId.values()].sort(comparaSeq);
+}
+
 /**
  * Fusiona dos llistes de missatges sense duplicats (per `id`) i les ordena per
  * `seq` ascendent. El que arriba després guanya camp a camp; els missatges
  * sense `seq` (encara no confirmats) van al final, per data.
+ *
+ * Camí ràpid 100 % equivalent quan s'afegixen missatges nous al final d'un fil
+ * ja ordenat sense col·lisions d'`id`; qualsevol altre cas cau a `fusionaPerSeqComplet`.
  */
 export function fusionaPerSeq(existents, nous) {
-  const perId = new Map();
-  for (const m of existents || []) perId.set(m.id, m);
-  for (const m of nous || []) perId.set(m.id, perId.has(m.id) ? { ...perId.get(m.id), ...m } : m);
-  return [...perId.values()].sort(comparaSeq);
+  const llistaExistents = Array.isArray(existents) ? existents : existents ? [...existents] : [];
+  const llistaNous = Array.isArray(nous) ? nous : nous ? [...nous] : [];
+  if (llistaExistents.length === 0 && llistaNous.length === 0) return [];
+
+  const perIdNous = new Map();
+  for (const m of llistaNous) {
+    perIdNous.set(m.id, perIdNous.has(m.id) ? { ...perIdNous.get(m.id), ...m } : m);
+  }
+  const nousOrdenats = [...perIdNous.values()].sort(comparaSeq);
+
+  const vistos = new Set();
+  for (let i = 0; i < llistaExistents.length; i += 1) {
+    const m = llistaExistents[i];
+    if (perIdNous.has(m.id) || vistos.has(m.id)) {
+      return fusionaPerSeqComplet(llistaExistents, llistaNous);
+    }
+    if (i > 0 && !(comparaSeq(llistaExistents[i - 1], m) <= 0)) {
+      return fusionaPerSeqComplet(llistaExistents, llistaNous);
+    }
+    vistos.add(m.id);
+  }
+
+  if (
+    llistaExistents.length === 0
+    || nousOrdenats.length === 0
+    || comparaSeq(llistaExistents[llistaExistents.length - 1], nousOrdenats[0]) <= 0
+  ) {
+    return [...llistaExistents, ...nousOrdenats];
+  }
+
+  return fusionaPerSeqComplet(llistaExistents, llistaNous);
 }
 
 export function seqMaxim(missatges) {

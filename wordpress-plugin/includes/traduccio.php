@@ -531,8 +531,13 @@ function socdepoble_enxufe_traduccio_reserva( $caracters ) {
 /** IP i usuari acumulen límits independents, sota el pany curt de pressupost.
  * La IP ve del socket, mai de capçaleres del client. Els transients només
  * desen comptadors sota HMAC; ni IP, id, text ni credencials en clar.
+ * v1.2.29 · Costura final (Q4, Mestre 261130_1257) · Sostre diari per IP dins
+ * del mateix transient sdp_tr_ip_<hex64>, que dura fins a mitjanit UTC. Fase
+ * 'peticio': compta la petició i només precomprova caràcters. Les fases
+ * 'verifica_caracters' i 'compromet_caracters' van sota el pany de pressupost,
+ * al voltant de la reserva: una pausa 503 o un 429 global no cremen el saldo.
  */
-function socdepoble_enxufe_traduccio_ritme( $facturables ) {
+function socdepoble_enxufe_traduccio_ritme( $facturables, $fase = 'peticio' ) {
 	$adreca = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] )
 		? filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) : false;
 	$identitats = array( false === $adreca ? 'unknown' : $adreca );
@@ -540,23 +545,55 @@ function socdepoble_enxufe_traduccio_ritme( $facturables ) {
 	if ( $usuari > 0 ) {
 		$identitats[] = 'user:' . $usuari;
 	}
+	$ara = time();
+	$dia = gmdate( 'Y-m-d', $ara );
+	$limit_diari = socdepoble_enxufe_traduccio_limit( 'SDP_TRADUCCIO_LIMIT_DIARI', 10000 );
+	$limit_ip_finestra = socdepoble_enxufe_traduccio_limit( 'SDP_TRADUCCIO_LIMIT_IP_CARACTERS', 10000 );
+	$limit_ip_diari = socdepoble_enxufe_traduccio_limit(
+		'SDP_TRADUCCIO_LIMIT_IP_DIARI',
+		max( min( $limit_diari, 5000 ), intdiv( $limit_diari, 2 ) )
+	);
 	$comptadors = array();
 	foreach ( $identitats as $identitat ) {
 		$client = 'sdp_tr_ip_' . hash_hmac( 'sha256', $identitat, wp_salt( 'auth' ) );
-		$ritme = get_transient( $client );
-		if ( ! is_array( $ritme ) || ( $ritme['fins'] ?? 0 ) <= time() ) {
-			$ritme = array( 'fins' => time() + 600, 'peticions' => 0, 'caracters' => 0 );
+		$guardat = get_transient( $client );
+		$diari_usat = is_array( $guardat ) && ( $guardat['dia'] ?? '' ) === $dia ? (int) ( $guardat['diari'] ?? 0 ) : 0;
+		if ( ! is_array( $guardat ) || (int) ( $guardat['fins'] ?? 0 ) <= $ara ) {
+			$ritme = array( 'fins' => $ara + 600, 'peticions' => 0, 'caracters' => 0 );
+		} else {
+			$ritme = array(
+				'fins' => (int) $guardat['fins'],
+				'peticions' => (int) ( $guardat['peticions'] ?? 0 ),
+				'caracters' => (int) ( $guardat['caracters'] ?? 0 ),
+			);
 		}
-		$caracters = (int) ( $ritme['caracters'] ?? 0 );
-		if ( (int) ( $ritme['peticions'] ?? 0 ) >= 30 || $caracters + $facturables > socdepoble_enxufe_traduccio_limit( 'SDP_TRADUCCIO_LIMIT_IP_CARACTERS', 10000 ) ) {
+		if ( 'peticio' === $fase && $ritme['peticions'] >= 30 ) {
 			return socdepoble_enxufe_traduccio_error( 'limit', 429 );
 		}
-		$ritme['peticions'] = (int) ( $ritme['peticions'] ?? 0 ) + 1;
-		$ritme['caracters'] = $caracters + $facturables;
+		if ( 'compromet_caracters' !== $fase && $facturables > 0 && ( $ritme['caracters'] + $facturables > $limit_ip_finestra || $diari_usat + $facturables > $limit_ip_diari ) ) {
+			return socdepoble_enxufe_traduccio_error( 'limit', 429 );
+		}
+		if ( 'verifica_caracters' === $fase ) {
+			continue;
+		}
+		if ( 'peticio' === $fase ) {
+			$ritme['peticions'] += 1;
+			$ritme['dia'] = $dia;
+			$ritme['diari'] = $diari_usat;
+		} else {
+			$ritme['caracters'] += $facturables;
+			$ritme['dia'] = $dia;
+			$ritme['diari'] = $diari_usat + $facturables;
+		}
 		$comptadors[ $client ] = $ritme;
 	}
+	if ( 'verifica_caracters' === $fase ) {
+		return true;
+	}
+	$segons_fins_mitjanit_utc = DAY_IN_SECONDS - ( $ara % DAY_IN_SECONDS );
 	foreach ( $comptadors as $client => $ritme ) {
-		if ( ! set_transient( $client, $ritme, max( 1, $ritme['fins'] - time() ) ) ) {
+		$ttl = min( DAY_IN_SECONDS, max( 1, $ritme['fins'] - $ara, $segons_fins_mitjanit_utc ) );
+		if ( ! set_transient( $client, $ritme, $ttl ) ) {
 			return socdepoble_enxufe_traduccio_error( 'pressupost', 503 );
 		}
 	}
@@ -698,7 +735,16 @@ function socdepoble_enxufe_traduir( $request ) {
 			foreach ( $pendents as $text ) {
 				$facturables += preg_match_all( '/./us', $text );
 			}
+			$ritme_caracters = socdepoble_enxufe_traduccio_ritme( $facturables, 'verifica_caracters' );
+			if ( is_wp_error( $ritme_caracters ) ) {
+				socdepoble_enxufe_traduccio_allibera( $pressupost );
+				$pressupost = false;
+				return $ritme_caracters;
+			}
 			$reserva = socdepoble_enxufe_traduccio_reserva( $facturables );
+			if ( ! is_wp_error( $reserva ) ) {
+				$reserva = socdepoble_enxufe_traduccio_ritme( $facturables, 'compromet_caracters' );
+			}
 			socdepoble_enxufe_traduccio_allibera( $pressupost );
 			$pressupost = false;
 			if ( is_wp_error( $reserva ) ) {

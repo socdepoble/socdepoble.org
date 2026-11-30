@@ -134,7 +134,8 @@
   .sdp-carpologia-llavor :where(h5) {
     margin: 0;
     color: var(--sdp-text-titol);
-    font-size: var(--sdp-text-cos);
+    /* v1.2.29 · Costura final (M7-B, Mestre 261130_1257) · Era var(--sdp-text-cos), token de COLOR (IACVT -> inherit 1rem); correspon --sdp-text-base (1.125rem, mínim de --sdp-fluid-h5). */
+    font-size: var(--sdp-text-base);
     font-weight: 700;
   }
 

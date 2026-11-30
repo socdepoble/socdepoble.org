@@ -1762,7 +1762,8 @@ details[open] summary.accordion-header svg:last-child {
   padding: var(--sdp-space-3) var(--sdp-space-4);
   border: 1px solid var(--sdp-vora);
   border-radius: var(--sdp-radi-s) 0 0 var(--sdp-radi-s);
-  font-size: var(--sdp-text-cos);
+  /* v1.2.29 · Costura final (M7-B, Mestre 261130_1257) · Era var(--sdp-text-cos), token de COLOR (IACVT); mateix criteri que modules.css:862. */
+  font-size: var(--sdp-text-base);
   transition: border-color var(--sdp-t);
   outline: none;
 }
@@ -1802,7 +1803,8 @@ details[open] summary.accordion-header svg:last-child {
   padding: var(--sdp-space-3) var(--sdp-space-4);
   border: 1px solid var(--sdp-vora-control);
   border-radius: var(--sdp-radi-s);
-  font-size: var(--sdp-text-cos);
+  /* v1.2.29 · Costura final (M7-B, Mestre 261130_1257) · Era var(--sdp-text-cos), token de COLOR (IACVT); mateix criteri que modules.css:862. */
+  font-size: var(--sdp-text-base);
   background-color: var(--sdp-fons-targeta);
   color: var(--sdp-text-cos);
   transition: border-color var(--sdp-t);
@@ -4758,7 +4760,8 @@ details[open] summary.accordion-header svg:last-child {
   .sdp-xat-bombolla__avatar-grup.sdp-avatar {
     width: 2.75rem;
     height: 2.75rem;
-    font-size: var(--sdp-text-cos);
+    /* v1.2.29 · Costura final (M7-B, Mestre 261130_1257) · Era var(--sdp-text-cos), token de COLOR (IACVT -> inherit 1rem); explicita --sdp-text-small (1rem) per a la caixa de 44px. */
+    font-size: var(--sdp-text-small);
   }
   .sdp-xat-item--meu .sdp-xat-bombolla-wrap { flex-direction: row-reverse; }
   .sdp-xat-bombolla-col {
@@ -5180,7 +5183,8 @@ details[open] summary.accordion-header svg:last-child {
     .sdp-xat-reaccions-paleta__mes {
       inline-size: 1.875rem;
       block-size: 1.875rem;
-      font-size: var(--sdp-text-cos);
+      /* v1.2.29 · Costura final (M7-B, Mestre 261130_1257) · Era var(--sdp-text-cos), token de COLOR (IACVT); --sdp-text-base (1.125rem) manté el 60% de la caixa de 30px. */
+      font-size: var(--sdp-text-base);
     }
   }
   @container (max-width: 440px) {
@@ -5191,7 +5195,8 @@ details[open] summary.accordion-header svg:last-child {
     .sdp-xat-reaccions-paleta__mes {
       inline-size: 1.875rem;
       block-size: 1.875rem;
-      font-size: var(--sdp-text-cos);
+      /* v1.2.29 · Costura final (M7-B, Mestre 261130_1257) · Era var(--sdp-text-cos), token de COLOR (IACVT); --sdp-text-base (1.125rem) manté el 60% de la caixa de 30px. */
+      font-size: var(--sdp-text-base);
     }
   }
 

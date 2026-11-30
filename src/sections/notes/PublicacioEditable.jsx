@@ -6,7 +6,7 @@
  * de retorn d'identitat d'1 clic («Vols tornar a ser Javi?») quan s'ha commutat
  * automàticament de perfil per entrar a editar.
  */
-import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from '../../app/contexts/RouterContext';
 import { useIdentitatOpcional } from '../../app/contexts/IdentitatContext';
 import { useUIStateOpcional } from '../../app/contexts/UIContext';
@@ -70,6 +70,41 @@ function useIdiomaUISegur() {
   }
 }
 
+/* v1.2.29 · KIT_M3D v3 (F7 + e_3e6377e8 + e_d94e69f3) · Primer fill germà que sincronitza `vivaRef`,
+   incrementa de forma monòtona `epocaSessioRef` en cada canvi compromés d'`inicial.id` (invalidant
+   qualsevol ACK tardà d'un cicle `A -> B -> A`) i fixa `estat` en fase de commit (`useLayoutEffect`),
+   ABANS dels `useLayoutEffect` de `<NotesEditor />`: preserva la fixació en entrar, evita mutar
+   `.current` o cridar `setState` durant el render i protegeix les edicions en curs quan una transició
+   concurrent suspesa cap a una altra publicació avorta. */
+function SincronitzadorNotaCompromesa({
+  nota,
+  inicial,
+  clauFixada,
+  clauCompromesaRef,
+  epocaSessioRef,
+  epocaClauRef,
+  onFixaClau,
+  vivaRef
+}) {
+  useLayoutEffect(() => {
+    vivaRef.current = nota;
+    if (clauFixada !== inicial.id || clauCompromesaRef.current !== inicial.id) {
+      if (clauCompromesaRef.current !== inicial.id) {
+        clauCompromesaRef.current = inicial.id;
+        epocaSessioRef.current += 1;
+        epocaClauRef.current = epocaSessioRef.current;
+      }
+      const novaEpoca = epocaSessioRef.current;
+      onFixaClau((actual) => (
+        actual.clau === inicial.id && actual.epoca === novaEpoca
+          ? actual
+          : { clau: inicial.id, epoca: novaEpoca, nota: inicial, alMur: inicial, versioEditor: 0 }
+      ));
+    }
+  });
+  return null;
+}
+
 /* v1.2.29 · IDEA-395 (b) (Mestre: el ✏️ es queda a la barra blava i edita en el mateix lloc, sense anar a /notes) ·
    `enLloc = { onSurt }`: la mateixa edició, muntada dins de la pàgina (TextSection, EdicioDePaginaEnLloc.jsx). No
    llig ni escriu cap paràmetre de la URL: en compte de navegar al retorn, crida onSurt, i el canvi d'identitat es
@@ -87,13 +122,22 @@ export function PublicacioEditable({ item, enLloc = null }) {
   const { esSuperadmin } = useSuperadminEstable();
   const inicial = useMemo(() => notaDeLaPublicacio(item), [item]);
 
-  const [estat, setEstat] = useState(() => ({ clau: inicial.id, nota: inicial, alMur: inicial, versioEditor: 0 }));
-  if (estat.clau !== inicial.id) setEstat({ clau: inicial.id, nota: inicial, alMur: inicial, versioEditor: 0 });
+  const epocaSessioRef = useRef(0);
+  /* v1.2.29 · Costura final (M3D-R1-01, Mestre 261130_1257) · Època de l'últim canvi compromés de clau: només la mou
+     el Sincronitzador (mai una restauració), i distingix «restaurat amb la mateixa clau» d'«A -> B -> A». */
+  const epocaClauRef = useRef(0);
+  const clauCompromesaRef = useRef(inicial.id);
+  const [estat, setEstat] = useState(() => ({
+    clau: inicial.id,
+    epoca: 0,
+    nota: inicial,
+    alMur: inicial,
+    versioEditor: 0
+  }));
   const nota = estat.clau === inicial.id ? estat.nota : inicial;
   const versioEditor = estat.clau === inicial.id ? estat.versioEditor : 0;
   const alDia = estat.clau === inicial.id ? estat.nota === estat.alMur : true;
   const viva = useRef(nota);
-  viva.current = nota;
   const adoptades = useRef(new Map());
 
   const surtEnLloc = typeof enLloc?.onSurt === 'function' ? enLloc.onSurt : null;
@@ -102,8 +146,14 @@ export function PublicacioEditable({ item, enLloc = null }) {
      ja parteix de la taxonomia desada al servidor. Si l'autoritat desapareix (enLloc.taxonomia buit), la ranura també. */
   const taxonomiaRebuda = surtEnLloc && enLloc?.taxonomia?.idPagina ? enLloc.taxonomia : null;
   const [taxonomiaFixa, setTaxonomiaFixa] = useState(taxonomiaRebuda);
-  if (taxonomiaRebuda && taxonomiaRebuda.idPagina !== taxonomiaFixa?.idPagina) setTaxonomiaFixa(taxonomiaRebuda);
-  const taxonomia = taxonomiaRebuda && taxonomiaFixa?.idPagina === taxonomiaRebuda.idPagina ? taxonomiaFixa : null;
+  useLayoutEffect(() => {
+    if (taxonomiaRebuda && taxonomiaRebuda.idPagina !== taxonomiaFixa?.idPagina) {
+      setTaxonomiaFixa(taxonomiaRebuda);
+    }
+  }, [taxonomiaRebuda, taxonomiaFixa?.idPagina]);
+  const taxonomia = taxonomiaRebuda
+    ? (taxonomiaFixa?.idPagina === taxonomiaRebuda.idPagina ? taxonomiaFixa : taxonomiaRebuda)
+    : null;
   /* Revisió adversarial del tall 3 · P2-1 · El panell avisa si té canvis sense desar: eixir de l'editor (o el tancament
      sol d'Actualitzar) ho pregunta abans, amb la mateixa pregunta dels canvis del text. Un ref: es llig en el gest. */
   const taxonomiaBruta = useRef(false);
@@ -191,9 +241,10 @@ export function PublicacioEditable({ item, enLloc = null }) {
   }, [retornValid, canviIdentitat, navigate, surtEnLloc, alDia, eixEnLlocSenseDesar]);
 
   const escriu = useCallback((id, camp, valor) => {
-    if (String(id) !== viva.current.id) return;
-    if (Object.is(viva.current[camp], valor)) return;
-    const nova = { ...viva.current, [camp]: valor, ...(camp === 'heroImage' ? { coverImage: valor || undefined } : null) };
+    const actual = viva.current;
+    if (!actual || String(id) !== actual.id) return;
+    if (Object.is(actual[camp], valor)) return;
+    const nova = { ...actual, [camp]: valor, ...(camp === 'heroImage' ? { coverImage: valor || undefined } : null) };
     viva.current = nova;
     setEstat((previ) => (previ.clau === nova.id ? { ...previ, nota: nova } : previ));
   }, []);
@@ -207,9 +258,13 @@ export function PublicacioEditable({ item, enLloc = null }) {
       ...item,
       data: { ...item.data, item: actualitzat }
     });
+    const novaEpoca = epocaSessioRef.current + 1;
+    epocaSessioRef.current = novaEpoca;
+    clauCompromesaRef.current = notaRestaurada.id;
     viva.current = notaRestaurada;
     setEstat((previ) => ({
       clau: notaRestaurada.id,
+      epoca: novaEpoca,
       nota: notaRestaurada,
       alMur: notaRestaurada,
       versioEditor: (previ.versioEditor || 0) + 1
@@ -288,10 +343,15 @@ export function PublicacioEditable({ item, enLloc = null }) {
   }, [actor, base, esSuperadmin, idioma, inicial, item, params, setParams, showToast, surtEnLloc]);
 
   const publicaIMarca = useCallback(async (doc, opcions) => {
+    const epocaEnPublicar = epocaSessioRef.current;
     const enviada = viva.current;
     const resultat = opcions?.poble ? await publica(doc, opcions) : await publica(doc);
-    if (resultat) {
-      setEstat((previ) => (previ.clau === enviada.id ? { ...previ, alMur: enviada } : previ));
+    if (resultat && epocaSessioRef.current === epocaEnPublicar) {
+      setEstat((previ) => (
+        previ.clau === enviada.id && previ.epoca === epocaEnPublicar
+          ? { ...previ, alMur: enviada }
+          : previ
+      ));
       /* v1.2.29 · IDEA-395 (b) · En el mateix lloc: si la identitat havia canviat, primer pregunta (IDEA-324 v3) i
          només en respondre torna a la pàgina; si no, hi torna de seguida. */
       if (surtEnLloc) {
@@ -307,6 +367,16 @@ export function PublicacioEditable({ item, enLloc = null }) {
           navigate(retornValid);
         }
       }
+    } else if (resultat && epocaClauRef.current <= epocaEnPublicar) {
+      /* v1.2.29 · Costura final (M3D-R1-01, Mestre 261130_1257) · L'època només ha canviat per restauracions amb la
+         mateixa clau: el Mur té el que s'ha enviat, no la versió restaurada. Ni ix ni navega (protecció M3D), però
+         alMur = enviada, alDia passa a fals i la pastilla no diu «publicat». */
+      const epocaActual = epocaSessioRef.current;
+      setEstat((previ) => (
+        previ.clau === enviada.id && previ.epoca === epocaActual
+          ? { ...previ, alMur: enviada }
+          : previ
+      ));
     }
     return resultat;
   }, [publica, retornValid, canviIdentitat, navigate, surtEnLloc]);
@@ -370,6 +440,16 @@ export function PublicacioEditable({ item, enLloc = null }) {
         : null}
       focusEnMuntar={Boolean(surtEnLloc)}
     >
+      <SincronitzadorNotaCompromesa
+        nota={nota}
+        inicial={inicial}
+        clauFixada={estat.clau}
+        clauCompromesaRef={clauCompromesaRef}
+        epocaSessioRef={epocaSessioRef}
+        epocaClauRef={epocaClauRef}
+        onFixaClau={setEstat}
+        vivaRef={viva}
+      />
       <ValorDeNotes value={valor}>
         <NotesEditor key={clauEditor} activeNote={nota} />
       </ValorDeNotes>

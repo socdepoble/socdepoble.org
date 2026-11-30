@@ -188,6 +188,147 @@ test('ritme de client: petició31 limitada, quota de caràcters per IP aplicada 
   assert.equal(perCaractersIp.responses[2].code, 'sdp_traduccio_limit');
   assert.equal(perCaractersIp.calls.length, 3);
 });
+test('Q4 v2 · sostre diari per IP (5000 per defecte), reserva en dues fases (Q4-B1) i guarda de cache amb finestra caducada o límit abaixat (Q4-N1)', options, () => {
+  const clauIp = (ip) => `sdp_tr_ip_${hmac(ip)}`;
+  const abans = Math.floor(Date.now() / 1000);
+  const perDiaIp = run({
+    steps: [
+      { remote_addr: '198.51.100.66', body: body(['x'.repeat(5000)]) },
+      { remote_addr: '198.51.100.66', body: body(['y'.repeat(5000)]) },
+      { remote_addr: '203.0.113.5', body: body(['Bon dia legítim']) },
+      { remote_addr: '198.51.100.66', body: body(['x'.repeat(5000)]) }
+    ]
+  });
+  const despres = Math.ceil(Date.now() / 1000);
+  assert.deepEqual(perDiaIp.responses.map((x) => x.status ?? x.data.status), [200, 429, 200, 200]);
+  assert.equal(perDiaIp.responses[1].code, 'sdp_traduccio_limit');
+  assert.equal(perDiaIp.responses[3].data.cache, true, 'el lot ja traduït continua servint-se des de cache sense gastar quota diària');
+  assert.equal(perDiaIp.calls.length, 2);
+  assert.equal(perDiaIp.budget.diari, 5015);
+
+  const ipEntries = Object.entries(perDiaIp.cache).filter(([k]) => k.startsWith('sdp_tr_ip_'));
+  assert.equal(ipEntries.length, 2);
+  for (const [clau, entrada] of ipEntries) {
+    assert.match(clau, /^sdp_tr_ip_[a-f0-9]{64}$/);
+    assert.equal(Number.isInteger(entrada.ttl), true);
+    assert.ok(entrada.ttl >= 1 && entrada.ttl <= 86400);
+    assert.match(entrada.value.dia, /^\d{4}-\d{2}-\d{2}$/);
+    let casaFormula = false;
+    for (let t = abans; t <= despres; t += 1) {
+      const esperat = Math.min(86400, Math.max(1, entrada.value.fins - t, 86400 - (t % 86400)));
+      if (entrada.ttl === esperat) casaFormula = true;
+    }
+    assert.equal(casaFormula, true, `TTL ${entrada.ttl} fora de la fórmula acotada a mitjanit UTC`);
+    if (86400 - (despres % 86400) >= 600) {
+      assert.ok(entrada.ttl <= 86400 - (abans % 86400), 'fora dels últims 10 minuts del dia, el TTL no passa mai de la mitjanit UTC');
+    }
+  }
+
+  // Q4-B1 (1): Pausa 503 del proveïdor NO crema caràcters ni quota diària d'IP; en alçar-se la pausa, el lot de 5000 caràcters torna 200!
+  const pausa503 = run({
+    key: '',
+    steps: [
+      { remote_addr: '203.0.113.10', body: body(['Disparador pausa']), fail: { [BETA]: 503, [PRINCIPAL]: 503 }, retryAfter: { [BETA]: '120', [PRINCIPAL]: '120' } },
+      { remote_addr: '198.51.100.88', body: body(['p'.repeat(5000)]) },
+      { remote_addr: '198.51.100.88', clearPauses: true, body: body(['p'.repeat(5000)]) }
+    ]
+  });
+  assert.equal(pausa503.responses[0].data.status, 503);
+  assert.equal(pausa503.responses[1].data.status, 503, 'durant la pausa 503 la petició es rebutja amb 503');
+  assert.equal(pausa503.responses[1].code, 'sdp_traduccio_proveidor');
+  assert.equal(pausa503.responses[2].status, 200, 'quan s’alça la pausa 503, la mateixa IP pot traduir els seus 5000 caràcters íntegres');
+  assert.equal(pausa503.cache[clauIp('198.51.100.88')].value.diari, 5000);
+  assert.equal(pausa503.cache[clauIp('198.51.100.88')].value.peticions, 2);
+
+  // Q4-B1 (2): Pressupost global del lloc esgotat (429) tampoc crema la quota diària de la segona IP
+  const pressupostPle = run({
+    constants: { SDP_TRADUCCIO_LIMIT_DIARI: 5000 },
+    steps: [
+      { remote_addr: '203.0.113.20', body: body(['g'.repeat(5000)]) },
+      { remote_addr: '198.51.100.89', body: body(['h'.repeat(500)]) }
+    ]
+  });
+  assert.deepEqual(pressupostPle.responses.map((x) => x.status ?? x.data.status), [200, 429]);
+  assert.equal(pressupostPle.cache[clauIp('198.51.100.89')].value.diari, 0, 'el rebuig de pressupost global no crema la quota diària de la IP');
+  assert.equal(pressupostPle.cache[clauIp('198.51.100.89')].value.caracters, 0);
+
+  // Q4-N1: En caducar la finestra de 10 minuts (fins <= ara) el mateix dia UTC, es conserva diari=5000 per a textos nous, però els cache hits ($facturables === 0) passen inclús si el límit s'abaixa en calent!
+  const finestraCaducada = run({
+    steps: [
+      { remote_addr: '198.51.100.90', body: body(['w'.repeat(5000)]) },
+      { remote_addr: '198.51.100.90', expireIpWindow: true, body: body(['Text nou fora de cache']) },
+      { remote_addr: '198.51.100.90', body: body(['w'.repeat(5000)]) }
+    ]
+  });
+  assert.deepEqual(finestraCaducada.responses.map((x) => x.status ?? x.data.status), [200, 429, 200]);
+  assert.equal(finestraCaducada.responses[2].data.cache, true);
+  assert.equal(finestraCaducada.cache[clauIp('198.51.100.90')].value.diari, 5000);
+  assert.equal(finestraCaducada.cache[clauIp('198.51.100.90')].value.caracters, 0, 'la finestra de 10 minuts es va reiniciar però diari=5000 es va conservar');
+
+  const limitAbaixatEnCalent = run({
+    constants: { SDP_TRADUCCIO_LIMIT_IP_DIARI: 1000 },
+    steps: [
+      { remote_addr: '203.0.113.99', body: body(['Ja en cache']) },
+      { remote_addr: '198.51.100.91', seedIpDiari: 5000, body: body(['Ja en cache']) },
+      { remote_addr: '198.51.100.91', body: body(['Nou no cachejat']) }
+    ]
+  });
+  assert.deepEqual(limitAbaixatEnCalent.responses.map((x) => x.status ?? x.data.status), [200, 200, 429]);
+  assert.equal(limitAbaixatEnCalent.responses[1].data.cache, true, 'amb facturables === 0 passa encara que diari (5000) supere SDP_TRADUCCIO_LIMIT_IP_DIARI (1000)');
+});
+/* v1.2.29 · Costura final (G5-R1-m1, Mestre 261130_1257) · Dues peticions de la
+   mateixa IP passen alhora la fase 'peticio' amb diari=0. La segona (`concurrent`
+   de la fixture) fa tot el recorregut mentre la primera té el pany de text i encara
+   no el de pressupost. Sense 'verifica_caracters', la IP en reservaria 10.000 en
+   lloc dels 5.000 del sostre diari. */
+test('Q4 v2 · cursa de la mateixa IP: verifica_caracters, sota el pany de pressupost, rebutja el lot que la fase peticio ja havia deixat passar (G5-R1-m1)', options, () => {
+  const ip = '198.51.100.92';
+  const r = run({
+    steps: [{ remote_addr: ip, body: body(['x'.repeat(5000)]), concurrent: { body: body(['y'.repeat(5000)]) } }]
+  });
+  const estat = (x) => x.status ?? x.data.status;
+  assert.equal(estat(r.nested), 200, 'la petició concurrent passa sencera i gasta els 5000 caràcters del dia');
+  assert.equal(estat(r.responses[0]), 429, 'la primera ja havia passat la fase peticio amb diari=0, però la verificació sota el pany la rebutja');
+  assert.equal(r.responses[0].code, 'sdp_traduccio_limit');
+  assert.deepEqual(r.calls.map((c) => c.body.text), [['y'.repeat(5000)]], 'només la concurrent arriba al proveïdor');
+  const comptador = r.cache[`sdp_tr_ip_${hmac(ip)}`].value;
+  assert.equal(comptador.diari, 5000, 'la IP no passa mai del sostre diari de 5000 caràcters');
+  assert.equal(comptador.caracters, 5000);
+  assert.equal(comptador.peticions, 2, 'les dues peticions compten, també la rebutjada');
+  assert.equal(r.budget.diari, 5000, 'el lot rebutjat no reserva pressupost global');
+  assert.equal(r.lock, null, 'cap pany de pressupost penjat');
+});
+/* v1.2.29 · Costura final (G5-R1-m1, Mestre 261130_1257) · El terme `fins − ara`
+   del TTL. En producció una finestra només acaba després de la mitjanit UTC si s'obri
+   en els últims 10 minuts del dia; la fixture en sembra una que acaba 300 s després
+   de la pròxima mitjanit, i així la branca es prova a qualsevol hora. Si el TTL
+   seguira només la mitjanit, el transient (amb el límit de 30 peticions i 10.000
+   caràcters de la finestra) caducaria abans de `fins`. */
+test('Q4 v2 · el TTL del comptador d’IP no talla la finestra abans de fins, encara que acabe després de la mitjanit UTC (G5-R1-m1)', options, () => {
+  const DIA = 86400;
+  const ip = '198.51.100.93';
+  let r;
+  let abans;
+  let despres;
+  // Al segon exacte de la mitjanit les dues fórmules coincidixen: es repetix el cas.
+  for (let intent = 0; intent < 3; intent += 1) {
+    abans = Math.floor(Date.now() / 1000);
+    r = run({ steps: [{ remote_addr: ip, seedIpDiari: 0, seedIpFinsTrasMitjanit: 300, body: body(['Bon vespre']) }] });
+    despres = Math.ceil(Date.now() / 1000);
+    if (abans % DIA !== 0 && Math.floor(abans / DIA) === Math.floor(despres / DIA)) break;
+  }
+  assert.equal(r.responses[0].status, 200);
+  const entrada = r.cache[`sdp_tr_ip_${hmac(ip)}`];
+  assert.equal(entrada.value.fins % DIA, 300, 'la finestra sembrada es conserva: acaba 300 s després de la mitjanit UTC');
+  assert.equal(entrada.value.peticions, 2);
+  assert.equal(entrada.value.diari, 10);
+  assert.ok(entrada.ttl > DIA - (abans % DIA), `TTL ${entrada.ttl}: una finestra que acaba després de la mitjanit UTC hi ha de sobreviure`);
+  let casaFinestra = false;
+  for (let t = abans; t <= despres; t += 1) {
+    if (entrada.ttl === Math.min(DIA, entrada.value.fins - t)) casaFinestra = true;
+  }
+  assert.equal(casaFinestra, true, `TTL ${entrada.ttl}: dura fins a fins (acotat a un dia), no fins a la mitjanit`);
+});
 for (const status of [302, 400, 403, 429, 456, 500, 504]) test(`DeepL ${status}: error controlat, sense cache ni clau`, options, () => {
   const r = run({ steps: [{ status, upstreamRaw: 'fixture-secret:fx' }] });
   assert.equal(r.responses[0].data.status, [429,456].includes(status) ? 429 : 502);

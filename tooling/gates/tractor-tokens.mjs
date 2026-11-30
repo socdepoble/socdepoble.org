@@ -23,6 +23,10 @@
  *   T4 · Dos capes. Cap component pot citar una primitiva
  *        (`--sdp-pedra-*`, `--sdp-primary-*`, `--sdp-secondary-*`,
  *        `--sdp-error|avis|exit-<num>`) directament: només semàntics.
+ *   T7 · Tipus compatible. Cap token de color (`--sdp-text-cos`,
+ *        `--sdp-text-suau`, `--sdp-pedra-*` o qualsevol token el valor
+ *        resolt del qual siga un color CSS) pot anar dins de `font-size`,
+ *        `line-height`, `letter-spacing` o propietats dimensionals (IACVT).
  *
  * Ús:
  *   node tooling/gates/tractor-tokens.mjs
@@ -56,7 +60,7 @@ for (let i = 0; i < args.length; i++) {
   if (!valor?.trim() || valor.startsWith('--')) throw new Error(`Falta valor de ${flag}`);
   opcions.set(flag, valor);
 }
-if (opcions.has('--nomes') && !/^T[1-6]$/.test(opcions.get('--nomes'))) throw new Error('--nomes ha de ser T1, T2, T3, T4, T5 o T6');
+if (opcions.has('--nomes') && !/^T[1-7]$/.test(opcions.get('--nomes'))) throw new Error('--nomes ha de ser T1, T2, T3, T4, T5, T6 o T7');
 
 const ROOT = (() => {
   return path.resolve(opcions.get('--root') ?? process.cwd());
@@ -348,6 +352,164 @@ if (actiu('T6 · Zero Tailwind Tòxic')) {
           `Has hardcodejat el color \`#${match[1]}\` amb classes tòxiques de Tailwind. S'han d'utilitzar variables CSS semàntiques de la Capa 2 (Pedra Seca).`);
       }
     });
+  }
+  if (net) passa(LLEI);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   T7 · TIPUS DE TOKEN COMPATIBLE (cap token de color en mides/mètriques)
+   Un token de color (p. ex. --sdp-text-cos: #3d3b35) dins de font-size,
+   line-height, letter-spacing o una propietat dimensional supera l'anàlisi
+   sintàctica (guanyant la cascada!), però s'invalida en temps de valor
+   calculat (IACVT, CSS Variables §3.1) i degrada en silenci a inherit/initial.
+   v1.2.29 · Costura final (M7-B, Mestre 261130_1257) · llei nova de KIT_M7-B.
+   ══════════════════════════════════════════════════════════════════ */
+if (actiu('T7 · Tipus de token incompatible')) {
+  const LLEI = 'T7 · Tipus de token incompatible';
+  const COLORS_NOMENATS = /^(?:transparent|currentcolor|black|white|red|green|blue|orange|yellow|purple|pink|gray|grey|cyan|magenta|brown|rebeccapurple)$/i;
+  const esFuncioColorPura = (v) => {
+    const inici = /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\s*\(/i.exec(v);
+    if (!inici) return false;
+    let prof = 0;
+    for (let i = inici[0].length - 1; i < v.length; i++) {
+      if (v[i] === '(') prof++;
+      else if (v[i] === ')') {
+        prof--;
+        if (prof === 0) return i === v.length - 1;
+      }
+    }
+    return false;
+  };
+  const esValorColorPur = (valor) => {
+    const v = valor.trim();
+    if (!v) return false;
+    if (/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(v)) return true;
+    if (COLORS_NOMENATS.test(v)) return true;
+    return esFuncioColorPura(v);
+  };
+
+  const declaracionsPerToken = new Map();
+  const registraDeclaracions = (contingut) => {
+    for (const d of declaracionsTokensCSS(contingut)) {
+      if (!declaracionsPerToken.has(d.nom)) declaracionsPerToken.set(d.nom, []);
+      declaracionsPerToken.get(d.nom).push(d.valor);
+    }
+  };
+  if (existsSync(R(FONT_CANON))) registraDeclaracions(fontUTF8(R(FONT_CANON), 'utf8'));
+  registraDeclaracions(cssFont);
+
+  const TOKENS_COLOR = new Set();
+  for (const [nom, valors] of declaracionsPerToken) {
+    if (PRIMITIVA.test(nom) || valors.some(esValorColorPur)) TOKENS_COLOR.add(nom);
+  }
+  let canviColor = true;
+  while (canviColor) {
+    canviColor = false;
+    for (const [nom, valors] of declaracionsPerToken) {
+      if (TOKENS_COLOR.has(nom)) continue;
+      const apuntaAColor = valors.some((v) => {
+        if (esValorColorPur(v)) return true;
+        const ref = /^var\(\s*(--[\w-]+)\s*(?:,[\s\S]*)?\)$/.exec(v.trim());
+        return Boolean(ref && TOKENS_COLOR.has(ref[1]));
+      });
+      if (apuntaAColor) {
+        TOKENS_COLOR.add(nom);
+        canviColor = true;
+      }
+    }
+  }
+
+  const PROPIETATS_SENSE_COLOR = new Set([
+    'font-size', 'line-height', 'letter-spacing', 'word-spacing', 'text-indent', 'font-weight', 'font-stretch',
+    'width', 'min-width', 'max-width', 'height', 'min-height', 'max-height',
+    'inline-size', 'min-inline-size', 'max-inline-size', 'block-size', 'min-block-size', 'max-block-size', 'flex-basis',
+    'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+    'padding-inline', 'padding-inline-start', 'padding-inline-end', 'padding-block', 'padding-block-start', 'padding-block-end',
+    'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+    'margin-inline', 'margin-inline-start', 'margin-inline-end', 'margin-block', 'margin-block-start', 'margin-block-end',
+    'gap', 'row-gap', 'column-gap', 'grid-gap',
+    'inset', 'inset-inline', 'inset-inline-start', 'inset-inline-end', 'inset-block', 'inset-block-start', 'inset-block-end',
+    'top', 'right', 'bottom', 'left',
+    'border-width', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+    'border-inline-width', 'border-inline-start-width', 'border-inline-end-width',
+    'border-block-width', 'border-block-start-width', 'border-block-end-width',
+    'border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius',
+    'border-start-start-radius', 'border-start-end-radius', 'border-end-start-radius', 'border-end-end-radius',
+    'outline-width', 'outline-offset', 'z-index'
+  ]);
+  const PROPIETATS_JS_SENSE_COLOR = new Set(
+    [...PROPIETATS_SENSE_COLOR].map((p) => p.replace(/-([a-z])/g, (_, c) => c.toUpperCase()))
+  );
+
+  const liniaEnPosicio = (text, pos) => {
+    let n = 1;
+    for (let k = 0; k < pos; k++) if (text[k] === '\n') n++;
+    return n;
+  };
+
+  let net = true;
+  for (const rel of FITXERS) {
+    const norm = rel.replace(/\\/g, '/');
+    const brut = fontUTF8(R(rel), 'utf8');
+    if (norm.endsWith('.css')) {
+      const css = cssAnalitzable(brut);
+      for (const decl of css.matchAll(/(?:^|[;{}])\s*([a-zA-Z][a-zA-Z-]*)\s*:\s*([^;{}]+)/g)) {
+        const prop = decl[1].toLowerCase();
+        if (!PROPIETATS_SENSE_COLOR.has(prop)) continue;
+        const offsetValor = decl.index + decl[0].lastIndexOf(decl[2]);
+        for (const vm of decl[2].matchAll(/var\(\s*(--(?:sdp|z)-[\w-]+)\s*[,)]/g)) {
+          const tok = vm[1];
+          if (!TOKENS_COLOR.has(tok)) continue;
+          net = false;
+          const linia = liniaEnPosicio(css, offsetValor + vm.index);
+          falla(LLEI, rel, linia,
+            `[L${linia}] \`${prop}: var(${tok})\`: \`${tok}\` resol a un color CSS i invalida \`${prop}\` en temps de càlcul (IACVT). Usa un token tipogràfic o dimensional semàntic.`);
+        }
+      }
+      continue;
+    }
+
+    const codi = senseComentaris(brut, rel);
+    let pintat = null;
+    const esTextPintat = (pos) => {
+      if (!JS_FAMILIA.test(norm)) return false;
+      pintat ??= rangsDeTextPintat(brut);
+      return pintat.some(([a, b]) => pos >= a && pos < b);
+    };
+
+    /* Declaracions CSS incrustades en cadenes/plantilles (cssText, <style>, srcDoc). */
+    for (const decl of codi.matchAll(/(?:^|[;{}"'`])\s*([a-zA-Z][a-zA-Z-]*)\s*:\s*([^;{}'"`$]+)/g)) {
+      const prop = decl[1].toLowerCase();
+      if (!PROPIETATS_SENSE_COLOR.has(prop)) continue;
+      const offsetValor = decl.index + decl[0].lastIndexOf(decl[2]);
+      for (const vm of decl[2].matchAll(/var\(\s*(--(?:sdp|z)-[\w-]+)\s*[,)]/g)) {
+        const tok = vm[1];
+        if (!TOKENS_COLOR.has(tok)) continue;
+        const pos = offsetValor + vm.index;
+        if (esTextPintat(pos)) continue;
+        net = false;
+        const linia = liniaEnPosicio(codi, pos);
+        falla(LLEI, rel, linia,
+          `\`${prop}: var(${tok})\` (línia ${linia}): \`${tok}\` resol a un color CSS i invalida \`${prop}\` en temps de càlcul (IACVT). Usa un token tipogràfic o dimensional semàntic.`);
+      }
+    }
+
+    /* Objectes d'estil JS/JSX camelCase: style={{ fontSize: 'var(--sdp-text-cos)' }}. */
+    for (const decl of codi.matchAll(/\b([a-z][a-zA-Z]*)\s*:\s*(['"`])([^'"`$]*)\2/g)) {
+      const propJs = decl[1];
+      if (!PROPIETATS_JS_SENSE_COLOR.has(propJs)) continue;
+      const offsetValor = decl.index + decl[0].lastIndexOf(decl[3]);
+      for (const vm of decl[3].matchAll(/var\(\s*(--(?:sdp|z)-[\w-]+)\s*[,)]/g)) {
+        const tok = vm[1];
+        if (!TOKENS_COLOR.has(tok)) continue;
+        const pos = offsetValor + vm.index;
+        if (esTextPintat(pos)) continue;
+        net = false;
+        const linia = liniaEnPosicio(codi, pos);
+        falla(LLEI, rel, linia,
+          `\`${propJs}: 'var(${tok})'\` (línia ${linia}): \`${tok}\` resol a un color CSS i invalida la propietat dimensional/tipogràfica.`);
+      }
+    }
   }
   if (net) passa(LLEI);
 }

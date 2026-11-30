@@ -95,3 +95,81 @@ test('T1 · una declaració comentada del cànon tampoc definix cap token', t =>
   assert.equal(run.status, 1, run.sortida);
   assert.match(run.sortida, /--sdp-canon-comentat/);
 });
+
+/* ── v1.2.29 · KIT_M7-B · Llei T7 (prohibició de tokens de color en propietats tipogràfiques o dimensionals) ── */
+const TOKENS_T7 = `:root {
+  --sdp-pedra-700: #3d3b35;
+  --sdp-text-cos: var(--sdp-pedra-700);
+  --sdp-text-suau: rgb(90, 88, 82);
+  --sdp-tinta-hsl: hsl(30 10% 25%);
+  --sdp-tinta-oklch: oklch(0.35 0.02 70);
+  --sdp-tinta-mix: color-mix(in srgb, var(--sdp-text-cos) 50%, #ffffff);
+  --sdp-text-base: 1.125rem;
+  --sdp-leading-cos: 1.6;
+  --sdp-tracking-h1: -0.01em;
+  --sdp-space-4: 16px;
+  --sdp-radi-m: 12px;
+  --sdp-ombra-2: 0 3px 10px rgba(14, 13, 12, 0.07);
+}
+`;
+
+for (const [etiqueta, fragmentCss, tokenEsperat] of [
+  ['font-size amb àlies de color (--sdp-text-cos)', '.x { font-size: var(--sdp-text-cos); }', '--sdp-text-cos'],
+  ['line-height amb rgb() (--sdp-text-suau)', '.x { line-height: var(--sdp-text-suau); }', '--sdp-text-suau'],
+  ['letter-spacing amb hsl()', '.x { letter-spacing: var(--sdp-tinta-hsl); }', '--sdp-tinta-hsl'],
+  ['width amb oklch()', '.x { width: var(--sdp-tinta-oklch); }', '--sdp-tinta-oklch'],
+  ['padding-inline dins calc() amb color-mix()', '.x { padding-inline: calc(var(--sdp-tinta-mix) * 2); }', '--sdp-tinta-mix'],
+  ['gap amb primitiva de paleta (--sdp-pedra-700)', '.x { gap: var(--sdp-pedra-700); }', '--sdp-pedra-700'],
+  ['border-radius multilínia amb token de color', '.x {\n  border-radius:\n    var(\n      --sdp-text-cos\n    );\n}', '--sdp-text-cos'],
+]) test(`T7 · rebutja ${etiqueta}`, t => {
+  const run = executa(t, fragmentCss, 'T7', TOKENS_T7);
+  assert.equal(run.status, 1, run.sortida);
+  assert.ok(run.sortida.includes(tokenEsperat), run.sortida);
+  assert.match(run.sortida, /T7 · Tipus de token incompatible/);
+});
+
+test('T7 · rebutja estils JSX inline i plantilles CSS amb tokens de color en mides, però admet prosa pintada', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-t7-jsx-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'src/css'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'src/css/tokens.css'), TOKENS_T7);
+  fs.writeFileSync(
+    path.join(root, 'src/Prosa.jsx'),
+    'export const P = () => <p>Exemple documental: font-size: var(--sdp-text-cos) era invàlid.</p>;\n',
+  );
+  const net = spawnSync(process.execPath, [porta, '--root', root, '--nomes', 'T7'], { encoding: 'utf8' });
+  assert.equal(net.status, 0, net.stdout + net.stderr);
+
+  fs.writeFileSync(
+    path.join(root, 'src/MutantInline.jsx'),
+    "export const M = () => <div style={{ fontSize: 'var(--sdp-text-cos)' }} />;\n",
+  );
+  const roig = spawnSync(process.execPath, [porta, '--root', root, '--nomes', 'T7'], { encoding: 'utf8' });
+  assert.equal(roig.status, 1, roig.stdout + roig.stderr);
+  assert.match(roig.stdout + roig.stderr, /fontSize: 'var\(--sdp-text-cos\)'/);
+});
+
+test('T7 · admet tokens tipogràfics/dimensionals en mides i tokens de color en color, background, border i box-shadow', t => {
+  const cssValid = `
+    .card {
+      font-size: var(--sdp-text-base);
+      line-height: var(--sdp-leading-cos);
+      letter-spacing: var(--sdp-tracking-h1);
+      padding: var(--sdp-space-4);
+      border-radius: var(--sdp-radi-m);
+      color: var(--sdp-text-cos);
+      background-color: var(--sdp-tinta-mix);
+      border: 1px solid var(--sdp-text-suau);
+      box-shadow: var(--sdp-ombra-2);
+    }
+  `;
+  const run = executa(t, cssValid, null, TOKENS_T7);
+  assert.equal(run.status, 0, run.sortida);
+});
+
+test('T7 · el repositori real passa sense cap token de color en propietats tipogràfiques o dimensionals', () => {
+  const arrelRepo = fileURLToPath(new URL('..', import.meta.url));
+  const run = spawnSync(process.execPath, [porta, '--root', arrelRepo, '--nomes', 'T7'], { encoding: 'utf8' });
+  assert.equal(run.signal, null);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+});

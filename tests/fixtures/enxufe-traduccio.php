@@ -38,7 +38,18 @@ class SDP_DB {
 	function query( $sql ) {
 		if ( ! empty( $GLOBALS['ara']['failSql'] ) && 0 === strpos( $sql, 'UPDATE' ) ) { return false; }
 		$sql = str_replace( 'INSERT IGNORE INTO', 'INSERT OR IGNORE INTO', $sql );
-		return $this->db->exec( $sql );
+		$afectades = $this->db->exec( $sql );
+		/* v1.2.29 · Costura final (G5-R1-m1, Mestre 261130_1257) · `concurrent`: just
+		   després que esta petició prenga el seu primer pany de text (ja ha passat la
+		   fase 'peticio' i encara no té el pany de pressupost), una altra petició de la
+		   mateixa IP fa tot el recorregut. És la cursa que tanca 'verifica_caracters'.
+		   La resposta de la concurrent ix a `nested`. */
+		if ( 1 === $afectades && ! empty( $GLOBALS['ara']['concurrent'] ) && 0 === strpos( $sql, 'INSERT OR IGNORE INTO' ) && false !== strpos( $sql, "'sdp_tr_lock_" ) ) {
+			$concurrent = $GLOBALS['ara']['concurrent'];
+			$GLOBALS['ara']['concurrent'] = null;
+			$GLOBALS['nested'] = socdepoble_enxufe_traduir( new SDP_Request( $concurrent ) );
+		}
+		return $afectades;
 	}
 	function get_var( $sql ) { $v = $this->db->query( $sql )->fetchColumn(); return false === $v ? null : $v; }
 }
@@ -113,6 +124,26 @@ foreach ( $cas['steps'] ?? array( array() ) as $ara ) {
 	// Cada pas és una petició HTTP nova; `elapsed` simula el temps ja gastat.
 	$_SERVER['REQUEST_TIME'] = time() - ( $ara['elapsed'] ?? 0 );
 	if ( ! empty( $ara['evict'] ) ) $transients = array();
+	if ( ! empty( $ara['clearPauses'] ) ) {
+		foreach ( array_keys( $transients ) as $tk ) {
+			if ( 0 === strpos( $tk, 'sdp_tr_pause_' ) ) unset( $transients[ $tk ] );
+		}
+	}
+	if ( ! empty( $ara['expireIpWindow'] ) ) {
+		foreach ( $transients as $tk => &$tv ) {
+			if ( 0 === strpos( $tk, 'sdp_tr_ip_' ) && is_array( $tv['value'] ) ) $tv['value']['fins'] = time() - 1;
+		}
+		unset( $tv );
+	}
+	if ( isset( $ara['seedIpDiari'] ) ) {
+		$ck = 'sdp_tr_ip_' . hash_hmac( 'sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown', wp_salt( 'auth' ) );
+		// v1.2.29 · Costura final (G5-R1-m1, Mestre 261130_1257) · `seedIpFinsTrasMitjanit`: la
+		// finestra sembrada acaba N s després de la pròxima mitjanit UTC. En producció només ho
+		// deixa una petició dels últims 10 minuts del dia; així la branca es prova a qualsevol hora.
+		$t = time();
+		$fins = isset( $ara['seedIpFinsTrasMitjanit'] ) ? $t - $t % DAY_IN_SECONDS + DAY_IN_SECONDS + (int) $ara['seedIpFinsTrasMitjanit'] : $t + 600;
+		$transients[ $ck ] = array( 'value' => array( 'fins' => $fins, 'peticions' => 1, 'caracters' => 0, 'dia' => gmdate( 'Y-m-d', $t ), 'diari' => (int) $ara['seedIpDiari'] ), 'ttl' => 600 );
+	}
 	if ( isset( $ara['budget'] ) ) {
 		$wpdb->query( 'DELETE FROM options WHERE option_name = \'sdp_traduccio_pressupost\'' );
 		add_option( 'sdp_traduccio_pressupost', json_encode( $ara['budget'] ) );
