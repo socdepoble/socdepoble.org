@@ -1,3 +1,23 @@
 # Public relay keeps gateway JWT validation in addition to Auth lookup in the handler.
 [functions.notifica-xat-desperta]
 verify_jwt = true
+
+# v1.2.29 · r31 (Onada IDEA-474, T3 Push real) · Les funcions que supabase/README.md desplega amb
+# --no-verify-jwt, tal com les desplega: cadascuna valida la crida al seu codi (notifica-xat, la
+# capçalera x-sdp-cron en temps constant). Declarades ací, un «supabase functions deploy» sense la
+# bandera ja no les torna a tancar al gateway (el cron de notifica-xat rebria 401 i els avisos del
+# xat es perdrien en silenci). La paritat la fixa tests/supabase-config-verify-jwt.r31.test.mjs.
+[functions.notifica-xat]
+verify_jwt = false
+
+[functions.compte-apple]
+verify_jwt = false
+
+[functions.purga-fitxers]
+verify_jwt = false
+
+[functions.noticies]
+verify_jwt = false
+
+[functions.ap-inbox-verifica]
+verify_jwt = false

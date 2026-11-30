@@ -379,7 +379,8 @@
     "tests/supabase-verifica-io.test.mjs",
     "tests/guio-pla-v2-1.test.mjs",
     "tests/zero-tests-execution.test.mjs",
-    "tests/porta-interseccio-viu.test.mjs"
+    "tests/porta-interseccio-viu.test.mjs",
+    "tests/supabase-config-verify-jwt.r31.test.mjs"
   ],
   "files": [
     {
@@ -3200,6 +3201,11 @@
       "path": "tooling/seo/lectura-anonima.test.mjs",
       "suite": "primary",
       "reason": "KIT_N2SEO de Codex (v1.2.29) · lectura anònima de la projecció pública: descarta sempre el cos rebutjat sense esperar cancel() i allibera el lector (releaseLock) en 429, error i èxit; fetch i streams simulats, cap xarxa."
+    },
+    {
+      "path": "tests/supabase-config-verify-jwt.r31.test.mjs",
+      "suite": "primary",
+      "reason": "Onada IDEA-474 (r31, T3 Push real): paritat en els dos sentits entre supabase/config.toml i les ordres --no-verify-jwt del README; un desplegament sense la bandera no pot tancar el cron de notifica-xat al gateway ni obrir-hi cap funció nova. Lectura de l'arbre, cap xarxa."
     }
   ]
 }
