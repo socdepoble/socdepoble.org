@@ -336,8 +336,8 @@
       "id": "TELLADO-R3214-18",
       "categoria": "script-jsonld-inert",
       "fontRevisada": "src/hooks/seoHead.js",
-      "sha256": "82afcb136b2ee0fe74c6b6c162b46da717d450ca197ed298c36f50f25c2f3937",
-      "linia": 176,
+      "sha256": "5a43e552e0be31aa18f6a80e07b34aff3e1dbe59456998c3419ce2602572da9b",
+      "linia": 190,
       "tipus": "SCRIPT_INJECTAT_DINAMIC",
       "regla": "TELLADO-EXF-01",
       "embornal": "const script = document.createElement('script'); script.type = 'application/ld+json'; script.dataset.sdpSeo = 'true';",
@@ -348,7 +348,7 @@
       ],
       "limit": "JSON-LD sense src, no JavaScript executable. El digest íntegre evita que un canvi de type o src mantinga la cobertura.",
       "certificaDesti": false,
-      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/packaging/tellado-media-review/review.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. L'únic canvi és l'import de imatgeSocialBase.js (R32.70)."
+      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/packaging/tellado-media-review/review.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. L'únic canvi és l'import de imatgeSocialBase.js (R32.70). Relectura de Claude (v1.2.29, Marató 261130, KIT_N2SEO de Codex a 4afa4d76e): el diff c6ba471a4 → HEAD de seoHead.js (+23/−3) només afig el prefix de no llegits sobre el títol servit, la guarda de propietari a la neteja i la restauració del text exacte; cap createElement, src, href, fetch, appendChild ni script nou. L'embornal i els tres requisits es conserven literals; l'embornal passa de la línia 176 a la 190."
     },
     {
       "id": "TELLADO-R3214-19",

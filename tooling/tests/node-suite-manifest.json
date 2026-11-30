@@ -3167,6 +3167,11 @@
       "path": "tests/porta-interseccio-viu.test.mjs",
       "suite": "primary",
       "reason": "Precondició de reconciliació IDEA-439: intersecció de camins NUL, endpoints de rename, obstruccions físiques, estat/index/ref estables i refusos fail-closed en fixtures Git."
+    },
+    {
+      "path": "tooling/seo/lectura-anonima.test.mjs",
+      "suite": "primary",
+      "reason": "KIT_N2SEO de Codex (v1.2.29) · lectura anònima de la projecció pública: descarta sempre el cos rebutjat sense esperar cancel() i allibera el lector (releaseLock) en 429, error i èxit; fetch i streams simulats, cap xarxa."
     }
   ]
 }
