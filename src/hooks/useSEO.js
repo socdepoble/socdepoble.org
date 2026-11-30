@@ -152,8 +152,13 @@ export function useSEO({ title, description, canonical: canonicalExplicit, image
       '@context': 'https://schema.org', '@type': type, image: imatge.url, ...JSON.parse(jsonLdString)
     }).replace(/<\//g, '<\\/') : null;
     const tipusOg = typeof ogType === 'string' && ogType.trim() ? ogType.trim() : null;
+    /* v1.2.29 · Marca i lema (ordre del Mestre 261130_1257, Guió e_33f9d7b8) · A la portada, la pestanya és
+       la d'index.html, «Sóc de Poble · Portal de Pobles Connectats» (CAP_SOCIAL_BASE.title), en lloc de
+       «Xat | Sóc de Poble». Només el comptador de no llegits que la vista del Xat posa davant del seu títol,
+       «(N) », es conserva. Un fil (/xat/:id), /xat amb consulta i la resta de rutes conserven el seu títol. */
+    const titolSencer = portada ? `${/^\(\d+\) /.exec(String(title ?? ''))?.[0] ?? ''}${CAP_SOCIAL_BASE.title}` : null;
     return registerSeo(owner.current, { path: clau, priority: fallback ? 0 : 1,
-      title, description: descripcio, image: imatge, ogType: tipusOg, index: canIndex, canonical, jsonLd: structuredData }, { manageDocumentHead: true });
+      title, titolSencer, description: descripcio, image: imatge, ogType: tipusOg, index: canIndex, canonical, jsonLd: structuredData }, { manageDocumentHead: true });
   }, [pathname, clau, basename, title, description, canonicalExplicit, index, rutaIndexable, portada, imatgeClau, type, ogType, jsonLdString, fallback,
     externalConfig?.manageDocumentHead, externalConfig?.pluginUrl, resolveAsset]);
 }

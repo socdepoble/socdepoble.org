@@ -572,7 +572,7 @@ test.each([
    peu d'accés com estava i ho recorda: tornar a aterrar no la torna a mostrar. */
 test('sense sessió, a l’aterratge, la benvinguda del Foraster va a dalt de la llista i porta a entrar', () => {
   munta(senseSessio());
-  const regio = screen.getByRole('region', { name: 'Benvinguda al Projecte Sóc de Poble' });
+  const regio = screen.getByRole('region', { name: 'Sóc de Poble. Portal de Pobles Connectats' });
   expect(regio.getAttribute('data-sdp-foraster')).toBe('benvinguda');
   expect(regio.parentElement).toBe(llista().closest('.sdp-workspace-column__body'));
   expect(regio.compareDocumentPosition(llista()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -588,7 +588,7 @@ test('sense sessió, la ✕ tanca la benvinguda sense pastilla, conserva el peu 
   const { unmount } = munta(senseSessio());
   fireEvent.click(screen.getByRole('button', { name: 'Tanca la benvinguda' }));
   expect(document.querySelector('[data-sdp-foraster]')).toBeNull();
-  expect(screen.queryByRole('region', { name: 'Benvinguda al Projecte Sóc de Poble' })).toBeNull();
+  expect(screen.queryByRole('region', { name: 'Sóc de Poble. Portal de Pobles Connectats' })).toBeNull();
   const peu = peuDAccesAlCos();
   expect(within(peu).getAllByRole('button', { name: /^(Descarrega l'App|Entrar|Registrar-se)$/ })).toHaveLength(3);
   unmount();
@@ -860,7 +860,8 @@ test('B5 · sense sessió, el títol de /xat no porta cap «(N)» i cap fila de 
   mocks.externalConfig = { ...mocks.externalConfig, manageDocumentHead: true };
   munta(senseSessio());
   expect(llista()).toBeTruthy();
-  expect(document.title).toBe('Xat | Sóc de Poble');
+  /* v1.2.29 · Marca i lema (ordre del Mestre 261130_1257) · A l'aterratge, la pestanya és la marca i el lema. */
+  expect(document.title).toBe('Sóc de Poble · Portal de Pobles Connectats');
   expect(screen.queryAllByText(/no llegit/)).toEqual([]);
   expect(document.querySelectorAll('.sdp-xat-llista .sdp-xat-fila__noLlegits, .sdp-xat-llista [class*="no-llegits"]')).toHaveLength(0);
 });

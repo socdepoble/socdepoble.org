@@ -222,7 +222,8 @@ describe('en context (el document destacat de /xat), el <head> és de qui la inc
     const vista = render(document_(A));
     const estat = () => [document.title, document.head.querySelector('meta[property="og:image"]')?.content ?? null,
       document.head.querySelector('meta[name="robots"]')?.content ?? null];
-    const delXat = ['Xat | Sóc de Poble', `https://socdepoble.org${CAP_SOCIAL_BASE.image.url}`, 'noindex, nofollow'];
+    /* v1.2.29 · Marca i lema · /xat sense consulta és la portada: la pestanya és la marca. */
+    const delXat = [CAP_SOCIAL_BASE.title, `https://socdepoble.org${CAP_SOCIAL_BASE.image.url}`, 'noindex, nofollow'];
     expect(estat()).toEqual(delXat);
     vista.rerender(document_({ ...A, image: '/assets/uploads/brain/xat_portada.webp' }));
     expect(estat()).toEqual(delXat);

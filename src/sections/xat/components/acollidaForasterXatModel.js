@@ -16,6 +16,10 @@
  * v1.2.28 · C8-b (IDEA-420, ordre del Mestre 261128_0238) · `idioma`, el rètol del botó «🌐 Idioma» de
  * la targeta (just damunt d'«Entrar»): el mateix de `nav.idioma`, el rètol de la porta /traduccions (Xat,
  * accés, icona d'usuari i peu editorial), en cada diccionari; una prova en vigila la coincidència.
+ * v1.2.29 · Marca i lema (ordre del Mestre 261130_1257, Guió e_33f9d7b8) · El `titol` és la marca i el lema,
+ * «Sóc de Poble. Portal de Pobles Connectats», en lloc de «Benvinguda al Projecte Sóc de Poble»: els literals de
+ * les cinc llengües són els del Mestre (bloc SDP:MARIA_FORASTER_SIMPLIFICACIO_2LINIES_IDEA313_261121 del Llibre
+ * Mestre). Les dues línies, l'èmfasi i els botons no canvien.
  */
 import { delVal, getVal, setVal } from '../../../config/storage.js';
 
@@ -29,7 +33,7 @@ export const LLENGUES_BENVINGUDA_FORASTER = Object.freeze(['ca', 'es', 'en', 'eu
 
 export const TEXTOS_BENVINGUDA_FORASTER = Object.freeze({
   ca: Object.freeze({
-    titol: 'Benvinguda al Projecte Sóc de Poble',
+    titol: 'Sóc de Poble. Portal de Pobles Connectats',
     linia1: 'Passeja al teu ritme, com a foraster pots veure qualsevol informació pública.',
     linia2: 'Entra quan vulgues CONNECTAR amb la teua gent, o treballar en privat.',
     emfasi: 'CONNECTAR',
@@ -38,7 +42,7 @@ export const TEXTOS_BENVINGUDA_FORASTER = Object.freeze({
     tanca: 'Tanca la benvinguda',
   }),
   es: Object.freeze({
-    titol: 'Bienvenida al Proyecto Sóc de Poble',
+    titol: 'Sóc de Poble. Portal de Pueblos Conectados',
     linia1: 'Pasea a tu ritmo, como forastero puedes ver cualquier información pública.',
     linia2: 'Entra cuando quieras CONECTAR con tu gente, o trabajar en privado.',
     emfasi: 'CONECTAR',
@@ -47,7 +51,7 @@ export const TEXTOS_BENVINGUDA_FORASTER = Object.freeze({
     tanca: 'Cerrar la bienvenida',
   }),
   en: Object.freeze({
-    titol: 'Welcome to the Sóc de Poble Project',
+    titol: 'Sóc de Poble. Portal of Connected Villages',
     linia1: 'Stroll at your own pace, as a guest you can view any public information.',
     linia2: 'Sign in whenever you want to CONNECT with your people, or work in private.',
     emfasi: 'CONNECT',
@@ -56,7 +60,7 @@ export const TEXTOS_BENVINGUDA_FORASTER = Object.freeze({
     tanca: 'Close welcome',
   }),
   eu: Object.freeze({
-    titol: 'Ongi etorri Sóc de Poble Proiektura',
+    titol: 'Sóc de Poble. Konektatutako Herrien Ataria',
     linia1: 'Ibili zure erritmoan, kanpotar gisa edozein informazio publiko ikus dezakezu.',
     linia2: 'Sartu zure jendearekin KONEKTATU nahi duzunean, edo pribatuan lan egiteko.',
     emfasi: 'KONEKTATU',
@@ -65,7 +69,7 @@ export const TEXTOS_BENVINGUDA_FORASTER = Object.freeze({
     tanca: 'Itxi ongietorria',
   }),
   gl: Object.freeze({
-    titol: 'Benvida ao Proxecto Sóc de Poble',
+    titol: 'Sóc de Poble. Portal de Vilas Conectadas',
     linia1: 'Pasea ao teu ritmo, como forasteiro podes ver calquera información pública.',
     linia2: 'Entra cando queiras CONECTAR coa túa xente, ou traballar en privado.',
     emfasi: 'CONECTAR',

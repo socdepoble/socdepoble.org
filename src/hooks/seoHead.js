@@ -162,7 +162,9 @@ function apply() {
   const chosen = eligible[0];
   if (!chosen) return;
   const { data } = chosen;
-  const fullTitle = data.title ? `${data.title} | Sóc de Poble` : 'Sóc de Poble';
+  /* v1.2.29 · Marca i lema (ordre del Mestre 261130_1257) · `titolSencer` és un títol que ja porta la marca
+     (la portada del Xat, useSEO): va tal qual, sense el sufix « | Sóc de Poble». */
+  const fullTitle = data.titolSencer || (data.title ? `${data.title} | Sóc de Poble` : 'Sóc de Poble');
   document.title = prefixDelTitol + fullTitle;
   meta('og:title', fullTitle, 'property'); meta('twitter:title', fullTitle);
   // Pla 261027_1154 (P1-61) · S3. La reserva és la genèrica, no la del head

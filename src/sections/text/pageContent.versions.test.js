@@ -6182,7 +6182,7 @@ describe('Onades R32.25 i R32.26 · Crònica d’obertura en les cinc llengües:
     expect(llegix('wordpress-plugin/readme.txt')).toMatch(/^= 1\.1\.25 =$/m);
     expect(noMesNova(CONNECTOR_PUBLICAT_R32_26, CONNECTOR), `${CONNECTOR_PUBLICAT_R32_26} ≤ ${CONNECTOR}`).toBe(true);
     // La benvinguda del Foraster: el literal del Mestre, a dalt de la llista del Xat, només sense sessió i a l'aterratge.
-    expect(TEXTOS_BENVINGUDA_FORASTER.ca.titol).toBe('Benvinguda al Projecte Sóc de Poble');
+    expect(TEXTOS_BENVINGUDA_FORASTER.ca.titol).toBe('Sóc de Poble. Portal de Pobles Connectats');
     expect(TEXTOS_BENVINGUDA_FORASTER.ca.linia2).toBe('Entra quan vulgues CONNECTAR amb la teua gent, o treballar en privat.');
     const xat = llegix('src/sections/xat/XatSection.jsx');
     // Gauntlet R1 (L1-02) · La llengua carregada (llenguaDelText), la mateixa del traductor i del lang del document.

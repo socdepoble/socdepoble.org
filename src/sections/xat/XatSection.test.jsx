@@ -73,7 +73,9 @@ vi.mock('../../app/contexts/RouterContext', async () => {
   const { createElement } = await import('react');
   return {
     useNavigate: () => mocks.navigate,
-    useLocation: () => ({ pathname: mocks.threadId ? `/xat/${mocks.threadId}` : '/xat' }),
+    /* v1.2.29 · Marca i lema · La consulta viatja a banda, com al RouterContext de veres: /xat?comunitat=… no és
+       la portada i la pestanya continua sent la del Xat. */
+    useLocation: () => ({ pathname: mocks.threadId ? `/xat/${mocks.threadId}` : '/xat', search: mocks.params ? `${mocks.params}` : '' }),
     useSearchParams: () => [mocks.params],
     useParams: () => ({ threadId: mocks.threadId }),
     useRouter: () => ({ navigate: mocks.navigate, currentPath: '/xat' }),
@@ -888,12 +890,12 @@ test('L4 · la barrera: un tros que no arriba deixa l’avís; qualsevol altre e
 
 /* El document per defecte no roba la pestanya: ni muntat alhora que el Xat
    ni muntat després (tornar d'una conversa, passar d'estret a ample). */
-test('amb el document per defecte muntat, la pestanya continua sent la del Xat', async () => {
+test('amb el document per defecte muntat, la pestanya continua sent la del Xat (a la portada, la marca amb el comptador)', async () => {
   mocks.totalNoLlegits = 5;
   mocks.threadId = null;
   render(<XatSection />);
   expect(await within(document.getElementById('app-grid-main')).findByTestId('document-per-defecte')).toBeTruthy();
-  expect(document.title).toBe('(5) Xat | Sóc de Poble');
+  expect(document.title).toBe('(5) Sóc de Poble · Portal de Pobles Connectats');
   cleanup();
 
   mocks.threadId = 'a';
@@ -904,7 +906,7 @@ test('amb el document per defecte muntat, la pestanya continua sent la del Xat',
   view.rerender(<XatSection />);
   expect(await within(document.getElementById('app-grid-main')).findByTestId('document-per-defecte')).toBeTruthy();
   expect(mocks.seo).toHaveBeenLastCalledWith(expect.objectContaining({ title: '(5) Xat' }));
-  expect(document.title).toBe('(5) Xat | Sóc de Poble');
+  expect(document.title).toBe('(5) Sóc de Poble · Portal de Pobles Connectats');
 });
 
 /* Ordre innegociable del Mestre (260927 vesprada): el rail seguix el menú del

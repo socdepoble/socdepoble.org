@@ -340,7 +340,8 @@ test('IDEA-466 · /xat: indexable, canonical i og:url a l’arrel i la descripci
     expect(['description', 'og:description', 'twitter:description'].map(valor)).toEqual(Array(3).fill(CAP_SOCIAL_BASE.description));
   };
   portada();
-  expect(document.title).toBe('Xat | Sóc de Poble');
+  /* v1.2.29 · Marca i lema (ordre del Mestre 261130_1257) · La pestanya de la portada és la d'index.html. */
+  expect(document.title).toBe(CAP_SOCIAL_BASE.title);
   act(() => navigate('/xat/'));
   portada();
   for (const ruta of ['/xat/fil-1', '/chat/fil-1', '/chat', '/control-xat']) {
@@ -354,6 +355,30 @@ test('IDEA-466 · /xat: indexable, canonical i og:url a l’arrel i la descripci
   expect(valor('description')).toBe('Parla amb el teu poble');
   act(() => navigate('/xat'));
   portada();
+});
+/* v1.2.29 · Marca i lema (ordre del Mestre 261130_1257, Guió e_33f9d7b8) · A l'aterratge de /xat la pestanya (i
+   l'og:title i el twitter:title) és la d'index.html; el comptador «(N) » del Xat es conserva al davant. Un fil i
+   /xat amb consulta conserven el títol de la vista. */
+function XatAmbTitol({ title }) {
+  const router = useRouter(); navigate = router.navigate;
+  useSEO({ title, description: 'Parla amb el teu poble' });
+  return null;
+}
+test('Marca i lema · la portada porta «Sóc de Poble · Portal de Pobles Connectats»; un fil i /xat?amb= conserven «Xat»', () => {
+  const vista = render(<MemoryRouter rutaInicial="/xat"><XatAmbTitol title="Xat" /></MemoryRouter>);
+  expect(document.title).toBe('Sóc de Poble · Portal de Pobles Connectats');
+  expect(document.title).toBe(CAP_SOCIAL_BASE.title);
+  expect([valor('og:title'), valor('twitter:title')]).toEqual([CAP_SOCIAL_BASE.title, CAP_SOCIAL_BASE.title]);
+  vista.rerender(<MemoryRouter rutaInicial="/xat"><XatAmbTitol title="(3) Xat" /></MemoryRouter>);
+  expect(document.title).toBe('(3) Sóc de Poble · Portal de Pobles Connectats');
+  act(() => navigate('/xat?utm_source=boleti'));
+  expect(document.title).toBe('(3) Sóc de Poble · Portal de Pobles Connectats');
+  act(() => navigate('/xat?amb=0b5c9a52-4d3e-4c7a-9a7e-2f9a1c3e5d71'));
+  expect(document.title).toBe('(3) Xat | Sóc de Poble');
+  act(() => navigate('/xat/fil-1'));
+  expect(document.title).toBe('(3) Xat | Sóc de Poble');
+  act(() => navigate('/xat/'));
+  expect(document.title).toBe('(3) Sóc de Poble · Portal de Pobles Connectats');
 });
 test('IDEA-466 · el canonical de la portada seguix l’origen públic (sense el canònic del build, el de la pàgina)', () => {
   render(<MemoryRouter rutaInicial="/xat"><PortadaDelXat /></MemoryRouter>);
@@ -565,7 +590,7 @@ test('S3 · AT8 · entrada amb el head servit de la samarreta → /mur → /xat 
   /* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · /xat sense fil és la portada: indexable, amb la targeta i la
      descripció genèriques i el canonical (i l'og:url) a l'arrel de l'origen públic. */
   act(() => navigate('/xat'));
-  expect(document.title).toBe('Xat | Sóc de Poble');
+  expect(document.title).toBe(CAP_SOCIAL_BASE.title);
   expect(valor('robots')).toBeNull();
   senseRastreDelProducte();
   expect(valor('og:url')).toBe('https://socdepoble.org/');

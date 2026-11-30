@@ -37,11 +37,11 @@ const cridesDeLaClau = (espia) => espia.mock.calls.filter(([clau]) => String(cla
    SDP:MARIA_FORASTER_SIMPLIFICACIO_2LINIES_IDEA313_261121 del Llibre Mestre (21-11-2026, ordre del Mestre
    de les 16:03). Si canvia, canvia allí primer. v1.2.17 · Gauntlet R1 (L1-07). */
 const LITERAL = {
-  ca: ['Benvinguda al Projecte Sóc de Poble', 'Passeja al teu ritme, com a foraster pots veure qualsevol informació pública.', 'Entra quan vulgues CONNECTAR amb la teua gent, o treballar en privat.', 'Entrar'],
-  es: ['Bienvenida al Proyecto Sóc de Poble', 'Pasea a tu ritmo, como forastero puedes ver cualquier información pública.', 'Entra cuando quieras CONECTAR con tu gente, o trabajar en privado.', 'Entrar'],
-  en: ['Welcome to the Sóc de Poble Project', 'Stroll at your own pace, as a guest you can view any public information.', 'Sign in whenever you want to CONNECT with your people, or work in private.', 'Sign in'],
-  eu: ['Ongi etorri Sóc de Poble Proiektura', 'Ibili zure erritmoan, kanpotar gisa edozein informazio publiko ikus dezakezu.', 'Sartu zure jendearekin KONEKTATU nahi duzunean, edo pribatuan lan egiteko.', 'Sartu'],
-  gl: ['Benvida ao Proxecto Sóc de Poble', 'Pasea ao teu ritmo, como forasteiro podes ver calquera información pública.', 'Entra cando queiras CONECTAR coa túa xente, ou traballar en privado.', 'Entrar'],
+  ca: ['Sóc de Poble. Portal de Pobles Connectats', 'Passeja al teu ritme, com a foraster pots veure qualsevol informació pública.', 'Entra quan vulgues CONNECTAR amb la teua gent, o treballar en privat.', 'Entrar'],
+  es: ['Sóc de Poble. Portal de Pueblos Conectados', 'Pasea a tu ritmo, como forastero puedes ver cualquier información pública.', 'Entra cuando quieras CONECTAR con tu gente, o trabajar en privado.', 'Entrar'],
+  en: ['Sóc de Poble. Portal of Connected Villages', 'Stroll at your own pace, as a guest you can view any public information.', 'Sign in whenever you want to CONNECT with your people, or work in private.', 'Sign in'],
+  eu: ['Sóc de Poble. Konektatutako Herrien Ataria', 'Ibili zure erritmoan, kanpotar gisa edozein informazio publiko ikus dezakezu.', 'Sartu zure jendearekin KONEKTATU nahi duzunean, edo pribatuan lan egiteko.', 'Sartu'],
+  gl: ['Sóc de Poble. Portal de Vilas Conectadas', 'Pasea ao teu ritmo, como forasteiro podes ver calquera información pública.', 'Entra cando queiras CONECTAR coa túa xente, ou traballar en privado.', 'Entrar'],
 };
 
 beforeEach(() => { desaBenvingudaForasterTancada(false); });
