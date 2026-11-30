@@ -214,6 +214,7 @@
     "tooling/wiki/tests/contract_consistency.test.mjs",
     "tooling/wiki/tests/contradiction_engine.t11.test.mjs",
     "tests/missatgeria-r21-2-postgres.test.mjs",
+    "tests/modes-menu-control-pglite.test.mjs",
     "tests/xat-push-omnicanal.test.mjs",
     "tests/push-aprovisionament.test.mjs",
     "tests/push-registra-suites.test.mjs",
@@ -291,6 +292,8 @@
     "tests/r3211-fronteres-skills-lineal.test.mjs",
     "tests/a03-push-credencials-postgres.test.mjs",
     "tests/membres-i-seguiments-concurrents-postgres.test.mjs",
+    "tests/connexions-arestes-perf-pglite.test.mjs",
+    "tests/sql-carrega-xat-mur-fk-pglite.test.mjs",
     "tests/r3213-pf03-lssi-postgres.test.mjs",
     "tests/r3213-anti-factura-egress.test.mjs",
     "tooling/tests/mapa-redireccions-r32_13-301.test.mjs",
@@ -565,6 +568,12 @@
       "path": "tests/conformitat-amfitrio.test.mjs",
       "suite": "primary",
       "reason": "Regressió portable del producte o d’una eina permanent; s’executa a la cadena primària, també quan està roja."
+    },
+    {
+      "path": "tests/connexions-arestes-perf-pglite.test.mjs",
+      "suite": "primary",
+      "kind": "postgres",
+      "reason": "v1.2.29 Kit M4-D (SQL-CARREGA, candidata 145, NO aplicada): lectura d’arestes O(deg(v)) connexions_arestes_de amb paritat exacta (seguiments d’entitat desfets, bloquejos per admin d’entitat i entre entitats, seguiments d’entitat i de persona no vius al fixture; 17 de 22 mutants de predicat cauen i els 5 que sobreviuen són equivalents), preflight 55000 i zero Seq Scan sobre PGlite i PostgreSQL 18.6 local; sense serveis remots."
     },
     {
       "path": "tests/connexions-lector-rss.test.mjs",
@@ -1169,6 +1178,12 @@
       "reason": "R21.2: regressió de missatgeria, consentiment i aïllament sobre PostgreSQL real; cap backend remot."
     },
     {
+      "path": "tests/modes-menu-control-pglite.test.mjs",
+      "suite": "primary",
+      "kind": "postgres",
+      "reason": "IDEA-396 · v1.2.29 CX-2 (candidata 144, NO aplicada, amb M3b plegat): SQL candidat amb PGlite 0.3.16 real i PostgreSQL 18.6 local (startLocalPostgres), RLS, CAS, contracte del port i exportació RGPD amb menu_control_modes, inclosa la postcondició SDP-CX29-EXPORT-003 (REV2-CX2-01); motor local obligatori, sense serveis remots."
+    },
+    {
       "path": "tests/mur-membres-actes-v2-postgres.test.mjs",
       "suite": "primary",
       "kind": "postgres",
@@ -1755,7 +1770,7 @@
       "path": "tests/r29-quotes-rls-i-consens.test.mjs",
       "suite": "primary",
       "kind": "postgres",
-      "reason": "R29 (SQL-R29-01..04 i 06): migració 20261115170000, NO aplicada a producció; RLS a les taules privades de R24, sostres per compte a aportacions culturals i revisions de patrimoni, consens d'isoglosses que un sol compte no pot buidar, normes UGC i pertinença a les taules R23, idempotència; catàleg complet sobre PGlite local explícit; sense el mòdul declara omissió, no SQL certificat."
+      "reason": "R29 (SQL-R29-01..04 i 06): migració 20261115170000, NO aplicada a producció; RLS a les taules privades de R24, sostres per compte a aportacions culturals i revisions de patrimoni, consens d'isoglosses que un sol compte no pot buidar, normes UGC i pertinença a les taules R23, idempotència; catàleg complet sobre PGlite local explícit; sense el mòdul declara omissió, no SQL certificat. Q3 (v1.2.29, candidata 149, NO aplicada): el resum públic de les isoglosses amb tres votants per variant i el poble de public.towns, preflight SDP-Q3-DRIFT i prova roja amb SDP_Q3_BASELINE=1."
     },
     {
       "path": "tests/r30-2-pf03-ack-crdt.test.mjs",
@@ -1995,6 +2010,12 @@
       "path": "tests/sistema_nervios.test.mjs",
       "suite": "primary",
       "reason": "Regressió portable del producte o d’una eina permanent; s’executa a la cadena primària, també quan està roja."
+    },
+    {
+      "path": "tests/sql-carrega-xat-mur-fk-pglite.test.mjs",
+      "suite": "primary",
+      "kind": "postgres",
+      "reason": "v1.2.29 Kit M5-B (SQL-CARREGA Part 2, candidata 146, NO aplicada, tres índexs): cobertura de les 177 FKs i no-regressió de llig_mur_public, llig_mur_membres i xat_fils_meus amb PGlite 0.3.16 i PostgreSQL 18.6 local (startLocalPostgres), també amb una secció minoritària (1 de cada 20) on tuples i buffers no poden pujar respecte del pla d’abans; a la cadena primària des de la revisió hostil de 261130 (CAT-01), uns 7 s; sense serveis remots."
     },
     {
       "path": "tests/standalone-build.test.mjs",

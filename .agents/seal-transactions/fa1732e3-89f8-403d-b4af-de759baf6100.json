@@ -1,0 +1,25 @@
+{
+  "kind": "frontissa-human",
+  "action": "aprova",
+  "key": "fedivers",
+  "actor": "Javi Llinares",
+  "reason": "Costura final v1.2.29: CX-2 IDEA-396, kit de conformitat de 264 casos i port de 198 mètodes",
+  "acceptaRetall": false,
+  "invocation": [
+    "--aprova",
+    "fedivers",
+    "--per",
+    "Javi Llinares",
+    "--motiu",
+    "Costura final v1.2.29: CX-2 IDEA-396, kit de conformitat de 264 casos i port de 198 mètodes"
+  ],
+  "id": "fa1732e3-89f8-403d-b4af-de759baf6100",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "1005945705ff709a96ab83c7308b6eddfe2abe8d3c3ee4246a312dd513dec597",
+      "after": "a8329ce8d6c1ec63e905ec4ede987c83af7b0e03bc38ea600b00b7a5ef176e4a"
+    }
+  ],
+  "state": "accepted"
+}

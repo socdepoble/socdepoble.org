@@ -1425,6 +1425,13 @@ export const CASOS = Object.freeze([
   cas({ metode: 'lligTaxonomiaPagina', capacitat: 'taxonomiaPagines', espera: 'rebutja', titol: 'IDEA-375: refusa un identificador de pàgina hostil', arguments: ctx => ['../privat', ctx.config], comprova: rebuigTipusR15 }),
   /* v1.2.28 · C1 (MOD-UGC-02) · La Safata de moderació valida el filtre abans de llegir. */
   cas({ metode: 'llistaDenunciesModeracio', capacitat: 'denunciesModeracio', espera: 'rebutja', titol: 'v1.2.28 · MOD-UGC-02: una Safata de moderació amb límit zero rebutja abans de llegir', arguments: ctx => [{ estat: 'pendent', limit: 0 }, ctx.config], comprova: rebuigTipusR15 }),
+  /* v1.2.29 · IDEA-396 (Codex CX-2; casos de la costura de Claude) · Els modes del menú CONTROL validen l'entrada
+     abans de cap transport, memòria o escriptura: un poble aliè, un mode o un estat que no és un objecte i una versió
+     negativa es rebutgen amb TypeError. Cap cas no desa res. */
+  cas({ metode: 'lligModesMenuControl', capacitat: 'modesMenuControl', espera: 'rebutja', titol: 'v1.2.29 · IDEA-396: llegir els modes d’un poble hostil rebutja abans del transport', arguments: ctx => [{ ...ctx.config, tenantId: '../privat' }], comprova: rebuigTipusR15 }),
+  cas({ metode: 'desaModeMenuControl', capacitat: 'modesMenuControl', espera: 'rebutja', titol: 'v1.2.29 · IDEA-396: un mode canònic que no és un objecte rebutja abans de desar', arguments: ctx => [null, 0, ctx.config], comprova: rebuigTipusR15 }),
+  cas({ metode: 'desaModesMenuControlUsuari', capacitat: 'modesMenuControl', espera: 'rebutja', titol: 'v1.2.29 · IDEA-396: un estat personal que no és un objecte rebutja abans de desar', arguments: ctx => [null, 0, ctx.config], comprova: rebuigTipusR15 }),
+  cas({ metode: 'restauraModeMenuControl', capacitat: 'modesMenuControl', espera: 'rebutja', titol: 'v1.2.29 · IDEA-396: una versió esperada negativa rebutja abans de restaurar', arguments: ctx => [-1, ctx.config], comprova: rebuigTipusR15 }),
 
   /* R32.19 · Formes pures del proveïdor, substituïbles darrere del port.
      Arestes de tipus neutrals: no fixen els camins de cap proveïdor. */

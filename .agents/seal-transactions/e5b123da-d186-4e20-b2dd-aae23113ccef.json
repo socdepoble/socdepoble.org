@@ -1,0 +1,25 @@
+{
+  "kind": "frontissa-human",
+  "action": "aprova",
+  "key": "node-zero",
+  "actor": "Javi Llinares",
+  "reason": "Costura final v1.2.29: CX-2 IDEA-396, kit de conformitat de 264 casos i port de 198 mètodes",
+  "acceptaRetall": false,
+  "invocation": [
+    "--aprova",
+    "node-zero",
+    "--per",
+    "Javi Llinares",
+    "--motiu",
+    "Costura final v1.2.29: CX-2 IDEA-396, kit de conformitat de 264 casos i port de 198 mètodes"
+  ],
+  "id": "e5b123da-d186-4e20-b2dd-aae23113ccef",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "2d5208dca536d3e0b78a4c4402b5ee99d22ece1b85f0eebbe9b3c2c197545db0",
+      "after": "e2d60cc50f359dde586f863239b367b0604a7f8b3faa07802ec64eec8698e436"
+    }
+  ],
+  "state": "accepted"
+}

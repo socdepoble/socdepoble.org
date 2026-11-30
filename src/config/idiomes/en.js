@@ -2271,6 +2271,7 @@ export default {
   'section.perfil.membres.error.orgmem006': 'Only the owner can appoint, demote or remove administrators.',
   'section.perfil.membres.error.orgmem007': 'An organisation can’t be a member of itself or of one from another town.',
   'section.perfil.membres.error.orgmem008': 'To add an organisation as a member, you must administer it too.',
+  'section.perfil.membres.error.orgmem009': 'This person can’t be added to the organisation.',
   'section.perfil.membres.error.noDisponible': 'This town’s server doesn’t manage organisation members yet.',
   'section.perfil.seguidors.titol': "Connected neighbours and friends",
   'section.perfil.seguidors.ajuda': "The list includes people and organisations you connected with and those who connected with you. No algorithm decides this. Only you can see this list.",

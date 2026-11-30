@@ -364,13 +364,14 @@ describe('grup C · membreDOrganitzacio i els codis SDP-ORGMEM', () => {
     expect(() => membreDOrganitzacio({ tipus: 'grup', id: 'g' }, { ambRol: false })).toThrow(MISSATGES_MEMBRES_ORGANITZACIO['SDP-ORGMEM-001']);
   });
 
-  it('els nou codis tenen missatge en valencià; un error porta el code i, si n’hi ha, la causa', () => {
-    expect(Object.keys(MISSATGES_MEMBRES_ORGANITZACIO)).toEqual(Array.from({ length: 9 }, (_, i) => `SDP-ORGMEM-00${i}`));
+  it('els deu codis tenen missatge en valencià; un error porta el code i, si n’hi ha, la causa', () => {
+    expect(Object.keys(MISSATGES_MEMBRES_ORGANITZACIO)).toEqual(Array.from({ length: 10 }, (_, i) => `SDP-ORGMEM-00${i}`));
     expect(Object.isFrozen(MISSATGES_MEMBRES_ORGANITZACIO)).toBe(true);
     for (const missatge of Object.values(MISSATGES_MEMBRES_ORGANITZACIO)) expect(missatge).toMatch(/^[A-ZÀ-Ú].*\.$/);
     const causa = new Error('cru');
     expect(errorDeMembre('SDP-ORGMEM-006', causa)).toMatchObject({ code: 'SDP-ORGMEM-006', cause: causa,
       message: 'Només la propietària nomena, degrada o lleva administradores.' });
+    expect(errorDeMembre('SDP-ORGMEM-009')).toMatchObject({ code: 'SDP-ORGMEM-009', message: 'No es pot afegir esta persona a l’organització.' });
     expect(errorDeMembre('SDP-ORGMEM-000')).not.toHaveProperty('cause');
   });
 });

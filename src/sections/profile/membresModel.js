@@ -90,6 +90,7 @@ export const ERRORS_MEMBRES = Object.freeze({
   'SDP-ORGMEM-006': textErrorMembre('orgmem006', 'Només la propietària nomena, degrada o lleva administradores.'),
   'SDP-ORGMEM-007': textErrorMembre('orgmem007', 'Una organització no pot ser membre d’ella mateixa ni d’una d’un altre poble.'),
   'SDP-ORGMEM-008': textErrorMembre('orgmem008', 'Per a afegir una organització com a membre, cal que també l’administres.'),
+  'SDP-ORGMEM-009': textErrorMembre('orgmem009', 'No es pot afegir esta persona a l’organització.'),
   'NO-DISPONIBLE': textErrorMembre('noDisponible', 'El servidor de Sóc de Poble encara no gestiona els membres de les organitzacions.'),
 });
 

@@ -50,13 +50,13 @@ Font: `src/data/contracte.js`. Una implementació vàlida les oferix totes:
 - `subscribeToXat`
 - `unsubscribeFromXat`
 
-## 70 capacitats atòmiques opcionals (`CAPACITATS`)
+## 71 capacitats atòmiques opcionals (`CAPACITATS`)
 
-**162 mètodes addicionals** i **194 mètodes en total** en `CONTRACTE_BACKEND`. **Recompte obtingut**
+**166 mètodes addicionals** i **198 mètodes en total** en `CONTRACTE_BACKEND`. **Recompte obtingut**
 amb `Object.keys(CAPACITATS).length`, `CONTRACTE_NUCLI.length` i
 `CONTRACTE_BACKEND.length` del **mòdul executable**, no per recompte manual. Una capacitat
 està disponible només si el port disposa de **tots els seus mètodes**. **No hi ha**
-un camp `capacitats` **obligatori** a l'adaptador ni `capacitatsDisponibles()`. Les 70 són **grups declarats al contracte**. La disponibilitat es verifica per adaptador.
+un camp `capacitats` **obligatori** a l'adaptador ni `capacitatsDisponibles()`. Les 71 són **grups declarats al contracte**. La disponibilitat es verifica per adaptador.
 
 | Capacitat | Mètodes literals |
 | --- | --- |
@@ -130,6 +130,7 @@ un camp `capacitats` **obligatori** a l'adaptador ni `capacitatsDisponibles()`. 
 | `xatCerca` | `cercaMissatgesFil`, `cercaMissatgesFilPaginada`, `carregaMissatgeFilPerId` |
 | `perfilsPublics` | `listPublicProfiles` |
 | `denunciesModeracio` | `llistaDenunciesModeracio` |
+| `modesMenuControl` | `lligModesMenuControl`, `desaModeMenuControl`, `desaModesMenuControlUsuari`, `restauraModeMenuControl` |
 
 ## Validació i conformitat
 
@@ -167,11 +168,13 @@ v1.2.26 (C26-1 #12, IDEA-365) afig un cas al nucli: `appendSectionSubmissionNetw
 
 v1.2.28 (carril C1, MOD-UGC-02) afig `denunciesModeracio`: **un mètode opcional** **de només lectura**, `llistaDenunciesModeracio`, **la Safata de moderació** de les denúncies de **missatges, perfils i peces no públiques**, amb **un cas de rebuig** del filtre abans del transport. És **absent en local**; la migració 143 que la servix **no està aplicada**.
 
-El recompte actual és de **260 casos sobre 194 mètodes** i `metodesSenseCas()` buit. Les dues **capacitats opcionals** `verificacioCorreu` i `recuperacioCorreu` afigen **quatre mètodes** i **quatre casos de rebuig** d’entrada malformada al **tall històric** de **178 casos**. Els dos grups `administracioUsuaris` i `importacioPaquetMunicipal` afigen quatre mètodes i quatre casos de rebuig al tall R6 de 184 casos sobre 132 mètodes. Un cas catalogat és cobertura del nom i del seu escenari; **no acredita un èxit funcional ni un servei de correu desplegat**. Els resultats `ok`, `falla` i `omés` continuen separats.
+v1.2.29 (Codex CX-2, IDEA-396; costura de Claude) afig `modesMenuControl`: **quatre mètodes opcionals** (`lligModesMenuControl`, `desaModeMenuControl`, `desaModesMenuControlUsuari` i `restauraModeMenuControl`) per als **modes del menú CONTROL**: el **canònic del poble**, que governa el superadmin amb AAL2, i els **personals de cada persona**, amb quatre casos de rebuig d’entrada malformada abans del transport. L’adaptador local l’oferix **en memòria**; Supabase només l’anuncia amb `VITE_SDP_MODES_MENU_CONTROL=1`, i la migració 144 que la servix **no està aplicada**.
 
-L’adaptador local oferix **53 dels 70 grups declarats**. `CAPACITATS_NO_DECLARADES` conté exactament `protocolPublic`, `transportOAuth`, `ackCrdtRural`, `denunciesDiligents`, `revocacioPublicacions`, `administracioSessions`, `curadoriaCultural`, `iaia`, `xatRitme`, `xatAccionsMissatge`, `edicioPublicacionsPropies`, `revisionsPagines`, `importacioPaquetMunicipal`, `verificacioCorreu`, `recuperacioCorreu`, `moderacioLssi` i `denunciesModeracio`. El kit omet **els 49 casos** d’estos grups per **capacitat absent**.
+El recompte actual és de **264 casos sobre 198 mètodes** i `metodesSenseCas()` buit. Les dues **capacitats opcionals** `verificacioCorreu` i `recuperacioCorreu` afigen **quatre mètodes** i **quatre casos de rebuig** d’entrada malformada al **tall històric** de **178 casos**. Els dos grups `administracioUsuaris` i `importacioPaquetMunicipal` afigen quatre mètodes i quatre casos de rebuig al tall R6 de 184 casos sobre 132 mètodes. Un cas catalogat és cobertura del nom i del seu escenari; **no acredita un èxit funcional ni un servei de correu desplegat**. Els resultats `ok`, `falla` i `omés` continuen separats.
 
-Les omissions per dades o autorització dels altres casos continuen sent **explícites**. L’assaig certifica el contracte local. La verificació de les 194 operacions en un servidor remot continua pendent.
+L’adaptador local oferix **54 dels 71 grups declarats**. `CAPACITATS_NO_DECLARADES` conté exactament `protocolPublic`, `transportOAuth`, `ackCrdtRural`, `denunciesDiligents`, `revocacioPublicacions`, `administracioSessions`, `curadoriaCultural`, `iaia`, `xatRitme`, `xatAccionsMissatge`, `edicioPublicacionsPropies`, `revisionsPagines`, `importacioPaquetMunicipal`, `verificacioCorreu`, `recuperacioCorreu`, `moderacioLssi` i `denunciesModeracio`. El kit omet **els 49 casos** d’estos grups per **capacitat absent**.
+
+Les omissions per dades o autorització dels altres casos continuen sent **explícites**. L’assaig certifica el contracte local. La verificació de les 198 operacions en un servidor remot continua pendent.
 
 R32.56 (C6) afig `copiaCompte` i `restauracioCompte`: **còpia del subconjunt de negoci implementat** —perfil, notes, carpetes, organitzacions i patrimoni— i restauració en **candidat inactiu en RAM**, restringit i lligat a l’actor. **No és una restauració completa ni durable del compte** ni una capacitat de restauració remota. R32.64 (C10) afig el sisé mètode d’`xatAccionsMissatge`, `eliminaPerATothom`, i un cas comú de rebuig. La RPC preparada **elimina sense caducitat**, requerix **autoritat del servidor i rebut confirmat**; esta operació no confirma localment davant absència SQL o denegació. Les proves locals **no acrediten desplegament remot**.
 
@@ -267,7 +270,7 @@ requerixen `adminMultipobleAutoritzat: true` i, per a la lectura, un
 **no atorga permisos** al servidor. Les proves passen també amb l'adaptador remot
 real i un **doble de RPC**; **no acrediten una sessió privilegiada en PostgreSQL**.
 
-L'adaptador local oferix **53 dels 70 grups declarats**; `CAPACITATS_NO_DECLARADES`
+L'adaptador local oferix **54 dels 71 grups declarats**; `CAPACITATS_NO_DECLARADES`
 conté `protocolPublic`, `transportOAuth`, `ackCrdtRural`, `denunciesDiligents`, `revocacioPublicacions`, `administracioSessions`, `curadoriaCultural`, `iaia`, `xatRitme`, `xatAccionsMissatge`, `edicioPublicacionsPropies`, `revisionsPagines`, `importacioPaquetMunicipal`, `verificacioCorreu`, `recuperacioCorreu`, `moderacioLssi` i `denunciesModeracio`. `versioMinimaClient` torna honestament `null`, sense transport.
 L'administració multipoble està **denegada per defecte**: requerix el catàleg i
 la política `administracioLocal` injectats en construir la instància. La política

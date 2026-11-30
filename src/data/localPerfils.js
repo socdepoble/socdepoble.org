@@ -517,7 +517,7 @@ export function createLocalPerfilsAdapter({ entitats = ENTITATS_SEED, persones =
     inclouPersonaEnEntitat(dades, context = {}) {
       const entrada = inclusioPersonaDelContracte(dades);
       const { usuari } = context;
-      const desat = this.desaMembreOrganitzacio(entrada.orgId, { tipus: 'persona', id: entrada.personaId, rol: entrada.rol === 'administrador' ? 'admin' : 'member' }, usuari);
+      const desat = this.desaMembreOrganitzacio(entrada.orgId, { tipus: 'persona', id: entrada.personaId, rol: entrada.rol === 'administrador' ? 'admin' : 'member' }, usuari, { bloquejos: context.bloquejos });
       const orgId = String(trobaOrg(entrada.orgId).id);
       estat.rolsFuncionals.set(`${orgId}:${desat.id}`, entrada.rol);
       return { orgId, personaId: desat.id, rol: entrada.rol };
@@ -736,8 +736,12 @@ export function createLocalPerfilsAdapter({ entitats = ENTITATS_SEED, persones =
      * Grup C · Alta directa (sense invitació) o canvi de rol, amb les regles de
      * desa_membre_organitzacio (2610081402). Idempotent: el mateix rol no és
      * cap canvi i no demana ser la propietària.
+     * v1.2.29 · Q2-A (20261130060000) · L'alta nova d'una persona amb un bloqueig
+     * pel mig es refusa amb SDP-ORGMEM-009. La moderació local només coneix els
+     * bloquejos de qui mira (`bloquejos`): ací es refusa quan qui fa l'alta ha
+     * bloquejat la persona; els altres sentits només els veu el servidor.
      */
-    desaMembreOrganitzacio(orgId, dades = {}, usuari) {
+    desaMembreOrganitzacio(orgId, dades = {}, usuari, { bloquejos = [] } = {}) {
       if (!usuari?.id) throw errorDeMembre('SDP-ORGMEM-000');
       const membre = membreDOrganitzacio(dades);
       const org = orgQueGestiona(orgId, usuari);
@@ -745,6 +749,10 @@ export function createLocalPerfilsAdapter({ entitats = ENTITATS_SEED, persones =
         if (membre.id === String(usuari.id)) throw errorDeMembre('SDP-ORGMEM-004');
         if (!delPadro(membre.id)) throw errorDeMembre('SDP-ORGMEM-003');
         const actual = connexio(org.id, membre.id);
+        if (!actual && (Array.isArray(bloquejos) ? bloquejos : [])
+          .some((bloqueig) => bloqueig?.tipus === 'persona' && String(bloqueig.id) === membre.id)) {
+          throw errorDeMembre('SDP-ORGMEM-009');
+        }
         /* En local cap altra persona no és propietària; la guarda és la del servidor. */
         if (actual?.rol === 'owner') throw errorDeMembre('SDP-ORGMEM-005');
         if (actual?.rol !== membre.rol) {

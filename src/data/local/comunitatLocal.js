@@ -212,7 +212,7 @@ export function creaComunitatLocal(e) {
 
     async desaMembreOrganitzacio(orgId, dades = {}) {
       const usuari = exigixSessio(() => errorDeMembre('SDP-ORGMEM-000'));
-      return e.copia(perfils.desaMembreOrganitzacio(orgId, membreDOrganitzacio(dades), usuari));
+      return e.copia(perfils.desaMembreOrganitzacio(orgId, membreDOrganitzacio(dades), usuari, { bloquejos: e.bloquejosDe(e.qui()) }));
     },
 
     async llevaMembreOrganitzacio(orgId, dades = {}) {

@@ -24,6 +24,7 @@ import { registraEixidaDeVeres } from '../../data/expulsioAmfitrio.js';
 import { delVal, getEfimer, getVal, setVal } from '../../config/storage.js';
 import { oblidaBloquejosAlDispositiu } from '../../config/bloquejosAlDispositiu.js';
 import { oblidaTaxonomiaUsuari } from '../../data/taxonomia/oblitTaxonomiaUsuari.js';
+import { oblidaMenuControlEnEixir } from '../menuControlActiu.js';
 import {
   baixaAvisosPushEnEixir, baixaLocalAvisosPushEnEntrar, oblidaAvisosPushEnEixir, reprenAvisosPushTrasEixidaFallida
 } from '../../config/avisosPushXat.js';
@@ -236,7 +237,14 @@ const reprenOblitsPendents = () => {
    oblida només si tancar ha anat bé i diu el que queda per a l'avís (C01). */
 const ABANS_DE_TANCAR = Object.freeze([enviaNotesDeLUsuari]);
 /* v1.2.28 · C1 (MOD-UGC-01) · I el record dels bloquejos confirmats de qui ix (config/bloquejosAlDispositiu.js). */
-const DESPRES_DE_TANCAR = Object.freeze([oblidaNotesDeLUsuari, oblidaCarpetesLocalsEnEixir, oblidaTitolsIAIADePersona, oblidaBloquejosAlDispositiu, oblidaTaxonomiaUsuari]);
+/* v1.2.29 · IDEA-396 (Codex CX-2, INTEGRACIO_CLAUDE.md) · I la memòria privada dels modes del menú de qui ix
+   (modesMenuControlAdaptador.js): invalida també les lectures i els desats en vol. El gestor és un tros diferit, i si
+   hi ha dades que purgar ja s'ha carregat (el porta el port en llegir o desar un mode). Una fallada no talla l'eixida
+   (oblitLocalSegur); els modes del compte continuen al servidor.
+   Poliment de la costura (REV3B-CI-MARGE) · No porta un import() propi: passa pel tros diferit del menú
+   (app/menuControlActiu.js → app/menuDelMode.js → el gestor), el mateix que ja carrega AppShell, i el carrega si encara
+   no ho estava. Un sol import() al nucli d'arrencada (sostre fn009) per al menú i per a l'oblit. */
+const DESPRES_DE_TANCAR = Object.freeze([oblidaNotesDeLUsuari, oblidaCarpetesLocalsEnEixir, oblidaTitolsIAIADePersona, oblidaBloquejosAlDispositiu, oblidaTaxonomiaUsuari, oblidaMenuControlEnEixir]);
 const PENDENTS_DE = Object.freeze([pendentsNotesDe]);
 
 /* P1-12 pas 17 (disseny §8.5, D-09) · L'oblit del xat xifrat entra a l'eixida

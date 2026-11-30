@@ -157,7 +157,12 @@ async function suite(t,db,exec,cluster,partial){
   // la cadena sencera reaplicaria la 137 damunt del cos que la 141 deixa a private.xat_adjunt_protegit_lssi, i la guarda
   // SDP-C1-NEW-DRIFT de la 137 la refusa amb raó: és el comportament volgut, no una deriva de la prova.
   const apply=async m=>{try{await exec(m.sql);}catch(e){await exec('rollback');throw Error(m.file+': '+e.message,{cause:e});}};
-  for(const m of SUCCESSORS){await apply(m);const once=await capture(db);await apply(m);assert.deepEqual(await capture(db),once,m.file);}
+  for(const m of SUCCESSORS){
+   // v1.2.29 · Costura final · Q1 (20261130050000) refusa amb raó el cos de PF03 sense corrector (c92d45f5…, el que deixa
+   // este bundle): la recepta C27-6 v2 del README és PF03 → corrector → Q1. El corrector va just abans de Q1, com a Producció.
+   if(m.version==='20261130050000')await exec(read('supabase/snippets/c27_6_pf03_quotes_sense_ip_acreditada.sql'));
+   await apply(m);const once=await capture(db);await apply(m);assert.deepEqual(await capture(db),once,m.file);
+  }
   t.diagnostic(JSON.stringify({successorsAfterBundle:SUCCESSORS.map(m=>m.file)}));
  });
  t.diagnostic(JSON.stringify({engine:cluster?'native PostgreSQL 18.6':'PGlite',scenario:partial?'partial + 7 fossils + R32.11 + R32.13 installed':'clean pending + R32.11 installed',bundleSHA256:createHash('sha256').update(sql).digest('hex')}));

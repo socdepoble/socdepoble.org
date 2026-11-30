@@ -86,13 +86,21 @@ test('R32.5 LSSI · PostgreSQL real, catàleg complet, RLS, quota i retirada cau
     await db.query('update public.profiles set baixa_demanada_at=null where id=$1', [ADMIN]);
   });
   await t.test('20/hora també amb connexions concurrents, duplicats sense quota nova', async () => {
-    for (let n = 0; n < 18; n++) await actor(B,
-      "select public.denuncia_contingut('publicacio',$1,'altre')", [`quota-${n}`]);
+    /* v1.2.29 · Costura final · Amb la 147 (Q1) al catàleg, el disparador porta la semàntica de Producció de la c27_6: 5
+       denúncies per minut i compte, a més de les 20 per hora. Esta peça prova la quota de l'hora: les denúncies van en tandes
+       de 5, es reculen 2 minuts abans de cada tanda, i la parella concurrent topa amb les 20/hora (SDP-MOD-429), no amb el minut. */
+    const recula = () => db.query("update public.denuncies set creat_al = creat_al - interval '2 minutes' where denunciant = $1", [B]);
+    for (let n = 0; n < 18; n++) {
+      if (n % 5 === 0) await recula();
+      await actor(B, "select public.denuncia_contingut('publicacio',$1,'altre')", [`quota-${n}`]);
+    }
+    await recula();
     const c1 = await cluster.connect(), c2 = await cluster.connect();
     const calls = await Promise.allSettled([c1, c2].map((c, n) => actor(B,
       "select public.denuncia_contingut('publicacio',$1,'altre')", [`quota-final-${n}`], 'aal2', c)));
     assert.equal(calls.filter(x => x.status === 'fulfilled').length, 1);
     assert.equal(calls.find(x => x.status === 'rejected').reason.code, '42900');
+    assert.match(String(calls.find(x => x.status === 'rejected').reason.message), /SDP-MOD-429/, 'la quota de l’hora, no la del minut');
     assert.deepEqual((await report(B))[0].r, { rebuda: true, repetida: true });
   });
   await t.test('replay idempotent, search_path buit i RLS real de l’auditoria', async () => {

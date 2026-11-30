@@ -703,7 +703,8 @@ describe('honestedat: cada afirmació ancorada al codi', () => {
       // v1.2.25 · Costures 8 i 9 · xatCerca la declara el local (rebuig 'sense-capacitat'): 50 → 51.
       // v1.2.26 · C26-3 · taxonomiaPagines la declara el local (taxonomiaPaginesLocal.js): 51 → 52. Cap absència nova.
       // v1.2.28 · C3 + CX-2 · perfilsPublics la declara el local (comunitatLocal.js · listPublicProfiles, pàgina buida): 52 → 53.
-      expect(oferides).toHaveLength(53);
+      // v1.2.29 · Codex CX-2 (IDEA-396) · modesMenuControl la declara el local (en memòria, modesMenuControlAdaptador.js): 53 → 54.
+      expect(oferides).toHaveLength(54);
       // v1.2.28 · C1 (MOD-UGC-02) · denunciesModeracio és absent en local: el seu cas s'omet (48 → 49).
       expect(CASOS.filter(c=>absents.includes(c.capacitat))).toHaveLength(49);
       expect(fet).toContain('l’adaptador local ofereix '+oferides.length+' d’estos '+capacitats+' grups');

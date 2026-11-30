@@ -528,3 +528,11 @@ export const listPublicProfiles = metodesDelContracte[192];
    La interfície pregunta abans amb teCapacitat i, sense ella, ho diu sense cridar res.
    Integració v1.2.28 · Va després de perfilsPublics (C3/CX-2, 192): índex 193, sense moure cap ordinal anterior. */
 export const llistaDenunciesModeracio = metodesDelContracte[193];
+
+/* IDEA-396 · Capacitat opcional al final de l’ABI, sense moure 0..193. */
+export const lligModesMenuControl = metodesDelContracte[194];
+export const desaModeMenuControl = metodesDelContracte[195];
+export const desaModesMenuControlUsuari = metodesDelContracte[196];
+export const restauraModeMenuControl = metodesDelContracte[197];
+
+/* IDEA-396 · Dades de menú diferides; cap esquema pesat en el nucli. */

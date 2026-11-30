@@ -14,6 +14,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test, { after, before, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { startLocalPostgres } from './fixtures/postgres-local.mjs';
+import { creaPlaMigracions, generaSql, preparaHidratacio } from '../tooling/node0/hidrata-postgres-node0.mjs';
 const entrada = process.env.SDP_PGLITE_MODULE?.trim() || '';
 let moduleURL = null;
 if (entrada) {
@@ -235,9 +237,148 @@ if (!modulePath || !fs.existsSync(modulePath)) {
       await db.query('DELETE FROM public.organization_member_organizations WHERE organization_id=$1 AND member_organization_id=$2',[O,O2]);
       pref=await com(A,()=>rpc('preferencies_connexions',['entitat',O]));assert.equal(pref.connexions.find(c=>c.id===O2).rol,undefined);
     });
-    test('la migració és idempotent i no amplia concessions en reaplicar',async()=>{
-      const source=captures.find(c=>c.file==='2611032100_connexions_publiques_i_membres.sql');assert.ok(source);await db.exec(source.sql);await db.exec(source.sql);
-      assert.equal((await db.query("SELECT has_function_privilege('service_role','public.solicita_unir_se_a_entitat(uuid,text)','EXECUTE') AS valor").catch(()=>db.query("SELECT has_function_privilege('service_role','public.solicita_unir_se_a_entitat(uuid,text)','EXECUTE') AS valor"))).rows[0].valor,false);
+    test('Q2a v2 · alta nova de membre respecta bloquejos (42501 SDP-ORGMEM-009 neutral) sense afectar membres existents ni alta FEDI-22 neta',async()=>{
+      const esOrgmem009Neutral=e=>e.code==='42501'&&/SDP-ORGMEM-009/.test(e.message)&&!/bloqueig|bloquej/i.test(e.message);
+      assert.equal((await db.query('SELECT count(*)::int AS n FROM public.organization_memberships WHERE organization_id=$1 AND user_id=$2',[O,E])).rows[0].n,0);
+      await com(E,()=>db.query("INSERT INTO public.bloquejos(bloquejador,bloquejat_tipus,bloquejat_entitat) VALUES($1,'entitat',$2)",[E,O]));
+      await assert.rejects(com(D,()=>rpc('inclou_persona_en_entitat',[O,E,'treballador'])),esOrgmem009Neutral);
+      await assert.rejects(com(A,()=>rpc('desa_membre_organitzacio',[O,E,'persona','member'])),esOrgmem009Neutral);
+      assert.equal((await db.query('SELECT count(*)::int AS n FROM public.organization_memberships WHERE organization_id=$1 AND user_id=$2',[O,E])).rows[0].n,0);
+      await com(E,()=>db.query('DELETE FROM public.bloquejos WHERE bloquejador=$1',[E]));
+
+      await com(E,()=>db.query("INSERT INTO public.bloquejos(bloquejador,bloquejat_tipus,bloquejat_persona) VALUES($1,'persona',$2)",[E,D]));
+      await assert.rejects(com(D,()=>rpc('inclou_persona_en_entitat',[O,E,'treballador'])),esOrgmem009Neutral);
+      await com(E,()=>db.query('DELETE FROM public.bloquejos WHERE bloquejador=$1',[E]));
+
+      await com(D,()=>db.query("INSERT INTO public.bloquejos(bloquejador,bloquejat_tipus,bloquejat_persona) VALUES($1,'persona',$2)",[D,E]));
+      await assert.rejects(com(D,()=>rpc('inclou_persona_en_entitat',[O,E,'treballador'])),esOrgmem009Neutral);
+      await assert.rejects(com(A,()=>rpc('inclou_persona_en_entitat',[O,E,'treballador'])),esOrgmem009Neutral);
+      await com(D,()=>db.query('DELETE FROM public.bloquejos WHERE bloquejador=$1',[D]));
+
+      await com(E,()=>db.query("INSERT INTO public.bloquejos(bloquejador,bloquejat_tipus,bloquejat_persona) VALUES($1,'persona',$2)",[E,C]));
+      const alta=await com(D,()=>rpc('inclou_persona_en_entitat',[O,E,'treballador']));
+      assert.deepEqual(alta,{orgId:O,personaId:E,rol:'treballador'});
+      await com(E,()=>db.query('DELETE FROM public.bloquejos WHERE bloquejador=$1',[E]));
+
+      await com(E,()=>db.query("INSERT INTO public.bloquejos(bloquejador,bloquejat_tipus,bloquejat_entitat) VALUES($1,'entitat',$2)",[E,O]));
+      await com(A,()=>rpc('desa_membre_organitzacio',[O,E,'persona','admin']));
+      assert.equal((await db.query('SELECT role FROM public.organization_memberships WHERE organization_id=$1 AND user_id=$2',[O,E])).rows[0].role,'admin');
+      await com(A,()=>rpc('desa_membre_organitzacio',[O,E,'persona','member']));
+      assert.equal(await com(E,()=>rpc('lleva_membre_organitzacio',[O,E,'persona'])),true);
+      await com(E,()=>db.query('DELETE FROM public.bloquejos WHERE bloquejador=$1',[E]));
     });
+    /* Costura final v1.2.29 (REV3-Q2A-SUPERADMIN de la tercera revisió hostil) · El mutant que lleva la direcció «qui fa
+       l'alta ha bloquejat P» sobrevivia: amb el catàleg real només una owner o admin d'O passa can_manage_organization(),
+       i connexions_bloqueig('persona', P, 'entitat', O) ja veu el seu bloqueig. Una superadmin que no és membre d'O no hi
+       arriba (SDP-ORGMEM-002). Si can_manage_organization() admet també la superadmin AAL2 (una gestora que no és admin
+       d'O), la branca exists de public.bloquejos és l'única guarda: la superadmin que ha bloquejat P rep SDP-ORGMEM-009,
+       i sense el bloqueig fa l'alta. La funció es restaura en acabar. */
+    test('Q2a REV3-Q2A-SUPERADMIN · una superadmin no membre que ha bloquejat P rep SDP-ORGMEM-009 en l’alta de P',async()=>{
+      const S='00000000-0000-4000-8000-000000000007';
+      const esOrgmem009Neutral=e=>e.code==='42501'&&/SDP-ORGMEM-009/.test(e.message)&&!/bloqueig|bloquej/i.test(e.message);
+      const membreE=async()=>(await db.query('SELECT count(*)::int AS n FROM public.organization_memberships WHERE organization_id=$1 AND user_id=$2',[O,E])).rows[0].n;
+      await db.query('INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES($1,$2,$3)',[S,'fixture-7@example.invalid',{tenant_id:T,name:'Persona 7',rgpd:true}]);
+      await db.query("INSERT INTO public.user_platform_roles(user_id,role) VALUES($1,'superadmin')",[S]);
+      assert.equal(await membreE(),0);
+      assert.equal((await db.query('SELECT count(*)::int AS n FROM public.organization_memberships WHERE organization_id=$1 AND user_id=$2',[O,S])).rows[0].n,0,'S no és membre d’O');
+      await com(S,()=>db.query("INSERT INTO public.bloquejos(bloquejador,bloquejat_tipus,bloquejat_persona) VALUES($1,'persona',$2)",[S,E]));
+      assert.equal((await db.query("SELECT private.connexions_bloqueig('persona',$1,'entitat',$2) AS b",[E,O])).rows[0].b,false,'connexions_bloqueig no veu el bloqueig de qui no administra O');
+      await assert.rejects(com(S,()=>rpc('desa_membre_organitzacio',[O,E,'persona','member'])),e=>e.code==='42501'&&/SDP-ORGMEM-002/.test(e.message));
+      const original=(await db.query("SELECT pg_get_functiondef('private.can_manage_organization(uuid)'::regprocedure) AS ddl")).rows[0].ddl;
+      const ampliada=`create or replace function private.can_manage_organization(p_organization_id uuid) returns boolean
+        language sql stable security definer set search_path = '' as $$
+        select (select auth.uid()) is not null and (exists (
+          select 1 from public.organization_memberships membership
+          where membership.organization_id = p_organization_id and membership.user_id = (select auth.uid())
+            and membership.role in ('owner', 'admin')) or (select private.es_superadmin()));
+        $$;`;
+      try{
+        await db.exec(ampliada);
+        await assert.rejects(com(S,()=>rpc('desa_membre_organitzacio',[O,E,'persona','member'])),esOrgmem009Neutral);
+        assert.equal(await membreE(),0);
+        await com(S,()=>db.query('DELETE FROM public.bloquejos WHERE bloquejador=$1',[S]));
+        await com(S,()=>rpc('desa_membre_organitzacio',[O,E,'persona','member']));
+        assert.equal(await membreE(),1,'Sense el bloqueig, la mateixa gestora fa l’alta: el 009 venia del bloqueig');
+      }finally{
+        await db.exec(original);
+        await db.query('DELETE FROM public.organization_memberships WHERE organization_id=$1 AND user_id=$2',[O,E]);
+        await db.query('DELETE FROM public.bloquejos WHERE bloquejador=$1',[S]);
+      }
+      assert.equal((await db.query("SELECT pg_get_functiondef('private.can_manage_organization(uuid)'::regprocedure) AS ddl")).rows[0].ddl,original);
+    });
+    test('la migració és idempotent, conserva ACL mínimes i la guarda 55000 refusa deriva de prosrc',async()=>{
+      const source=captures.find(c=>c.file==='2611032100_connexions_publiques_i_membres.sql');assert.ok(source);await db.exec(source.sql);await db.exec(source.sql);
+      const q2a=captures.find(c=>c.file==='20261130060000_q2a_membre_entitat_respecta_bloqueig.sql');assert.ok(q2a);await db.exec(q2a.sql);await db.exec(q2a.sql);
+      assert.equal((await db.query("SELECT has_function_privilege('service_role','public.solicita_unir_se_a_entitat(uuid,text)','EXECUTE') AS valor")).rows[0].valor,false);
+      assert.equal((await db.query("SELECT has_function_privilege('service_role','public.desa_membre_organitzacio(uuid,uuid,text,text)','EXECUTE') AS valor")).rows[0].valor,false);
+      assert.equal((await db.query("SELECT has_function_privilege('anon','public.desa_membre_organitzacio(uuid,uuid,text,text)','EXECUTE') AS valor")).rows[0].valor,false);
+      assert.equal((await db.query("SELECT has_function_privilege('authenticated','public.desa_membre_organitzacio(uuid,uuid,text,text)','EXECUTE') AS valor")).rows[0].valor,true);
+      const orig=(await db.query("SELECT pg_get_functiondef('public.desa_membre_organitzacio(uuid,uuid,text,text)'::regprocedure) AS ddl")).rows[0].ddl;
+      const drifted=orig.replace('v_n       integer := 0;','v_n       integer := 0; v_drift integer := 1;');
+      assert.notEqual(drifted,orig);
+      try{
+        await db.exec(drifted);
+        try{await assert.rejects(db.exec(q2a.sql),e=>e.code==='55000'&&/SDP-Q2A-FONT-DESCONEGUDA/.test(e.message));}
+        finally{await db.exec('ROLLBACK');}
+      }finally{await db.exec(orig);}
+      await db.exec(q2a.sql);
+      /* Costura final v1.2.29 (esmena P2 del Gauntlet) · Supabase Cloud dona EXECUTE a service_role per defecte i
+         2610311500 no l'hi revoca: Q2a no toca eixe permís (convenció R32.14) i la postcondició no el compara. */
+      await db.exec('GRANT EXECUTE ON FUNCTION public.desa_membre_organitzacio(uuid,uuid,text,text) TO service_role');
+      try{
+        await db.exec(q2a.sql);
+        assert.equal((await db.query("SELECT has_function_privilege('service_role','public.desa_membre_organitzacio(uuid,uuid,text,text)','EXECUTE') AS valor")).rows[0].valor,true);
+        assert.equal((await db.query("SELECT has_function_privilege('anon','public.desa_membre_organitzacio(uuid,uuid,text,text)','EXECUTE') AS valor")).rows[0].valor,false);
+      }finally{await db.exec('REVOKE EXECUTE ON FUNCTION public.desa_membre_organitzacio(uuid,uuid,text,text) FROM service_role');}
+      assert.doesNotMatch(q2a.sql,/revoke all on function public\.desa_membre_organitzacio\([^)]*\) from [^;]*service_role/);
+    });
+  });
+
+  test('Q2a v2 · paritat PostgreSQL 18.6 natiu: bloquejos impedeixen alta nova (42501 SDP-ORGMEM-009 neutral) i preserven membres vius i FEDI-22',{timeout:180000},async t=>{
+    const cluster=await startLocalPostgres();
+    t.after(()=>cluster.close());
+    const version=(await cluster.db.query('SELECT version() AS v')).rows[0].v;
+    assert.match(version,/PostgreSQL 18\.6(?:\s|$)/);
+    const plan=creaPlaMigracions();
+    await cluster.db.query(generaSql(plan,await preparaHidratacio(),{advisoryLock:false}));
+    const q2aSql=fs.readFileSync(path.join(ROOT,MIG,'20261130060000_q2a_membre_entitat_respecta_bloqueig.sql'),'utf8');
+    await cluster.db.query(q2aSql);
+
+    const T='00000000-0000-4000-8000-000000000101',A='00000000-0000-4000-8000-000000000001',B='00000000-0000-4000-8000-000000000002',D='00000000-0000-4000-8000-000000000004',O='00000000-0000-4000-8000-000000000201';
+    await cluster.db.query("INSERT INTO public.towns(id,slug,name) VALUES($1,'sella','Sella') ON CONFLICT DO NOTHING",[T]);
+    for(const uid of [A,B,D])await cluster.db.query('INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES($1,$2,$3)',[uid,`pg18-${uid}@example.invalid`,{tenant_id:T,name:'P'+uid.slice(-1),rgpd:true}]);
+    await cluster.db.query("INSERT INTO public.organizations(id,tenant_id,kind,name,slug,created_by,visibility) VALUES($1,$2,'group','Assoc','assoc',$3,'public')",[O,T,A]);
+    await cluster.db.query("INSERT INTO public.organization_memberships(organization_id,tenant_id,user_id,role) VALUES($1,$2,$3,'admin') ON CONFLICT DO NOTHING",[O,T,D]);
+
+    const asAuth=async(uid,sql,vals=[])=>{
+      await cluster.db.query('BEGIN');
+      try{
+        await cluster.db.query("SELECT set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claim.role','authenticated',true),set_config('request.jwt.claims',$2,true)",[uid,JSON.stringify({sub:uid,role:'authenticated',aal:'aal2'})]);
+        await cluster.db.query('SET LOCAL ROLE authenticated');
+        const r=await cluster.db.query(sql,vals);
+        await cluster.db.query('COMMIT');
+        return r.rows;
+      }catch(e){await cluster.db.query('ROLLBACK');throw e;}
+    };
+
+    const esOrgmem009Neutral=e=>e.code==='42501'&&/SDP-ORGMEM-009/.test(e.message)&&!/bloqueig|bloquej/i.test(e.message);
+    await asAuth(B,"INSERT INTO public.bloquejos(bloquejador,bloquejat_tipus,bloquejat_entitat) VALUES($1,'entitat',$2)",[B,O]);
+    await assert.rejects(asAuth(D,"SELECT public.inclou_persona_en_entitat($1,$2,'treballador') AS r",[O,B]),esOrgmem009Neutral);
+    assert.equal((await cluster.db.query('SELECT count(*)::int AS n FROM public.organization_memberships WHERE organization_id=$1 AND user_id=$2',[O,B])).rows[0].n,0);
+    await asAuth(B,'DELETE FROM public.bloquejos WHERE bloquejador=$1',[B]);
+
+    await asAuth(B,"INSERT INTO public.bloquejos(bloquejador,bloquejat_tipus,bloquejat_persona) VALUES($1,'persona',$2)",[B,D]);
+    await assert.rejects(asAuth(D,"SELECT public.inclou_persona_en_entitat($1,$2,'treballador') AS r",[O,B]),esOrgmem009Neutral);
+    await asAuth(B,'DELETE FROM public.bloquejos WHERE bloquejador=$1',[B]);
+
+    await assert.rejects(asAuth(A,"SELECT * FROM public.desa_membre_organitzacio($1,$1,'organitzacio','member')",[O]),e=>e.code==='22023'&&/SDP-ORGMEM-007/.test(e.message));
+
+    const ok=(await asAuth(D,"SELECT public.inclou_persona_en_entitat($1,$2,'treballador') AS r",[O,B]))[0].r;
+    assert.deepEqual(ok,{orgId:O,personaId:B,rol:'treballador'});
+
+    await asAuth(B,"INSERT INTO public.bloquejos(bloquejador,bloquejat_tipus,bloquejat_entitat) VALUES($1,'entitat',$2)",[B,O]);
+    await asAuth(A,"SELECT * FROM public.desa_membre_organitzacio($1,$2,'persona','admin')",[O,B]);
+    assert.equal((await cluster.db.query('SELECT role FROM public.organization_memberships WHERE organization_id=$1 AND user_id=$2',[O,B])).rows[0].role,'admin');
+    assert.equal((await asAuth(B,"SELECT public.lleva_membre_organitzacio($1,$2,'persona') AS r",[O,B]))[0].r,true);
   });
 }

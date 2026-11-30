@@ -5,6 +5,7 @@ import { normalitzaContacte, normalitzaCorreu, validaCorreu } from '../correuOrg
 import { LIMIT_DIRECTORI_ENTITATS, destinatariaDeTransferencia, errorDeMembre, membreDOrganitzacio } from '../contracte.js';
 import { esPobleImpossible, pobleDOrganitzacio, pobleDelFiltre } from '../pobleOrganitzacio.js';
 import { capturaSessio, entradaSessio } from '../identitat.js';
+import { llistaBloquejos } from './moderacio.js';
 
 let columnesOpcionalsOrg = creaColumnesOpcionals('l’organització', { hero_video_url: 'hero_video_url' });
 
@@ -660,8 +661,9 @@ export async function desaContacteOrganitzacio(orgId, { correu = '', public: esP
    organització membre no hereta cap permís i només l'afig qui administra
    totes dues, només la propietària gestiona les administradores, i la llista
    només la veuen owner i admin.
-   Els errors porten `code` (SDP-ORGMEM-000..008 de
-   MISSATGES_MEMBRES_ORGANITZACIO, contracte.js, o NO-DISPONIBLE) i un
+   Els errors porten `code` (SDP-ORGMEM-000..009 de
+   MISSATGES_MEMBRES_ORGANITZACIO, contracteOrganitzacions.js, o NO-DISPONIBLE;
+   el 009 és l'alta nova d'una persona amb un bloqueig pel mig, 20261130060000) i un
    missatge en valencià; es llig del prefix SDP del missatge, mai de l'estat
    HTTP. L'entrada la normalitza membreDOrganitzacio (contracte.js), la
    mateixa regla que localPerfils, i els identificadors es validen ABANS de
@@ -732,7 +734,11 @@ export async function llistaMembresOrganitzacio(orgId, config = {}) {
 export async function desaMembreOrganitzacio(orgId, dades = {}, config = {}) {
   const { usuari, local } = contextDeMembres(config);
   const membre = membreDOrganitzacio(dades);
-  if (local) return (await perfilsLocals()).desaMembreOrganitzacio(orgId, membre, usuari);
+  if (local) {
+    /* v1.2.29 · Q2-A · Els bloquejos de qui mira, com loadTitularPublic: SDP-ORGMEM-009 també en local. */
+    const bloquejos = await llistaBloquejos(config).catch(() => []);
+    return (await perfilsLocals()).desaMembreOrganitzacio(orgId, membre, usuari, { bloquejos: Array.isArray(bloquejos) ? bloquejos : [] });
+  }
   const { id, membreId } = idsRemots(orgId, membre, config);
   let resposta;
   try {

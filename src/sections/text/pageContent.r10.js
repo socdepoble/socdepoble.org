@@ -1292,8 +1292,10 @@ const INVENTARI_CONTRACTE = Object.freeze({
      v1.2.28 · C3 + CX-2 (IDEA-403; arbitratge de l'integrador) · La 69a capacitat, perfilsPublics (listPublicProfiles,
      contracte de Codex CX-2), porta tres casos més: 259.
      v1.2.28 · C1 (MOD-UGC-02) · La 70a capacitat, denunciesModeracio (llistaDenunciesModeracio, 193 → 194 mètodes en
-     integrar-la després de CX-2), porta un cas més al kit (260), absent en local (casosAbsents de 48 a 49). */
-  casos: 260,
+     integrar-la després de CX-2), porta un cas més al kit (260), absent en local (casosAbsents de 48 a 49).
+     v1.2.29 · Codex CX-2 (IDEA-396; costura de Claude) · La 71a capacitat, modesMenuControl (194 → 198 mètodes), porta
+     quatre casos de rebuig previ al kit (264). L'adaptador local l'oferix en memòria: casosAbsents no canvia. */
+  casos: 264,
   oferides: Object.keys(CAPACITATS).length - CAPACITATS_ABSENTS_LOCALS.length,
   casosAbsents: 49,
   absents: CAPACITATS_ABSENTS_LOCALS

@@ -15,7 +15,8 @@ export const MISSATGES_MEMBRES_ORGANITZACIO = Object.freeze({
   'SDP-ORGMEM-005': 'La propietària no es canvia ni es lleva.',
   'SDP-ORGMEM-006': 'Només la propietària nomena, degrada o lleva administradores.',
   'SDP-ORGMEM-007': 'Una organització no pot ser membre d’ella mateixa ni d’una d’un altre poble.',
-  'SDP-ORGMEM-008': 'Per a afegir una organització com a membre, cal que també l’administres.'
+  'SDP-ORGMEM-008': 'Per a afegir una organització com a membre, cal que també l’administres.',
+  'SDP-ORGMEM-009': 'No es pot afegir esta persona a l’organització.'
 });
 
 /** Un Error amb el `code` i el missatge de MISSATGES_MEMBRES_ORGANITZACIO. Pura. */

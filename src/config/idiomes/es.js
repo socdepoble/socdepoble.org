@@ -2271,6 +2271,7 @@ export default {
   'section.perfil.membres.error.orgmem006': 'Solo la persona propietaria nombra, degrada o quita administradoras.',
   'section.perfil.membres.error.orgmem007': 'Una organización no puede ser miembro de sí misma ni de una de otro pueblo.',
   'section.perfil.membres.error.orgmem008': 'Para añadir una organización como miembro, también tienes que administrarla.',
+  'section.perfil.membres.error.orgmem009': 'No se puede añadir a esta persona a la organización.',
   'section.perfil.membres.error.noDisponible': 'El servidor de este pueblo todavía no gestiona los miembros de las organizaciones.',
   'section.perfil.seguidors.titol': "Vecindario y amistades conectadas",
   'section.perfil.seguidors.ajuda': "La lista reúne a las personas y entidades con las que te has conectado y a quienes se han conectado contigo: ningún algoritmo lo decide. Esta lista solo la ves tú.",

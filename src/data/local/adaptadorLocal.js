@@ -1,3 +1,4 @@
+import { capturaEntradaModesMenu } from '../modesMenuControlEntrada.js';
 import { creaTaxonomiaPaginesLocal } from './taxonomiaPaginesLocal.js';
 import { capturaTaxonomiaPagina } from '../taxonomia/taxonomiaPagina.js';
 import { backendScope } from '../../config/backendConfig.js';
@@ -449,6 +450,27 @@ export function creaAdaptadorLocal({
       eren en vol, cap canal obert d'esta instància i els magatzems propis
       buits. El Xat no es buida: és global (localXat), i una instància nova
       amb el mateix tenantId el retroba. */
+  let modesMenu = null;
+  async function delegaModesMenu(nom, args, config = {}) {
+    const input = capturaEntradaModesMenu(args), captured = { ...config }, check = capturaSessio();
+    if (tancat) throw errorTancat(); check();
+    const { creaAdaptadorModesMenuControl } = await import('../modesMenuControlAdaptador.js');
+    check(); if (tancat) throw errorTancat();
+    if (!modesMenu) {
+      modesMenu = creaAdaptadorModesMenuControl({ capturaSessio,
+        getContext: () => ({ userId: usuari()?.id ?? null, tenantId: configuracio.tenantId, endpoint: '', mode }) });
+      netejes.push(() => modesMenu.destroy());
+    }
+    if (captured.tenantId && captured.tenantId.toLowerCase() !== configuracio.tenantId) throw new TypeError('Poble fora de l’adaptador.');
+    return modesMenu[nom](...input, captured);
+  }
+  const modesMenuPublics = {
+    lligModesMenuControl: config => delegaModesMenu('lligModesMenuControl', [], config),
+    desaModeMenuControl: (value, version, config) => delegaModesMenu('desaModeMenuControl', [value, version], config),
+    desaModesMenuControlUsuari: (value, version, config) => delegaModesMenu('desaModesMenuControlUsuari', [value, version], config),
+    restauraModeMenuControl: (version, config) => delegaModesMenu('restauraModeMenuControl', [version], config)
+  };
+
   async function destroy() {
     if (tancat) return;
     tancat = true;
@@ -466,7 +488,7 @@ export function creaAdaptadorLocal({
        adaptadors (el Supabase en seed); els canals d'esta instància ja són tancats. */
   }
 
-  return Object.freeze({ ...publics, destroy, configuracio, ...(portable ? {perfilCopia:'negoci-local'} : {}) });
+  return Object.freeze({ ...publics, ...(!portable ? modesMenuPublics : {}), destroy, configuracio, ...(portable ? {perfilCopia:'negoci-local'} : {}) });
 }
 
 export default creaAdaptadorLocal;

@@ -13,6 +13,8 @@ import { rebutDenunciaDiligent } from '../src/data/moderacio/denunciesDiligents.
 
 const R3213 = readFileSync(new URL('../supabase/snippets/r32_13_pf03_crdt_ack_i_lssi_denuncies.sql', import.meta.url), 'utf8');
 const PEGAT = readFileSync(new URL('../supabase/snippets/r32_15_patch_registra_denuncia_diligent_produccio.sql', import.meta.url), 'utf8');
+const QUOTA = readFileSync(new URL('../supabase/snippets/c27_6_pf03_quotes_sense_ip_acreditada.sql', import.meta.url), 'utf8');
+const Q1 = readFileSync(new URL('../supabase/migrations/20261130050000_q1_denuncies_anon_dedup_i_cubell_mur.sql', import.meta.url), 'utf8');
 const id = (n) => `32150000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const A = id(1), B = id(2), ADMIN = id(3), TOWN = 'ac3bec76-255b-5ca2-8886-28fcceab4267';
 const REPORT = 'select public.registra_denuncia_diligent($1,$2,$3,$4) r';
@@ -146,6 +148,39 @@ async function suite(t, db, exec) {
 
   await t.test('ACL: el rebut no exposa auditoria; cap lectura directa de les taules privades', async () => {
     for (const who of [null, A, B]) await assert.rejects(as(db, who, 'select * from private.r3213_lssi_audit'), code('42501'));
+  });
+
+  await t.test('Q1 v2 sobre R32.15 + c27_6 al final: anònims sense IP obtenen rebuts propis i 50 falsos no bloquegen registra_denuncia_diligent', async () => {
+    await exec(QUOTA);
+    await exec(Q1);
+    await exec(Q1);
+    await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 hours' where denunciant is null");
+    for (let k = 0; k < 50; k++) {
+      if (k && k % 10 === 0) await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where objecte_id like 'r3215-q1-fals-%'");
+      await as(db, null, "select public.denuncia_contingut('missatge',$1,'altre','Fals')", ['r3215-q1-fals-' + k]);
+    }
+    await db.query("update public.denuncies set creat_al=clock_timestamp()-interval '2 minutes' where objecte_id like 'r3215-q1-fals-%'");
+    await assert.rejects(as(db, null, "select public.denuncia_contingut('missatge','r3215-q1-fals-50','altre','Fals 51')"), code('42900'));
+
+    const r1 = (await as(db, null, REPORT, [id(107), 'altre', 'Anònim Q1 u', id(980)]))[0].r;
+    const r2 = (await as(db, null, REPORT, [id(107), 'spam_frau', 'Anònim Q1 dos', id(981)]))[0].r;
+    assert.equal(r1.repetida, false);
+    assert.equal(r2.repetida, false);
+    assert.notEqual(r1.id, r2.id);
+
+    const origIpFn = (await db.query("select pg_get_functiondef('private.empremta_ip_moderacio()'::regprocedure) ddl")).rows[0].ddl;
+    try {
+      await db.query("create or replace function private.empremta_ip_moderacio() returns text language plpgsql stable security definer set search_path='' as $ip_mock$ begin return private.hash_subjecte('ip:192.0.2.88'); end; $ip_mock$");
+      const ip1 = (await as(db, null, REPORT, [id(102), 'altre', 'Anònim IP acreditada 1', id(982)]))[0].r;
+      const ip2 = (await as(db, null, REPORT, [id(102), 'ofensiu', 'Anònim IP acreditada ampliació', id(983)]))[0].r;
+      /* Costura final v1.2.29 (esmena P2 del Gauntlet) · Sense deduplicació anònima per IP (com la c27_6): dos
+         veïns darrere de la mateixa IP o CGNAT tenen expedients i rebuts propis, i el segon no amplia el del primer. */
+      assert.equal(ip1.repetida, false);
+      assert.equal(ip2.repetida, false);
+      assert.notEqual(ip2.id, ip1.id);
+    } finally {
+      await db.query(origIpFn);
+    }
   });
 }
 

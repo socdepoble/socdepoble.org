@@ -214,13 +214,17 @@ export function aportacioDelServidor(files) {
 }
 
 /* ── Magatzem en memòria (l'adaptador local) ──
-   Les mateixes regles que l'SQL: un vot per persona, pregunta i variant (el repetit no
+   Les regles de l'SQL d'R24: un vot per persona, pregunta i variant (el repetit no
    compta), una aportació nova sempre pendent de moderació i un resum que agrega com la
    RPC: una fila per pregunta, variant i comarca (R23-U05; la comarca buida és «sense
    comarca»), min de l'etiqueta retallada, el poble només quan almenys dos vots de la fila
    el comparteixen (el més freqüent; a igualtat, el primer en ordre de codi, com la
    col·lació "C"), recompte, ordre, com a molt 20 files per pregunta i LIMIT (Onada R24.2,
-   CODEX-R24-D1-07 i Gauntlet). Sense sessió, cap escriptura. */
+   CODEX-R24-D1-07 i Gauntlet). Sense sessió, cap escriptura.
+   No fa, a diferència del resum remot de la Q3 (20261130070000, candidata): ni el llindar de
+   tres votants per variant ni el poble d'exemple només de public.towns amb el seu nom. És un
+   node local sense RPC pública ni padró de pobles: el que ix és el que ha votat qui té el
+   dispositiu, i una fila d'un vot hi és esperada (adaptadorLocal.consensIsoglosses.test.js). */
 export function creaConsensIsoglossesMemoria({ usuari, ara = () => new Date(), nouId = () => globalThis.crypto.randomUUID() } = {}) {
   if (typeof usuari !== 'function') throw new TypeError('[consensIsoglosses] Cal la funció de la sessió.');
   const vots = new Map();

@@ -1,3 +1,4 @@
+import { capturaEntradaModesMenu } from '../modesMenuControlEntrada.js';
 /**
  * @module supabase
  * @description Punt d'entrada per a totes les operacions de Supabase.
@@ -210,3 +211,16 @@ export const lligTaxonomiaPagina = (idPagina, config) => delegaTaxonomia('lligTa
    avís) i Rollup deixa fora directoriPersones.js. Encesa, és el contracte del kit CX-2 sense cap canvi. */
 import * as directoriPersonesAmbServidor from './directoriPersones.js';
 export const listPublicProfiles = import.meta.env.VITE_SDP_DIRECTORI_PERSONES === '1' ? directoriPersonesAmbServidor.listPublicProfiles : undefined;
+
+/* IDEA-396 · SQL candidata apagada. Captura dades/sessió abans de l'import. */
+async function delegaModesMenu(nom, args, config = {}) {
+  const input = capturaEntradaModesMenu(args), captured = { ...config }, check = capturaSessioProjeccions();
+  check();
+  const methods = await import('./modesMenuControl.js');
+  check(); return methods[nom](...input, captured);
+}
+const modesMenuActius = import.meta.env.VITE_SDP_MODES_MENU_CONTROL === '1';
+export const lligModesMenuControl = modesMenuActius ? config => delegaModesMenu('lligModesMenuControl', [], config) : undefined;
+export const desaModeMenuControl = modesMenuActius ? (mode, versio, config) => delegaModesMenu('desaModeMenuControl', [mode, versio], config) : undefined;
+export const desaModesMenuControlUsuari = modesMenuActius ? (estat, versio, config) => delegaModesMenu('desaModesMenuControlUsuari', [estat, versio], config) : undefined;
+export const restauraModeMenuControl = modesMenuActius ? (versio, config) => delegaModesMenu('restauraModeMenuControl', [versio], config) : undefined;

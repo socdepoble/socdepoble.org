@@ -111,8 +111,13 @@ test('P1-75: canonical SQL, author binding, current public revision and per-piec
       // v1.2.23 · L4-03 (Gauntlet R1) · 20261122230000 embolcalla la base per a exportar page_revisions: el cos canònic es
       // conserva sencer a base_abans_r3244, també privat, i la base_r33 nova el crida.
       assert.match((await pg.query("SELECT pg_get_functiondef('private.exporta_les_meues_dades_base_abans_r3244()'::regprocedure) AS body")).rows[0].body, /private\.exporta_federacio_v1/);
-      assert.match((await pg.query("SELECT pg_get_functiondef('private.exporta_les_meues_dades_base_r33()'::regprocedure) AS body")).rows[0].body, /private\.exporta_les_meues_dades_base_abans_r3244\(\)/);
-      for (const role of ['anon', 'authenticated', 'service_role']) assert.equal((await pg.query("SELECT has_function_privilege($1,'private.exporta_les_meues_dades_base_abans_r3244()','EXECUTE') AS allowed", [role])).rows[0].allowed, false);
+      // v1.2.29 · Costura final (CX-2 amb M3b) · 20261129165500 hi posa al cim el seu embolcall (menu_control_modes): la base_r33
+      // nova crida base_abans_cx29, que és l'embolcall de r3244 i continua cridant base_abans_r3244. La cadena es conserva.
+      assert.match((await pg.query("SELECT pg_get_functiondef('private.exporta_les_meues_dades_base_r33()'::regprocedure) AS body")).rows[0].body, /private\.exporta_les_meues_dades_base_abans_cx29\(\)/);
+      assert.match((await pg.query("SELECT pg_get_functiondef('private.exporta_les_meues_dades_base_abans_cx29()'::regprocedure) AS body")).rows[0].body, /private\.exporta_les_meues_dades_base_abans_r3244\(\)/);
+      for (const fn of ['private.exporta_les_meues_dades_base_abans_r3244()', 'private.exporta_les_meues_dades_base_abans_cx29()']) {
+        for (const role of ['anon', 'authenticated', 'service_role']) assert.equal((await pg.query("SELECT has_function_privilege($1,$2,'EXECUTE') AS allowed", [role, fn])).rows[0].allowed, false, `${role} · ${fn}`);
+      }
     });
     await t.test('migration replay preserves revisions and source withdrawal removes public access', async () => {
       const before = (await pg.query('SELECT * FROM public.seed_revisions ORDER BY seed_id')).rows;

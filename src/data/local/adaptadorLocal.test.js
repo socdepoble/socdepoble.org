@@ -86,7 +86,7 @@ describe('opcions de la factoria', () => {
        v1.2.26 · C26-3 · taxonomiaPagines (68a) la declara el local (taxonomiaPaginesLocal.js): tampoc no és cap absència. */
     /* v1.2.28 · CX-2 (C3) · perfilsPublics (69a) la declara el local amb la pàgina buida: no és cap absència.
        v1.2.28 · C1 (MOD-UGC-02) · denunciesModeracio (70a) només té camí de servidor: absència a posta, al final. */
-    expect(Object.keys(CAPACITATS)).toHaveLength(70);
+    expect(Object.keys(CAPACITATS)).toHaveLength(71);
     expect(CAPACITATS_NO_DECLARADES).toEqual(['protocolPublic','transportOAuth','ackCrdtRural','denunciesDiligents','revocacioPublicacions','administracioSessions','curadoriaCultural','iaia','xatRitme','xatAccionsMissatge','edicioPublicacionsPropies','revisionsPagines','importacioPaquetMunicipal','verificacioCorreu','recuperacioCorreu','moderacioLssi','denunciesModeracio']);
     expect(absents).toEqual(CAPACITATS_NO_DECLARADES);
     const deContracte = CONTRACTE_BACKEND.filter((m) => !absents.some((cap) => CAPACITATS[cap].includes(m)));
@@ -713,6 +713,24 @@ cobrix(['adminLlistaUsuarisRegistrats','adminAssignaMembreOrganitzacio','adminCo
     await expect(a.adminConnectaUsuari({usuariId:VEINA,categoria:'amics'},config)).rejects.toBeInstanceOf(TypeError);
     a.destroy();
   }
+});
+
+cobrix(['lligModesMenuControl','desaModeMenuControl','desaModesMenuControlUsuari','restauraModeMenuControl'], 'IDEA-396 local: quatre operacions, CAS i restauració sense xarxa', async () => {
+  const a = creaAdaptadorLocal({ mode: 'local' });
+  try {
+    const initial = await a.lligModesMenuControl();
+    expect(initial.personal).toBeNull(); expect(initial.canonic.mode.principals).toEqual(['xat','mur','mercat','pobles']);
+    entra(a);
+    const own = { ...initial.canonic.mode, id: 'lectura-personal', nom: 'Lectura personal' };
+    const state = { modes: [own], actiuId: own.id };
+    expect(await a.desaModesMenuControlUsuari(state, 0)).toMatchObject({ versio: 1, estat: state });
+    await expect(a.desaModesMenuControlUsuari(state, 0)).rejects.toMatchObject({ code: 'MODES_MENU_CONFLICTE' });
+    await expect(a.desaModeMenuControl(initial.canonic.mode, 0, { role: 'superadmin' })).rejects.toMatchObject({ code: 'MODES_MENU_SENSE_PERMIS' });
+    const reset = await a.restauraModeMenuControl(1);
+    expect(reset.personal.estat.actiuId).toBeNull(); expect(reset.personal.estat.modes).toHaveLength(1);
+    await a.destroy(); await expect(a.lligModesMenuControl()).rejects.toBeTruthy();
+    expect(xarxa).not.toHaveBeenCalled();
+  } finally { await a.destroy(); }
 });
 
 test('guarda de cobertura: cada mètode sense cas al kit té la seua prova ací', () => {

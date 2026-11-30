@@ -98,7 +98,16 @@ DO $guard$ BEGIN
 (142,'b65faa7c065108332c923964d762b06f8ca55a11376acec87fef1a0b55d625c7'),
 -- v1.2.28 · C1 (MOD-UGC-02) · conserva el 142 i afig el complet exacte 143 amb 20261128030000 (Safata de moderació,
 -- només lectura, NO aplicada: l'aplica el Mestre); un canvi de bytes obliga a recalcular el 143.
-(143,'f8268433a269e93abb46056238929b0cd5a02c71ed9d543f27c0d40f7ef9ce04')
+(143,'f8268433a269e93abb46056238929b0cd5a02c71ed9d543f27c0d40f7ef9ce04'),
+-- v1.2.29 · Costura final · conserva el 143 i afig, en ordre de segell, un complet exacte per cada candidata (totes
+-- NO aplicades: les aplica el Mestre): 144 CX-2, 145 M4-D, 146 M5-B, 147 Q1, 148 Q2-A i 149 Q3. Un canvi de bytes
+-- d'una candidata obliga a recalcular el seu complet i tots els posteriors.
+(144,'6a131a2caa55cbe4c45e9fd829ed782a30432e442e9fd8765f482cf63f0e54c9'),
+(145,'05c7f1482e6a82b4cb4d49987311245c87902ee3701f84d60eb6c1379e40f948'),
+(146,'f181a9a4eef75a5ecf3ad14d7d57e68cbfe33fefa24f41a96b1b72ef4be8c7b1'),
+(147,'89f3dff33fcba37007315a757a7db7fab9663a5acb7f0dac1a823239d51968d2'),
+(148,'9a199bda2e9ebaa0d756e36841c09d43eaeee8c7f06ca10048ed2bc6e660f49e'),
+(149,'a3bec954aa9582fa8a2a6fa3ec2d30f4c096639157ef58edc309740cabefb274')
 -- POSSE_MIGRATION_PINS_END
  ) expected(migrations,sha256)
  CROSS JOIN(SELECT count(*) migrations,encode(pg_catalog.sha256(convert_to(coalesce(string_agg(version||E'\t'||file||E'\t'||sha256,E'\n' ORDER BY version COLLATE "C"),''),'UTF8')),'hex') sha256 FROM node0.schema_migrations) actual

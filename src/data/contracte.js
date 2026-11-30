@@ -889,7 +889,14 @@ export const CAPACITATS = Object.freeze({
      Mai qui denuncia ni l'empremta d'IP. Només superadmin amb AAL2 (el servidor ho exigix, 20261128030000, NO
      aplicada). Rebutja amb `code` 'MODERACIO_DENUNCIES_NO_DISPONIBLE' (fora de remot o sense la migració) o
      'MODERACIO_DENUNCIES_SENSE_PERMIS' (42501). L'adaptador local no l'oferix. */
-  denunciesModeracio: Object.freeze(['llistaDenunciesModeracio'])
+  denunciesModeracio: Object.freeze(['llistaDenunciesModeracio']),
+  /* IDEA-396 · Model B opcional; només dades. SQL candidat, sense activació remota.
+     lligModesMenuControl(config) → {canonic:{versio,mode},personal:null|{versio,estat}};
+     desaModeMenuControl(mode,versioEsperada,config) → canonic (superadmin servidor);
+     desaModesMenuControlUsuari(estat,versioEsperada,config) → personal;
+     restauraModeMenuControl(versioEsperada,config) → resposta completa actual.
+     Índexs194..197: conserva íntegres els194anteriors. */
+  modesMenuControl: Object.freeze(['lligModesMenuControl','desaModeMenuControl','desaModesMenuControlUsuari','restauraModeMenuControl'])
 });
 
 /* Pla 261022_1955 (T1) · El sostre de listPublicOrganizations: una sola font per

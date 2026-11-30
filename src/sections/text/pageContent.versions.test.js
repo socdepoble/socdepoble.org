@@ -144,7 +144,18 @@ const NOVES_C276 = new Set(['20261126234500_c276_capcalera_client_no_verificada.
 /* v1.2.28 · C1 (MOD-UGC-02) · La 143 (Safata de moderació, llista_denuncies_moderacio), NO aplicada, també és posterior a
    totes les cròniques d'abans i no entra en els seus recomptes. */
 const NOVES_V1228 = new Set(['20261128030000_v1228_llista_denuncies_moderacio.sql']);
-const posteriorsALaV1224 = (nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom) || NOVES_C276.has(nom) || NOVES_V1228.has(nom);
+/* v1.2.29 · Codex CX-2 (IDEA-396, costura de Claude) · La 144 (modes del menú CONTROL), candidata i NO aplicada, també és
+   posterior a totes les cròniques d'abans i no entra en els seus recomptes. Costura final · I les 145 a 149 (M4-D, M5-B,
+   Q1, Q2-A i Q3), candidates i NO aplicades, en ordre de segell. */
+const NOVES_V1229 = new Set([
+  '20261129165500_cx29_modes_menu_control.sql',
+  '20261130030000_m4d_connexions_arestes_indexades.sql',
+  '20261130040000_m5b_fk_i_xat_mur_indexos.sql',
+  '20261130050000_q1_denuncies_anon_dedup_i_cubell_mur.sql',
+  '20261130060000_q2a_membre_entitat_respecta_bloqueig.sql',
+  '20261130070000_q3_isoglosses_resum_moderat.sql'
+]);
+const posteriorsALaV1224 = (nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom) || NOVES_C276.has(nom) || NOVES_V1228.has(nom) || NOVES_V1229.has(nom);
 
 const html = String(localitzaVersions('ca')?.html ?? '');
 const llegix = (ruta) => readFileSync(resolve(process.cwd(), ruta), 'utf8');
@@ -8364,8 +8375,10 @@ describe('v1.2.28 · build 31 · Crònica d’obertura en les cinc llengües: re
    nomena NOVES_V1226, de manera que esta prova continua fixant exactament les tres de la v1.2.25. */
 const versioDeMigracio = (nom) => { const v = /^(\d{14}|\d{10})_/.exec(nom)?.[1] ?? ''; return v.length === 10 ? `20${v}00` : v; };
 const migracionsSql = () => readdirSync(resolve(process.cwd(), 'supabase/migrations')).filter((nom) => nom.endsWith('.sql'));
-/* v1.2.28 · Les proves de les versions d'abans fixen el catàleg tal com era en tancar-les: sense les de NOVES_V1228. */
-const migracionsFinsV1227 = () => migracionsSql().filter((nom) => !NOVES_V1228.has(nom));
+/* v1.2.28 · Les proves de les versions d'abans fixen el catàleg tal com era en tancar-les: sense les de NOVES_V1228.
+   v1.2.29 · I sense les de NOVES_V1229 (la v1.2.28 es fixa amb migracionsFinsV1228). */
+const migracionsFinsV1228 = () => migracionsSql().filter((nom) => !NOVES_V1229.has(nom));
+const migracionsFinsV1227 = () => migracionsFinsV1228().filter((nom) => !NOVES_V1228.has(nom));
 describe('v1.2.25 · Costura 2 · NOVES_V1225 nomena exactament les migracions posteriors a la 136', () => {
   test('les posteriors a 20261124174000, fins a la 139, són les de NOVES_V1225, i les de la v1.2.24 són de NOVES_V1224', () => {
     const migracions = migracionsFinsV1227();
@@ -8416,10 +8429,24 @@ test('INT2 C27-6 + CL27-1: dues fonts locals exactes formen142, sense absorbir d
 
 describe('v1.2.28 · C1 · NOVES_V1228 nomena exactament les migracions posteriors a la 142', () => {
   test('les posteriors a 20261127010000 són les de NOVES_V1228, sense cap de les llistes d’abans, i el catàleg en suma 143', () => {
-    const migracions = migracionsSql();
+    const migracions = migracionsFinsV1228();
     expect(migracions.filter((nom) => versioDeMigracio(nom) > '20261127010000').sort()).toEqual([...NOVES_V1228].sort());
     expect([...NOVES_V1228].filter((nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom) || NOVES_C276.has(nom))).toEqual([]);
     expect(new Set(migracions).size).toBe(143);
+    expect(migracions.filter((nom) => !posteriorsALaV1224(nom))).toHaveLength(131);
+  });
+});
+
+/* v1.2.29 · Codex CX-2 (IDEA-396) i costura final · Les 144 a 149 són les úniques posteriors a la 143: les nomena
+   NOVES_V1229, i cap no és de cap llista d'abans. Una migració nova que no hi és mouria en silenci els recomptes de les
+   cròniques d'abans. */
+describe('v1.2.29 · CX-2 i costura final · NOVES_V1229 nomena exactament les migracions posteriors a la 143', () => {
+  test('les posteriors a 20261128030000 són les de NOVES_V1229, sense cap de les llistes d’abans, i el catàleg en suma 149', () => {
+    const migracions = migracionsSql();
+    expect(migracions.filter((nom) => versioDeMigracio(nom) > '20261128030000').sort()).toEqual([...NOVES_V1229].sort());
+    expect([...NOVES_V1229].filter((nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom) || NOVES_C276.has(nom) || NOVES_V1228.has(nom))).toEqual([]);
+    expect(new Set(migracions).size).toBe(149);
+    expect(NOVES_V1229.size).toBe(6);
     expect(migracions.filter((nom) => !posteriorsALaV1224(nom))).toHaveLength(131);
   });
 });

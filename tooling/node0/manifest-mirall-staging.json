@@ -27,7 +27,7 @@
     },
     {
       "path": "src/data/contracte.js",
-      "sha256": "b5656895fc04ffa967cae2750030ec564d81249a4310ad92d9b164e8e7acb172"
+      "sha256": "41835a6d79507aebf183f88cc67613f7bbaf56be74da0b37776083a47d84b33b"
     },
     {
       "path": "src/data/contracteAvisos.js",
@@ -39,7 +39,7 @@
     },
     {
       "path": "src/data/contracteOrganitzacions.js",
-      "sha256": "c6ac84378a30ab0bb9a8771839f2fb5c305764e6e9bd743835653524000b8c3e"
+      "sha256": "7d48a5f5a1b5e7ed344aa2574a5c5a33860615de94b88774c3e9096c18ada829"
     },
     {
       "path": "src/data/dadesObertesLot.js",

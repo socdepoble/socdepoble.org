@@ -59,7 +59,7 @@ function passada(nom, { crea, prepara = () => {}, omissionsAdmeses, ambSessio = 
       });
       expect(parcials).toEqual([]);
       /* v1.2.28 · CX-2 (C3) perfilsPublics (69a, declarada pel local) i C1 denunciesModeracio (70a, absent a posta). */
-      expect(Object.keys(CAPACITATS)).toHaveLength(70);
+      expect(Object.keys(CAPACITATS)).toHaveLength(71);
       expect(CAPACITATS_NO_DECLARADES).toEqual(['protocolPublic','transportOAuth','ackCrdtRural','denunciesDiligents','revocacioPublicacions','administracioSessions','curadoriaCultural','iaia','xatRitme','xatAccionsMissatge','edicioPublicacionsPropies','revisionsPagines','importacioPaquetMunicipal','verificacioCorreu','recuperacioCorreu','moderacioLssi','denunciesModeracio']);
       expect(noDeclarades(adaptador)).toEqual(CAPACITATS_NO_DECLARADES);
     });

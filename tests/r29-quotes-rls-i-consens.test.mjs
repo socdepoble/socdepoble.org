@@ -9,6 +9,11 @@
  * de la correcció cauen. Les escriptures de l'API van com PostgREST
  * (json_populate_recordset o l'RPC, amb el rol i el JWT de la petició); les del servidor, sense cap
  * petició (editor SQL). Cap servei remot.
+ * Q3 (dossier de propostes 261130_0132) · La successora 20261130070000 redefinix el resum: tres votants
+ * distints per variant (decisió del Mestre 261130_1335) i el poble d'exemple només de public.towns, amb el
+ * seu nom canònic. S'aplica damunt de R29 al before(); els oracles
+ * SQL-R29-02 i SQL-R29-04 són els de la regla nova. Amb SDP_Q3_BASELINE=1 no s'aplica i les proves Q3
+ * (i els oracles reescrits) cauen; sense el fitxer de la migració, també.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +26,7 @@ import { clauDeMot, LIMIT_RESUM_CONSENS } from '../src/data/consensIsoglosses.js
 
 const ROOT = process.cwd(), MIG = 'supabase/migrations';
 const R29 = '20261115170000_r29_quotes_rls_i_consens.sql';
+const Q3 = '20261130070000_q3_isoglosses_resum_moderat.sql';
 const SQL_R29_FONT = fs.readFileSync(path.join(ROOT, MIG, R29), 'utf8');
 
 /* Onada R29 · La llista tancada del resum ha de ser la del joc: una pregunta nova al client sense
@@ -79,6 +85,7 @@ if (!modulePath || !fs.existsSync(modulePath)) {
   const DEPENDENCIES_R29 = ['2610241400', '20261114000100', '20261113233000', '20261114023000', '2611091500', '2611110110', '20261114060000'];
   const R23 = ['20261113233000', '20261114023000', '20261114171500', '20261115030000'];
   const SQL_R29 = captures.get(R29)?.sql;
+  const SQL_Q3 = captures.get(Q3)?.sql;
   /* Onada R30 · La 20261115230000 (CAS de la curadoria WordPress) va darrere de la R29 al catàleg: R29 es
      prova sobre el catàleg que la precedix, no sobre les migracions que hi van darrere (com la R28 a la R29). */
   const ABANS_R29 = files.slice(0, files.indexOf(R29));
@@ -182,6 +189,12 @@ if (!modulePath || !fs.existsSync(modulePath)) {
     if (BASELINE) return;
     try { await db.exec(SQL_R29); } catch (e) { await db.exec('ROLLBACK').catch(() => {}); throw e; }
   }
+  /* Q3 · Amb SDP_Q3_BASELINE=1 (o sense el fitxer) el resum continua sent el de R29: les proves Q3 cauen. */
+  const BASELINE_Q3 = process.env.SDP_Q3_BASELINE === '1';
+  async function aplicaQ3(db, { sempre = false } = {}) {
+    if ((BASELINE_Q3 && !sempre) || !SQL_Q3) return;
+    try { await db.exec(SQL_Q3); } catch (e) { await db.exec('ROLLBACK').catch(() => {}); throw e; }
+  }
 
   describe('R29 · RLS privada, normes R23, sostres per compte i resum del consens en PostgreSQL WASM local', { concurrency: false }, () => {
     const id = n => `29000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -192,7 +205,7 @@ if (!modulePath || !fs.existsSync(modulePath)) {
     const REALS = PREGUNTES_ISOGLOSSES.map(p => p.id);
     let db, errorsCataleg;
     const roig = {};
-    let permisosAbans, empremtaAbans, empremta1, empremta2, md5Intactes;
+    let permisosAbans, empremtaAbans, empremta1, empremta2, md5Intactes, empremtaQ3a, empremtaQ3b;
 
     before(async () => {
       assert.ok(SQL_R29, `la migració ${R29} és al catàleg`);
@@ -209,10 +222,10 @@ if (!modulePath || !fs.existsSync(modulePath)) {
 
       /* ── Abans de R29: el consens real (2 comptes a les 12 preguntes del joc) i un compte que vota
          preguntes inventades per l'API, en tandes de 60 (la quota R28 de l'hora). */
-      for (const who of [P.ANNA, P.BERTA]) {
+      /* Q3 · El consens real és de tres comptes: amb la regla nova, una fila de dos vots no ix. */
+      for (const who of [P.ANNA, P.BERTA, P.CARME]) {
         await vota(db, who, REALS.map((pregunta, k) => k === 0 ? vot(who, pregunta, 'Creïlla') : vot(who, pregunta, `Variant ${k}`)));
       }
-      await vota(db, P.CARME, [vot(P.CARME, 'q01_creilla', 'Creïlla')]);
       /* SQL-R29-04 · Un sol vot amb un altre text sobre la variant que han votat tres persones. */
       await vota(db, P.ZED, [vot(P.ZED, 'q01_creilla', '!! text arbitrari d un sol compte', 'creilla')]);
       const falsos = [];
@@ -243,6 +256,17 @@ if (!modulePath || !fs.existsSync(modulePath)) {
       empremta1 = await empremta(db);
       await aplicaR29(db);
       empremta2 = await empremta(db);
+
+      /* ── Q3 · En roig amb el resum de R29: una variant inventada per un sol compte (la clau ix com a
+         text al client) i, amb dos comptes, el seu text lliure de poble com a poble d'exemple. */
+      await vota(db, P.ZED, [{ ...vot(P.ZED, 'q07_pimento', 'Fulano es un lladre'), poble: 'Text inventat' }]);
+      roig.q3Sol = await resum(db, 'q07_pimento');
+      await vota(db, P.CULT_A, [{ ...vot(P.CULT_A, 'q07_pimento', 'Fulano es un lladre'), poble: 'Text inventat' }]);
+      roig.q3Dos = await resum(db, 'q07_pimento');
+      await aplicaQ3(db);
+      empremtaQ3a = await empremta(db);
+      await aplicaQ3(db);
+      empremtaQ3b = await empremta(db);
     });
     after(async () => {
       await db?.close();
@@ -379,7 +403,12 @@ if (!modulePath || !fs.existsSync(modulePath)) {
       assert.equal(ara.filter(f => !REALS.includes(f.pregunta_id)).length, 0, 'cap pregunta de fora del joc');
       assert.deepEqual([...new Set(ara.map(f => f.pregunta_id))], REALS, 'les dotze preguntes del joc, en ordre');
       const q02 = ara.find(f => f.pregunta_id === 'q02_espencat');
-      assert.deepEqual([q02.variant_clau, q02.paraula_etiqueta, q02.total_vots], ['variant_1', 'Variant 1', 2]);
+      /* Q3 · Tres comptes (ANNA, BERTA i CARME): la variant ix; amb dos ja no eixiria. */
+      assert.deepEqual([q02.variant_clau, q02.paraula_etiqueta, q02.total_vots], ['variant_1', 'Variant 1', 3]);
+      for (const f of ara) {
+        const n = await quantes(db, 'SELECT count(*)::int AS n FROM public.joc_isoglosses_vots_consens WHERE pregunta_id=$1 AND variant_clau=$2', [f.pregunta_id, f.variant_clau]);
+        assert.ok(n >= 3, `cap variant de menys de tres votants (${f.pregunta_id}/${f.variant_clau}: ${n})`);
+      }
       assert.deepEqual(await resum(db, 'a00'), [], 'una pregunta inventada torna buit');
       assert.ok((await resum(db, 'q01_creilla')).length > 0);
       assert.ok(!JSON.stringify(ara).includes(P.ZED) && !JSON.stringify(ara).includes(P.ANNA), 'cap identificador personal');
@@ -388,10 +417,13 @@ if (!modulePath || !fs.existsSync(modulePath)) {
     test('SQL-R29-04 · l’etiqueta és la del mot de la clau: un sol vot amb un altre text no la reetiqueta, i sense cap etiqueta que hi case ix la clau', async () => {
       const creilla = (await resum(db, 'q01_creilla')).find(f => f.variant_clau === 'creilla' && f.comarca_id === null);
       assert.deepEqual([creilla.paraula_etiqueta, creilla.total_vots], ['Creïlla', 4], 'el vot continua comptant; el text no ix');
-      /* Una variant que només ha votat el compte que ataca, amb un text que no és el seu mot. */
+      /* Una variant que només ha votat el compte que ataca, amb un text que no és el seu mot: amb Q3 no
+         ix (un vot); amb tres comptes ix, i l'etiqueta continua sent la clau, mai el text lliure. */
       await servidorVots(db, P.ZED, [vot(P.ZED, 'q07_pimento', 'Compra ara a un lloc de fora', 'brossa')]);
+      assert.equal((await resum(db, 'q07_pimento')).find(f => f.variant_clau === 'brossa'), undefined, 'Q3: un sol vot no publica la clau');
+      for (const who of [P.ANNA, P.BERTA]) await servidorVots(db, who, [vot(who, 'q07_pimento', 'Compra ara a un lloc de fora', 'brossa')]);
       const brossa = (await resum(db, 'q07_pimento')).find(f => f.variant_clau === 'brossa');
-      assert.equal(brossa.paraula_etiqueta, 'brossa', 'mai text lliure: la clau mateixa');
+      assert.deepEqual([brossa.paraula_etiqueta, brossa.total_vots], ['brossa', 3], 'mai text lliure: la clau mateixa');
     });
 
     test('SQL-R29-04 · la clau del mot a l’SQL és la de clauDeMot del client (NFD, sense marques, minúscules i trams fets «_»)', async () => {
@@ -401,6 +433,8 @@ if (!modulePath || !fs.existsSync(modulePath)) {
       assert.equal(new Set(filesVot.map(f => f.variant_clau)).size, ETIQUETES.length, 'claus distintes');
       for (const f of filesVot) assert.match(f.variant_clau, /^[a-z0-9_]{2,80}$/);
       await servidorVots(db, P.BERTA, filesVot);
+      /* Q3 · Un tercer compte amb el mateix mot: la fila arriba als tres vots. */
+      await servidorVots(db, P.CARME, filesVot);
       /* Un segon vot amb un text que no és el mot de la clau i que, en col·lació "C", passa davant. */
       await servidorVots(db, P.ZED, filesVot.map(f => ({ ...f, paraula_etiqueta: '! brossa' })));
       const files = await resum(db, 'q10_espill');
@@ -409,6 +443,115 @@ if (!modulePath || !fs.existsSync(modulePath)) {
         assert.ok(fila, f.variant_clau);
         assert.equal(fila.paraula_etiqueta, f.paraula_etiqueta.trim(), `${f.paraula_etiqueta} → ${f.variant_clau}`);
       }
+    });
+
+    /* ── Q3 · 20261130070000: tres votants per variant i el poble d'exemple de public.towns (nom canònic). ── */
+    const SHA_COS_R29 = '0960b567434f433169b106211dc4e34114c345767ac9afcb16cc7d21b48d4be9';
+    // REV3-Q3-POBLE · El cos canvia (pobles agrupa per lower(poble_net)): c6c9f028… passa a dd7ed816…, el de la postcondició.
+    const SHA_COS_Q3 = 'dd7ed81689ad44b47e2580fe4b48f4e070cdc3d0cfb02439ccaedaf9632aa1de';
+    const shaCos = async (base) => (await base.query("SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex') AS h FROM pg_proc WHERE oid=to_regprocedure('public.resum_consens_isoglosses_poble(text)')")).rows[0]?.h ?? null;
+    const fitxaResum = async (base) => (await base.query(`SELECT pg_get_userbyid(p.proowner) AS propietari, p.prosecdef, p.provolatile, array_to_string(p.proconfig, ',') AS cfg, p.proacl::text AS acl,
+      pg_get_function_result(p.oid) AS retorn, pg_get_function_arguments(p.oid) AS arguments FROM pg_proc p WHERE p.oid=to_regprocedure('public.resum_consens_isoglosses_poble(text)')`)).rows[0];
+    const fulano = files => files.filter(f => f.variant_clau === 'fulano_es_un_lladre');
+    const votQ3 = (who, pregunta, etiqueta, extra = {}) => ({ ...vot(who, pregunta, etiqueta), ...extra });
+
+    test('Q3 · en roig amb el resum de R29: la clau d’un sol compte ix i, amb dos, el seu poble de text lliure', () => {
+      assert.deepEqual(fulano(roig.q3Sol).map(f => [f.paraula_etiqueta, f.total_vots, f.poble_exemple]), [['Fulano es un lladre', 1, null]]);
+      assert.deepEqual(fulano(roig.q3Dos).map(f => [f.paraula_etiqueta, f.total_vots, f.poble_exemple]), [['Fulano es un lladre', 2, 'Text inventat']]);
+    });
+
+    test('Q3 · la migració és al catàleg, idempotent i conserva signatura, retorn, propietari, ACL, definer i search_path buit', async () => {
+      assert.ok(SQL_Q3, `la migració ${Q3} és al catàleg`);
+      assert.ok(comparaVersions(versioDeFitxer(Q3), versioDeFitxer(R29)) > 0 && files.indexOf(Q3) > files.indexOf(R29), 'Q3 va darrere de R29');
+      assert.ok(dependencies.get(versioDeFitxer(Q3)).includes('20261115170000') && dependencies.get(versioDeFitxer(Q3)).includes('2609080000'), 'capçalera: depén de R29 i de public.towns');
+      const cos = sig => empremtaQ3a.funcions.find(f => f.sig === sig);
+      assert.deepEqual(empremtaQ3b, empremtaQ3a, 'la segona aplicació no canvia res');
+      assert.notEqual(cos('resum_consens_isoglosses_poble(text)').md5, empremta2.funcions.find(f => f.sig === 'resum_consens_isoglosses_poble(text)').md5, 'el resum és el nou');
+      assert.equal(await shaCos(db), SHA_COS_Q3, 'el SHA-256 de la postcondició és el del cos desat');
+      for (const k of ['prosecdef', 'cfg', 'acl']) assert.deepEqual(cos('resum_consens_isoglosses_poble(text)')[k], empremta2.funcions.find(f => f.sig === 'resum_consens_isoglosses_poble(text)')[k], k);
+      const fitxa = await fitxaResum(db);
+      assert.deepEqual([fitxa.propietari, fitxa.prosecdef, fitxa.provolatile, fitxa.cfg], [(await db.query('SELECT current_user AS u')).rows[0].u, true, 's', 'search_path=""']);
+      assert.equal(fitxa.arguments, 'p_pregunta_id text DEFAULT NULL::text');
+      assert.equal(fitxa.retorn, 'TABLE(pregunta_id text, variant_clau text, paraula_etiqueta text, poble_exemple text, comarca_id text, total_vots bigint)');
+      for (const rol of ['anon', 'authenticated']) assert.equal((await db.query("SELECT has_function_privilege($1,'public.resum_consens_isoglosses_poble(text)','EXECUTE') AS p", [rol])).rows[0].p, true, rol);
+      assert.equal((await db.query("SELECT count(*)::int AS n FROM pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a WHERE p.oid='public.resum_consens_isoglosses_poble(text)'::regprocedure AND a.grantee=0")).rows[0].n, 0, 'PUBLIC no l’executa');
+      for (const [sig, md5] of Object.entries(md5Intactes)) assert.equal(await md5Funcio(db, sig), md5, sig);
+      assert.deepEqual(empremtaQ3a.disparadors, empremta2.disparadors, 'cap disparador nou');
+      assert.deepEqual(empremtaQ3a.index, empremta2.index, 'cap índex nou');
+      assert.deepEqual(await permisos(db), permisosAbans, 'cap GRANT ni política nova');
+    });
+
+    test('Q3 · una variant de menys de tres votants no ix (tampoc la clau) i el poble d’exemple només és un poble de public.towns, amb el seu nom', async () => {
+      const q07 = () => resum(db, 'q07_pimento');
+      let ara = await q07();
+      assert.deepEqual(fulano(ara), [], 'dos comptes: ni la clau ni el poble');
+      assert.ok(!JSON.stringify(ara).includes('fulano') && !JSON.stringify(ara).includes('Text inventat'));
+      assert.ok(!JSON.stringify(await resum(db)).includes('fulano'), 'tampoc al resum sencer');
+      /* El tercer compte la publica, però el text lliure de poble (3 vots) no és cap poble de towns. */
+      await vota(db, P.CULT_B, [votQ3(P.CULT_B, 'q07_pimento', 'Fulano es un lladre', { poble: 'Text inventat' })]);
+      assert.deepEqual(fulano(await q07()).map(f => [f.total_vots, f.poble_exemple]), [[3, null]]);
+      /* Un poble de towns (sense distingir majúscules) compartit per dos vots guanya el text lliure més votat, i ix
+         amb el nom canònic de towns ('Poble sintètic'), no amb el text tal com l'han escrit ('poble sintètic'). */
+      for (const who of [P.CULT_C, P.CULT_D]) await vota(db, who, [votQ3(who, 'q07_pimento', 'Fulano es un lladre', { poble: 'poble sintètic' })]);
+      assert.deepEqual(fulano(await q07()).map(f => [f.total_vots, f.poble_exemple]), [[5, 'Poble sintètic']]);
+      /* El llindar és per variant (pregunta, variant_clau), sumant comarques (decisió del Mestre 261130_1335). */
+      const q09 = async () => (await resum(db, 'q09_bajoques')).filter(f => f.variant_clau === 'bajocot').map(f => [f.comarca_id, f.total_vots, f.poble_exemple]);
+      await vota(db, P.CULT_A, [votQ3(P.CULT_A, 'q09_bajoques', 'Bajocot', { comarca_id: 'alacanti' })]);
+      await vota(db, P.CULT_C, [votQ3(P.CULT_C, 'q09_bajoques', 'Bajocot', { comarca_id: 'alcoia' })]);
+      assert.deepEqual(await q09(), [], '1 + 1 en dues comarques: dos votants de la variant no ixen');
+      await vota(db, P.CULT_B, [votQ3(P.CULT_B, 'q09_bajoques', 'Bajocot', { comarca_id: 'alacanti' })]);
+      assert.deepEqual(await q09(), [['alacanti', 2, null], ['alcoia', 1, null]], 'el tercer votant publica la variant a totes les seues comarques');
+      await vota(db, P.CULT_D, [votQ3(P.CULT_D, 'q09_bajoques', 'Bajocot', { comarca_id: 'alcoia' })]);
+      assert.deepEqual(await q09(), [['alacanti', 2, null], ['alcoia', 2, null]], '2 + 2 ix (quatre votants de la variant)');
+      /* p.n >= 2 es manté: un sol vot amb un poble de towns no el publica. */
+      await vota(db, P.CULT_E, [votQ3(P.CULT_E, 'q09_bajoques', 'Bajocot', { comarca_id: 'alacanti', poble: 'Poble sintètic' })]);
+      assert.deepEqual(await q09(), [['alacanti', 3, null], ['alcoia', 2, null]], 'un sol vot amb poble de towns no el publica');
+    });
+
+    /* Costura final v1.2.29 (REV3-Q3-POBLE de la tercera revisió hostil) · El CTE pobles agrupava pel text literal abans
+       de casar-lo amb towns per lower(): «Poble sintètic» i «poble sintètic» quedaven amb n = 1 cadascun i el poble
+       canònic no eixia mai, encara que tots dos són el mateix t.name. Roja amb el cos c6c9f028 (poble_exemple null);
+       verda agrupant per lower(poble_net): els dos vots sumen n = 2 i ix el nom de towns. */
+    test('Q3 REV3-Q3-POBLE · dos vots amb el mateix poble de towns en majúscules distintes sumen, i ix el nom canònic', async () => {
+      const q05 = async () => (await resum(db, 'q05_poal')).filter(f => f.variant_clau === 'poal_de_la_prova').map(f => [f.comarca_id, f.total_vots, f.poble_exemple]);
+      await vota(db, P.CULT_A, [votQ3(P.CULT_A, 'q05_poal', 'Poal de la prova', { comarca_id: 'alacanti', poble: 'Poble sintètic' })]);
+      await vota(db, P.CULT_B, [votQ3(P.CULT_B, 'q05_poal', 'Poal de la prova', { comarca_id: 'alacanti', poble: 'poble sintètic' })]);
+      await vota(db, P.CULT_C, [votQ3(P.CULT_C, 'q05_poal', 'Poal de la prova', { comarca_id: 'alacanti' })]);
+      assert.deepEqual(await q05(), [['alacanti', 3, 'Poble sintètic']]);
+    });
+
+    test('Q3 · preflight: sense el cos de R29 (o amb la funció canviada) avorta neta (SDP-Q3-DRIFT); damunt de R29 s’aplica dues vegades', async () => {
+      const prova = async (prepara) => {
+        const { db: base, errors } = await creaBase(ABANS_R29);
+        try {
+          assert.deepEqual(errors, []);
+          await prepara(base);
+          const abans = await md5Funcio(base, 'public.resum_consens_isoglosses_poble(text)');
+          await assert.rejects(aplicaQ3(base, { sempre: true }), error('55000', 'SDP-Q3-DRIFT'));
+          assert.equal(await md5Funcio(base, 'public.resum_consens_isoglosses_poble(text)'), abans, 'cap canvi');
+        } finally { await base.close(); }
+      };
+      await prova(async () => {}); /* el cos de la 20261114023000 */
+      await prova(async base => { await base.exec(SQL_R29); await base.exec('ALTER FUNCTION public.resum_consens_isoglosses_poble(text) SECURITY INVOKER'); });
+      await prova(async base => { await base.exec(SQL_R29); await base.exec("ALTER FUNCTION public.resum_consens_isoglosses_poble(text) SET search_path = public"); });
+      await prova(async base => { await base.exec(SQL_R29); await base.exec('CREATE ROLE altra_propietaria; ALTER FUNCTION public.resum_consens_isoglosses_poble(text) OWNER TO altra_propietaria'); });
+      const { db: base, errors } = await creaBase(ABANS_R29);
+      try {
+        assert.deepEqual(errors, []);
+        await base.exec(SQL_R29);
+        assert.equal(await shaCos(base), SHA_COS_R29, 'el SHA-256 del preflight és el del cos de R29 desat');
+        await aplicaQ3(base, { sempre: true });
+        await aplicaQ3(base, { sempre: true });
+        assert.equal(await shaCos(base), SHA_COS_Q3);
+      } finally { await base.close(); }
+    });
+
+    test('Q3 · damunt del catàleg sencer, en l’ordre del verificador, s’aplica sense errors', async () => {
+      const { db: base, errors } = await creaBase(files);
+      try {
+        assert.deepEqual(errors, []);
+        assert.equal(await shaCos(base), SHA_COS_Q3);
+      } finally { await base.close(); }
     });
 
     test('SQL-R29-01 · aportacions culturals: 20 en una hora (la 21a cau), passada l’hora tornen a entrar, i qui no té normes cau abans per la porta de 2611091500', async () => {

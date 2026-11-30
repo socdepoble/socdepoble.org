@@ -451,9 +451,10 @@
     {
       "si": "20261114023000",
       "llavors": [
-        "20261115170000"
+        "20261115170000",
+        "20261130070000"
       ],
-      "font": "README, vinyeta de 20261115170000 (R29: 20261114023000 torna a crear resum_consens_isoglosses_poble sense la llista tancada de preguntes ni el filtre de l'etiqueta)"
+      "font": "README, vinyetes de 20261115170000 (R29: 20261114023000 torna a crear resum_consens_isoglosses_poble sense la llista tancada de preguntes ni el filtre de l'etiqueta) i de 20261130070000 (Q3, v1.2.29: després de R29, el llindar de tres votants per variant i el poble de public.towns)"
     },
     {
       "si": "2611110455",
@@ -475,6 +476,57 @@
         "20261121090000"
       ],
       "font": "README R32.25 (v1.2.17 · Gauntlet R2, L4R2-02): 2611080431, també dins de staged/schema.sql de la provisió push, torna a crear private.xat_push_candidats_v2 i public.xat_push_reclama_v2 sense els Bàndols."
+    },
+    {
+      "si": "2611032100",
+      "llavors": [
+        "20261130030000"
+      ],
+      "font": "README, vinyeta de 20261130030000 (M4-D, v1.2.29 · revisió hostil de la costura final, ORD-01): 2611032100 torna a crear private.connexions_graf amb la lectura O(E) de private.connexions_arestes(); la paritat de files no canvia, però el guany de connexions_arestes_de es perdria en silenci; reaplicar M4-D."
+    },
+    {
+      "si": "2610201500",
+      "llavors": [
+        "20261130050000"
+      ],
+      "font": "README, vinyeta de 20261130050000 i recepta C27-6 (Q1, v1.2.29 · Gauntlet de la costura final, P2): 2610201500, el PF03 (r32_13) i el corrector c27_6 tornen a crear private.denuncies_abans_insercio sense el Cubell A del Mur; reaplicar Q1."
+    },
+    {
+      "si": "2610311500",
+      "llavors": [
+        "20261130060000"
+      ],
+      "font": "README, vinyeta de 20261130060000 (Q2-A, v1.2.29 · Gauntlet de la costura final, P2): 2610311500 torna a crear public.desa_membre_organitzacio sense SDP-ORGMEM-009; reaplicar Q2-A."
+    },
+    {
+      "si": "2610081402",
+      "llavors": [
+        "2610311500",
+        "20261130060000"
+      ],
+      "font": "README, vinyeta de 20261130060000 (Q2-A, v1.2.29 · REV3-ORD-Q2A de la tercera revisió hostil, abans ORD-TRANSITIU-Q2A): 2610081402 torna a crear public.desa_membre_organitzacio amb el cos 71a1a5d1…, que la Q2-A refusa amb SDP-Q2A-FONT-DESCONEGUDA; reaplicar 2610311500 (cos bdea2ed5…) i després Q2-A (a8752a94…)."
+    },
+    {
+      "si": "2610181915",
+      "llavors": [
+        "2610311500",
+        "20261130060000"
+      ],
+      "font": "README, vinyeta de 20261130060000 (Q2-A, v1.2.29 · REV3-ORD-Q2A de la tercera revisió hostil, abans ORD-TRANSITIU-Q2A): 2610181915 torna a crear public.desa_membre_organitzacio amb el cos 71a1a5d1…, que la Q2-A refusa amb SDP-Q2A-FONT-DESCONEGUDA; reaplicar 2610311500 (cos bdea2ed5…) i després Q2-A (a8752a94…)."
+    },
+    {
+      "si": "20261115170000",
+      "llavors": [
+        "20261130070000"
+      ],
+      "font": "README, vinyeta de 20261130070000 (Q3, v1.2.29 · Gauntlet de la costura final, P1): 20261115170000 és idempotent i torna el resum de R29 sense el llindar de tres votants per variant ni el poble de public.towns."
+    },
+    {
+      "si": "20261122230000",
+      "llavors": [
+        "20261129165500"
+      ],
+      "font": "README, vinyeta de 20261129165500 (CX-2, v1.2.29 · Gauntlet de la costura final, nit): la branca elsif de 20261122230000 passa el seu embolcall al cim de l'exportació RGPD i menu_control_modes en desapareix; reaplicar cx29, que el torna al cim."
     }
   ]
 }

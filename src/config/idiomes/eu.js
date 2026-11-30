@@ -2285,6 +2285,7 @@ export default {
   'section.perfil.membres.error.orgmem006': 'Jabeak bakarrik izenda, mailaz jaits edo ken ditzake administratzaileak.',
   'section.perfil.membres.error.orgmem007': 'Erakunde bat ezin da bere buruaren kide izan, ezta beste herri bateko erakunde batena ere.',
   'section.perfil.membres.error.orgmem008': 'Erakunde bat kide gisa gehitzeko, zuk ere administratu behar duzu.',
+  'section.perfil.membres.error.orgmem009': 'Ezin da pertsona hau erakundera gehitu.',
   'section.perfil.membres.error.noDisponible': 'Herri honetako zerbitzariak oraindik ez ditu erakundeetako kideak kudeatzen.',
   'section.perfil.seguidors.titol': "Konektatutako bizilagunak eta lagunak",
   'section.perfil.seguidors.ajuda': "Zuk konektatutako pertsonak eta erakundeak eta zurekin konektatu direnak biltzen ditu zerrendak. Ez du algoritmorik erabakitzen. Zuk bakarrik ikus dezakezu zerrenda.",

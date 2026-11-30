@@ -18,6 +18,7 @@ const ARREL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NOM = '2610081402_membres_organitzacio.sql';
 /* P1-13 · C11-03 (261028) · La correcció de la carrera de l'alta concurrent. */
 const MEMBRES_CONCURRENTS = '2610281730_membres_concurrents_i_correu_public.sql';
+const Q2A_BLOQUEIG = '20261130060000_q2a_membre_entitat_respecta_bloqueig.sql';
 /* Lot 5 (Codex, reconciliat per Claude, 31-10-2026) · 2610311500 torna a crear
    desa_membre_organitzacio i lleva_membre_organitzacio només per a afegir-hi el
    pany sdp-orgowner: abans de llegir autoritat. Les branques d'organitzacions no canvien. */
@@ -139,8 +140,8 @@ test('cap permís s’hereta: escriptures originals i només dues lectures noves
         `${fitxer}: el bloc de membres ha de conservar taula, RLS, RPC i permisos`);
       assert.doesNotMatch(codi.slice(0, inici) + codi.slice(fi), /organization_member_organizations/i,
         `${fitxer}: cap altre accés a la taula fora del bloc consolidat`);
-    } else if (fitxer === MEMBRES_CONCURRENTS) {
-      /* Actualitzada a posta (P1-13 · C11-03, 261028): la migració torna a crear
+    } else if (fitxer === MEMBRES_CONCURRENTS || fitxer === Q2A_BLOQUEIG) {
+      /* Actualitzada a posta (P1-13 · C11-03 i Q2a v2): la migració torna a crear
          desa_membre_organitzacio (i cap altra funció), i la seua branca
          d'organitzacions hi escriu exactament com la d'ací. Cap altre accés. */
       const desa = funcions(codi).filter((f) => f.esquema === 'public' && f.nom === 'desa_membre_organitzacio');
@@ -149,6 +150,9 @@ test('cap permís s’hereta: escriptures originals i només dues lectures noves
       const insercio = (cos) => SENSE_ESPAIS(/insert into public\.organization_member_organizations[^;]*;/i.exec(cos)?.[0] ?? '');
       assert.ok(insercio(DESA.cos), 'falta la inserció de l’original');
       assert.equal(insercio(desa[0].cos), insercio(DESA.cos), `${fitxer}: la branca d’organitzacions no canvia`);
+      if (fitxer === Q2A_BLOQUEIG) {
+        assert.match(desa[0].cos, /raise exception 'SDP-ORGMEM-009: no es pot afegir esta persona a l''organització\.' using errcode = '42501';/);
+      }
     } else if (fitxer === COMMUTACIO) {
       const fs2 = funcions(codi).filter((f) => f.esquema === 'public');
       const desa = fs2.find((f) => f.nom === 'desa_membre_organitzacio');
@@ -333,7 +337,7 @@ test('el client crida les tres RPC amb els mateixos paràmetres i llig columnes 
   const contracte = fs.readFileSync(path.join(ARREL, 'src/data/contracteOrganitzacions.js'), 'utf8');
   const taula = /export const MISSATGES_MEMBRES_ORGANITZACIO = Object\.freeze\(\{([\s\S]*?)\}\);/.exec(contracte)?.[1] ?? '';
   assert.deepEqual([...taula.matchAll(/'(SDP-ORGMEM-\d{3})'/g)].map((m) => m[1]),
-    Array.from({ length: 9 }, (_, i) => `SDP-ORGMEM-00${i}`));
+    Array.from({ length: 10 }, (_, i) => `SDP-ORGMEM-00${i}`));
 });
 
 test('el catàleg supabase/README.md la nomena després de 2610081401 i diu que va abans del client', () => {

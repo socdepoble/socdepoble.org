@@ -856,10 +856,11 @@ describe('FEDI-17 · 120 operacions i refutacions semàntiques', () => {
   /* v1.2.28 · CX-2 (C3) · perfilsPublics hi afig la 69a capacitat i un mètode opcional (160 → 161), amb tres casos.
      v1.2.28 · C1 (MOD-UGC-02) · denunciesModeracio hi afig la 70a capacitat i un mètode opcional (161 → 162), amb el seu
      cas (integració v1.2.28: després de perfilsPublics). */
-  test('cens exacte del contracte, 32 obligatòries i 162 opcionals; cap nom sense cas', () => {
+  /* v1.2.29 · IDEA-396 (Codex CX-2) · La capacitat modesMenuControl hi afig quatre mètodes opcionals (ordinals 194–197). */
+  test('cens exacte del contracte, 32 obligatòries i 166 opcionals; cap nom sense cas', () => {
     expect(CONTRACTE_NUCLI).toHaveLength(32);
-    expect(Object.keys(CAPACITATS)).toHaveLength(70);
-    expect(Object.values(CAPACITATS).flat()).toHaveLength(162);
+    expect(Object.keys(CAPACITATS)).toHaveLength(71);
+    expect(Object.values(CAPACITATS).flat()).toHaveLength(166);
     expect(new Set(CASOS.map(c => c.metode))).toEqual(new Set([...CONTRACTE_NUCLI, ...Object.values(CAPACITATS).flat()]));
     expect(metodesSenseCas()).toEqual([]);
   });

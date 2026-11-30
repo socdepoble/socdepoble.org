@@ -283,6 +283,17 @@ test('grup C · alta directa d’una persona del padró, canvi de rol per la pro
   expect(local.llistaMembresOrganitzacio(ENTITAT_PILOT_ID, USUARI)).toHaveLength(1);
 });
 
+test('grup C · v1.2.29 Q2-A · l’alta nova d’una persona que qui mira ha bloquejat es refusa amb 009; la que ja hi és, no', () => {
+  const local = ambMembres();
+  const bloquejos = [{ tipus: 'persona', id: 'pepa' }];
+  expect(codiDe(() => local.desaMembreOrganitzacio(ENTITAT_PILOT_ID, { tipus: 'persona', id: 'pepa' }, USUARI, { bloquejos }))).toBe('SDP-ORGMEM-009');
+  expect(local.llistaMembresOrganitzacio(ENTITAT_PILOT_ID, USUARI)).toHaveLength(1);
+  expect(local.desaMembreOrganitzacio(ENTITAT_PILOT_ID, { tipus: 'persona', id: 'toni' }, USUARI, { bloquejos })).toMatchObject({ id: 'toni', rol: 'member' });
+  expect(local.desaMembreOrganitzacio(ENTITAT_PILOT_ID, { tipus: 'persona', id: 'pepa' }, USUARI)).toMatchObject({ id: 'pepa', rol: 'member' });
+  expect(local.desaMembreOrganitzacio(ENTITAT_PILOT_ID, { tipus: 'persona', id: 'pepa', rol: 'admin' }, USUARI, { bloquejos })).toMatchObject({ id: 'pepa', rol: 'admin' });
+  expect(codiDe(() => ambMembres().inclouPersonaEnEntitat({ orgId: ENTITAT_PILOT_ID, personaId: 'toni', rol: 'treballador' }, { usuari: USUARI, bloquejos: [{ tipus: 'persona', id: 'toni' }] }))).toBe('SDP-ORGMEM-009');
+});
+
 test('grup C · fora del padró (003), un mateix (004), rol de propietària o tipus inventat (001)', () => {
   const local = ambMembres();
   expect(codiDe(() => local.desaMembreOrganitzacio(ENTITAT_PILOT_ID, { tipus: 'persona', id: 'ningu' }, USUARI))).toBe('SDP-ORGMEM-003');

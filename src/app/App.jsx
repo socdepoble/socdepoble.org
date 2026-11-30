@@ -50,6 +50,7 @@ import { EstilDelPoble } from './EstilDelPoble.jsx';
 /* T47 · Escriptors de l'autodesament des de l'arrencada (reprenen esborranys pendents). */
 import './autodesamentEscriptors.js';
 import { particioBarraMobil } from './barraMobil.js';
+import { sincronitzaMenuControl, useSeccionsDelMenuActiu } from './menuControlActiu.js';
 const XatSection = lazyRoute(() => import('../sections/xat/XatSection'));
 const MurSection = lazyRoute(() => import('../sections/mur/MurSection'));
 const MercatSection = lazyRoute(() => import('../sections/mercat/MercatSection'));
@@ -156,6 +157,15 @@ const NAV_SECTIONS = ALL_NAV_SECTIONS.filter((section) => SECCIONS_VISIBLES.incl
    en 3 columnes de /disseny (/versions continua com a ruta compatible). */
 const SECCIONS_DEL_PEU = ['versions', 'legal'];
 const SYSTEM_SECTIONS = ALL_NAV_SECTIONS.filter((section) => !SECCIONS_VISIBLES.includes(section.id) && !SECCIONS_DEL_PEU.includes(section.id));
+/* v1.2.29 · IDEA-396 (Codex CX-2 + cablejat de Claude) · Les quatre principals (de sèrie, Xat · Mur · Mercat · Pobles) i
+   el contingut de «Sistema» ixen del mode actiu del menú. Costura final (REV3-CI-01) · Frontera diferida sencera: la
+   lectura del mode (app/menuDelMode.js) és un tros que AppShell carrega amb import() després del primer
+   pintat, i al nucli només queden la fulla app/menuControlActiu.js (el magatzem d'identificadors que el tros publica)
+   i la reserva de sèrie, que són les mateixes constants de la v1.2.28 (NAV_SECTIONS i SYSTEM_SECTIONS, intactes):
+   amb el magatzem buit, CONTROL i la barra mòbil pinten el DOM de la v1.2.28. La reserva és el parell
+   [principals, sistema]; les dues llistes juntes són les seccions que el mode pot ordenar (totes les de la barra
+   llevat de les del peu fix), sobre les quals la fulla mapeja els identificadors publicats. */
+const RESERVA_DEL_MENU = [NAV_SECTIONS, SYSTEM_SECTIONS];
 const SECCIO_LEGAL_DEL_PEU = ALL_NAV_SECTIONS.find((section) => section.id === 'legal');
 const RUTA_REGISTRE_CANVIS_PEU = '/disseny?categoria=registre-de-canvis&item=registre-de-canvis-conjunt';
 /* Com NavLink (matchPaths): la ruta, les subrutes i tot el que hi penja amb '/'. */
@@ -205,9 +215,9 @@ const AMPLE_MAXIM_COMPACTE = 1023;
    lliga la prova T3). Pobles va l'última perquè no s'hi publica: les dues
    seccions on es publica (Mur i Mercat) flanquegen el botó central. */
 /* v1.2.29 · IDEA-397 (ordre del Mestre, 261127_2113) · Deroga la llista explícita de T3: la barra mòbil són les
-   quatre primeres seccions visibles de la barra lateral (NAV_SECTIONS), dues davant del botó central i dues darrere
-   (particioBarraMobil, app/barraMobil.js). El resultat és el de l'Onada 5: Xat, Mur, [Panell], Mercat i Pobles. */
-const { davant: MOBILE_NAV_LEADING, darrere: MOBILE_NAV_TRAILING } = particioBarraMobil(NAV_SECTIONS);
+   quatre primeres seccions visibles de la barra lateral, dues davant del botó central i dues darrere
+   (particioBarraMobil, app/barraMobil.js). El resultat de sèrie és el de l'Onada 5: Xat, Mur, [Panell], Mercat i
+   Pobles. v1.2.29 · IDEA-396 · Les quatre primeres són les del mode actiu del menú (MobileNav, més avall). */
 
 /* v1.2.25 · Poliment P2 de l'auditoria de Codex (Guàrdia #7) · K-CAB-ENT0108 (COMMIT-5) a la tornada de Google per
    redirecció: data/oauthRelay.js (errorDelProveidor) ja porta el codi de les altes tancades, del compte suspés i del
@@ -268,8 +278,11 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
   const t = useTraductorOpcional();
   const nom = (parell) => tradueix(t, parell);
   const controlActiu = esFillaDelPanell(pathname);
+  /* v1.2.29 · IDEA-396 · Les principals i «Sistema», del mode actiu del menú (de sèrie, el Mode Sóc de Poble). El
+     mateix magatzem que MobileNav (useSyncExternalStore, app/menuControlActiu.js): cap tearing entre les dues barres. */
+  const [seccionsPrincipals, seccionsDeSistema] = useSeccionsDelMenuActiu(RESERVA_DEL_MENU);
   /* «Sistema» s'obri sol quan la ruta activa és dins: l'entrada encesa sempre es veu. */
-  const sistemaActiu = SYSTEM_SECTIONS.some((section) => casaSeccio(pathname, section));
+  const sistemaActiu = seccionsDeSistema.some((section) => casaSeccio(pathname, section));
   const [sistemaObert, setSistemaObert] = useState(sistemaActiu);
   useEffect(() => { if (sistemaActiu) setSistemaObert(true); }, [sistemaActiu]);
   const enllac = (section, classeExtra = '') => {
@@ -346,7 +359,7 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
             sense moure's amb l'scroll»). «Seccions» i «Sistema» són grups (role), no divs genèrics amb nom. */}
         <div className="app-sidebar-nav">
           <div className="app-sidebar-nav__llista" role="group" aria-label={nom(NOMS_CLOSCA.seccions)}>
-            {NAV_SECTIONS.map((section) => enllac(section))}
+            {seccionsPrincipals.map((section) => enllac(section))}
             <button type="button" className="nav-item nav-item--desplegable" aria-expanded={sistemaObert}
               aria-controls="app-sidebar-sistema" onClick={() => setSistemaObert((obert) => !obert)}>
               <LayoutGrid className="icona-linia" strokeWidth={2.1} size={24} aria-hidden="true" focusable="false" />
@@ -354,7 +367,7 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
               <ChevronDown className="nav-item__xebro" strokeWidth={2.1} size={20} aria-hidden="true" focusable="false" />
             </button>
             <div id="app-sidebar-sistema" role="group" aria-label={nom(NOMS_CLOSCA.sistema)} hidden={!sistemaObert}>
-              {SYSTEM_SECTIONS.map((section) => enllac(section))}
+              {seccionsDeSistema.map((section) => enllac(section))}
             </div>
           </div>
           {/* IDEA-443 (Mestre, v1.2.28) · La barra CONTROL ja no porta l'entrada «Idioma»: la ruta /traduccions
@@ -494,6 +507,12 @@ function AppShell({ children, mobileNav }) {
   const sessioDeLaClosca = useSessioOpcional();
   const recuperacioEnCurs = sessioDeLaClosca?.recuperacioPendent === true
     || sessioDeLaClosca?.enllacDeRecuperacio != null;
+  /* v1.2.29 · IDEA-396 · Costura final (REV3-CI-01) · El mode actiu del menú arriba per un tros diferit
+     (app/menuControlActiu.js → app/menuDelMode.js): des d'un efecte, després del primer pintat, i cada
+     vegada que canvien la persona o la configuració de l'amfitrió. Fins que publica, i si falla, CONTROL i la barra
+     mòbil pinten la reserva de sèrie. */
+  const usuariDelMenu = sessioDeLaClosca?.currentUser?.id;
+  useEffect(() => { sincronitzaMenuControl(usuariDelMenu, externalConfig); }, [usuariDelMenu, externalConfig]);
   const titolMenu = useTitolBarraLateral();
   const mainRef = useRef(null);
   const contentRef = useRef(null);
@@ -1514,6 +1533,9 @@ const MobileNav = memo(function MobileNav() {
   const { language, llenguaDelText = language } = useUIState();
   const { t } = useUIActions();
   const navigate = useNavigate();
+  /* v1.2.29 · IDEA-396 + IDEA-397 · Les quatre caselles són les quatre primeres principals del mode actiu del menú,
+     les mateixes de CONTROL (el mateix magatzem, app/menuControlActiu.js). */
+  const { davant, darrere } = particioBarraMobil(useSeccionsDelMenuActiu(RESERVA_DEL_MENU)[0]);
 
   const enllacMobil = (section) => {
     const Icon = section.icon;
@@ -1539,11 +1561,11 @@ const MobileNav = memo(function MobileNav() {
 
   return (
     <nav className="mobile-nav" aria-label={tradueix(t, NOMS_CLOSCA.navegacioMobil)}>
-      {MOBILE_NAV_LEADING.map((section) => enllacMobil(section))}
+      {davant.map((section) => enllacMobil(section))}
       <button type="button" className="mobile-nav__cta" onClick={vesAlPanell} aria-label={t('nav.panel', 'Panell de Control')}>
         <Settings strokeWidth={2.1} />
       </button>
-      {MOBILE_NAV_TRAILING.map((section) => enllacMobil(section))}
+      {darrere.map((section) => enllacMobil(section))}
     </nav>
   );
 });

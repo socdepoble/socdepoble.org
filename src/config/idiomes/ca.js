@@ -2328,6 +2328,7 @@ export default {
   'section.perfil.membres.error.orgmem006': 'Només la propietària nomena, degrada o lleva administradores.',
   'section.perfil.membres.error.orgmem007': 'Una organització no pot ser membre d’ella mateixa ni d’una d’un altre poble.',
   'section.perfil.membres.error.orgmem008': 'Per a afegir una organització com a membre, cal que també l’administres.',
+  'section.perfil.membres.error.orgmem009': 'No es pot afegir esta persona a l’organització.',
   'section.perfil.membres.error.noDisponible': 'El servidor de Sóc de Poble encara no gestiona els membres de les organitzacions.',
   'section.perfil.seguidors.titol': "Veïnat i amistats connectades",
   'section.perfil.seguidors.ajuda': "La llista unix les persones i entitats amb qui t’has connectat i qui s’ha connectat amb tu: cap algoritme no hi decidix res. Esta llista només la veus tu.",

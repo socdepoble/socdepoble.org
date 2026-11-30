@@ -98,12 +98,23 @@ test('R32.11 CAS general · native PostgreSQL independent sessions and transacti
     // v1.2.28 · C1 (MOD-UGC-02) · 20261128030000 (Safata de moderació, només lectura) tampoc no és aplicada: el catàleg
     // real és el 136 més eixes set, nomenades una a una.
     const V1228 = ['20261128030000', '20261128030000_v1228_llista_denuncies_moderacio.sql', 'a67305da98c8d9756660e88ca416d4113afb9dfc11c72998b88c85c9845c044a'];
-    const NOVES = [...NOVES_V1225, ...NOVES_V1226, C276[0], CL27[0], V1228[0]];
+    // v1.2.29 · Costura final · Les sis candidates (144 CX-2, 145 M4-D, 146 M5-B, 147 Q1, 148 Q2-A i 149 Q3), NO aplicades:
+    // el catàleg real és el 136 més eixes tretze, nomenades una a una amb els seus bytes.
+    const V1229 = [
+      ['20261129165500', '20261129165500_cx29_modes_menu_control.sql', '8451915886720730313381bf7c6053eb1d386296b7f8771038976263b2a93391'],
+      ['20261130030000', '20261130030000_m4d_connexions_arestes_indexades.sql', 'e341f83d014cd05dbde28f043c741b1aaa99d45cfc72330216d977dbc8683af3'],
+      ['20261130040000', '20261130040000_m5b_fk_i_xat_mur_indexos.sql', 'e6f51cc88c071336e6eff262107c647616af4ebb3bb5a3173f2a0a6ff85f1034'],
+      ['20261130050000', '20261130050000_q1_denuncies_anon_dedup_i_cubell_mur.sql', '4e2bbfa2d10264171db1de452657b6759abd422325290421a33d0f7e21777c1f'],
+      ['20261130060000', '20261130060000_q2a_membre_entitat_respecta_bloqueig.sql', '07a4cee2cd79296032beb69f05591dc7ee02a6108b63f145a44ba483f1cb0ee5'],
+      ['20261130070000', '20261130070000_q3_isoglosses_resum_moderat.sql', '8f4bd7ad611399542ec5409ed5af2335b41d7c43500a6108b06b276150f5bd87']
+    ];
+    const NOVES = [...NOVES_V1225, ...NOVES_V1226, C276[0], CL27[0], V1228[0], ...V1229.map(([versio]) => versio)];
     const plaReal = creaPlaMigracions(), hydration = await preparaHidratacio();
     const empremta = rows => sha256([...rows].sort((a, b) => Buffer.compare(Buffer.from(a.version), Buffer.from(b.version)))
       .map(({ version, file, sha256: hash }) => `${version}\t${file}\t${hash}`).join('\n'));
-    assert.equal(plaReal.migrations.length, 136 + NOVES.length, 'cataleg143_incomplet');
-    assert.equal(empremta(plaReal.migrations), 'f8268433a269e93abb46056238929b0cd5a02c71ed9d543f27c0d40f7ef9ce04', 'cataleg143_fonts_drift');
+    assert.equal(plaReal.migrations.length, 136 + NOVES.length, 'cataleg149_incomplet');
+    assert.equal(empremta(plaReal.migrations), 'a3bec954aa9582fa8a2a6fa3ec2d30f4c096639157ef58edc309740cabefb274', 'cataleg149_fonts_drift');
+    assert.deepEqual(plaReal.migrations.filter(row => V1229.some(([versio]) => versio === row.version)).map(({ version, file, sha256: hash }) => [version, file, hash]), V1229, 'cataleg149_v1229_drift');
     assert.deepEqual(plaReal.migrations.filter(row => row.version === V1228[0]).map(({ version, file, sha256: hash }) => [version, file, hash]), [V1228], 'cataleg143_v1228_drift');
     assert.deepEqual(plaReal.migrations.filter(row => row.version === C276[0]).map(({ version, file, sha256: hash }) => [version, file, hash]), [C276], 'cataleg142_c276_drift');
     assert.deepEqual(plaReal.migrations.filter(row => row.version === CL27[0]).map(({ version, file, sha256: hash }) => [version, file, hash]), [CL27], 'cataleg142_cl27_drift');

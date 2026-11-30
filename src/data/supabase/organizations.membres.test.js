@@ -118,6 +118,8 @@ test('lleva: el booleà de la RPC és { llevat }; el cos no porta rol', async ()
 
 test('els errors del servidor es llegixen pel prefix SDP i es diuen en valencià, sense «Supabase»', async () => {
   const casos = [
+    [errorServidor(403, '{"code":"42501","message":"SDP-ORGMEM-009: no es pot afegir esta persona a l\'organització."}'),
+      'SDP-ORGMEM-009', 'No es pot afegir esta persona a l’organització.'],
     [errorServidor(403, '{"code":"42501","message":"SDP-ORGMEM-006: només la propietària nomena, degrada o lleva administradores."}'),
       'SDP-ORGMEM-006', 'Només la propietària nomena, degrada o lleva administradores.'],
     [errorServidor(403, '{"code":"42501","message":"SDP-ORGMEM-005: la propietària no es canvia ni es lleva."}'),
