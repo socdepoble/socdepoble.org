@@ -131,8 +131,8 @@ export const LLINDAR_TAULA_OPTIMA = 12;
 
 /** Categories de treball d'un torn: naixen, servixen i se'n van a l'arxiu. */
 export const TRANSITORIES = /^(prompt|macro_prompt|micro_prompt|petorreta|auditoria|informe|implementacio|bundle|macro_bundle|micro_bundle|pla|acta|tasques|solucio)$/;
-/** Per nom ixen també l'evidència de producció i les avaluacions; l'envelliment no les toca. */
-export const PER_NOM = /^(produccio|avaluacio)$/;
+/** Per nom ixen també producció, avaluació i estudis sense retenció activa; mai per envelliment. */
+export const PER_NOM = /^(produccio|avaluacio|estudi)$/;
 
 const NOM = /^(\d{6})_(\d{4})_([a-z0-9]+(?:_[a-z0-9]+)*)\.md$/;
 /** Qualsevol artefacte termodinàmic: extensió simple, doble o en majúscules. Sense extensió queda fora. */
@@ -706,6 +706,93 @@ export function seccioZeroFeta(contingut) {
   return /^[ \t]*[-*+][ \t]+\[[xX]\]/m.test(cos) && !/^[ \t]*[-*+][ \t]+\[[ \t]\]/m.test(cos);
 }
 
+/** Inventari pur: una vinyeta de links separats per «·», sense prosa ni sintaxi opaca.
+ * El parser avança per tokens plans; no descompta seccions senceres ni spans de codi.
+ */
+function linksInventari(linia) {
+  const inici = /^ {0,3}[-*][ \t]+/.exec(linia);
+  if (!inici) return null;
+  const links = [];
+  let i = inici[0].length;
+  while (i < linia.length) {
+    if (linia[i] === '!') i++;
+    if (linia.startsWith('[[', i)) {
+      const fi = linia.indexOf(']', i + 2);
+      if (fi < 0 || linia[fi + 1] !== ']' || fi === i + 2 || linia.slice(i + 2, fi).includes('[')) return null;
+      links.push({ ref: referent(linia.slice(i + 2, fi), false), wiki: true });
+      i = fi + 2;
+    } else if (linia[i] === '[') {
+      const label = linia.indexOf(']', i + 1);
+      if (label < 0 || linia[label + 1] !== '(' || linia.slice(i + 1, label).includes('[')) return null;
+      const fi = linia.indexOf(')', label + 2);
+      if (fi < 0) return null;
+      links.push({ ref: linia.slice(label + 2, fi).replace(/^<|>$/g, '').split(/[?#]/)[0], wiki: false });
+      i = fi + 1;
+    } else return null;
+    while (i < linia.length && /[ \t]/.test(linia[i])) i++;
+    if (i === linia.length) return links;
+    if (linia[i++] !== '·') return null;
+    while (i < linia.length && /[ \t]/.test(linia[i])) i++;
+  }
+  return null;
+}
+
+/** Només lstat dels camins explícits: no enumera ni llig el contingut de l'arxiu.
+ * Un enllaç absent, ambigu, fora de zona o amb symlink en qualsevol segment compta com actiu.
+ */
+function destiInventari(arrel, link, cache) {
+  let ref;
+  try { ref = decodeURIComponent(link.ref); } catch { return null; }
+  if (!ref || /[\\\p{Cc}\p{Cf}]/u.test(ref) || path.posix.isAbsolute(ref) || /^[a-z][a-z0-9+.-]*:/i.test(ref)) return null;
+  const candidats = link.wiki ? [path.posix.join(ESCRIPTORI, ref), path.posix.join(CAMINS.wiki, ref), ref] : [path.posix.join(ESCRIPTORI, ref)];
+  const trobats = new Map();
+  for (const c of new Set(candidats.map(c => path.posix.normalize(c)))) {
+    const classe = c.startsWith(`${ESCRIPTORI}/01_produccio/`) ? 'produccio'
+      : c.startsWith(`${ESCRIPTORI}/02_investigacio_ia/`) ? 'investigacio'
+        : c.startsWith(`${ARXIU}/`) ? 'arxivats' : null;
+    if (!classe) continue;
+    for (const rel of [c, ...(link.wiki && !path.posix.extname(c) ? [`${c}.md`] : [])]) {
+      if (!cache.has(rel)) {
+        let cursor = arrel, regular = false;
+        try {
+          const segments = rel.split('/');
+          for (let j = 0; j < segments.length; j++) {
+            cursor = path.join(cursor, segments[j]);
+            const stat = fs.lstatSync(cursor);
+            if (stat.isSymbolicLink()) break;
+            if (j === segments.length - 1) regular = stat.isFile() && stat.nlink === 1;
+            else if (!stat.isDirectory()) break;
+          }
+        } catch { /* absència o I/O no acrediten inventari */ }
+        cache.set(rel, regular);
+      }
+      if (cache.get(rel)) trobats.set(rel, classe);
+    }
+  }
+  return trobats.size === 1 ? { rel: [...trobats.keys()][0], classe: [...trobats.values()][0] } : null;
+}
+
+/** Sediment actiu separat dels inventaris purs acreditats, sense modificar cap àncora. */
+function inventariIndex(arrel, text, prosa) {
+  const inventari = { produccio: 0, investigacio: 0, arxivats: 0 };
+  const originals = text.split('\n'), visibles = prosa.split('\n');
+  const cache = new Map(), vistos = new Set();
+  for (let i = 0; i < originals.length; i++) {
+    const linia = originals[i].replace(/\r$/, '');
+    if (linia !== visibles[i].replace(/\r$/, '')) continue;
+    const links = linksInventari(linia);
+    if (!links?.length) continue;
+    const destins = links.map(l => destiInventari(arrel, l, cache));
+    if (destins.some(d => !d) || new Set(destins.map(d => d.classe)).size !== 1) continue;
+    const rutes = destins.map(d => d.rel);
+    // Les repeticions són sediment real, encara que apunten a un original sagrat.
+    if (new Set(rutes).size !== rutes.length || rutes.some(r => vistos.has(r))) continue;
+    for (const rel of rutes) vistos.add(rel);
+    inventari[destins[0].classe]++;
+  }
+  return inventari;
+}
+
 /** Sediment de l'índex que tota IA llig sencer: mida, seccions buides i blocs fets per scripts. Mètrica: mai bloqueja. */
 export function sediment(arrel = arrelPerDefecte(), { llindar = LLINDAR_SEDIMENT } = {}) {
   const text = textIndex(arrel);
@@ -714,11 +801,14 @@ export function sediment(arrel = arrelPerDefecte(), { llindar = LLINDAR_SEDIMENT
   const seccionsBuides = [...prosa.matchAll(/^##[ \t]+([^\n]*)\n([\s\S]*?)(?=^##[ \t]|(?![\s\S]))/gm)]
     .filter((m) => !m[2].trim()).map((m) => m[1].trim());
   const fixAutomatic = /^##[ \t]+Fix Automàtic/im.test(prosa);
+  const inventari = inventariIndex(arrel, text, prosa);
+  const liniesInventari = Object.values(inventari).reduce((a, b) => a + b, 0);
+  const liniesActives = linies - liniesInventari;
   const avisos = [];
-  if (linies > llindar) avisos.push(`${linies} línies (llindar ${llindar})`);
+  if (liniesActives > llindar) avisos.push(`${liniesActives} línies actives de ${linies} físiques, ${liniesInventari} d'inventari excloses (llindar ${llindar})`);
   if (seccionsBuides.length) avisos.push(`${seccionsBuides.length} secció(ns) buides (${seccionsBuides.slice(0, 3).join(', ')}${seccionsBuides.length > 3 ? '…' : ''})`);
   if (fixAutomatic) avisos.push("bloc «Fix Automàtic d'Àncores» fet per un script");
-  return { linies, bytes: Buffer.byteLength(text), seccionsBuides, fixAutomatic, avisos };
+  return { linies, liniesActives, liniesInventari, inventari, bytes: Buffer.byteLength(text), seccionsBuides, fixAutomatic, avisos };
 }
 
 /**
@@ -1096,6 +1186,21 @@ function nomSolt(cru, bandera) {
   return solt;
 }
 
+/** Un estudi només ix per petició concreta quan cap motiu vigent el reté.
+ * Reutilitza la vida real de la convocatòria, inclòs el reflex implícit sense declaració.
+ */
+function comprovaRetencioEstudis(arrel, docs, dia) {
+  const estudis = docs.filter(d => d.categoria === 'estudi');
+  if (!estudis.length) return;
+  for (const d of estudis) statPropi(path.join(arrel, d.rel), d.rel);
+  const perNom = perNomDe(arrel), ara = Date.now();
+  const vius = new Set(vidaTaula(arrel, perNom, { dia, ara }).filter(v => v.valid).map(v => v.nom));
+  for (const d of estudis) {
+    const vida = vidaDe(arrel, d.nom, perNom.get(d.nom) ?? [], { dia, ara, vius });
+    if (vida.valid) throw new Error(`--nom ${d.nom}: estudi amb retenció activa (${vida.motiu}); conserva'l fins que deixe de ser necessari.`);
+  }
+}
+
 /**
  * Què mouria `--arxiva`. Sense noms: els rancis (jornades anteriors, no declarats
  * vius; només Markdown). Amb noms: exactament eixos artefactes, de qualsevol
@@ -1120,10 +1225,11 @@ export function arxivables(arrel = arrelPerDefecte(), { noms = [], dia = avui(),
     const d = nom && arts.find((x) => x.nom === nom);
     if (!d) throw new Error(`--nom ${cru}: no és cap document solt de ${ESCRIPTORI} amb nom aammdd_hhmm_categoria_titol.ext`);
     if (!TRANSITORIES.test(d.categoria) && !PER_NOM.test(d.categoria)) {
-      throw new Error(`--nom ${cru}: la categoria «${d.categoria}» no és de torn; per nom només ixen prompts, petorretes, auditories, informes, bundles, plans, actes, tasques, avaluacions i artefactes de producció`);
+      throw new Error(`--nom ${cru}: la categoria «${d.categoria}» no és de torn; per nom només ixen prompts, petorretes, auditories, informes, bundles, plans, actes, tasques, avaluacions i artefactes de producció i estudis sense retenció activa`);
     }
     if (!triats.includes(d)) triats.push(d);
   }
+  comprovaRetencioEstudis(arrel, triats, dia);
   return triats;
 }
 
@@ -1292,10 +1398,11 @@ function restauraDocument(arrel, rel, escrit, original) {
  * moure: el resolutor encara veu cada document al seu lloc si cal recalcular. Qualsevol
  * fallada ho desfà en ordre invers. No és durable davant d'un SIGKILL.
  */
-function arxivaAmbEnllacos(arrel, bruts, carpeta, { reapunta, enllacos }) {
+function arxivaAmbEnllacos(arrel, bruts, carpeta, { reapunta, enllacos, dia }) {
   const { pla, ambTorns, reescriu, hash } = enllacos;
   if (pla.carpeta !== carpeta) throw new Error(`[Porta Olivera] El pla és per a ${pla.carpeta}, no per a ${carpeta}: no s'ha mogut res.`);
   return ambLock(arrel, () => {
+    comprovaRetencioEstudis(arrel, bruts, dia);
     const presentsAbans = nomsSolts(arrel);
     const lliures = bruts.filter(d => !existeix(path.join(arrel, carpeta, d.nom)));
     if (lliures.map(d => d.rel).sort().join('\n') !== pla.moviments.map(m => m.rel).sort().join('\n')) {
@@ -1321,6 +1428,7 @@ function arxivaAmbEnllacos(arrel, bruts, carpeta, { reapunta, enllacos }) {
       // L'índex: la política vigent de despenjat (wikilinks) i, després, els enllaços Markdown.
       let captura = null;
       const ok = escriuIndex(arrel, (text) => {
+        comprovaRetencioEstudis(arrel, bruts, dia);
         const nou = reescriu(arrel, INDEX, despenja(text, fets, presentsAbans, { reapunta, carpeta }), pla.moviments, pla.fitxers, { nomesMarkdown: true }).text;
         captura = { original: text, nou };
         return nou;
@@ -1372,8 +1480,9 @@ export function arxiva(arrel = arrelPerDefecte(), { noms = [], sec = false, dia 
   }
 
   comprovaIndex(arrel);
-  if (enllacos) return arxivaAmbEnllacos(arrel, bruts, carpeta, { reapunta, enllacos });
+  if (enllacos) return arxivaAmbEnllacos(arrel, bruts, carpeta, { reapunta, enllacos, dia });
   return ambLock(arrel, () => {
+    comprovaRetencioEstudis(arrel, bruts, dia);
     // El cens del despenjat es pren dins del lock, just abans del primer trasllat.
     const presentsAbans = nomsSolts(arrel);
     fs.mkdirSync(path.join(arrel, carpeta), { recursive: true });
@@ -1601,7 +1710,7 @@ function informe(arrel, dia = avui()) {
     const opt = conv.taulaOptima;
     console.log(`✅ Condicions òptimes de treball: ${opt.solts}/${opt.llindar} artefactes solts · ${opt.plans.length} pla(ns) actiu(s)${opt.anteriors.length ? ` (${opt.anteriors.length} anterior(s) a ${senseMd(opt.ultimPla)}: usa --arxiva --onades-anteriors --sec)` : ''}.`);
   }
-  if (conv.sediment) console.log(`ℹ️ Sediment de l'índex: ${conv.sediment.linies} línies, ${conv.sediment.bytes} B, ${conv.sediment.seccionsBuides.length} secció(ns) buides${conv.sediment.fixAutomatic ? ", bloc «Fix Automàtic d'Àncores»" : ''}.`);
+  if (conv.sediment) console.log(`ℹ️ Sediment de l'índex: ${conv.sediment.liniesActives} línies actives de ${conv.sediment.linies} físiques, ${conv.sediment.liniesInventari} d'inventari excloses (producció ${conv.sediment.inventari.produccio}, investigació ${conv.sediment.inventari.investigacio}, arxivats ${conv.sediment.inventari.arxivats}), ${conv.sediment.bytes} B, ${conv.sediment.seccionsBuides.length} secció(ns) buides${conv.sediment.fixAutomatic ? ", bloc «Fix Automàtic d'Àncores»" : ''}.`);
   return checkTaula(arrel, { dia }).valid && conv.valid ? 0 : 1;
 }
 

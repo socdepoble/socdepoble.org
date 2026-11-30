@@ -1,0 +1,220 @@
+{
+  "schema": "sdp.recordatoris.proposta.v1",
+  "status": "FITXES_TANCADES_PER_AL_CONTENIDOR_DEL_PLA; no activa política ni resol deutes per declaració",
+  "model": "GPT-6 · Codex",
+  "createdAt": "2026-11-29T21:15:17.726799+00:00",
+  "baseCommit": "9f477ce145f1c869babe2d20ff1503524175d459",
+  "scope": "Només lectura del codi 9f i de les seccions vives referenciades; fixtures de les quatre suites; zero escriptura al viu, KIT_C, subject global, src o port3340.",
+  "verification": {
+    "counts": {
+      "tests": 59,
+      "suites": 0,
+      "pass": 59,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "codeAndTestsIdenticalToBase": true,
+    "evidence": [
+      "evidence/kit-d-portes-node.tap",
+      "evidence/kit-d-portes-node.json",
+      "evidence/kit-d-source-pins.json"
+    ],
+    "doesNotCertify": [
+      "CI global del producte i de futurs candidats; SCC documental viu sí recapturat en rebut separat",
+      "Integració o execució del kit inert T7",
+      "Aprovació d’una excepció general de caducitat"
+    ]
+  },
+  "recordatoris": [
+    {
+      "id": "SCC",
+      "titol": "Tancar el deute global de connectivitat i ancoratge documental amb fonts reals",
+      "estat": "PORTA_VIGENT_CAP_DEUTE_GLOBAL_REPRODUIT_EN_EL_TALL",
+      "estatReal": {
+        "motor": "Implementat en 9f477ce14. Audita inbox, ancoratge, graf i estils; una arrel buida/índex absent, destí inexistent, homònim ambigu, ruta fora d’arrel o symlink continuen sent errors.",
+        "arxiu": "El rescat d’enllaços a arxiu/producció en el hook exigix procedència Git de l’arrel viva i existència del destí; una variable sola no acredita l’excepció. No cal ni s’ha fet cap lectura/enumeració del contingut de l’arxiu en les proves específiques.",
+        "deuteGlobal": "La crònica viva CX-28 registra 38 incidències SCC dins de 39 errors de tancament en aquell tall, amb proposta de 38 ocurrències/37 recursos encara sense adaptador d’autoritat real. És evidència històrica; no és el recompte actual de 9f ni d’esta tanda.",
+        "mesuraActual": "Root ha executat SCC només en lectura sobre l’arbre documental viu: valid:true, 307 documents, 0 errors. Tall 2026-11-29T21:16:10.831Z. No equival a CI completa de producte; la crònica antiga no es projecta sobre el present."
+      },
+      "owner": "MARIA",
+      "trigger": {
+        "quan": "En cada canvi del lot de custòdies/índexs o abans d’un nou tancament estricte; si SCC torna a trobar incidències, assignar el lot concret.",
+        "acciomotora": "Inventariar cada LINK_INVALID/ESCRIPTORI_UNANCHORED/ORPHAN_OPERATIVE en una còpia completa congelada, distingint font viva, índex, ruta errònia i recurs de custòdia; després assignar carril i kit CAS específic.",
+        "commandReadOnly": "node tooling/gates/verificador-scc.mjs /cami/copia_completa_acreditada"
+      },
+      "acceptacio": [
+        "SCC valid:true i errors:[] en la còpia completa del candidat, amb base/inputs i recompte de documents registrats; la CI global es declara només si s’ha executat.",
+        "Cada incidència resolta enllaça un destí real i únic amb procedència acreditada; no es buiden inputs, no es creen fitxers sentinella per fingir recursos reals i no s’amplien exclusions del graf.",
+        "Continuen roges les negatives de destí absent, basename fals, ambigüitat, symlink/fora d’arrel i rescat d’arxiu sense procedència Git; humans HTML/binari continuen exigint àncora.",
+        "El tancament estricte valida el torn/rebut real i les portes completes; un snapshot públic verd o una baixa per caducitat no substituïxen el segell."
+      ],
+      "decisioPendent": {
+        "decidor": "MARIA",
+        "pregunta": "Cap incidència SCC global reproduïda en este tall; recapturar només després de canvis materials i assignar el lot que realment reaparega.",
+        "efecte": "Només preparació i assignació de lot. Qualsevol futura escriptura en zona humana requerix l’autoritat explícita aplicable; esta fitxa no la concedix.",
+        "requires_human_decision": false
+      },
+      "evidencia": [
+        {
+          "file": "tooling/gates/verificador-scc.mjs",
+          "lines": [
+            44,
+            101,
+            208,
+            251,
+            292,
+            377
+          ]
+        },
+        {
+          "file": "tooling/gates/tancament.mjs",
+          "lines": [
+            17,
+            36,
+            65
+          ]
+        },
+        {
+          "file": "tests/verificador-scc.test.mjs",
+          "lines": [
+            15,
+            29,
+            34,
+            44,
+            73
+          ]
+        },
+        {
+          "file": "tests/d-r30-14-enllacos-arxiu-historic.test.mjs",
+          "lines": [
+            72,
+            111,
+            155,
+            217,
+            276
+          ]
+        },
+        {
+          "file": "_wiki_de_poble/04_escriptori/03_llibre_mestre_tasques_i_idees.md",
+          "source": "viu només lectura al tall d’esta proposta",
+          "lines": [
+            4687,
+            4689
+          ]
+        },
+        {
+          "file": "evidence/scc-live-readonly-receipt.json",
+          "scope": "live documentary read-only capture"
+        }
+      ],
+      "fitxaTancada": true
+    },
+    {
+      "id": "MAPA-O7-03",
+      "titol": "Decidir el tractament general de caducats sense rebut sense convertir abandonament en verificació",
+      "estat": "PARCIAL_DECISIO_PENDENT",
+      "estatReal": {
+        "resoltEspecific": "9f477ce14 ja aplica una partició històrica autoritzada en mapa-consola.mjs: closed, rebuts===0 i createdAt ISO canònic fins a 2026-11-14T23:59:59.999Z passen a tornsHistoricsPreRebut. Es mantenen còmput i inventari històrics; el marcador del codi usa el zero en MAPA-07-03.",
+        "encaraObert": "El compilador continua emetent torns-tancats-sense-rebut per als closed/0rebuts actuals. tractor-consola-neta exigix zero avisos al motor. No hi ha una excepció general per closure.reason=expired en esta base.",
+        "snapshotCaducats": "porta-documents en instantania:true pot inventariar esborranys abandonats no verificats només amb rebut/contracte/temps vàlids, traça sdp.turn-expiry íntegra i hash exacte del document. És un DTO d’inventari públic separat; no certifica tancament.",
+        "tancamentEstricte": "checkDocuments ordinari/staged/base continua exigint torn closed amb verification.files i validateDocument(...closed:true). instantania combinada amb staged/base es refusa. El sanejador conserva la verificació anterior i mai la fabrica; expired és abandonament administratiu.",
+        "candidatAnterior": "La crònica viva T7 descriu una API opt-in candidata inerta amb requires_human_decision:true. Esta lectura no ha integrat ni acreditat eixe pegat; els seus resultats històrics no se sumen a les 59 proves d’esta tanda."
+      },
+      "owner": "MARIA",
+      "trigger": {
+        "quan": "Quan Consola neta bloquege per un closed/0rebuts posterior a la frontera històrica, o abans d’adoptar l’opció general T7 al hook/CLI.",
+        "acciomotora": "Classificar el registre concret per createdAt, rebuts, closure i traça; presentar al contenidor del Pla l’efecte de cada opció mantenint l’inventari i les mètriques. No sanejar, moure o tancar torns d’altri des d’esta consulta.",
+        "commandReadOnly": "node tooling/gates/tractor-consola-neta.mjs --json --arrel=/cami/copia_completa --ara=ISO_UTC_FIX"
+      },
+      "acceptacio": [
+        "Conservar la partició històrica exacta de la base: dates canòniques, frontera inclusiva, closed i zero rebuts; dades absents/futures/ambigües no acrediten una excepció.",
+        "Si s’aprova una opció general, l’excepció és opt-in i exigix traça abans/després exacta, preserva avisos/mètriques i no convertix un turn expirat en treball verificat. El comportament CLI/pre-commit només canvia després de decisió explícita i proves de la frontera.",
+        "Snapshot públic pot classificar treball abandonat acreditat, mentre porta-documents ordinària/staged/base i tancament estricte continuen refusant documents sense verificació genuïna. Una traça/hash modificat o una creació prepared/failed/futura no queda exempt.",
+        "Negatives de registre corrupte, caducitat invàlida, lock ocupat/substituït, permisos concurrents, CAS divergent i symlink/hardlink continuen refusades; la baixa no recalcula verification.files."
+      ],
+      "decisioPendent": {
+        "decidor": "MESTRE, canalitzat per MARIA",
+        "pregunta": "Per a torns actuals tancats per caducitat sense rebut, es manté el bloqueig general, s’adopta una classificació opt-in amb traça preservant avís/mètrica, o es definix una custòdia administrativa separada? Cal fixar l’efecte explícit en CLI/hook i snapshot.",
+        "efecte": "Política de governança encara no decidida per a l’excepció general. La decisió històrica de novembre i l’autorització d’esta auditoria no l’amplien.",
+        "requires_human_decision": true
+      },
+      "evidencia": [
+        {
+          "file": "tooling/brain/mapa-consola.mjs",
+          "lines": [
+            500,
+            510,
+            555
+          ]
+        },
+        {
+          "file": "src/sections/consola/mapa/construeixMapa.js",
+          "lines": [
+            833,
+            843,
+            849
+          ]
+        },
+        {
+          "file": "tooling/gates/tractor-consola-neta.mjs",
+          "lines": [
+            49,
+            54,
+            60
+          ]
+        },
+        {
+          "file": "tooling/gates/porta-documents.mjs",
+          "lines": [
+            34,
+            64,
+            70,
+            97,
+            110
+          ]
+        },
+        {
+          "file": "tooling/session/saneja_torns_caducats.mjs",
+          "lines": [
+            166,
+            186,
+            209
+          ]
+        },
+        {
+          "file": "tests/saneja-torns-caducats.test.mjs",
+          "lines": [
+            18,
+            31,
+            51,
+            77,
+            95,
+            104
+          ]
+        },
+        {
+          "file": "tests/tractor-consola-neta.test.mjs",
+          "lines": [
+            99,
+            110,
+            116,
+            121
+          ]
+        },
+        {
+          "file": "_wiki_de_poble/04_escriptori/03_llibre_mestre_tasques_i_idees.md",
+          "source": "viu només lectura al tall d’esta proposta",
+          "lines": [
+            300,
+            4725,
+            4753,
+            4836
+          ]
+        }
+      ],
+      "fitxaTancada": true
+    }
+  ]
+}

@@ -107,14 +107,16 @@ test('[CONTROL] l’ús canònic funciona per a categories de torn: --arxiva --n
 
 /* ── 2. Categories sense eixida ───────────────────────────────────────────── */
 
-test('[DEFECTE D1] categories fora de TRANSITORIES (visio, brainstorming, estudi, planificacio) mai són rancies i per nom no ixen: la taula diu «neta» per sempre', (t) => {
+test('[CONTROL D1] estudi ix per nom sense retenció; visio, brainstorming i planificacio continuen fora, cap envellix automàticament', (t) => {
   const noms = ['visio_x', 'brainstorming_x', 'estudi_x', 'planificacio_x'].map((c) => `${VELL}_0900_${c}.md`);
   const arrel = mas(t, ['# Índex', '', '## Altres', '', ...noms.map((n) => `- [[${sense(n)}]]`), '']);
   for (const n of noms) posa(arrel, n);
   assert.deepEqual(inventari(arrel).map((d) => d.categoria).sort(), ['brainstorming', 'estudi', 'planificacio', 'visio']);
   assert.deepEqual(ranci(arrel, DIA), [], 'cap categoria no transitòria es considera consumida');
   assert.equal(checkTaula(arrel).valid, true, 'documents de 250101 damunt la taula i la porta diu net');
-  for (const n of noms) assert.throws(() => arxivables(arrel, { noms: [n] }), /no és de torn/);
+  for (const n of noms.filter(n => !n.includes('_estudi_'))) assert.throws(() => arxivables(arrel, { noms: [n] }), /no és de torn/);
+  const estudi = noms.find(n => n.includes('_estudi_'));
+  assert.deepEqual(arxivables(arrel, { noms: [estudi] }).map(d => d.nom), [estudi]);
 });
 
 /* ── 3. Àncores ───────────────────────────────────────────────────────────── */

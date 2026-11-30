@@ -455,6 +455,12 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
   if (destructiva && (mentions('90_arxiu_historic') || cwdRel === ARXIU_REL || cwdRel.startsWith(`${ARXIU_REL}/`))) return forceAsk(MOTIU_ARXIU);
   // Un intèrpret inline amb destí explícit no és una via documental ni un lease.
   if ((tocaTaulell || tocaGovern) && /(?:^|[\s;&|('"`])(?:\/(?:[^/\s'"`]+\/)*)?(?:node|python[0-9.]*|perl|ruby|sh|bash|zsh)(?:[ \t]+[^;&|]*)?[ \t]-(?:e|c|p)(?=[ \t]|$)/.test(lexicalRisk)) {
+    const shellNiuada = /(?:^|[\s;&|('"`])(?:\/(?:[^/\s'"`]+\/)*)?(?:sh|bash|zsh)(?:[ \t]+[^;&|]*)?[ \t]-(?:e|c|p)(?=[ \t]|$)/.test(lexicalRisk);
+    const mutacioInline = ESCRIPTURA_OPACA.test(lexicalRisk) || INDEX_ESCRIPTORI.test(lexicalRisk)
+      || /\b(?:unlink|rm|rmdir|truncate|rename|copyfile|cpsync|chmod|chown|symlink|link|shutil|remove)(?:sync)?\b|\.write\(/i.test(riskText);
+    if (!shellNiuada && !mutacioInline) {
+      return { decision: 'deny', reason: '[IDEA-463 Mode Jarvis Zero-Popups] Intèrpret inline (node -e / python -c) amb ruta protegida rebutjat sense finestra emergent humana. Per llegir el Llibre Mestre o rutes protegides fes servir read_file, grep o node ~/.gemini/config/skills/core-instint-colaboratiu-jarvis/scripts/jarvis-fluidesa.mjs cerca-idees --ids IDEA-XXX; per a scripts auxiliars escriu a /tmp/sdp_runner/tasca.mjs; per a mutacions autoritzades usa document.mjs o executor-mutacio.mjs amb pla i lease.' };
+    }
     return forceAsk('Intèrpret inline amb ruta protegida: necessita autoritat explícita; usa la via documental o executor-mutacio amb pla i lease.');
   }
   if((tocaTaulell||tocaGovern) && redirectionWords(ordre).some(raw=>shellLiteral(raw)===null)) {

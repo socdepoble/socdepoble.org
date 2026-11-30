@@ -13,6 +13,8 @@
     "tests/alergens-bar-nevera.r3251.test.mjs",
     "tests/alergens-mercat-botiga.r3252.test.mjs",
     "tests/alergens-unanimitat.test.mjs",
+    "tests/almassera-independent-review.test.mjs",
+    "tests/almassera-llibre-mestre.test.mjs",
     "tests/antigravity-hook.test.mjs",
     "tests/apps-del-paquet.test.mjs",
     "tests/arbre-jerarquic-universal.test.mjs",
@@ -27,6 +29,8 @@
     "tests/conformitat-amfitrio.test.mjs",
     "tests/connexions-lector-rss.test.mjs",
     "tests/connexions-publiques-postgres.test.mjs",
+    "tests/contracte-jarvis-fluidesa.independent.test.mjs",
+    "tests/contracte-jarvis-fluidesa.test.mjs",
     "tests/contrast-aaa.test.mjs",
     "tests/copublicacio-foraster-opcio-a.test.mjs",
     "tests/copublicacio-postgres.test.mjs",
@@ -156,6 +160,7 @@
     "tests/pont-emergencia-rural.test.mjs",
     "tests/pont-mastodon.test.mjs",
     "tests/porta-font-unica-taxonomia.test.mjs",
+    "tests/porta-olivera-estudi-sediment.test.mjs",
     "tests/porta-olivera-v3.test.mjs",
     "tests/porta-reflex.test.mjs",
     "tests/portabilitat-fediversity.test.mjs",
@@ -419,6 +424,16 @@
       "reason": "R32.51 IDEA-336: contracte pur de JSONL i projecció14, identitat/vots de huit escoles, sis corpus, pending i protecció d’aptitud sense acreditació de consum."
     },
     {
+      "path": "tests/almassera-independent-review.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 KIT_B de Codex (Tanda 2): revisió independent del motor Almàssera del Llibre Mestre, només lectura."
+    },
+    {
+      "path": "tests/almassera-llibre-mestre.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 KIT_B de Codex (Tanda 2): motor Almàssera de lectura pura del Llibre Mestre (Fase 1 contra Futur) amb JSON complet byte a byte."
+    },
+    {
       "path": "tests/anticipacio-261003.test.mjs",
       "suite": "laboratory",
       "reason": "Corredor 261003 que importa el prototip .txt del laboratori; la CLI usa el dia real contra fixtures 261003. Cal adoptar el producte abans de portar esta cobertura al corredor primari."
@@ -569,6 +584,16 @@
       "suite": "primary",
       "kind": "postgres",
       "reason": "R21.6: límits públics i notes privades amb PostgreSQL 18.6 real."
+    },
+    {
+      "path": "tests/contracte-jarvis-fluidesa.independent.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 KIT_D de Codex (Tanda 2): proves adversarials independents del contracte de portes Jarvis (només allow dona exit 0)."
+    },
+    {
+      "path": "tests/contracte-jarvis-fluidesa.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 KIT_D de Codex (Tanda 2): contracte de preflight i sincronització d’un torn propi amb preview i CAS."
     },
     {
       "path": "tests/contrast-aaa.test.mjs",
@@ -1601,6 +1626,11 @@
       "path": "tests/porta-olivera-diagnosi.test.mjs",
       "suite": "primary",
       "reason": "Regressió portable del producte o d’una eina permanent; s’executa a la cadena primària, també quan està roja."
+    },
+    {
+      "path": "tests/porta-olivera-estudi-sediment.test.mjs",
+      "suite": "primary",
+      "reason": "v1.2.29 KIT_C de Codex (Tanda 2): categoria estudi només amb --arxiva --nom i sediment CONV-07 que distingix inventari de prosa activa."
     },
     {
       "path": "tests/porta-olivera-v2.test.mjs",

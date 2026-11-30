@@ -329,7 +329,7 @@ test('[261006 a] un macro_prompt de jornades anteriors és ranci i ix per nom', 
   assert.equal(checkTaula(arrel).valid, true);
 });
 
-test('[261006 b] per nom ixen produccio de qualsevol extensió i avaluacio; --sec no mou res i estudi continua fora', (t) => {
+test('[261006 b] per nom ixen produccio, avaluacio i estudi sense retenció; --sec no mou res', (t) => {
   const arts = [`${DIA}_0032_produccio_lighthouse.report.html`, `${DIA}_0033_produccio_canvis.patch`, `${DIA}_0034_produccio_dades.json`, `${DIA}_0345_avaluacio_final.md`];
   const estudi = `${DIA}_0400_estudi_dades.json`;
   const arrel = mas(t, `# Índex\n\n## Recursos\n\n${arts.map((n) => `- [[${n}]]`).join('\n')}\n- [[${estudi}]]\n`);
@@ -351,7 +351,7 @@ test('[261006 b] per nom ixen produccio de qualsevol extensió i avaluacio; --se
   assert.equal(checkTaula(arrel).valid, true);
   assert.match(r.stdout, /document\.mjs handoff .*0345_avaluacio_final\.md/);
   assert.doesNotMatch(r.stdout, /handoff .*\.json/, 'només els Markdown porten rebut de torn');
-  assert.throws(() => arxivables(arrel, { noms: [estudi] }), /la categoria «estudi» no és de torn/);
+  assert.deepEqual(arxivables(arrel, { noms: [estudi] }).map(d => d.nom), [estudi]);
 });
 
 test('[261006 b] l’informe diu quins artefactes de jornades anteriors poden eixir per nom, sense canviar el verd', (t) => {

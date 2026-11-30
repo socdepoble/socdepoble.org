@@ -841,3 +841,32 @@ test('.agents/hooks.json: format documentat, sense Stop, i ordres que fan cd .. 
   }
   assert.ok(vistos.has('PreToolUse') && vistos.has('PreInvocation'), 'PreToolUse i PreInvocation declarats');
 });
+
+test('[261129 IDEA-463] intèrpret inline de lectura sobre ruta protegida → deny auto-correctiu (zero popups); mutació inline, perl -i sobre índex i shell niuada → force_ask; jarvis-fluidesa → allow', () => {
+  const lecturaInline = preTool(crida('run_command', {
+    CommandLine: 'node -e \'const fs = require("fs"); const txt = fs.readFileSync("_wiki_de_poble/04_escriptori/03_llibre_mestre_tasques_i_idees.md", "utf8"); console.log(txt.length);\'',
+  }), { root: ROOT });
+  assert.equal(lecturaInline.decision, 'deny');
+  assert.match(lecturaInline.reason, /IDEA-463 Mode Jarvis Zero-Popups/);
+  assert.match(lecturaInline.reason, /jarvis-fluidesa\.mjs cerca-idees/);
+
+  const mutacioInline = preTool(crida('run_command', {
+    CommandLine: `node -e "require('fs').unlinkSync('${DESK}/a.md')"`,
+  }), { root: ROOT });
+  assert.equal(mutacioInline.decision, 'force_ask');
+
+  const perlIndex = preTool(crida('run_command', {
+    CommandLine: `perl -pi -e 's/a/b/' ${DESK}/00_index_escriptori.md`,
+  }), { root: ROOT });
+  assert.equal(perlIndex.decision, 'force_ask');
+
+  const shellNiuada = preTool(crida('run_command', {
+    CommandLine: "sh -c 'cat .agents/hooks.json'",
+  }), { root: ROOT });
+  assert.equal(shellNiuada.decision, 'force_ask');
+
+  const jarvisScript = preTool(crida('run_command', {
+    CommandLine: 'node /Users/javillinares/.gemini/config/skills/core-instint-colaboratiu-jarvis/scripts/jarvis-fluidesa.mjs cerca-idees --ids IDEA-463',
+  }), { root: ROOT });
+  assert.equal(jarvisScript.decision, 'allow');
+});
