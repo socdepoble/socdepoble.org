@@ -16,7 +16,7 @@ import { RealtimeClient } from '@supabase/realtime-js';
 
 const mock = vi.hoisted(() => ({ client: null }));
 vi.mock('./config.js', () => ({ getClient: async () => mock.client }));
-vi.mock('../identitat.js', () => ({ usuariDeSessio: () => ({ id: 'A' }), getDefaultUserId: () => 'A' }));
+vi.mock('../identitat.js', () => ({ capturaSessio: () => () => {}, usuariDeSessio: () => ({ id: 'A' }), getDefaultUserId: () => 'A' }));
 vi.mock('./runtime.js', () => ({
   getResolvedConfig: (config) => ({ ...config, runtimeDataMode: 'remote' }),
   generateUUID: () => 'uuid-generat'

@@ -135,7 +135,13 @@ test('una comunitat d’entitat pinta la seua fitxa pública en context, sense c
   /* Cap SEO de la fitxa: només el de la columna, i el títol, el del Xat. */
   expect(mocks.seo.mock.calls.every(([opcions]) => opcions.title === 'Xat')).toBe(true);
   expect(document.title).toBe('Xat | Sóc de Poble');
-  expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+  /* v1.2.29 · IDEA-466 · /xat sense fil és la portada: el canonical és el de la
+     columna, l'arrel, sense /xat ni ?comunitat. La fitxa no n'afig cap de propi. */
+  const canonicals = document.head.querySelectorAll('link[rel="canonical"]');
+  expect(canonicals).toHaveLength(1);
+  const canonical = new URL(canonicals[0].getAttribute('href'));
+  expect(canonical.pathname).toBe('/');
+  expect(canonical.search).toBe('');
   expect(mocks.params).not.toHaveBeenCalled();
 });
 

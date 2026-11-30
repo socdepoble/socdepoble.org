@@ -9,7 +9,7 @@ import { XAT_SEED_IDS, XAT_SEED_MEMBRES, XAT_SEED_NOMS, construeixLlavorXat } fr
    resol una crida sense config, com la baixa que fa XatContext. */
 const mock = vi.hoisted(() => ({ getClient: vi.fn(), user: { id: 'A' }, jwt: null, modePerDefecte: 'remote', epoch: 0 }));
 vi.mock('./config.js', () => ({ getClient: mock.getClient }));
-vi.mock('../identitat.js', () => ({ get versioSessio() { return mock.epoch; }, usuariDeSessio: () => mock.user, jwtPerBackend: () => mock.jwt, getDefaultUserId: () => mock.user?.id || 'convidat-seed' }));
+vi.mock('../identitat.js', () => ({ get versioSessio() { return mock.epoch; }, capturaSessio: () => { const epoch = mock.epoch; const actor = mock.user?.id; return () => { if (epoch !== mock.epoch || actor !== mock.user?.id) throw new DOMException('La sessió ha canviat.', 'AbortError'); }; }, usuariDeSessio: () => mock.user, jwtPerBackend: () => mock.jwt, getDefaultUserId: () => mock.user?.id || 'convidat-seed' }));
 vi.mock('./runtime.js', () => ({
   getResolvedConfig: config => ({ ...config, runtimeDataMode: config.dataMode || mock.modePerDefecte }),
   generateUUID: () => 'uuid-generat'

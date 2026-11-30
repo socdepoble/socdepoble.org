@@ -11,6 +11,7 @@ let sequence = 0;
    el head servit (el seu canonical o og:url marcats), mentre els seus nodes
    continuen al document; null si no n'hi ha cap. */
 let rutaServida = null;
+let titolServit = null;
 /* R24 · xat_entrega (P1-4) · El prefix «(n) » del títol de la pestanya amb
    els missatges no llegits del Xat (ComptadorGlobalXat). Només el títol del
    document: og:title i twitter:title no el porten mai. */
@@ -95,11 +96,16 @@ function purgaServits() {
   document.head.querySelectorAll(`[${ATRIBUT_SSR}]`)
     .forEach(node => (node.tagName === 'TITLE' ? node.removeAttribute(ATRIBUT_SSR) : node.remove()));
   rutaServida = null;
+  titolServit = null;
 }
 function capture() {
   if (document.head.querySelector(`[${ATRIBUT_SSR}]`)) {
     rutaServida = rutaDelHeadServit();
     if (rutaServida === null) purgaServits();
+    else {
+      const node = document.head.querySelector('title');
+      titolServit = node ? { node, text: node.textContent } : null;
+    }
     return baseGenerica();
   }
   return { title: document.title, nodes: selectors.map(selector => ({ selector,
@@ -135,11 +141,19 @@ function meta(name, content, attribute = 'name') {
   if (!node) { node = document.createElement('meta'); node.setAttribute(attribute, name); document.head.appendChild(node); }
   node.content = content;
 }
+/** El comptador temporal només és del títol: no toca les metadades SSR.
+ * Guardem el text cru per tornar exactament el head servit en llevar-lo.
+ */
+function actualitzaTitolServit(prefix) {
+  if (titolServit?.node.parentNode !== document.head) return;
+  const text = prefix + titolServit.text;
+  if (titolServit.node.textContent !== text) titolServit.node.textContent = text;
+}
 function apply() {
   /* Revisió adversarial (261027) · A la ruta del head servit, el head és el
      del servidor: no es toca. En eixir-ne, els seus nodes se'n van. */
   if (rutaServida !== null) {
-    if (esLaRutaServida() && !unaVistaNoIndexa()) return;
+    if (esLaRutaServida() && !unaVistaNoIndexa()) { actualitzaTitolServit(prefixDelTitol); return; }
     purgaServits();
   }
   const eligible = [...owners.values()].filter(owner => owner.path === activePath)
@@ -193,15 +207,21 @@ export function registerSeo(owner, { path, priority = 1, ...data }, options = {}
   if (options?.manageDocumentHead !== true || typeof window === 'undefined'
     || typeof document === 'undefined' || window.self !== window.top || window.__SDP_EMBEDDED__) return () => {};
   baseline ||= capture();
-  owners.set(owner, { path, priority, data, sequence: ++sequence });
+  const entry = { path, priority, data, sequence: ++sequence };
+  owners.set(owner, entry);
   // El fallback fixa la ruta fins i tot quan la secció encara està carregant.
   if (priority === 0 || ![...owners.values()].some(entry => entry.priority === 0)) activePath = path;
   apply();
   return () => {
+    // Un cleanup antic o repetit no és propietari d’un registre posterior.
+    if (owners.get(owner) !== entry) return;
     owners.delete(owner);
     /* Revisió adversarial (261027) · Si l'SPA es desmunta sencera sense haver
        eixit de la ruta servida, el head és el que hi havia: el del servidor. */
-    if (!owners.size) { if (rutaServida === null) restore(); baseline = null; activePath = null; rutaServida = null; }
+    if (!owners.size) {
+      if (rutaServida === null) restore(); else actualitzaTitolServit('');
+      baseline = null; activePath = null; rutaServida = null; titolServit = null;
+    }
     else apply();
   };
 }

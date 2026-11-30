@@ -8,29 +8,45 @@
  */
 export const INTENTS = 2;
 
+/** Cancel·lar el recurs i alliberar el lector són operacions diferents.
+ * Sol·licitem la cancel·lació sense esperar un transport que pot no acabar;
+ * una fallada tardana tampoc substituïx el motiu de rebuig del cos.
+ */
+function cancela(flux) {
+  try { Promise.resolve(flux?.cancel?.()).catch(() => {}); }
+  catch { /* conserva l'error de lectura o validació */ }
+}
+
 /** El cos d'una resposta, com a molt `maxim` bytes; si en porta més, error i lectura tallada. */
 export async function cosFitat(resposta, maxim) {
   const declarat = Number(resposta.headers.get('content-length'));
-  if (Number.isFinite(declarat) && declarat > maxim) throw new Error(`Resposta massa gran (${declarat} B; el sostre és ${maxim} B).`);
+  if (Number.isFinite(declarat) && declarat > maxim) {
+    cancela(resposta.body);
+    throw new Error(`Resposta massa gran (${declarat} B; el sostre és ${maxim} B).`);
+  }
   const lector = resposta.body?.getReader?.();
   if (!lector) {
     const bytes = Buffer.from(await resposta.arrayBuffer());
     if (bytes.length > maxim) throw new Error(`Resposta massa gran (més de ${maxim} B).`);
     return bytes;
   }
-  const trossos = [];
-  let total = 0;
-  for (;;) {
-    const {done, value} = await lector.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > maxim) {
-      await lector.cancel().catch(() => {});
-      throw new Error(`Resposta massa gran (més de ${maxim} B).`);
+  try {
+    const trossos = [];
+    let total = 0;
+    for (;;) {
+      const {done, value} = await lector.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxim) throw new Error(`Resposta massa gran (més de ${maxim} B).`);
+      trossos.push(Buffer.from(value));
     }
-    trossos.push(Buffer.from(value));
+    return Buffer.concat(trossos);
+  } catch (error) {
+    cancela(lector);
+    throw error;
+  } finally {
+    lector.releaseLock();
   }
-  return Buffer.concat(trossos);
 }
 
 /**
@@ -48,11 +64,14 @@ export async function getJsonFitat(href, {anonKey}, {fetchImpl, termini, maxResp
       });
       if (resposta.status !== 200) {
         transitori = resposta.status === 429 || resposta.status >= 500;
-        await resposta.body?.cancel?.().catch(() => {});
+        cancela(resposta.body);
         throw new Error(`HTTP ${resposta.status} en llegir ${etiqueta}.`);
       }
       transitori = false;
-      if (!/\bjson\b/i.test(resposta.headers.get('content-type') || '')) throw new Error(`Resposta de ${etiqueta} sense JSON.`);
+      if (!/\bjson\b/i.test(resposta.headers.get('content-type') || '')) {
+        cancela(resposta.body);
+        throw new Error(`Resposta de ${etiqueta} sense JSON.`);
+      }
       return JSON.parse((await cosFitat(resposta, maxResposta)).toString('utf8'));
     } catch (error) {
       darrer = error;

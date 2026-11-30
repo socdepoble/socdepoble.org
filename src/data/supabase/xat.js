@@ -42,7 +42,7 @@ import { previaFilServidor } from './previaFilServidor.js';
  */
 
 import { getClient } from './config.js';
-import { jwtPerBackend, usuariDeSessio, versioSessio } from '../identitat.js';
+import { capturaSessio, jwtPerBackend, usuariDeSessio, versioSessio } from '../identitat.js';
 import { despertaXatConfirmat } from './despertaXat.js';
 import { DURADES_SILENCI, finsAlDelSilenci, subjecteDeXat } from '../contracte.js';
 import { CLAU_CANAL_BETA_TESTERS, PREFIX_PER_DEFECTE, ambXatsPerDefecte, vestixLaIAIA } from '../xatsPerDefecte.js';
@@ -376,6 +376,8 @@ const primeraFila = (data) => (Array.isArray(data) ? data[0] : data) || null;
  */
 function notifica(consumidor, error, avis) {
   if (consumidor.tancat || consumidor.signal?.aborted) return;
+  // El SDK pot lliurar avisos mentre la baixa física encara és pendent.
+  try { consumidor.vigent?.(); } catch { return; }
   /* Un callback de la interfície no pot interrompre els altres consumidors. */
   try { consumidor.callback(error, avis); } catch { /* Aïllament del consumidor. */ }
 }
@@ -446,12 +448,21 @@ async function esperaBaixa(canal, config) {
 }
 
 export const subscribeToXat = async (filId, callback, config = {}) => {
-  let consumidor;
+  let consumidor, vigent;
   try {
+    const entrada = capturaSessio();
+    const actor = usuariDeSessio()?.id ?? null;
+    // Una renovació conserva l'entrada; eixir o reentrar com A la invalida.
+    vigent = () => {
+      entrada();
+      if ((usuariDeSessio()?.id ?? null) !== actor) throw new DOMException('La sessió ha canviat.', 'AbortError');
+    };
     comprovaSenyal(config);
     const seed = await local(config);
+    vigent();
     if (seed) return seed.subscribeToXat(filId, callback, config);
     const client = await getClient(config);
+    vigent();
     comprovaSenyal(config);
     let pool = canalsPerClient.get(client);
     if (!pool) { pool = new Map(); canalsPerClient.set(client, pool); }
@@ -465,6 +476,7 @@ export const subscribeToXat = async (filId, callback, config = {}) => {
        canal que el SDK encara conserva en leaving. Dues fallades fan fallback. */
     while (canal?.fase === 'tancant') {
       await esperaBaixa(canal, config);
+      vigent();
       comprovaSenyal(config);
       canal = pool.get(topic);
     }
@@ -475,13 +487,14 @@ export const subscribeToXat = async (filId, callback, config = {}) => {
       pool.set(topic, canal);
     }
     const subscription = Object.freeze({});
-    consumidor = { canal, callback, signal: config.signal, tancat: false, ultimaBaixa: false };
+    consumidor = { canal, callback, signal: config.signal, vigent, tancat: false, ultimaBaixa: false };
     subscripcions.set(subscription, consumidor);
     canal.consumidors.add(consumidor);
     /* La primera alta ja és present abans del subscribe: alguns errors del
        SDK són síncrons. Les altres només s'afigen al fanout existent. */
     if (nou) obriCanal(canal);
     else if (canal.error) notifica(consumidor, canal.error, null);
+    vigent();
     return { subscription, error: null };
   } catch (error) {
     if (consumidor) {
@@ -494,7 +507,7 @@ export const subscribeToXat = async (filId, callback, config = {}) => {
       }
     }
     const normalitzat = errorDeXat(error, 'No s’ha pogut obrir el canal del xat.', config);
-    if (!config.signal?.aborted) notifica({ callback }, normalitzat, null);
+    if (!config.signal?.aborted) notifica({ callback, vigent }, normalitzat, null);
     return { subscription: null, error: normalitzat };
   }
 };
