@@ -13,6 +13,7 @@ import { CarpetaFalsa, clonaAmbHandles } from '../../../tests/helpers/carpetaLoc
 const m = vi.hoisted(() => ({
   actiu: false,
   idb: null,
+  oient: null,
   logout: vi.fn(() => Promise.resolve()),
   estat: { usuari: { id: 'U' }, estat: 'dins', rol: 'usuari', generacio: 1, nivell: null }
 }));
@@ -39,7 +40,8 @@ vi.mock('../../data/backendPort.js', () => ({
 }));
 vi.mock('../../data/sessionService.js', () => ({
   getSessionState: () => m.estat,
-  subscribeSession: () => () => {},
+  /* S1 · L'oient del proveïdor, per a canviar l'estat de la sessió sense cap eixida. */
+  subscribeSession: (oient) => { m.oient = oient; return () => { if (m.oient === oient) m.oient = null; }; },
   setSessionConfig: () => () => {},
   renovaAra: vi.fn()
 }));
@@ -52,10 +54,12 @@ import {
   NOM_BD_ARXIUS_LOCALS, STORE_CARPETES_LOCALS, creaBibliotecaCarpetesLocals, llistaCarpetesLocalsRecordades, oblidaTotesLesCarpetesLocals,
   oblitCarpetesLocalsPendent
 } from '../../sections/multimedia/bibliotecaCarpetesLocals.js';
-import { getVal } from '../../config/storage.js';
+import { delVal, getVal, setVal } from '../../config/storage.js';
 
 /* QA-R2-04 · La clau de la marca persistent de l'oblit pendent (SessionContext, a la capa de preferències). */
 const CLAU_OBLIT_PENDENT = 'arxius-locals-oblit-pendent';
+/* S1 · L'últim actor local amb sessió en este perfil (SessionContext, a la capa de preferències). */
+const CLAU_DARRER_ACTOR = 'sessio-darrer-actor-local';
 
 const CONFIG = Object.freeze({ backendId: 'supabase', supabaseUrl: 'https://poble.test', supabaseAnonKey: 'anon', dataMode: 'remote', tenantId: null });
 
@@ -79,6 +83,8 @@ beforeEach(async () => {
   m.actiu = false;
   m.idb = creaIdbFalsEstructurat({ clona: clonaAmbHandles });
   m.estat = { usuari: { id: 'U' }, estat: 'dins', rol: 'usuari', generacio: 1, nivell: null };
+  m.oient = null;
+  delVal(CLAU_DARRER_ACTOR);
   m.logout.mockReset().mockImplementation(() => Promise.resolve());
   /* QA-R2-04 · Cap oblit pendent d'una prova anterior: un oblit bo el confirma (memòria i marca). */
   const { oblidaTotesLesCarpetesLocals: real } = await vi.importActual('../../sections/multimedia/bibliotecaCarpetesLocals.js');
@@ -224,5 +230,94 @@ describe('eixida de sessió i carpetes locals recordades', () => {
     await act(async () => { await sonda.sessio.eixAmb(async () => ({ demanada: true }), CONFIG); });
     expect(oblidaXatEnEixir).toHaveBeenLastCalledWith({ mantenSessio: false, config: CONFIG, usuariId: 'U' });
     expect(oblidaTotesLesCarpetesLocals).toHaveBeenCalledTimes(2);
+  });
+});
+
+/* v1.2.29 · Costura final (S1, Mestre 261130_1257) · Variant mínima: una entrada d'una ALTRA
+   persona en este perfil, sense cap «Tancar sessió» entremig (una renovació fallida que buida
+   la pestanya i, després, B que entra), oblida només la biblioteca de carpetes locals del
+   perfil. Res més: ni la cua ni Notes (bgSaveManager.oblidaUsuari), ni el xat, ni el logout.
+   La mateixa persona que torna, o la primera entrada sense ningú abans, ho conserva tot. */
+describe('S1 · canvi d’actor local dins de la sessió, sense eixida', () => {
+  const dins = (id) => ({ usuari: { id }, estat: 'dins', rol: 'usuari', generacio: 1, nivell: null });
+  const fora = () => ({ usuari: null, estat: 'fora', rol: null, generacio: 2, nivell: null });
+  const passa = async (estat) => { await act(async () => { m.oient(estat); }); };
+  const reposa = async () => { await act(async () => { await new Promise((r) => { setTimeout(r, 0); }); }); };
+
+  test('A dins → fora sense eixida → B dins: B no veu les carpetes d’A, i cap esborrany no s’oblida', async () => {
+    m.estat = dins('A');
+    await recordaDues();
+    const oblidaNotes = vi.spyOn(bgSaveManager, 'oblidaUsuari');
+    try {
+      ambSonda();
+      await reposa();
+      await passa(fora());
+      await passa(dins('B'));
+      await reposa();
+      expect(oblidaTotesLesCarpetesLocals).toHaveBeenCalledTimes(1);
+      expect(oblidaTotesLesCarpetesLocals).toHaveBeenCalledWith();
+      expect(await recordades()).toEqual([]);
+      expect(m.idb.files(NOM_BD_ARXIUS_LOCALS, STORE_CARPETES_LOCALS)).toHaveLength(0);
+      expect(oblidaNotes).not.toHaveBeenCalled();
+      expect(oblidaXatEnEixir).not.toHaveBeenCalled();
+      expect(m.logout).not.toHaveBeenCalled();
+      expect(getVal(CLAU_DARRER_ACTOR)).toBe('B');
+    } finally {
+      oblidaNotes.mockRestore();
+    }
+  });
+
+  test('control · A dins → fora → A dins: la mateixa persona conserva les seues carpetes', async () => {
+    m.estat = dins('A');
+    await recordaDues();
+    ambSonda();
+    await reposa();
+    await passa(fora());
+    await passa(dins('A'));
+    await reposa();
+    expect(oblidaTotesLesCarpetesLocals).not.toHaveBeenCalled();
+    expect((await recordades()).sort()).toEqual(['_multimedia_de_poble', '_salut_de_poble']);
+    expect(getVal(CLAU_DARRER_ACTOR)).toBe('A');
+  });
+
+  test('control · la primera entrada, sense cap actor previ, també les conserva', async () => {
+    m.estat = fora();
+    await recordaDues();
+    ambSonda();
+    await reposa();
+    expect(getVal(CLAU_DARRER_ACTOR)).toBeNull();
+    await passa(dins('B'));
+    await reposa();
+    expect(oblidaTotesLesCarpetesLocals).not.toHaveBeenCalled();
+    expect(await recordades()).toHaveLength(2);
+    expect(getVal(CLAU_DARRER_ACTOR)).toBe('B');
+  });
+
+  test('una eixida de veres bona esborra la marca; una de fallida la conserva', async () => {
+    m.estat = dins('A');
+    const sonda = ambSonda();
+    await reposa();
+    expect(getVal(CLAU_DARRER_ACTOR)).toBe('A');
+    m.logout.mockImplementationOnce(async () => { throw new Error('Sense xarxa'); });
+    await act(async () => { await expect(sonda.sessio.logout()).rejects.toThrow('Sense xarxa'); });
+    expect(getVal(CLAU_DARRER_ACTOR)).toBe('A');
+    await act(async () => { await sonda.sessio.logout(); });
+    expect(oblidaTotesLesCarpetesLocals).toHaveBeenCalledTimes(1);
+    expect(getVal(CLAU_DARRER_ACTOR)).toBeNull();
+    /* Després d'una eixida bona, qui entra no torna a oblidar res. */
+    await passa(fora());
+    await passa(dins('B'));
+    await reposa();
+    expect(oblidaTotesLesCarpetesLocals).toHaveBeenCalledTimes(1);
+    expect(getVal(CLAU_DARRER_ACTOR)).toBe('B');
+  });
+
+  test('una marca d’una altra persona no la lleva l’eixida d’A', async () => {
+    m.estat = dins('A');
+    const sonda = ambSonda();
+    await reposa();
+    setVal(CLAU_DARRER_ACTOR, 'B');
+    await act(async () => { await sonda.sessio.logout(); });
+    expect(getVal(CLAU_DARRER_ACTOR)).toBe('B');
   });
 });

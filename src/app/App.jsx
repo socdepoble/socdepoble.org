@@ -389,6 +389,21 @@ function teBackendConfigurat(config) {
   try { return getBackendConfigurat(config || {}) === true; } catch { return false; }
 }
 
+/* v1.2.29 · Costura final (R5, Mestre 261130_1257) · El focus és en un element de l'amfitrió,
+   fora de l'app: no és a <body> (ni a <html>), no és dins de l'arrel ombra de l'app (el seu
+   amfitrió <soc-de-poble> o qualsevol node de dins) i l'arrel del mòdul no el conté. */
+function focusALAmfitrio(arrel) {
+  const doc = arrel?.ownerDocument;
+  if (!doc) return false;
+  const ombra = arrel.getRootNode?.();
+  const dinsDOmbra = Boolean(ombra) && ombra !== doc;
+  if (dinsDOmbra && ombra.activeElement) return false;
+  const actiu = doc.activeElement;
+  if (!actiu || actiu === doc.body || actiu === doc.documentElement) return false;
+  if (dinsDOmbra && actiu === ombra.host) return false;
+  return !arrel.contains(actiu);
+}
+
 function AppShell({ children, mobileNav }) {
   const [containerWidth, setContainerWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -596,8 +611,15 @@ function AppShell({ children, mobileNav }) {
   });
 
   // Restaurar el focus a main en canviar de ruta (A11y)
+  /* v1.2.29 · Costura final (R5, Mestre 261130_1257) · Doctrina ADV-MEDIA-5/T67 del Xat (el
+     cercador de l'amfitrió se'l deixava): quan l'app NO és ama del document i el focus és en un
+     element de l'amfitrió, fora de l'app, no es mou. A socdepoble.org i a l'App nativa (ama del
+     document), com sempre. Les dependències continuen sent [location.pathname]. */
+  const amaDelDocumentAra = useRef(false);
+  amaDelDocumentAra.current = esAmaDelDocument(externalConfig);
   useEffect(() => {
     if (mainRef.current) {
+      if (!amaDelDocumentAra.current && focusALAmfitrio(rootRef.current)) return;
       mainRef.current.focus({ preventScroll: true });
     }
   }, [location.pathname]);
@@ -631,11 +653,25 @@ function AppShell({ children, mobileNav }) {
   const tornadaFeta = useRef(false);
   const shellMuntat = useRef(false);
   const consultaDeLaTornada = useRef(location.search);
+  /* v1.2.29 · Costura final (R3, Mestre 261130_1257) · La persona guanya: si, mentre es
+     resol la tornada, ha anat a una altra pàgina (un pas seu, PUSH o POP, que canvia la ruta
+     viva), la closca diu «Sessió iniciada» i no l'arrabassa al perfil ni li substituïx
+     l'entrada. Les redireccions de la closca (REPLACE: / → /xat, RequireAuth) no són passos de
+     la persona: la tornada que arriba a l'arrel continua aterrant com mana l'Ordre 261002.
+     Les dues branques de recuperació no hi passen: van sempre a /registre. */
+  const rutaViva = useRef('');
+  rutaViva.current = `${location.pathname}?${location.search}`;
+  const passosDeLaPersona = useRef(0);
+  React.useLayoutEffect(() => {
+    if (navegacio?.accio === 'PUSH' || navegacio?.accio === 'POP') passosDeLaPersona.current += 1;
+  }, [navegacio]);
   useEffect(() => {
     shellMuntat.current = true;
     return () => { shellMuntat.current = false; };
   }, []);
   const atenTornada = useCallback(() => {
+    const rutaEnDemanar = rutaViva.current;
+    const passosEnDemanar = passosDeLaPersona.current;
     recullTornadaOAuth(externalConfig)
       .then((sessio) => {
         if (!sessio) return;
@@ -660,7 +696,8 @@ function AppShell({ children, mobileNav }) {
            sempre: urlDeTornada és la pàgina del botó), l'entrada ja hi és muntada i decidix ella
            (OnboardingSection, aterratgeAmbLectura): un sol navegador, i la tornada a la fitxa de
            lectura sense cap import nou a l'arrencada de WordPress. Fora de /registre, la closca. */
-        if (esRutaDEntrada(location.pathname)) return;
+        if (passosDeLaPersona.current !== passosEnDemanar && rutaViva.current !== rutaEnDemanar) return;
+        if (esRutaDEntrada(rutaEnDemanar.split('?')[0])) return;
         const tornar = new URLSearchParams(consultaDeLaTornada.current).get('tornar');
         navigate(aterratgeDespresDEntrar(tornar), { replace: true });
       })
@@ -678,7 +715,7 @@ function AppShell({ children, mobileNav }) {
         /* R · Un enllaç de recuperació que ja no val: a l'entrada, on se'n pot demanar un altre. */
         if (e?.recuperacio === true) navigate(rutaDEntrada({ mode: 'entrar' }), { replace: true });
       });
-  }, [externalConfig, t, showToast, navigate, location.pathname, language]);
+  }, [externalConfig, t, showToast, navigate, language]);
   useEffect(() => {
     if (tornadaFeta.current || !modeRemot) return;
     tornadaFeta.current = true;

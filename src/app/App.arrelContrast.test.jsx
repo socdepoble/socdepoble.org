@@ -16,7 +16,7 @@
  * toca només per storage.js.
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import PedraSecaEmbed, { activeElements, defineCustomElement } from '../PedraSecaEmbed.jsx';
 import { UIProvider, useUIActions, useUIState } from './contexts/UIContext.jsx';
 import { CONTRACTE_NUCLI } from '../data/contracte.js';
@@ -183,6 +183,52 @@ describe('document alié (embed React sense Shadow DOM)', () => {
   });
 });
 
+/* ── v1.2.29 · Costura final (R5, Mestre 261130_1257) · El focus de l'amfitrió ──
+   En un document alié, un camp de la pàgina amfitriona que ja tenia el focus el
+   conserva quan la closca munta (i quan redirigix / → /xat): la closca no el porta
+   a <main>. Una navegació des de dins de l'app sí que l'hi porta, i l'app ama
+   del document (socdepoble.org, l'App nativa) fa com sempre. */
+describe('document alié: el focus de l’amfitrió (R5)', () => {
+  const campDeLAmfitrio = () => {
+    const camp = document.createElement('input');
+    camp.setAttribute('aria-label', 'Cercador de l’amfitrió');
+    document.body.appendChild(camp);
+    camp.focus();
+    expect(document.activeElement).toBe(camp);
+    return camp;
+  };
+  const deixaAssentar = () => act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+
+  test('en muntar, el camp de l’amfitrió que tenia el focus el conserva', async () => {
+    sistema();
+    const camp = campDeLAmfitrio();
+    render(<PedraSecaEmbed config={{ routerType: 'memory', manageDocumentHead: false }} />);
+    await screen.findByRole('main');
+    await deixaAssentar();
+    expect(document.activeElement).toBe(camp);
+  });
+
+  test('control · un clic a un enllaç de dins de l’app porta el focus a <main>', async () => {
+    sistema();
+    vi.stubGlobal('innerWidth', 1440);
+    campDeLAmfitrio();
+    render(<PedraSecaEmbed config={{ routerType: 'memory', manageDocumentHead: false }} />);
+    const principal = await screen.findByRole('main');
+    await deixaAssentar();
+    const enllac = screen.getByRole('navigation', { name: 'Navegació principal' }).querySelector('a[href="/pobles"]');
+    await act(async () => { enllac.focus(); fireEvent.click(enllac); });
+    await waitFor(() => expect(document.activeElement).toBe(principal));
+  });
+
+  test('control · l’app ama del document porta el focus a <main> en muntar, com sempre', async () => {
+    sistema();
+    campDeLAmfitrio();
+    render(<PedraSecaEmbed config={{ routerType: 'memory', manageDocumentHead: true }} />);
+    const principal = await screen.findByRole('main');
+    await waitFor(() => expect(document.activeElement).toBe(principal));
+  });
+});
+
 /* ── L'app ama del document (socdepoble.org, main.jsx) ─────────────────── */
 
 describe('ama del document (manageDocumentHead: true, fora d’iframe)', () => {
@@ -230,6 +276,18 @@ describe('Shadow DOM (<soc-de-poble>)', () => {
       element._desmuntaAra();
     });
     expect(html.getAttribute('data-contrast')).toBe(SENTINELLA);
+  });
+
+  /* v1.2.29 · Costura final (R5, Mestre 261130_1257) · El camp de la pàgina de WordPress que
+     tenia el focus no el perd quan l'element munta dins del seu shadow root tancat. */
+  test('R5 · el camp de la pàgina amfitriona que tenia el focus el conserva quan l’element munta', async () => {
+    sistema();
+    const camp = document.createElement('input');
+    document.body.appendChild(camp);
+    camp.focus();
+    await muntaElement();
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(document.activeElement).toBe(camp);
   });
 
   test('dues instàncies: cada amfitrió porta el seu atribut; retirar-ne una no toca l’altra ni l’<html>', async () => {

@@ -90,6 +90,18 @@ const oblidaCarpetesLocalsEnEixir = () => carregadorOblitCarpetesLocals.oblidaTo
     return { ok: false, codi: 'OBLIT_CARPETES_PENDENT' };
   });
 
+/* v1.2.29 · Costura final (S1, Mestre 261130_1257) · Variant mínima: un canvi de persona
+   dins de la sessió, sense cap eixida de veres entremig (una renovació fallida que buida la
+   pestanya i, després, una altra persona que entra), també oblida la biblioteca de carpetes
+   locals del perfil, i només eixa: la cua, Notes, els títols de la IAIA, els bloquejos i la
+   taxonomia de qui hi havia es conserven (T47 i D1: res no s'oblida en silenci) i reprenSessio
+   els torna a enviar quan torna. La clau guarda l'id de l'últim actor local amb sessió; una
+   eixida de veres bona, que ja ha oblidat les carpetes, la lleva si encara és la de qui ix. */
+const CLAU_DARRER_ACTOR_LOCAL = 'sessio-darrer-actor-local';
+const oblidaDarrerActorLocal = (usuariId) => {
+  if (usuariId != null && getVal(CLAU_DARRER_ACTOR_LOCAL, null) === String(usuariId)) delVal(CLAU_DARRER_ACTOR_LOCAL);
+};
+
 /* Onada R24 · wp_trinquet (SEO-R22-08, trinquet de l'arrencada estàtica) · L'oblit
    dels títols locals de la IAIA es demana sota demanda: el registre
    (sections/xat/sessionsIAIALocals.js) i el seu magatzem d'IndexedDB
@@ -386,7 +398,11 @@ function eixidaDeVeres({ config, usuariId, tanca, opcionsXat, deLAmfitrio = fals
     config, usuariId, tanca: tancaIAnota,
     abansDeTancar: [...ABANS_DE_TANCAR, baixaPushEnEixir],
     despresDeTancar: [...despresDeTancarAmb(config, opcionsXat), oblitPushEnEixir],
-  })).catch((error) => {
+  })).then((resultat) => {
+    /* v1.2.29 · Costura final (S1) · Al final d'una eixida bona. */
+    oblidaDarrerActorLocal(usuariId);
+    return resultat;
+  }).catch((error) => {
     if (!tancada) reprenAvisosPushTrasEixidaFallida();
     throw error;
   });
@@ -444,6 +460,19 @@ export function SessionProvider({ children, config = EMPTY_CONFIG }) {
   useEffect(() => {
     if (estat === 'dins' && usuariId != null) reprenSessio(config, usuariId);
   }, [config, estat, usuariId]);
+
+  /* v1.2.29 · Costura final (S1, Mestre 261130_1257) · Una altra persona que entra en este
+     perfil sense que la d'abans haja eixit de veres: fora la biblioteca de carpetes locals
+     (la marca pendent es posa abans d'esperar el tros i el Gestor no llista res fins que el
+     clear() va bé). La mateixa persona, o la primera entrada sense ningú abans, ho conserva.
+     Cap esborrany no s'oblida ací (vegeu CLAU_DARRER_ACTOR_LOCAL). */
+  useEffect(() => {
+    if (estat !== 'dins' || usuariId == null) return;
+    const actual = String(usuariId);
+    const previ = getVal(CLAU_DARRER_ACTOR_LOCAL, null);
+    if (previ && String(previ) !== actual) oblidaCarpetesLocalsEnEixir();
+    setVal(CLAU_DARRER_ACTOR_LOCAL, actual);
+  }, [estat, usuariId]);
 
   /* Onada R24 · wp_trinquet · Amb una persona dins, l'oblit dels seus títols de
      la IAIA ja és a la memòria quan isca (carregaOblitDeTitolsIAIA): després del

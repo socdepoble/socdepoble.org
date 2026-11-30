@@ -237,7 +237,9 @@ test('control de (14): amb manageDocumentHead true declarat, l’app sí que esc
   capcaleraDeLAmfitrio();
   const element = await munta({ config: JSON.stringify({ manageDocumentHead: true }) });
   expect(element.config.manageDocumentHead).toBe(true);
-  expect(document.title).toBe('Títol de l’app | Sóc de Poble');
+  /* v1.2.29 · Marca i lema (ordre del Mestre 261130_1257) · L'element aterra a /xat, la portada: amb el <head>
+     declarat, l'app hi escriu el títol de la portada (el d'index.html), no el de l'amfitrió. */
+  expect(document.title).toBe('Sóc de Poble · Portal de Pobles Connectats');
 });
 
 test.each([

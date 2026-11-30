@@ -145,7 +145,14 @@ import { creaEmissorRebutsEntrega } from '../../data/rebutsEntregaXat.js';
  *   · la de les DADES i l'aïllament (ARQ-H01) és `ambitEstable`: fils,
  *     missatges carregats, cursors, paginació, bombolles pròpies, visitants,
  *     marques i `filActiu`. Quan canvia (persona, actor o backend) es purga tot,
- *     com sempre, i res de l'àmbit anterior no es veu ni un sol render;
+ *     com sempre, i res de l'àmbit anterior no es veu ni un sol render.
+ *     v1.2.29 · Gauntlet r30 (X1) · Les bombolles pròpies sense confirmar de la
+ *     MATEIXA persona es guarden en memòria (bombollesEnReposRef) i només tornen,
+ *     en error i amb el mateix id, quan torna el MATEIX àmbit (com els
+ *     esborranys); cap altre actor no les veu ni les reintenta.
+ *     v1.2.29 · Costura final (X1, Mestre 261130_1257) · Aprovat amb els seus
+ *     efectes: tornen amb «No s'ha enviat» i, mentre n'hi ha en repòs,
+ *     'xat.enviaments.repos' veta l'actualització web;
  *   · la de l'OPERACIÓ és `token` (scopeKey, amb `generacio`, i la config): cada
  *     petició captura el testimoni vigent. Una renovació avorta les operacions
  *     en vol i en llança de noves amb el testimoni nou (la llista, el fil obert
@@ -1016,9 +1023,13 @@ export function XatProvider({ children, config }) {
   const [eliminacionsDesfetes, setEliminacionsDesfetes] = useState(CAP);
   /* R22 (A-xat-fluxos-r1-2) · Les bombolles pròpies sense confirmar d'un àmbit
      que la sessió ha perdut SENSE eixir (la renovació ha fallat i la pestanya
-     s'ha buidat, però el registre la pot tornar): { ambit, persona, pendents }.
-     Només en memòria. Tornen, en error i amb el mateix id, quan torna el MATEIX
-     àmbit (backend, persona i actor); una altra persona les descarta.
+     s'ha buidat, però el registre la pot tornar).
+     v1.2.29 · Gauntlet r30 (X1) · I les d'un canvi d'actor de la MATEIXA persona
+     (persona → entitat → persona). Forma: { persona, perAmbit: Map<ambit, pendents> }.
+     Només en memòria. Tornen, en error i amb el mateix id, només quan torna el
+     MATEIX àmbit (backend, persona i actor), com els esborranys (ambitEstable);
+     cap altre àmbit no les veu ni les reintenta (ARQ-H01). Una altra persona o
+     eixir de veres les descarten totes.
      Gauntlet v1.2.25 (VS-F3) · Només s'escriu amb posaEnRepos: mentre en
      guarda cap, una recàrrega les perdria i el registre de l'estat pendent
      ho sap ('xat.enviaments.repos'). */
@@ -1297,16 +1308,25 @@ export function XatProvider({ children, config }) {
          s'ha perdut sense eixir (sessioRecuperable: el registre la pot tornar),
          les bombolles pròpies es guarden en memòria, en error com en una
          renovació (interromEnviaments), i tornen quan torna el mateix àmbit.
-         Eixir de veres (el registre s'esborra) o una altra persona les obliden. */
-      const propies = previa?.token.jo && !token.jo ? interromEnviaments(pendentsRef.current) : null;
-      if (propies && Object.keys(propies).length && sessioRecuperable()) {
-        posaEnRepos({ ambit: previa.token.ambit, persona: previa.token.persona, pendents: propies });
-      } else if (token.jo && bombollesEnReposRef.current?.persona !== token.persona) {
-        posaEnRepos(null);
+         Eixir de veres (el registre s'esborra) o una altra persona les obliden.
+         v1.2.29 · Gauntlet r30 (X1) · Un canvi d'actor de la mateixa persona
+         també les guarda, per àmbit: cadascuna torna només al seu actor. */
+      const perduda = Boolean(previa?.token.jo) && !token.jo;
+      const canviActor = Boolean(previa?.token.jo && token.jo) && previa.token.persona === token.persona;
+      const propies = perduda || canviActor ? interromEnviaments(pendentsRef.current) : null;
+      if ((token.jo && bombollesEnReposRef.current && bombollesEnReposRef.current.persona !== token.persona)
+        || (perduda && !sessioRecuperable())) posaEnRepos(null);
+      if (propies && Object.values(propies).some((llista) => llista?.length) && (canviActor || sessioRecuperable())) {
+        const perAmbit = new Map(bombollesEnReposRef.current?.persona === previa.token.persona ? bombollesEnReposRef.current.perAmbit : []);
+        perAmbit.set(previa.token.ambit, propies);
+        posaEnRepos({ persona: previa.token.persona, perAmbit });
       }
-      const recuperades = token.jo && bombollesEnReposRef.current?.ambit === token.ambit
-        ? bombollesEnReposRef.current.pendents : null;
-      if (recuperades) posaEnRepos(null);
+      const recuperades = token.jo ? bombollesEnReposRef.current?.perAmbit.get(token.ambit) ?? null : null;
+      if (recuperades) {
+        const perAmbit = new Map(bombollesEnReposRef.current.perAmbit);
+        perAmbit.delete(token.ambit);
+        posaEnRepos(perAmbit.size ? { persona: bombollesEnReposRef.current.persona, perAmbit } : null);
+      }
       setFils([]);
       filsRef.current = [];
       diaFilsRef.current = null;

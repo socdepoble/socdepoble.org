@@ -4,7 +4,9 @@ import React, { useContext, useState, useEffect, useLayoutEffect, useMemo, useCa
 import { RouteParamsContext, RouterContext, RouterPrefixContext } from './objectesDeContext.js';
 import { normalitzaBase, resolRuta, treuBase } from './politicaRouter.js';
 import { ambTransicioDeVista } from './transicioDeVista.js';
-import { estatPublicDeHistorial, estatDeNovaEntrada, ubicacioAmbIdentitat } from './historialDeRuta.js';
+import {
+  ambEntradaHistorial, campsHostDeHistorial, estatPublicDeHistorial, estatDeNovaEntrada, llegixEntradaHistorial, ubicacioAmbIdentitat
+} from './historialDeRuta.js';
 import { useCapturaDeNavegacio, useIdentitatDelDocument } from '../../hooks/useScrollDeNavegacio.js';
 
 /* `currentPath` és la ruta de l'app, o `null` FORA DE BASE: el router de
@@ -56,9 +58,28 @@ export function RouterProvider({ children, basename = '' }) {
   const currentPath = ubicacio.ruta;
   const searchParams = ubicacio.cerca;
 
-  /* L'entrada inicial no es reescriu: la seua identitat viu al ref. Només
-     les entrades que crea navigate porten metadada; una entrada aliena
-     anterior sense marca no hereta la posició inicial, tampoc amb la mateixa URL. */
+  /* L'entrada inicial no es reescriu en muntar: la seua identitat viu al ref.
+     Només les entrades que crea navigate porten metadada; una entrada aliena
+     anterior sense marca no hereta la posició inicial, tampoc amb la mateixa URL.
+     v1.2.29 · Costura final (R2, Mestre 261130_1257) · La primera navegació que
+     afig una entrada (push) escriu, una sola vegada, la identitat del ref a
+     l'entrada inicial: així Arrere hi torna amb la seua clau i el desplaçament
+     es recupera. Només si encara no porta marca (idempotent, també en
+     StrictMode), si l'acció és encara INITIAL, si la URL és la del muntatge i
+     si cau dins de la base. Conserva l'estat públic i els camps de l'amfitrió
+     (GF4). El MemoryRouter no hi passa: les seues entrades ja porten clau.
+     v1.2.29 · Costura final (R2, G1-NAV-02, Mestre 261130_1257) · Un estat de
+     l'amfitrió que no és un registre pla (text, llista, nombre, data) no es
+     marca: no es toca, com a PedraSecaEmbed. Sense estat (null) sí. */
+  const marcaEntradaInicial = useCallback(() => {
+    const raw = window.history.state;
+    if (accio.current !== 'INITIAL' || llegixEntradaHistorial(raw)
+      || window.location.href !== inicial.current.href || treuBase(window.location.pathname, base) === null) return;
+    if (raw != null && campsHostDeHistorial(raw) !== raw) return;
+    window.history.replaceState(
+      ambEntradaHistorial(estatPublicDeHistorial(raw), inicial.current.clau, campsHostDeHistorial(raw)),
+      '', window.location.href);
+  }, [base, inicial, accio]);
 
   /* ARB-B7a-01 (corrector B7a) · Entre el pushState d'una fosa i el seu callback,
      l'historial ja és el nou però la vista pintada encara és la vella. Ací es
@@ -102,6 +123,8 @@ export function RouterProvider({ children, basename = '' }) {
     if (ruta === null) return;
     const targetPath = base + ruta;
     captura();
+    // R2 · Abans de llegir `anterior`: estatDeNovaEntrada copia els camps host de l'entrada ja marcada.
+    if (!options.replace) marcaEntradaInicial();
     const anterior = window.history.state;
     const privada = estatDeNovaEntrada(anterior, options);
     accio.current = options.replace ? 'REPLACE' : 'PUSH';
@@ -126,7 +149,7 @@ export function RouterProvider({ children, basename = '' }) {
       return;
     }
     confirma();
-  }, [base, llegeixUbicacio, confirma, captura, accio]);
+  }, [base, llegeixUbicacio, confirma, captura, accio, marcaEntradaInicial]);
 
   const contextValue = useMemo(() => ({
     currentPath,

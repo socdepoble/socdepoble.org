@@ -27,6 +27,15 @@
  * (f-<uuid>) ni el de les carpetes de sèrie (f-mur, f-notes…). Un nom que hi
  * cauria pren f-carpeta-<slug> (esIdReservat, slugBaseDeCarpeta). Els noms no
  * canvien, i les carpetes que ja hi ha no es reescriuen mai.
+ *
+ * v1.2.29 · Costura final (S3, Mestre 261130_1257) · L'àmbit de Notes d'una
+ * entitat amb tenant passa de LLARGADA_MAXIMA_AMBIT i abans queia a 'comu': dues
+ * entitats compartien el calaix. Un àmbit llarg té ara una clau curta i
+ * determinista ('h:' + FNV-1a de 64 bits + '|' + la coa de 150, que conserva
+ * l'uid, l'org i el tenant). Les seues lectures són la unió de la clau pròpia i
+ * de 'comu', que queda com a llegat de només lectura (la pantalla d'ara no
+ * canvia); les escriptures van només a la clau pròpia. Sense àmbit, 'comu' com
+ * sempre. La purga de 'comu' és una decisió del Mestre que no es fa ací.
  */
 import { useSyncExternalStore } from 'react';
 import { STORAGE_PREFIX, getVal, setVal } from '../../../config/storage.js';
@@ -140,12 +149,66 @@ const estat = () => {
   return cache;
 };
 
-/** L'àmbit vàlid o la reserva comuna. */
-export const ambitDeCarpetes = (ambit) => (esAmbitValid(ambit) ? ambit : AMBIT_COMU);
+/* v1.2.29 · Costura final (S3, Mestre 261130_1257) · La clau d'un àmbit llarg. FNV-1a de 64
+   bits sobre les unitats UTF-16 (determinista, no criptogràfica) i la coa de l'àmbit; la
+   clau no passa mai de LLARGADA_MAXIMA_AMBIT. Es memoritza: es llig a cada pintat. */
+const PREFIX_AMBIT_LLARG = 'h:';
+const COA_AMBIT_LLARG = 150;
+const FNV64_BASE = 0xcbf29ce484222325n;
+const FNV64_PRIMER = 0x100000001b3n;
+const MASCARA_64 = 0xffffffffffffffffn;
+const CLAUS_LLARGUES_MAXIMES = 64;
+const esAmbitLlarg = (ambit) => typeof ambit === 'string' && ambit.length > LLARGADA_MAXIMA_AMBIT;
+function fnv1a64hex(text) {
+  let hash = FNV64_BASE;
+  for (let i = 0; i < text.length; i += 1) {
+    hash = ((hash ^ BigInt(text.charCodeAt(i))) * FNV64_PRIMER) & MASCARA_64;
+  }
+  return hash.toString(16).padStart(16, '0');
+}
+const clausLlargues = new Map();
+function clauDAmbitLlarg(ambit) {
+  let clau = clausLlargues.get(ambit);
+  if (clau === undefined) {
+    if (clausLlargues.size >= CLAUS_LLARGUES_MAXIMES) clausLlargues.clear();
+    clau = `${PREFIX_AMBIT_LLARG}${fnv1a64hex(ambit)}|${ambit.slice(-COA_AMBIT_LLARG)}`;
+    clausLlargues.set(ambit, clau);
+  }
+  return clau;
+}
+
+/** L'àmbit vàlid, la clau curta d'un àmbit llarg (S3) o la reserva comuna. */
+export const ambitDeCarpetes = (ambit) => {
+  if (esAmbitValid(ambit)) return ambit;
+  return esAmbitLlarg(ambit) ? clauDAmbitLlarg(ambit) : AMBIT_COMU;
+};
+
+/* S3 · La unió d'un àmbit llarg: primer el llegat de 'comu' (el que ja es veia, en el mateix
+   ordre), després les pròpies que no hi són. Una per estat i clau: estable entre lectures. */
+const unions = new WeakMap();
+function ambLlegatComu(actual, clau) {
+  const propies = actual.ambits[clau] ?? CAP;
+  const llegat = actual.ambits[AMBIT_COMU] ?? CAP;
+  if (!llegat.length) return propies;
+  if (!propies.length) return llegat;
+  let perClau = unions.get(actual);
+  if (!perClau) {
+    perClau = new Map();
+    unions.set(actual, perClau);
+  }
+  let unio = perClau.get(clau);
+  if (!unio) {
+    const delLlegat = new Set(llegat.map((carpeta) => carpeta.id));
+    unio = Object.freeze([...llegat, ...propies.filter((carpeta) => !delLlegat.has(carpeta.id))]);
+    perClau.set(clau, unio);
+  }
+  return unio;
+}
 
 /** Les carpetes creades d'un àmbit (llista congelada i estable entre lectures). */
 export function carpetesCreades(ambit) {
-  return estat().ambits[ambitDeCarpetes(ambit)] ?? CAP;
+  const clau = ambitDeCarpetes(ambit);
+  return esAmbitLlarg(ambit) ? ambLlegatComu(estat(), clau) : estat().ambits[clau] ?? CAP;
 }
 
 /**
@@ -160,11 +223,17 @@ export function desaCarpetaCreada(ambit, carpeta) {
      pestanya pot haver-hi desat carpetes des que esta va omplir la memòria,
      i escriure des de la memòria vella les esborraria (notes amb carpeta fantasma). */
   cache = null;
-  const actuals = carpetesCreades(clau);
-  if (actuals.some((c) => c.id === nova.id) || actuals.length >= CARPETES_MAXIMES) return false;
+  /* S3 · Un id que ja es veu (també el del llegat de 'comu') no es duplica; només es fusiona
+     la llista pròpia de la clau, mai la unió: 'comu' no s'escriu des d'un àmbit llarg. */
+  const actuals = estat().ambits[clau] ?? CAP;
+  if (carpetesCreades(ambit).some((c) => c.id === nova.id) || actuals.length >= CARPETES_MAXIMES) return false;
   const ambits = Object.assign(mapaBuit(), estat().ambits);
-  /* Un àmbit nou quan ja n'hi ha el màxim: se'n va el més antic. */
-  if (!(clau in ambits) && Object.keys(ambits).length >= AMBITS_MAXIMS) delete ambits[Object.keys(ambits)[0]];
+  /* Un àmbit nou quan ja n'hi ha el màxim: se'n va el més antic.
+     v1.2.29 · Costura final (G2-R1-01, Mestre 261130_1257) · Mai 'comu': és el llegat de només
+     lectura de les entitats i dels visitants (S3, identitat de píxel); se'n va el més antic dels altres. */
+  if (!(clau in ambits) && Object.keys(ambits).length >= AMBITS_MAXIMS) {
+    delete ambits[Object.keys(ambits).find((ambit) => ambit !== AMBIT_COMU)];
+  }
   ambits[clau] = [...actuals, nova];
   cache = normalitzaCarpetesCreades({ v: VERSIO, ambits });
   setVal(CLAU_CARPETES_CREADES, cache);

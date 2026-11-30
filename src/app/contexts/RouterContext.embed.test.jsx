@@ -122,8 +122,10 @@ test('(4) Link absolut: l’href porta la base i el clic hi acaba', () => {
   fireEvent.click(mur);
   expect(window.location.pathname).toBe('/comunitat/mur');
   expect(on()).toBe('/mur');
-  expect(replace).not.toHaveBeenCalled();
-  expect(urlsEscrites()).toEqual(['/comunitat/mur']);
+  /* v1.2.29 · Costura final (R2, Mestre 261130_1257) · L'única reescriptura és la marca de l'entrada
+     inicial, amb la mateixa URL: cap entrada nova i un sol pas. */
+  expect(push.mock.calls.map(([, , url]) => url)).toEqual(['/comunitat/mur']);
+  expect(replace.mock.calls.map(([, , url]) => new URL(url, window.location.origin).pathname)).toEqual(['/comunitat/xat']);
 });
 
 test('Link relatiu: l’href i el clic es resolen sobre la ruta de l’app', () => {

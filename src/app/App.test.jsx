@@ -1053,6 +1053,59 @@ test('B8b · una tornada d’OAuth amb sessió des del calendari continua aterra
   await tornadaOAuthAmbSessio('/registre?mode=entrar&tornar=%2Fcalendari%3Fmes%3D2026-11', '/el-meu-perfil');
 });
 
+/* v1.2.29 · Costura final (R3, Mestre 261130_1257) · La persona guanya: si navega mentre la
+   tornada d'OAuth es resol, la closca no l'arrabassa al perfil (abans, el replace substituïa
+   l'entrada on havia anat). El toast d'entrada es diu igual. Les tornades sense cursa (261002,
+   261012, B8b) aterren com sempre; també la que arriba a l'arrel i la closca redirigix (/ → /xat):
+   eixa redirecció no és de la persona. */
+test('R3 · una tornada d’OAuth lenta no arrabassa la persona de la pàgina on ja ha anat', async () => {
+  vi.stubGlobal('innerWidth', 1024);
+  let usuari = null;
+  let resol = null;
+  const recull = vi.fn(() => new Promise((r) => { resol = r; }));
+  await muntaSenseSessio('/mur', async () => {
+    const [principal] = await barres();
+    expect(recull).toHaveBeenCalledTimes(1);
+    await act(async () => { fireEvent.click(principal.querySelector('a[href="/pobles"]')); });
+    await waitFor(() => expect(window.location.pathname).toBe('/pobles'));
+    usuari = { id: 'u-r3', user_metadata: { full_name: 'Pepa Soler' } };
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent('sdp:auth-change', { detail: { user: usuari } }));
+      resol({ access_token: 'sintetic', user: usuari });
+    });
+    await screen.findByText('Sessió iniciada.');
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(window.location.pathname).toBe('/pobles');
+  }, { routerType: 'browser', dataMode: 'remote' },
+  { recullTornadaOAuth: recull, getCurrentUser: () => usuari, listMyOrganizations: async () => [] });
+});
+
+test('R3 · control: una tornada d’OAuth a l’arrel (/ → /xat, redirecció de la closca) continua aterrant a /el-meu-perfil', async () => {
+  await tornadaOAuthAmbSessio('/', '/el-meu-perfil');
+});
+
+/* v1.2.29 · Costura final (R3, G1-NAV-03, Mestre 261130_1257) · Un REPLACE que només canvia la
+   consulta no és per força de la persona: el Mur reescriu tot sol un filtre vell (IDEA-414,
+   ?filtre=sdp → ?filtre=socdepoble, replace). Si comptara com un pas seu, la tornada no aterraria. */
+test('R3 · control: la reescriptura automàtica de la consulta (IDEA-414) durant la tornada no és un pas de la persona', async () => {
+  vi.stubGlobal('innerWidth', 1024);
+  let usuari = null;
+  let resol = null;
+  const recull = vi.fn(() => new Promise((r) => { resol = r; }));
+  await muntaSenseSessio('/mur?filtre=sdp', async () => {
+    await barres();
+    expect(recull).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(window.location.pathname + window.location.search).toBe('/mur?filtre=socdepoble'));
+    usuari = { id: 'u-r3-414', user_metadata: { full_name: 'Pepa Soler' } };
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent('sdp:auth-change', { detail: { user: usuari } }));
+      resol({ access_token: 'sintetic', user: usuari });
+    });
+    await waitFor(() => expect(window.location.pathname).toBe('/el-meu-perfil'));
+  }, { routerType: 'browser', dataMode: 'remote' },
+  { recullTornadaOAuth: recull, getCurrentUser: () => usuari, listMyOrganizations: async () => [] });
+});
+
 test('261002 · una tornada d’OAuth sense sessió no mou la ruta', async () => {
   vi.stubGlobal('innerWidth', 1024);
   const recull = vi.fn(async () => null);

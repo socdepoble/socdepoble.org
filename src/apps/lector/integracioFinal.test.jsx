@@ -91,7 +91,9 @@ describe('F05 · Compartir una notícia compartix el seu detall, no la llista', 
     fireEvent.click(fitxa(CORREFOC));
     await titolDelLector(CORREFOC);
     expect(push).toHaveBeenCalledTimes(1);
-    expect(replace).not.toHaveBeenCalled();
+    /* v1.2.29 · Costura final (R2, Mestre 261130_1257) · L'única reescriptura és la marca de l'entrada
+       inicial, amb la mateixa URL: cap entrada nova i un sol pas. */
+    expect(replace.mock.calls.map(([, , url]) => new URL(url, window.location.origin).pathname)).toEqual(['/sdp/app/lector/noticies/hui']);
     const id = new URLSearchParams(window.location.search).get('article');
     expect(window.location.pathname + window.location.search).toBe(`/sdp/app/lector/noticies/hui?article=${id}`);
     await act(async () => {
@@ -131,7 +133,9 @@ describe('F05 · Compartir una notícia compartix el seu detall, no la llista', 
     const id = new URLSearchParams(window.location.search).get('article');
     expect(window.location.pathname + window.location.search).toBe(`/app/lector/noticies/hui?article=${id}`);
     expect(push).toHaveBeenCalledTimes(1);
-    expect(replace).not.toHaveBeenCalled();
+    /* v1.2.29 · Costura final (R2, Mestre 261130_1257) · L'única reescriptura és la marca de l'entrada
+       inicial, amb la mateixa URL: cap entrada nova i un sol pas. */
+    expect(replace.mock.calls.map(([, , url]) => new URL(url, window.location.origin).pathname)).toEqual(['/app/lector/noticies']);
   });
 });
 
