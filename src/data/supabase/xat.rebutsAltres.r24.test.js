@@ -11,7 +11,7 @@ import { estatDeLUltim, mapejaFil as mapejaPerLaVista } from '../../sections/xat
 
 const mock = vi.hoisted(() => ({ getClient: vi.fn(), user: { id: 'A' } }));
 vi.mock('./config.js', () => ({ getClient: mock.getClient }));
-vi.mock('../identitat.js', () => ({ versioSessio: 0, usuariDeSessio: () => mock.user, jwtPerBackend: () => null, getDefaultUserId: () => mock.user?.id || 'convidat-seed' }));
+vi.mock('../identitat.js', () => ({ versioSessio: 0, usuariDeSessio: () => mock.user, jwtPerBackend: () => null, getDefaultUserId: () => mock.user?.id || 'convidat-seed', capturaSessio: () => () => {} }));
 vi.mock('./runtime.js', () => ({
   getResolvedConfig: config => ({ ...config, runtimeDataMode: config.dataMode || 'remote' }),
   generateUUID: () => 'uuid-generat'

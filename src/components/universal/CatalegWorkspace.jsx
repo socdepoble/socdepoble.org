@@ -450,23 +450,19 @@ export default function CatalegWorkspace({ id, model, labels, renderDetail, ruta
       return <>{panellIncidencies}{renderDetail({ ...props,
         portadaOberta,
         onTriaCategoria: categoryId => canviaSeleccio({ categoryId: categoryId ?? '__all__', itemId: null }),
+        /* v1.2.29 · Gauntlet r30 (W4) · L'updater queda pur i la navegació va fora: amb la portada oberta, React
+           l'avaluava durant el render (setState en render i, en StrictMode, una entrada d'historial doble). */
         onTriaItem: itemId => {
           setPortadaOberta(false);
-          setSelection(current => {
-            const next = { ...current, itemId };
-            if (sincronitzaRuta && ruta) sincronitzaUrl(next.categoryId, itemId);
-            return next;
-          });
+          setSelection(current => ({ ...current, itemId }));
+          if (sincronitzaRuta && ruta) sincronitzaUrl(seleccioRef.current?.categoryId, itemId);
           if (itemId != null) demana('obri', itemId, true);
         },
         onClose: () => {
           const obert = selection.itemId;
           setPortadaOberta(false);
-          setSelection(current => {
-            const next = { ...current, itemId: null };
-            if (sincronitzaRuta && ruta) sincronitzaUrl(next.categoryId, null);
-            return next;
-          });
+          setSelection(current => ({ ...current, itemId: null }));
+          if (sincronitzaRuta && ruta) sincronitzaUrl(seleccioRef.current?.categoryId, null);
           if (obert != null) demana('tanca', obert, true);
         } })}
         {/* PRODNM-06, USA-13 · La lectura pública és la mateixa per a qui administra i per a qualsevol visitant:

@@ -30,7 +30,6 @@ import {
   marcaRecuperacioPendent
 } from '../data/recuperacioPendent.js';
 import { useSessioOpcional } from './contexts/SessionContext.jsx';
-import { reclamaContingutDelConvidat } from '../data/identitat.js';
 import { useToast } from '@/components/universal/NotificationContext.jsx';
 import { delVal } from '../config/storage';
 import { columnaPlegadaDe, desaColumnaPlegada } from '../components/universal/workspace/persistenciaColumnesUI.js';
@@ -427,6 +426,10 @@ function AppShell({ children, mobileNav }) {
   }, []);
 
   const isCompact = containerWidth <= AMPLE_MAXIM_COMPACTE;
+  /* v1.2.29 · Gauntlet r30 (R8) · El calaix mòbil no sobrevix al canvi de punt
+     de tall: fora del compacte es tanca, i en tornar-hi no reapareix obert.
+     Fora del compacte el Dialeg no es pinta: el reinici no es veu. */
+  useEffect(() => { if (!isCompact) setIsMobileSidebarOpen(false); }, [isCompact]);
   /* Mode immersiu (ordre del Mestre, 261007): una vista demana la pantalla
      sencera (la conversa del Xat en mòbil) i, en compacte, l'arrel porta
      data-sdp-immersiu (layout.css § MODE IMMERSIU). Les peticions es compten. */
@@ -725,31 +728,9 @@ function AppShell({ children, mobileNav }) {
     }
   }, [recuperacioEnCurs, location.pathname, navigate]);
 
-  useEffect(() => {
-    const onCanviAuth = (e) => {
-      const id = e?.detail?.user?.id;
-      if (!id) return;
-      reclamaContingutDelConvidat(String(id))
-        .then(({ migrat }) => { if (migrat) window.dispatchEvent(new CustomEvent('sdp:refresh-data')); })
-        .catch(() => {});
-    };
-    window.addEventListener('sdp:auth-change', onCanviAuth);
-
-    const onRebuig = (e) => {
-      showToast(t('error.rejected', `La publicació ha sigut rebutjada: ${e.detail.error}`), 'error');
-    };
-    const onXatRebuig = (e) => {
-      showToast(t('error.chat.rejected', `El missatge no s'ha pogut enviar: ${e.detail.error}`), 'error');
-    };
-    window.addEventListener('sdp:submission-rejected', onRebuig);
-    window.addEventListener('sdp:chat-rejected', onXatRebuig);
-
-    return () => {
-      window.removeEventListener('sdp:auth-change', onCanviAuth);
-      window.removeEventListener('sdp:submission-rejected', onRebuig);
-      window.removeEventListener('sdp:chat-rejected', onXatRebuig);
-    };
-  }, [t, showToast]);
+  /* v1.2.29 · Gauntlet r30 (R6) · Fora els escoltadors morts de sdp:auth-change
+     (el taló reclamaContingutDelConvidat tornava sempre { migrat: 0 }),
+     sdp:submission-rejected i sdp:chat-rejected (ningú no els emet). */
 
   /* El tema, al seu lloc de sempre: l'amfitrió del Shadow DOM o <html>. Els
      selectors foscos dels fulls (:root[data-theme="dark"] …) encara no casen
@@ -762,8 +743,10 @@ function AppShell({ children, mobileNav }) {
      ShadowRoot, l'amfitrió; fora, l'<html> del document de l'app. El tema hi
      passa amaDelDocument: true perquè, a diferència del contrast i de la
      llengua, va sempre a l'<html> fora d'un ShadowRoot (el lloc de sempre).
-     El mateix element que abans; App.jsx ja no toca el document (LLEI_06). */
-  useEffect(() => {
+     El mateix element que abans; App.jsx ja no toca el document (LLEI_06).
+     v1.2.29 · Gauntlet r30 (R4) · useLayoutEffect (abans de pintar), com el
+     contrast i el sènior: el primer fotograma ja porta el tema. */
+  React.useLayoutEffect(() => {
     if (!mainRef.current) return undefined;
     return reclamaAtribut(arrelDePresentacio(mainRef.current, { amaDelDocument: true }), 'data-theme', themeMode || 'light');
   }, [themeMode]);

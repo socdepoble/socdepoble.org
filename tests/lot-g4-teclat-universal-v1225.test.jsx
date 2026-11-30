@@ -72,6 +72,37 @@ function EscenariTresColumnes() {
   );
 }
 
+/* v1.2.29 · Gauntlet r30 (W1) · Escenari propi amb mitjans natius i una barra
+   d'eines ARIA a la columna de detall. No toquem EscenariTresColumnes: el destí
+   de columna depén de l'ordre del DOM i l'existent ha de continuar caient a «Respon». */
+function EscenariMitjansIGinys() {
+  return (
+    <AppGridShell
+      leftColumn={(
+        <nav aria-label="Menú lateral">
+          <ul><li><button type="button" className="nav-item" aria-current="page">Tots</button></li></ul>
+        </nav>
+      )}
+      middleColumn={(
+        <ul aria-label="Converses">
+          <li><button type="button" className="sdp-xat-fila" aria-current="true">Conversa 1</button></li>
+          <li><button type="button" className="sdp-xat-fila">Conversa 2</button></li>
+        </ul>
+      )}
+      rightColumn={(
+        <div data-testid="detall-mitjans">
+          <button type="button">Respon</button>
+          <video controls tabIndex={0} aria-label="Vídeo adjunt" />
+          <audio controls tabIndex={0} aria-label="Àudio" />
+          <div role="toolbar" aria-label="Reaccions ràpides">
+            <button type="button">👍</button>
+          </div>
+        </div>
+      )}
+    />
+  );
+}
+
 describe('Lot G4 · IDEA-355 · Navegació universal per teclat en 3 columnes', () => {
   test('↑/↓ a Columna 2 obri en viu la conversa seleccionada i Home/End van als extrems', () => {
     render(<EscenariTresColumnes />);
@@ -157,5 +188,29 @@ describe('Lot G4 · IDEA-355 · Navegació universal per teclat en 3 columnes', 
     expect(gestionaNavegacioTeclatColumnes(fakeEvent, document.body)).toBe(false);
 
     host.remove();
+  });
+
+  test('v1.2.29 · Gauntlet r30 (W1) · ← no roba la tecla a <video>/<audio> amb controls ni a una barra role=toolbar', () => {
+    render(<EscenariMitjansIGinys />);
+    const c1 = screen.getByRole('button', { name: 'Conversa 1' });
+    const video = screen.getByLabelText('Vídeo adjunt');
+    const audio = screen.getByLabelText('Àudio');
+    const emoji = screen.getByRole('button', { name: '👍' });
+
+    for (const el of [video, audio, emoji]) {
+      el.focus();
+      expect(document.activeElement).toBe(el);
+      for (const key of ['ArrowLeft', 'ArrowRight']) {
+        const noPrevent = fireEvent.keyDown(el, { key });
+        expect(noPrevent, `${el.getAttribute('aria-label') || el.textContent} · ${key}`).toBe(true);
+        expect(document.activeElement, `${el.getAttribute('aria-label') || el.textContent} · ${key}`).toBe(el);
+      }
+    }
+
+    // Control: des d'un botó normal del detall, ← continua portant a la Conversa 1.
+    const respon = screen.getByRole('button', { name: 'Respon' });
+    respon.focus();
+    expect(fireEvent.keyDown(respon, { key: 'ArrowLeft' })).toBe(false);
+    expect(document.activeElement).toBe(c1);
   });
 });

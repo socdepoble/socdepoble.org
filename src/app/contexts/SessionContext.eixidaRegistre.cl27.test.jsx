@@ -15,8 +15,9 @@ import { CLAU_PERSISTENT, configuraBackendSessio, desaSessio, esborraSessio, rec
   triaRefresc, usuariDeSessio } from '../../data/identitat.js';
 import { backendScope } from '../../config/backendConfig.js';
 import { getVal, setVal } from '../../config/storage.js';
+import { expulsaPerLEixidaDeVeres } from '../../data/expulsioAmfitrio.js';
 
-const m = vi.hoisted(() => ({ policy: null, gate: null, estat: null, logout: vi.fn(), oblit: vi.fn() }));
+const m = vi.hoisted(() => ({ policy: null, gate: null, estat: null, logout: vi.fn(), oblit: vi.fn(), eix: vi.fn() }));
 vi.mock('../../config/runtimePolicy.js', async (importOriginal) => ({
   ...(await importOriginal()), getRuntimePolicy: () => m.policy
 }));
@@ -40,10 +41,11 @@ vi.mock('../../data/backendPort.js', () => ({
 vi.mock('../../data/sessionService.js', () => ({ getSessionState: () => m.estat,
   subscribeSession: () => () => {}, setSessionConfig: () => () => {}, renovaAra: vi.fn() }));
 /* eixDeLaSessio: l'intent final (la porta, fins a LIMIT_EIXIDA_MS en la real) i,
-   després, `tanca` i l'oblit de DESPRES_DE_TANCAR (m.oblit) si `tanca` no llança. */
+   després, `tanca` i l'oblit de DESPRES_DE_TANCAR (m.oblit) si `tanca` no llança.
+   m.eix apunta l'usuariId que rep: amb null, la real no oblida res de ningú. */
 vi.mock('../../data/autodesament/sessio.js', () => ({ reprenSessio: vi.fn(), preparaEixida: vi.fn(),
   oblidaSessio: vi.fn(async () => true),
-  eixDeLaSessio: async ({ tanca }) => { await m.gate.promise; const r = await tanca(); m.oblit(); return r; } }));
+  eixDeLaSessio: async ({ tanca, usuariId }) => { m.eix(usuariId); await m.gate.promise; const r = await tanca(); m.oblit(); return r; } }));
 vi.mock('../../sections/notes/GlobalSaveManager.js', () => ({
   enviaNotesDeLUsuari: async () => undefined, oblidaNotesDeLUsuari: vi.fn(async () => undefined), pendentsNotesDe: async () => []
 }));
@@ -75,7 +77,7 @@ beforeEach(() => {
   m.policy = { auth: { issuer: EMISSOR, audiences: ['authenticated'], persistencia: 'local' } };
   configuraBackendSessio(CONFIG);
   m.gate = ajornada();
-  m.oblit.mockReset();
+  m.oblit.mockReset(); m.eix.mockReset();
   m.logout.mockReset().mockImplementation((_config, opcions) => logoutReal(CONFIG, opcions));
   /* La xarxa és caiguda: cap petició no arriba. */
   vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
@@ -148,4 +150,76 @@ test('guarda: amb la pestanya plena, una baixa que falla no toca el registre de 
   expect(m.oblit).not.toHaveBeenCalled();
   expect(usuariDeSessio()?.id).toBe(A);
   expect(registre()).toMatchObject({ rt: 'r1', sub: A });
+});
+
+/* v1.2.29 · Gauntlet r30 (S2) · L'amfitrió (host.js expulsaSessio: l'API de
+   window.SocDePoble o el pont d'iframe) expulsa una pestanya que D1 ja havia
+   buidat: l'estat publicat és 'fora' i usuariId val null. Abans, el `tanca`
+   comparava el sub del registre amb null, no l'esborrava i l'expulsió es
+   donava per bona; 'online' o tornar a la pestanya restauraven A. Ara el
+   registre cau NOMÉS en el camí de l'amfitrió, sense oblidar cap esborrany
+   (usuariId continua null cap a eixDeLaSessio: això és S1, del Mestre).
+   «Tancar sessió» de la interfície i eixAmb conserven el contracte cl27. */
+const FORA = Object.freeze({ usuari: null, estat: 'fora', rol: null, generacio: 2 });
+
+test('S2 · amb proveïdor: l’amfitrió expulsa una pestanya buidada per D1 i sense usuari a la vista; el registre cau i no torna sol', async () => {
+  await tancaPestanya();
+  m.estat = FORA;
+  expect(registre()).toMatchObject({ rt: 'r1', sub: A });
+  expect(sessioRecuperable()).toBe(true);
+  render(<SessionProvider config={CONFIG}><Sonda /></SessionProvider>);
+  const feina = expulsaPerLEixidaDeVeres();
+  m.gate.resolve();
+  expect(await feina).toBe(true);
+  expect(m.eix).toHaveBeenCalledWith(null);           // cap esborrany de ningú s'oblida per això
+  expect(m.logout).toHaveBeenCalledWith(CONFIG, undefined);
+  expect(registre(), 'el registre de qui l’amfitrió ha expulsat no es pot quedar').toBeNull();
+  expect(triaRefresc(), 'no hi ha d’haver res per a restaurar').toBeNull();
+  expect(sessioRecuperable()).toBe(false);
+});
+
+test('S2 · sense proveïdor muntat (la reserva del mòdul): el mateix', async () => {
+  await tancaPestanya();
+  m.estat = FORA;
+  const feina = expulsaPerLEixidaDeVeres();
+  m.gate.resolve();
+  expect(await feina).toBe(true);
+  expect(m.eix).toHaveBeenCalledWith(null);
+  expect(registre(), 'el registre de qui l’amfitrió ha expulsat no es pot quedar').toBeNull();
+  expect(triaRefresc()).toBeNull();
+  expect(sessioRecuperable()).toBe(false);
+});
+
+test('control S2 · «Tancar sessió» de la interfície sense usuari a la vista no toca el registre d’un altre compte', async () => {
+  await tancaPestanya();
+  setVal(CLAU_PERSISTENT, { v: 1, rt: 'rB', sub: B, t: Date.now(), backend: backendScope(CONFIG) });
+  m.estat = FORA;
+  render(<SessionProvider config={CONFIG}><Sonda /></SessionProvider>);
+  let feina;
+  await act(async () => { feina = sessio.logout(); });
+  m.gate.resolve(); await feina;
+  expect(registre()).toMatchObject({ rt: 'rB', sub: B });
+});
+
+test('control S2 · expulsió de l’amfitrió amb la pestanya plena (qui és dins ix com sempre)', async () => {
+  render(<SessionProvider config={CONFIG}><Sonda /></SessionProvider>);
+  const feina = expulsaPerLEixidaDeVeres();
+  m.gate.resolve();
+  expect(await feina).toBe(true);
+  expect(m.eix).toHaveBeenCalledWith(A);
+  expect(m.oblit).toHaveBeenCalledOnce();
+  expect(registre()).toBeNull();
+  expect(usuariDeSessio()).toBeNull();
+});
+
+test('control S2 · l’amfitrió expulsa amb A encara a la vista i la pestanya buidada: el registre d’un altre compte B es queda', async () => {
+  render(<SessionProvider config={CONFIG}><Sonda /></SessionProvider>);
+  await tancaPestanya();
+  setVal(CLAU_PERSISTENT, { v: 1, rt: 'rB', sub: B, t: Date.now(), backend: backendScope(CONFIG) });
+  const feina = expulsaPerLEixidaDeVeres();
+  m.gate.resolve();
+  expect(await feina).toBe(true);
+  expect(m.eix).toHaveBeenCalledWith(A);
+  /* Fixa la meitat «usuariId == null» de la guarda: amb A a la vista, només cau el registre d’A. */
+  expect(registre()).toMatchObject({ rt: 'rB', sub: B });
 });

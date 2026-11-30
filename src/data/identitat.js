@@ -493,11 +493,6 @@ export function oblidaConvidat() {
   delVal(CLAU_CONVIDAT);
 }
 
-export async function reclamaContingutDelConvidat() {
-  // Mode Online-First: la persistència recau completament en el backend.
-  return { migrat: 0 };
-}
-
 /** Marge abans de la caducitat real. 60 s cobrix la deriva de rellotge del client. */
 export const MARGE_RENOVACIO_MS = 60_000;
 

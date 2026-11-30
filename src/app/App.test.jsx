@@ -1896,3 +1896,80 @@ test('AppShell · sense ResizeObserver mesura i respon a resize, i retira l’es
   }, { routerType: 'browser' }, {}, null);
   expect(remove).toHaveBeenCalledWith('resize', expect.any(Function));
 });
+
+/* v1.2.29 · Gauntlet r30 (R6) · Codi mort fora: ningú no emet
+   sdp:submission-rejected ni sdp:chat-rejected (ni el plugin WP, ni el natiu,
+   ni el bot), i reclamaContingutDelConvidat tornava sempre { migrat: 0 }.
+   Els escoltadors llegien e.detail.error sense protegir-lo. Ara la closca no
+   els escolta: un esdeveniment solt no llança ni pinta cap toast. Les claus
+   dels diccionaris es queden. */
+test('R6 · sdp:submission-rejected i sdp:chat-rejected no llancen ni pinten cap toast', async () => {
+  const errors = [];
+  const recull = (event) => { errors.push(event.error ?? event.message); event.preventDefault(); };
+  window.addEventListener('error', recull);
+  try {
+    await muntaSenseSessio('/legal', async () => {
+      await screen.findByRole('main');
+      await act(async () => {
+        window.dispatchEvent(new CustomEvent('sdp:submission-rejected'));
+        window.dispatchEvent(new CustomEvent('sdp:chat-rejected'));
+        window.dispatchEvent(new CustomEvent('sdp:submission-rejected', { detail: { error: 'x' } }));
+        window.dispatchEvent(new CustomEvent('sdp:chat-rejected', { detail: { error: 'x' } }));
+        await new Promise((resol) => setTimeout(resol, 0));
+      });
+      expect(errors).toEqual([]);
+      expect(screen.queryByText(/S'ha rebutjat l'acció/)).toBeNull();
+      expect(screen.queryByText(/El missatge no s'ha pogut enviar/)).toBeNull();
+    });
+  } finally {
+    window.removeEventListener('error', recull);
+  }
+});
+
+test('R6 · App.jsx ja no porta el taló reclamaContingutDelConvidat ni els escoltadors de rebuig', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { resolve } = await import('node:path');
+  const codi = readFileSync(resolve(process.cwd(), 'src/app/App.jsx'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  expect(codi).not.toContain('reclamaContingutDelConvidat');
+  expect(codi).not.toContain('sdp:submission-rejected');
+  expect(codi).not.toContain('sdp:chat-rejected');
+});
+
+/* v1.2.29 · Gauntlet r30 (R8) · El calaix mòbil no sobrevix al canvi de punt
+   de tall: obert en compacte, passar a ample i tornar a compacte el deixa
+   tancat. Abans el Dialeg es desmuntava amb l'estat encara obert i, en tornar,
+   reapareixia obert sense cap gest. */
+test('R8 · el calaix mòbil obert es tanca en passar a ample i no reapareix en tornar a compacte', async () => {
+  vi.stubGlobal('innerWidth', 1440);
+  let ample = 700;
+  let notifica;
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+    return { width: this.classList.contains('sdp-root') ? ample : 1440, height: 480, top: 0, left: 0, bottom: 480, right: ample };
+  });
+  class Observer {
+    constructor(callback) { notifica = callback; }
+    observe() {}
+    disconnect() {}
+  }
+  await muntaSenseSessio('/mur', async () => {
+    await screen.findByRole('main');
+    const root = document.querySelector('.sdp-root');
+    expect(root.classList.contains('is-compact')).toBe(true);
+    const calaix = () => document.querySelector('dialog.sdp-dialeg-sidebar');
+    fireEvent.click(within(document.querySelector('header.bar-black')).getByRole('button', { name: 'Obrir menú' }));
+    await waitFor(() => expect(calaix().open).toBe(true));
+
+    ample = 1200;
+    act(() => notifica());
+    expect(root.classList.contains('is-compact')).toBe(false);
+    expect(calaix()).toBeNull();
+
+    ample = 700;
+    act(() => notifica());
+    expect(root.classList.contains('is-compact')).toBe(true);
+    await act(async () => { await new Promise((resol) => setTimeout(resol, 0)); });
+    expect(calaix()).not.toBeNull();
+    expect(calaix().open).toBe(false);
+    expect(within(document.querySelector('header.bar-black')).getByRole('button', { name: 'Obrir menú' }).getAttribute('aria-expanded')).not.toBe('true');
+  }, { routerType: 'browser' }, {}, Observer);
+});

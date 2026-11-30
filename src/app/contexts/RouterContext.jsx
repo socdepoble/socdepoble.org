@@ -245,8 +245,12 @@ export function Link({ to, children, className, onClick, transicio = false, ...p
         return; // Deixem que el navegador gestione links externs
       }
 
-      if (router) e.preventDefault();
+      /* v1.2.29 · Gauntlet r30 (R1) · L'onClick va primer: si ja ha navegat
+         ell (o ho vol aturar) i fa preventDefault, el Link no hi torna. Abans
+         eren dues entrades d'historial amb la mateixa URL. Com React Router. */
       if (onClick) onClick(e);
+      if (e.defaultPrevented) return;
+      if (router) e.preventDefault();
       if (transicio === true) router?.navigate(to, { transicio: true });
       else router?.navigate(to);
     }

@@ -1794,6 +1794,7 @@ export function XatProvider({ children, config }) {
   }, [filActiu, carregaMissatges, tokenEstat, token, joId, captura, vigent]);
 
   /* ── Sondeig de fils i del fil obert, amb el canal de temps real com a avís ── */
+  const filActiuVisitant = esVisitant(visitants, filActiu);
   useEffect(() => {
     const op = captura();
     if (!joId || tokenEstat !== token || !vigent(op)) return undefined;
@@ -1825,7 +1826,11 @@ export function XatProvider({ children, config }) {
 
     const connectaRealtime = () => {
       desconnecta();
-      if (!viu || !vigent(op) || !filActiu || amagat()) return;
+      /* v1.2.29 · Gauntlet r30 (X2) · Un visitant no demana el canal privat: la
+         RLS (xat_avisos_lectura, private.es_participant) el rebutja i el SDK
+         reintentaria el join sense fi. Quan hi escriu i passa a participant,
+         `filActiuVisitant` torna a córrer este efecte i el canal s'obri. */
+      if (!viu || !vigent(op) || !filActiu || amagat() || esVisitant(visitantsRef.current, filActiu)) return;
       const versio = versioSub;
       /* CUR-03 · El callback pot arribar abans de resoldre l'obertura:
          l'últim estat del canal mana sobre el resultat inicial. */
@@ -1946,7 +1951,7 @@ export function XatProvider({ children, config }) {
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', alCanviarVisibilitat);
       if (typeof window !== 'undefined') window.removeEventListener('online', alTornarXarxa);
     };
-  }, [joId, filActiu, carregaFils, carregaMissatges, tokenEstat, token, config, captura, vigent]);
+  }, [joId, filActiu, filActiuVisitant, carregaFils, carregaMissatges, tokenEstat, token, config, captura, vigent]);
 
   /* Onada v1.2.25 (XAT-B01) · Un missatge cancel·lat que potser ja és al
      servidor: des d'ara no es pinta amb el text (esborratsPerATothom) i,

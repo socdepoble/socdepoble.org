@@ -180,7 +180,9 @@ export function gestionaNavegacioTeclatColumnes(event, arrel) {
 
   const origen = origenRealDeTecla(event);
   if (!origen || !arrel.contains(origen)) return false;
-  if (origen.closest('[data-graella-teclat], [role="tablist"], [role="radiogroup"], [role="separator"], .sdp-gestor-llista, .sdp-workspace-groups, .sdp-workspace-rail')) {
+  /* v1.2.29 · Gauntlet r30 (W1) · Tampoc dins de mitjans natius (<video>/<audio>
+     amb controls: les fletxes mouen el temps) ni de ginys compostos ARIA. */
+  if (origen.closest('[data-graella-teclat], [role="tablist"], [role="radiogroup"], [role="separator"], video, audio, [role="toolbar"], [role="menubar"], [role="grid"], [role="treegrid"], [role="tree"], [role="application"], .sdp-gestor-llista, .sdp-workspace-groups, .sdp-workspace-rail')) {
     return false;
   }
   if (origen.closest(SELECTOR_PEU_COLUMNA)) return false;

@@ -138,3 +138,45 @@ describe('UIProvider · el tema entre instàncies (Auditoria 261007 (B))', () =>
     expect(retirats).toHaveBeenCalledWith(ESDEVENIMENT_TEMA, oient);
   });
 });
+
+/* v1.2.29 · Gauntlet r30 (R4) · «Igual que el sistema» amb el sistema fosc:
+   el que diu el sistema es llig en el primer pintat, no en un efecte (com el
+   contrast). Abans el primer pintat era 'light' i l'efecte el passava a
+   'dark'. L'estat final és el mateix. */
+describe('UIProvider · el tema del sistema en el primer pintat (Gauntlet r30 (R4))', () => {
+  const vistos = [];
+  function SondaDePintats() {
+    vistos.push(useUIState().themeMode);
+    return null;
+  }
+  const sistemaFosc = () => vi.stubGlobal('matchMedia', vi.fn((query) => ({
+    matches: query === '(prefers-color-scheme: dark)', media: query, onchange: null,
+    addListener: vi.fn(), removeListener: vi.fn(),
+    addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn()
+  })));
+  beforeEach(() => { vistos.length = 0; });
+
+  test('amb el sistema fosc, el primer pintat ja és fosc i l’últim també', () => {
+    sistemaFosc();
+    setVal(THEME_KEY, 'system');
+    render(<UIProvider externalConfig={{}}><SondaDePintats /></UIProvider>);
+    expect(vistos[0]).toBe('dark');
+    expect(vistos.at(-1)).toBe('dark');
+  });
+
+  test('amb el sistema clar, el primer pintat continua sent clar', () => {
+    setVal(THEME_KEY, 'system');
+    render(<UIProvider externalConfig={{}}><SondaDePintats /></UIProvider>);
+    expect(vistos[0]).toBe('light');
+    expect(vistos.at(-1)).toBe('light');
+  });
+
+  test('una preferència desada guanya al sistema des del primer pintat', () => {
+    sistemaFosc();
+    setVal(THEME_KEY, 'light');
+    render(<UIProvider externalConfig={{}}><SondaDePintats /></UIProvider>);
+    expect(vistos[0]).toBe('light');
+    expect(vistos.at(-1)).toBe('light');
+  });
+});

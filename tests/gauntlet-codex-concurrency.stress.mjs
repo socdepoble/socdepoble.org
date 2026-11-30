@@ -27,6 +27,7 @@ vi.mock('../src/data/identitat.js', () => ({
   usuariDeSessio: () => mock.user,
   getDefaultUserId: () => mock.user.id,
   idConvidat: () => 'convidat-seed',
+  capturaSessio: () => () => {},
 }));
 vi.mock('../src/data/appSeed.js', () => ({
   getDefaultUserId: () => mock.user.id, NOTE_FOLDERS_SEED: [], APP_SEED: { notes: [] },

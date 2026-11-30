@@ -767,6 +767,9 @@ class SocDePobleElement extends BaseElement {
   /** Propietat JS: permet passar objectes rics (Sollutia, React host, Vue…). */
   set config(valor) {
     this._configProp = valor && typeof valor === 'object' ? valor : {};
+    /* v1.2.29 · Gauntlet r30 (W5) · Com attributeChangedCallback: desconnectat no carrega fonts que
+       ningú no tornaria; connectedCallback ja recalcula la config. */
+    if (!this.isConnected) return;
     this._recalcularConfig();
     this._render();
   }

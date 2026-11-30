@@ -357,8 +357,9 @@ const oblidaLocalDeQuiIx = async ({ config, usuariId, opcionsXat }) => {
    `tanca` (p. ex. una renovació fallida per xarxa o 5xx, que per D1 conserva
    el registre) no diu a `tanca` qui ix: el registre persistent de qui ix cau
    ací, abans, o 'online' tornaria a obrir el seu compte. El d'un altre compte
-   es queda. `==`: el sub i l'id són text, i null no casa amb cap sub vàlid. */
-function eixidaDeVeres({ config, usuariId, tanca, opcionsXat }) {
+   es queda, llevat de l'expulsió de l'amfitrió sense ningú a la vista (S2).
+   `==`: el sub i l'id són text, i null no casa amb cap sub vàlid. */
+function eixidaDeVeres({ config, usuariId, tanca, opcionsXat, deLAmfitrio = false }) {
   const current = capturaSessio();
   let tancada = false;
   const tancaIAnota = async () => {
@@ -373,7 +374,10 @@ function eixidaDeVeres({ config, usuariId, tanca, opcionsXat }) {
         throw error;
       }
     }
-    if (actorDeLaPestanya() == null && getVal(CLAU_PERSISTENT)?.sub == usuariId) delVal(CLAU_PERSISTENT);
+    /* v1.2.29 · Gauntlet r30 (S2) · L'amfitrió expulsa una pestanya que D1 ja havia buidat i no
+       es veu ningú dins: el registre cau sencer, també el d'un altre compte (un compte per
+       navegador, QA-A01a), sense oblidar cap esborrany (usuariId continua null). */
+    if (actorDeLaPestanya() == null && ((deLAmfitrio && usuariId == null) || getVal(CLAU_PERSISTENT)?.sub == usuariId)) delVal(CLAU_PERSISTENT);
     const resultat = await tanca();
     tancada = true;
     return resultat;
@@ -400,7 +404,7 @@ const usuariDeLaSessioDesada = () => {
   try { return getSessionState()?.usuari?.id ?? null; } catch { return null; }
 };
 registraEixidaDeVeres(() => eixidaDeVeres({
-  config: EMPTY_CONFIG, usuariId: usuariDeLaSessioDesada(), tanca: () => logout(EMPTY_CONFIG)
+  config: EMPTY_CONFIG, usuariId: usuariDeLaSessioDesada(), tanca: () => logout(EMPTY_CONFIG), deLAmfitrio: true
 }));
 
 /** 'comprovant' → encara no se sap. 'dins' / 'fora' → resolt. */
@@ -510,8 +514,14 @@ export function SessionProvider({ children, config = EMPTY_CONFIG }) {
      (host.js expulsaSessio) passa per esta mateixa eixida de veres, amb la
      config d'este proveïdor: abans cridava el logout de l'adaptador
      directament i les carpetes locals, els esborranys de Notes i el xat xifrat
-     es quedaven en un ordinador compartit. */
-  useEffect(() => registraEixidaDeVeres(() => tancaSessio()), [tancaSessio]);
+     es quedaven en un ordinador compartit.
+     v1.2.29 · Gauntlet r30 (S2) · La mateixa crida que tancaSessio() (logout amb opcions
+     undefined), marcada com de l'amfitrió: «Tancar sessió» i eixAmb no canvien (cl27). */
+  const expulsaDeLAmfitrio = useCallback(
+    () => eixidaDeVeres({ config, usuariId, tanca: () => logout(config, undefined), deLAmfitrio: true }),
+    [config, usuariId]
+  );
+  useEffect(() => registraEixidaDeVeres(expulsaDeLAmfitrio), [expulsaDeLAmfitrio]);
 
   /* T47 (correcció de la revisió C01, 260928) · Abans de «Confirmar eixida» o
      «Eixir del poble»: l'intent final i el que el servidor encara NO té. No

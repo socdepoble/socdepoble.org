@@ -21,7 +21,7 @@ import PedraSecaEmbed, { activeElements, defineCustomElement } from '../PedraSec
 import { UIProvider, useUIActions, useUIState } from './contexts/UIContext.jsx';
 import { CONTRACTE_NUCLI } from '../data/contracte.js';
 import { getBackendImplementation, setBackendImplementation } from '../data/backendPort.js';
-import { CONSULTA_CONTRAST_SISTEMA, CONTRAST_KEY, ESDEVENIMENT_CONTRAST, SENIOR_KEY, reiniciaMemoriaSenior } from '../config/theme.js';
+import { CONSULTA_CONTRAST_SISTEMA, CONTRAST_KEY, ESDEVENIMENT_CONTRAST, SENIOR_KEY, THEME_KEY, reiniciaMemoriaSenior } from '../config/theme.js';
 import { delVal, getVal, setVal } from '../config/storage.js';
 import { carregaDiccionari, createTranslator } from '../config/i18n.js';
 
@@ -275,6 +275,44 @@ describe('document alié: data-theme i lang de l’amfitrió', () => {
     expect(html.getAttribute('data-theme')).toBe('dark');
     a.unmount();
     expect(html.getAttribute('data-theme')).toBe('HOST-TEMA');
+  });
+
+  /* v1.2.29 · Gauntlet r30 (R4) · «Igual que el sistema» amb el sistema fosc:
+     el data-theme no passa mai pel clar (abans: clar i, en l'efecte següent,
+     fosc). I l'escriptura del tema es fa abans de pintar, com el contrast. */
+  test('data-theme: amb «Igual que el sistema» i el sistema fosc, l’<html> no passa mai pel clar', async () => {
+    vi.stubGlobal('matchMedia', vi.fn((consulta) => ({
+      matches: consulta === '(prefers-color-scheme: dark)', media: consulta, onchange: null,
+      addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {},
+      dispatchEvent: () => true
+    })));
+    const temaDesat = getVal(THEME_KEY);
+    setVal(THEME_KEY, 'system');
+    html.removeAttribute('data-theme');
+    const anteriors = [];
+    const observador = new MutationObserver((registres) => { for (const r of registres) anteriors.push(r.oldValue); });
+    observador.observe(html, { attributes: true, attributeFilter: ['data-theme'], attributeOldValue: true });
+    try {
+      render(<PedraSecaEmbed config={{ routerType: 'memory', manageDocumentHead: false }} />);
+      await screen.findByRole('main');
+      for (const r of observador.takeRecords()) anteriors.push(r.oldValue);
+      expect(html.getAttribute('data-theme')).toBe('dark');
+      expect(anteriors).not.toContain('light');
+    } finally {
+      observador.disconnect();
+      if (temaDesat == null) delVal(THEME_KEY);
+      else setVal(THEME_KEY, temaDesat);
+    }
+  });
+
+  test('data-theme: App.jsx el reclama dins d’un useLayoutEffect (el primer fotograma ja porta el tema)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const codi = readFileSync(resolve(process.cwd(), 'src/app/App.jsx'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const lloc = codi.indexOf("'data-theme'");
+    expect(lloc).toBeGreaterThan(-1);
+    const abans = codi.slice(0, lloc);
+    expect(abans.lastIndexOf('useLayoutEffect(')).toBeGreaterThan(abans.lastIndexOf('useEffect('));
   });
 
   test('lang: l’<html> d’un WordPress en-US no passa a «ca» ni en muntar ni en desmuntar; l’arrel del mòdul el porta', async () => {

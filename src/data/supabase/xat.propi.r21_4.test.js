@@ -4,7 +4,7 @@ import { createLocalXatAdapter, reiniciaLocalXat } from '../localXat.js';
 
 const fixture = vi.hoisted(() => ({ user: { id: '11111111-1111-4111-8111-111111111111', user_metadata: { full_name: 'Persona de prova' } }, client: null }));
 vi.mock('./config.js', () => ({ getClient: async () => fixture.client }));
-vi.mock('../identitat.js', () => ({ versioSessio: 0, usuariDeSessio: () => fixture.user, getDefaultUserId: () => 'guest-fixture' }));
+vi.mock('../identitat.js', () => ({ versioSessio: 0, usuariDeSessio: () => fixture.user, getDefaultUserId: () => 'guest-fixture', capturaSessio: () => () => {} }));
 vi.mock('./runtime.js', () => ({ getResolvedConfig: config => ({ ...config, runtimeDataMode: config.dataMode || 'remote' }), generateUUID: () => '22222222-2222-4222-8222-222222222222' }));
 const USER = '11111111-1111-4111-8111-111111111111';
 const OTHER = '33333333-3333-4333-8333-333333333333';

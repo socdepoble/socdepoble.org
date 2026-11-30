@@ -1177,6 +1177,10 @@ describe('xat de pàgina i comunitats (T63.2, T67)', () => {
     act(() => value.obriFil('g-1'));
     await waitFor(() => expect(value.getThreadMessages('g-1')[0]?.text).toBe('comentari'));
     expect(mock.loadMissatges).toHaveBeenCalledWith('g-1', expect.objectContaining({ visitant: true }));
+    /* v1.2.29 · Gauntlet r30 (X2) · Un visitant no demana el canal privat del
+       fil: la RLS (xat_avisos_lectura) el rebutjaria i el SDK reintentaria sense fi. */
+    const altesDeG1 = () => mock.subscribeToXat.mock.calls.filter(([filId]) => filId === 'g-1');
+    expect(altesDeG1()).toHaveLength(0);
     vi.useFakeTimers();
     act(() => value.marcaVist('g-1', 3));
     await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
@@ -1188,6 +1192,8 @@ describe('xat de pàgina i comunitats (T63.2, T67)', () => {
     await act(async () => { await value.sendChatMessage({ id: 'g-1' }, 'Hola'); });
     expect(mock.enviaMissatge).toHaveBeenLastCalledWith('g-1', expect.objectContaining({ text: 'Hola' }), expect.objectContaining({ visitant: true }));
     await waitFor(() => expect(value.chatThreads.find(f => f.id === 'g-1').participant).toBe(true));
+    /* X2 · El primer missatge el fa participant: el canal s'obri de seguida. */
+    await waitFor(() => expect(altesDeG1().length).toBeGreaterThan(0));
     mock.enviaMissatge.mockImplementationOnce(async (_, cos) => message(cos.text, cos.id, { filId: 'g-1', seq: 5 }));
     await act(async () => { await value.sendChatMessage({ id: 'g-1' }, 'Segon'); });
     expect(mock.enviaMissatge.mock.calls.at(-1)[2]).not.toHaveProperty('visitant');

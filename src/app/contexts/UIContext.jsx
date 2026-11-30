@@ -30,6 +30,19 @@ function avisaDelTema(preferencia) {
   window.dispatchEvent(new CustomEvent(ESDEVENIMENT_TEMA, { detail: { theme: preferencia } }));
 }
 
+/* v1.2.29 · Gauntlet r30 (R4) · Cert si el sistema demana el tema fosc ara
+   mateix. Es llig en el primer pintat (com sistemaDemanaContrast, theme.js):
+   amb «Igual que el sistema» i el sistema fosc, el primer fotograma ja és fosc.
+   Sense matchMedia (jsdom nu) o si llança, fals: el clar de sempre. */
+function sistemaDemanaFosc() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  try {
+    return window.matchMedia('(prefers-color-scheme: dark)')?.matches === true;
+  } catch {
+    return false;
+  }
+}
+
 /* Fase D (261020, tasca 4.1) · L1 · Demana un diccionari; si no arriba, en
    queda rastre local (autocuracio, tipus 'tros', com els trossos de ruta de
    RouteErrorBoundary). */
@@ -92,7 +105,7 @@ export function UIProvider({ children, externalConfig = {} }) {
 
   // === THEME ===
   const [themePreference, setThemePreference] = useState(() => readThemePreference(externalConfig?.themeMode));
-  const [systemDark, setSystemDark] = useState(false);
+  const [systemDark, setSystemDark] = useState(sistemaDemanaFosc);
   
   // === GLOBAL STATUS ===
   const [globalStatus, setGlobalStatus] = useState('loading');

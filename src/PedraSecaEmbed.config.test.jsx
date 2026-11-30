@@ -449,6 +449,36 @@ describe('fonts: l’origen del paquet és de confiança', () => {
   });
 });
 
+/* v1.2.29 · Gauntlet r30 (W5) · La propietat `config` d'un element desconnectat no carrega fonts: el
+   comptador és de mòdul i ningú no les tornaria. connectedCallback ja recalcula la config en connectar.
+   Un href únic per prova, perquè fontRefCount sobreviu entre proves. */
+describe('fonts: la propietat config d’un element desconnectat no en deixa cap al head (W5)', () => {
+  const linksDe = (href) => {
+    const clau = encodeURIComponent(href);
+    return document.head.querySelectorAll(`link[data-sdp-fonts="${clau}"], link[data-sdp-fonts-preload="${clau}"]`).length;
+  };
+
+  test('assignada abans de connectar: cap link fins a connectar, i cap després de llevar-lo', async () => {
+    const href = 'https://fonts.googleapis.com/css2?family=W5+Prova';
+    const element = document.createElement('soc-de-poble');
+    element.config = { fontsHref: href };
+    expect(linksDe(href)).toBe(0);
+    await act(async () => { document.body.appendChild(element); });
+    expect(linksDe(href)).toBe(2);
+    expect(element.config.fontsHref).toBe(href);
+    await act(async () => { element.remove(); });
+    expect(linksDe(href)).toBe(0);
+  });
+
+  test('assignada després de desmuntar: cap link sense cap instància viva', async () => {
+    const href = 'https://fonts.googleapis.com/css2?family=W5+Despres';
+    const element = await munta();
+    await act(async () => { element.remove(); });
+    element.config = { fontsHref: href };
+    expect(linksDe(href)).toBe(0);
+  });
+});
+
 /* ── Base de recursos de l'element ───────────────────────────────────── */
 
 describe('base de recursos de l’element', () => {

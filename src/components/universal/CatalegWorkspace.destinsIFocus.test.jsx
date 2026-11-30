@@ -4,9 +4,10 @@
    naix amb el Mur triat. USA-05: la vista persistix per superfície. USA-01,
    USA-03: la fitxa es porta a la vista i el focus va al títol (gest o enllaç
    profund), es queda a la llista amb les fletxes i hi torna en tancar. */
+import { StrictMode } from 'react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { MemoryRouter, useLocation } from '../../app/contexts/RouterContext';
+import { MemoryRouter, useLocation, useNavigate } from '../../app/contexts/RouterContext';
 import { SessionContext } from '../../app/contexts/objectesDeContext.js';
 import { delVal } from '../../config/storage.js';
 import { CLAU_VISTA_CATALEG } from './workspace/vistaCataleg.js';
@@ -229,4 +230,59 @@ test('C6-04 · amb una fitxa activa i el panell obert, tornar a clicar la mateix
   expect(titolDeLaFitxa(container).textContent).toBe('Timonet');
   expect(overlay(container, 'planta-2').getAttribute('aria-current')).toBe('true');
   expect(document.activeElement).toBe(titolDeLaFitxa(container));
+});
+
+/* v1.2.29 · Gauntlet r30 (W4) · onTriaItem i onClose naveguen fora de l'updater de setSelection. Amb la portada
+   oberta, setPortadaOberta(false) fa que React avalue l'updater durant el render: navegar-hi donava l'avís
+   «Cannot update a component … while rendering» i, en StrictMode (App.jsx), una entrada d'historial duplicada. */
+const RUTA_W4 = '/page/herbari';
+function SondaW4() {
+  const navigate = useNavigate();
+  return <>
+    <button type="button" onClick={() => navigate(-1)}>Arrere-prova</button>
+    <button type="button" onClick={() => navigate(`${RUTA_W4}/planta-2`)}>Ves a Timonet</button>
+  </>;
+}
+function CatalegAmbRutaW4() {
+  const { pathname } = useLocation();
+  const itemSlug = pathname.startsWith(`${RUTA_W4}/`) ? decodeURIComponent(pathname.slice(RUTA_W4.length + 1)) : null;
+  return <CatalegWorkspace id="prova-w4" ruta={RUTA_W4} model={model} itemSlug={itemSlug} sincronitzaRuta
+    renderDetail={({ onClose, onTriaItem }) => <section className="sdp-cataleg-workspace__fitxa">
+      <button type="button" onClick={() => onTriaItem('planta-3')}>Germana Sàlvia</button>
+      <button type="button" onClick={onClose}>Tancar</button></section>}
+    avisLlista={({ onObrePortada }) => <button type="button" onClick={() => onObrePortada('a')}>Obri la portada</button>} />;
+}
+function muntaW4() {
+  render(<StrictMode><MemoryRouter rutaInicial={RUTA_W4}><CatalegAmbRutaW4 /><SondaW4 /><Path /></MemoryRouter></StrictMode>);
+  return vi.spyOn(console, 'error').mockImplementation(() => {});
+}
+const avisosDeRender = errors => errors.mock.calls.filter(c => String(c[0]).includes('Cannot update a component'));
+
+test('v1.2.29 · Gauntlet r30 (W4) · amb la portada oberta, onTriaItem navega una sola vegada i fora del render', async () => {
+  const errors = muntaW4();
+  fireEvent.click(screen.getByRole('button', { name: 'Obri la portada' }));
+  await marcs();
+  errors.mockClear();
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Germana Sàlvia' })); });
+  await marcs();
+  expect(avisosDeRender(errors)).toEqual([]);
+  expect(screen.getByTestId('path').textContent).toBe(`${RUTA_W4}/planta-3`);
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Arrere-prova' })); });
+  expect(screen.getByTestId('path').textContent).toBe(RUTA_W4);
+});
+
+test('v1.2.29 · Gauntlet r30 (W4) · amb la portada oberta i una fitxa per la URL, onClose navega una sola vegada i fora del render', async () => {
+  const errors = muntaW4();
+  fireEvent.click(screen.getByRole('button', { name: 'Obri la portada' }));
+  await marcs();
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Ves a Timonet' })); });
+  await marcs();
+  expect(screen.getByTestId('path').textContent).toBe(`${RUTA_W4}/planta-2`);
+  errors.mockClear();
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Tancar' })); });
+  await marcs();
+  expect(avisosDeRender(errors)).toEqual([]);
+  expect(screen.getByTestId('path').textContent).toBe(RUTA_W4);
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Arrere-prova' })); });
+  expect(screen.getByTestId('path').textContent).toBe(`${RUTA_W4}/planta-2`);
 });

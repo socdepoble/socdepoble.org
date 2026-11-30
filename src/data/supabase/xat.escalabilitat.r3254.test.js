@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 const mock = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('./config.js', () => ({ getClient: async () => ({ rpc: mock.rpc }) }));
-vi.mock('../identitat.js', () => ({ versioSessio: 0, usuariDeSessio: () => ({ id: 'A' }), jwtPerBackend: () => null, getDefaultUserId: () => 'A' }));
+vi.mock('../identitat.js', () => ({ versioSessio: 0, usuariDeSessio: () => ({ id: 'A' }), jwtPerBackend: () => null, getDefaultUserId: () => 'A', capturaSessio: () => () => {} }));
 vi.mock('./runtime.js', () => ({ getResolvedConfig: () => ({ runtimeDataMode: 'remote', tenantId: '00000000-0000-4000-8000-000000000001' }), generateUUID: () => 'uuid' }));
 vi.mock('./utils.js', () => ({ handleError: error => error }));
 import { loadMissatges, loadFils } from './xat.js';

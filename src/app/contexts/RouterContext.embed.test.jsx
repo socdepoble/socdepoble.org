@@ -386,3 +386,69 @@ test('MemoryRouter alSaltar: un salt numèric que algú atén no mou la llista p
   expect(index).toBe(1);
   expect(escriptures()).toBe(0);
 });
+
+/* v1.2.29 · Gauntlet r30 (R1) · Un onClick que ja ha navegat i fa
+   preventDefault (EntitatsDelPoble, ProfileSection via UniversalCard) no
+   pot fer que el Link torne a navegar: eren dues entrades d'historial amb la
+   mateixa URL i calia fer Arrere dues vegades. El Link respecta
+   e.defaultPrevented, com React Router. */
+function TargetaQueNavega({ ambPrevent = true, nomesPrevent = false }) {
+  const navega = useNavigate();
+  return (
+    <Link
+      to="/grup/org-colla"
+      onClick={(e) => {
+        if (nomesPrevent) { e.preventDefault(); return; }
+        if (ambPrevent) { e.preventDefault(); navega('/grup/org-colla'); }
+      }}
+    >Colla</Link>
+  );
+}
+
+test('R1 · BrowserRouter: un onClick que ja navega i fa preventDefault deixa una sola entrada', () => {
+  situa('/pobles/x');
+  render(<BrowserRouter><OnSoc /><TargetaQueNavega /></BrowserRouter>);
+  fireEvent.click(screen.getByRole('link', { name: 'Colla' }));
+  expect(push.mock.calls.map(([, , url]) => url)).toEqual(['/grup/org-colla']);
+  expect(on()).toBe('/grup/org-colla');
+});
+
+test('R1 · BrowserRouter: un onClick sense preventDefault deixa navegar el Link una vegada', () => {
+  situa('/pobles/x');
+  render(<BrowserRouter><OnSoc /><TargetaQueNavega ambPrevent={false} /></BrowserRouter>);
+  const segueix = fireEvent.click(screen.getByRole('link', { name: 'Colla' }));
+  expect(segueix).toBe(false);
+  expect(push.mock.calls.map(([, , url]) => url)).toEqual(['/grup/org-colla']);
+  expect(on()).toBe('/grup/org-colla');
+});
+
+test('R1 · BrowserRouter: un onClick que només fa preventDefault atura la navegació del Link', () => {
+  situa('/pobles/x');
+  render(<BrowserRouter><OnSoc /><TargetaQueNavega nomesPrevent /></BrowserRouter>);
+  fireEvent.click(screen.getByRole('link', { name: 'Colla' }));
+  expect(push).not.toHaveBeenCalled();
+  expect(on()).toBe('/pobles/x');
+});
+
+test('R1 · MemoryRouter: després d’un onClick que ja navega, un sol Arrere torna a la llista', () => {
+  situa('/pagina-de-l-amfitrio');
+  let navega;
+  function Sonda() { navega = useNavigate(); return null; }
+  render(<MemoryRouter rutaInicial="/pobles/x"><OnSoc /><Sonda /><TargetaQueNavega /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('link', { name: 'Colla' }));
+  expect(on()).toBe('/grup/org-colla');
+  act(() => navega(-1));
+  expect(on()).toBe('/pobles/x');
+  expect(escriptures()).toBe(0);
+});
+
+test('R1 · contracte: un ctrl+clic no crida l’onClick ni navega (pestanya nova)', () => {
+  situa('/pobles/x');
+  const onClick = vi.fn();
+  render(<BrowserRouter><OnSoc /><Link to="/grup/org-colla" onClick={onClick}>Colla</Link></BrowserRouter>);
+  const segueix = fireEvent.click(screen.getByRole('link', { name: 'Colla' }), { ctrlKey: true });
+  expect(segueix).toBe(true);
+  expect(onClick).not.toHaveBeenCalled();
+  expect(push).not.toHaveBeenCalled();
+  expect(on()).toBe('/pobles/x');
+});

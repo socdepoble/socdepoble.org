@@ -639,13 +639,25 @@ export const enviaMissatge = async (filId, cos, config = {}) => {
   }
 };
 
+/* v1.2.29 · Gauntlet r30 (X5) · loadMissatges, marcaLlegit, loadFils,
+   creaFilDirecte, carregaMembres i silenciaFil capturen l'entrada de sessió en
+   començar (capturaSessio, com subscribeToXat amb N2) i la validen després de
+   getClient: si mentrestant ha entrat una altra persona, o s'ha eixit i tornat
+   a entrar, rebutgen amb AbortError sense cridar cap RPC amb el client nou. Una
+   renovació conserva l'entrada i no les talla. Protecció PARCIAL: una crida que
+   comença després de desaSessio(B) però abans que React confirme el testimoni
+   nou (un temporitzador o una resposta en eixa finestra) ja captura B i passa;
+   tancar-la de veres demana portar l'època de sessió a l'operació de
+   XatContext (vigent(op)), que és una proposta per al Mestre. */
 export const loadMissatges = async (filId, config = {}) => {
   try {
+    const valida = capturaSessio();
     comprovaSenyal(config);
     const opcions = opcionsDePagina(config);
     const seed = await local(config);
     if (seed) return seed.loadMissatges(filId, config);
     const supabase = await getClient(config);
+    valida();
     comprovaSenyal(config);
     /* T63.2 · Un fil de pàgina es llig sense ser-ne participant: llegir no et publica. */
     const crida = config.visitant
@@ -667,6 +679,7 @@ export const loadMissatges = async (filId, config = {}) => {
 
 export const marcaLlegit = async (filId, config = {}) => {
   try {
+    const valida = capturaSessio();
     comprovaSenyal(config);
     const rebut = config.rebutFinsSeq ?? config.llegitFinsSeq ?? null;
     const nomesRebut = config.rebutFinsSeq != null && (config.llegitFinsSeq == null || config.llegitFinsSeq === 0);
@@ -675,6 +688,7 @@ export const marcaLlegit = async (filId, config = {}) => {
     const seed = await local(config);
     if (seed) return seed.marcaLlegit(filId, { ...config, rebutFinsSeq: rebut, llegitFinsSeq: llegit });
     const supabase = await getClient(config);
+    valida();
     comprovaSenyal(config);
     // L’RPC antiga modifica hora i lectura manual: mai s’usa de reserva per a una entrega.
     const nom = nomesRebut ? 'xat_marca_rebut' : 'xat_marca';
@@ -697,6 +711,7 @@ export const marcaLlegit = async (filId, config = {}) => {
 
 export const loadFils = async (config = {}) => {
   try {
+    const valida = capturaSessio();
     comprovaSenyal(config);
     const seed = await local(config);
     /* Gauntlet 261016 (Bloc 3.6: «permanentment 4 converses visibles»; i la
@@ -728,6 +743,7 @@ export const loadFils = async (config = {}) => {
       return ambXatsPerDefecte([]);
     }
     const supabase = await getClient(config);
+    valida();
     comprovaSenyal(config);
     const tenantId = getResolvedConfig(config).tenantId;
     if (!tenantId) return [];
@@ -761,6 +777,7 @@ export const loadFils = async (config = {}) => {
 
 export const creaFilDirecte = async (altreUsuariId, titol = null, config = {}) => {
   try {
+    const valida = capturaSessio();
     comprovaSenyal(config);
     const seed = await local(config);
     if (seed) return seed.creaFilDirecte(altreUsuariId, titol, config);
@@ -774,6 +791,7 @@ export const creaFilDirecte = async (altreUsuariId, titol = null, config = {}) =
       );
     }
     const supabase = await getClient(config);
+    valida();
     comprovaSenyal(config);
     const tenantId = getResolvedConfig(config).tenantId;
     if (!tenantId) throw errorLocal('No s’ha seleccionat cap poble.', 'SENSE_POBLE');
@@ -863,10 +881,12 @@ export const obriFilDePagina = async (objecte, config = {}) => {
 /* La cerca va al servidor (`p_cerca`) i l'error puja: la interfície ja el pinta. */
 export const carregaMembres = async (textSearch, config = {}) => {
   try {
+    const valida = capturaSessio();
     comprovaSenyal(config);
     const seed = await local(config);
     if (seed) return seed.carregaMembres(textSearch, config);
     const supabase = await getClient(config);
+    valida();
     comprovaSenyal(config);
     const tenantId = getResolvedConfig(config).tenantId;
     if (!tenantId) return [];
@@ -931,6 +951,7 @@ export const silenciaFil = async (dades = {}, config = {}) => {
   const filId = dades?.filId;
   const durada = dades?.durada;
   try {
+    const valida = capturaSessio();
     comprovaSenyal(config);
     if (typeof durada !== 'string' || !DURADES_SILENCI.includes(durada)
       || typeof filId !== 'string' || !filId.trim() || filId.startsWith(PREFIX_PER_DEFECTE)) throw silenciInvalid();
@@ -938,6 +959,7 @@ export const silenciaFil = async (dades = {}, config = {}) => {
     if (seed) return await seed.silenciaFil(filId, durada, config);
     if (!RE_UUID.test(filId)) throw silenciInvalid();
     const supabase = await getClient(config);
+    valida();
     comprovaSenyal(config);
     const { supabaseUrl, tenantId } = getResolvedConfig(config);
     const clau = JSON.stringify(['xat_silencia', supabaseUrl || '', tenantId || '']);
