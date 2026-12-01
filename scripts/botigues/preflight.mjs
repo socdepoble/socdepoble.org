@@ -40,6 +40,7 @@ import {
   comprovaVariables, gitIgnora, jdkPerAGradle, llegixAjuda, llegixSegell, mateixContingut, mostraCami, plega, problemesDelSegell, rutaDe, usDelCanal
 } from './entorn.mjs';
 import { estatDeLesBotigues, liniesDeLEstat } from './estat.mjs';
+import { codiGradle, blocGradle } from './gradle-literals.mjs';
 import { esquemaInvertitDeGoogleIos } from '../../src/config/publicCredentials.js';
 import { validaConfiguracio as validaAssociacioApps } from '../../tooling/vite/associacio-apps.mjs';
 import { liniesPrivacitatSdk, llegixRevisioAsc, privacitatSdkIos } from './privacitat-sdk.mjs';
@@ -242,6 +243,7 @@ export const PERMISOS_D_IDENTITAT = Object.freeze([
   'android.permission.USE_CREDENTIALS',
   'android.permission.GET_ACCOUNTS'
 ]);
+const PERMISOS_D_ARRANCADA = Object.freeze(['android.permission.SCHEDULE_EXACT_ALARM', 'android.permission.RECEIVE_BOOT_COMPLETED']);
 const MANIFEST_DE_L_APP = Object.freeze(['android', 'app', 'src', 'main', 'AndroidManifest.xml']);
 const nomCurt = (nom) => nom.replace(/^android\.permission\./, '');
 const llista = (noms) => (noms.length < 2 ? noms.join('') : `${noms.slice(0, -1).join(', ')} i ${noms.at(-1)}`);
@@ -255,7 +257,7 @@ const llista = (noms) => (noms.length < 2 ? noms.join('') : `${noms.slice(0, -1)
  * per això l'app els ha de llevar tots encara que cap manifest de l'arbre no els declare.
  * @returns {{ connectors:number, permisos:{nom:string, llevat:boolean, queden:{cami:string, element:string}[]}[] }|null}
  */
-export function permisosDIdentitatAndroid(arrel) {
+export function permisosDIdentitatAndroid(arrel, noms = PERMISOS_D_IDENTITAT) {
   const text = lligDe(arrel, ...MANIFEST_DE_L_APP);
   if (text === null) return null;
   const app = MANIFEST_DE_L_APP.join('/');
@@ -264,7 +266,7 @@ export function permisosDIdentitatAndroid(arrel) {
     cami: path.relative(arrel, manifest).split(path.sep).join('/'),
     permisos: permisosDe(lligDe(manifest))
   }));
-  const permisos = PERMISOS_D_IDENTITAT.map((nom) => {
+  const permisos = noms.map((nom) => {
     const llevats = new Set(delApp.filter((p) => p.nom === nom && p.lleva).map((p) => p.element));
     const queden = [{ cami: app, permisos: delApp }, ...connectors]
       .flatMap(({ cami, permisos: declarats }) => declarats.filter((p) => p.nom === nom && !p.lleva).map(({ element }) => ({ cami, element })))
@@ -635,7 +637,8 @@ export function seguretatBotigues(arrel) {
       associacioValida: associacioAndroidValida,
       associacioPendent: associacioAndroidPendent,
       /* Onada R30 · NAT-04 · null sense manifest de l'app (fixtures sintètics). */
-      identitat: permisosDIdentitatAndroid(arrel)
+      identitat: permisosDIdentitatAndroid(arrel),
+      arrancada: permisosDIdentitatAndroid(arrel, PERMISOS_D_ARRANCADA)
     }
   };
 }
@@ -708,6 +711,11 @@ export function liniesSeguretatBotigues(estat, { plataformes = [], produccio = f
       const identitat = liniesPermisosDIdentitat(estat.android.identitat);
       linies.push(...identitat.linies);
       mal.push(...identitat.mal);
+      for (const permis of estat.android.arrancada?.permisos ?? []) {
+        if (!permis.llevat || permis.queden.length) {
+          errada(`Android: ${nomCurt(permis.nom)} ha de quedar llevat al manifest de l’app i als connectors; només avisos immediats, cap alarma exacta ni arrencada automàtica`);
+        }
+      }
     }
     if (produccio && estat.android.associacioPendent) {
       avis('scripts/botigues/associacio-apps.json té android.sha256_cert_fingerprints buit: copia-hi la clau d\'App Signing de Play Console per a publicar assetlinks.json');
@@ -722,47 +730,6 @@ export function liniesSeguretatBotigues(estat, { plataformes = [], produccio = f
    https://support.google.com/googleplay/android-developer/answer/11926878
    És un mínim: una API superior no produïx un avís fals. */
 export const TARGET_SDK_PLAY_MINIM = 36;
-
-/* No executa Groovy. Amaga comentaris i cadenes (també triples), conservant
-   salts de línia perquè un exemple de target no compte com a declaració. */
-function codiGradle(text) {
-  const font=String(text??''), parts=[];
-  let i=0;
-  while(i<font.length) {
-    const inici=i;
-    if(font.startsWith('//',i)) {
-      while(i<font.length&&font[i]!=='\n')i++;
-    } else if(font.startsWith('/*',i)) {
-      const fi=font.indexOf('*/',i+2);i=fi<0?font.length:fi+2;
-    } else if(font[i]==="'"||font[i]==='"') {
-      const q=font[i],delimitador=font.startsWith(q.repeat(3),i)?q.repeat(3):q;
-      i+=delimitador.length;
-      while(i<font.length) {
-        if(font[i]==='\\') {i=Math.min(font.length,i+2);continue;}
-        if(font.startsWith(delimitador,i)) {i+=delimitador.length;break;}
-        i++;
-      }
-    } else if(font[i]==='/') {
-      // Slashy, dollar-slashy o divisió: fora del subset, no és evidència.
-      return null;
-    } else {parts.push(font[i++]);continue;}
-    parts.push(font.slice(inici,i).replace(/[^\n]/g,' '));
-  }
-  return parts.join('');
-}
-
-function blocGradle(codi,nom) {
-  if(typeof codi!=='string')return null;
-  const troballes=[...codi.matchAll(new RegExp(`\\b${nom}\\s*\\{`,'g'))];
-  if(troballes.length!==1)return null;
-  const inici=troballes[0].index+troballes[0][0].length;
-  let profunditat=1;
-  for(let i=inici;i<codi.length;i++) {
-    if(codi[i]==='{')profunditat++;
-    if(codi[i]==='}'&&--profunditat===0)return {codi:codi.slice(inici,i),inici:troballes[0].index,fi:i+1};
-  }
-  return null;
-}
 
 /* Subset explícit de la configuració usada pel projecte: un android/defaultConfig
    i un target literal o rootProject.ext.<nom> numèric a variables.gradle.

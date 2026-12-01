@@ -27,6 +27,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { spawn, spawnSync } from 'node:child_process';
+import { versioGradleActiva } from './gradle-literals.mjs';
 
 export const FITXER_PER_DEFECTE = '.env.botigues.local';
 export const VARIABLE_DEL_CAMI = 'SDP_BOTIGUES_ENV';
@@ -471,11 +472,9 @@ export function analitzaArguments(argv = [], admesos = {}) {
   return { opcions, errors };
 }
 
-/** versionCode i versionName d'un android/app/build.gradle (Groovy), o null si no hi són. */
+/** Literals actius del perfil android/defaultConfig; null si és ambigu o no suportat. */
 export function versioDeGradle(text) {
-  const codi = String(text ?? '').match(/^\s*versionCode\s+(\d+)\s*$/m);
-  const nom = String(text ?? '').match(/^\s*versionName\s+["']([^"']+)["']\s*$/m);
-  return { build: codi ? codi[1] : null, versio: nom ? nom[1] : null };
+  return versioGradleActiva(text);
 }
 
 /** L'ExportOptions.plist d'una exportació per a App Store Connect, sense pujar res. */

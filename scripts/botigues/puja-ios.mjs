@@ -49,6 +49,7 @@
  * API_PRIVATE_KEYS_DIR és l'última carpeta on altool la busca, després de ./private_keys i tres
  * de la carpeta de l'usuari, i així podia agafar un altre fitxer que el que comprova el preflight.]
  */
+import { comprovaPreparacioLlancament, comprovaRecursosEmpaquetats } from './preparacio-llancament.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -452,7 +453,8 @@ export async function main(argv, { env = process.env, asc = {} } = {}) {
     }
     /* A02 / D1 (v1.2.26) · Cada parella Tipus|Finalitat dels manifests de privacitat dels SDK de l'IPA ha d'estar
        coberta pel PrivacyInfo de l'App o per la revisió d'ASC de SDP_BUILDS_DIR (fora de Git: no canvia el binari). */
-    const privacitat = comprovaPrivacitatIpa({ app, arrel, carpetaBuilds: rutaDe(arrel, valors, 'SDP_BUILDS_DIR'), produccio });
+    const privacitat = comprovaPrivacitatIpa({ app, arrel, carpetaBuilds: rutaDe(arrel, valors, 'SDP_BUILDS_DIR'),
+      produccio: produccio });
     if (privacitat.atura) return plega(EIXIDA.VERIFICACIO, privacitat.atura);
     for (const linia of privacitat.linies) process.stdout.write(`${linia}\n`);
     if (!intacta()) return plega(EIXIDA.VERIFICACIO, 'la còpia de l\'IPA ha canviat mentre es verificava: no es puja res');
@@ -461,6 +463,15 @@ export async function main(argv, { env = process.env, asc = {} } = {}) {
     if (opcions.confirma === undefined) {
       process.stdout.write(rebut({ segell: pre.segell, versio, build, ipa, sha256: empremta, pujat: false, canal }));
       return EIXIDA.BE;
+    }
+
+    // IDEA-474 v3.1: paritat sempre; preparació estricta en producció build32/33.
+    const preparacio = comprovaPreparacioLlancament({ arrel, carpetaBuilds: rutaDe(arrel, valors, 'SDP_BUILDS_DIR'),
+      plataforma: 'ios', versio, build, canal, sha256: empremta, commit: pre.segell?.commit });
+    if (!preparacio.ok) return plega(EIXIDA.VERIFICACIO, preparacio.error);
+    if (preparacio.required) {
+      try { comprovaRecursosEmpaquetats(arrel, 'ios', app, { expectedNativeSha: preparacio.native_tree_sha256 }); }
+      catch { return plega(EIXIDA.VERIFICACIO, 'IDEA474_packed_asset: els recursos de l’IPA no acrediten dist-natiu'); }
     }
 
     // altool corre des de la carpeta del build (fora del repositori): el seu ./private_keys no és el del repositori.

@@ -6,6 +6,7 @@
    del Mestre sense cap grup de TestFlight. Patró de tests/botigues.ipa.test.js (L03): cap eina real
    (ditto, plutil, codesign, xcodebuild i xcrun simulats); un «IPA» de prova és un JSON. */
 import { createHash } from 'node:crypto';
+import { escriuBundleDeProva } from './helpers/botigues-artifact.fixture.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -22,7 +23,7 @@ function desplega(ipa, desti) {
   try { arbre = JSON.parse(fs.readFileSync(ipa, 'utf8')); } catch { return { codi: 1, crua: '', eixida: '' }; }
   for (const [nom, app] of Object.entries(arbre.apps ?? {})) {
     const dir = path.join(desti, 'Payload', nom);
-    fs.mkdirSync(path.join(dir, 'public'), { recursive: true });
+    escriuBundleDeProva(path.join(dir, 'public'));
     fs.writeFileSync(path.join(dir, 'Info.plist'), JSON.stringify(app.plist));
     fs.writeFileSync(path.join(dir, 'public', 'segell.json'), app.segell);
     fs.writeFileSync(path.join(dir, '.firma'), JSON.stringify({ equip: app.equip, aps: app.aps ?? null }));
@@ -111,6 +112,8 @@ beforeEach(() => {
   fs.mkdirSync(path.join(m.root, 'dist-natiu'), { recursive: true });
   fs.mkdirSync(pla.exportacio, { recursive: true });
   fs.writeFileSync(path.join(m.root, 'dist-natiu/segell.json'), SEGELL);
+  escriuBundleDeProva(path.join(m.root, 'dist-natiu'), SEGELL);
+  escriuBundleDeProva(path.join(m.root, 'ios/App/App/public'), SEGELL);
   fs.writeFileSync(path.join(pla.app, 'public/segell.json'), SEGELL);
   fs.writeFileSync(path.join(pla.app, 'Info.plist'), JSON.stringify(ipaBo().apps['App.app'].plist));
   eixida = [];

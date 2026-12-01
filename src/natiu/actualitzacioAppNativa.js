@@ -134,7 +134,7 @@ export function llegixManifestVersio(manifest, plataforma) {
  * (també ORIGENS.DIRECTA), Google Play: mai cap baixada d'APK (ZERO APK fora de botiga).
  */
 export function novaVersioDisponible(manifest, {
-  plataforma, versioLocal, buildLocal = buildDelBinari(), origen = ORIGENS.DESCONEGUT
+  plataforma, versioLocal, buildLocal = buildDelBinari(plataforma), origen = ORIGENS.DESCONEGUT
 } = {}) {
   if (!manifest || !Object.hasOwn(CAMP_BUILD, plataforma)) return null;
   if (!Number.isSafeInteger(buildLocal)) return null;
@@ -267,7 +267,7 @@ export function iniciaActualitzacioAppNativa({
   fetchImpl = typeof finestra?.fetch === 'function' ? (url, opcions) => finestra.fetch(url, opcions) : null,
   ara = () => Date.now(),
   versioLocal = null,
-  buildLocal = buildDelBinari(),
+  buildLocal = buildDelBinari(plataforma),
   url = URL_MANIFEST_VERSIO,
   intervalMinim = INTERVAL_MINIM_CONSULTES_MS,
   intervalPeriodic = INTERVAL_PERIODIC_MS,

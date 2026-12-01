@@ -23,6 +23,7 @@ import {
 } from '../config/actualitzacioRecomanada.js';
 import { VERSIO_SISTEMA } from '../config/versio.js';
 import { VERSIO_CLIENT_NATIU } from '../data/contracte.js';
+import { fixaBuildDelBinari, _reiniciaBuildDelBinari } from '../config/buildDelBinari.js';
 import {
   CAMP_BUILD,
   INTERVAL_MINIM_CONSULTES_MS,
@@ -88,6 +89,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
   netejaActualitzacioRecomanadaPerProves();
+  _reiniciaBuildDelBinari();
 });
 
 describe('les peces pures', () => {
@@ -152,7 +154,11 @@ describe('les peces pures', () => {
     expect(novaVersioDisponible({ versio: '1.2.5', build: 10 }, { plataforma: 'android', versioLocal: '1.2.4', buildLocal: '9' })).toBeNull();
   });
 
-  test('sense versió local no anuncia res; el build local per defecte és VERSIO_CLIENT_NATIU', () => {
+  /* Integració K1 (kit de Codex, onada 261201): el build local per defecte és el que ha dit el binari; sense dir-lo
+     (desconegut, null) no s'anuncia res, mai amb la constant del paquet. */
+  test('sense versió local no anuncia res; el build local per defecte és el que ha dit el binari', () => {
+    expect(novaVersioDisponible({ versio: VERSIO_SISTEMA, build: VERSIO_CLIENT_NATIU + 1 }, { plataforma: 'android', versioLocal: VERSIO_SISTEMA })).toBeNull();
+    fixaBuildDelBinari(VERSIO_CLIENT_NATIU);
     expect(novaVersioDisponible({ versio: VERSIO_SISTEMA, build: VERSIO_CLIENT_NATIU + 1 }, { plataforma: 'android' })).toBeNull();
     expect(novaVersioDisponible({ versio: VERSIO_SISTEMA, build: VERSIO_CLIENT_NATIU }, { plataforma: 'android', versioLocal: VERSIO_SISTEMA })).toBeNull();
     expect(novaVersioDisponible({ versio: VERSIO_SISTEMA, build: VERSIO_CLIENT_NATIU + 1 }, { plataforma: 'android', versioLocal: VERSIO_SISTEMA })?.versioRecomanada)
@@ -582,7 +588,8 @@ describe('iniciaActualitzacioAppNativa', () => {
     asa.tanca();
   });
 
-  test('per defecte compara amb la versió i el build d’este paquet (package.json i VERSIO_CLIENT_NATIU)', async () => {
+  test('per defecte compara amb la versió del paquet i el build que ha dit el binari (K1)', async () => {
+    fixaBuildDelBinari(VERSIO_CLIENT_NATIU);
     const publica = vi.fn();
     const igual = iniciaActualitzacioAppNativa({
       plataforma: 'android', finestra: finestraAmb(), publica,

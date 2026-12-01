@@ -1,5 +1,6 @@
 import Capacitor
 import Foundation
+import ImageIO
 import UIKit
 
 /// L'època es captura abans d'encolar treball. El tall i la publicació són
@@ -75,6 +76,9 @@ public class CompartirNatiuPlugin: CAPPlugin, CAPBridgedPlugin {
     private static let caducitatRestaMs: Int64 = 7 * 24 * 60 * 60 * 1000
     private static let maxCaracters = 10_000
     private static let maxFitxers = 10
+    private static let maxBytesFitxer = 20 * 1024 * 1024
+    private static let maxBytesComparticio = 60 * 1024 * 1024
+    private static let maxBytesManifest = 64 * 1024
 
     private let cua = DispatchQueue(label: "org.socdepoble.app.compartir")
     private let barrera = BarreraSessioCompartit()
@@ -155,8 +159,11 @@ public class CompartirNatiuPlugin: CAPPlugin, CAPBridgedPlugin {
         let lots = (try? fm.contentsOfDirectory(at: arrel, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
         var hiHaRecent = false
         for lot in lots.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            guard let props = try? lot.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+                  props.isDirectory == true, props.isSymbolicLink == false else { continue }
             let manifest = lot.appendingPathComponent("manifest.json")
-            guard let dades = try? Data(contentsOf: manifest),
+            guard Self.midaRegular(manifest, dins: lot, sostre: Self.maxBytesManifest) != nil,
+                  let dades = try? Data(contentsOf: manifest),
                   let contingut = try? JSONSerialization.jsonObject(with: dades) as? [String: Any] else {
                 let marca = Int64(lot.lastPathComponent.split(separator: "-").first ?? "") ?? 0
                 if ara - marca > Self.caducitatLotMs { try? fm.removeItem(at: lot) } else { hiHaRecent = true }
@@ -176,18 +183,22 @@ public class CompartirNatiuPlugin: CAPPlugin, CAPBridgedPlugin {
         var fitxers: [[String: Any]] = []
         var textos: [String] = []
         var rebutjats = 0
+        var bytes = 0
     }
 
     private func afig(_ manifest: [String: Any], de lot: URL, a junts: inout Lliurament) {
         let fm = FileManager.default
         let desti = Self.carpetaLocal()
         try? fm.createDirectory(at: desti, withIntermediateDirectories: true)
-        junts.rebutjats += (manifest["rebutjats"] as? Int) ?? 0
+        junts.rebutjats += min(10_000, max(0, (manifest["rebutjats"] as? Int) ?? 0))
         for item in (manifest["fitxers"] as? [[String: Any]]) ?? [] {
             // El manifest ve d'un altre procés: només noms plans i formats coneguts.
             guard junts.fitxers.count < Self.maxFitxers,
-                  let nom = item["fitxer"] as? String, !nom.contains("/"), !nom.hasPrefix("."),
-                  let mime = item["mime"] as? String, let extensio = Self.mimes[mime] else {
+                  let nom = item["fitxer"] as? String, !nom.contains("/"), !nom.contains("\\"), !nom.hasPrefix("."),
+                  nom.count <= 180, nom.rangeOfCharacter(from: .controlCharacters) == nil,
+                  let mime = item["mime"] as? String, let extensio = Self.mimes[mime],
+                  let mida = Self.midaImatge(lot.appendingPathComponent(nom), dins: lot, mime: mime),
+                  mida <= Self.maxBytesComparticio - junts.bytes else {
                 junts.rebutjats += 1
                 continue
             }
@@ -200,11 +211,14 @@ public class CompartirNatiuPlugin: CAPPlugin, CAPBridgedPlugin {
                 junts.rebutjats += 1
                 continue
             }
-            let mida = (try? final.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            junts.bytes += mida
             let nomVisible = String(((item["nom"] as? String) ?? "captura").prefix(120))
             junts.fitxers.append(["ruta": final.path, "mime": mime, "mida": mida, "nom": nomVisible])
         }
-        if let text = manifest["text"] as? String, !text.isEmpty { junts.textos.append(text) }
+        if let text = manifest["text"] as? String, !text.isEmpty {
+            let restant = max(0, Self.maxCaracters - junts.textos.reduce(0) { $0 + $1.count + 2 })
+            if restant > 0 { junts.textos.append(String(text.prefix(restant))) }
+        }
     }
 
     /// Les còpies locals que cap enviament ni descart no ha alliberat. Les massa
@@ -216,11 +230,13 @@ public class CompartirNatiuPlugin: CAPPlugin, CAPBridgedPlugin {
             let marca = Int64(resta.lastPathComponent.split(separator: "-").first ?? "") ?? 0
             let extensio = resta.pathExtension.lowercased()
             guard ara - marca <= Self.caducitatRestaMs, junts.fitxers.count < Self.maxFitxers,
-                  let mime = Self.mimes.first(where: { $0.value == extensio })?.key else {
+                  let mime = Self.mimes.first(where: { $0.value == extensio })?.key,
+                  let mida = Self.midaImatge(resta, dins: Self.carpetaLocal(), mime: mime),
+                  mida <= Self.maxBytesComparticio - junts.bytes else {
                 try? fm.removeItem(at: resta)
                 continue
             }
-            let mida = (try? resta.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            junts.bytes += mida
             junts.fitxers.append(["ruta": resta.path, "mime": mime, "mida": mida, "nom": "captura.\(extensio)"])
         }
     }
@@ -238,6 +254,29 @@ public class CompartirNatiuPlugin: CAPPlugin, CAPBridgedPlugin {
                 self.notifyListeners(Self.esdeveniment, data: dades, retainUntilConsumed: true)
             }
         }
+    }
+
+    // El procés receptor valida el fitxer real, no el MIME declarat al manifest.
+    private static func midaRegular(_ url: URL, dins carpeta: URL, sostre: Int) -> Int? {
+        var actual = url
+        actual.removeAllCachedResourceValues()
+        guard actual.standardizedFileURL.deletingLastPathComponent().resolvingSymlinksInPath() == carpeta.standardizedFileURL.resolvingSymlinksInPath(),
+              let props = try? actual.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
+              props.isRegularFile == true, props.isSymbolicLink == false,
+              let mida = props.fileSize, mida > 0, mida <= sostre else { return nil }
+        return mida
+    }
+
+    private static func midaImatge(_ url: URL, dins carpeta: URL, mime: String) -> Int? {
+        guard let mida = midaRegular(url, dins: carpeta, sostre: maxBytesFitxer),
+              let font = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
+              let tipus = CGImageSourceGetType(font) as String?,
+              (mime == "image/png" && tipus == "public.png") || (mime == "image/jpeg" && tipus == "public.jpeg"),
+              let props = CGImageSourceCopyPropertiesAtIndex(font, 0, nil) as? [CFString: Any],
+              let amplada = props[kCGImagePropertyPixelWidth] as? NSNumber,
+              let altura = props[kCGImagePropertyPixelHeight] as? NSNumber,
+              amplada.intValue > 0, altura.intValue > 0, amplada.intValue <= 4096, altura.intValue <= 4096 else { return nil }
+        return mida
     }
 
     private static func carpetaLocal() -> URL {

@@ -1,10 +1,7 @@
-/* Onada IDEA-474 (r31, Gauntlet OTA-09) · Llig la build del binari instal·lat amb
-   LiveUpdate.getVersionCode() (versionCode d'Android, CFBundleVersion d'iOS) i la fixa a
-   config/buildDelBinari.js, una sola vegada. Sense connector (la build 32 i anteriors) o fora del natiu
-   no fixa res i es queda VERSIO_CLIENT_NATIU, que en eixos binaris és la seua build. Amb el connector,
-   una resposta estranya o un pont que no respon dins de TOPALL_MS també deixen la constant, que llavors
-   és la del PAQUET (amb l'OTA pot ser més nova que el binari): és el límit declarat (Gauntlet r31, F3).
-   Mai llança ni escriu a la consola. */
+/* Onada IDEA-474 · Llig el versionCode/CFBundleVersion natiu i el fixa una sola vegada.
+   Sense connector, amb error, resposta invàlida o topall, no fixa cap build: el proveïdor continua
+   desconegut en natiu. Un resultat tardà després del topall no canvia el proveïdor.
+   La reserva web és independent. Mai llança ni escriu a la consola en els camins observats. */
 import { connectorLiveUpdate } from './connectorLiveUpdate.js';
 import { esBuildValida, fixaBuildDelBinari } from '../config/buildDelBinari.js';
 

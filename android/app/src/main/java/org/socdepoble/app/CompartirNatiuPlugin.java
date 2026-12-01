@@ -301,12 +301,17 @@ public class CompartirNatiuPlugin extends Plugin {
             if (uri != null) uris.add(uri);
         } else {
             ArrayList<Uri> llista = IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri.class);
-            if (llista != null) uris.addAll(llista);
+            if (llista != null) {
+                for (int i = 0; i < Math.min(llista.size(), MAX_URIS_EXAMINADES); i++) {
+                    Uri uri = llista.get(i);
+                    if (uri != null) uris.add(uri);
+                }
+            }
         }
         // Android 10+ porta el permís de lectura a ClipData.
         ClipData clip = intent.getClipData();
         if (clip != null) {
-            for (int i = 0; i < clip.getItemCount(); i++) {
+            for (int i = 0; i < Math.min(clip.getItemCount(), MAX_URIS_EXAMINADES) && uris.size() < MAX_URIS_EXAMINADES; i++) {
                 Uri uri = clip.getItemAt(i).getUri();
                 if (uri != null) uris.add(uri);
             }

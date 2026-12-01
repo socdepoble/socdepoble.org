@@ -28,7 +28,7 @@ import { plataformaNativa } from '../../config/entradaNativa.js';
 import { consultaJsonPublic, llegixCanalsManifest } from '../../config/manifestVersio.js';
 import { esAppNativa } from '../../config/origenPublic.js';
 import { VERSIO_SISTEMA } from '../../config/versio.js';
-import { buildDelBinari } from '../../config/buildDelBinari.js';
+import { useBuildDelBinari } from '../../config/useBuildDelBinari.js';
 import { LogotipApple } from '../onboarding/LogotipsDeMarca.jsx';
 
 const RESERVA_CONNECTOR_WP = '1.1.29';
@@ -42,6 +42,7 @@ export const TEXTOS_QUADRE_CANALS_VERSIONS = Object.freeze({
     canalAppStore: 'App Store (iPhone i iPad)',
     canalGooglePlay: 'Google Play (Android)',
     canalDispositiu: 'Aplicació instal·lada',
+    buildDesconeguda: 'build desconeguda',
     oberta: 'Publicada',
     obertaBuild: 'Publicada · build {build}',
     provesTancades: 'En proves tancades',
@@ -59,6 +60,7 @@ export const TEXTOS_QUADRE_CANALS_VERSIONS = Object.freeze({
     canalAppStore: 'App Store (iPhone e iPad)',
     canalGooglePlay: 'Google Play (Android)',
     canalDispositiu: 'Aplicación instalada',
+    buildDesconeguda: 'build desconocida',
     oberta: 'Publicada',
     obertaBuild: 'Publicada · build {build}',
     provesTancades: 'En pruebas cerradas',
@@ -76,6 +78,7 @@ export const TEXTOS_QUADRE_CANALS_VERSIONS = Object.freeze({
     canalAppStore: 'App Store (iPhone & iPad)',
     canalGooglePlay: 'Google Play (Android)',
     canalDispositiu: 'Installed app',
+    buildDesconeguda: 'unknown build',
     oberta: 'Published',
     obertaBuild: 'Published · build {build}',
     provesTancades: 'Closed testing',
@@ -93,6 +96,7 @@ export const TEXTOS_QUADRE_CANALS_VERSIONS = Object.freeze({
     canalAppStore: 'App Store (iPhone eta iPad)',
     canalGooglePlay: 'Google Play (Android)',
     canalDispositiu: 'Instalatutako aplikazioa',
+    buildDesconeguda: 'build ezezaguna',
     oberta: 'Argitaratua',
     obertaBuild: 'Argitaratua · {build}. builda',
     provesTancades: 'Proba itxietan',
@@ -110,6 +114,7 @@ export const TEXTOS_QUADRE_CANALS_VERSIONS = Object.freeze({
     canalAppStore: 'App Store (iPhone e iPad)',
     canalGooglePlay: 'Google Play (Android)',
     canalDispositiu: 'Aplicación instalada',
+    buildDesconeguda: 'build descoñecida',
     oberta: 'Publicada',
     obertaBuild: 'Publicada · build {build}',
     provesTancades: 'En probas pechadas',
@@ -165,23 +170,24 @@ export default function QuadreEstatCanalsVersions({
     : TEXTOS_QUADRE_CANALS_VERSIONS.ca;
   const enAppNativa = Boolean(nativa) || plataforma === 'android' || plataforma === 'ios';
   const url = urlManifestPublic({ plataforma, origen });
+  const build = useBuildDelBinari(plataforma, enAppNativa);
 
   const [estatRemot, setEstatRemot] = useState(() => ({
-    publicada: url ? null : SENSE_CONSULTA_MANIFEST,
+    manifest: url ? null : SENSE_CONSULTA_MANIFEST,
     canalsManifest: null,
   }));
 
   useEffect(() => {
     if (!url) {
-      setEstatRemot({ publicada: SENSE_CONSULTA_MANIFEST, canalsManifest: null });
+      setEstatRemot({ manifest: SENSE_CONSULTA_MANIFEST, canalsManifest: null });
       return undefined;
     }
     let viu = true;
-    setEstatRemot({ publicada: null, canalsManifest: null });
+    setEstatRemot({ manifest: null, canalsManifest: null });
     consultaJsonPublic({ fetchImpl, url }).then((manifest) => {
       if (!viu) return;
       setEstatRemot({
-        publicada: publicadaDelManifest(manifest, { plataforma }),
+        manifest: manifest || false,
         canalsManifest: llegixCanalsManifest(manifest),
       });
     });
@@ -190,7 +196,8 @@ export default function QuadreEstatCanalsVersions({
     };
   }, [url, fetchImpl, plataforma]);
 
-  const { publicada, canalsManifest } = estatRemot;
+  const { manifest, canalsManifest } = estatRemot;
+  const publicada = manifest && manifest !== SENSE_CONSULTA_MANIFEST ? publicadaDelManifest(manifest, { plataforma, build }) : manifest;
   const versioWeb = canalsManifest?.versio || VERSIO_SISTEMA;
   const versioWp = extreuVersioConnectorWp(etiquetes);
 
@@ -213,7 +220,7 @@ export default function QuadreEstatCanalsVersions({
 
   const xifres = enAppNativa
     ? [
-        { clau: 'dispositiu', nom: textos.canalDispositiu, valor: `v${VERSIO_SISTEMA} · #${buildDelBinari()}` },
+        { clau: 'dispositiu', nom: textos.canalDispositiu, valor: `v${VERSIO_SISTEMA} · ${Number.isSafeInteger(build) ? `#${build}` : textos.buildDesconeguda}` },
         { clau: 'web', nom: textos.canalWeb, valor: `v${versioWeb}` },
       ]
     : [
@@ -256,7 +263,7 @@ export default function QuadreEstatCanalsVersions({
         estat={{ text: textos.estatActiu.replace('{versio}', VERSIO_SISTEMA), viu: true }}
         periode={(
           <span data-testid="linia-versio-installada">
-            {textLiniaVersio({ llengua: codi, plataforma, publicada })}
+            {textLiniaVersio({ llengua: codi, plataforma, nativa: enAppNativa, build, publicada })}
           </span>
         )}
         xifres={xifres}

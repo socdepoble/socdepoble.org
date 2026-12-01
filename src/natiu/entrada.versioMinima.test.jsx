@@ -86,7 +86,9 @@ async function esperaLaPorta(crides = 1) {
 
 beforeEach(() => {
   Object.assign(porta, { capacitat: true, resposta: null, fallada: null, crides: [] });
-  binari.fixa = async () => false;
+  /* Integració K1 (kit de Codex, onada 261201): en natiu, una build que el binari no ha dit és desconeguda (null) i
+     la porta no pregunta (fail-open). Per defecte, un binari que diu la seua build, la del paquet. */
+  binari.fixa = async () => (await import('../config/buildDelBinari.js')).fixaBuildDelBinari(VERSIO_CLIENT_NATIU);
   dispositiu.llengues = ['oc'];
   Object.defineProperty(window.navigator, 'languages', { configurable: true, get: () => dispositiu.llengues });
   Object.defineProperty(window.navigator, 'language', { configurable: true, get: () => dispositiu.llengues[0] ?? '' });
@@ -226,9 +228,23 @@ describe('P0-23 · els tres camins de l’entrada nativa', () => {
     for (let i = 0; i < 5; i += 1) await unTorn();
     expect(porta.crides).toHaveLength(0);
     expect(pintats).toHaveLength(1);
-    allibera(false);
+    await (await import('../config/buildDelBinari.js')).fixaBuildDelBinari(VERSIO_CLIENT_NATIU);
+    allibera(true);
     await vi.waitFor(() => expect(pintats).toHaveLength(2));
     expect(porta.crides).toHaveLength(1);
+  });
+
+  /* Integració K1 (kit de Codex, onada 261201) · Si el binari no diu la build (pont absent, error o topall), la
+     build queda desconeguda i la porta no pregunta mai: fail-open declarat, sense comparar la constant del paquet. */
+  test('K1 · amb la build del binari desconeguda la porta no pregunta i l’App continua', async () => {
+    let allibera;
+    binari.fixa = () => new Promise((resol) => { allibera = resol; });
+    porta.resposta = { versioMinima: VERSIO_CLIENT_NATIU + 1, enllac: PLAY };
+    await avalua('android');
+    allibera(false);
+    for (let i = 0; i < 8; i += 1) await unTorn();
+    expect(porta.crides).toHaveLength(0);
+    expect(pintats).toHaveLength(1);
   });
 
   test('sense el pont de l’app (la web), no pregunta mai, encara que el node bloquejara', async () => {
@@ -267,9 +283,9 @@ describe('P0-23 · la porta, pura', () => {
     expect(sense.versioMinimaClient).not.toHaveBeenCalled();
     const avis = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
-      expect(await bloqueigDeVersio({ plataforma: 'ios', config: {}, port: port(new Error('tall')) })).toBeNull();
+      expect(await bloqueigDeVersio({ plataforma: 'ios', config: {}, versio: 2, port: port(new Error('tall')) })).toBeNull();
       const llança = { teCapacitat: () => { throw new Error('port trencat'); }, versioMinimaClient: vi.fn() };
-      expect(await bloqueigDeVersio({ plataforma: 'ios', config: {}, port: llança })).toBeNull();
+      expect(await bloqueigDeVersio({ plataforma: 'ios', config: {}, versio: 2, port: llança })).toBeNull();
       expect(avis).toHaveBeenCalledTimes(2);
     } finally {
       avis.mockRestore();

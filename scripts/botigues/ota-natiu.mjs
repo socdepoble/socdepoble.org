@@ -17,6 +17,7 @@
 import { createPublicKey } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { grafOtaGenerat } from './ota-graf.mjs';
 
 export const PAQUET_OTA = '@capawesome/capacitor-live-update';
 export const MIDA_RSA = 2048;
@@ -58,13 +59,7 @@ export function estatOtaNatiu(arrel) {
   const spm = llig(arrel, 'ios', 'App', 'CapApp-SPM', 'Package.swift') ?? '';
   const gradleSettings = llig(arrel, 'android', 'capacitor.settings.gradle') ?? '';
   const gradleBuild = llig(arrel, 'android', 'app', 'capacitor.build.gradle') ?? '';
-  const natiu = {
-    ios: spm.includes('path: "../../../node_modules/@capawesome/capacitor-live-update"') && spm.includes('.product(name: "CapawesomeCapacitorLiveUpdate"'),
-    android: gradleSettings.includes("include ':capawesome-capacitor-live-update'")
-      && gradleSettings.includes("new File('../node_modules/@capawesome/capacitor-live-update/android')")
-      && gradleBuild.includes("implementation project(':capawesome-capacitor-live-update')")
-  };
-  const algunNatiu = natiu.ios || natiu.android || /capawesome/i.test(spm) || /capawesome/i.test(gradleSettings + gradleBuild);
+  const { natiu, algunNatiu } = grafOtaGenerat({ spm, gradleSettings, gradleBuild });
   if (!dependencia && !algunNatiu) return { actiu: false };
   const config = jsonDe(llig(arrel, 'capacitor.config.json'));
   const configsDavant = CONFIGS_QUE_PASSEN_DAVANT.filter((nom) => fs.existsSync(path.join(arrel, nom)));

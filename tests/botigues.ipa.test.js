@@ -11,6 +11,7 @@
    el realpath de public/ i de Payload/, la còpia 0400, les carreres en copiar i en verificar i el
    segell de l'.xcarchive. */
 import { createHash } from 'node:crypto';
+import { escriuBundleDeProva } from './helpers/botigues-artifact.fixture.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -39,7 +40,7 @@ function desplega(ipa, desti) {
     if (app.enllac) { fs.symlinkSync(app.enllac, dir); continue; }
     fs.mkdirSync(dir, { recursive: true });
     if (app.publicEnllac) fs.symlinkSync(app.publicEnllac, path.join(dir, 'public'));
-    else fs.mkdirSync(path.join(dir, 'public'));
+    else escriuBundleDeProva(path.join(dir, 'public'));
     if (app.plist) fs.writeFileSync(path.join(dir, 'Info.plist'), JSON.stringify(app.plist));
     if (typeof app.segell === 'string') fs.writeFileSync(path.join(dir, 'public', 'segell.json'), app.segell);
     if (app.segellEnllac) fs.symlinkSync(app.segellEnllac, path.join(dir, 'public', 'segell.json'));
@@ -119,6 +120,8 @@ beforeEach(() => {
   fs.mkdirSync(path.join(m.root, 'dist-natiu'), { recursive: true });
   fs.mkdirSync(pla.exportacio, { recursive: true });
   fs.writeFileSync(path.join(m.root, 'dist-natiu/segell.json'), SEGELL);
+  escriuBundleDeProva(path.join(m.root, 'dist-natiu'), SEGELL);
+  escriuBundleDeProva(path.join(m.root, 'ios/App/App/public'), SEGELL);
   fs.writeFileSync(path.join(pla.app, 'public/segell.json'), SEGELL);
   /* L'app arxivada és sempre bona (segell, equip i versió): els casos dolents només són a l'IPA. */
   fs.writeFileSync(path.join(pla.app, 'Info.plist'), JSON.stringify(appBona().plist));

@@ -4,11 +4,12 @@
    l'AAB, verificació en sec quan el Mestre ja ha signat l'AAB (ARB-B9-04), registre de pujades després
    de la pujada i el canal intern com sempre. Cap eina real: el preflight i executa (keytool) són
    simulats; l'AAB, el registre, build.gradle i la clau del compte de servei (RSA generada al vol)
-   són fitxers de veres en carpetes temporals.
+   són fitxers de veres en carpetes temporals. L’AAB és un ZIP local real, llegit per la guarda de paritat; cap eina de publicació és real.
    R32.3 · La pujada és el client REST de Google Play (sense fastlane): main rep un client fingit
    (main(argv, { play: { pujaAPlay } })) que apunta cada crida; una prova fa el camí sencer amb el
    client de veres contra un servidor HTTP local. El client a fons: tests/botigues-play-api-rest.test.mjs. */
 import { createHash, generateKeyPairSync } from 'node:crypto';
+import { aabDeProva, escriuBundleDeProva } from './helpers/botigues-artifact.fixture.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -51,7 +52,8 @@ const REGISTRE_DE_PUJADES = 'pujades.jsonl';
 const { AAB, EIXIDA_PLAY_DESCONEGUT, ErrorPlay, PASSOS_DESPRES_PRODUCCIO, dexAmbFacebook, dexDeLAab, main: mainReal, planAndroid } = await import('../scripts/botigues/puja-android.mjs');
 const { VERSIO_CLIENT_NATIU } = await import('../scripts/botigues/versio-client.mjs');
 const BUILD = String(VERSIO_CLIENT_NATIU);
-const OCTETS_AAB = 'AAB de prova signat pel Mestre';
+const SEGELL = JSON.stringify({ commit: 'b'.repeat(40), arbreNet: true, data: '2026-11-01T12:00:00Z' });
+const OCTETS_AAB = aabDeProva(SEGELL);
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 const SHA12 = sha256(OCTETS_AAB).slice(0, 12);
 /* R32.3 · Una clau de compte de servei de proves: RSA generada al vol, mai cap clau de veres. */
@@ -77,9 +79,11 @@ beforeEach(() => {
   m.fora = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-b9-android-builds-')));
   m.valors = { SDP_APP_ID: 'org.socdepoble.app', SDP_PLAY_JSON_KEY_PATH: path.join(m.fora, 'play.json'), SDP_ANDROID_UPLOAD_CERT_SHA256: 'AB'.repeat(32), SDP_BUILDS_DIR: m.fora };
   fs.writeFileSync(m.valors.SDP_PLAY_JSON_KEY_PATH, JSON_CLAU, { mode: 0o600 });
-  m.segell = JSON.stringify({ commit: 'b'.repeat(40), arbreNet: true, data: '2026-11-01T12:00:00Z' });
+  m.segell = SEGELL;
   fs.mkdirSync(path.join(m.root, 'dist-natiu'));
   fs.writeFileSync(path.join(m.root, 'dist-natiu/segell.json'), m.segell);
+  escriuBundleDeProva(path.join(m.root, 'dist-natiu'), m.segell);
+  escriuBundleDeProva(path.join(m.root, 'android/app/src/main/assets/public'), m.segell);
   fs.mkdirSync(path.join(m.root, 'android/app'), { recursive: true });
   fs.writeFileSync(path.join(m.root, 'android/app/build.gradle'), `android {\n  defaultConfig {\n    versionCode ${BUILD}\n    versionName "1.0.0"\n  }\n}\n`);
   escriuAab(OCTETS_AAB);
@@ -421,7 +425,7 @@ describe('R32.3 · main amb el client REST de veres i un Google Play local', () 
       const edicio = '/api/applications/org.socdepoble.app/edits';
       expect(vist.rutes).toEqual(['POST /token', `POST ${edicio}`, 'POST /pujada/applications/org.socdepoble.app/edits/e1/bundles?uploadType=media',
         `PUT ${edicio}/e1/tracks/internal`, `POST ${edicio}/e1:validate`, `POST ${edicio}/e1:commit`]);
-      expect(vist.cos.toString('utf8')).toBe(OCTETS_AAB);
+      expect(vist.cos).toEqual(OCTETS_AAB);
       expect(vist.pista).toEqual({ track: 'internal', releases: [{ name: `1.0.0 (${BUILD})`, versionCodes: [BUILD], status: 'draft' }] });
       expect(registre()).toEqual([expect.objectContaining({ canal: 'intern', build: BUILD, sha256: sha256(OCTETS_AAB) })]);
       expect(text()).toMatch(/✓ edits\.commit: confirmat a Google Play/);

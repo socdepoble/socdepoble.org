@@ -518,7 +518,11 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’Android (android/)', () => {
     expect(fil, 'el fil que llig').toBeTruthy();
     expect(termini).toContain(`vigilant.schedule(${fil}::interrupt, LECTURA_MS, TimeUnit.MILLISECONDS)`);
     // Cada constant només es declara i s'usa on toca.
-    for (const [nom, usos] of [['MAX_URIS_EXAMINADES', 1], ['MAX_COMPARTICIONS_ALHORA', 1], ['LECTURA_MS', 1], ['COMPARTICIO_MS', 1]]) {
+    /* Onada 261201 (kit S2 de Codex, T4) · recullUris també fita la llista EXTRA_STREAM i el ClipData amb
+       MAX_URIS_EXAMINADES abans dels sostres de processa: tres usos més. */
+    const recull = cosDelMetode(codi, 'private List<Uri> recullUris(Intent intent)');
+    expect(recull.match(/\bMAX_URIS_EXAMINADES\b/g), 'recullUris fita les URI rebudes').toHaveLength(3);
+    for (const [nom, usos] of [['MAX_URIS_EXAMINADES', 4], ['MAX_COMPARTICIONS_ALHORA', 1], ['LECTURA_MS', 1], ['COMPARTICIO_MS', 1]]) {
       expect(codi.match(new RegExp(`\\b${nom}\\b`, 'g')), nom).toHaveLength(usos + 1);
     }
   });

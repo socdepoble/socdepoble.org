@@ -1,0 +1,53 @@
+{
+  "schema": "sdp.ota-native-config-contract.v1",
+  "api": "verifyNativeConfig({liveUpdateJson,binaryPolicyJson,previousPolicyJson:null,firstBinaryInFamily:false})",
+  "input": "Canonical flat JSON: lexically sorted keys, exact JSON.stringify primitive spelling, strings/booleans/nonnegative safe integers; at most16384UTF8 bytes. liveUpdateJson is ONLY the observed plugins.LiveUpdate object, not the entire Capacitor config.",
+  "required_native_config": {
+    "autoUpdateStrategy": "none",
+    "readyTimeout": 10000,
+    "publicKey": "Canonical SPKI public PEM exported by Node createPublicKey(...).export({type:spki,format:pem}); LF only, finalLF; RSA2048/3072/4096."
+  },
+  "policy_fields": [
+    "schema",
+    "app_id",
+    "native_profile",
+    "plugin_version",
+    "key_family_id",
+    "native_key_spki_sha256",
+    "native_rsa_bits",
+    "channel",
+    "ready_timeout_ms"
+  ],
+  "policy_constants": {
+    "schema": "sdp.ota-native-binary-policy.v1",
+    "app_id": "org.socdepoble.app",
+    "native_profile": "capawesome.8.10.0.scheduled.v1",
+    "plugin_version": "8.10.0",
+    "ready_timeout_ms": 10000
+  },
+  "family_rules": [
+    "Same reviewed key_family_id requires unchanged SPKI SHA256 and RSA modulus bits from previous policy.",
+    "No automatic key rotation override. A distinct family requires an explicitly reviewed initial-family protocol; this guard does not migrate existing binaries.",
+    "Missing previous policy needs firstBinaryInFamily=true, an explicit local caller declaration; this is not authentication."
+  ],
+  "source_evidence": {
+    "npm_package": "@capawesome/capacitor-live-update@8.10.0",
+    "tarball_sha256": "9c478ff595a1c6a290e7fc8ba95624cff2e832d979a239ca5341f7e0b5c01f56",
+    "swift_method_sha256": "fb31108f5bc94035f876d1cbb5e039ce0512590f00625fb3d73b694f793fcef4",
+    "macOS_replay": "../bloc3_native_artifact/swift_security_replay/result.json",
+    "observation": "Exact Swift method with macOS Security accepts2048/3072/4096 SPKI-LF and rejects altered signature/bytes. All3 valid CRLF inputs refused. This is not iOS execution."
+  },
+  "commands": {
+    "node": "node --test tests/ota-native-config.node.test.mjs",
+    "vitest": "node node_modules/vitest/vitest.mjs run --config tooling/ota/vitest.native-config.config.mjs"
+  },
+  "limits": [
+    "No I/O, native bridge, network, signing or private-key operation.",
+    "Observations supplied by caller are not authenticated installed/signed-binary evidence. Extract config from the exact future signed artifact and bind it independently before claiming a release.",
+    "readyTimeout is foreground/in-memory;10000ms config does not make the SDK kill-safe.",
+    "Does not inspect persisted native channel or publicKey at runtime; getConfig8.10.0 does not expose key or timeout.",
+    "The SDK appId is a Capawesome Cloud identifier, not org.socdepoble.app.",
+    "No proof of complete manifest trust, ZIP layout, native downloader/extractor bounds, Push readiness, legal prerequisite or physical device health.",
+    "No production imports: integration and native policy binding are still required."
+  ]
+}

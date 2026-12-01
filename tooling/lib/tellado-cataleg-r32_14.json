@@ -25,8 +25,8 @@
       "id": "TELLADO-R3214-02",
       "categoria": "transport-delegat-manifest",
       "fontRevisada": "src/components/universal/LiniaVersioInstallada.jsx",
-      "sha256": "8b4720916a0877973113af9ecdfa73d4c904e942855ca11a6e4e96b9e7449d26",
-      "linia": 120,
+      "sha256": "5e9a2ba6167e94a94bd231b5425811ee7340f1258bdfe8875aaf06e4d6308978",
+      "linia": 125,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
       "embornal": "const fetchDelNavegador = (url, opcions) => fetch(url, opcions);",
@@ -37,7 +37,7 @@
       ],
       "limit": "El wrapper delega la política a consultaJsonPublic i urlManifestPublic; esta regla no resol la URL ni executa eixos mòduls.",
       "certificaDesti": false,
-      "revisio": "v1.2.24 · F5A (Claude, integrador del Carril 1, Pla 261124_1323) · IDEA-332: només afig l'estat SENSE_CONSULTA_MANIFEST quan urlManifestPublic torna null (cap consulta, com abans); l'embornal, urlManifestPublic i consultaJsonPublic no canvien. Embornal a la línia 120. · v1.2.29 · r31 (Claude, Onada IDEA-474, Gauntlet OTA-09/R31-REL-01): rellegit el diff sencer; només canvien l'import (config/buildDelBinari.js en lloc de data/contracte.js) i el valor per defecte de `build` (buildDelBinari(), la build del binari natiu, que fora de l'App natiu continua sent VERSIO_CLIENT_NATIU). Cap embornal, URL, capçalera ni xarxa nova; l'embornal continua a la línia 120."
+      "revisio": "v1.2.24 · F5A (Claude, integrador del Carril 1, Pla 261124_1323) · IDEA-332: només afig l'estat SENSE_CONSULTA_MANIFEST quan urlManifestPublic torna null (cap consulta, com abans); l'embornal, urlManifestPublic i consultaJsonPublic no canvien. Embornal a la línia 120. · v1.2.29 · r31 (Claude, Onada IDEA-474, Gauntlet OTA-09/R31-REL-01): rellegit el diff sencer; només canvien l'import (config/buildDelBinari.js en lloc de data/contracte.js) i el valor per defecte de `build` (buildDelBinari(), la build del binari natiu, que fora de l'App natiu continua sent VERSIO_CLIENT_NATIU). Cap embornal, URL, capçalera ni xarxa nova; l'embornal continua a la línia 120. · Onada 261201 (Claude, Carril 1, integració del kit K1 de Codex 9a900636): el component llig la build del binari amb useBuildDelBinari (desconeguda = «build desconeguda», mai la constant del paquet) i guarda el manifest cru per reprojectar-lo quan arriba la build; l'embornal fetch, urlManifestPublic i consultaJsonPublic no canvien."
     },
     {
       "id": "TELLADO-R3214-03",
@@ -698,8 +698,8 @@
       "id": "TELLADO-R3214-38",
       "categoria": "transport-delegat-manifest",
       "fontRevisada": "src/sections/text/QuadreEstatCanalsVersions.jsx",
-      "sha256": "2ab608c50f23279042ab2c7de6339504d74a210dd0dd4bca2f2773ec78a9ffc4",
-      "linia": 124,
+      "sha256": "95ab69ff7536c668c624f87bead82cc7abbca363989a441e7f69817d377b9ec7",
+      "linia": 129,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
       "embornal": "const fetchDelNavegador = (url, opcions) => fetch(url, opcions);",
@@ -710,7 +710,7 @@
       ],
       "limit": "El wrapper delega la política a consultaJsonPublic i urlManifestPublic (els mateixos de LiniaVersioInstallada, signatura 02); esta regla no resol la URL ni executa eixos mòduls.",
       "certificaDesti": false,
-      "revisio": "v1.2.24 · F5A (Claude, integrador del Carril 1, Pla 261124_1323) · Signatura nova: la Caixa d'Estat dels Canals de /versions (IDEA-332, Gemini R32.75) llig el manifest públic /.well-known/ard.json amb el mateix patró que la 02: urlManifestPublic només dona URL als orígens de ORIGENS_AMB_MANIFEST (socdepoble.org i el mirall .cat) i null a localhost i al connector (cap consulta); consultaJsonPublic fa la lectura JSON pública. Cap capçalera, credencial, cos ni xarxa nova fora del manifest propi. · v1.2.29 · r31 (Claude, Onada IDEA-474, Gauntlet OTA-09/R31-REL-01): rellegit el diff sencer; només canvien l'import (config/buildDelBinari.js) i el valor del canal «dispositiu» (#buildDelBinari() en lloc de #VERSIO_CLIENT_NATIU). Cap embornal, URL, capçalera ni xarxa nova; l'embornal continua a la línia 124."
+      "revisio": "v1.2.24 · F5A (Claude, integrador del Carril 1, Pla 261124_1323) · Signatura nova: la Caixa d'Estat dels Canals de /versions (IDEA-332, Gemini R32.75) llig el manifest públic /.well-known/ard.json amb el mateix patró que la 02: urlManifestPublic només dona URL als orígens de ORIGENS_AMB_MANIFEST (socdepoble.org i el mirall .cat) i null a localhost i al connector (cap consulta); consultaJsonPublic fa la lectura JSON pública. Cap capçalera, credencial, cos ni xarxa nova fora del manifest propi. · v1.2.29 · r31 (Claude, Onada IDEA-474, Gauntlet OTA-09/R31-REL-01): rellegit el diff sencer; només canvien l'import (config/buildDelBinari.js) i el valor del canal «dispositiu» (#buildDelBinari() en lloc de #VERSIO_CLIENT_NATIU). Cap embornal, URL, capçalera ni xarxa nova; l'embornal continua a la línia 124. · Onada 261201 (Claude, Carril 1, integració del kit K1 de Codex 9a900636): la xifra del dispositiu ve de useBuildDelBinari (o «build desconeguda») i el manifest cru es reprojecta amb la build; l'embornal fetch, urlManifestPublic i consultaJsonPublic no canvien."
     },
     {
       "id": "TELLADO-R3214-39",

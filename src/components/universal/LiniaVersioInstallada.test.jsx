@@ -10,6 +10,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { VERSIO_SISTEMA } from '../../config/versio.js';
 import { VERSIO_CLIENT_NATIU } from '../../data/contracte.js';
+import { fixaBuildDelBinari, _reiniciaBuildDelBinari } from '../../config/buildDelBinari.js';
 import LiniaVersioInstallada, {
   SENSE_CONSULTA_MANIFEST,
   TEXTOS_LINIA_VERSIO,
@@ -25,6 +26,7 @@ const ambProves = { version: '1.2.7', androidBuild: 1, iosBuild: 1, testflightIo
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  _reiniciaBuildDelBinari();
 });
 
 describe('les peces pures', () => {
@@ -101,6 +103,8 @@ describe('P0123-06 · publicadaDelManifest: el build de la plataforma del dispos
 
 describe('el component', () => {
   test('dins de l\'App: el build instal·lat i el més alt publicat (latestBuild), del manifest de socdepoble.org', async () => {
+    /* Integració K1 (onada 261201): el build instal·lat és el que diu el binari; sense dir-lo, «build desconeguda». */
+    fixaBuildDelBinari(VERSIO_CLIENT_NATIU);
     /* v1.2.16 (ZERO APK fora de botiga) · El build 12 d'Android és ara el de Google Play (androidBuild): fins a la
        v1.2.15 venia de l'apkDirectBuild 12 d'ambProves, que config/manifestVersio.js ja no llig. */
     const fetchImpl = vi.fn(async () => resposta({ ...ambProves, androidBuild: 12 }));
@@ -128,6 +132,8 @@ describe('el component', () => {
   });
 
   test('P0123-06 · en un iPhone, el build d\'iOS: mai el de l\'APK d\'Android ni el latestBuild', async () => {
+    /* Integració K1 (onada 261201): el build instal·lat és el que diu el binari; sense dir-lo, «build desconeguda». */
+    fixaBuildDelBinari(VERSIO_CLIENT_NATIU);
     const fetchImpl = vi.fn(async () => resposta({ ...ambProves, testflightIosBuild: null, iosBuild: VERSIO_CLIENT_NATIU, apkDirectBuild: VERSIO_CLIENT_NATIU + 1, latestBuild: 99 }));
     render(<LiniaVersioInstallada plataforma="ios" origen="capacitor://localhost" fetchImpl={fetchImpl} />);
     await waitFor(() => expect(screen.getByTestId('linia-versio-installada').textContent)

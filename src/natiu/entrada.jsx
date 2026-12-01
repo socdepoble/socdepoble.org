@@ -213,7 +213,7 @@ const init = () => {
     /* Onada IDEA-474 (r31, Gauntlet OTA-09) · Abans de la porta de versió i de l'avís de versió nova, la
        build que diu el binari (LiveUpdate.getVersionCode), no la del paquet, que amb l'OTA pot ser més
        nova (config/buildDelBinari.js). Per import(), com el push: @capacitor/core no entra al tros
-       d'entrada. Mai tomba l'arrencada: sense connector o amb error, VERSIO_CLIENT_NATIU. */
+       d'entrada. Mai tomba l'arrencada: sense connector o amb error, la build nativa queda desconeguda. */
     const buildDelBinariFixada = import('./versioBinari.js').then((m) => m.fixaBuildNatiu(), () => false).catch(() => false);
     arrencada
       .then(() => Promise.all([buildDelBinariFixada, primerPintat])

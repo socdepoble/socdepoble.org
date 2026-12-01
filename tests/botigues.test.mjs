@@ -88,7 +88,7 @@ test('botigues: peces pures (fitxer d\'entorn, prohibides, màscares, empremtes,
   assert.deepEqual(e.analitzaArguments(['--versio', '1.0.0', '--build=7', '--compila', '--confirma=1.0.0+7'], { versio: true, build: true, compila: false, confirma: true }),
     { opcions: { versio: '1.0.0', build: '7', compila: true, confirma: '1.0.0+7' }, errors: [] });
   assert.equal(e.analitzaArguments(['--x', '--compila=1', '--versio'], { versio: true, compila: false }).errors.length, 3);
-  assert.deepEqual(e.versioDeGradle('defaultConfig {\n    versionCode 7\n    versionName "1.0.0"\n}'), { build: '7', versio: '1.0.0' });
+  assert.deepEqual(e.versioDeGradle('android {\n  defaultConfig {\n    versionCode 7\n    versionName "1.0.0"\n  }\n}'), { build: '7', versio: '1.0.0' });
   assert.equal(e.confirmacioEsperada('1.0.0', '7'), '1.0.0+7');
   assert.match(e.exportOptionsPlist('ABCDE12345'), /<key>destination<\/key><string>export<\/string>/);
   assert.throws(() => e.exportOptionsPlist('x'), /Team ID/);
@@ -760,9 +760,12 @@ test('botigues: Onada R26 · seguretatBotigues i liniesSeguretatBotigues certifi
     fs.writeFileSync(path.join(carpeta, 'scripts', 'botigues', 'associacio-apps.json'), '{"esquema":"trencat"}');
 
     const trencat = p.liniesSeguretatBotigues(p.seguretatBotigues(carpeta), { plataformes: ['ios', 'android'], produccio: true });
-    /* Les 8 d'R26 i, des d'Onada R30 (NAT-04), una més: el manifest no lleva cap permís d'identitat. */
-    assert.equal(trencat.mal.length, 9);
-    assert.match(trencat.mal.at(-1), /^Android: android\/app\/src\/main\/AndroidManifest\.xml no lleva USE_BIOMETRIC, USE_FINGERPRINT, USE_CREDENTIALS i GET_ACCOUNTS amb tools:node="remove"/);
+    /* Les 8 d'R26 i, des d'Onada R30 (NAT-04), una més: el manifest no lleva cap permís d'identitat.
+       Onada 261201 (kit S2 de Codex, T4): dues més, SCHEDULE_EXACT_ALARM i RECEIVE_BOOT_COMPLETED sense llevar. */
+    assert.equal(trencat.mal.length, 11);
+    assert.match(trencat.mal.at(-3), /^Android: android\/app\/src\/main\/AndroidManifest\.xml no lleva USE_BIOMETRIC, USE_FINGERPRINT, USE_CREDENTIALS i GET_ACCOUNTS amb tools:node="remove"/);
+    assert.match(trencat.mal.at(-2), /^Android: SCHEDULE_EXACT_ALARM ha de quedar llevat/);
+    assert.match(trencat.mal.at(-1), /^Android: RECEIVE_BOOT_COMPLETED ha de quedar llevat/);
   } finally {
     fs.rmSync(carpeta, { recursive: true, force: true });
   }

@@ -1,0 +1,55 @@
+{
+  "schema": "sdp.ota-pipeline-offline-contract.v1",
+  "status": "TEST_ONLY_COMPOSITION_NOT_A_PRODUCTION_HOST_OR_DEVICE_CERTIFICATION",
+  "base": "55bd1996d075f76b833367f708af828f6a453ffc + exact exterior X2v3.1/RSA/ZIP/native-config module composition",
+  "entrypoint": "tests/ota-pipeline.scenarios.mjs",
+  "scope": "Node/Vitest test harness and contract only. All production module payloads copied byte-identically from verified sealed kits and protected as CAS preconditions. No existing module is edited.",
+  "pipeline": [
+    "Create strict reference ZIP with identity before native signing; exact copied bytes establish size/SHA256 and RSA PKCS1v1.5/SHA256 signature with an ephemeral test key.",
+    "Run independent RSA binding, ZIP layout/identity and native-config guards; require receipt byte hash/size/native pin consistency. Every receipt still refuses publication/release authorization.",
+    "Choose main algorithm and fixed endpoint using explicit local capability context. Ed support is genuinely probed. P256 baseline simulates only local Ed import NotSupportedError; actual P256 cryptography is WebCrypto. Manifest.alg never chooses the local capability.",
+    "Verify genuine canonical v2 principal Ed25519 or P256/P1363 signature with exact local keyring, channel, native compatibility, expiry and durable high-water.",
+    "Plan download and invoke injected SDK model with the exact signed native RSA field. Model verifies RSA over actual fixture ZIP bytes and deliberately does not pretend the native checksum branch also ran.",
+    "Persist downloading/downloaded/scheduled state. commitNativeSchedule must persist the monotonic high-water before setNextBundle; scheduled state has no fabricated boot timer.",
+    "Model a separate cold startup applying NEXT, restore real state.v2, reverify retained principal wire at current sequence/ID using current trust, observe actual model current ID and local fixture identity.",
+    "Persist boot intent, observe getCurrentBundle, run health, observe again, then ready last. Ready returns prior previous/current/rollback before updating previous=current. Persist settlement; recovery persists before reset/reload."
+  ],
+  "model_provenance": {
+    "package": "@capawesome/capacitor-live-update@8.10.0",
+    "official_artifact_sha256": "9c478ff595a1c6a290e7fc8ba95624cff2e832d979a239ca5341f7e0b5c01f56",
+    "android_source_sha256": "6f0fcf204395f67621cbc5a148bf374c1746b8028f0d2e3dcfb7eb800503947d",
+    "swift_source_sha256": "a91b2c3a0f8bc65c3710bffd31577dbcd1bdd744b42cf5d0c2fa7c65d0f33067",
+    "parent_audit": "../bloc3_native_artifact/index_delivery.json",
+    "rsa_branch": "Java LiveUpdate.java1858 verifyFile and signature helper: configured publicKey verifies original archive bytes using SHA256withRSA, checksum branch ignored. Parent literal-method replay is separate evidence, not executed again by this harness.",
+    "ready": "Java LiveUpdate.java457–477; Swift LiveUpdate.swift268–289: stop rollback timer, return/callback current/old-previous/rollback, then set previous=current and rollbackPerformed=false. getCurrentBundle is observational. The model waits for method completion; it does not certify JS bridge micro-order relative to native callback continuation.",
+    "reset": "Java LiveUpdate.java486–488; Swift LiveUpdate.swift297–299: reset clears NEXT only, executing current and previous untouched. Following reload (Java480/Swift291) applies NEXT to current, selecting builtin when NEXT=null. Parent initially conflated reset with rollback; this corrected literal distinction is explicitly regression-tested.",
+    "rollback": "Java LiveUpdate.java1582; Swift LiveUpdate.swift1040: when current is nonnull, record failed current as previous, rollbackPerformed=true, clear NEXT/current to builtin. Source-model case is distinct from an explicitly inconsistent injected previous-pointer mutant.",
+    "next_pointer": "Swift getNextCapacitorServerPath766 and Java1310 read persisted NEXT/default path; reload only applies it and starts the in-memory timer, without clearing NEXT. Model reload/coldStart route application preserves NEXT. No additional constructor/startup lifecycle behavior is inferred.",
+    "model_boundary": "The test model represents only these inspected pointer/signature semantics. Cold-start application of NEXT is an explicit route-application test transition, not full startup/constructor execution. No native bridge, extraction, download, timer, lifecycle or process was executed."
+  },
+  "refutations": {
+    "before_native_admission": "Old archive/new metadata, native/main signature swap, correct RSA over non-ZIP, interior identity swap, wrong RSA key/pin, config watchdog0/auto strategy/channel, principal keyring/revocation/channel/expiry/origin/build/size/high-water all reject in the expected guard stage before any download/setNext/ready.",
+    "boot": "Fresh trust revocation or expiry after schedule, wrong executing identity and prior unconfirmed process restart conservatively recover builtin without ready. Reset/reload are deliberate recovery effects, not admission success.",
+    "persistence": "Persist failure prevents setNext; rejected setNext leaves durable high-water. Ready rejection never persists active. Duplicate health runner cannot duplicate ready.",
+    "previous": "A second release carries true previous-pointer evidence. Failed candidate preserves prior healthy previous through builtin recovery; ready only then advances previous to builtin.",
+    "mutation_policy": "No sealed module is modified. Negative fixtures alter only test inputs. Guard failures must have an OTA error class and expected trace stage, preventing unrelated earlier harness errors from passing as the intended refutation."
+  },
+  "commands": {
+    "node": "node --test tests/ota-pipeline.node.test.mjs",
+    "vitest": "node node_modules/vitest/vitest.mjs run --config tooling/ota/vitest.pipeline.config.mjs",
+    "dependencies": "Uses the repository's existing Vitest installation only; no install or dependency change."
+  },
+  "limitations": [
+    "A composed local model demonstrates API/byte/state compatibility; it does not create, install or certify a production host, signed binary, bridge or physical device.",
+    "Native config input is a reviewed fixture observation, not an authenticated installed binary measurement. getConfig publicKey/readyTimeout getters are not invented.",
+    "Local fixture identity is derived from bytes validated by the ZIP guard and stored in model memory, standing in for a protected local asset loader. No native extractor was exercised or certified.",
+    "No public network, transport redirect, filesystem publication, native download byte ceiling, extraction ceiling, persistence durability/atomicity or process-kill behavior is established.",
+    "No wall-clock10-second or kill-safe watchdog guarantee. No timers, cron, deployment, remote SQL or real signing keys are used.",
+    "Host operations are serialized in this model; real concurrent same-bundle-ID races and immutable-ID enforcement require separate host/native validation.",
+    "The test composition source is55bd plus exact immutable module hashes, not bare55bd and not an assertion that current dirty Claude state matches it."
+  ],
+  "new_dependencies": 0,
+  "production_imports_added": 0,
+  "native_device_execution": false,
+  "authorizes_publish": false
+}

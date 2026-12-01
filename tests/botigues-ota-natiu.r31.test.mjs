@@ -16,7 +16,12 @@ const RSA_3072 = generateKeyPairSync('rsa', { modulusLength: 3072, publicKeyEnco
 const RSA_1024 = generateKeyPairSync('rsa', { modulusLength: 1024, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } }).publicKey;
 const EC_P256 = generateKeyPairSync('ec', { namedCurve: 'prime256v1', publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } }).publicKey;
 
-const SPM_AMB = `dependencies: [\n        .package(name: "CapawesomeCapacitorLiveUpdate", path: "../../../node_modules/@capawesome/capacitor-live-update")\n    ],\n    .product(name: "CapawesomeCapacitorLiveUpdate", package: "CapawesomeCapacitorLiveUpdate")\n`;
+const SPM_AMB = `let package = Package(
+ name: "CapApp-SPM",
+ dependencies: [.package(name: "CapawesomeCapacitorLiveUpdate", path: "../../../node_modules/@capawesome/capacitor-live-update")],
+ targets: [.target(name: "CapApp-SPM", dependencies: [.product(name: "CapawesomeCapacitorLiveUpdate", package: "CapawesomeCapacitorLiveUpdate")])]
+);
+`;
 const SETTINGS_AMB = "include ':capawesome-capacitor-live-update'\nproject(':capawesome-capacitor-live-update').projectDir = new File('../node_modules/@capawesome/capacitor-live-update/android')\n";
 const BUILD_AMB = "dependencies {\n    implementation project(':capawesome-capacitor-live-update')\n}\n";
 

@@ -51,11 +51,13 @@ export async function estatDeVersio({
   plataforma,
   config,
   /* Onada IDEA-474 (r31) · La build del binari, no la del paquet (config/buildDelBinari.js). */
-  versio = buildDelBinari(),
+  versio = buildDelBinari(plataforma),
   port = PORT,
   fontViva = null
 } = {}) {
   if (!PLATAFORMES.has(plataforma)) return null;
+  // Unknown native evidence follows the existing fail-open policy; never coerce null into build0 or JS build.
+  if (!Number.isSafeInteger(versio) || versio < 1) return null;
   try {
     if (port.teCapacitat('versioClient') !== true) return null;
     const minima = await port.versioMinimaClient(plataforma, config);

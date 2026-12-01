@@ -85,6 +85,7 @@
  * només al procés de Gradle: el java del PATH d'este Mac és un 17 i Capacitor 8 compila amb Java 21
  * [VERIFICAT 261019].
  */
+import { comprovaPreparacioLlancament, comprovaRecursosEmpaquetats } from './preparacio-llancament.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -934,6 +935,15 @@ export async function main(argv, { env = process.env, play = {} } = {}) {
   }
   if (produccio && sha256.slice(0, 12) !== confirmacio.sha12) {
     return plega(EIXIDA.CONFIRMACIO, `l'AAB d'ara no és el del «sí»: el seu sha256 comença per ${sha256.slice(0, 12)}, no per ${confirmacio.sha12}; torna a executar l'ordre en sec per al rebut d'este AAB`);
+  }
+
+  // IDEA-474 v3.1: paritat sempre; preparació estricta en producció build32/33.
+  const preparacio = comprovaPreparacioLlancament({ arrel, carpetaBuilds: rutaDe(arrel, valors, 'SDP_BUILDS_DIR'),
+    plataforma: 'android', versio, build, canal, sha256, commit: pre.segell?.commit });
+  if (!preparacio.ok) return plega(EIXIDA.VERIFICACIO, preparacio.error);
+  if (preparacio.required) {
+    try { comprovaRecursosEmpaquetats(arrel, 'android', pla.aab, { expectedNativeSha: preparacio.native_tree_sha256 }); }
+    catch { return plega(EIXIDA.VERIFICACIO, 'IDEA474_packed_asset: els recursos de l’AAB no acrediten dist-natiu'); }
   }
 
   /* R32.3 · La clau del compte de servei, per RUTA, i la pujada per l'API REST. El client compara el

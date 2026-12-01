@@ -389,7 +389,13 @@
     "tooling/ota/capawesome.node.test.mjs",
     "tooling/ota/ota.node.test.mjs",
     "tooling/ota/verify-native-release-artifact.node.test.mjs",
-    "tooling/ota/verify-native-zip-layout.node.test.mjs"
+    "tooling/ota/verify-native-zip-layout.node.test.mjs",
+    "tests/native-entry-order.node.test.mjs",
+    "tests/botigues-ota-graf.node.test.mjs",
+    "tests/preparacio-llancament.test.mjs",
+    "tests/botigues-gradle-active.test.mjs",
+    "tests/ota-native-config.node.test.mjs",
+    "tests/ota-pipeline.node.test.mjs"
   ],
   "files": [
     {
@@ -3260,6 +3266,36 @@
       "path": "tooling/ota/verify-native-zip-layout.node.test.mjs",
       "suite": "primary",
       "reason": "Kit ZIP de Codex (segellat 99b8d654): perfil sdp.zip.web.v1 estricte (capçaleres, CRC, col·lisions, límits d'inflat, identitat del paquet) i productor determinista de referència; fixtures sintètiques."
+    },
+    {
+      "path": "tests/native-entry-order.node.test.mjs",
+      "suite": "primary",
+      "reason": "Kit K1 de Codex (getVersionCode desconegut = null, 9a900636), integrat al Carril 1 (onada 261201): l'entrada nativa real avaluada en VM; la porta de versió espera el pintat i la build del binari, i sense build coneguda continua fail-open. Es torna a llançar sola amb --experimental-vm-modules."
+    },
+    {
+      "path": "tests/botigues-ota-graf.node.test.mjs",
+      "suite": "primary",
+      "reason": "Kit K2 de Codex (delta lèxic del graf OTA, f3009f22), integrat al Carril 1: la guarda del preflight no dona per enllaçat el connector LiveUpdate per una línia comentada de Package.swift o Gradle."
+    },
+    {
+      "path": "tests/preparacio-llancament.test.mjs",
+      "suite": "primary",
+      "reason": "Kits K3/K4 de Codex (X3 v3.1 amb fixtures c580c21b i delta build 33 1b89eec6), integrats al Carril 1: preparació estricta de llançament a producció per a la build 32 i la 33, sense cap pujada."
+    },
+    {
+      "path": "tests/botigues-gradle-active.test.mjs",
+      "suite": "primary",
+      "reason": "Kit K5 de Codex (B3 Gradle v2, 066354bc), integrat al Carril 1: el preflight i les pujades lligen només els literals actius de versionCode/versionName de build.gradle."
+    },
+    {
+      "path": "tests/ota-native-config.node.test.mjs",
+      "suite": "primary",
+      "reason": "Kit K7 de Codex (native_config, 839617f4), integrat al Carril 1: contracte consultiu de la configuració nativa de LiveUpdate (readyTimeout, estratègia, clau RSA); la guarda del preflight continua sent ota-natiu.mjs."
+    },
+    {
+      "path": "tests/ota-pipeline.node.test.mjs",
+      "suite": "primary",
+      "reason": "Kit K7 de Codex (pipeline_replay, ca7f9f23), integrat al Carril 1: composició fora de línia dels verificadors OTA (zip, mida, hash, RSA i manifest v2) que reutilitza el publicador --ota. Sense xarxa."
     }
   ]
 }

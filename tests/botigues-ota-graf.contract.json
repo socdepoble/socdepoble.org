@@ -1,0 +1,48 @@
+{
+  "schema": "sdp.ota-generated-graph-preflight.v1",
+  "source_commit": "ec1c6399666457e184e544c410370d61ba4b4ab1",
+  "guard_preimage_sha256": "aa5e75e07a0c557988619673843336e0e39546b8b8aab1698822735747b2d767",
+  "finding": {
+    "severity": "P2",
+    "trigger": "Comment out all LiveUpdate graph declarations while retaining package/config; old substring guard still reported both graphs present.",
+    "scope": "False confidence of the OTA graph family. No full publication bypass or native compilation demonstrated."
+  },
+  "profile": {
+    "swift": "Single top-level let package=Package initializer named CapApp-SPM, required literal package(name,path) in its dependencies and product(name,package) in sole target CapApp-SPM dependencies. Matching edges must be unique. References to package outside its generated initializer are refused.",
+    "groovy_settings": "Unique top-level include string and project(string).projectDir=new File(string) with exact project ID and local path.",
+    "groovy_build": "One top-level dependencies closure; unique direct implementation project(string) for exact project ID.",
+    "lexical": "Line and block comments, nested Swift block comments, ordinary quoted strings/escapes and URL strings containing // supported. LF/CRLF supported.",
+    "limits": {
+      "source_chars": 1048576,
+      "tokens": 50000
+    },
+    "fail_closed_unsupported": [
+      "Swift raw/multiline/interpolated strings and conditional compilation",
+      "Groovy slashy/multiline/interpolated strings",
+      "Unterminated comments/strings, unbalanced delimiters, ambiguous or dynamic required edges"
+    ]
+  },
+  "guarantees_not_provided": [
+    "Does not execute/compile/resolve Swift or Groovy DSL.",
+    "Does not validate dependency resolution, downloaded package provenance, native compilation, registered plugin runtime, embedded config or device behavior.",
+    "No private key, package installation, network, sync/build or publication."
+  ],
+  "tests": {
+    "new_node_cases": 50,
+    "existing_node_cases": 19,
+    "command": "node --test tests/botigues-ota-graf.node.test.mjs tests/botigues-ota-natiu.r31.test.mjs",
+    "census_required_before_primary_ci": {
+      "file": "tooling/tests/node-suite-manifest.json",
+      "requiredPrimary_add": "tests/botigues-ota-graf.node.test.mjs",
+      "files_add": {
+        "path": "tests/botigues-ota-graf.node.test.mjs",
+        "suite": "primary",
+        "reason": "Generated native OTA graph lexical profile; real owner/path bindings, comments/decorative strings, duplicates/overwrites, no DSL execution or network."
+      },
+      "note": "Manifest was dirty in the owner worktree; this kit provides exact census instructions instead of overwriting owner edits. Run discovery validation after owner merges this record."
+    }
+  },
+  "public_key_policy_unchanged": true,
+  "none_timeout_blocks_preserved": true,
+  "src_or_wp_payload_changed": false
+}
