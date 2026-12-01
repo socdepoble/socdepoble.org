@@ -43,6 +43,7 @@ import { estatDeLesBotigues, liniesDeLEstat } from './estat.mjs';
 import { esquemaInvertitDeGoogleIos } from '../../src/config/publicCredentials.js';
 import { validaConfiguracio as validaAssociacioApps } from '../../tooling/vite/associacio-apps.mjs';
 import { liniesPrivacitatSdk, llegixRevisioAsc, privacitatSdkIos } from './privacitat-sdk.mjs';
+import { estatOtaNatiu, liniesOtaNatiu } from './ota-natiu.mjs';
 
 /** L'arrel on viu el script instal·lat: scripts/botigues/ → dos nivells amunt. */
 export const ARREL_DEL_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -960,6 +961,14 @@ export function preflight({ arrel, plataformes, signa = false, env = process.env
       linies.push('Privacitat dels SDK enllaçats (A02)');
       linies.push(...privacitat.linies);
       if (privacitat.mal.length) familia[EIXIDA.ARBRE] = true;
+    }
+    /* Onada IDEA-474 (r31) · L'OTA autoallotjada: amb el connector al projecte, cap pujada sense la clau
+       pública RSA, sense temps d'espera o amb el núvol de Capawesome (scripts/botigues/ota-natiu.mjs). */
+    const ota = liniesOtaNatiu(estatOtaNatiu(arrel), { plataformes });
+    if (ota.linies.length) {
+      linies.push('Actualització OTA autoallotjada (IDEA-474)');
+      linies.push(...ota.linies);
+      if (ota.mal.length) familia[EIXIDA.ARBRE] = true;
     }
   }
   if (produccio) {

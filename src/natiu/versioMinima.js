@@ -25,7 +25,7 @@ import {
   enllacSegur,
   obriBotigaActualitzacio
 } from '../config/actualitzacioRecomanada.js';
-import { VERSIO_CLIENT_NATIU } from '../data/contracte.js';
+import { buildDelBinari } from '../config/buildDelBinari.js';
 import { teCapacitat, versioMinimaClient } from '../data/backendPort.js';
 
 export {
@@ -50,7 +50,8 @@ const PORT = Object.freeze({ teCapacitat, versioMinimaClient });
 export async function estatDeVersio({
   plataforma,
   config,
-  versio = VERSIO_CLIENT_NATIU,
+  /* Onada IDEA-474 (r31) · La build del binari, no la del paquet (config/buildDelBinari.js). */
+  versio = buildDelBinari(),
   port = PORT,
   fontViva = null
 } = {}) {

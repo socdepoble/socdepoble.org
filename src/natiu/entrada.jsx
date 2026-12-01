@@ -190,9 +190,18 @@ const init = () => {
        el seu diccionari. No va a configura(), que només porta el del lloc. */
     const root = createRoot(arrel);
     const delDispositiu = idioma ? { language: idioma } : {};
-    pintaAmbDiccionari(() => root.render(
-      <PedraSecaEmbed config={{ ...capaDelPaquet(), ...DEL_LLOC, ...delDispositiu }} isFirstInstance={true} targetNode={arrel} />
-    ), { amfitrio: idioma });
+    /* Onada IDEA-474 (r31) · La porta de versió pinta «Cal actualitzar l'app» DESPRÉS del primer pintat de
+       l'App, sempre: si la porta responguera amb el diccionari ja carregat, el seu pintat seria síncron i el
+       de l'App (encara pendent) el taparia. Abans, l'ordre depenia d'un encaix de temps. */
+    let primerPintatFet;
+    const primerPintat = new Promise((resol) => { primerPintatFet = resol; });
+    pintaAmbDiccionari(() => {
+      try {
+        root.render(
+          <PedraSecaEmbed config={{ ...capaDelPaquet(), ...DEL_LLOC, ...delDispositiu }} isFirstInstance={true} targetNode={arrel} />
+        );
+      } finally { primerPintatFet(); }
+    }, { amfitrio: idioma });
 
     /* P0-23 (BOT-A2; Gauntlet Claude 261025_1705; rebasat el 261101) · La
        porta de versió mínima. Amb el backend ja segellat, l'app pregunta al
@@ -201,8 +210,14 @@ const init = () => {
        l'App, en la llengua de l'App (la triada o la del dispositiu, TE-05).
        L'App no espera la resposta. Fail-open: una arrencada fallida, la
        capacitat absent o qualsevol error deixen l'App com està (versioMinima.js). */
+    /* Onada IDEA-474 (r31, Gauntlet OTA-09) · Abans de la porta de versió i de l'avís de versió nova, la
+       build que diu el binari (LiveUpdate.getVersionCode), no la del paquet, que amb l'OTA pot ser més
+       nova (config/buildDelBinari.js). Per import(), com el push: @capacitor/core no entra al tros
+       d'entrada. Mai tomba l'arrencada: sense connector o amb error, VERSIO_CLIENT_NATIU. */
+    const buildDelBinariFixada = import('./versioBinari.js').then((m) => m.fixaBuildNatiu(), () => false).catch(() => false);
     arrencada
-      .then(() => estatDeVersio({ plataforma: plataformaDelDispositiu(), config: capaDelPaquet() }), () => null)
+      .then(() => Promise.all([buildDelBinariFixada, primerPintat])
+        .then(() => estatDeVersio({ plataforma: plataformaDelDispositiu(), config: capaDelPaquet() })), () => null)
       .then((estat) => {
         if (estat?.estat === 'bloquejada') {
           publicaActualitzacioRecomanada(null);
@@ -218,7 +233,9 @@ const init = () => {
        (/.well-known/ard.json) contra el build i la versió d'este paquet. Publica a la mateixa
        barra d'actualització; fail-silent i inert fora d'Android i iOS o sense permís de la CSP
        (actualitzacioAppNativa.js). Mai tomba l'arrencada. */
-    iniciaActualitzacioAppNativa({ plataforma: plataformaDelDispositiu(), publica: publicaActualitzacioRecomanada });
+    buildDelBinariFixada
+      .then(() => iniciaActualitzacioAppNativa({ plataforma: plataformaDelDispositiu(), publica: publicaActualitzacioRecomanada }))
+      .catch((e) => console.error('[natiu] Avís de versió nova:', e));
   }
 };
 

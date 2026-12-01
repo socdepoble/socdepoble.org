@@ -41,6 +41,12 @@
     },
     "PushNotifications": {
       "presentationOptions": []
+    },
+    "LiveUpdate": {
+      "autoUpdateStrategy": "none",
+      "readyTimeout": 10000,
+      "autoDeleteBundles": true,
+      "autoBlockRolledBackBundles": true
     }
   }
 }

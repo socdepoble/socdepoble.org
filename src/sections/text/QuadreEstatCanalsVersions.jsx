@@ -28,7 +28,7 @@ import { plataformaNativa } from '../../config/entradaNativa.js';
 import { consultaJsonPublic, llegixCanalsManifest } from '../../config/manifestVersio.js';
 import { esAppNativa } from '../../config/origenPublic.js';
 import { VERSIO_SISTEMA } from '../../config/versio.js';
-import { VERSIO_CLIENT_NATIU } from '../../data/contracte.js';
+import { buildDelBinari } from '../../config/buildDelBinari.js';
 import { LogotipApple } from '../onboarding/LogotipsDeMarca.jsx';
 
 const RESERVA_CONNECTOR_WP = '1.1.29';
@@ -213,7 +213,7 @@ export default function QuadreEstatCanalsVersions({
 
   const xifres = enAppNativa
     ? [
-        { clau: 'dispositiu', nom: textos.canalDispositiu, valor: `v${VERSIO_SISTEMA} · #${VERSIO_CLIENT_NATIU}` },
+        { clau: 'dispositiu', nom: textos.canalDispositiu, valor: `v${VERSIO_SISTEMA} · #${buildDelBinari()}` },
         { clau: 'web', nom: textos.canalWeb, valor: `v${versioWeb}` },
       ]
     : [

@@ -280,7 +280,11 @@ describe('els adaptadors natius', () => {
   const ADAPTADORS_NATIUS = Object.freeze({
     [`${NATIU}/entradaSocial.js`]: [CAPGO_SOCIAL],
     [`${NATIU}/avisosNatius.js`]: [AVISOS_LOCALS],
-    [`${NATIU}/avisosPushNatius.js`]: [`${CAP}/core`]
+    [`${NATIU}/avisosPushNatius.js`]: [`${CAP}/core`],
+    /* Onada IDEA-474 (r31) · El quart: el connector OTA (@capawesome/capacitor-live-update) pel pont, amb
+       isPluginAvailable i registerPlugin, sense importar el seu JS de npm. Només hi arriba l'entrada nativa,
+       per import() de versioBinari.js (vegeu la prova de baix). */
+    [`${NATIU}/connectorLiveUpdate.js`]: [`${CAP}/core`]
   });
 
   test('només els adaptadors natius importen paquets natius, i només els seus', () => {
@@ -336,6 +340,21 @@ describe('els adaptadors natius', () => {
     expect(dinsDeLaBandera).toContain("import('./avisosPushNatius.js')");
     expect(dinsDeLaBandera).toContain('registraAvisosPush(adaptadorPushNatiuPerAlRegistre(null, { canal: canalDelXat }))');
     expect(codi).toMatch(/import \{ AVISOS_PUSH_XAT_ACTIUS, registraAvisosPush \} from '\.\.\/config\/avisosPushXat\.js';/);
+  });
+
+  /* Onada IDEA-474 (r31) · El connector OTA arriba a l'entrada nativa només per import() de versioBinari.js,
+     i cap altre fitxer de src/natiu/ l'importa llevat de versioBinari.js. El registre de la build del binari
+     (src/config/buildDelBinari.js) no nomena el pont. */
+  test('el connector OTA només arriba a l’entrada nativa per import() de versioBinari.js', () => {
+    const codi = llig(`${NATIU}/entrada.jsx`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    const esOta = (especificador) => /(?:^|\/)(?:versioBinari|connectorLiveUpdate)(?:\.jsx?)?$/.test(especificador);
+    for (const forma of [FORMES[0], FORMES[1], FORMES[3], FORMES[4]]) {
+      expect([...codi.matchAll(forma)].map(textDe).filter(esOta), String(forma)).toEqual([]);
+    }
+    expect([...codi.matchAll(FORMES[2])].map(textDe).filter(esOta)).toEqual(['./versioBinari.js']);
+    const importadors = DEL_NATIU.filter((ruta) => !esProva(ruta) && especificadors(llig(ruta)).some((e) => /(?:^|\/)connectorLiveUpdate(?:\.jsx?)?$/.test(e)));
+    expect(importadors).toEqual([`${NATIU}/versioBinari.js`]);
+    expect(PAQUET_NATIU.test(llig('src/config/buildDelBinari.js'))).toBe(false);
   });
 
   test('el registre de l’entrada nativa (src/config/entradaNativa.js) no importa res i no nomena el pont', () => {

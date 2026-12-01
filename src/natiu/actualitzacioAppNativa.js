@@ -85,7 +85,7 @@ import {
 } from '../config/actualitzacioRecomanada.js';
 import { comparaSemver, llegixCanalsManifest } from '../config/manifestVersio.js';
 import { ORIGEN_PUBLIC_PER_DEFECTE } from '../config/origenPublic.js';
-import { VERSIO_CLIENT_NATIU } from '../data/contracte.js';
+import { buildDelBinari } from '../config/buildDelBinari.js';
 import { ORIGENS, consultaOrigenInstallacio } from './origenInstallacio.js';
 
 /* v1.2.7 · La comparació viu ara a config/manifestVersio.js (la llig també la PWA); ací es reexporta. */
@@ -134,7 +134,7 @@ export function llegixManifestVersio(manifest, plataforma) {
  * (també ORIGENS.DIRECTA), Google Play: mai cap baixada d'APK (ZERO APK fora de botiga).
  */
 export function novaVersioDisponible(manifest, {
-  plataforma, versioLocal, buildLocal = VERSIO_CLIENT_NATIU, origen = ORIGENS.DESCONEGUT
+  plataforma, versioLocal, buildLocal = buildDelBinari(), origen = ORIGENS.DESCONEGUT
 } = {}) {
   if (!manifest || !Object.hasOwn(CAMP_BUILD, plataforma)) return null;
   if (!Number.isSafeInteger(buildLocal)) return null;
@@ -267,7 +267,7 @@ export function iniciaActualitzacioAppNativa({
   fetchImpl = typeof finestra?.fetch === 'function' ? (url, opcions) => finestra.fetch(url, opcions) : null,
   ara = () => Date.now(),
   versioLocal = null,
-  buildLocal = VERSIO_CLIENT_NATIU,
+  buildLocal = buildDelBinari(),
   url = URL_MANIFEST_VERSIO,
   intervalMinim = INTERVAL_MINIM_CONSULTES_MS,
   intervalPeriodic = INTERVAL_PERIODIC_MS,

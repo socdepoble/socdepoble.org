@@ -36,6 +36,11 @@ const porta = vi.hoisted(() => ({ capacitat: true, resposta: null, fallada: null
 vi.mock('../host.js', () => ({ configura: vi.fn(), arrenca: vi.fn(async () => ({ fase: 'segellat' })), arrencaAuto: vi.fn(), exposaGlobal: vi.fn() }));
 vi.mock('react-dom/client', () => ({ createRoot: () => ({ render: (node) => pintats.push(node) }) }));
 vi.mock('../PedraSecaEmbed.jsx', () => ({ default: () => null }));
+/* Onada IDEA-474 (r31) · La build del binari té les seues proves (versioBinari.r31.test.js). Per defecte, un
+   binari sense el connector OTA, que deixa VERSIO_CLIENT_NATIU (com tots els binaris fins a la build 32); una
+   prova pot fer que el binari en diga una altra (binari.fixa), en el mateix registre de mòduls que l'entrada. */
+const binari = vi.hoisted(() => ({ fixa: async () => false }));
+vi.mock('./versioBinari.js', () => ({ fixaBuildNatiu: (...args) => binari.fixa(...args) }));
 vi.mock('../css/index.css?inline', () => ({ default: '' }));
 vi.mock('@capgo/capacitor-social-login', () => ({ SocialLogin: { initialize: vi.fn(), login: vi.fn(), logout: vi.fn() } }));
 vi.mock('../data/backendPort.js', async (importOriginal) => {
@@ -81,6 +86,7 @@ async function esperaLaPorta(crides = 1) {
 
 beforeEach(() => {
   Object.assign(porta, { capacitat: true, resposta: null, fallada: null, crides: [] });
+  binari.fixa = async () => false;
   dispositiu.llengues = ['oc'];
   Object.defineProperty(window.navigator, 'languages', { configurable: true, get: () => dispositiu.llengues });
   Object.defineProperty(window.navigator, 'language', { configurable: true, get: () => dispositiu.llengues[0] ?? '' });
@@ -189,6 +195,40 @@ describe('P0-23 · els tres camins de l’entrada nativa', () => {
       process.off('unhandledRejection', senseAmo);
       error.mockRestore();
     }
+  });
+
+  /* Onada IDEA-474 (r31, Gauntlet F1) · La porta compara la build que diu el binari, no la del paquet, i no
+     pregunta fins que l'ha fixada (o ha desistit). */
+  const binariDiu = (build) => async () => (await import('../config/buildDelBinari.js')).fixaBuildDelBinari(build);
+
+  test('r31 · un binari més nou que el mínim entra encara que el paquet porte una constant més vella', async () => {
+    binari.fixa = binariDiu(VERSIO_CLIENT_NATIU + 5);
+    porta.resposta = { versioMinima: VERSIO_CLIENT_NATIU + 1, enllac: PLAY };
+    await avalua('android');
+    await esperaLaPorta();
+    expect(pintats).toHaveLength(1);
+    expect(pintats[0].props.isFirstInstance).toBe(true);
+  });
+
+  test('r31 · un binari més vell que el mínim pinta «Cal actualitzar l’app» encara que el paquet (OTA) siga més nou', async () => {
+    binari.fixa = binariDiu(VERSIO_CLIENT_NATIU - 1);
+    porta.resposta = { versioMinima: VERSIO_CLIENT_NATIU, enllac: PLAY };
+    const { CalActualitzar } = await avalua('android');
+    await vi.waitFor(() => expect(pintats).toHaveLength(2));
+    expect(pintats[1].type).toBe(CalActualitzar);
+  });
+
+  test('r31 · la porta no pregunta fins que la build del binari s’ha fixat', async () => {
+    let allibera;
+    binari.fixa = () => new Promise((resol) => { allibera = resol; });
+    porta.resposta = { versioMinima: VERSIO_CLIENT_NATIU + 1, enllac: PLAY };
+    await avalua('android');
+    for (let i = 0; i < 5; i += 1) await unTorn();
+    expect(porta.crides).toHaveLength(0);
+    expect(pintats).toHaveLength(1);
+    allibera(false);
+    await vi.waitFor(() => expect(pintats).toHaveLength(2));
+    expect(porta.crides).toHaveLength(1);
   });
 
   test('sense el pont de l’app (la web), no pregunta mai, encara que el node bloquejara', async () => {

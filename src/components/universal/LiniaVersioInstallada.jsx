@@ -25,7 +25,7 @@ import { plataformaNativa } from '../../config/entradaNativa.js';
 import { comparaSemver, consultaJsonPublic, llegixCanalsManifest } from '../../config/manifestVersio.js';
 import { ORIGEN_PUBLIC_PER_DEFECTE } from '../../config/origenPublic.js';
 import { VERSIO_SISTEMA } from '../../config/versio.js';
-import { VERSIO_CLIENT_NATIU } from '../../data/contracte.js';
+import { buildDelBinari } from '../../config/buildDelBinari.js';
 
 export const CAMI_MANIFEST_PUBLIC = '/.well-known/ard.json';
 /** Els orígens web que servixen el manifest (Firebase i el mirall del Node 0). */
@@ -92,7 +92,7 @@ const CANALS_DE_LA_PLATAFORMA = Object.freeze({ android: ['androidBuild', 'apkDi
  * pot dir) o { versio, build } (dins de l'App: el build més alt de la seua plataforma). Un build més baix que
  * l'instal·lat amb una versió igual o més nova és un manifest endarrerit: només la versió. Pur.
  */
-export function publicadaDelManifest(manifest, { plataforma, versio = VERSIO_SISTEMA, build = VERSIO_CLIENT_NATIU } = {}) {
+export function publicadaDelManifest(manifest, { plataforma, versio = VERSIO_SISTEMA, build = buildDelBinari() } = {}) {
   const canals = llegixCanalsManifest(manifest);
   if (!canals?.versio) return false;
   if (!Object.hasOwn(CANALS_DE_LA_PLATAFORMA, plataforma)) return { versio: canals.versio };
@@ -104,7 +104,7 @@ export function publicadaDelManifest(manifest, { plataforma, versio = VERSIO_SIS
 }
 
 /** El text de la línia. `publicada`: 'sense-consulta' (només instal·lada), null (s'està comprovant), false (sense dades), { versio } o { versio, build }. Pur. */
-export function textLiniaVersio({ llengua, plataforma, versio = VERSIO_SISTEMA, build = VERSIO_CLIENT_NATIU, publicada }) {
+export function textLiniaVersio({ llengua, plataforma, versio = VERSIO_SISTEMA, build = buildDelBinari(), publicada }) {
   const codi = String(llengua || 'ca').toLowerCase().split('-')[0];
   const textos = Object.hasOwn(TEXTOS_LINIA_VERSIO, codi) ? TEXTOS_LINIA_VERSIO[codi] : TEXTOS_LINIA_VERSIO.ca;
   const nativa = plataforma === 'android' || plataforma === 'ios';
