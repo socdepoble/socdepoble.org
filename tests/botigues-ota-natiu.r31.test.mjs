@@ -4,8 +4,11 @@ import { generateKeyPairSync } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PAQUET_OTA, clauPublicaRsa, estatOtaNatiu, liniesOtaNatiu } from '../scripts/botigues/ota-natiu.mjs';
+import { CANALS, EIXIDA } from '../scripts/botigues/entorn.mjs';
+import { preflight } from '../scripts/botigues/preflight.mjs';
 
 /* Onada IDEA-474 (r31) · La guarda de l'OTA autoallotjada (scripts/botigues/ota-natiu.mjs): amb el connector
    @capawesome/capacitor-live-update al projecte, cap pujada sense clau pública RSA ≥ 2048, sense temps
@@ -109,4 +112,81 @@ test('r31 · el repositori real: el connector és al graf natiu, amb estratègia
   assert.deepEqual(estat.nuvol, []);
   /* Mentre la clau pública del Mestre no hi siga, el preflight no deixa pujar cap build amb el connector. */
   if (!estat.clau.valida) assert.match(liniesOtaNatiu(estat, { plataformes }).mal.join('\n'), /publicKey/);
+});
+
+/* Onada 261201 · Seguretat T5-F01 (seguretat_spec §1 punt 9) · Amb el connector OTA i sense una publicKey vàlida,
+   preflight() torna l'eixida 7 per a iOS i per a Android en tots els canals, i l'únic ✗ és el de la clau: un
+   repositori de mostra que, amb la clau, passa net (0). Sense eines (consultes fingides) ni xarxa; git només dins
+   de la carpeta temporal, amb el sostre GIT_CEILING_DIRECTORIES com a tests/botigues.test.mjs. */
+test('T5-F01 · sense publicKey vàlida, el preflight sencer ix amb 7 a iOS (intern i producció) i a Android (intern, alpha i producció); amb la clau, 0', (t) => {
+  const deGit = Object.fromEntries(Object.entries(process.env).filter(([nom]) => nom.startsWith('GIT_')));
+  for (const nom of Object.keys(deGit)) delete process.env[nom];
+  const carpeta = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'sdp-ota-t5f01-'));
+  process.env.GIT_CEILING_DIRECTORIES = path.dirname(carpeta);
+  t.after(() => {
+    fs.rmSync(carpeta, { recursive: true, force: true });
+    delete process.env.GIT_CEILING_DIRECTORIES;
+    Object.assign(process.env, deGit);
+  });
+  const arrel = path.join(carpeta, 'arrel');
+  fs.mkdirSync(arrel);
+  const git = (...args) => {
+    const r = spawnSync('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', '-c', 'user.name=prova', '-c', 'user.email=prova@example.invalid', ...args], { cwd: arrel, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  const escriu = (rel, text) => { fs.mkdirSync(path.dirname(path.join(arrel, rel)), { recursive: true }); fs.writeFileSync(path.join(arrel, rel), text); };
+  const COPIES = ['android/app/src/main/assets/public', 'ios/App/App/public'];
+  escriu('.gitignore', ['/dist-natiu/', ...COPIES.map((c) => `/${c}/`)].join('\n') + '\n');
+  escriu('package.json', JSON.stringify({ dependencies: { [PAQUET_OTA]: '8.10.0' } }));
+  escriu('android/gradlew', '#!/bin/sh\n');
+  escriu('android/capacitor.settings.gradle', SETTINGS_AMB);
+  escriu('android/app/capacitor.build.gradle', BUILD_AMB);
+  escriu('ios/App/CapApp-SPM/Package.swift', SPM_AMB);
+  escriu('ios/App/App.xcodeproj/project.pbxproj', '// projecte de mostra\n');
+  escriu('node_modules/@capawesome/capacitor-live-update/Package.swift', 'let package = Package(\n  name: "CapawesomeCapacitorLiveUpdate",\n  dependencies: [.package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0")],\n  targets: [.target(name: "LiveUpdatePlugin", dependencies: [.product(name: "Capacitor", package: "capacitor-swift-pm")])]\n)\n');
+  escriu('ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', JSON.stringify({ pins: [{ identity: 'capacitor-swift-pm', kind: 'remoteSourceControl', location: 'https://github.com/ionic-team/capacitor-swift-pm.git', state: { version: '8.5.3' } }], version: 3 }));
+  /* Un fitxer d'entorn bo per a iOS, Android i producció, fora del repositori de mostra. */
+  const fora = (nom, text, mode = 0o600) => { const cami = path.join(carpeta, nom); fs.writeFileSync(cami, text, { mode }); fs.chmodSync(cami, mode); return cami; };
+  const builds = path.join(carpeta, 'builds');
+  fs.mkdirSync(builds);
+  const env = { SDP_BOTIGUES_ENV: fora('botigues.env', [
+    'SDP_APP_ID=org.socdepoble.app', 'SDP_APPLE_TEAM_ID=ABCDE12345', 'SDP_ASC_KEY_ID=ABC123DEFG', 'SDP_ASC_ISSUER_ID=69a6de70-0000-0000-0000-000000000000',
+    `SDP_ASC_KEY_PATH=${fora('AuthKey_ABC123DEFG.p8', 'no és una clau')}`, `SDP_BUILDS_DIR=${builds}`, `SDP_PLAY_JSON_KEY_PATH=${fora('play.json', 'fals')}`,
+    `SDP_ANDROID_UPLOAD_CERT_SHA256=${'AB'.repeat(32)}`, ''].join('\n')) };
+  const consultes = { llegixAjuda: () => 'ajuda fingida', jdkPerAGradle: () => ({ home: '/jdk/fals', major: 21 }) };
+  /* Un build de dist-natiu/ des del HEAD net i la còpia de cap sync a les dues plataformes. */
+  const publica = (liveUpdate) => {
+    escriu('capacitor.config.json', JSON.stringify({ appId: 'org.socdepoble.app', plugins: { LiveUpdate: liveUpdate } }));
+    git('add', '-A');
+    git('commit', '-q', '--no-verify', '-m', 'mostra');
+    escriu('dist-natiu/index.html', '<html>app</html>\n');
+    escriu('dist-natiu/segell.json', `${JSON.stringify({ commit: git('rev-parse', 'HEAD'), arbreNet: true, data: '2026-12-01T10:00:00.000Z' })}\n`);
+    for (const copia of COPIES) {
+      fs.rmSync(path.join(arrel, copia), { recursive: true, force: true });
+      fs.cpSync(path.join(arrel, 'dist-natiu'), path.join(arrel, copia), { recursive: true });
+    }
+  };
+  const casos = [[['ios'], CANALS.INTERN], [['ios'], CANALS.PRODUCCIO], [['android'], CANALS.INTERN], [['android'], CANALS.ALPHA], [['android'], CANALS.PRODUCCIO]];
+  git('init', '-q');
+
+  for (const [nom, liveUpdate] of [['sense publicKey', { ...BONA, publicKey: undefined }], ['amb una clau de 1024 bits', { ...BONA, publicKey: RSA_1024 }]]) {
+    publica(liveUpdate);
+    for (const [plataformes, canal] of casos) {
+      const r = preflight({ arrel, plataformes, canal, env, consultes });
+      const text = r.linies.join('\n');
+      assert.equal(r.codi, EIXIDA.ARBRE, `${nom} · ${plataformes} ${canal}\n${text}`);
+      const errades = r.linies.filter((l) => l.startsWith('  ✗ '));
+      assert.equal(errades.length, 1, `${nom} · ${plataformes} ${canal}: l'únic ✗ és el de la clau\n${text}`);
+      assert.match(errades[0], /plugins\.LiveUpdate\.publicKey: cal una clau pública RSA de 2048 bits/);
+      assert.match(text, /^Actualització OTA autoallotjada \(IDEA-474\)$/m);
+    }
+  }
+
+  publica(BONA);
+  for (const [plataformes, canal] of casos) {
+    const r = preflight({ arrel, plataformes, canal, env, consultes });
+    assert.equal(r.codi, EIXIDA.BE, `${plataformes} ${canal}\n${r.linies.join('\n')}`);
+    assert.match(r.linies.join('\n'), /✓ publicKey RSA de 2048 bits en SPKI/);
+  }
 });

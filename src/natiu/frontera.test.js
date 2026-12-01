@@ -344,17 +344,32 @@ describe('els adaptadors natius', () => {
 
   /* Onada IDEA-474 (r31) · El connector OTA arriba a l'entrada nativa només per import() de versioBinari.js,
      i cap altre fitxer de src/natiu/ l'importa llevat de versioBinari.js. El registre de la build del binari
-     (src/config/buildDelBinari.js) no nomena el pont. */
-  test('el connector OTA només arriba a l’entrada nativa per import() de versioBinari.js', () => {
+     (src/config/buildDelBinari.js) no nomena el pont.
+     Onada 261201 (build 33, OTA-A12) · I per import() del client OTA (actualitzacioOta.js), l'altre importador
+     permés del connector; cap dels dos hi arriba per una forma estàtica. */
+  test('el connector OTA només arriba a l’entrada nativa per import() de versioBinari.js i d’actualitzacioOta.js', () => {
     const codi = llig(`${NATIU}/entrada.jsx`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-    const esOta = (especificador) => /(?:^|\/)(?:versioBinari|connectorLiveUpdate)(?:\.jsx?)?$/.test(especificador);
+    const esOta = (especificador) => /(?:^|\/)(?:versioBinari|connectorLiveUpdate|actualitzacioOta)(?:\.jsx?)?$/.test(especificador);
     for (const forma of [FORMES[0], FORMES[1], FORMES[3], FORMES[4]]) {
       expect([...codi.matchAll(forma)].map(textDe).filter(esOta), String(forma)).toEqual([]);
     }
-    expect([...codi.matchAll(FORMES[2])].map(textDe).filter(esOta)).toEqual(['./versioBinari.js']);
+    expect([...codi.matchAll(FORMES[2])].map(textDe).filter(esOta)).toEqual(['./versioBinari.js', './actualitzacioOta.js']);
     const importadors = DEL_NATIU.filter((ruta) => !esProva(ruta) && especificadors(llig(ruta)).some((e) => /(?:^|\/)connectorLiveUpdate(?:\.jsx?)?$/.test(e)));
-    expect(importadors).toEqual([`${NATIU}/versioBinari.js`]);
+    expect(importadors).toEqual([`${NATIU}/actualitzacioOta.js`, `${NATIU}/versioBinari.js`]);
     expect(PAQUET_NATIU.test(llig('src/config/buildDelBinari.js'))).toBe(false);
+  });
+
+  /* Onada 261201 (build 33, OTA-A12) · El client OTA no nomena cap paquet natiu ni el global del pont: el connector
+     li arriba per connectorLiveUpdate.js. Tampoc toca l'emmagatzematge per cap global propi: el rep injectat. */
+  test('el client OTA (actualitzacioOta.js) no importa cap paquet natiu ni nomena Capacitor.Plugins', () => {
+    const codi = llig(`${NATIU}/actualitzacioOta.js`);
+    expect(especificadors(codi).filter(esCapacitor)).toEqual([]);
+    expect(codi.includes(['Capacitor', 'Plugins'].join('.'))).toBe(false);
+    expect(especificadors(codi).filter((e) => !e.startsWith('.'))).toEqual([]);
+    // L'emmagatzematge, només pel paràmetre `magatzem` (el valor per defecte és l'únic lloc que el nomena).
+    const usos = codi.match(new RegExp(['local', 'Storage'].join(''), 'g')) ?? [];
+    expect(usos).toHaveLength(1);
+    expect(codi).toContain(`magatzem = () => globalThis.${['local', 'Storage'].join('')}`);
   });
 
   test('el registre de l’entrada nativa (src/config/entradaNativa.js) no importa res i no nomena el pont', () => {

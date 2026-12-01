@@ -30,6 +30,14 @@
  * és el client REST de Node de puja-android.mjs. Ací només es mira, sense imprimir-ne res, que
  * SDP_PLAY_JSON_KEY_PATH tinga la forma d'una clau de compte de servei (analitzaClauPlay); si no la té,
  * és un avís (compilar i verificar no la necessiten) i la pujada (--confirma) para amb l'eixida 5.
+ * Onada 261201 (build 33, T4/T3, portes de botigues) · Dins de «Fortificació de seguretat» (codi 7):
+ * l'auto-init de FCM i d'Analytics a "false", Capacitor sense mode de desenvolupament, els App Links
+ * d'Android en la forma exacta de l'àlies .EnllacWeb (apagats o encesos, mai a mitges) i, si
+ * App.entitlements declara dominis associats, els Universal Links coherents. verificaManifestFusionat
+ * és la porta pura del manifest fusionat de l'AAB (puja-android.mjs). Amb el push natiu anunciat, la
+ * /legal ha de ser la 2.7 o posterior i nomenar APNs. Per a iOS, cada dependència SPM dels connectors
+ * enllaçats ha de constar a Package.resolved (privacitat-sdk.mjs). Proves: tests/botigues.test.mjs,
+ * tests/botigues-portes-t4.test.mjs i tests/botigues-ota-natiu.r31.test.mjs.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -43,7 +51,7 @@ import { estatDeLesBotigues, liniesDeLEstat } from './estat.mjs';
 import { codiGradle, blocGradle } from './gradle-literals.mjs';
 import { esquemaInvertitDeGoogleIos } from '../../src/config/publicCredentials.js';
 import { validaConfiguracio as validaAssociacioApps } from '../../tooling/vite/associacio-apps.mjs';
-import { liniesPrivacitatSdk, llegixRevisioAsc, privacitatSdkIos } from './privacitat-sdk.mjs';
+import { dependenciesSpmIos, liniesDependenciesSpm, liniesPrivacitatSdk, llegixRevisioAsc, privacitatSdkIos } from './privacitat-sdk.mjs';
 import { estatOtaNatiu, liniesOtaNatiu } from './ota-natiu.mjs';
 
 /** L'arrel on viu el script instal·lat: scripts/botigues/ → dos nivells amunt. */
@@ -210,6 +218,134 @@ function senseComentarisXml(text) {
   }
 }
 const codiSwift = (text) => senseComentarisSwift(String(text ?? ''));
+
+/* Onada 261201 (T4) · Un lector d'XML mínim per als manifests d'Android: etiquetes, atributs en
+   qualsevol ordre (cometes simples o dobles) i un arbre d'elements. Una sola passada i cap regex amb
+   retrocés. No valida l'XML; un atribut repetit val null (cap comprovació no el dona per bo).
+   PORTES-07 · Comentaris, CDATA, instruccions de procés i DOCTYPE se salten pel seu propi final
+   («-->», «]]>», «?>» i el «>» de després del subconjunt intern), en l'ordre del document i sense
+   mirar-ne les cometes: una cometa dins d'un d'ells no es menja cap element. Les cometes només
+   compten dins d'una etiqueta. Un d'ells, una etiqueta o unes cometes sense tancar acaben la lectura
+   i marquen l'arbre com a `incomplet`; un DOCTYPE (o qualsevol altra declaració «<!…») el marca amb
+   `dtd`, perquè les entitats d'un subconjunt intern no s'expandixen: verificaManifestFusionat falla
+   tancat amb tots dos. */
+const ENTITATS_XML = Object.freeze({ amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'' });
+const desfesEntitats = (valor) => valor.replace(/&(?:#(\d{1,7})|#x([0-9A-Fa-f]{1,6})|(amp|lt|gt|quot|apos));/g, (tot, dec, hex, nom) => {
+  if (nom) return ENTITATS_XML[nom];
+  const codi = dec ? Number(dec) : Number.parseInt(hex, 16);
+  return codi <= 0x10ffff ? String.fromCodePoint(codi) : tot;
+});
+const esBlanc = (c) => c === ' ' || c === '\t' || c === '\n' || c === '\r';
+
+function atributsDe(cos) {
+  const atributs = new Map();
+  const n = cos.length;
+  let i = 0;
+  while (i < n) {
+    while (i < n && esBlanc(cos[i])) i += 1;
+    const inici = i;
+    while (i < n && !esBlanc(cos[i]) && cos[i] !== '=') i += 1;
+    const nom = cos.slice(inici, i);
+    while (i < n && esBlanc(cos[i])) i += 1;
+    if (!nom) { i += 1; continue; }
+    if (cos[i] !== '=') continue;
+    i += 1;
+    while (i < n && esBlanc(cos[i])) i += 1;
+    const cometa = cos[i];
+    if (cometa !== '"' && cometa !== '\'') continue;
+    const fi = cos.indexOf(cometa, i + 1);
+    if (fi < 0) break;
+    atributs.set(nom, atributs.has(nom) ? null : desfesEntitats(cos.slice(i + 1, fi)));
+    i = fi + 1;
+  }
+  return atributs;
+}
+
+/* El «>» que tanca un <!DOCTYPE …> (o una altra declaració «<!…») el cos del qual comença a `inici`: es
+   salten les cometes dels identificadors i, dins del subconjunt intern «[…]», també els comentaris i les
+   instruccions de procés. -1 si no es tanca. */
+function finalDelDoctype(font, inici) {
+  let cometa = null;
+  let subconjunt = false;
+  for (let j = inici; j < font.length; j += 1) {
+    const c = font[j];
+    if (cometa) { if (c === cometa) cometa = null; continue; }
+    if (c === '"' || c === '\'') { cometa = c; continue; }
+    if (subconjunt) {
+      const [obertura, tancament] = font.startsWith('<!--', j) ? ['<!--', '-->'] : (font.startsWith('<?', j) ? ['<?', '?>'] : []);
+      if (tancament) {
+        const fi = font.indexOf(tancament, j + obertura.length);
+        if (fi < 0) return -1;
+        j = fi + tancament.length - 1;
+      } else if (c === ']') subconjunt = false;
+      continue;
+    }
+    if (c === '[') subconjunt = true;
+    else if (c === '>') return j;
+  }
+  return -1;
+}
+/* Les construccions que no són elements: el seu començament i on acaben (l'índex de després, -1 si no
+   es tanquen). Qualsevol altre «<!» (DOCTYPE, en majúscula o no, o una declaració solta) es llig com un
+   DOCTYPE i marca `dtd`. */
+const NO_ELEMENTS = Object.freeze([
+  ['<!--', (font, obri) => { const fi = font.indexOf('-->', obri + 4); return fi < 0 ? -1 : fi + 3; }],
+  ['<![CDATA[', (font, obri) => { const fi = font.indexOf(']]>', obri + 9); return fi < 0 ? -1 : fi + 3; }],
+  ['<?', (font, obri) => { const fi = font.indexOf('?>', obri + 2); return fi < 0 ? -1 : fi + 2; }],
+  ['<!', (font, obri) => { const fi = finalDelDoctype(font, obri + 2); return fi < 0 ? -1 : fi + 1; }]
+]);
+
+/** L'arbre d'elements d'un XML (sense comentaris, CDATA, declaracions ni instruccions): { nom, atributs, fills, incomplet, dtd }. */
+function arbreXml(text) {
+  const font = String(text ?? '');
+  const arrel = { nom: '#document', atributs: new Map(), fills: [], incomplet: false, dtd: false };
+  const pila = [arrel];
+  let i = 0;
+  for (;;) {
+    const obri = font.indexOf('<', i);
+    if (obri < 0) break;
+    const especial = NO_ELEMENTS.find(([inici]) => font.startsWith(inici, obri));
+    if (especial) {
+      const despres = especial[1](font, obri);
+      if (especial[0] === '<!') arrel.dtd = true;
+      if (despres < 0) { arrel.incomplet = true; break; }
+      i = despres;
+      continue;
+    }
+    let j = obri + 1;
+    let cometa = null;
+    for (; j < font.length; j += 1) {
+      const c = font[j];
+      if (cometa) { if (c === cometa) cometa = null; } else if (c === '"' || c === '\'') cometa = c; else if (c === '>') break;
+    }
+    if (j >= font.length) { arrel.incomplet = true; break; }
+    const cos = font.slice(obri + 1, j);
+    i = j + 1;
+    if (cos.startsWith('/')) {
+      const tancat = cos.slice(1).trim();
+      const on = pila.findLastIndex((node) => node.nom === tancat);
+      if (on > 0) pila.length = on;
+      continue;
+    }
+    const sola = cos.endsWith('/');
+    const net = sola ? cos.slice(0, -1) : cos;
+    const nom = /^[A-Za-z_][\w:.-]*/.exec(net)?.[0];
+    if (!nom) continue;
+    const node = { nom, atributs: atributsDe(net.slice(nom.length)), fills: [] };
+    pila.at(-1).fills.push(node);
+    if (!sola) pila.push(node);
+  }
+  return arrel;
+}
+const fillsDe = (node, ...noms) => (node?.fills ?? []).filter((fill) => noms.includes(fill.nom));
+const primerFill = (node, nom) => node?.fills?.find((fill) => fill.nom === nom) ?? null;
+const atribut = (node, nom) => node?.atributs?.get(nom);
+function descendents(node, nom) {
+  const trobats = [];
+  const camina = (pare) => { for (const fill of pare?.fills ?? []) { if (fill.nom === nom) trobats.push(fill); camina(fill); } };
+  camina(node);
+  return trobats;
+}
 
 /* Els manifests dels connectors que inclou android/capacitor.settings.gradle (l'escriu cap sync). */
 function manifestsDeConnectors(arrel) {
@@ -450,6 +586,44 @@ export function liniesDelPush(estat, { push = false, plataformes = [] } = {}) {
   return { linies, mal };
 }
 
+/* ───────────── Onada 261201 (IOS-09) · La /legal ha de descriure el push natiu ─────────────
+   El push natiu va per APNs (iPhone) i FCM (Android) amb el testimoni de l'aparell desat al servidor; la
+   /legal 2.5 descriu el push del navegador. Si una pujada anuncia el push natiu (anunciaPushNatiu), la
+   primera «Versió X.Y» de src/sections/text/legalContent.js ha de ser la 2.7 o posterior i el text ha de
+   nomenar APNs (o «Apple Push Notification»). Sense push anunciat no s'avalua. */
+export const VERSIO_LEGAL_PUSH_NATIU = Object.freeze([2, 7]);
+const LEGAL = Object.freeze(['src', 'sections', 'text', 'legalContent.js']);
+
+/** Què diu la /legal del push natiu. Només llig; les etiquetes HTML no compten. */
+export function legalCobrixPushNatiu(arrel) {
+  const text = lligDe(arrel, ...LEGAL);
+  if (text === null) return { cobrix: false, versio: null, apns: false };
+  const net = text.replace(/<[^<>]*>/g, '');
+  const trobada = /Versi[óo]\s+(\d{1,3})\.(\d{1,3})(?!\d)/.exec(net);
+  const [major, menor] = trobada ? [Number(trobada[1]), Number(trobada[2])] : [null, null];
+  const [majorMinim, menorMinim] = VERSIO_LEGAL_PUSH_NATIU;
+  const prou = trobada !== null && (major > majorMinim || (major === majorMinim && menor >= menorMinim));
+  const apns = /\bAPNs\b|Apple Push Notification/.test(net);
+  return { cobrix: prou && apns, versio: trobada ? `${major}.${menor}` : null, apns };
+}
+
+/** Les línies de la /legal per al push natiu. Pura: sense push anunciat, cap. */
+export function liniesLegalPushNatiu(legal, { anuncia = false } = {}) {
+  const linies = [];
+  const mal = [];
+  if (!anuncia) return { linies, mal };
+  if (legal?.cobrix) {
+    linies.push(`  ✓ /legal ${legal.versio}: descriu el push natiu (APNs) que anuncia esta pujada`);
+    return { linies, mal };
+  }
+  const minim = VERSIO_LEGAL_PUSH_NATIU.join('.');
+  const diu = legal?.versio ? `diu «Versió ${legal.versio}»` : 'no diu cap «Versió X.Y»';
+  const text = `${LEGAL.join('/')} ${diu}${legal?.apns ? '' : ' i no nomena APNs (Apple Push Notification service)'}: cal la /legal ${minim} o posterior, que descriga el push natiu, abans d'anunciar-lo (IOS-09)`;
+  linies.push(`  ✗ ${text}`);
+  mal.push(text);
+  return { linies, mal };
+}
+
 /* ───────────── R24 botigues · A2 (RC-1, incident 261106) · Entrada social del paquet ─────────────
    El build 1.0.0+2 va eixir sense cap client de Google: dins del bundle,
    `clients:{googleWeb:void 0,googleIos:void 0}`. Ni Android ni l'iPhone oferien «Continua amb Google»,
@@ -550,6 +724,170 @@ const ATS_FALS = Object.freeze([
 const fontsDeCertificats = (xml) => [...xml.matchAll(/<certificates\b([^>]*)>/g)]
   .map(([, atributs]) => /\bsrc="([^"]*)"/.exec(atributs)?.[1] ?? '');
 
+/* ───────────── Onada 261201 (T4) · FCM, Capacitor de publicació i App Links d'Android ─────────────
+   R54 · Cap registre FCM ni Analytics abans de l'opt-in explícit: les dues meta-data diuen "false". El
+   valor per defecte de Firebase és true: una que falta, o que s'esborra amb tools:node, compta com a true. */
+export const META_DADES_FIREBASE = Object.freeze(['firebase_messaging_auto_init_enabled', 'firebase_analytics_collection_enabled']);
+
+/** Per a cada META_DADES_FIREBASE, fill directe d'`application` (arbreXml): si n'hi ha i totes diuen "false". Pura. */
+export function metaDadesFirebaseApagades(application) {
+  return Object.fromEntries(META_DADES_FIREBASE.map((nom) => {
+    const declarades = fillsDe(application, 'meta-data').filter((meta) => atribut(meta, 'android:name') === nom);
+    return [nom, declarades.length > 0
+      && declarades.every((meta) => atribut(meta, 'android:value') === 'false' && !/^remove/.test(atribut(meta, 'tools:node') ?? ''))];
+  }));
+}
+
+/* T4 (spec android §2-§3) · App Links adormits, en una forma exacta: un sol <activity-alias
+   android:name=".EnllacWeb" android:targetActivity=".MainActivity" android:enabled="${sdpAppLinks}"
+   android:exported="true"> amb un intent-filter android:autoVerify="${sdpAppLinks}" (VIEW, DEFAULT i
+   BROWSABLE; https, socdepoble.org, path i pathPrefix de /mur, /notes, /pobles i /mercat). El placeholder
+   el fixa android/app/associacio-apps.gradle, aplicat des de build.gradle, a partir de les empremtes de Play
+   de scripts/botigues/associacio-apps.json. Cap altre filtre no porta autoVerify.
+   PORTES-08 · Cada <data> de l'àlies només admet android:scheme, android:host, android:path i
+   android:pathPrefix. Qualsevol altre atribut (ssp*, pathPattern, pathAdvancedPattern, pathSuffix, port,
+   mimeType, query, fragment, tools:…) eixampla o desfà el filtre (a IntentFilter.matchData, un ssp que
+   casa se salta l'autoritat i el camí) i és un problema. */
+export const PLACEHOLDER_APP_LINKS = '${sdpAppLinks}';
+export const ARRELS_APP_LINKS = Object.freeze(['/mur', '/notes', '/pobles', '/mercat']);
+export const HOST_APP_LINKS = 'socdepoble.org';
+/* Les tornades d'OAuth (/auth/callback.html, /auth/calendari-google.html) i la de recuperació (/registre)
+   es queden al navegador, a Android i a iOS. */
+export const CAMI_D_AUTENTICACIO = /^\/(?:auth|registre)(?:[/*?]|$)/i;
+const NOMS_ALIES_APP_LINKS = Object.freeze(['.EnllacWeb', 'org.socdepoble.app.EnllacWeb']);
+const ACTIVITAT_PRINCIPAL = Object.freeze(['.MainActivity', 'org.socdepoble.app.MainActivity']);
+const ATRIBUTS_DE_CAMI = Object.freeze(['android:path', 'android:pathPrefix', 'android:pathPattern', 'android:pathAdvancedPattern', 'android:pathSuffix']);
+/* Els atributs de camí fora de path i pathPrefix ja surten a «camins fora»; la resta de <data>, a «atributs no admesos». */
+const ATRIBUTS_DE_DADES_LLEGITS = Object.freeze(['android:scheme', 'android:host', ...ATRIBUTS_DE_CAMI]);
+const CAMINS_APP_LINKS_ADMESOS = Object.freeze({ path: ARRELS_APP_LINKS, pathPrefix: ARRELS_APP_LINKS.map((arrel) => `${arrel}/`) });
+const CATEGORIES_APP_LINKS = Object.freeze(['android.intent.category.DEFAULT', 'android.intent.category.BROWSABLE']);
+const GRADLE_APP_LINKS = 'associacio-apps.gradle';
+const APLICA_GRADLE_APP_LINKS = /^[ \t]*apply[ \t]+from[ \t]*:[ \t]*(['"])associacio-apps\.gradle\1[ \t]*;?[ \t]*$/m;
+const curt = (valor) => String(valor ?? '').slice(0, 80);
+
+/* L'àlies i els filtres amb autoVerify del manifest de l'app (arbreXml, l'element <manifest>). Pura. */
+function appLinksDelManifest(manifest) {
+  const application = primerFill(manifest, 'application');
+  const alies = fillsDe(application, 'activity-alias').filter((a) => NOMS_ALIES_APP_LINKS.includes(atribut(a, 'android:name')));
+  const delAlies = alies.flatMap((a) => fillsDe(a, 'intent-filter'));
+  const autoVerifyFora = descendents(manifest, 'intent-filter').filter((f) => !delAlies.includes(f) && f.atributs.has('android:autoVerify')).length;
+  if (!alies.length) return { alies: null, autoVerifyFora };
+  const dades = delAlies.flatMap((f) => fillsDe(f, 'data'));
+  const valors = (nom) => [...new Set(dades.map((d) => atribut(d, nom)).filter((v) => v !== undefined))];
+  return {
+    autoVerifyFora,
+    alies: {
+      repetit: alies.length > 1,
+      targetActivity: atribut(alies[0], 'android:targetActivity') ?? null,
+      exported: atribut(alies[0], 'android:exported') ?? null,
+      enabled: atribut(alies[0], 'android:enabled') ?? null,
+      filtres: delAlies.map((f) => ({
+        autoVerify: atribut(f, 'android:autoVerify') ?? null,
+        accions: fillsDe(f, 'action').map((a) => atribut(a, 'android:name')),
+        categories: fillsDe(f, 'category').map((c) => atribut(c, 'android:name'))
+      })),
+      esquemes: valors('android:scheme'),
+      hosts: valors('android:host'),
+      camins: dades.flatMap((d) => ATRIBUTS_DE_CAMI.filter((nom) => d.atributs.has(nom))
+        .map((nom) => ({ atribut: nom.slice('android:'.length), valor: atribut(d, nom) }))),
+      atributsNoAdmesos: dades.flatMap((d) => [...d.atributs.keys()].filter((nom) => !ATRIBUTS_DE_DADES_LLEGITS.includes(nom))
+        .map((nom) => ({ atribut: nom, valor: atribut(d, nom) })))
+    }
+  };
+}
+
+/**
+ * T4 · L'estat dels App Links d'Android i els seus problemes. Pura. `appLinks` és el de
+ * seguretatBotigues().android.appLinks: { alies, autoVerifyFora, empremtes (null si associacio-apps.json
+ * no és vàlid: ja és un ✗ a banda), gradle: { fitxer, aplicat } }.
+ * @returns {{ estat: 'apagats'|'encesos'|null, problemes: string[] }}
+ */
+export function problemesAppLinks(appLinks) {
+  const problemes = [];
+  if (!appLinks) return { estat: null, problemes };
+  const { alies, autoVerifyFora = 0, empremtes = null, gradle = null } = appLinks;
+  if (autoVerifyFora) problemes.push(`${autoVerifyFora} intent-filter amb android:autoVerify fora de l'àlies .EnllacWeb: només l'àlies pot reclamar els enllaços de ${HOST_APP_LINKS}`);
+  if (!alies) {
+    if (empremtes > 0) problemes.push(`scripts/botigues/associacio-apps.json porta ${empremtes} empremta(es) de Play, però el manifest no té l'àlies .EnllacWeb: assetlinks.json es publicaria sense cap filtre que el reclame`);
+    return { estat: problemes.length || empremtes === null ? null : 'apagats', problemes };
+  }
+  const literal = (valor) => (valor === 'true' ? ' (literal "true": s\'encendria sense cap empremta de Play)' : '');
+  if (alies.repetit) problemes.push('hi ha més d\'un àlies .EnllacWeb');
+  if (!ACTIVITAT_PRINCIPAL.includes(alies.targetActivity)) problemes.push(`l'àlies .EnllacWeb apunta a ${curt(alies.targetActivity ?? 'cap activitat')}, no a .MainActivity`);
+  if (alies.exported !== 'true') problemes.push('l\'àlies .EnllacWeb ha de ser android:exported="true": el sistema hi lliura l\'enllaç');
+  if (alies.enabled !== PLACEHOLDER_APP_LINKS) problemes.push(`l'àlies .EnllacWeb porta android:enabled="${curt(alies.enabled)}"${literal(alies.enabled)}: ha de ser "${PLACEHOLDER_APP_LINKS}"`);
+  if (alies.filtres.length !== 1) problemes.push(`l'àlies .EnllacWeb ha de portar un sol intent-filter (en porta ${alies.filtres.length})`);
+  for (const filtre of alies.filtres) {
+    if (filtre.autoVerify !== PLACEHOLDER_APP_LINKS) problemes.push(`l'intent-filter de l'àlies porta android:autoVerify="${curt(filtre.autoVerify)}"${literal(filtre.autoVerify)}: ha de ser "${PLACEHOLDER_APP_LINKS}"`);
+    if (filtre.accions.length !== 1 || filtre.accions[0] !== 'android.intent.action.VIEW') problemes.push('l\'intent-filter de l\'àlies només pot portar l\'acció android.intent.action.VIEW');
+    if (!CATEGORIES_APP_LINKS.every((categoria) => filtre.categories.includes(categoria))) problemes.push('l\'intent-filter de l\'àlies ha de portar les categories DEFAULT i BROWSABLE');
+  }
+  if (alies.esquemes.length !== 1 || alies.esquemes[0] !== 'https') problemes.push(`l'àlies .EnllacWeb només admet l'esquema https (porta ${alies.esquemes.map(curt).join(', ') || 'cap'})`);
+  if (alies.hosts.length !== 1 || alies.hosts[0] !== HOST_APP_LINKS) problemes.push(`l'àlies .EnllacWeb només admet el host ${HOST_APP_LINKS} (porta ${alies.hosts.map(curt).join(', ') || 'cap'})`);
+  const autenticacio = alies.camins.filter(({ valor }) => CAMI_D_AUTENTICACIO.test(String(valor ?? '')));
+  if (autenticacio.length) {
+    problemes.push(`l'àlies .EnllacWeb reclama camins d'autenticació (${autenticacio.map((c) => `${c.atribut}=${curt(c.valor)}`).join(', ')}): els retorns d'OAuth i de recuperació es queden al navegador`);
+  }
+  const fora = alies.camins.filter((c) => !autenticacio.includes(c) && !(CAMINS_APP_LINKS_ADMESOS[c.atribut] ?? []).includes(c.valor));
+  if (fora.length) problemes.push(`l'àlies .EnllacWeb porta camins fora de path i pathPrefix de ${ARRELS_APP_LINKS.join(', ')} (${fora.map((c) => `${c.atribut}=${curt(c.valor)}`).join(', ')})`);
+  if (!alies.camins.length) problemes.push('l\'àlies .EnllacWeb no porta cap path ni pathPrefix: reclamaria tot el domini, /auth inclòs');
+  const noAdmesos = alies.atributsNoAdmesos ?? [];
+  if (noAdmesos.length) {
+    problemes.push(`l'àlies .EnllacWeb porta a <data> atributs fora de scheme, host, path i pathPrefix (${noAdmesos.map((a) => `${curt(a.atribut)}=${curt(a.valor)}`).join(', ')}): eixamplarien el filtre més enllà de la forma exacta`);
+  }
+  if (!gradle?.fitxer || !gradle?.aplicat) {
+    problemes.push(`android/app/build.gradle no aplica ${GRADLE_APP_LINKS} (apply from: '${GRADLE_APP_LINKS}')${gradle?.fitxer ? '' : ' o android/app/' + GRADLE_APP_LINKS + ' no hi és'}: ${PLACEHOLDER_APP_LINKS} no tindria valor`);
+  }
+  return { estat: problemes.length || empremtes === null ? null : (empremtes > 0 ? 'encesos' : 'apagats'), problemes };
+}
+
+/**
+ * T4 (AND-08) · Si capacitor.config.json porta el mode de desenvolupament: server.url (el WebView
+ * carregaria un servidor remot en lloc del paquet), server.cleartext, android.webContentsDebuggingEnabled
+ * o android.allowMixedContent. Un capacitor.config.ts o .js passa davant del .json i no es pot certificar.
+ * Només llig; null si no hi ha cap config de Capacitor (arbres sintètics).
+ * @returns {{ llegible: boolean, configsDavant: string[], claus: string[] }|null}
+ */
+export function capacitorDePublicacio(arrel) {
+  const text = lligDe(arrel, 'capacitor.config.json');
+  const configsDavant = CONFIGS_QUE_PASSEN_DAVANT.filter((nom) => fs.existsSync(path.join(arrel, nom)));
+  if (text === null && !configsDavant.length) return null;
+  let config = null;
+  try { config = JSON.parse(text); } catch { config = null; }
+  const objecte = (valor) => (valor && typeof valor === 'object' && !Array.isArray(valor) ? valor : {});
+  const llegible = Object.keys(objecte(config)).length > 0;
+  const server = objecte(config?.server);
+  const android = objecte(config?.android);
+  const actiu = (valor) => valor !== undefined && valor !== false;
+  return {
+    llegible,
+    configsDavant,
+    claus: [
+      ...(Object.hasOwn(server, 'url') ? ['server.url'] : []),
+      ...(actiu(server.cleartext) ? ['server.cleartext'] : []),
+      ...(actiu(android.webContentsDebuggingEnabled) ? ['android.webContentsDebuggingEnabled'] : []),
+      ...(actiu(android.allowMixedContent) ? ['android.allowMixedContent'] : [])
+    ]
+  };
+}
+
+/* T3 (ios_spec pas 6b) · Universal Links d'iOS: només es miren quan App.entitlements declara el dret. */
+const DRET_DOMINIS_ASSOCIATS = /<key>\s*com\.apple\.developer\.associated-domains\s*<\/key>/;
+const REGISTRA_ENLLAC_ENTRANT = /\bregisterPluginInstance\(\s*EnllacEntrantPlugin\(\s*\)\s*\)/;
+export const AASA_DEL_HOSTING = '/.well-known/apple-app-site-association';
+const CONTENT_TYPE_JSON = /^application\/json(?:\s*;\s*charset=utf-8)?$/i;
+
+/** Si firebase.json servix /.well-known/apple-app-site-association amb Content-Type application/json. Només llig. */
+export function aasaAmbContentTypeJson(arrel) {
+  let config;
+  try { config = JSON.parse(lligDe(arrel, 'firebase.json') ?? 'null'); } catch { return false; }
+  const llocs = Array.isArray(config?.hosting) ? config.hosting : [config?.hosting];
+  return llocs.some((lloc) => (Array.isArray(lloc?.headers) ? lloc.headers : []).some((regla) => regla?.source === AASA_DEL_HOSTING
+    && Array.isArray(regla.headers)
+    && regla.headers.some((capcalera) => typeof capcalera?.key === 'string' && capcalera.key.toLowerCase() === 'content-type'
+      && CONTENT_TYPE_JSON.test(String(capcalera.value ?? '').trim()))));
+}
+
 /**
  * Onada R26 · Llig l'estat real de fortificació nativa i de scripts/botigues/associacio-apps.json
  * (més l'absència de fitxers d'associació estàtics prohibits a public/). Només lectura; cap valor
@@ -577,11 +915,17 @@ export function seguretatBotigues(arrel) {
   let associacioIosPendent = false;
   let associacioAndroidValida = false;
   let associacioAndroidPendent = false;
+  /* Onada 261201 (T4/T3) · La configuració validada, per als App Links i els Universal Links (null si no val),
+     i la crua (null si no és JSON), només per al diagnòstic IOS-01 dels camins d'autenticació. */
+  let associacio = null;
+  let associacioCrua = null;
   if (associacioText !== null) {
+    try { associacioCrua = JSON.parse(associacioText); } catch { associacioCrua = null; }
     /* Una sola font de veritat: el validador del connector del build web (tooling/vite/associacio-apps.mjs).
        Si el build web pararia, el preflight no pot dir ✓. Els valors no s'imprimixen mai. */
     try {
-      const cfg = validaAssociacioApps(JSON.parse(associacioText));
+      const cfg = validaAssociacioApps(associacioCrua);
+      associacio = cfg;
       associacioAndroidValida = true;
       associacioAndroidPendent = cfg.android.sha256_cert_fingerprints.length === 0;
       if (cfg.ios) {
@@ -615,6 +959,32 @@ export function seguretatBotigues(arrel) {
     && fontsCertificats.length > 0
     && fontsCertificats.every((font) => font === 'system');
 
+  /* Onada 261201 (T4) · FCM i App Links, amb el lector d'atributs (sense dependre de l'ordre ni de les cometes). */
+  const manifest = manifestText === null ? null : primerFill(arbreXml(manifestText), 'manifest');
+  const gradleApp = lligDe(arrel, 'android', 'app', 'build.gradle');
+  const appLinks = manifestText === null ? null : {
+    ...appLinksDelManifest(manifest),
+    /* Sense associacio-apps.json no s'emet cap assetlinks.json: cap empremta. */
+    empremtes: associacioText === null ? 0 : (associacio ? associacio.android.sha256_cert_fingerprints.length : null),
+    gradle: {
+      fitxer: fs.existsSync(path.join(arrel, 'android', 'app', GRADLE_APP_LINKS)),
+      aplicat: gradleApp !== null && APLICA_GRADLE_APP_LINKS.test(codiSwift(gradleApp))
+    }
+  };
+  /* T3 · Universal Links: només amb com.apple.developer.associated-domains a App.entitlements.
+     PORTES-09 · validaCamiIos rebutja tot camí d'autenticació (també darrere d'un comodí): amb un, la
+     configuració validada és null i el ✗ és «no porta un bloc ios vàlid». Per a dir quin camí és
+     (IOS-01), es lligen els ios.camins crus del JSON; un comodí que només el cobrix (/r*) el para igualment
+     el validador. */
+  const dretsText = lligDe(arrel, 'ios', 'App', 'App', 'App.entitlements');
+  const caminsCrus = Array.isArray(associacioCrua?.ios?.camins) ? associacioCrua.ios.camins : [];
+  const universalLinks = dretsText !== null && DRET_DOMINIS_ASSOCIATS.test(senseComentarisXml(dretsText)) ? {
+    teamIds: associacio?.ios ? associacio.ios.team_ids.length : null,
+    caminsAutenticacio: caminsCrus.filter((cami) => typeof cami === 'string' && CAMI_D_AUTENTICACIO.test(cami)).slice(0, 8),
+    connector: REGISTRA_ENLLAC_ENTRANT.test(codiSwift(lligDe(arrel, 'ios', 'App', 'App', 'ControladorSdp.swift'))),
+    aasaJson: aasaAmbContentTypeJson(arrel)
+  } : null;
+
   return {
     associacioPresent: associacioText !== null,
     ios: {
@@ -625,7 +995,9 @@ export function seguretatBotigues(arrel) {
       privacitatCa921,
       aasaEstatica,
       associacioValida: associacioIosValida,
-      associacioPendent: associacioIosPendent
+      associacioPendent: associacioIosPendent,
+      /* Onada 261201 (T3) · null si App.entitlements no declara dominis associats. */
+      universalLinks
     },
     android: {
       present: manifestText !== null,
@@ -638,9 +1010,65 @@ export function seguretatBotigues(arrel) {
       associacioPendent: associacioAndroidPendent,
       /* Onada R30 · NAT-04 · null sense manifest de l'app (fixtures sintètics). */
       identitat: permisosDIdentitatAndroid(arrel),
-      arrancada: permisosDIdentitatAndroid(arrel, PERMISOS_D_ARRANCADA)
+      arrancada: permisosDIdentitatAndroid(arrel, PERMISOS_D_ARRANCADA),
+      /* Onada 261201 (T4) · null sense manifest de l'app; capacitor, null sense cap config de Capacitor. */
+      fcm: manifestText === null ? null : metaDadesFirebaseApagades(primerFill(manifest, 'application')),
+      appLinks,
+      capacitor: capacitorDePublicacio(arrel)
     }
   };
+}
+
+/**
+ * Onada 261201 (T4) · Les línies de FCM, Capacitor de publicació i App Links d'Android (dins de
+ * «Fortificació de seguretat»). Pura: rep seguretatBotigues().android.
+ * @returns {{ linies: string[], mal: string[] }}
+ */
+export function liniesAndroidT4(android) {
+  const linies = [];
+  const mal = [];
+  const be = (text) => linies.push(`  ✓ ${text}`);
+  const errada = (text) => { linies.push(`  ✗ ${text}`); mal.push(text); };
+  if (android?.fcm) {
+    const encesos = META_DADES_FIREBASE.filter((nom) => !android.fcm[nom]);
+    if (encesos.length) errada(`Android: ${MANIFEST_DE_L_APP.join('/')} no fixa ${encesos.map((nom) => `${nom}="false"`).join(' ni ')} dins d'<application> (o la lleva amb tools:node): Firebase registraria l'aparell o mesuraria l'ús abans de l'opt-in explícit (R54)`);
+    else be(`Android: ${META_DADES_FIREBASE.join(' i ')} a "false" (R54: cap registre FCM ni Analytics abans de l'opt-in)`);
+  }
+  if (android?.capacitor) {
+    const { llegible, configsDavant, claus } = android.capacitor;
+    if (configsDavant.length) errada(`${configsDavant.join(' i ')}: Capacitor el llig abans que capacitor.config.json i el preflight no pot certificar que el binari no porta el mode de desenvolupament; cal llevar-lo`);
+    if (!llegible) errada('capacitor.config.json no és un objecte JSON llegible: no es pot certificar que el binari no porta el mode de desenvolupament');
+    else if (claus.length) errada(`Capacitor en mode de desenvolupament a capacitor.config.json (${claus.join(', ')}): un binari de botiga carregaria un servidor de fora del paquet, admetria HTTP en clar o deixaria inspeccionar el WebView; lleva-les (AND-08)`);
+    else if (!configsDavant.length) be('Capacitor de publicació: capacitor.config.json sense server.url ni server.cleartext, i android.webContentsDebuggingEnabled i android.allowMixedContent apagats');
+  }
+  if (android?.appLinks) {
+    const { estat, problemes } = problemesAppLinks(android.appLinks);
+    for (const problema of problemes) errada(`Android App Links: ${problema}`);
+    if (estat === 'apagats') be(`Android App Links apagats (cap empremta de Play): ${android.appLinks.alies ? `l'àlies .EnllacWeb queda desactivat amb ${PLACEHOLDER_APP_LINKS}` : 'ni àlies .EnllacWeb ni cap filtre amb autoVerify'}`);
+    if (estat === 'encesos') be(`Android App Links encesos: ${android.appLinks.empremtes} empremta(es) de Play i l'àlies .EnllacWeb (https://${HOST_APP_LINKS} a ${ARRELS_APP_LINKS.join(', ')}) amb ${PLACEHOLDER_APP_LINKS}`);
+  }
+  return { linies, mal };
+}
+
+/**
+ * Onada 261201 (T3, ios_spec pas 6b) · Si App.entitlements declara com.apple.developer.associated-domains:
+ * ios.team_ids no buit, cap camí d'autenticació a associacio-apps.json, EnllacEntrantPlugin registrat a
+ * ControladorSdp.swift i l'AASA amb Content-Type application/json a firebase.json. Pura; null, cap línia.
+ * @returns {{ linies: string[], mal: string[] }}
+ */
+export function liniesUniversalLinks(universal) {
+  const linies = [];
+  const mal = [];
+  if (!universal) return { linies, mal };
+  const errada = (text) => { linies.push(`  ✗ ${text}`); mal.push(text); };
+  const drets = 'ios/App/App/App.entitlements declara com.apple.developer.associated-domains';
+  if (universal.teamIds === null) errada(`${drets}, però scripts/botigues/associacio-apps.json no porta un bloc ios vàlid: no es publicaria cap apple-app-site-association`);
+  else if (universal.teamIds === 0) errada(`${drets}, però ios.team_ids de scripts/botigues/associacio-apps.json és buit: no es publicaria cap apple-app-site-association i iOS no verificaria cap domini`);
+  if (universal.caminsAutenticacio?.length) errada(`${drets}, i ios.camins reclama camins d'autenticació (${universal.caminsAutenticacio.map(curt).join(', ')}): l'App capturaria els retorns d'OAuth (/auth) i de recuperació (/registre), que s'han de quedar al navegador (IOS-01)`);
+  if (!universal.connector) errada(`${drets}, però ios/App/App/ControladorSdp.swift no fa registerPluginInstance(EnllacEntrantPlugin()): l'enllaç obriria l'App i la URL es perdria (IOS-02)`);
+  if (!universal.aasaJson) errada(`${drets}, però firebase.json no servix ${AASA_DEL_HOSTING} amb Content-Type application/json (IOS-04)`);
+  if (!mal.length) linies.push('  ✓ iOS: Universal Links coherents (Team ID, camins sense /auth ni /registre, EnllacEntrantPlugin registrat i AASA amb Content-Type application/json)');
+  return { linies, mal };
 }
 
 /**
@@ -655,7 +1083,7 @@ export function liniesSeguretatBotigues(estat, { plataformes = [], produccio = f
   const avis = (text) => linies.push(`  ! ${text}`);
   const errada = (text) => { linies.push(`  ✗ ${text}`); mal.push(text); };
 
-  if (plataformes.includes('ios') && (estat?.ios?.present || estat?.ios?.aasaEstatica || estat?.associacioPresent)) {
+  if (plataformes.includes('ios') && (estat?.ios?.present || estat?.ios?.aasaEstatica || estat?.associacioPresent || estat?.ios?.universalLinks)) {
     let iosNet = true;
     if (estat.ios.present) {
       if (!estat.ios.atsSegur) {
@@ -681,6 +1109,10 @@ export function liniesSeguretatBotigues(estat, { plataformes = [], produccio = f
     if (produccio && estat.ios.associacioPendent) {
       avis('scripts/botigues/associacio-apps.json té ios.team_ids buit: afig el Team ID d\'Apple Developer per a publicar apple-app-site-association');
     }
+    /* Onada 261201 (T3, ios_spec pas 6b) · Línia pròpia, només amb el dret declarat. */
+    const universal = liniesUniversalLinks(estat.ios.universalLinks);
+    linies.push(...universal.linies);
+    mal.push(...universal.mal);
   }
 
   if (plataformes.includes('android') && (estat?.android?.present || estat?.android?.assetlinksEstatic || estat?.associacioPresent)) {
@@ -716,6 +1148,10 @@ export function liniesSeguretatBotigues(estat, { plataformes = [], produccio = f
           errada(`Android: ${nomCurt(permis.nom)} ha de quedar llevat al manifest de l’app i als connectors; només avisos immediats, cap alarma exacta ni arrencada automàtica`);
         }
       }
+      /* Onada 261201 (T4) · FCM, Capacitor de publicació i App Links: línies pròpies. */
+      const t4 = liniesAndroidT4(estat.android);
+      linies.push(...t4.linies);
+      mal.push(...t4.mal);
     }
     if (produccio && estat.android.associacioPendent) {
       avis('scripts/botigues/associacio-apps.json té android.sha256_cert_fingerprints buit: copia-hi la clau d\'App Signing de Play Console per a publicar assetlinks.json');
@@ -723,6 +1159,165 @@ export function liniesSeguretatBotigues(estat, { plataformes = [], produccio = f
   }
 
   return { linies, mal };
+}
+
+/* ───────────── Onada 261201 (T4, AND-01) · El manifest fusionat de l'AAB ─────────────
+   Els AAR de Maven no es veuen al manifest de l'app: el que porta el binari és el manifest fusionat que
+   Gradle deixa a RUTA_MANIFEST_DEL_BUNDLE en fer bundleRelease (el de base/manifest/ de l'AAB, en XML de
+   text). La llista blanca és EXACTAMENT la del manifest fusionat del build 32 que és a Google Play
+   (tests/fixtures/android/manifest-fusionat-build32.xml, sha256 06a29ee4…): 8 permisos i 4 components
+   exportats, cadascun amb el permís que el protegix. Ampliar-la és una decisió explícita, no un efecte
+   d'una dependència nova. El build 32 porta LocalNotificationRestoreReceiver amb BOOT_COMPLETED (inert
+   sense RECEIVE_BOOT_COMPLETED): la porta el rebutja, i el build 33 l'ha de llevar amb tools:node="remove". */
+export const RUTA_MANIFEST_DEL_BUNDLE = Object.freeze(['android', 'app', 'build', 'intermediates', 'bundle_manifest', 'release',
+  'processApplicationManifestReleaseForBundle', 'AndroidManifest.xml']);
+export const PERMISOS_ANDROID_ADMESOS = Object.freeze([
+  'android.permission.INTERNET',
+  'android.permission.RECORD_AUDIO',
+  'android.permission.MODIFY_AUDIO_SETTINGS',
+  'android.permission.WAKE_LOCK',
+  'android.permission.POST_NOTIFICATIONS',
+  'android.permission.ACCESS_NETWORK_STATE',
+  'com.google.android.c2dm.permission.RECEIVE',
+  'org.socdepoble.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+]);
+/* Component exportat → el permís que l'ha de protegir (null: cap, com l'activitat principal). */
+export const EXPORTATS_ADMESOS = Object.freeze({
+  'org.socdepoble.app.MainActivity': null,
+  'com.google.android.gms.auth.api.signin.RevocationBoundService': 'com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION',
+  'com.google.firebase.iid.FirebaseInstanceIdReceiver': 'com.google.android.c2dm.permission.SEND',
+  'androidx.profileinstaller.ProfileInstallReceiver': 'android.permission.DUMP'
+});
+export const ALIES_APP_LINKS_FUSIONAT = 'org.socdepoble.app.EnllacWeb';
+export const PERMISOS_PROHIBITS_DEL_BINARI = Object.freeze([...PERMISOS_D_IDENTITAT, ...PERMISOS_D_ARRANCADA, 'android.permission.USE_EXACT_ALARM']);
+/* Les accions d'arrencada: les dues d'Android i les de «quick boot» que porta el mateix receptor. */
+export const ACCIONS_D_ARRANCADA = Object.freeze(['android.intent.action.BOOT_COMPLETED', 'android.intent.action.LOCKED_BOOT_COMPLETED',
+  'android.intent.action.QUICKBOOT_POWERON', 'com.htc.intent.action.QUICKBOOT_POWERON']);
+const COMPONENTS_ANDROID = Object.freeze(['activity', 'activity-alias', 'service', 'receiver', 'provider']);
+const MIDA_MAXIMA_MANIFEST = 4 * 1024 * 1024;
+
+/* El nom complet d'un component: «.X» i «X» (sense punt) són relatius al paquet. */
+const nomComplet = (nom, paquet) => {
+  const net = String(nom ?? '');
+  if (net.startsWith('.')) return `${paquet}${net}`;
+  return net.includes('.') ? net : `${paquet}.${net}`;
+};
+
+/* PORTES-07 · Els atributs només es lligen amb el prefix literal «android:»: un altre prefix lligat a
+   l'espai de noms d'Android, o «xmlns:android» lligat a un altre, els faria invisibles. Sense recursió. */
+const ESPAI_DE_NOMS_ANDROID = 'http://schemas.android.com/apk/res/android';
+function prefixosAndroidEstranys(arrel) {
+  const trobats = [];
+  const pendents = [arrel];
+  while (pendents.length) {
+    const node = pendents.pop();
+    for (const [nom, valor] of node.atributs ?? []) {
+      if (nom.startsWith('xmlns:') && (nom === 'xmlns:android') !== (valor === ESPAI_DE_NOMS_ANDROID)) trobats.push(`${curt(nom)}="${curt(valor)}"`);
+    }
+    pendents.push(...(node.fills ?? []));
+  }
+  return trobats;
+}
+
+/**
+ * T4 (AND-01) · La porta del manifest fusionat de l'AAB. Pura. ✗ per: un dels 6 permisos prohibits o
+ * USE_EXACT_ALARM; un permís fora de PERMISOS_ANDROID_ADMESOS; una acció d'arrencada; un android:debuggable
+ * present que no és exactament "false"; usesCleartextTraffic que no és exactament "false" (o absent); una
+ * meta-data de FCM o Analytics que no diu exactament "false"; un component exportat fora
+ * d'EXPORTATS_ADMESOS o sense el seu permís; un autoVerify fora de l'àlies; versionCode ≠ `build`.
+ * L'àlies .EnllacWeb només pot estar encés (i exportat) si `appLinksActius`, i llavors ho ha d'estar.
+ * PORTES-05 · Els booleans fallen tancats: aapt2 llig "TRUE", " true" o una referència @bool/… com a true,
+ * així que android:exported compta com a exportat si NO és exactament "false" (també "TRUE", "@bool/x" o
+ * "${x}"). Un component amb intent-filter i sense android:exported compta com a exportat (Android anterior
+ * al 12). PORTES-07 · Un text que el lector no pot llegir sencer, un DOCTYPE (entitats sense expandir) o
+ * l'espai de noms d'Android amb un altre prefix també són ✗.
+ * @returns {{ linies: string[], mal: string[], permisos: string[], exportats: string[] }}
+ */
+export function verificaManifestFusionat(text, { build, appLinksActius = false } = {}) {
+  const linies = [];
+  const mal = [];
+  const errada = (missatge) => { linies.push(`  ✗ ${missatge}`); mal.push(missatge); };
+  const resultat = (permisos = [], exportats = []) => ({ linies, mal, permisos, exportats });
+  if (typeof text !== 'string' || Buffer.byteLength(text) > MIDA_MAXIMA_MANIFEST) {
+    errada(`manifest fusionat: no és un text o fa més de ${MIDA_MAXIMA_MANIFEST / 1024 / 1024} MB`);
+    return resultat();
+  }
+  const document = arbreXml(text);
+  const manifest = primerFill(document, 'manifest');
+  const application = primerFill(manifest, 'application');
+  if (!manifest || !application) {
+    errada('manifest fusionat: no hi ha <manifest> amb <application>');
+    return resultat();
+  }
+  if (document.incomplet) errada('manifest fusionat: el lector s\'ha aturat abans del final (una etiqueta, unes cometes, un comentari, un CDATA o una instrucció sense tancar): no es pot certificar el que queda darrere');
+  if (document.dtd) errada('manifest fusionat: porta un DOCTYPE o una declaració «<!…»: les entitats no s\'expandixen i la porta no pot certificar-ne els valors');
+  const prefixos = prefixosAndroidEstranys(document);
+  if (prefixos.length) errada(`manifest fusionat: l'espai de noms d'Android no és el prefix «android:» (${prefixos.slice(0, 4).join(', ')}): la porta no veuria eixos atributs`);
+  const paquet = atribut(manifest, 'package') ?? 'org.socdepoble.app';
+  const versionCode = atribut(manifest, 'android:versionCode');
+  if (versionCode !== String(build)) errada(`manifest fusionat: versionCode ${curt(versionCode ?? 'cap')}, no ${curt(build)}`);
+
+  const permisos = [...new Set(fillsDe(manifest, 'uses-permission', 'uses-permission-sdk-23').map((p) => atribut(p, 'android:name')))];
+  for (const nom of permisos) {
+    if (PERMISOS_PROHIBITS_DEL_BINARI.includes(nom)) errada(`manifest fusionat: porta ${nom}, prohibit (NAT-04 i T4: cap permís d'identitat, de biometria, d'alarma exacta ni d'arrencada)`);
+    else if (!PERMISOS_ANDROID_ADMESOS.includes(nom)) errada(`manifest fusionat: porta ${curt(nom)}, fora de la llista blanca del build 32 (ampliar-la és una decisió explícita)`);
+  }
+
+  const debuggable = atribut(application, 'android:debuggable');
+  if (debuggable !== undefined && debuggable !== 'false') errada(`manifest fusionat: android:debuggable="${curt(debuggable)}", no exactament "false" (un AAB de botiga no és depurable)`);
+  if (atribut(application, 'android:usesCleartextTraffic') !== 'false') errada('manifest fusionat: <application> no diu android:usesCleartextTraffic="false" (HTTP en clar)');
+  const fcm = metaDadesFirebaseApagades(application);
+  for (const nom of META_DADES_FIREBASE) if (!fcm[nom]) errada(`manifest fusionat: ${nom} no és "false" (R54: cap registre ni mesura abans de l'opt-in)`);
+
+  const exportats = [];
+  const alies = [];
+  for (const component of fillsDe(application, ...COMPONENTS_ANDROID)) {
+    const nom = nomComplet(atribut(component, 'android:name'), paquet);
+    const filtres = fillsDe(component, 'intent-filter');
+    const exportatAttr = atribut(component, 'android:exported');
+    const exportat = exportatAttr === undefined ? component.nom !== 'provider' && filtres.length > 0 : exportatAttr !== 'false';
+    const arrancada = filtres.flatMap((f) => fillsDe(f, 'action')).map((a) => atribut(a, 'android:name')).filter((accio) => ACCIONS_D_ARRANCADA.includes(accio));
+    if (arrancada.length) errada(`manifest fusionat: ${curt(nom)} escolta ${[...new Set(arrancada)].join(', ')} (cap arrencada automàtica; lleva el receptor amb tools:node="remove")`);
+    if (nom === ALIES_APP_LINKS_FUSIONAT && component.nom === 'activity-alias') {
+      alies.push({ component, filtres, exportat });
+      continue;
+    }
+    if (filtres.some((f) => f.atributs.has('android:autoVerify'))) errada(`manifest fusionat: ${curt(nom)} porta android:autoVerify fora de l'àlies .EnllacWeb`);
+    if (!exportat) continue;
+    exportats.push(nom);
+    if (!Object.hasOwn(EXPORTATS_ADMESOS, nom)) {
+      errada(`manifest fusionat: ${curt(nom)} és exportat i no és a la llista blanca del build 32`);
+      continue;
+    }
+    const permis = atribut(component, 'android:permission') ?? null;
+    if (permis !== EXPORTATS_ADMESOS[nom]) errada(`manifest fusionat: ${curt(nom)} és exportat amb el permís ${curt(permis ?? 'cap')}, no ${EXPORTATS_ADMESOS[nom] ?? 'cap'}`);
+  }
+
+  if (alies.length > 1) errada('manifest fusionat: hi ha més d\'un àlies .EnllacWeb');
+  for (const { component, filtres, exportat } of alies) {
+    const actiu = atribut(component, 'android:enabled') !== 'false';
+    const verificats = filtres.filter((f) => atribut(f, 'android:autoVerify') === 'true');
+    /* PORTES-05 · Apagats vol dir cap autoVerify que no siga exactament "false" ("TRUE" i "@bool/x" valen true). */
+    const ambAutoVerify = filtres.filter((f) => f.atributs.has('android:autoVerify') && atribut(f, 'android:autoVerify') !== 'false');
+    if (atribut(component, 'android:permission') !== undefined) errada('manifest fusionat: l\'àlies .EnllacWeb no pot exigir cap permís');
+    if (!appLinksActius && actiu) errada('manifest fusionat: l\'àlies .EnllacWeb és actiu sense empremtes de Play a associacio-apps.json (App Links apagats)');
+    if (!appLinksActius && ambAutoVerify.length) errada('manifest fusionat: l\'àlies .EnllacWeb porta un android:autoVerify que no és "false" sense empremtes de Play');
+    if (appLinksActius && (!actiu || !exportat || verificats.length !== 1)) errada('manifest fusionat: App Links encesos a associacio-apps.json, però l\'àlies .EnllacWeb no és actiu, exportat i amb un intent-filter autoVerify="true"');
+    if (actiu && exportat) exportats.push(ALIES_APP_LINKS_FUSIONAT);
+  }
+  if (appLinksActius && !alies.length) errada('manifest fusionat: App Links encesos a associacio-apps.json, però no hi ha l\'àlies .EnllacWeb');
+
+  if (!mal.length) {
+    linies.push(`  ✓ manifest fusionat de l'AAB (versionCode ${versionCode}): ${permisos.length} permisos de la llista blanca, ${exportats.length} components exportats admesos amb el seu permís, cap permís prohibit ni acció d'arrencada, sense debuggable ni HTTP en clar, FCM i Analytics apagats fins a l'opt-in; App Links ${appLinksActius ? 'encesos' : 'apagats'}`);
+  }
+  return resultat(permisos, exportats);
+}
+
+/** T4 · Si associacio-apps.json porta empremtes de Play vàlides (App Links encesos). Un fitxer absent o invàlid: false. */
+export function appLinksActiusAndroid(arrel) {
+  const text = lligDe(arrel, 'scripts', 'botigues', 'associacio-apps.json');
+  if (text === null) return false;
+  try { return validaAssociacioApps(JSON.parse(text)).android.sha256_cert_fingerprints.length > 0; } catch { return false; }
 }
 
 /* Google Play, termini 31-08-2026: API36 per a apps noves/actualitzacions.
@@ -908,6 +1503,12 @@ export function preflight({ arrel, plataformes, signa = false, env = process.env
   const delPush = liniesDelPush(estatPush, { push, plataformes });
   linies.push(...delPush.linies);
   if (delPush.mal.length) familia[EIXIDA.ARBRE] = true;
+  /* Onada 261201 (IOS-09) · Amb el push natiu anunciat, la /legal 2.7 o posterior; sense, ni es llig. */
+  if (anunciaPushNatiu(estatPush, push)) {
+    const legal = liniesLegalPushNatiu(legalCobrixPushNatiu(arrel), { anuncia: true });
+    linies.push(...legal.linies);
+    if (legal.mal.length) familia[EIXIDA.ARBRE] = true;
+  }
   /* R24 botigues (A2) · Els clients de Google que porta el paquet: a producció, de l'arbre (7). */
   if (plataformes.length) {
     linies.push('Entrada social del paquet (dist-natiu)');
@@ -928,6 +1529,13 @@ export function preflight({ arrel, plataformes, signa = false, env = process.env
       linies.push('Privacitat dels SDK enllaçats (A02)');
       linies.push(...privacitat.linies);
       if (privacitat.mal.length) familia[EIXIDA.ARBRE] = true;
+    }
+    /* Onada 261201 (IOS-07) · Cap dependència SPM d'un connector enllaçat sense fixar a Package.resolved. */
+    const spm = liniesDependenciesSpm(dependenciesSpmIos(arrel), { plataformes });
+    if (spm.linies.length) {
+      linies.push('Dependències SPM fixades (Package.resolved)');
+      linies.push(...spm.linies);
+      if (spm.mal.length) familia[EIXIDA.ARBRE] = true;
     }
     /* Onada IDEA-474 (r31) · L'OTA autoallotjada: amb el connector al projecte, cap pujada sense la clau
        pública RSA, sense temps d'espera o amb el núvol de Capawesome (scripts/botigues/ota-natiu.mjs). */

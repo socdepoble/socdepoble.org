@@ -40,7 +40,14 @@ vi.mock('../PedraSecaEmbed.jsx', () => ({ default: () => null }));
    binari sense el connector OTA, que deixa VERSIO_CLIENT_NATIU (com tots els binaris fins a la build 32); una
    prova pot fer que el binari en diga una altra (binari.fixa), en el mateix registre de mòduls que l'entrada. */
 const binari = vi.hoisted(() => ({ fixa: async () => false }));
-vi.mock('./versioBinari.js', () => ({ fixaBuildNatiu: (...args) => binari.fixa(...args) }));
+/* Onada 261201 (build 33, OTA-A10) · L'entrada fixa build i versió en una sola lectura (fixaNatiu). */
+vi.mock('./versioBinari.js', () => ({ fixaNatiu: (...args) => binari.fixa(...args) }));
+/* Onada 261201 (build 33) · El client OTA té les seues proves (actualitzacioOta.r31.test.js i
+   entrada.ota.r31.test.jsx). Ací és inert: el de veres carregaria @capacitor/core, que trepitja el Capacitor
+   simulat (getPlatform passaria a dir 'web' abans que la porta preguntara). */
+vi.mock('./actualitzacioOta.js', () => ({
+  iniciaOta: () => ({ arrencada: Promise.resolve({ estat: 'inert', motiu: 'sense-connector' }), comprova: () => Promise.resolve(null), atura: () => {} })
+}));
 vi.mock('../css/index.css?inline', () => ({ default: '' }));
 vi.mock('@capgo/capacitor-social-login', () => ({ SocialLogin: { initialize: vi.fn(), login: vi.fn(), logout: vi.fn() } }));
 vi.mock('../data/backendPort.js', async (importOriginal) => {

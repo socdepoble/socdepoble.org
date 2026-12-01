@@ -14,6 +14,10 @@
  * seu nom canònic. S'aplica damunt de R29 al before(); els oracles
  * SQL-R29-02 i SQL-R29-04 són els de la regla nova. Amb SDP_Q3_BASELINE=1 no s'aplica i les proves Q3
  * (i els oracles reescrits) cauen; sense el fitxer de la migració, també.
+ * F05 (auditoria T5 de seguretat, 261201) · La Q3 també sobre PostgreSQL 18.6 natiu (embedded-postgres), el motor
+ * de referència de les altres candidates: el mateix bootstrap i el mateix prefix del catàleg fins a R29, el
+ * preflight SDP-Q3-DRIFT, la postcondició SDP-Q3-PRESERVE viva (un cos alterat avorta i no canvia res), dues
+ * aplicacions i la paritat exacta de files amb PGlite sobre un mateix fixture. Amb SDP_Q3_BASELINE=1 també cau.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,6 +27,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { PREGUNTES_ISOGLOSSES } from '../src/components/patrimoni/isoglossesComarcals.js';
 import { clauDeMot, LIMIT_RESUM_CONSENS } from '../src/data/consensIsoglosses.js';
+import { startLocalPostgres } from './fixtures/postgres-local.mjs';
 
 const ROOT = process.cwd(), MIG = 'supabase/migrations';
 const R29 = '20261115170000_r29_quotes_rls_i_consens.sql';
@@ -195,6 +200,16 @@ if (!modulePath || !fs.existsSync(modulePath)) {
     if ((BASELINE_Q3 && !sempre) || !SQL_Q3) return;
     try { await db.exec(SQL_Q3); } catch (e) { await db.exec('ROLLBACK').catch(() => {}); throw e; }
   }
+
+  /* Q3 · Els SHA-256 del cos: el de R29 (el que accepta el preflight) i el de la postcondició. També els usa la branca
+     de PostgreSQL 18.6 natiu (F05). */
+  const SHA_COS_R29 = '0960b567434f433169b106211dc4e34114c345767ac9afcb16cc7d21b48d4be9';
+  // REV3-Q3-POBLE · El cos canvia (pobles agrupa per lower(poble_net)): c6c9f028… passa a dd7ed816…, el de la postcondició.
+  const SHA_COS_Q3 = 'dd7ed81689ad44b47e2580fe4b48f4e070cdc3d0cfb02439ccaedaf9632aa1de';
+
+  const shaCos = async (base) => (await base.query("SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex') AS h FROM pg_proc WHERE oid=to_regprocedure('public.resum_consens_isoglosses_poble(text)')")).rows[0]?.h ?? null;
+  const fitxaResum = async (base) => (await base.query(`SELECT pg_get_userbyid(p.proowner) AS propietari, p.prosecdef, p.provolatile, array_to_string(p.proconfig, ',') AS cfg, p.proacl::text AS acl,
+    pg_get_function_result(p.oid) AS retorn, pg_get_function_arguments(p.oid) AS arguments FROM pg_proc p WHERE p.oid=to_regprocedure('public.resum_consens_isoglosses_poble(text)')`)).rows[0];
 
   describe('R29 · RLS privada, normes R23, sostres per compte i resum del consens en PostgreSQL WASM local', { concurrency: false }, () => {
     const id = n => `29000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -446,12 +461,6 @@ if (!modulePath || !fs.existsSync(modulePath)) {
     });
 
     /* ── Q3 · 20261130070000: tres votants per variant i el poble d'exemple de public.towns (nom canònic). ── */
-    const SHA_COS_R29 = '0960b567434f433169b106211dc4e34114c345767ac9afcb16cc7d21b48d4be9';
-    // REV3-Q3-POBLE · El cos canvia (pobles agrupa per lower(poble_net)): c6c9f028… passa a dd7ed816…, el de la postcondició.
-    const SHA_COS_Q3 = 'dd7ed81689ad44b47e2580fe4b48f4e070cdc3d0cfb02439ccaedaf9632aa1de';
-    const shaCos = async (base) => (await base.query("SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex') AS h FROM pg_proc WHERE oid=to_regprocedure('public.resum_consens_isoglosses_poble(text)')")).rows[0]?.h ?? null;
-    const fitxaResum = async (base) => (await base.query(`SELECT pg_get_userbyid(p.proowner) AS propietari, p.prosecdef, p.provolatile, array_to_string(p.proconfig, ',') AS cfg, p.proacl::text AS acl,
-      pg_get_function_result(p.oid) AS retorn, pg_get_function_arguments(p.oid) AS arguments FROM pg_proc p WHERE p.oid=to_regprocedure('public.resum_consens_isoglosses_poble(text)')`)).rows[0];
     const fulano = files => files.filter(f => f.variant_clau === 'fulano_es_un_lladre');
     const votQ3 = (who, pregunta, etiqueta, extra = {}) => ({ ...vot(who, pregunta, etiqueta), ...extra });
 
@@ -644,6 +653,140 @@ if (!modulePath || !fs.existsSync(modulePath)) {
         assert.equal(await quantes(base, "SELECT count(*)::int AS n FROM pg_trigger WHERE tgname IN ('aportacions_culturals_limita_ritme','revisions_patrimoni_quota')"), 0);
         assert.equal(await quantes(base, "SELECT count(*)::int AS n FROM pg_trigger WHERE tgname IN ('aportacions_veu_poble_exigix_normes','joc_isoglosses_vots_exigix_normes')"), 2);
       } finally { await base.close(); }
+    });
+  });
+
+  /* ── F05 (auditoria T5 de seguretat, 261201) · La Q3 sobre PostgreSQL 18.6 natiu. Fins ara només es provava en
+     PGlite 0.3.16: el preflight compara el SHA-256 del prosrc i el propietari, i calia veure-ho amb el motor de
+     referència (initdb --no-locale, col·lació "C"). Mateix bootstrap i mateix prefix del catàleg que creaBase, en
+     un clúster descartable; la paritat es compara amb una base PGlite que rep el mateix fixture pel servidor. ── */
+  const idQ3 = n => `30070000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const POBLES_Q3 = [[idQ3(1), 'q3-natiu-ontinyent', 'Ontinyent'], [idQ3(2), 'q3-natiu-bocairent', 'Bocairent'], [idQ3(3), 'q3-natiu-agullent', 'Agullent']];
+  const PERSONES_Q3 = [11, 12, 13, 14, 15, 16].map(idQ3);
+  const TRAMPES_Q3 = ['Creïlla', 'Àvia', 'Ñora', 'Straße', 'İzmir', 'Kelvin K', 'Ångström', 'Bajoca  tendra', 'Ωmega a', 'L’espill', 'Dacsa-blanca', 'Œuvre 12'];
+  const TEXTOS_POBLE_Q3 = ['Ontinyent', 'ontinyent', 'ONTINYENT', 'Text lliure inventat', 'Bocairent'];
+  const COMARQUES_Q3 = ['alcoia', 'vall_d_albaida', null];
+
+  /** Les mateixes dades a tots dos motors, escrites pel servidor (cap petició de l'API, cap quota). */
+  async function fixturaParitatQ3(base) {
+    for (const [town, slug, nom] of POBLES_Q3) await base.query('INSERT INTO public.towns(id,slug,name) VALUES($1,$2,$3)', [town, slug, nom]);
+    for (const [n, who] of PERSONES_Q3.entries()) {
+      await base.query('INSERT INTO auth.users(id,email,email_confirmed_at,raw_user_meta_data) VALUES($1,$2,now(),$3)',
+        [who, `q3-natiu-${n}@example.invalid`, JSON.stringify({ full_name: `Persona sintètica Q3 ${n}`, tenant_id: POBLES_Q3[0][0], accepta_rgpd: true, rgpd: true })]);
+    }
+    const p = PERSONES_Q3;
+    const files = [];
+    const afig = (u, pregunta, etiqueta, extra = {}) => files.push({ ...vot(p[u], pregunta, etiqueta), poble: null, comarca_id: null, ...extra });
+    PREGUNTES_ISOGLOSSES.forEach(({ id: pregunta }, k) => {
+      /* Cinc votants d'una etiqueta amb marques, en tres comarques i amb el poble escrit de maneres distintes. */
+      for (let u = 0; u < 5; u++) afig(u, pregunta, TRAMPES_Q3[k], { comarca_id: COMARQUES_Q3[u % 3], poble: TEXTOS_POBLE_Q3[(u + k) % TEXTOS_POBLE_Q3.length] });
+      /* Tres votants justos; un amb un text que no és el mot de la clau i que, en "C", passa davant. */
+      for (let u = 0; u < 3; u++) afig(u, pregunta, u === 2 ? '! brossa' : `Variant ${k} B`, { variant_clau: clauDeMot(`Variant ${k} B`), comarca_id: 'alcoia', poble: u ? 'Bocairent' : 'bocairent' });
+      /* Dos votants: no ha d'eixir. */
+      for (let u = 3; u < 5; u++) afig(u, pregunta, `Variant ${k} C`, { comarca_id: 'alcoia', poble: 'Agullent' });
+    });
+    /* La mateixa clau escrita amb i sense accent: l'etiqueta és la mínima en col·lació "C". */
+    for (let u = 0; u < 4; u++) afig(u, 'q10_espill', u < 2 ? 'Àvia del poble' : 'avia del poble', { variant_clau: 'avia_del_poble' });
+    /* Més de vint variants en una pregunta: el sostre de 20 files per pregunta. */
+    for (let v = 0; v < 22; v++) for (let u = 0; u < 3; u++) afig(u + 3, 'q12_comboi', `Extra ${String(v).padStart(2, '0')}`);
+    /* Una pregunta de fora del joc. */
+    for (let u = 0; u < 3; u++) afig(u, 'a00_fora', 'Fora del joc');
+    await base.query(`INSERT INTO public.joc_isoglosses_vots_consens(user_id,pregunta_id,variant_clau,paraula_etiqueta,poble,comarca_id)
+      SELECT (f->>'user_id')::uuid, f->>'pregunta_id', f->>'variant_clau', f->>'paraula_etiqueta', f->>'poble', f->>'comarca_id'
+      FROM jsonb_array_elements($1::jsonb) f`, [JSON.stringify(files)]);
+    return files.length;
+  }
+
+  /** creaBase sobre el clúster natiu: el mateix bootstrap i els mateixos fitxers, en el mateix ordre. */
+  async function creaBaseNativa(cluster, llista) {
+    const base = { exec: sql => cluster.db.query(sql), query: (sql, params) => cluster.db.query(sql, params) };
+    await base.exec(bootstrap);
+    const errors = [];
+    for (const file of llista) {
+      try { await base.exec(captures.get(file).sql); } catch (e) {
+        errors.push({ file, code: e.code, message: e.message });
+        await base.exec('ROLLBACK').catch(() => {});
+      }
+    }
+    return { base, errors };
+  }
+  const aplicaText = async (base, sql) => {
+    try { await base.exec(sql); } catch (e) { await base.exec('ROLLBACK').catch(() => {}); throw e; }
+  };
+
+  test('Q3 · PostgreSQL 18.6 natiu: preflight SDP-Q3-DRIFT, postcondició SDP-Q3-PRESERVE, dues aplicacions i paritat de files amb PGlite', { timeout: 300000 }, async t => {
+    assert.ok(SQL_Q3, `la migració ${Q3} és al catàleg`);
+    const cluster = await startLocalPostgres();
+    t.after(() => cluster.close());
+    const versio = (await cluster.db.query("SELECT current_setting('server_version_num') AS n, version() AS v, (SELECT datcollate FROM pg_database WHERE datname = current_database()) AS col")).rows[0];
+    assert.equal(versio.n, '180006');
+    assert.equal(versio.col, 'C', 'el clúster de referència és --no-locale');
+    t.diagnostic(versio.v);
+    const { base: natiu, errors } = await creaBaseNativa(cluster, ABANS_R29);
+    assert.deepEqual(errors, [], 'el prefix del catàleg fins a R29 s’aplica sense errors en PG natiu');
+    await aplicaText(natiu, SQL_R29);
+    assert.equal(await shaCos(natiu), SHA_COS_R29, 'PG 18.6 guarda el prosrc de R29 amb el mateix SHA-256 que fixa el preflight');
+    const fitxaR29 = await fitxaResum(natiu);
+
+    await t.test('(a) preflight: definer, search_path o propietari canviats avorten amb 55000 SDP-Q3-DRIFT i no canvien res', async () => {
+      for (const prepara of ['ALTER FUNCTION public.resum_consens_isoglosses_poble(text) SECURITY INVOKER',
+        'ALTER FUNCTION public.resum_consens_isoglosses_poble(text) SET search_path = public',
+        'CREATE ROLE q3_natiu_altra_propietaria; ALTER FUNCTION public.resum_consens_isoglosses_poble(text) OWNER TO q3_natiu_altra_propietaria']) {
+        await natiu.exec('BEGIN');
+        await natiu.exec(prepara);
+        await assert.rejects(aplicaQ3(natiu, { sempre: true }), error('55000', 'SDP-Q3-DRIFT'), prepara);
+        assert.equal(await shaCos(natiu), SHA_COS_R29, prepara);
+        assert.deepEqual(await fitxaResum(natiu), fitxaR29, prepara);
+      }
+    });
+
+    await t.test('(b) postcondició viva: un cos alterat que passa el preflight avorta amb 55000 SDP-Q3-PRESERVE i tot es desfà', async () => {
+      const marca = '-- Q3 · Votants distints de la variant';
+      assert.equal(SQL_Q3.split(marca).length, 2, 'la marca és única i viu dins del cos');
+      const alterat = SQL_Q3.replace(marca, '-- Q3 ·  Votants distints de la variant');
+      assert.notEqual(alterat, SQL_Q3);
+      await assert.rejects(aplicaText(natiu, alterat), error('55000', 'SDP-Q3-PRESERVE'));
+      assert.equal(await shaCos(natiu), SHA_COS_R29, 'el CREATE OR REPLACE s’ha desfet');
+      assert.deepEqual(await fitxaResum(natiu), fitxaR29);
+    });
+
+    await t.test('(c) dues aplicacions: el cos de la postcondició, el mateix propietari, definer, STABLE, search_path buit i ACL', async () => {
+      await aplicaQ3(natiu);
+      const primera = await fitxaResum(natiu);
+      await aplicaQ3(natiu);
+      assert.equal(await shaCos(natiu), SHA_COS_Q3, 'el SHA-256 de la postcondició és el del cos desat, també en PG 18.6');
+      assert.deepEqual(await fitxaResum(natiu), primera, 'la segona aplicació no canvia res');
+      assert.deepEqual([primera.propietari, primera.prosecdef, primera.provolatile, primera.cfg], [(await natiu.query('SELECT current_user AS u')).rows[0].u, true, 's', 'search_path=""']);
+      assert.equal(primera.arguments, 'p_pregunta_id text DEFAULT NULL::text');
+      assert.equal(primera.retorn, 'TABLE(pregunta_id text, variant_clau text, paraula_etiqueta text, poble_exemple text, comarca_id text, total_vots bigint)');
+      for (const rol of ['anon', 'authenticated']) assert.equal((await natiu.query("SELECT has_function_privilege($1,'public.resum_consens_isoglosses_poble(text)','EXECUTE') AS p", [rol])).rows[0].p, true, rol);
+      assert.equal((await natiu.query("SELECT count(*)::int AS n FROM pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a WHERE p.oid='public.resum_consens_isoglosses_poble(text)'::regprocedure AND a.grantee=0")).rows[0].n, 0, 'PUBLIC no l’executa');
+    });
+
+    await t.test('(d) paritat: el mateix fixture dona exactament les mateixes files en PG 18.6 natiu i en PGlite', async () => {
+      const { db: wasm, errors: errorsWasm } = await creaBase(ABANS_R29);
+      try {
+        assert.deepEqual(errorsWasm, []);
+        await aplicaText(wasm, SQL_R29);
+        await aplicaQ3(wasm);
+        await aplicaQ3(wasm);
+        assert.equal(await shaCos(wasm), await shaCos(natiu), 'el mateix cos als dos motors');
+        const n = await fixturaParitatQ3(natiu);
+        assert.equal(await fixturaParitatQ3(wasm), n);
+        const totNatiu = await resum(natiu);
+        assert.deepEqual(totNatiu, await resum(wasm), 'resum sencer');
+        for (const { id: pregunta } of PREGUNTES_ISOGLOSSES) assert.deepEqual(await resum(natiu, pregunta), await resum(wasm, pregunta), pregunta);
+        /* Que la paritat no siga buida: el fixture exercita el llindar, el poble de towns, la col·lació i els sostres. */
+        t.diagnostic(`vots del fixture: ${n}; files del resum: ${totNatiu.length}`);
+        assert.deepEqual([...new Set(totNatiu.map(f => f.pregunta_id))], PREGUNTES_ISOGLOSSES.map(p => p.id), 'les dotze preguntes del joc, cap de fora');
+        assert.equal(totNatiu.filter(f => f.pregunta_id === 'q12_comboi').length, 20, 'sostre de 20 files per pregunta');
+        assert.equal(totNatiu.filter(f => /_c$/.test(f.variant_clau)).length, 0, 'cap variant de dos votants');
+        assert.ok(totNatiu.every(f => f.poble_exemple === null || POBLES_Q3.some(([, , nom]) => nom === f.poble_exemple)), 'només pobles de towns, amb el nom canònic');
+        assert.ok(totNatiu.some(f => f.poble_exemple === 'Ontinyent') && totNatiu.some(f => f.poble_exemple === 'Bocairent'), 'el poble de towns ix sumant majúscules distintes');
+        assert.ok(!JSON.stringify(totNatiu).includes('Text lliure') && !JSON.stringify(totNatiu).includes('brossa'), 'cap text lliure');
+        assert.equal((await resum(natiu, 'q10_espill')).find(f => f.variant_clau === 'avia_del_poble').paraula_etiqueta, 'avia del poble', 'la mínima en col·lació "C"');
+        assert.deepEqual(await resum(natiu, 'a00_fora'), []);
+      } finally { await wasm.close(); }
     });
   });
 }

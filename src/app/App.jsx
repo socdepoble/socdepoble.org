@@ -29,6 +29,8 @@ import {
   EVENT_ADRECA_DE_RECUPERACIO, EVENT_ENLLAC_DACCES_INSERVIBLE, anunciaEnllacDeRecuperacio, hiHaAdrecaDeRecuperacio,
   marcaRecuperacioPendent
 } from '../data/recuperacioPendent.js';
+/* Carril 1 (r31, 261201) · Els enllaços de socdepoble.org que obrin l'App (registre pur, cap import natiu). */
+import { registraObridorEnllac } from '../config/enllacEntrant.js';
 import { useSessioOpcional } from './contexts/SessionContext.jsx';
 import { useToast } from '@/components/universal/NotificationContext.jsx';
 import { delVal } from '../config/storage';
@@ -769,6 +771,12 @@ function AppShell({ children, mobileNav }) {
     window.addEventListener(EVENT_ENLLAC_DACCES_INSERVIBLE, enInservible);
     return () => window.removeEventListener(EVENT_ENLLAC_DACCES_INSERVIBLE, enInservible);
   }, [t, showToast, navigate]);
+  /* Carril 1 (r31, 261201) · Un enllaç de socdepoble.org que obri l'App (Universal Links a iOS, App
+     Links a Android): el pont natiu (natiu/enllacEntrant.js) el valida i en deixa la ruta interna (un
+     dels quatre eixos, camí i consulta) al registre (config/enllacEntrant.js); ací s'hi navega amb el
+     router, mai amb window.location. En fred, el registre la guarda fins que la closca es munta. Amb
+     una recuperació en curs, l'efecte de davall la torna a /registre, com qualsevol altra ruta. */
+  useEffect(() => registraObridorEnllac((ruta) => navigate(ruta)), [navigate]);
 
   /* R · correcció de la revisió · Mentre hi ha una recuperació en curs,
      qualsevol ruta torna a /registre, on hi ha la pantalla per a acabar-la (o

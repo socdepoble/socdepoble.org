@@ -139,8 +139,11 @@ final class ShareViewController: UIViewController {
         acaba(Self.text(.desat))
     }
 
-    /// PNG i JPEG passen tal qual; HEIC i la resta es reescriuen a JPEG, que és
-    /// el que sap pujar el xat. Les fotos molt grans es reduïxen a 4096 px.
+    /// PNG i JPEG de 20 MB i 4096 px com a molt passen tal qual, amb les seues
+    /// metadades (EXIF, i el GPS si en porten): el xat les tracta i avisa abans
+    /// d'enviar (IDEA-331, src/sections/xat/adjuntLocal.js). HEIC, la resta i els
+    /// PNG o JPEG que passen d'eixos sostres es reescriuen a JPEG (el que sap
+    /// pujar el xat), reduïts a 4096 px i sense cap metadada.
     private func desaImatge(_ proveidor: NSItemProvider, a lot: URL) async -> [String: Any]? {
         let tipus = [UTType.png, UTType.jpeg].first { proveidor.hasItemConformingToTypeIdentifier($0.identifier) } ?? UTType.image
         guard let origen = await copiaTemporal(proveidor, tipus: tipus) else { return nil }
@@ -202,7 +205,8 @@ final class ShareViewController: UIViewController {
         ]
         guard let imatge = CGImageSourceCreateThumbnailAtIndex(font, 0, opcions as CFDictionary),
               let eixida = CGImageDestinationCreateWithURL(desti as CFURL, UTType.jpeg.identifier as CFString, 1, nil) else { return false }
-        // Sense metadades: ni GPS ni dades de l'aparell ixen de l'iPhone.
+        // La reescriptura no copia cap metadada (ni GPS ni dades de l'aparell). Els PNG i JPEG
+        // que desaImatge copia tal qual no passen per ací i conserven les seues (IDEA-331).
         CGImageDestinationAddImage(eixida, imatge, [kCGImageDestinationLossyCompressionQuality: 0.88] as CFDictionary)
         return CGImageDestinationFinalize(eixida)
     }

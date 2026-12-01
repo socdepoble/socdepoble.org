@@ -13,25 +13,33 @@
        (tooling/vite/associacio-apps.mjs), i només amb empremtes reals.
        R31 només admet .well-known/ard.json, descoberta de recursos públics,
        sense associar el domini a cap app; cap altre fitxer estàtic hi entra;
-     · l'App no reclama cap enllaç web: cap intent-filter amb android:autoVerify
-       ni cap esquema http(s) a AndroidManifest.xml, i cap domini associat a
-       App.entitlements. Per a obrir enllaços de socdepoble.org dins de l'App
-       calen, junts, les empremtes de Play, l'intent-filter, l'escolta de
-       l'enllaç a l'entrada nativa i el canvi d'esta prova (guia de publicació a
-       les botigues, _wiki_de_poble/02_saber/architecture/guia_publicacio_app_store_i_google_play.md). */
+     · Carril 1 (r31, 261201) · Les dues apps reclamen els mateixos quatre eixos de
+       socdepoble.org (/mur, /notes, /pobles i /mercat), mai /auth ni /registre:
+       iOS preparat per a applinks:socdepoble.org (l'entitlement s'encén només amb la
+       conformitat del Mestre; webcredentials és decisió pendent) i el connector
+       EnllacEntrantPlugin registrat a ControladorSdp.swift; Android amb l'àlies .EnllacWeb, l'únic lloc amb
+       autoVerify, https i host, apagat (${sdpAppLinks}) fins que
+       scripts/botigues/associacio-apps.json porta l'empremta de Play
+       (android/app/associacio-apps.gradle). Els eixos de l'AASA, de l'àlies, dels
+       dos connectors natius i de l'adaptador de JS (src/natiu/enllacEntrant.js)
+       són els mateixos. L'únic pas del Mestre a Android és
+       scripts/botigues/empremta-play.mjs (guia de publicació a les botigues,
+       _wiki_de_poble/02_saber/architecture/guia_publicacio_app_store_i_google_play.md). */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
+import { ARRELS_ENLLACOS, CONNECTOR_ENLLAC } from './enllacEntrant.js';
 
 const ARREL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const llig = (rel) => fs.readFileSync(path.join(ARREL, rel), 'utf8');
 
-test('firebase.json: appAssociation NONE, i cap capçalera ni reescriptura per als fitxers d’associació', () => {
+test('firebase.json: appAssociation NONE, cap reescriptura per als fitxers d’associació i, de capçaleres pròpies, com a molt el Content-Type JSON de l’AASA', () => {
   const hosting = JSON.parse(llig('firebase.json')).hosting;
   expect(hosting.appAssociation).toBe('NONE');
   const regles = [...hosting.rewrites, ...hosting.headers].map((r) => `${r.source ?? ''}${r.regex ?? ''}${r.destination ?? ''}`);
-  expect(regles.filter((r) => /assetlinks|apple-app-site-association/.test(r))).toEqual([]);
+  /* Onada 261201 (IOS-04) · L'única regla que nomena un fitxer d'associació és la capçalera Content-Type de l'AASA. */
+  expect(regles.filter((r) => /assetlinks|apple-app-site-association/.test(r))).toEqual(['/.well-known/apple-app-site-association']);
   // La reescriptura de l'SPA no cobrix /.well-known/: sense fitxer del build, 404 (mai l'index.html).
   /* O4-CLAUDE-3 · Es comprova pel glob, no per la cadena (la forma exacta de
      la reescriptura la fixa src/config/firebaseHosting.test.js; O3-GEMINI-1 hi
@@ -51,8 +59,15 @@ test('firebase.json: appAssociation NONE, i cap capçalera ni reescriptura per a
     // Cap reescriptura (ni la de l'SPA ni les de WebFinger) i, de capçaleres, com a molt les generals de tot el lloc
     // («**» no casa amb un segment que comença per punt al minimatch de superstatic, sense «dot»).
     expect(hosting.rewrites.filter((r) => casaRegla(r, cami)), cami).toEqual([]);
-    expect(hosting.headers.filter((r) => casaRegla(r, cami)).map((r) => r.source ?? r.regex)
-      .filter((font) => !['**', '!/@(assets|fonts)/**'].includes(font)), cami).toEqual([]);
+    const propies = hosting.headers.filter((r) => casaRegla(r, cami)).filter((r) => !['**', '!/@(assets|fonts)/**'].includes(r.source ?? r.regex));
+    /* Carril 1 (r31, 261201) · IOS-04 · Un fitxer sense extensió Firebase no el servix com a JSON, i Apple
+       demana application/json per a l'AASA: l'única regla pròpia admesa és eixa (firebase.json és de
+       l'integrador; mentre no hi siga, cap). Per a assetlinks.json, cap, com fins ara. */
+    if (cami.endsWith('apple-app-site-association')) {
+      expect(propies, cami).toEqual([{ source: cami, headers: [{ key: 'Content-Type', value: 'application/json' }] }]);
+    } else {
+      expect(propies.map((r) => r.source ?? r.regex), cami).toEqual([]);
+    }
   }
 });
 
@@ -73,13 +88,85 @@ test('cap fitxer d’associació estàtic als dos llocs; .well-known només cont
   }
 });
 
-test('AndroidManifest.xml: cap App Link declarat (ni autoVerify ni esquema http/https)', () => {
+/* Els eixos de la configuració: els ios.camins sense «/*», una sola vegada cadascun. */
+const eixosDeLaConfiguracio = () => [...new Set(JSON.parse(llig('scripts/botigues/associacio-apps.json')).ios.camins.map((c) => c.replace(/\/\*$/, '')))];
+const atributs = (etiqueta) => Object.fromEntries([...etiqueta.matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g)].map(([, nom, valor]) => [nom, valor]));
+
+test('AndroidManifest.xml: l’únic App Link és l’àlies .EnllacWeb, adormit (${sdpAppLinks}), https://socdepoble.org i els quatre eixos, sense /auth', () => {
   const manifest = llig('android/app/src/main/AndroidManifest.xml').replace(/<!--[\s\S]*?-->/g, '');
-  expect(manifest).not.toMatch(/android:autoVerify/);
-  expect(manifest).not.toMatch(/android:scheme\s*=\s*"https?"/);
-  expect(manifest).not.toMatch(/android:host\s*=/);
-  // L'activitat principal continua sent l'única exportada amb intents d'entrada (LAUNCHER i Compartir).
-  expect(manifest.match(/<intent-filter>/g)).toHaveLength(3);
+  // L'activitat principal continua amb els seus tres intent-filter (LAUNCHER i Compartir), sense cap enllaç web.
+  const principal = /<activity\b(?![-\w])[^>]*android:name="\.MainActivity"[^>]*>([\s\S]*?)<\/activity>/.exec(manifest);
+  expect(principal, 'falta .MainActivity').toBeTruthy();
+  expect(principal[1].match(/<intent-filter\b/g)).toHaveLength(3);
+  expect(principal[1]).not.toMatch(/android:autoVerify|android:scheme|android:host/);
+
+  const alies = [...manifest.matchAll(/<activity-alias\b([^>]*)>([\s\S]*?)<\/activity-alias>/g)];
+  expect(alies).toHaveLength(1);
+  const [, obertura, cos] = alies[0];
+  expect(atributs(obertura)).toEqual({
+    'android:name': '.EnllacWeb',
+    'android:targetActivity': '.MainActivity',
+    'android:enabled': '${sdpAppLinks}',
+    'android:exported': 'true'
+  });
+  const filtres = [...cos.matchAll(/<intent-filter\b([^>]*)>([\s\S]*?)<\/intent-filter>/g)];
+  expect(filtres).toHaveLength(1);
+  expect(atributs(filtres[0][1])).toEqual({ 'android:autoVerify': '${sdpAppLinks}' });
+  const filtre = filtres[0][2];
+  const valors = (etiqueta, atribut) => [...filtre.matchAll(new RegExp(`<${etiqueta}\\b[^>]*/>`, 'g'))].map(([e]) => atributs(e)[atribut]).filter(Boolean);
+  expect(valors('action', 'android:name')).toEqual(['android.intent.action.VIEW']);
+  expect(valors('category', 'android:name').sort()).toEqual(['android.intent.category.BROWSABLE', 'android.intent.category.DEFAULT']);
+  expect(valors('data', 'android:scheme')).toEqual(['https']);
+  expect(valors('data', 'android:host')).toEqual(['socdepoble.org']);
+  expect(valors('data', 'android:pathPattern')).toEqual([]);
+  expect(valors('data', 'android:pathAdvancedPattern')).toEqual([]);
+  // Cada <data> porta un sol atribut: res no es combina per error.
+  for (const [etiqueta] of filtre.matchAll(/<data\b[^>]*\/>/g)) expect(Object.keys(atributs(etiqueta)), etiqueta).toHaveLength(1);
+  const camins = valors('data', 'android:path');
+  const prefixos = valors('data', 'android:pathPrefix');
+  expect(camins).toEqual([...ARRELS_ENLLACOS]);
+  expect(prefixos).toEqual(ARRELS_ENLLACOS.map((arrel) => `${arrel}/`));
+  expect([...camins, ...prefixos].some((c) => /^\/(?:auth|registre)\b/i.test(c))).toBe(false);
+
+  // Fora de l'àlies, cap altre App Link: ni autoVerify, ni https, ni host.
+  const senseAlies = manifest.replace(alies[0][0], '');
+  expect(senseAlies).not.toMatch(/android:autoVerify/);
+  expect(senseAlies).not.toMatch(/android:scheme\s*=\s*"https?"/);
+  expect(senseAlies).not.toMatch(/android:host\s*=/);
+  // Mai un «true» literal: l'encén només associacio-apps.gradle, amb l'empremta de Play.
+  expect(manifest).not.toMatch(/android:enabled="true"|android:autoVerify="true"/);
+});
+
+test('Android: associacio-apps.gradle llig scripts/botigues/associacio-apps.json, valida l’empremta i fixa sdpAppLinks; build.gradle l’aplica una sola vegada', () => {
+  const gradle = llig('android/app/associacio-apps.gradle');
+  const codi = gradle.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/[^\n]*$/gm, '');
+  expect(codi).toContain("rootProject.file('../scripts/botigues/associacio-apps.json')");
+  expect(codi).toContain("def patro = ~'^[0-9A-F]{2}(?::[0-9A-F]{2}){31}$'");
+  expect(codi).toMatch(/empremta\.split\(':'\)\.toList\(\)\.unique\(\)\.size\(\) == 1/);
+  expect(codi).toMatch(/associacio\['android'\]\?\.get\('package_name'\) != 'org\.socdepoble\.app'/);
+  expect(codi).toMatch(/empremtes\.size\(\) > 4/);
+  expect(codi).toContain("android.defaultConfig.manifestPlaceholders.put('sdpAppLinks', appLinksEncesos ? 'true' : 'false')");
+  expect(codi).toContain('def appLinksEncesos = !empremtes.isEmpty()');
+  // Cap versió ni cap altra cosa de l'android{}: les versions només les llig build.gradle (gradle-literals.mjs).
+  expect(codi).not.toMatch(/versionCode|versionName|applicationId|signingConfig/);
+  // Una sola instrucció que toca la configuració d'Android, i és la del marcador.
+  expect(codi.match(/^\s*android\./gm)).toEqual(["android."]);
+  const build = llig('android/app/build.gradle').split('\n').map((l) => l.trim());
+  expect(build.filter((l) => l.includes('associacio-apps.gradle'))).toEqual(["apply from: 'associacio-apps.gradle'"]);
+  // Després de l'android{}, perquè defaultConfig ja existisca.
+  expect(build.indexOf("apply from: 'associacio-apps.gradle'")).toBeGreaterThan(build.indexOf('android {'));
+});
+
+test('paritat dels eixos: AASA (associacio-apps.json), àlies d’Android, EnllacEntrantPlugin.java, ControladorSdp.swift i enllacEntrant.js', () => {
+  expect(eixosDeLaConfiguracio()).toEqual([...ARRELS_ENLLACOS]);
+  const java = llig('android/app/src/main/java/org/socdepoble/app/EnllacEntrantPlugin.java');
+  expect((/static final String\[\] ARRELS = \{([^}]*)\};/.exec(java)?.[1] ?? '').split(',').map((a) => JSON.parse(a.trim()))).toEqual([...ARRELS_ENLLACOS]);
+  expect(/@CapacitorPlugin\(name = "([^"]+)"\)/.exec(java)?.[1]).toBe(CONNECTOR_ENLLAC);
+  if (HI_HA_PROJECTE_IOS) {
+    const swift = llig('ios/App/App/ControladorSdp.swift');
+    expect((/static let arrels = \[([^\]]*)\]/.exec(swift)?.[1] ?? '').split(',').map((a) => JSON.parse(a.trim()))).toEqual([...ARRELS_ENLLACOS]);
+    expect(/public let jsName = "(EnllacEntrant)"/.exec(swift)?.[1]).toBe(CONNECTOR_ENLLAC);
+  }
 });
 
 /* Gauntlet 261101 · F-06 · Amb el projecte d'iOS a l'arbre, un App.entitlements
@@ -87,8 +174,26 @@ test('AndroidManifest.xml: cap App Link declarat (ni autoVerify ni esquema http/
    (un clon sense ios/), la prova s'omet i ho diu. */
 const HI_HA_PROJECTE_IOS = fs.existsSync(path.join(ARREL, 'ios', 'App', 'App.xcodeproj'));
 
-test.skipIf(!HI_HA_PROJECTE_IOS)('App.entitlements: existix i no porta cap domini associat (Universal Links apagats)', () => {
+/* Carril 1 (r31, 261201) · Universal Links a iOS PREPARATS i adormits: l'origen de l'AASA és
+   socdepoble.org, el Team ID que la signa és el del projecte, cap camí d'autenticació i l'App sap obrir
+   l'enllaç (EnllacEntrantPlugin registrat); l'entitlement associated-domains NO hi és fins a la
+   conformitat del Mestre (arbitratge de MarIA q_a8c478ed). El pegat d'activació
+   (claude/natiu/activa_associated_domains.patch) l'afig i canvia esta prova a la coherència exacta.
+   Sense webcredentials: l'Emplenament de contrasenyes és una decisió pendent del Mestre. */
+test.skipIf(!HI_HA_PROJECTE_IOS)('App.entitlements: sense associated-domains fins a la conformitat del Mestre, amb l’AASA, el Team ID i el connector que obri l’enllaç ja coherents', () => {
   const entitlements = path.join(ARREL, 'ios', 'App', 'App', 'App.entitlements');
   expect(fs.existsSync(entitlements)).toBe(true);
-  expect(fs.readFileSync(entitlements, 'utf8')).not.toMatch(/com\.apple\.developer\.associated-domains/);
+  const text = fs.readFileSync(entitlements, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  expect(text, 'associated-domains només amb la conformitat del Mestre (q_a8c478ed)').not.toMatch(/com\.apple\.developer\.associated-domains/);
+  const dominis = ['applinks:socdepoble.org'];
+
+  const { ios } = JSON.parse(llig('scripts/botigues/associacio-apps.json'));
+  const hosts = dominis.map((d) => d.replace(/^applinks:/, ''));
+  for (const host of hosts) expect(ios.origens).toContain(`https://${host}`);
+  const equips = [...llig('ios/App/App.xcodeproj/project.pbxproj').matchAll(/DEVELOPMENT_TEAM = (\w+);/g)].map(([, equip]) => equip);
+  expect(equips).toHaveLength(4);
+  expect(new Set(equips).size).toBe(1);
+  expect(ios.team_ids).toContain(equips[0]);
+  expect(ios.camins.some((c) => /^\/(?:auth|registre)(?:[/*?]|$)/i.test(c))).toBe(false);
+  expect(llig('ios/App/App/ControladorSdp.swift')).toContain('bridge?.registerPluginInstance(EnllacEntrantPlugin())');
 });

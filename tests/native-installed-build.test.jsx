@@ -10,8 +10,8 @@ vi.mock('../src/data/backendPort.js',()=>({teCapacitat:()=>false,versioMinimaCli
 vi.mock('../src/components/PedraSeca/molecules/Alerta.jsx',()=>({Alerta:({children})=><div>{children}</div>}));
 vi.mock('../src/components/PedraSeca/organismes/QuadreDeComandament.jsx',()=>({QuadreDeComandament:({estat,periode,xifres,peu})=><div><p>{estat?.text}</p>{periode}<div data-testid='xifres'>{xifres.map(x=><p key={x.clau}>{x.nom}: {x.valor}</p>)}</div>{peu}</div>}));
 vi.mock('../src/sections/onboarding/LogotipsDeMarca.jsx',()=>({LogotipApple:()=>null}));
-import {buildDelBinari,fixaBuildDelBinari,_reiniciaBuildDelBinari,subscriuBuildDelBinari} from '../src/config/buildDelBinari.js';
-import {fixaBuildNatiu,llegeixBuildDelBinari} from '../src/natiu/versioBinari.js';
+import {buildDelBinari,fixaBuildDelBinari,fixaVersioDelBinari,versioDelBinari,_reiniciaBuildDelBinari,subscriuBuildDelBinari} from '../src/config/buildDelBinari.js';
+import {fixaBuildNatiu,fixaNatiu,llegeixBuildDelBinari} from '../src/natiu/versioBinari.js';
 import {estatDeVersio} from '../src/natiu/versioMinima.js';
 import {novaVersioDisponible} from '../src/natiu/actualitzacioAppNativa.js';
 import Linia from '../src/components/universal/LiniaVersioInstallada.jsx';
@@ -29,7 +29,11 @@ test('unknown native build after bridge failure never inherits JS99',async()=>{e
 test('timeout clears clock and late native response never fixes provider afterward',async()=>{vi.useFakeTimers();let resolve;const pending=fixaBuildNatiu({nucli:bridge(()=>new Promise(r=>{resolve=r;})),topallMs:50});await vi.advanceTimersByTimeAsync(60);expect(await pending).toBe(false);resolve({versionCode:'33'});await Promise.resolve();expect(buildDelBinari('android')).toBeNull();expect(vi.getTimerCount()).toBe(0);});
 test('web bridge never asks plugin versionCode',async()=>{const getter=vi.fn();expect(await llegeixBuildDelBinari({nucli:bridge(getter,{platform:'web'})})).toBeNull();expect(getter).not.toHaveBeenCalled();});
 test('native updater uses fixed build33 at same semantic version',()=>{fixaBuildDelBinari(33);expect(novaVersioDisponible({versio:'1.99.0',build:34},{plataforma:'android',versioLocal:'1.99.0'}).versioRecomanada).toBe(34);});
-test('[OBSERVED LIMIT] newer OTA semantic version suppresses newer native build notice',()=>{fixaBuildDelBinari(33);expect(novaVersioDisponible({versio:'1.2.30',build:34},{plataforma:'android',versioLocal:'1.99.0'})).toBeNull();});
+/* Onada 261201 (build 33, OTA-A10) · El límit observat del kit K1 (un paquet OTA 1.99.0 amagava la build de botiga 34
+   amb 1.2.30) queda tancat: el veto semver és la versionName del binari, fixada pel pont com la build. La funció pura
+   continua vetant amb la versió que rep; el que canvia és la que li arriba. */
+test('[OTA-A10] the installed native versionName, not the newer OTA JS semver, vetoes the store notice',()=>{fixaBuildDelBinari(33);expect(novaVersioDisponible({versio:'1.2.30',build:34},{plataforma:'android',versioLocal:'1.99.0'})).toBeNull();expect(versioDelBinari('android')).toBeNull();expect(novaVersioDisponible({versio:'1.2.30',build:34},{plataforma:'android',versioLocal:versioDelBinari('android')})).toBeNull();expect(fixaVersioDelBinari('1.2.29')).toBe(true);expect(novaVersioDisponible({versio:'1.2.30',build:34},{plataforma:'android',versioLocal:versioDelBinari('android')}).versioRecomanada).toBe(34);});
+test('[OTA-A10] native reader fixes versionName with the build, never the OTA JS1.99.0',async()=>{const n={Capacitor:{getPlatform:()=> 'android',isPluginAvailable:()=>true},registerPlugin:()=>({getVersionCode:async()=>({versionCode:'33'}),getVersionName:async()=>({versionName:'1.2.29'})})};expect(await fixaNatiu({nucli:n})).toEqual({build:true,versio:true});expect(buildDelBinari('android')).toBe(33);expect(versioDelBinari('android')).toBe('1.2.29');});
 test('both mounted UI consumers repaint unknown→native33 from observable provider',async()=>{
  render(<><Linia plataforma="android" fetchImpl={null}/><Quadre plataforma="android" nativa={true} fetchImpl={null} canals={[]}/></>);await act(async()=>Promise.resolve());
  const before=screen.getAllByTestId('linia-versio-installada').map(n=>n.textContent);expect(before).toHaveLength(2);for(const text of before)expect(text).toContain('(build desconeguda)');expect(screen.getByTestId('xifres').textContent).toContain('build desconeguda');

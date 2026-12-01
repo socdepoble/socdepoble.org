@@ -7,9 +7,11 @@
    són fitxers de veres en carpetes temporals. L’AAB és un ZIP local real, llegit per la guarda de paritat; cap eina de publicació és real.
    R32.3 · La pujada és el client REST de Google Play (sense fastlane): main rep un client fingit
    (main(argv, { play: { pujaAPlay } })) que apunta cada crida; una prova fa el camí sencer amb el
-   client de veres contra un servidor HTTP local. El client a fons: tests/botigues-play-api-rest.test.mjs. */
+   client de veres contra un servidor HTTP local. El client a fons: tests/botigues-play-api-rest.test.mjs.
+   Onada 261201 (T4 · AND-01) · Cada arrel porta el manifest fusionat net (el del build 32 sense el receptor
+   d'arrencada i amb el versionCode d'este build) a RUTA_MANIFEST_DEL_BUNDLE; el bloc «T4» en prova la porta. */
 import { createHash, generateKeyPairSync } from 'node:crypto';
-import { aabDeProva, escriuBundleDeProva } from './helpers/botigues-artifact.fixture.mjs';
+import { aabDeProva, escriuBundleDeProva, escriuPreparacioDeProva } from './helpers/botigues-artifact.fixture.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -50,12 +52,18 @@ const { EIXIDA } = await import('../scripts/botigues/entorn.mjs');
 /* El nom del registre, escrit: la prova no depén de l'export que comprova (cau per asserció, no per import). */
 const REGISTRE_DE_PUJADES = 'pujades.jsonl';
 const { AAB, EIXIDA_PLAY_DESCONEGUT, ErrorPlay, PASSOS_DESPRES_PRODUCCIO, dexAmbFacebook, dexDeLAab, main: mainReal, planAndroid } = await import('../scripts/botigues/puja-android.mjs');
+const { RUTA_MANIFEST_DEL_BUNDLE } = await import('../scripts/botigues/preflight.mjs');
 const { VERSIO_CLIENT_NATIU } = await import('../scripts/botigues/versio-client.mjs');
 const BUILD = String(VERSIO_CLIENT_NATIU);
 const SEGELL = JSON.stringify({ commit: 'b'.repeat(40), arbreNet: true, data: '2026-11-01T12:00:00Z' });
 const OCTETS_AAB = aabDeProva(SEGELL);
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 const SHA12 = sha256(OCTETS_AAB).slice(0, 12);
+/* T4 · El manifest fusionat del build 32 (tests/fixtures/android), sense LocalNotificationRestoreReceiver (el
+   que el build 33 lleva amb tools:node="remove") i amb el versionCode d'este build. */
+const MANIFEST_BUILD32 = fs.readFileSync(new URL('./fixtures/android/manifest-fusionat-build32.xml', import.meta.url), 'utf8');
+const RECEPTOR_D_ARRANCADA = /\s*<receiver\s+android:name="com\.capacitorjs\.plugins\.localnotifications\.LocalNotificationRestoreReceiver"[\s\S]*?<\/receiver>/;
+const MANIFEST_NET = MANIFEST_BUILD32.replace(RECEPTOR_D_ARRANCADA, '').replace('android:versionCode="32"', `android:versionCode="${VERSIO_CLIENT_NATIU}"`);
 /* R32.3 · Una clau de compte de servei de proves: RSA generada al vol, mai cap clau de veres. */
 const { privateKey: CLAU_PRIVADA } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const PEM_PROVES = CLAU_PRIVADA.export({ type: 'pkcs8', format: 'pem' });
@@ -87,6 +95,7 @@ beforeEach(() => {
   fs.mkdirSync(path.join(m.root, 'android/app'), { recursive: true });
   fs.writeFileSync(path.join(m.root, 'android/app/build.gradle'), `android {\n  defaultConfig {\n    versionCode ${BUILD}\n    versionName "1.0.0"\n  }\n}\n`);
   escriuAab(OCTETS_AAB);
+  escriuManifestFusionat(MANIFEST_NET);
   Object.assign(m, { crides: [], preflights: [], play: [], errorPlay: null, durantPujada: null, senseRevisio: false, verificatDespres: false, dex: null });
   eixida = [];
   errors = [];
@@ -98,10 +107,16 @@ afterEach(() => {
   for (const dir of [m.root, m.fora]) fs.rmSync(dir, { recursive: true, force: true });
 });
 
+function escriuManifestFusionat(text) {
+  const cami = path.join(m.root, ...RUTA_MANIFEST_DEL_BUNDLE);
+  fs.mkdirSync(path.dirname(cami), { recursive: true });
+  fs.writeFileSync(cami, text);
+}
 function escriuAab(octets) {
   const cami = path.join(m.root, ...AAB);
   fs.mkdirSync(path.dirname(cami), { recursive: true });
   fs.writeFileSync(cami, octets);
+  escriuPreparacioDeProva({arrel:m.root,builds:m.fora,plataforma:'android',artefacte:cami,commit:'b'.repeat(40),build:BUILD});
 }
 const crides = (nom) => m.crides.filter(([ordre]) => ordre === nom);
 const registre = () => {
@@ -394,6 +409,70 @@ describe('R24 · D2 · l’AAB sense el SDK de Facebook', () => {
    crida a Google. L'adreça de proves només hi arriba per l'opció explícita de main. */
 /* Per parts: la porta de literals secrets (literals-secrets-node0) no hi ha de vore cap credencial. */
 const TOKEN_PROVES = 'ya29.' + 'TEST_ONLY_TOKEN_LOCAL';
+
+describe('T4 · el manifest fusionat de l’AAB (AND-01), abans de keytool', () => {
+  const senseManifest = () => fs.rmSync(path.join(m.root, ...RUTA_MANIFEST_DEL_BUNDLE));
+  const intern = () => main(['--versio', '1.0.0', '--build', BUILD, `--confirma=1.0.0+${BUILD}`]);
+
+  test('el manifest net: ✓ al pla i la pujada continua', async () => {
+    expect(await intern()).toBe(EIXIDA.BE);
+    expect(text()).toMatch(/✓ manifest fusionat de l'AAB \(versionCode \d+\): 8 permisos de la llista blanca, 4 components exportats/);
+    expect(m.play).toHaveLength(1);
+  });
+
+  test('en sec a producció sense manifest fusionat (AAB signat fora): eixida 7, sense keytool ni «sí»', async () => {
+    senseManifest();
+    expect(await produccio()).toBe(EIXIDA.ARBRE);
+    expect(errors.join('')).toMatch(/AAB signat fora \(Android Studio\), manifest fusionat no verificable; a producció cal/);
+    expect(crides('keytool')).toEqual([]);
+    expect(text()).not.toContain('REBUT');
+  });
+
+  test('intern sense manifest fusionat: només un avís, i la pujada continua', async () => {
+    senseManifest();
+    expect(await intern()).toBe(EIXIDA.BE);
+    expect(text()).toMatch(/! no hi ha android\/app\/build\/intermediates\/bundle_manifest\/.*manifest fusionat no verificable \(a producció pararia\)/);
+    expect(m.play).toHaveLength(1);
+  });
+
+  test('--compila sense manifest fusionat després de bundleRelease: eixida 7, sense keytool', async () => {
+    senseManifest();
+    expect(await main(['--versio', '1.0.0', '--build', BUILD, '--compila'])).toBe(EIXIDA.ARBRE);
+    expect(crides(path.join(m.root, 'android', 'gradlew'))).toHaveLength(1);
+    expect(errors.join('')).toMatch(/després de bundleRelease: no es pot verificar el manifest fusionat/);
+    expect(crides('keytool')).toEqual([]);
+  });
+
+  test.each([
+    ['un permís de biometria (USE_BIOMETRIC)', (t) => t.replace('<uses-permission android:name="android.permission.INTERNET" />', '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />'), /USE_BIOMETRIC, prohibit/],
+    ['el manifest del build 32 tal com és (BOOT_COMPLETED)', () => MANIFEST_BUILD32.replace('android:versionCode="32"', `android:versionCode="${VERSIO_CLIENT_NATIU}"`), /LocalNotificationRestoreReceiver escolta android\.intent\.action\.LOCKED_BOOT_COMPLETED/],
+    ['un versionCode que no és el --build', (t) => t.replace(`android:versionCode="${VERSIO_CLIENT_NATIU}"`, 'android:versionCode="1"'), /versionCode 1, no /],
+    ['l’auto-init de FCM encés', (t) => t.replace(/(firebase_messaging_auto_init_enabled"\s+android:value=)"false"/, '$1"true"'), /firebase_messaging_auto_init_enabled no és "false"/]
+  ])('%s: eixida 7 abans de keytool i de Google Play', async (_nom, muta, patro) => {
+    escriuManifestFusionat(muta(MANIFEST_NET));
+    expect(await intern()).toBe(EIXIDA.ARBRE);
+    expect(text()).toMatch(patro);
+    expect(crides('keytool')).toEqual([]);
+    expect(m.play).toEqual([]);
+    expect(registre()).toEqual([]);
+  });
+
+  test('l’àlies .EnllacWeb actiu només passa amb empremtes de Play a associacio-apps.json', async () => {
+    const alies = '<activity-alias android:name="org.socdepoble.app.EnllacWeb" android:enabled="true" android:exported="true" android:targetActivity="org.socdepoble.app.MainActivity">'
+      + '<intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" />'
+      + '<category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /><data android:host="socdepoble.org" /><data android:path="/mur" /></intent-filter></activity-alias>\n';
+    escriuManifestFusionat(MANIFEST_NET.replace('        <provider\n            android:name="androidx.core.content.FileProvider"', `${alies}        <provider\n            android:name="androidx.core.content.FileProvider"`));
+    expect(await intern()).toBe(EIXIDA.ARBRE);
+    expect(text()).toMatch(/l'àlies \.EnllacWeb és actiu sense empremtes de Play/);
+    const empremta = Array.from({ length: 32 }, (_, i) => i.toString(16).toUpperCase().padStart(2, '0')).join(':');
+    fs.mkdirSync(path.join(m.root, 'scripts', 'botigues'), { recursive: true });
+    fs.writeFileSync(path.join(m.root, 'scripts', 'botigues', 'associacio-apps.json'), JSON.stringify({ esquema: 'sdp.associacio-apps.v1',
+      android: { package_name: 'org.socdepoble.app', origens: ['https://socdepoble.org'], sha256_cert_fingerprints: [empremta] } }));
+    eixida.length = 0;
+    expect(await intern()).toBe(EIXIDA.BE);
+    expect(text()).toMatch(/5 components exportats admesos amb el seu permís.*App Links encesos/);
+  });
+});
 
 describe('R32.3 · main amb el client REST de veres i un Google Play local', () => {
   test('puja l’AAB en streaming, la pista i el commit arriben al servidor, el registre s’apunta i cap secret ix', async () => {

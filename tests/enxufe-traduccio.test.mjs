@@ -357,6 +357,28 @@ test('lots independents poden traduir en paral·lel; quota de DeepL obri circuit
 test('absència real d’Origin (null WordPress) es refusa', options, () => {
   assert.equal(run({steps:[{headers:{origin:null}}]}).responses[0].data.status,403);
 });
+/* F08 (auditoria T5 de seguretat, 261201; Tellado 26-11, atacs assistits per IA) · Prova documental, sense canvi de
+   codi. Un client que no és un navegador falsifica Origin igual a home_url, posa o omet Sec-Fetch-Site al seu gust i
+   porta el nonce públic de l'uid 0 (marcatge.php:448 el publica a cada pàgina; ací, el 'validnonce' de la fixture amb
+   get_current_user_id() = 0): passa permis, i és el comportament esperat. La frontera real són les quotes. Dues IP que
+   sumen SDP_TRADUCCIO_LIMIT_DIARI l'esgoten per a tothom fins a mitjanit UTC: una tercera IP rep 429 «limit» sense cap
+   wp_remote_post i el pressupost no es reemborsa (el CAS impedix el sobrecost, no la denegació). */
+test('F08 · un client no navegador amb Origin = home_url i el nonce públic de l’uid 0 passa permis; dues IP esgoten el pressupost diari i la tercera rep 429 sense crida ni reembors', options, () => {
+  const origen = { origin: 'https://host.example' };
+  const r = run({
+    constants: { SDP_TRADUCCIO_LIMIT_DIARI: 10000 },
+    steps: [
+      { remote_addr: '198.51.100.31', headers: { ...origen, 'sec-fetch-site': 'same-origin' }, body: body(['p'.repeat(5000)]) },
+      { remote_addr: '198.51.100.32', headers: origen, body: body(['q'.repeat(5000)]) },
+      { remote_addr: '203.0.113.33', headers: origen, body: body(['Bon dia de qualsevol veí']) }
+    ]
+  });
+  assert.deepEqual(r.responses.map((x) => x.status ?? x.data.status), [200, 200, 429]);
+  assert.equal(r.responses[2].code, 'sdp_traduccio_limit', 'el pressupost global, no la quota de la IP nova');
+  assert.equal(r.calls.length, 2, 'la tercera petició no arriba a cap proveïdor');
+  assert.equal(r.budget.diari, 10000, 'cap reembors: el pressupost del dia queda ple');
+  assert.equal(r.budget.mensual, 10000);
+});
 test('el pressupost no es reinicia per un add_option que faria upsert', options, () => {
   const r=run({steps:[{}, {body:body(['Nit'])}]});
   assert.equal(r.budget.diari,10);

@@ -395,7 +395,13 @@
     "tests/preparacio-llancament.test.mjs",
     "tests/botigues-gradle-active.test.mjs",
     "tests/ota-native-config.node.test.mjs",
-    "tests/ota-pipeline.node.test.mjs"
+    "tests/ota-pipeline.node.test.mjs",
+    "tests/botigues-ota-publica.r31.test.mjs",
+    "tooling/ota/cerimonia-claus.node.test.mjs",
+    "tests/ota-pin-coherencia.r31.test.mjs",
+    "tests/botigues-empremta-play.test.mjs",
+    "tests/botigues-portes-t4.test.mjs",
+    "tests/xat-presencia-sostre-postgres.test.mjs"
   ],
   "files": [
     {
@@ -1786,7 +1792,7 @@
       "path": "tests/r29-quotes-rls-i-consens.test.mjs",
       "suite": "primary",
       "kind": "postgres",
-      "reason": "R29 (SQL-R29-01..04 i 06): migració 20261115170000, NO aplicada a producció; RLS a les taules privades de R24, sostres per compte a aportacions culturals i revisions de patrimoni, consens d'isoglosses que un sol compte no pot buidar, normes UGC i pertinença a les taules R23, idempotència; catàleg complet sobre PGlite local explícit; sense el mòdul declara omissió, no SQL certificat. Q3 (v1.2.29, candidata 149, NO aplicada): el resum públic de les isoglosses amb tres votants per variant i el poble de public.towns, preflight SDP-Q3-DRIFT i prova roja amb SDP_Q3_BASELINE=1."
+      "reason": "R29 (SQL-R29-01..04 i 06): migració 20261115170000, NO aplicada a producció; RLS a les taules privades de R24, sostres per compte a aportacions culturals i revisions de patrimoni, consens d'isoglosses que un sol compte no pot buidar, normes UGC i pertinença a les taules R23, idempotència; catàleg complet sobre PGlite local explícit; sense el mòdul declara omissió, no SQL certificat. Q3 (v1.2.29, candidata 149, NO aplicada): el resum públic de les isoglosses amb tres votants per variant i el poble de public.towns, preflight SDP-Q3-DRIFT i prova roja amb SDP_Q3_BASELINE=1. Onada 261201 (T5, F05): també la branca PostgreSQL 18.6 natiu de la Q3 (DRIFT, PRESERVE viva, dues aplicacions i paritat de files amb PGlite)."
     },
     {
       "path": "tests/r30-2-pf03-ack-crdt.test.mjs",
@@ -3296,6 +3302,37 @@
       "path": "tests/ota-pipeline.node.test.mjs",
       "suite": "primary",
       "reason": "Kit K7 de Codex (pipeline_replay, ca7f9f23), integrat al Carril 1: composició fora de línia dels verificadors OTA (zip, mida, hash, RSA i manifest v2) que reutilitza el publicador --ota. Sense xarxa."
+    },
+    {
+      "path": "tests/botigues-ota-publica.r31.test.mjs",
+      "suite": "primary",
+      "reason": "Onada 261201_1533 (build 33 OTA): publicador «publica-tot --ota prepara|verifica|instal·la» sobre un repositori de mostra temporal (zip determinista amb identitat, custòdia SHA-256/SHA-512, RSA nativa, manifests P-256/Ed25519, dist/ota amb N-1 i registre), amb claus d'un sol ús, fetch que llança i només git com a procés fill."
+    },
+    {
+      "path": "tooling/ota/cerimonia-claus.node.test.mjs",
+      "suite": "primary",
+      "reason": "Onada 261201_1533 (build 33 OTA): cerimònia de claus fora de línia (RSA-2048, P-256 i Ed25519 en PKCS#8 xifrat 0600 dins de 0700, frase per flux injectat, cap sortida dins de git ni sobreescriptura) i interoperabilitat de signa-zip i signa-manifest amb els verificadors segellats, en carpetes temporals i sense xarxa."
+    },
+    {
+      "path": "tests/ota-pin-coherencia.r31.test.mjs",
+      "suite": "primary",
+      "reason": "Onada 261201_1533 (build 33 OTA): capacitor.config.json i src/natiu/otaPolitica.js només poden estar sense claus o amb la publicKey RSA-2048, la seua empremta SPKI i una confiança P-256+Ed25519 vàlida pel kit X2, provat amb claus sintètiques i sense xarxa."
+    },
+    {
+      "path": "tests/botigues-empremta-play.test.mjs",
+      "suite": "primary",
+      "reason": "Onada 261201_1533 (T4): scripts/botigues/empremta-play.mjs, l'únic pas del Mestre per a encendre els App Links (enganxar l'empremta de Play App Signing), --comprova fora de línia i --remot amb fetch injectat, sobre arbres temporals sense xarxa ni keytool real."
+    },
+    {
+      "path": "tests/botigues-portes-t4.test.mjs",
+      "suite": "primary",
+      "reason": "Onada 261201_1533 (T3/T4): portes de botigues de la build 33 (FCM i Analytics apagats, Capacitor de publicació, App Links adormits, manifest fusionat de l'AAB amb llista blanca de permisos i exportats, Universal Links i /legal 2.7 per al push natiu) amb arbres sintètics i el manifest de la build 32 com a fixture."
+    },
+    {
+      "path": "tests/xat-presencia-sostre-postgres.test.mjs",
+      "suite": "primary",
+      "kind": "postgres",
+      "reason": "Onada 261201_1533 (T5, F04): regressió de 2611080432 en PostgreSQL 18.6 natiu (catàleg sencer) i PGlite (fins a 2611080432): sostre de 32 instàncies (54000 SDP-XAT-429), tombstone de revisió, canal/comunitat i no participant amb 42501 SDP-XAT-006, anon sense EXECUTE, bloqueig persona↔persona a xat_ritme i rebut_fins acotat a ultim_seq, sense cap servei remot."
     }
   ]
 }

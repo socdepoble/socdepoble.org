@@ -7,6 +7,7 @@ export async function entryHarness({autoPaint=false,hostReject=false,bridgeRejec
  const trace=[],errors=[];let build=null,resolveBridge,paintCallback,rootCalls=0,gateCalls=0,updates=0;
  const waitBridge=new Promise(resolve=>{resolveBridge=resolve;});
  const rootNode={innerHTML:'',hasChildNodes:()=>rootCalls>0};
+ const fixa=async()=>{trace.push('bridge.start');await waitBridge;if(bridgeReject)throw Error('synthetic bridge failure');build=33;trace.push('bridge.fixed33');return true;};
  const document={readyState:'complete',createElement:()=>({}),head:{appendChild(){}},getElementById:()=>rootNode,addEventListener(){}};
  const jsx=(type,props)=>({type,props});
  const namespace={
@@ -27,11 +28,14 @@ export async function entryHarness({autoPaint=false,hostReject=false,bridgeRejec
   '../config/origenPublic.js':{ORIGEN_PUBLIC_PER_DEFECTE:'https://socdepoble.org',origenPublic:()=> 'https://socdepoble.org'},
   './avisosNatius.js':{creaAvisosNatius:()=>({})},
   './enrereNatiu.js':{connectaEnrereNatiu(){}},
+  './enllacEntrant.js':{connectaEnllacEntrant(){}},
   '../config/actualitzacioRecomanada.js':{publicaActualitzacioRecomanada:()=>trace.push('publish.recommendation')},
   './versioMinima.js':{estatDeVersio:async()=>{gateCalls++;trace.push('gate.query.build'+build);return Number.isSafeInteger(build)&&build<34?{estat:'bloquejada',enllac:'https://play.google.com/store/apps/details?id=org.socdepoble.app'}:null;}},
   './actualitzacioAppNativa.js':{iniciaActualitzacioAppNativa:()=>{updates++;trace.push('updater.start.build'+build);}},
   './CalActualitzar.jsx':{default:'CAL'},
-  './versioBinari.js':{fixaBuildNatiu:async()=>{trace.push('bridge.start');await waitBridge;if(bridgeReject)throw Error('synthetic bridge failure');build=33;trace.push('bridge.fixed33');return true;}}
+  './versioBinari.js':{fixaBuildNatiu:fixa,fixaNatiu:fixa},
+  /* Onada 261201 (build 33) · El client OTA, sintètic: només deixa rastre de l'inici i de la comprovació. */
+  './actualitzacioOta.js':{iniciaOta:o=>{trace.push('ota.start.'+o.plataforma+(typeof o.primerPintat?.then==='function'&&o.arrel===rootNode&&typeof o.binari?.then==='function'?'.wired':''));return {arrencada:Promise.resolve({estat:'inert',motiu:'sense-politica'}),comprova:()=>{trace.push('ota.check');},atura(){}};}}
  };
  const context=vm.createContext({document,navigator:{languages:['ca'],language:'ca'},console:{error:(...args)=>errors.push(args.map(x=>String(x)).join(' '))}}),modules=new Map();
  function synthetic(specifier){if(modules.has(specifier))return modules.get(specifier);if(!namespace[specifier])throw Error('Unplanned module '+specifier);const values=namespace[specifier];const mod=new vm.SyntheticModule(Object.keys(values),function(){for(const [k,v]of Object.entries(values))this.setExport(k,v);},{context,identifier:specifier});modules.set(specifier,mod);return mod;}

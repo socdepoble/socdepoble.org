@@ -72,13 +72,16 @@ test('firebase.json: les reescriptures i capçaleres de WebFinger són exactamen
   assert.equal(hosting.rewrites.at(-1).destination, '/index.html');
   /* Totes les regles de .well-known: les del generador i, a més, només la de NodeInfo i (R32.3) el CORS de
      lectura de /.well-known/ard.json, el manifest de versió que llig l'App nativa des de capacitor://localhost
-     i https://localhost (cap altra regla de capçaleres de més, ni de CORS). */
+     i https://localhost (cap altra regla de capçaleres de més, ni de CORS). Onada 261201 (IOS-04): i el
+     Content-Type JSON de l'AASA, sense CORS (la llig el CDN d'Apple, no cap navegador). */
   const wellKnown = hosting.headers.filter((r) => (r.source ?? r.regex).includes('well-known'));
-  const foraDelGenerador = new Set(['/.well-known/nodeinfo', '/.well-known/ard.json', '/.well-known/security.txt']);
+  const foraDelGenerador = new Set(['/.well-known/nodeinfo', '/.well-known/ard.json', '/.well-known/security.txt', '/.well-known/apple-app-site-association']);
   assert.deepEqual(wellKnown.filter((r) => !foraDelGenerador.has(r.source)), regles.headers);
   assert.equal(wellKnown.length, regles.headers.length + foraDelGenerador.size);
   assert.deepEqual(wellKnown.filter((r) => r.source === '/.well-known/ard.json'),
     [{ source: '/.well-known/ard.json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] }]);
+  assert.deepEqual(wellKnown.filter((r) => r.source === '/.well-known/apple-app-site-association'),
+    [{ source: '/.well-known/apple-app-site-association', headers: [{ key: 'Content-Type', value: 'application/json' }] }]);
   const posicio = (regla) => hosting.headers.findIndex((r) => JSON.stringify(r) === JSON.stringify(regla));
   for (const regla of regles.headers) assert.ok(posicio(regla) >= 0, JSON.stringify(regla));
   assert.ok(regles.headers.every((regla) => posicio(regla) < hosting.headers.findIndex((r) => r.source === '/ap/**')));

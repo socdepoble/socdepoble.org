@@ -1,0 +1,69 @@
+/* Onada 261201_1533 (mòbils al 100 %, build 33 OTA) · La política de l'OTA autoallotjada d'esta generació
+   de binari natiu: d'on es baixa, amb quines claus es verifica i quina seqüència porta el codi que s'executa.
+   Pur: cap DOM, cap pont natiu, cap xarxa, cap rellotge (src/natiu/frontera.test.js).
+
+   Les claus són material PÚBLIC que fixa la cerimònia del Mestre (tooling/ota/cerimonia-claus.mjs), fora
+   de línia i fora del repositori per a la part privada:
+     · EMPREMTA_SPKI_RSA: sha256 (hex) del DER SubjectPublicKeyInfo de plugins.LiveUpdate.publicKey
+       (capacitor.config.json). El natiu de Capawesome 8.10.0 verifica amb eixa clau la signatura
+       RSA-PKCS#1 v1.5/SHA-256 del zip; el JS no veu mai els bytes del zip.
+     · CONFIANCA_MANIFEST: l'anell de claus P-256/Ed25519 que signa el manifest v2
+       (tooling/ota/ota-capawesome.mjs). Revocar o rotar una clau del manifest és independent de la RSA.
+   Mentre qualsevol de les dues siga null, l'OTA és INERT: cap consulta, cap baixada i cap programació
+   (fail-closed). El binari continua amb el paquet de sèrie, com la build 32.
+
+   SEQ_DEL_CODI · El sòl antidegradació entre generacions de binari (Gauntlet OTA-A11): un paquet OTA
+   porta build_seq = VERSIO_CLIENT_NATIU × 1000 + ORDINAL_OTA, i el de sèrie, ORDINAL_OTA = 0. Així una
+   build de botiga nova (×1000 més alta) deixa enrere qualsevol OTA de la generació anterior, i el client
+   no accepta mai una seqüència igual o inferior a la del codi que ja s'executa. Cada OTA publicada puja
+   ORDINAL_OTA en el mateix commit que tria el codi del paquet. */
+import { VERSIO_CLIENT_NATIU } from '../data/contracte.js';
+
+export const ESQUEMA_MANIFEST_OTA = 'sdp.ota-manifest.v2';
+export const PERFIL_NATIU_OTA = 'capawesome.8.10.0.scheduled.v1';
+export const APP_ID_OTA = 'org.socdepoble.app';
+export const ORIGEN_OTA = 'https://socdepoble.org';
+/** La generació de la clau RSA nativa: una clau nova vol dir binari nou i camins nous (contract.capawesome.v2.json). */
+export const GENERACIO_RSA_OTA = 'g1';
+/** El canal que consulta este binari. 'alpha' només amb una decisió del Mestre per a la pista de proves. */
+export const CANAL_OTA = 'prod';
+export const CANALS_OTA = Object.freeze(['alpha', 'prod']);
+export const FITXER_IDENTITAT_OTA = 'sdp-ota-identity.json';
+
+const ruta = (canal, fitxer) => `${ORIGEN_OTA}/ota/v2/${GENERACIO_RSA_OTA}/${canal}/${fitxer}`;
+/** Quatre URL distintes, una per algorisme i canal: la forma exacta que exigix selectManifestProfile. */
+export const ENDPOINTS_OTA = Object.freeze({
+  ed25519: Object.freeze({ alpha: ruta('alpha', 'manifest.ed25519.json'), prod: ruta('prod', 'manifest.ed25519.json') }),
+  'ecdsa-p256-sha256': Object.freeze({ alpha: ruta('alpha', 'manifest.p256.json'), prod: ruta('prod', 'manifest.p256.json') })
+});
+/** On viu el zip d'una seqüència: immutable, un camí per seqüència. */
+export const rutaPaquetOta = (canal, seq) => ruta(canal, `${seq}/bundle.zip`);
+export const ORIGENS_PAQUET_OTA = Object.freeze([ORIGEN_OTA]);
+
+/** RSA-2048: 256 octets de signatura (el natiu d'iOS crea la clau amb kSecAttrKeySizeInBits 2048). */
+export const BYTES_SIGNATURA_RSA_OTA = 256;
+/** Sostre del zip (Gauntlet OTA-A07): el dist-natiu de la build 32 fa ≈105 MB empaquetat. */
+export const MIDA_MAXIMA_PAQUET_OTA = 134_217_728;
+
+/** hex64 o null. El posa la cerimònia (tooling/ota/cerimonia-claus.mjs genera-rsa). */
+export const EMPREMTA_SPKI_RSA = null;
+/** { keys: [...], revokedKeyIds: [] } o null. El posa la cerimònia (genera-manifest). */
+export const CONFIANCA_MANIFEST = null;
+
+/** 0 = el paquet de sèrie d'este binari. */
+export const ORDINAL_OTA = 0;
+export const SEQ_DEL_CODI = VERSIO_CLIENT_NATIU * 1000 + ORDINAL_OTA;
+
+export const CLAUS_MAGATZEM_OTA = Object.freeze({ estat: 'sdp.ota.estat.v2', marcaAigua: 'sdp.ota.marca.v1' });
+
+const HEX64 = /^[a-f0-9]{64}$/;
+/** true només si la cerimònia ha fixat l'empremta RSA i un anell amb almenys una clau. Mai llança. */
+export function politicaOtaCompleta({ empremta = EMPREMTA_SPKI_RSA, confianca = CONFIANCA_MANIFEST } = {}) {
+  try {
+    return typeof empremta === 'string' && HEX64.test(empremta)
+      && Boolean(confianca) && Array.isArray(confianca.keys) && confianca.keys.length > 0
+      && Array.isArray(confianca.revokedKeyIds);
+  } catch {
+    return false;
+  }
+}

@@ -23,7 +23,7 @@ import {
 } from '../config/actualitzacioRecomanada.js';
 import { VERSIO_SISTEMA } from '../config/versio.js';
 import { VERSIO_CLIENT_NATIU } from '../data/contracte.js';
-import { fixaBuildDelBinari, _reiniciaBuildDelBinari } from '../config/buildDelBinari.js';
+import { fixaBuildDelBinari, fixaVersioDelBinari, _reiniciaBuildDelBinari } from '../config/buildDelBinari.js';
 import {
   CAMP_BUILD,
   INTERVAL_MINIM_CONSULTES_MS,
@@ -588,8 +588,10 @@ describe('iniciaActualitzacioAppNativa', () => {
     asa.tanca();
   });
 
-  test('per defecte compara amb la versió del paquet i el build que ha dit el binari (K1)', async () => {
+  /* Onada 261201 (build 33, OTA-A10) · La versió local per defecte també és la del binari (getVersionName). */
+  test('per defecte compara amb la versió i el build que ha dit el binari (K1, OTA-A10)', async () => {
     fixaBuildDelBinari(VERSIO_CLIENT_NATIU);
+    fixaVersioDelBinari(VERSIO_SISTEMA);
     const publica = vi.fn();
     const igual = iniciaActualitzacioAppNativa({
       plataforma: 'android', finestra: finestraAmb(), publica,
@@ -604,6 +606,33 @@ describe('iniciaActualitzacioAppNativa', () => {
     await expect(nova.comprova()).resolves.toMatchObject({ versioRecomanada: VERSIO_CLIENT_NATIU + 1, versio: VERSIO_SISTEMA });
     expect(publica).toHaveBeenCalledTimes(1);
     nova.tanca();
+  });
+
+  test('OTA-A10 · un paquet JS més nou que el binari no amaga la build de botiga: el veto és la versió del binari', async () => {
+    fixaBuildDelBinari(VERSIO_CLIENT_NATIU);
+    // El binari diu 1.2.0; el paquet que corre (VERSIO_SISTEMA, de package.json) és més nou que la botiga.
+    fixaVersioDelBinari('1.2.0');
+    expect(comparaSemver('1.2.1', VERSIO_SISTEMA)).toBeLessThan(0);
+    const publica = vi.fn();
+    const asa = iniciaActualitzacioAppNativa({
+      plataforma: 'android', finestra: finestraAmb(), publica,
+      fetchImpl: fetchAmb(resposta(manifest({ version: '1.2.1', androidBuild: VERSIO_CLIENT_NATIU + 1 })))
+    });
+    await expect(asa.comprova()).resolves.toMatchObject({ versioRecomanada: VERSIO_CLIENT_NATIU + 1, versio: '1.2.1' });
+    expect(publica).toHaveBeenCalledTimes(1);
+    asa.tanca();
+  });
+
+  test('OTA-A10 · amb la versió del binari desconeguda no es consulta ni s’anuncia res (mai la del paquet)', async () => {
+    fixaBuildDelBinari(VERSIO_CLIENT_NATIU);
+    const publica = vi.fn();
+    const fetchImpl = fetchAmb(resposta(manifest({ version: VERSIO_SISTEMA, androidBuild: VERSIO_CLIENT_NATIU + 1 })));
+    const asa = iniciaActualitzacioAppNativa({ plataforma: 'android', finestra: finestraAmb(), publica, fetchImpl });
+    await expect(asa.comprova()).resolves.toBeNull();
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(publica).not.toHaveBeenCalled();
+    expect(llegixDiagnosiActualitzacio()?.motiu).toBe('versio-desconeguda');
+    asa.tanca();
   });
 
   test('sense fetch injectat, usa el de la finestra lligat a ella (cap «Illegal invocation»)', async () => {

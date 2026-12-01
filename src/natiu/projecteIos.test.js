@@ -35,6 +35,7 @@ import { MAX_FITXERS_COMPARTITS } from '../config/compartirNatiu.js';
 import { esquemaInvertitDeGoogleIos } from '../config/publicCredentials.js';
 import { valorDelToken } from '../pwa/__fixtures__/tokens.js';
 import { CONNECTOR_COMPARTIR, ESDEVENIMENT_COMPARTIT } from './compartirNatiu.js';
+import { ARRELS_ENLLACOS, CONNECTOR_ENLLAC, ESDEVENIMENT_ENLLAC, MAX_CARACTERS_ENLLAC } from './enllacEntrant.js';
 
 const ARREL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const IOS = path.join(ARREL, 'ios');
@@ -61,6 +62,15 @@ const SDK_FACEBOOK = /facebook-ios-sdk|FBSDK[A-Za-z]*|\bFacebook(?:Core|Login|AE
 const TIPUS_DE_DADES = ['EmailAddress', 'Name', 'UserID', 'PhotosorVideos', 'AudioData', 'OtherUserContent', 'EmailsOrTextMessages',
   'PreciseLocation', 'CoarseLocation', 'Contacts']
   .map((tipus) => `NSPrivacyCollectedDataType${tipus}`);
+/* Carril 1 (r31, 261201) · IOS-08 · Les APIs «amb motiu» d'Apple (Required Reason APIs), com
+   apareixen al Swift. isRegularFileKey, isSymbolicLinkKey i fileSizeKey no ho són. */
+const API_AMB_MOTIU = Object.freeze({
+  NSPrivacyAccessedAPICategoryUserDefaults: /\b(?:NS)?UserDefaults\b/,
+  NSPrivacyAccessedAPICategoryFileTimestamp: /\b(?:creationDate|modificationDate|fileModificationDate|contentModificationDateKey|creationDateKey|attributesOfItem)\b|\b(?:f|l)?stat(?:at)?\s*\(|\bf?getattrlist(?:bulk|at)?\s*\(/,
+  NSPrivacyAccessedAPICategorySystemBootTime: /\b(?:systemUptime|mach_absolute_time)\b/,
+  NSPrivacyAccessedAPICategoryDiskSpace: /\b(?:volume(?:Available|Total)Capacity\w*|systemFreeSize|systemSize)\b|\bf?statv?fs\s*\(/,
+  NSPrivacyAccessedAPICategoryActiveKeyboards: /\bactiveInputModes\b/
+});
 
 /** Un plist XML com a objecte de JS: dict, array, key, string, integer, true i false. */
 function llegixPlist(xml) {
@@ -432,7 +442,13 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’iOS (ios/)', () => {
 
   /* 261026 (ordre del Mestre, prompt 261026_1615, tasca 1) · I l'App Group que
      compartix amb l'extensió «Compartir»: és per on li arriben les captures. */
-  test('App.entitlements: Sign in with Apple, App Group i capacitat APNs de desenvolupament (signatura real pendent)', () => {
+  /* Carril 1 (r31, 261201) · Els Universal Links de socdepoble.org queden PREPARATS però l'entitlement
+     com.apple.developer.associated-domains no s'encén fins a la conformitat del Mestre (arbitratge de MarIA
+     q_a8c478ed): cal la capacitat Associated Domains a l'App ID i el web desplegat amb l'AASA sense /auth/*
+     abans de la build. L'activació és un pegat preparat (claude/natiu/activa_associated_domains.patch).
+     aps-environment es queda en development: l'exportació per a App Store Connect el reescriu a production
+     (verificat sobre l'IPA de la build 32; puja-ios.mjs ho exigix). */
+  test('App.entitlements: Sign in with Apple, App Group i capacitat APNs de desenvolupament; sense associated-domains fins a la conformitat del Mestre', () => {
     expect(llegixPlist(llig(APP, 'App.entitlements'))).toEqual({
       'aps-environment': 'development',
       'com.apple.developer.applesignin': ['Default'],
@@ -489,6 +505,122 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’iOS (ios/)', () => {
     expect(consulta).toMatch(/call\.resolve\(\["llegit": true, "rebut": rebut\]\)/);
     expect(codi).not.toMatch(/import StoreKit|AppTransaction|URLSession/);
     expect(llig(PROJECTE, 'project.pbxproj')).not.toContain('OrigenInstallacio');
+  });
+
+  /* Carril 1 (r31, 261201) · IOS-02 · Els Universal Links: el connector EnllacEntrantPlugin viu a
+     ControladorSdp.swift (cap fitxer nou al projecte), es registra a capacitorDidLoad i observa NOMÉS
+     .capacitorSceneOpenUniversalLink, que SceneDelegateProxy publica en calent i, en fred, en el primer
+     capacitorViewDidAppear. Mai lastURL ni les notificacions d'obrir URL: per ací passa el retorn de
+     Google amb el codi. El contracte és el d'Android i el de l'adaptador de JS (enllacEntrant.js). */
+  test('ControladorSdp.swift: EnllacEntrantPlugin («EnllacEntrant».«enllac» { url }) es registra, escolta només els Universal Links de l’escena i ho reté fins a l’oient', () => {
+    const codi = senseComentarisSwift(llig(APP, 'ControladorSdp.swift'));
+    expect(cosDe(codi, 'override open func capacitorDidLoad()')).toContain('bridge?.registerPluginInstance(EnllacEntrantPlugin())');
+    expect(codi).toMatch(/@objc\(EnllacEntrantPlugin\)\s*public class EnllacEntrantPlugin: CAPPlugin, CAPBridgedPlugin \{/);
+    expect(/public let jsName = "(EnllacEntrant)"/.exec(codi)?.[1]).toBe(CONNECTOR_ENLLAC);
+    expect(codi).toContain('public let pluginMethods: [CAPPluginMethod] = []');
+    expect(/static let esdeveniment = "([^"]+)"/.exec(codi)?.[1]).toBe(ESDEVENIMENT_ENLLAC);
+    expect(/static let domini = "([^"]+)"/.exec(codi)?.[1]).toBe('socdepoble.org');
+    expect(constantSwift(codi, 'maxCaracters')).toBe(MAX_CARACTERS_ENLLAC);
+    expect((/static let arrels = \[([^\]]*)\]/.exec(codi)?.[1] ?? '').split(',').map((a) => JSON.parse(a.trim()))).toEqual([...ARRELS_ENLLACOS]);
+
+    const carrega = cosDe(codi, 'override public func load()');
+    expect(carrega.trim()).toBe('NotificationCenter.default.addObserver(self, selector: #selector(rep(_:)), name: .capacitorSceneOpenUniversalLink, object: nil)');
+    expect(cosDe(codi, 'deinit')).toContain('NotificationCenter.default.removeObserver(self)');
+    const rep = cosDe(codi, '@objc private func rep(_ avis: Notification)');
+    expect(rep).toContain('guard let url = avis.userInfo?["url"] as? URL, let net = Self.enllacNet(url) else { return }');
+    expect(rep).toContain('notifyListeners(Self.esdeveniment, data: ["url": net], retainUntilConsumed: true)');
+    expect(codi.match(/\bnotifyListeners\(/g)).toHaveLength(1);
+    // Cap altra font d'URL: ni lastURL, ni capacitorOpenURL, ni capacitorSceneOpenURL, ni el Universal Link antic.
+    expect(codi).not.toMatch(/lastURL|capacitorOpenURL|capacitorSceneOpenURL\b|capacitorOpenUniversalLink|CDVPluginHandleOpenURL/);
+    expect(codi.match(/\.capacitorSceneOpenUniversalLink\b/g)).toHaveLength(1);
+    expect(llig(PROJECTE, 'project.pbxproj')).not.toContain('EnllacEntrant');
+  });
+
+  test('ControladorSdp.swift: enllacNet valida esquema, host exacte, usuari, contrasenya, port i camí abans de reconstruir l’URL sense fragment', () => {
+    const codi = senseComentarisSwift(llig(APP, 'ControladorSdp.swift'));
+    const net = cosDe(codi, 'static func enllacNet(_ url: URL) -> String?');
+    const guardes = [...net.matchAll(/\bguard ([\s\S]*?) else \{ return nil \}/g)].map(([, condicions]) => separaPerComes(condicions));
+    expect(guardes).toHaveLength(3);
+    expect(guardes[0]).toEqual([
+      'var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)',
+      'parts.scheme?.lowercased() == "https"',
+      'parts.host?.lowercased() == domini',
+      'parts.user == nil',
+      'parts.password == nil',
+      'parts.port == nil'
+    ]);
+    expect(guardes[1]).toEqual([
+      'arrels.contains(where: { cami == $0 || cami.hasPrefix($0 + "/") })',
+      '!cami.contains("..")',
+      '!cami.contains("//")',
+      '!cami.contains("\\\\")',
+      '!cami.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7f })',
+      'parts.percentEncodedPath.range(of: "%2[eEfF]|%5[cC]", options: .regularExpression) == nil'
+    ]);
+    expect(guardes[2]).toEqual([
+      'let net = parts.url?.absoluteString',
+      'net.count <= maxCaracters',
+      '!net.unicodeScalars.contains(where: { $0.value <= 0x20 || $0.value == 0x7f })'
+    ]);
+    expect(net).toContain('let cami = parts.path');
+    // L'URL es reconstruïx canònica, sense fragment, entre la segona guarda i la tercera.
+    const reconstruccio = ['parts.scheme = "https"', 'parts.host = domini', 'parts.fragment = nil'].map((pas) => net.indexOf(pas));
+    expect(reconstruccio.every((pas) => pas > net.indexOf('let cami = parts.path'))).toBe(true);
+    expect(reconstruccio.every((pas) => pas < net.indexOf('let net = parts.url?.absoluteString'))).toBe(true);
+    expect(net.trim().endsWith('return net')).toBe(true);
+  });
+
+  /* Carril 1 (r31) · IOS-16 · @UIApplicationMain és obsolet (un error en el mode Swift 6). */
+  test('AppDelegate.swift: @main, no @UIApplicationMain, i cap main.swift propi', () => {
+    const codi = senseComentarisSwift(llig(APP, 'AppDelegate.swift'));
+    expect(codi).toMatch(/^@main\s*\nclass AppDelegate: UIResponder, UIApplicationDelegate \{/m);
+    expect(codi).not.toContain('@UIApplicationMain');
+    expect(fs.existsSync(path.join(APP, 'main.swift'))).toBe(false);
+  });
+
+  /* Carril 1 (r31) · IOS-13 · El comentari diu el que fa el codi: PNG i JPEG petits passen amb les seues
+     metadades (el xat les tracta i avisa, IDEA-331) i la reescriptura no en copia cap. */
+  test('ShareViewController.swift: el comentari de desaImatge i el de la reescriptura diuen quines imatges conserven les metadades', () => {
+    const extensio = llig(IOS, 'App', 'Compartir', 'ShareViewController.swift');
+    const doc = /((?:[ \t]*\/\/\/[^\n]*\n)+)[ \t]*private func desaImatge\(/.exec(extensio)?.[1] ?? '';
+    expect(doc).toMatch(/PNG i JPEG[\s\S]*amb les seues\s+\/\/\/\s+metadades/);
+    expect(doc).toContain('IDEA-331');
+    expect(doc).toMatch(/HEIC[\s\S]*sense cap metadada/);
+    expect(extensio).not.toContain('// Sense metadades: ni GPS ni dades de l\'aparell ixen de l\'iPhone.');
+    expect(cosDe(extensio, 'private func reescriuJpeg(')).toMatch(/La reescriptura no copia cap metadada/);
+  });
+
+  /* Carril 1 (r31, 261201) · IOS-08 · Sentinella de les APIs amb motiu: cap Swift propi no en fa servir
+     cap que PrivacyInfo.xcprivacy no declare. L'extensió Compartir no porta manifest propi: no n'ha de
+     fer servir cap (si mai en cal, primer el seu PrivacyInfo). */
+  test('el lector de les APIs amb motiu troba el que diu, i no confon els noms veïns ni els comentaris', () => {
+    const detecta = (font) => Object.keys(API_AMB_MOTIU).filter((categoria) => API_AMB_MOTIU[categoria].test(senseComentarisSwift(font)));
+    expect(detecta('let d = UserDefaults.standard')).toEqual(['NSPrivacyAccessedAPICategoryUserDefaults']);
+    expect(detecta('let a = try fm.attributesOfItem(atPath: p)')).toEqual(['NSPrivacyAccessedAPICategoryFileTimestamp']);
+    expect(detecta('let v = try url.resourceValues(forKeys: [.contentModificationDateKey])')).toEqual(['NSPrivacyAccessedAPICategoryFileTimestamp']);
+    expect(detecta('var s = stat(); _ = lstat(p, &s)')).toEqual(['NSPrivacyAccessedAPICategoryFileTimestamp']);
+    expect(detecta('let t = ProcessInfo.processInfo.systemUptime')).toEqual(['NSPrivacyAccessedAPICategorySystemBootTime']);
+    expect(detecta('let c = v.volumeAvailableCapacityForImportantUsage')).toEqual(['NSPrivacyAccessedAPICategoryDiskSpace']);
+    expect(detecta('_ = statfs(p, &b)')).toEqual(['NSPrivacyAccessedAPICategoryDiskSpace']);
+    expect(detecta('let m = UITextInputMode.activeInputModes')).toEqual(['NSPrivacyAccessedAPICategoryActiveKeyboards']);
+    expect(detecta('let v = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])')).toEqual([]);
+    expect(detecta('// UserDefaults i systemUptime només en un comentari\nlet estat = estat(x)')).toEqual([]);
+  });
+
+  test('PrivacyInfo.xcprivacy declara cada API amb motiu que fa servir el Swift propi de l’App, i l’extensió Compartir no en fa servir cap', () => {
+    const declarades = llegixPlist(llig(APP, 'PrivacyInfo.xcprivacy')).NSPrivacyAccessedAPITypes.map((api) => api.NSPrivacyAccessedAPIType);
+    const detecta = (carpeta) => fs.readdirSync(carpeta).filter((nom) => nom.endsWith('.swift')).sort().map((nom) => {
+      const codi = senseComentarisSwift(fs.readFileSync(path.join(carpeta, nom), 'utf8'));
+      return [nom, Object.keys(API_AMB_MOTIU).filter((categoria) => API_AMB_MOTIU[categoria].test(codi))];
+    });
+    const app = detecta(APP);
+    expect(app.map(([nom]) => nom)).toEqual(expect.arrayContaining(['AppDelegate.swift', 'CompartirNatiuPlugin.swift', 'ControladorSdp.swift', 'SceneDelegate.swift']));
+    for (const [nom, categories] of app) {
+      for (const categoria of categories) expect(declarades, `${nom}: ${categoria} sense declarar a PrivacyInfo.xcprivacy`).toContain(categoria);
+    }
+    const compartir = path.join(IOS, 'App', 'Compartir');
+    expect(fs.existsSync(path.join(compartir, 'PrivacyInfo.xcprivacy'))).toBe(false);
+    expect(detecta(compartir)).toEqual([['ShareViewController.swift', []]]);
   });
 
   /* 261026 (prompt 261026_1615, revisió) · Que el projecte porte la fase i la
@@ -864,7 +996,9 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’iOS (ios/)', () => {
     expect(associacio.ios?.origens).toEqual(['https://socdepoble.org']);
     expect(Array.isArray(associacio.ios?.team_ids)).toBe(true);
     for (const equip of associacio.ios.team_ids) expect(equip).toMatch(/^[A-Z0-9]{10}$/);
-    expect(associacio.ios?.camins).toEqual(expect.arrayContaining(['/auth/*', '/mur/*', '/notes/*']));
+    expect(associacio.ios?.camins).toEqual(expect.arrayContaining(['/mur/*', '/notes/*']));
+    /* Carril 1 (r31) · Les tornades d'OAuth i de recuperació es queden al navegador. */
+    expect(associacio.ios.camins.some((c) => /^\/(?:auth|registre)(?:[/*?]|$)/i.test(c))).toBe(false);
   });
 });
 

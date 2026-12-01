@@ -69,6 +69,7 @@ import { ascDisponible, clientAsc, consultaAppStore } from './app-store-connect.
 import { VERSIO_CLIENT_NATIU } from './versio-client.mjs';
 import { CANALS_JARVIS, recullEmpaquetats } from '../../tooling/vite/consola-iaia.mjs';
 import { inspeccionaHigienePaquets } from '../../tooling/gates/tractor-higiene-paquets.mjs';
+import { OPCIONS_NOMES_OTA, US_OTA, mainOta } from './ota-publica.mjs';
 
 export const ESQUEMA_PUBLICA_TOT = 'sdp.botigues.publica-tot.v1';
 
@@ -96,7 +97,16 @@ const ADMESOS = Object.freeze({
   'notes-fitxer': true,
   'prepara-revisio': false,
   'envia-revisio': false,
-  ajuda: false
+  ajuda: false,
+  /* Onada 261201_1533 (build 33) · L'OTA autoallotjada (scripts/botigues/ota-publica.mjs): estes opcions només van
+     amb --ota, i --ota no es mescla amb cap altre camí. */
+  ota: true,
+  seq: true,
+  'min-build': true,
+  'max-build': true,
+  caduca: true,
+  lot: true,
+  sortida: true
 });
 
 const PLATAFORMES_VALIDES = Object.freeze(['totes', 'web', 'wordpress', 'android', 'ios']);
@@ -669,11 +679,12 @@ export async function correProtocolJarvis({ arrel, notes, canals, sec = false, s
 
 /**
  * @param {string[]} argv
- * @param {{ env?: object, play?: object, manifest?: string|null, manifestDist?: string|null }} [dependencies]
- *   Només per a les proves: l'entorn (SDP_BOTIGUES_ENV), les opcions del client de Google Play (adreces locals) i la
- *   ruta d'un ard.json temporal (i la de la seua còpia de dist/, per a --sincronitza-proves).
+ * @param {{ env?: object, play?: object, manifest?: string|null, manifestDist?: string|null, ota?: object }} [dependencies]
+ *   Només per a les proves: l'entorn (SDP_BOTIGUES_ENV), les opcions del client de Google Play (adreces locals), la
+ *   ruta d'un ard.json temporal (i la de la seua còpia de dist/, per a --sincronitza-proves) i les dependències del
+ *   publicador OTA (arrel, rellotge i carpeta del registre de mostra; scripts/botigues/ota-publica.mjs).
  */
-export async function main(argv = process.argv.slice(2), { env = process.env, play = {}, asc = {}, manifest = null, manifestDist = null } = {}) {
+export async function main(argv = process.argv.slice(2), { env = process.env, play = {}, asc = {}, manifest = null, manifestDist = null, ota = {} } = {}) {
   const { opcions, errors } = analitzaArguments(argv, ADMESOS);
   if (opcions.ajuda) {
     process.stdout.write(`node scripts/botigues/publica-tot.mjs ${US.slice(4)}\n`);
@@ -684,7 +695,12 @@ export async function main(argv = process.argv.slice(2), { env = process.env, pl
   if (opcions['publica-apk'] || opcions['build-apk'] !== undefined) {
     return plega(EIXIDA.US, `${opcions['publica-apk'] ? '--publica-apk' : '--build-apk'}: ${MOTIU_APK_APAGAT}`);
   }
-  if (errors.length) return plega(EIXIDA.US, US, errors);
+  /* Onada 261201_1533 · --ota té el seu ús, i les seues opcions no valen en cap altre camí (res es llig ni s'escriu). */
+  const demanaOta = argv.some((arg) => /^--ota(?:=|$)/.test(String(arg)));
+  if (errors.length) return plega(EIXIDA.US, demanaOta ? US_OTA : US, errors);
+  if (opcions.ota !== undefined) return mainOta(opcions, { ...ota, arrel: ota.arrel ?? arrelComprovada() });
+  const nomesOta = OPCIONS_NOMES_OTA.filter((nom) => opcions[nom] !== undefined);
+  if (nomesOta.length) return plega(EIXIDA.US, `${nomesOta.map((nom) => `--${nom}`).join(', ')}: només van amb --ota`, [US_OTA]);
 
   const arrel = arrelComprovada();
   if (!arrel) return plega(EIXIDA.EINA, 'git no reconeix l’arrel del repositori');

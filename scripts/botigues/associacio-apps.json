@@ -1,15 +1,30 @@
 {
-  "$comentari": "Android App Links i Apple Universal Links / WebCredentials (tooling/vite/associacio-apps.mjs). Les empremtes SHA-256 les copia el Mestre de Google Play Console › Integritat de l'app › Signatura de l'app, i el Team ID de 10 caràcters d'Apple Developer › Membership. Buides = el build no publica cap fitxer a /.well-known/. Mai cap valor inventat ni de mostra.",
+  "$comentari": "Android App Links i Apple Universal Links / WebCredentials (tooling/vite/associacio-apps.mjs; a Android, també android/app/associacio-apps.gradle). L'empremta SHA-256 de Play App Signing l'enganxa el Mestre amb node scripts/botigues/empremta-play.mjs (Google Play Console › Integritat de l'app › Signatura de l'app), i el Team ID de 10 caràcters és el d'Apple Developer › Membership. Buides = el build no publica cap fitxer a /.well-known/ i l'àlies .EnllacWeb d'Android queda apagat. Els camins que reclamen les dues apps són /mur, /notes, /pobles i /mercat: mai /auth ni /registre, que són tornades del navegador. Mai cap valor inventat ni de mostra.",
   "esquema": "sdp.associacio-apps.v1",
   "android": {
     "package_name": "org.socdepoble.app",
-    "origens": ["https://socdepoble.org"],
+    "origens": [
+      "https://socdepoble.org"
+    ],
     "sha256_cert_fingerprints": []
   },
   "ios": {
     "bundle_id": "org.socdepoble.app",
-    "origens": ["https://socdepoble.org"],
-    "team_ids": ["9KNUA4JR8P"],
-    "camins": ["/auth/*", "/mur/*", "/notes/*", "/pobles/*", "/mercat/*"]
+    "origens": [
+      "https://socdepoble.org"
+    ],
+    "team_ids": [
+      "9KNUA4JR8P"
+    ],
+    "camins": [
+      "/mur",
+      "/mur/*",
+      "/notes",
+      "/notes/*",
+      "/pobles",
+      "/pobles/*",
+      "/mercat",
+      "/mercat/*"
+    ]
   }
 }

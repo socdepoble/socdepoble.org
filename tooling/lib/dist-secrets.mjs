@@ -91,7 +91,13 @@ function vapidPrivatePatterns() {
   return [
     [new RegExp(`\\b(?:${nom})\\\\?["']?\\s{0,8}[:=,]\\s{0,8}\\\\?["']?[A-Za-z0-9_+/=-]{40,}`, 'g'),
       'clau privada VAPID o secret VITE_'],
-    [/-----BEGIN (?:EC |ENCRYPTED )?PRIVATE KEY-----(?:\\[rn]|\s){1,8}[A-Za-z0-9+/]{40}/g, 'clau privada (PEM)'],
+    /* Onada 261201_1533 (build 33 OTA, Gauntlet OTA-A18) · Qualsevol «… PRIVATE KEY» amb el seu cos, com el patró
+       general de literals-secrets-node0: PKCS#8 (també xifrada), EC/SEC1, RSA/PKCS#1 d'«openssl genrsa», DSA,
+       OPENSSH i el bloc PGP, també amb les capçaleres d'encapsulat (Proc-Type, DEK-Info, Version, Comment) i dins
+       d'un JSON escapat. Una capçalera sense cos o un PEM públic no hi compten. Cada quantificador és fitat, i
+       (Gauntlet c1, C1-PUB-03) el valor d'una capçalera acaba en un salt de línia obligatori que el valor no pot
+       contindre: sense solapament entre el valor i el terminador, el cost és lineal. */
+    [/-----BEGIN (?:[A-Z0-9]{1,16} ){0,3}PRIVATE KEY(?: BLOCK)?-----(?:\\[rn]|\s){1,8}(?:[A-Za-z][A-Za-z-]{0,31}:[^\r\n\\]{0,160}(?:\\r|\r)?(?:\\n|\n)){0,4}(?:(?:\\r|\r)?(?:\\n|\n))?[A-Za-z0-9+/]{40}/g, 'clau privada (PEM)'],
     [new RegExp(`${kty}[^{}]{0,400}?${d}|${d}[^{}]{0,400}?${kty}`, 'g'), 'clau privada EC (JWK)'],
     [new RegExp(`(?<!${base64})(?:${der})${base64}{40}`, 'g'), 'clau privada EC (PKCS#8 o SEC1 en base64)']
   ];

@@ -48,6 +48,9 @@
  * l'eixida 6. La clau va per --p8-file-path, de la secció AUTHENTICATION de la mateixa ajuda:
  * API_PRIVATE_KEYS_DIR és l'última carpeta on altool la busca, després de ./private_keys i tres
  * de la carpeta de l'usuari, i així podia agafar un altre fitxer que el que comprova el preflight.]
+ * Onada 261201 (build 33, IOS-03) · Amb els drets de l'IPA (la mateixa lectura de codesign, sense eco), els
+ * dominis de com.apple.developer.associated-domains han de ser exactament els d'ios/App/App/App.entitlements:
+ * si l'App ID no té la capacitat, o l'IPA és d'uns altres drets, es plega amb l'eixida 9.
  */
 import { comprovaPreparacioLlancament, comprovaRecursosEmpaquetats } from './preparacio-llancament.mjs';
 import fs from 'node:fs';
@@ -243,6 +246,32 @@ export function fitxerDeLApp(app, ...peces) {
 function delInfoPlist(app, clau, { valors, arrel }) {
   return executa('plutil', ['-extract', clau, 'raw', '-o', '-', path.join(app, 'Info.plist')], { valors, arrel, mostra: false })
     .then(({ codi, crua }) => (codi === 0 ? crua.trim() : null));
+}
+
+/* Onada 261201 (IOS-03) · Els dominis associats (applinks:…, webcredentials:…) d'uns drets en plist XML:
+   els d'App.entitlements o els que bolca codesign de l'IPA. [] sense el dret; null si el dret no porta una
+   llista de cadenes (cap comparació el dona per bo). Sense comentaris XML; ordenats i sense repetits. */
+const DRET_DOMINIS = /<key>\s*com\.apple\.developer\.associated-domains\s*<\/key>\s*<array>([\s\S]*?)<\/array>/;
+export function dominisAssociatsDe(text) {
+  const net = String(text ?? '').replace(/<!--[\s\S]*?-->/g, '');
+  if (!/<key>\s*com\.apple\.developer\.associated-domains\s*<\/key>/.test(net)) return [];
+  const llista = DRET_DOMINIS.exec(net);
+  if (!llista) return null;
+  const cadenes = [...llista[1].matchAll(/<string>([^<]*)<\/string>/g)].map(([, valor]) => valor.trim());
+  const resta = llista[1].replace(/<string>[^<]*<\/string>/g, '').trim();
+  return resta ? null : [...new Set(cadenes)].sort();
+}
+
+/** Per què els dominis associats de l'IPA no són els d'App.entitlements, o null si ho són. Pura. */
+export function problemaDominisAssociats(font, ipa) {
+  if (font === null) return 'ios/App/App/App.entitlements porta com.apple.developer.associated-domains sense una llista de cadenes';
+  if (ipa === null) return 'els drets de l\'IPA porten com.apple.developer.associated-domains sense una llista de cadenes';
+  if (font.length === ipa.length && font.every((domini, i) => domini === ipa[i])) return null;
+  const falten = font.filter((domini) => !ipa.includes(domini));
+  const sobren = ipa.filter((domini) => !font.includes(domini));
+  return `l'IPA no porta exactament els dominis associats d'App.entitlements (${[
+    ...(falten.length ? [`hi falten ${falten.join(', ')}`] : []), ...(sobren.length ? [`hi sobren ${sobren.join(', ')}`] : [])].join('; ')}): `
+    + 'activa Associated Domains a l\'App ID org.socdepoble.app (Apple Developer › Identifiers) i torna a --compila amb un build nou';
 }
 
 /* BOT-A4 (261025) · public/ és una carpeta de recursos de l'app (ios/App/App.xcodeproj/project.pbxproj,
@@ -445,6 +474,11 @@ export async function main(argv, { env = process.env, asc = {} } = {}) {
       return plega(EIXIDA.VERIFICACIO, 'l\'IPA no porta aps-environment production: revisa la capacitat Push de l\'App ID i torna a --compila');
     }
     if (!pre.push.anuncia && aps) process.stdout.write(`  ! l'IPA porta aps-environment ${aps} però l'app no anuncia avisos remots: el perfil ha de tindre Push Notifications (D-B9-17)\n`);
+    /* Onada 261201 (IOS-03) · Els dominis associats de l'IPA, els mateixos que declara App.entitlements. */
+    let dretsFont = null;
+    try { dretsFont = fs.readFileSync(path.join(arrel, 'ios', 'App', 'App', 'App.entitlements'), 'utf8'); } catch { dretsFont = null; }
+    const deDominis = problemaDominisAssociats(dominisAssociatsDe(dretsFont), dominisAssociatsDe(signatura.crua));
+    if (deDominis) return plega(EIXIDA.VERIFICACIO, `${deDominis}: no es puja res`);
     const plist = fitxerDeLApp(app, 'Info.plist');
     if (!plist.cami) return plega(EIXIDA.VERIFICACIO, plist.problema ?? 'l\'app de l\'IPA no porta Info.plist');
     const [versioIpa, buildIpa] = await Promise.all([delInfoPlist(app, 'CFBundleShortVersionString', { valors, arrel }), delInfoPlist(app, 'CFBundleVersion', { valors, arrel })]);

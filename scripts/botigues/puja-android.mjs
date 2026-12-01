@@ -84,6 +84,11 @@
  * Gradle compila amb el JDK que tria el preflight (del JDK_MINIM al JDK_MAXIM, 21-24, a entorn.mjs), passat per JAVA_HOME
  * només al procés de Gradle: el java del PATH d'este Mac és un 17 i Capacitor 8 compila amb Java 21
  * [VERIFICAT 261019].
+ * Onada 261201 (build 33, T4 · AND-01) · Abans de keytool, el manifest fusionat que Gradle deixa a
+ * RUTA_MANIFEST_DEL_BUNDLE passa per verificaManifestFusionat (preflight.mjs): llista blanca de permisos i
+ * d'exportats del build 32, cap arrencada ni depuració, FCM apagat, versionCode = --build i l'àlies
+ * .EnllacWeb segons associacio-apps.json. Després de --compila, sense manifest és un ✗; amb un AAB
+ * signat fora (Android Studio), un avís, i a producció un ✗ (eixida 7).
  */
 import { comprovaPreparacioLlancament, comprovaRecursosEmpaquetats } from './preparacio-llancament.mjs';
 import crypto from 'node:crypto';
@@ -97,7 +102,7 @@ import {
   comprovaVariables, confirmacioEsperada, emmascara, empremtaDeKeytool, guardaDelRegistre, REBUTS, executa, llegixDelZip, mostraCami,
   mostraOrdre, normalitzaEmpremta, plega, problemaDelPaquet, rutaDe, sha256DeFitxer, usDelCanal, versioDeGradle
 } from './entorn.mjs';
-import { arrelComprovada, llegixClauPlay, preflight } from './preflight.mjs';
+import { RUTA_MANIFEST_DEL_BUNDLE, appLinksActiusAndroid, arrelComprovada, llegixClauPlay, preflight, verificaManifestFusionat } from './preflight.mjs';
 
 import { problemaDeVersioClient } from './versio-client.mjs';
 
@@ -752,6 +757,26 @@ export function dexDeLAab(aab, { llig = llegixDelZip } = {}) {
 /** Els noms dels dex que porten classes de com.facebook. Pura. */
 export const dexAmbFacebook = (dexs = []) => dexs.filter(({ octets }) => Buffer.from(octets).includes(SDK_FACEBOOK_DEX)).map(({ nom }) => nom);
 
+/**
+ * Onada 261201 (T4 · AND-01) · El manifest fusionat de l'AAB que Gradle deixa a RUTA_MANIFEST_DEL_BUNDLE,
+ * per la porta pura verificaManifestFusionat. `compilat`: si este mateix procés acaba de fer bundleRelease.
+ * Sense el fitxer: ✗ després de --compila; amb un AAB signat fora, avís, i a producció ✗.
+ * @returns {{ linies: string[], atura: string|null }}
+ */
+export function comprovaManifestDelBundle({ arrel, build, compilat = false, produccio = false }) {
+  const rel = RUTA_MANIFEST_DEL_BUNDLE.join('/');
+  let text = null;
+  try { text = fs.readFileSync(path.join(arrel, ...RUTA_MANIFEST_DEL_BUNDLE), 'utf8'); } catch { text = null; }
+  if (text === null) {
+    if (compilat) return { linies: [], atura: `no hi ha ${rel} després de bundleRelease: no es pot verificar el manifest fusionat de l'AAB` };
+    const motiu = `no hi ha ${rel}: AAB signat fora (Android Studio), manifest fusionat no verificable`;
+    if (produccio) return { linies: [], atura: `${motiu}; a producció cal: torna a generar el bundle amb Gradle en este arbre (o --compila) i repetix l'ordre en sec` };
+    return { linies: [`  ! ${motiu} (a producció pararia)`], atura: null };
+  }
+  const r = verificaManifestFusionat(text, { build, appLinksActius: appLinksActiusAndroid(arrel) });
+  return { linies: r.linies, atura: r.mal.length ? `el manifest fusionat de l'AAB (${rel}) no passa la porta de botiga: ${r.mal.length} problema(es)` : null };
+}
+
 /* BOT-A4 (261025) · El commit és el del segell de dist-natiu/ (el que el preflight ha contrastat
    amb HEAD), no el HEAD d'ara; main només imprimix el rebut quan l'AAB porta eixe segell. */
 export function rebut({ segell, versio, build, aab, pujat, canal = CANALS.INTERN, sha256 = null, estat = ESTATS_PLAY.ESBORRANY }) {
@@ -910,6 +935,10 @@ export async function main(argv, { env = process.env, play = {} } = {}) {
   const deLAab = problemaDeLAab(arrel, pla.aab);
   if (deLAab) return plega(EIXIDA.ARBRE, `${deLAab}: torna a signar-lo després de l'últim cap sync (Android Studio) o fes --compila`);
   process.stdout.write(`✓ l'AAB porta el ${SEGELL.join('/')} del preflight\n`);
+  /* Onada 261201 (T4 · AND-01) · El manifest fusionat, després de bundleRelease i en sec, abans de keytool. */
+  const fusionat = comprovaManifestDelBundle({ arrel, build, compilat: Boolean(opcions.compila), produccio });
+  for (const linia of fusionat.linies) process.stdout.write(`${linia}\n`);
+  if (fusionat.atura) return plega(EIXIDA.ARBRE, fusionat.atura);
   /* R24 botigues (D2) · El SDK de Meta, abans de keytool i de cap pujada. */
   const dexs = dexDeLAab(pla.aab);
   if (!dexs.length) return plega(EIXIDA.ARBRE, 'no s\'ha pogut llegir cap base/dex/classes*.dex de l\'AAB: no es pot comprovar que no porta el SDK de Facebook, i no es puja');

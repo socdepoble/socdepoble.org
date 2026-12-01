@@ -59,14 +59,19 @@ public class MainActivity extends BridgeActivity {
         // Onada v1.2.7 · P0-123 · D'on ve l'App (Google Play o instal·lació
         // directa): l'avís d'actualització obri el canal que toca.
         registerPlugin(OrigenInstallacioPlugin.class);
+        // Carril 1 (r31) · App Links de socdepoble.org (l'àlies .EnllacWeb): abans del
+        // pont, com el de Compartir, perquè rep també l'intent de l'arrencada.
+        registerPlugin(EnllacEntrantPlugin.class);
         // Gauntlet 261026_1615 (Codex C1615-05) · Abans que cap connector llija els extres.
         setIntent(senseExtresIllegibles(getIntent()));
         // Revisió 261026 · Restaurada després que Android matara el procés, la
         // tasca torna a lliurar l'intent amb què va nàixer (el SEND o el toc
         // d'un avís): ja es va atendre, i no ha de tornar a obrir res.
         // Onada R29 · També reoberta des de «Recents», i també el toc d'un push.
+        // Carril 1 (r31) · I l'enllaç de socdepoble.org que la va obrir.
         if (intentJaAtes(getIntent(), savedInstanceState)) {
             getIntent().putExtra(CompartirNatiuPlugin.MARCA_CONSUMIT, true);
+            getIntent().putExtra(EnllacEntrantPlugin.MARCA_CONSUMIT, true);
             getIntent().removeExtra(EXTRA_AVIS_LOCAL);
             getIntent().removeExtra(EXTRA_AVIS_PUSH);
         }

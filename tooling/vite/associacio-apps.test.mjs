@@ -9,7 +9,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import associacioApps, {
-  CONFIGURACIO, ESQUEMA, FITXER_AASA, FITXER_ASSETLINKS, MAXIM_EMPREMTES, PAQUET_ANDROID, PAQUET_IOS, RELACIO,
+  CONFIGURACIO, ESQUEMA, FITXER_AASA, FITXER_ASSETLINKS, MAXIM_EMPREMTES, PAQUET_ANDROID, PAQUET_IOS, RELACIO, TORNADES_DEL_NAVEGADOR,
   comprovaHosting, construeixAppleAppSiteAssociation, construeixAssetLinks, fitxersAssociacio, llegixConfiguracio, origenDelBuild,
   origenExacte, serialitza, validaCamiIos, validaConfiguracio, validaEmpremta, validaTeamId
 } from './associacio-apps.mjs';
@@ -162,7 +162,7 @@ test('Onada R26 · Apple App Site Association: emet applinks + webcredentials no
       bundle_id: PAQUET_IOS,
       origens: [ORIGEN],
       team_ids: ['9A8B7C6D5E'],
-      camins: ['/auth/*', '/mur/*', '/notes/*']
+      camins: ['/xat/*', '/mur/*', '/notes/*']
     }
   };
   const aasa = construeixAppleAppSiteAssociation(cfgIos, ORIGEN);
@@ -170,7 +170,7 @@ test('Onada R26 · Apple App Site Association: emet applinks + webcredentials no
     applinks: {
       details: [{
         appIDs: ['9A8B7C6D5E.org.socdepoble.app'],
-        components: [{ '/': '/auth/*' }, { '/': '/mur/*' }, { '/': '/notes/*' }]
+        components: [{ '/': '/xat/*' }, { '/': '/mur/*' }, { '/': '/notes/*' }]
       }]
     },
     webcredentials: { apps: ['9A8B7C6D5E.org.socdepoble.app'] }
@@ -179,6 +179,25 @@ test('Onada R26 · Apple App Site Association: emet applinks + webcredentials no
 
   const arrel = arrelTemporal(t, { config: cfgIos });
   assert.deepEqual(fitxersAssociacio({ arrel, origen: ORIGEN }).map(([nom]) => nom), [FITXER_ASSETLINKS, FITXER_AASA]);
+});
+
+/* Carril 1 (r31, 261201) · Les tornades d'OAuth (/auth/callback.html, /auth/calendari-google.html) i la de
+   recuperació (/registre) es queden al navegador: cap camí de l'AASA no les reclama, ni literal ni amb un
+   comodí que les cobrisca. La configuració real reclama /mur, /notes, /pobles i /mercat, sols i amb «/*». */
+test('Carril 1 · ios.camins: cap camí d’autenticació, tampoc darrere d’un comodí; la configuració real, els quatre eixos', () => {
+  const ambCamins = (camins) => ({ ...configuracio(), ios: { bundle_id: PAQUET_IOS, origens: [ORIGEN], team_ids: ['9A8B7C6D5E'], camins } });
+  for (const dolent of ['/auth/*', '/auth', '/AUTH/callback.html', '/registre', '/registre/*', '/registre?x', '/*', '/a*', '/?uth/*', '/r*e', '/auth*']) {
+    assert.throws(() => validaCamiIos(dolent), /autenticació/, dolent);
+    assert.throws(() => validaConfiguracio(ambCamins(['/mur/*', dolent])), /autenticació/, dolent);
+  }
+  for (const bo of ['/mur', '/mur/*', '/notes/*', '/pobles/*', '/mercat', '/authors/*', '/registres-publics/*']) {
+    assert.equal(validaCamiIos(bo), bo);
+  }
+  assert.deepEqual(TORNADES_DEL_NAVEGADOR, ['/auth', '/auth/callback.html', '/auth/calendari-google.html', '/registre', '/registre/']);
+  const real = llegixConfiguracio(ARREL);
+  assert.deepEqual([...real.ios.camins], ['/mur', '/mur/*', '/notes', '/notes/*', '/pobles', '/pobles/*', '/mercat', '/mercat/*']);
+  const components = construeixAppleAppSiteAssociation(real, ORIGEN).applinks.details[0].components.map((c) => c['/']);
+  assert.equal(components.some((cami) => /^\/(?:auth|registre)\b/i.test(cami)), false);
 });
 
 /* Onada IDEA-474 (r31) · Amb el Team ID real i sense empremtes de Play: a l'origen canònic, només

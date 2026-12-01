@@ -49,6 +49,34 @@
 
         </activity>
 
+        <!-- Carril 1 (r31, 261201) · App Links adormits: l'àlies s'encén sol quan
+             scripts/botigues/associacio-apps.json porta l'empremta de Play App Signing
+             (android/app/associacio-apps.gradle fixa el marcador sdpAppLinks; sense l'apply, la
+             fusió del manifest para). Els mateixos eixos que iOS i que EnllacEntrantPlugin.java:
+             /mur, /notes, /pobles i /mercat. Sense /auth ni /registre: les tornades d'OAuth
+             i de recuperació són del navegador. -->
+        <activity-alias
+            android:name=".EnllacWeb"
+            android:targetActivity=".MainActivity"
+            android:enabled="${sdpAppLinks}"
+            android:exported="true">
+            <intent-filter android:autoVerify="${sdpAppLinks}">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="socdepoble.org" />
+                <data android:path="/mur" />
+                <data android:pathPrefix="/mur/" />
+                <data android:path="/notes" />
+                <data android:pathPrefix="/notes/" />
+                <data android:path="/pobles" />
+                <data android:pathPrefix="/pobles/" />
+                <data android:path="/mercat" />
+                <data android:pathPrefix="/mercat/" />
+            </intent-filter>
+        </activity-alias>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -58,6 +86,19 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!-- Carril 1 (r31, 261201) · AND-07 · @capacitor/local-notifications porta un receptor
+             de BOOT_COMPLETED per a reprogramar avisos. L'App mai no programa res i ja lleva
+             RECEIVE_BOOT_COMPLETED: fora també el receptor, que quedava mort al manifest fusionat.
+             Es conserven TimedNotificationPublisher i NotificationDismissReceiver. -->
+        <receiver
+            android:name="com.capacitorjs.plugins.localnotifications.LocalNotificationRestoreReceiver"
+            tools:node="remove" />
+        <!-- AND-10 · L'entrada amb X/Twitter està apagada (socialLogin.twitter.include=false i
+             SocialLogin.providers.twitter false): fora l'activitat morta del connector social. -->
+        <activity
+            android:name="ee.forgr.capacitor.social.login.TwitterLoginActivity"
+            tools:node="remove" />
     </application>
 
     <!-- K1-CL12-A1-A3: amb targetSdk 30 o més, Android amaga l'app de càmera si no

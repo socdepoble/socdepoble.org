@@ -15,6 +15,11 @@
  *  Una parella d'un SDK està coberta si el PrivacyInfo de l'App la declara o si la revisió d'ASC la llista.
  *  Abans de compilar, el preflight avisa (intern) o para (producció) si la revisió no cobrix el registre.
  *  Sobre l'IPA, `puja-ios.mjs` compara les parelles reals de cada manifest abans del rebut i de la pujada.
+ *  Onada 261201 (build 33, ios_spec pas 7b) · @capawesome/capacitor-live-update enllaça Alamofire i ZIPFoundation
+ *  per SPM: tots dos han de tindre entrada al registre. Si el seu manifest encara no s'ha pogut llegir (no són a
+ *  node_modules: els resol Xcode), l'entrada diu «pendent» i no porta cap categoria inventada. Cada dependència
+ *  SPM d'un connector enllaçat ha de constar a Package.resolved (IOS-07), i sobre l'IPA, si Package.resolved
+ *  fixa ZIPFoundation, algun manifest ha de declarar NSPrivacyAccessedAPICategoryFileTimestamp (IOS-06).
  *  Només llig. CLI: node scripts/botigues/privacitat-sdk.mjs --app=CAMI/App.app [--revisio=FITXER] [--produccio] [--json]
  */
 import fs from 'node:fs';
@@ -32,13 +37,18 @@ const curt = (valor, prefix) => String(valor ?? '').startsWith(prefix) ? String(
 const parellsValids = (v) => Array.isArray(v) && v.length > 0 && v.every((p) => typeof p === 'string' && PARELL.test(p));
 
 /** SDK que aporten manifest propi i com es detecta que el projecte natiu (SPM) els enllaça. */
+const CONNECTOR_OTA = Object.freeze(['node_modules', '@capawesome', 'capacitor-live-update', 'Package.swift']);
+const SPM_OTA = /\.package\(\s*name:\s*"CapawesomeCapacitorLiveUpdate"/;
 export const SDK_AMB_MANIFEST = Object.freeze([
   Object.freeze({
     sdk: 'GoogleSignIn',
     connector: ['node_modules', '@capgo', 'capacitor-social-login', 'Package.swift'],
     producte: /\.product\(\s*name:\s*"GoogleSignIn"/,
     spm: /\.package\(\s*name:\s*"CapgoCapacitorSocialLogin"/
-  })
+  }),
+  /* Onada 261201 · Les dues dependències SPM de l'OTA (@capawesome/capacitor-live-update 8.10.0). */
+  Object.freeze({ sdk: 'Alamofire', connector: CONNECTOR_OTA, producte: /\.product\(\s*name:\s*"Alamofire"/, spm: SPM_OTA }),
+  Object.freeze({ sdk: 'ZIPFoundation', connector: CONNECTOR_OTA, producte: /\.product\(\s*name:\s*"ZIPFoundation"/, spm: SPM_OTA })
 ]);
 
 const senseComentaris = (codi) => codi.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(?<![:"])\/\/[^\n]*/g, '');
@@ -54,13 +64,22 @@ export function parellsDelManifest(manifest) {
   return [...parells].sort();
 }
 
+/* Una entrada del registre: parelles observades; o cap parella amb «observat» (el manifest no en declara
+   cap) o amb «pendent» (encara no s'ha pogut llegir el manifest: cap categoria inventada). */
+const textNoBuit = (valor) => typeof valor === 'string' && valor.trim().length > 0;
+const entradaValida = (e) => {
+  if (!e || typeof e !== 'object' || !Array.isArray(e.parells)) return false;
+  if (e.pendent !== undefined) return textNoBuit(e.pendent) && e.parells.length === 0;
+  return parellsValids(e.parells) || (e.parells.length === 0 && textNoBuit(e.observat));
+};
+
 export function llegixRegistre(arrel) {
   const text = lligDe(arrel, REGISTRE);
   if (text === null) return { registre: null, problema: `${REGISTRE.join('/')} no hi és` };
   try {
     const registre = JSON.parse(text);
     if (registre?.schema !== 'sdp.botigues.privacitat-sdk.v1' || !registre.sdks || typeof registre.sdks !== 'object'
-      || Object.values(registre.sdks).some((e) => !parellsValids(e?.parells))) throw new Error('esquema');
+      || Object.values(registre.sdks).some((e) => !entradaValida(e))) throw new Error('esquema');
     return { registre, problema: null };
   } catch { return { registre: null, problema: `${REGISTRE.join('/')} no és un registre sdp.botigues.privacitat-sdk.v1 amb parelles Tipus|Finalitat` }; }
 }
@@ -93,9 +112,11 @@ export function privacitatSdkIos(arrel, { revisio = null } = {}) {
   if (!enllacats.length) return { enllacats, sdks: [], problema: null };
   const { registre, problema } = llegixRegistre(arrel);
   const sdks = enllacats.map((sdk) => {
-    const parells = registre?.sdks?.[sdk]?.parells ?? [];
+    const entrada = registre?.sdks?.[sdk];
+    const parells = Array.isArray(entrada?.parells) ? entrada.parells : [];
     const revisats = parellsRevisats(revisio, sdk);
-    return { sdk, registrat: parells.length > 0, parells, faltenARevisio: parells.filter((p) => !revisats.has(p)) };
+    return { sdk, registrat: Boolean(entrada), pendent: textNoBuit(entrada?.pendent) ? entrada.pendent : null, parells,
+      faltenARevisio: parells.filter((p) => !revisats.has(p)) };
   });
   return { enllacats, sdks, problema };
 }
@@ -110,9 +131,75 @@ export function liniesPrivacitatSdk(estat, { plataformes = [], produccio = false
   const on = `${NOM_REVISIO_ASC} de SDP_BUILDS_DIR (fora de Git: no canvia el binari)`;
   for (const s of estat.sdks) {
     if (!s.registrat) errada(`${s.sdk} s'enllaça i aporta manifest de privacitat, però no té parelles a ${REGISTRE.join('/')} (A02)`);
+    else if (s.pendent) (produccio ? errada : avis)(`${s.sdk}: ${REGISTRE.join('/')} el té «${s.pendent}»; llig el seu PrivacyInfo de l'arxiu amb node scripts/botigues/privacitat-sdk.mjs --app=CAMI/App.app i apunta'n les parelles (o «observat» sense cap); puja-ios contrasta igualment els manifests reals de l'IPA (A02)`);
+    else if (!s.parells.length) linies.push(`  ✓ ${s.sdk}: el seu manifest no declara cap dada recollida (observat)`);
     else if (!s.faltenARevisio.length) linies.push(`  ✓ ${s.sdk}: les ${s.parells.length} parelles del seu manifest consten revisades a l'etiqueta App Privacy d'App Store Connect`);
     else (produccio ? errada : avis)(`${s.sdk}: l'etiqueta App Privacy d'App Store Connect no consta revisada per a ${s.faltenARevisio.length} de ${s.parells.length} parelles; el Mestre la revisa i ho apunta a ${on} (A02)`);
   }
+  return { linies, mal };
+}
+
+/* ───────────── Onada 261201 (IOS-07) · Dependències SPM fixades ─────────────
+   Xcode resol a l'hora d'arxivar les dependències per URL dels connectors (p. ex. Alamofire 5.x i
+   ZIPFoundation 0.9.x de l'OTA): sense pin a Package.resolved, el build no és reproduïble i la cadena de
+   subministrament entra pel codi que descomprimix l'OTA. Una dependència que només s'usa amb un trait
+   (`condition: .when(traits: …)`, apagat si CapApp-SPM no l'encén) no s'exigix: es diu. */
+export const PACKAGE_RESOLVED = Object.freeze(['ios', 'App', 'App.xcodeproj', 'project.xcworkspace', 'xcshareddata', 'swiftpm', 'Package.resolved']);
+const CAP_APP_SPM = Object.freeze(['ios', 'App', 'CapApp-SPM']);
+const urlNormalitzada = (url) => String(url ?? '').trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
+const identitatDe = (url) => urlNormalitzada(url).split('/').at(-1);
+/* Un .product( … ) amb, com a molt, un nivell de parèntesis dins (el de condition: .when(…)). */
+const PRODUCTE_SPM = /\.product\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
+
+/** Els connectors de CapApp-SPM i les seues dependències SPM per URL contrastades amb Package.resolved. Només llig. */
+export function dependenciesSpmIos(arrel) {
+  const spm = lligDe(arrel, [...CAP_APP_SPM, 'Package.swift']);
+  const buit = { connectors: [], absents: [], falten: [], condicionals: [], requerides: 0, resolt: null };
+  if (spm === null) return buit;
+  const connectors = [...senseComentaris(spm).matchAll(/\.package\(\s*name:\s*"([^"]+)"\s*,\s*path:\s*"([^"]+)"\s*\)/g)].map(([, nom, rel]) => ({ nom, rel }));
+  if (!connectors.length) return buit;
+  const text = lligDe(arrel, PACKAGE_RESOLVED);
+  let pins = null;
+  try {
+    const resolt = JSON.parse(text ?? 'null');
+    const llista = Array.isArray(resolt?.pins) ? resolt.pins : resolt?.object?.pins;
+    pins = Array.isArray(llista) ? new Set(llista.map((pin) => urlNormalitzada(pin?.location ?? pin?.repositoryURL)).filter(Boolean)) : null;
+  } catch { pins = null; }
+  const absents = [];
+  const falten = [];
+  const condicionals = [];
+  let requerides = 0;
+  for (const { nom, rel } of connectors) {
+    const manifest = lligDe(path.resolve(arrel, ...CAP_APP_SPM, rel), ['Package.swift']);
+    if (manifest === null) { absents.push({ connector: nom, rel }); continue; }
+    const codi = senseComentaris(manifest);
+    const productes = [...codi.matchAll(PRODUCTE_SPM)].map(([, cos]) => ({
+      paquet: /package:\s*"([^"]+)"/.exec(cos)?.[1]?.toLowerCase() ?? null,
+      condicional: /condition:\s*\.when\(\s*traits:/.test(cos)
+    }));
+    for (const [, url] of codi.matchAll(/\.package\(\s*url:\s*"([^"]+)"/g)) {
+      const usos = productes.filter((producte) => producte.paquet === identitatDe(url));
+      if (usos.length && usos.every((us) => us.condicional)) { condicionals.push({ connector: nom, paquet: identitatDe(url) }); continue; }
+      requerides += 1;
+      if (!pins?.has(urlNormalitzada(url))) falten.push({ connector: nom, paquet: identitatDe(url) });
+    }
+  }
+  return { connectors: connectors.map(({ nom }) => nom), absents, falten, condicionals, requerides, resolt: pins !== null };
+}
+
+/** Les línies de les dependències SPM (només amb iOS). Pura. */
+export function liniesDependenciesSpm(estat, { plataformes = [] } = {}) {
+  const linies = [], mal = [];
+  if (!plataformes.includes('ios') || !estat?.connectors?.length) return { linies, mal };
+  const errada = (text) => { linies.push(`  ✗ ${text}`); mal.push(text); };
+  const on = PACKAGE_RESOLVED.join('/');
+  for (const { connector, rel } of estat.absents) errada(`${connector}: ios/App/CapApp-SPM/Package.swift l'enllaça des de ${rel}, però no hi ha cap Package.swift (npm ci i npx cap sync ios)`);
+  if (estat.requerides && !estat.resolt) errada(`${on} no hi és o no es llig: cap dependència SPM dels connectors no té versió fixada (IOS-07)`);
+  else if (estat.falten.length) {
+    errada(`${estat.falten.length} dependència(es) SPM dels connectors enllaçats no consten a ${on} (${estat.falten.map((f) => `${f.paquet} de ${f.connector}`).join(', ')}): Xcode les resoldria a l'hora d'arxivar, sense versió fixada; resol els paquets una vegada i comet Package.resolved (IOS-07)`);
+  }
+  for (const { connector, paquet } of estat.condicionals) linies.push(`  ! ${paquet} (de ${connector}) només s'usa amb un trait de SwiftPM: si CapApp-SPM no l'encén no s'enllaça, i no s'exigix a Package.resolved`);
+  if (!mal.length) linies.push(`  ✓ les ${estat.requerides} dependències SPM dels ${estat.connectors.length} connectors enllaçats consten a ${on}`);
   return { linies, mal };
 }
 
@@ -147,8 +234,33 @@ export function manifestsDeLApp(app, { llegix = llegixManifest } = {}) {
   camina(app);
   return trobats.map((cami) => {
     const rel = path.relative(app, cami);
-    return { rel, sdk: nomDeLSdk(rel), parells: parellsDelManifest(llegix(cami)) };
+    const manifest = llegix(cami);
+    return { rel, sdk: nomDeLSdk(rel), parells: parellsDelManifest(manifest), apis: apisDelManifest(manifest) };
   });
+}
+
+/** Les categories d'API amb motiu (NSPrivacyAccessedAPITypes) d'un manifest ja convertit a objecte. */
+export function apisDelManifest(manifest) {
+  const tipus = (manifest?.NSPrivacyAccessedAPITypes ?? []).map((api) => api?.NSPrivacyAccessedAPIType).filter((t) => typeof t === 'string');
+  return [...new Set(tipus)].sort();
+}
+
+/* IOS-06 · ZIPFoundation llig dates de fitxer (FileManager.attributesOfItem): una API amb motiu. Si
+   Package.resolved la fixa, algun manifest de l'app (el del bundle de ZIPFoundation o el de l'App) ha de
+   declarar la categoria; si no, App Store Connect avisaria amb ITMS-91053. */
+export const API_DATA_DE_FITXER = 'NSPrivacyAccessedAPICategoryFileTimestamp';
+export function fixaZipFoundation(arrel) {
+  try {
+    const resolt = JSON.parse(lligDe(arrel, PACKAGE_RESOLVED) ?? 'null');
+    const pins = Array.isArray(resolt?.pins) ? resolt.pins : (resolt?.object?.pins ?? []);
+    return pins.some((pin) => identitatDe(pin?.location ?? pin?.repositoryURL) === 'zipfoundation');
+  } catch { return false; }
+}
+/** El motiu, si Package.resolved fixa ZIPFoundation i cap manifest de l'app no declara FileTimestamp; si no, null. Pura. */
+export function problemaDataDeFitxer(manifests, { zipFoundation = false } = {}) {
+  if (!zipFoundation) return null;
+  const declarat = manifests.some((m) => (m.sdk === null || /^zipfoundation$/i.test(m.sdk)) && (m.apis ?? []).includes(API_DATA_DE_FITXER));
+  return declarat ? null : `Package.resolved fixa ZIPFoundation, que llig dates de fitxer, i ni el seu manifest ni el PrivacyInfo de l'App declaren ${API_DATA_DE_FITXER} (ITMS-91053; IOS-06)`;
 }
 
 /** Parelles dels SDK que ni l'App ni la revisió d'ASC cobrixen. */
@@ -173,11 +285,17 @@ export function comprovaPrivacitatIpa({ app, arrel, carpetaBuilds, produccio = f
   const { registre } = llegixRegistre(arrel);
   const { revisio, problema } = llegixRevisioAsc(carpetaBuilds);
   const r = cobertura(manifests, { registre, revisio });
-  if (!r.noCobertes.length) return { linies: [`✓ privacitat: les parelles dels ${r.sdks.length} SDK amb dades estan cobertes (A02)`], atura: null };
+  /* Onada 261201 (IOS-06) · La data de fitxer de ZIPFoundation, a banda de la cobertura de l'etiqueta. */
+  const dataDeFitxer = problemaDataDeFitxer(manifests, { zipFoundation: fixaZipFoundation(arrel) });
+  if (!r.noCobertes.length && !dataDeFitxer) return { linies: [`✓ privacitat: les parelles dels ${r.sdks.length} SDK amb dades estan cobertes (A02)`], atura: null };
   const detall = r.noCobertes.map((n) => `${n.sdk} ${n.parell}`).join(', ');
   const on = `${NOM_REVISIO_ASC} de SDP_BUILDS_DIR, fora de Git`;
-  if (produccio) return { linies: [], atura: `l'etiqueta App Privacy d'ASC no consta revisada per a ${detall}: el Mestre la revisa i ho apunta a ${on} (A02)${problema ? `; ${problema}` : ''}` };
-  return { linies: [`  ! privacitat dels SDK sense revisió d'ASC: ${detall} (A02; a producció no es puja)`], atura: null };
+  const etiqueta = r.noCobertes.length ? `l'etiqueta App Privacy d'ASC no consta revisada per a ${detall}: el Mestre la revisa i ho apunta a ${on} (A02)${problema ? `; ${problema}` : ''}` : null;
+  if (produccio) return { linies: [], atura: [etiqueta, dataDeFitxer].filter(Boolean).join('; ') };
+  return { linies: [
+    ...(etiqueta ? [`  ! privacitat dels SDK sense revisió d'ASC: ${detall} (A02; a producció no es puja)`] : [`✓ privacitat: les parelles dels ${r.sdks.length} SDK amb dades estan cobertes (A02)`]),
+    ...(dataDeFitxer ? [`  ! ${dataDeFitxer} (a producció no es puja)`] : [])
+  ], atura: null };
 }
 
 function main(argv) {

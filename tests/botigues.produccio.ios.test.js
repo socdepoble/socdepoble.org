@@ -4,9 +4,11 @@
    amb els drets en XML i sense eco (ARB-B9-03), aps-environment production quan l'app n'anuncia, el
    «sí» lligat al sha256 de la còpia fixada, el registre de pujades després de la pujada i els passos
    del Mestre sense cap grup de TestFlight. Patró de tests/botigues.ipa.test.js (L03): cap eina real
-   (ditto, plutil, codesign, xcodebuild i xcrun simulats); un «IPA» de prova és un JSON. */
+   (ditto, plutil, codesign, xcodebuild i xcrun simulats); un «IPA» de prova és un JSON.
+   Onada 261201 (IOS-03) · Els drets simulats poden portar dominis associats (`dominis`): els de l'IPA han
+   de ser exactament els d'ios/App/App/App.entitlements de l'arrel. */
 import { createHash } from 'node:crypto';
-import { escriuBundleDeProva } from './helpers/botigues-artifact.fixture.mjs';
+import { escriuBundleDeProva, escriuPreparacioDeProva } from './helpers/botigues-artifact.fixture.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,15 +28,16 @@ function desplega(ipa, desti) {
     escriuBundleDeProva(path.join(dir, 'public'));
     fs.writeFileSync(path.join(dir, 'Info.plist'), JSON.stringify(app.plist));
     fs.writeFileSync(path.join(dir, 'public', 'segell.json'), app.segell);
-    fs.writeFileSync(path.join(dir, '.firma'), JSON.stringify({ equip: app.equip, aps: app.aps ?? null }));
+    fs.writeFileSync(path.join(dir, '.firma'), JSON.stringify({ equip: app.equip, aps: app.aps ?? null, dominis: app.dominis ?? null }));
   }
   return BE;
 }
 /* L'eixida de «codesign -dv --verbose=4 --entitlements - --xml»: el detall (amb l'equip) i l'XML dels drets,
    que porta l'equip dins de l'application-identifier. */
-const eixidaDeCodesign = ({ equip, aps }) => `Executable=x\nTeamIdentifier=${equip}\n<?xml version="1.0"?><plist version="1.0"><dict>`
+const eixidaDeCodesign = ({ equip, aps, dominis }) => `Executable=x\nTeamIdentifier=${equip}\n<?xml version="1.0"?><plist version="1.0"><dict>`
   + `<key>application-identifier</key><string>${equip}.org.socdepoble.app</string>`
-  + (aps ? `<key>aps-environment</key><string>${aps}</string>` : '') + '</dict></plist>';
+  + (aps ? `<key>aps-environment</key><string>${aps}</string>` : '')
+  + (dominis ? `<key>com.apple.developer.associated-domains</key><array>${dominis.map((d) => `<string>${d}</string>`).join('')}</array>` : '') + '</dict></plist>';
 
 vi.mock('../scripts/botigues/preflight.mjs', () => ({
   arrelComprovada: () => m.root,
@@ -88,7 +91,7 @@ vi.mock('../scripts/botigues/entorn.mjs', async (original) => {
 const { EIXIDA } = await import('../scripts/botigues/entorn.mjs');
 /* El nom del registre, escrit: la prova no depén de l'export que comprova (cau per asserció, no per import). */
 const REGISTRE_DE_PUJADES = 'pujades.jsonl';
-const { OPCIONS_ALTOOL, OPCIONS_XCODEBUILD, PASSOS_REVISIO_IOS, main, planIos } = await import('../scripts/botigues/puja-ios.mjs');
+const { OPCIONS_ALTOOL, OPCIONS_XCODEBUILD, PASSOS_REVISIO_IOS, dominisAssociatsDe, main, planIos, problemaDominisAssociats } = await import('../scripts/botigues/puja-ios.mjs');
 const { VERSIO_CLIENT_NATIU } = await import('../scripts/botigues/versio-client.mjs');
 const BUILD = String(VERSIO_CLIENT_NATIU);
 
@@ -130,6 +133,7 @@ afterEach(() => {
 function escriuIpa(nom, arbre) {
   const cami = path.join(pla.exportacio, nom);
   fs.writeFileSync(cami, JSON.stringify(arbre));
+  escriuPreparacioDeProva({arrel:m.root,builds:m.fora,plataforma:'ios',artefacte:cami,commit:'a'.repeat(40),build:BUILD});
   return cami;
 }
 const crides = (nom) => m.crides.filter(([ordre]) => ordre === nom);
@@ -344,5 +348,51 @@ describe('el canal de producció', () => {
     expect(tot).toMatch(/Publicació de la versió: manual/);
     expect(tot).toMatch(/Envia a App Review/);
     expect(Object.isFrozen(PASSOS_REVISIO_IOS)).toBe(true);
+  });
+});
+
+describe('IOS-03 · els dominis associats de l’IPA són els d’App.entitlements', () => {
+  const DRETS = (dominis) => '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n\t<key>aps-environment</key>\n\t<string>development</string>\n'
+    + (dominis ? `\t<!-- Universal Links -->\n\t<key>com.apple.developer.associated-domains</key>\n\t<array>\n${dominis.map((d) => `\t\t<string>${d}</string>\n`).join('')}\t</array>\n` : '')
+    + '</dict>\n</plist>\n';
+  const ambDrets = (dominis) => {
+    fs.mkdirSync(path.join(m.root, 'ios', 'App', 'App'), { recursive: true });
+    fs.writeFileSync(path.join(m.root, 'ios', 'App', 'App', 'App.entitlements'), DRETS(dominis));
+  };
+
+  test('dominisAssociatsDe (pura): sense el dret [], amb la llista ordenada i sense repetits, i null si no és una llista de cadenes', () => {
+    expect(dominisAssociatsDe(DRETS(null))).toEqual([]);
+    expect(dominisAssociatsDe(null)).toEqual([]);
+    expect(dominisAssociatsDe(DRETS(['webcredentials:socdepoble.org', 'applinks:socdepoble.org', 'applinks:socdepoble.org']))).toEqual(['applinks:socdepoble.org', 'webcredentials:socdepoble.org']);
+    expect(dominisAssociatsDe('<key>com.apple.developer.associated-domains</key><string>applinks:socdepoble.org</string>')).toBeNull();
+    expect(dominisAssociatsDe('<!-- <key>com.apple.developer.associated-domains</key><array><string>applinks:x</string></array> -->')).toEqual([]);
+    expect(problemaDominisAssociats(['applinks:socdepoble.org'], ['applinks:socdepoble.org'])).toBeNull();
+    expect(problemaDominisAssociats(['applinks:socdepoble.org'], [])).toMatch(/hi falten applinks:socdepoble\.org/);
+    expect(problemaDominisAssociats([], ['applinks:altre.example'])).toMatch(/hi sobren applinks:altre\.example/);
+    expect(problemaDominisAssociats(null, [])).toMatch(/sense una llista de cadenes/);
+  });
+
+  test('App.entitlements declara applinks i l’IPA no el porta: eixida 9, sense validar ni pujar', async () => {
+    ambDrets(['applinks:socdepoble.org']);
+    escriuIpa('App.ipa', ipaBo());
+    expect(await intern()).toBe(EIXIDA.VERIFICACIO);
+    expect(errors.join('')).toMatch(/l'IPA no porta exactament els dominis associats d'App\.entitlements \(hi falten applinks:socdepoble\.org\).*activa Associated Domains a l'App ID/);
+    expect(validacions()).toEqual([]);
+    expect(m.pujats).toEqual([]);
+    expect(registre()).toEqual([]);
+  });
+
+  test('l’IPA porta un domini que App.entitlements no declara: eixida 9', async () => {
+    escriuIpa('App.ipa', ipaBo({ dominis: ['applinks:socdepoble.org'] }));
+    expect(await intern()).toBe(EIXIDA.VERIFICACIO);
+    expect(errors.join('')).toMatch(/hi sobren applinks:socdepoble\.org/);
+    expect(m.pujats).toEqual([]);
+  });
+
+  test('els mateixos dominis a la font i a l’IPA: es valida i es puja', async () => {
+    ambDrets(['applinks:socdepoble.org']);
+    escriuIpa('App.ipa', ipaBo({ dominis: ['applinks:socdepoble.org'] }));
+    expect(await intern()).toBe(EIXIDA.BE);
+    expect(m.pujats).toHaveLength(1);
   });
 });

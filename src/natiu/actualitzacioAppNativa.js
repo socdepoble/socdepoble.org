@@ -23,9 +23,12 @@
  *   · `version` · la versió semàntica del sistema (package.json). Només veta: un servidor
  *     amb una versió semàntica més vella que la de l'App no anuncia res, encara que el build
  *     siga més alt (un manifest incoherent no fa baixar ningú).
- * Hi ha versió nova si i només si build del servidor > VERSIO_CLIENT_NATIU i versió del servidor
- * ≥ VERSIO_SISTEMA (config/versio.js). public/versio-viva.json no el llig cap App
- * (versioViva.botigues.test.js).
+ * Hi ha versió nova si i només si build del servidor > el build del binari i versió del servidor
+ * ≥ la versió del binari. public/versio-viva.json no el llig cap App (versioViva.botigues.test.js).
+ * Onada 261201 (build 33, OTA-A10) · Les dues, les que diu el binari instal·lat (config/buildDelBinari.js,
+ * fixades per natiu/versioBinari.js), no les del paquet JS: amb l'OTA, un paquet 1.2.31 damunt d'un binari
+ * 1.2.29 vetaria per sempre la build de botiga 1.2.30. Amb la versió del binari desconeguda, cap avís
+ * ('versio-desconeguda').
  *
  * COM · Fail-silent i net: sense xarxa, amb un tall (TEMPS_MAXIM_CONSULTA_MS), una resposta
  * no 2xx, un JSON trencat o massa gran, l'App continua igual i la consola queda neta. Mai
@@ -42,7 +45,7 @@
  *
  * DIAGNOSI · Cada pas deixa { motiu, quan, … } a anotaDiagnosiActualitzacio (registre de config/,
  * llegible fora de src/natiu/): 'inert-plataforma', 'inert-csp', 'sense-xarxa', 'tall',
- * 'http-<codi>', 'json', 'manifest-invalid', 'al-dia', 'publicada', 'error-publica'… Mai a la consola.
+ * 'http-<codi>', 'json', 'manifest-invalid', 'versio-desconeguda', 'al-dia', 'publicada', 'error-publica'… Mai a la consola.
  *
  * CANALS DE PROVES · Onada v1.2.7 · P0-123 (ordre directa del Mestre, 17-11-2026: «actualització
  * automàtica real als mòbils de prova») · androidBuild i iosBuild són el sòl de les botigues públiques
@@ -85,16 +88,11 @@ import {
 } from '../config/actualitzacioRecomanada.js';
 import { comparaSemver, llegixCanalsManifest } from '../config/manifestVersio.js';
 import { ORIGEN_PUBLIC_PER_DEFECTE } from '../config/origenPublic.js';
-import { buildDelBinari } from '../config/buildDelBinari.js';
+import { buildDelBinari, versioDelBinari } from '../config/buildDelBinari.js';
 import { ORIGENS, consultaOrigenInstallacio } from './origenInstallacio.js';
 
 /* v1.2.7 · La comparació viu ara a config/manifestVersio.js (la llig també la PWA); ací es reexporta. */
 export { comparaSemver };
-
-/* La versió de package.json (config/versio.js) arriba per import() i només quan el detector
-   pregunta de veres: fora de la closca (la web, les proves de l'entrada) el graf de mòduls de
-   l'entrada nativa queda igual que abans. Al paquet natiu ja hi és (el peu de les pàgines). */
-const versioDelPaquet = () => import('../config/versio.js').then((modul) => modul.VERSIO_SISTEMA);
 
 export const URL_MANIFEST_VERSIO = `${ORIGEN_PUBLIC_PER_DEFECTE}/.well-known/ard.json`;
 export const TEMPS_MAXIM_CONSULTA_MS = 5000;
@@ -334,6 +332,9 @@ export function iniciaActualitzacioAppNativa({
       if (Math.abs(instant - darrera) < espera) return Promise.resolve(null);
       // Sense xarxa segur: no gasta cap franja; l'esdeveniment 'online' hi tornarà.
       if (finestra?.navigator?.onLine === false) { anota('sense-xarxa', { fallades }); return Promise.resolve(null); }
+      /* OTA-A10 · Sense la versió del binari no es compara res (mai la del paquet JS): no gasta cap franja. */
+      const versio = versioLocal ?? versioDelBinari(plataforma);
+      if (versio === null) { anota('versio-desconeguda'); return Promise.resolve(null); }
       darrera = instant;
       enCurs = consultaAmbMotiu({ url, fetchImpl, tempsMaxim, rellotge })
         .then(async (resultat) => {
@@ -350,8 +351,6 @@ export function iniciaActualitzacioAppNativa({
           fallades = 0;
           espera = intervalMinim;
           programa(intervalPeriodic);
-          const versio = versioLocal ?? await versioDelPaquet();
-          if (tancat) return null;
           const deOn = await origen();
           if (tancat) return null;
           const avis = novaVersioDisponible(manifest, { plataforma, versioLocal: versio, buildLocal, origen: deOn });

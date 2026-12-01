@@ -736,6 +736,10 @@ describe('R24 · A2 · els clients de Google que porta el paquet (dist-natiu/ass
       fs.appendFileSync(path.join(arrel, '.gitignore'), 'node_modules/\n');
       escriu(arrel, 'android/app/src/main/AndroidManifest.xml', manifest);
       escriu(arrel, 'android/app/src/main/res/xml/network_security_config.xml', fs.readFileSync(NSC_REAL, 'utf8'));
+      /* Onada 261201 (T4) · El manifest real porta l'àlies .EnllacWeb adormit amb ${sdpAppLinks}: la porta d'App Links
+         exigix android/app/associacio-apps.gradle aplicat des de build.gradle, que és qui li dona valor. */
+      escriu(arrel, 'android/app/associacio-apps.gradle', fs.readFileSync(path.join(process.cwd(), 'android', 'app', 'associacio-apps.gradle'), 'utf8'));
+      escriu(arrel, 'android/app/build.gradle', "apply from: 'associacio-apps.gradle'\n");
       escriu(arrel, 'android/capacitor.settings.gradle', "include ':capgo-capacitor-social-login'\nproject(':capgo-capacitor-social-login').projectDir = new File('../node_modules/@capgo/capacitor-social-login/android')\n");
       escriu(arrel, 'node_modules/@capgo/capacitor-social-login/android/src/main/AndroidManifest.xml', '<manifest><uses-permission android:name="android.permission.USE_CREDENTIALS" /></manifest>');
       git(arrel, 'add', '-A');

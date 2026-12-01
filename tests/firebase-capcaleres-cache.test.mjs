@@ -59,7 +59,9 @@ const clona = () => structuredClone(HOSTING);
 const MUTANTS = [
   ['sense la regla d’immutable', (h) => { h.headers = h.headers.filter((r) => !(r.regex || '').startsWith('^/assets/')); }],
   ['immutable a tot /assets/**', (h) => { h.headers.push({ source: '/assets/**', headers: [{ key: 'Cache-Control', value: IMMUTABLE }] }); }],
-  ['sense no-cache a l’HTML', (h) => { h.headers = h.headers.filter((r) => r.source !== '!/@(assets|fonts)/**'); }],
+  /* Onada 261201 · El mutant lleva la regla que dona el no-cache a l'HTML pel que fa, no pel nom literal: la build 33
+     la va reanomenar a '!/@(assets|fonts|ota)/**' (Gauntlet TRV-02) i un nom literal deixava el mutant buit. */
+  ['sense no-cache a l’HTML', (h) => { h.headers = h.headers.filter((r) => !(String(r.source ?? '').startsWith('!/@(assets|fonts') && r.headers.some((x) => x.key === 'Cache-Control' && x.value === 'no-cache'))); }],
   ['memòria llarga a sw.js', (h) => { h.headers.push({ source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }] }); }],
   ['reescriptura de l’SPA també per a /assets', (h) => { h.rewrites[h.rewrites.length - 1] = { source: '**', destination: '/index.html' }; }],
   ['regex d’immutable sense l’arrel', (h) => { const r = h.headers.find((x) => (x.regex || '').startsWith('^/assets/')); r.regex = '^/assets/.+-[A-Za-z0-9_-]{8}\\.(js|mjs|css|woff2?|png)$'; }]

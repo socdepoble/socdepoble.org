@@ -1,0 +1,30 @@
+// Carril 1 (r31, 261201) · App Links d'Android només amb una empremta real de Play App Signing.
+// Una sola font: scripts/botigues/associacio-apps.json, la mateixa que llig el build web
+// (tooling/vite/associacio-apps.mjs) per a emetre .well-known/assetlinks.json. Sense empremta,
+// l'àlies .EnllacWeb d'AndroidManifest.xml queda apagat i sense autoVerify. Falla tancat: si algú
+// lleva l'apply de build.gradle, la fusió del manifest para perquè falta el marcador sdpAppLinks.
+// L'únic pas del Mestre és node scripts/botigues/empremta-play.mjs; ací no es toca cap versió.
+import groovy.json.JsonSlurper
+
+def fitxerAssociacio = rootProject.file('../scripts/botigues/associacio-apps.json')
+if (!fitxerAssociacio.isFile()) {
+    throw new GradleException('scripts/botigues/associacio-apps.json absent: els App Links no poden decidir res')
+}
+def associacio = new JsonSlurper().parse(fitxerAssociacio, 'UTF-8')
+if (associacio['android']?.get('package_name') != 'org.socdepoble.app') {
+    throw new GradleException('associacio-apps.json: android.package_name inesperat')
+}
+def empremtes = associacio['android']?.get('sha256_cert_fingerprints') ?: []
+// La forma de Play Console (tooling/vite/associacio-apps.mjs, validaEmpremta): 32 octets en majúscula.
+def patro = ~'^[0-9A-F]{2}(?::[0-9A-F]{2}){31}$'
+if (!(empremtes instanceof List) || empremtes.size() > 4) {
+    throw new GradleException('associacio-apps.json: android.sha256_cert_fingerprints ha de ser una llista de 4 empremtes com a molt')
+}
+empremtes.each { empremta ->
+    if (!(empremta instanceof String) || !(empremta ==~ patro) || empremta.split(':').toList().unique().size() == 1) {
+        throw new GradleException('associacio-apps.json: empremta SHA-256 de Play no vàlida')
+    }
+}
+def appLinksEncesos = !empremtes.isEmpty()
+android.defaultConfig.manifestPlaceholders.put('sdpAppLinks', appLinksEncesos ? 'true' : 'false')
+logger.lifecycle("App Links d'Android: ${appLinksEncesos ? 'encesos (empremta de Play)' : 'apagats (cap empremta de Play)'}")

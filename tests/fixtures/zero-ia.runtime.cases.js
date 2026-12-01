@@ -185,8 +185,14 @@ it.each(["refuse", "hang"])("actual chat provider returns committed human messag
 it("actual deployment iOS/Android plans and dry-run entrypoints require no AI or native execution", async () => {
   await expect(fetch("http://192.168.0.20:11434/api/generate")).rejects.toThrow("AI fixture offline");
   fs.mkdirSync(path.join(m.root, "android/app"), { recursive: true });
-  fs.writeFileSync(path.join(m.root, "android/app/build.gradle"), `versionName "1.2.22"
-versionCode ${VERSIO_CLIENT_NATIU}
+  /* Onada 261201 (kit K5 de Codex, B3 Gradle v2): versioDeGradle només llig els literals ACTIUS de
+     android { defaultConfig { … } }; un build.gradle solt ja no és una versió. */
+  fs.writeFileSync(path.join(m.root, "android/app/build.gradle"), `android {
+  defaultConfig {
+    versionCode ${VERSIO_CLIENT_NATIU}
+    versionName "1.2.22"
+  }
+}
 `);
   expect(await android.main(["--versio", "1.2.22", "--build", String(VERSIO_CLIENT_NATIU)])).toBe(0);
   if (process.platform === "darwin") expect(await ios.main(["--versio", "1.2.22", "--build", String(VERSIO_CLIENT_NATIU)])).toBe(0);

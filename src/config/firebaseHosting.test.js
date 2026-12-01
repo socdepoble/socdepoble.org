@@ -84,8 +84,9 @@ test('dist, sense barra final i sense URL netes', () => {
    /opendata/ i de /ap/, més avall).
    P0-CONSOLIDACIO-3-CATEDRES · I /md/, la còpia Markdown de la Wiki que enllaça
    llms.txt: un .md que no és al build dona 404, no l'index.html (prova de /md/, més avall). */
-test('la reescriptura de l’SPA, l’última i sense assets, fonts, /ap/, /opendata/, /nodeinfo/, /.well-known/ ni /md/; davant, les de WebFinger', () => {
-  expect(hosting.rewrites.at(-1)).toEqual({ source: '!/@(assets|fonts|ap|opendata|nodeinfo|.well-known|md)/**', destination: '/index.html' });
+/* Onada 261201 (build 33 OTA) · I /ota/: un manifest o un zip OTA absent dona 404, mai l'index.html amb un 200. */
+test('la reescriptura de l’SPA, l’última i sense assets, fonts, /ap/, /opendata/, /nodeinfo/, /.well-known/, /md/ ni /ota/; davant, les de WebFinger', () => {
+  expect(hosting.rewrites.at(-1)).toEqual({ source: '!/@(assets|fonts|ap|opendata|nodeinfo|.well-known|md|ota)/**', destination: '/index.html' });
   /* Decisió del Mestre del 31-10-2026 (Ronda 2): només el projecte i La Torre
      (amb el seu àlies) es troben per WebFinger; cap poble de mostra. */
   expect(hosting.rewrites.slice(0, -1).map((r) => [Object.keys(r).sort(), r.destination])).toEqual([
@@ -231,8 +232,11 @@ test('P1-23 · /ap/**: application/activity+json, CORS i Cache-Control curt, l�
   // R8-L2 (Onada R9, ordre del Mestre del 261106): les sumes .sha256, en text pla (prova pròpia, més avall).
   // P0-CONSOLIDACIO-3-CATEDRES: la còpia Markdown de la Wiki, en text/markdown (prova pròpia, més avall).
   // v1.2.26 (IDEA-364): i la subcarpeta de skills, amb el seu índex JSON (la mateixa prova pròpia).
+  // Onada 261201 (build 33): el Content-Type JSON de l'AASA (IOS-04) i els tres de l'OTA autoallotjada (manifest, zip i
+  // SHA512SUMS), amb «source» glob: la porta anti-factura només admet un subconjunt RE2 fitat de «regex» (Gauntlet C1-PUB-01).
   expect(hosting.headers.filter((r) => r.headers.some((h) => h.key === 'Content-Type')).map((r) => r.source ?? 'regex:webfinger'))
-    .toEqual(['/.well-known/host-meta', 'regex:webfinger', '/.well-known/nodeinfo', '/.well-known/security.txt', '/nodeinfo/2.1.json',
+    .toEqual(['/.well-known/host-meta', 'regex:webfinger', '/.well-known/nodeinfo', '/.well-known/apple-app-site-association',
+      '/ota/v2/*/*/manifest.*.json', '/ota/v2/*/*/*/bundle.zip', '/ota/v2/*/*/*/SHA512SUMS', '/.well-known/security.txt', '/nodeinfo/2.1.json',
       '/opendata/*.jsonld', '/opendata/*.json', '/opendata/activitystreams.json', '**/*.sha256', '/md/*.md',
       '/md/skills/*.md', '/md/skills/index.json', '/llms-full.txt', '/SECURITY.md', '/ap/**']);
   // Cap redirecció (Onada v1.2.16: ja no n'hi ha cap; les de l'APK s'han retirat) ni cap reescriptura casa amb /ap/:
@@ -719,4 +723,24 @@ test('NodeInfo 2.1 es publica amb JSON i CORS sense confondre’l amb l’SPA', 
     expect(caps['Content-Type']).toMatch(/^application\/json/);
     expect(caps['Access-Control-Allow-Origin']).toBe('*');
   }
+});
+
+/* Onada 261201 (build 33, OTA autoallotjada) · A Firebase, per a una mateixa capçalera guanya l'última regla que casa:
+   els manifests OTA ixen sense cau (no-cache), en JSON i amb CORS per al fetch del WebView (capacitor://localhost i
+   https://localhost, credentials 'omit'); els zips, immutables (un camí per seqüència) i sense CORS (els baixa el
+   client HTTP natiu); i cap camí /ota/ cau a l'index.html de l'SPA (un manifest absent és un 404, mai un 200). */
+test('OTA · capçaleres efectives de /ota/v2/** i cap reescriptura a l’SPA', () => {
+  const efectives = (cami) => Object.fromEntries(hosting.headers.filter((r) => casaRegla(r, cami)).flatMap((r) => r.headers.map((h) => [h.key, h.value])));
+  for (const manifest of ['/ota/v2/g1/prod/manifest.p256.json', '/ota/v2/g1/alpha/manifest.ed25519.json']) {
+    expect(efectives(manifest), manifest).toMatchObject({ 'Cache-Control': 'no-cache', 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    expect(reescritA(manifest), manifest).toBeUndefined();
+  }
+  const zip = efectives('/ota/v2/g1/prod/33001/bundle.zip');
+  expect(zip).toMatchObject({ 'Cache-Control': 'public, max-age=31536000, immutable', 'Content-Type': 'application/zip' });
+  expect(zip['Access-Control-Allow-Origin']).toBeUndefined();
+  expect(efectives('/ota/v2/g1/prod/33001/SHA512SUMS')).toMatchObject({ 'Cache-Control': 'public, max-age=31536000, immutable', 'Content-Type': 'text/plain; charset=utf-8' });
+  expect(reescritA('/ota/v2/g1/prod/33001/bundle.zip')).toBeUndefined();
+  // L'HTML continua sense cau i no rep cap capçalera d'OTA.
+  expect(efectives('/index.html')['Cache-Control']).toBe('no-cache');
+  expect(efectives('/xat')['Access-Control-Allow-Origin']).toBeUndefined();
 });

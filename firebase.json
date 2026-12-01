@@ -40,7 +40,7 @@
         "destination": "/.well-known/webfinger/la-torre-de-les-macanes.json"
       },
       {
-        "source": "!/@(assets|fonts|ap|opendata|nodeinfo|.well-known|md)/**",
+        "source": "!/@(assets|fonts|ap|opendata|nodeinfo|.well-known|md|ota)/**",
         "destination": "/index.html"
       }
     ],
@@ -160,6 +160,62 @@
           {
             "key": "Content-Type",
             "value": "application/json; charset=utf-8"
+          },
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          }
+        ]
+      },
+      {
+        "source": "/.well-known/apple-app-site-association",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      {
+        "source": "/ota/v2/*/*/manifest.*.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=utf-8"
+          },
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          }
+        ]
+      },
+      {
+        "source": "/ota/v2/*/*/*/bundle.zip",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/zip"
+          }
+        ]
+      },
+      {
+        "source": "/ota/v2/*/*/*/SHA512SUMS",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          },
+          {
+            "key": "Content-Type",
+            "value": "text/plain; charset=utf-8"
           },
           {
             "key": "Access-Control-Allow-Origin",

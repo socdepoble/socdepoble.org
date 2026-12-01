@@ -727,10 +727,21 @@ test('botigues: Onada R26 · seguretatBotigues i liniesSeguretatBotigues certifi
   assert.deepEqual(real.android.identitat.permisos.map(({ nom, llevat, queden }) => [nom, llevat, queden]),
     p.PERMISOS_D_IDENTITAT.map((nom) => [nom, true, []]));
 
+  /* Onada 261201 (T4) · L'arbre real: FCM i Analytics apagats, Capacitor de publicació, App Links apagats amb
+     l'àlies .EnllacWeb adormit (${sdpAppLinks}, android/app/associacio-apps.gradle aplicat) i sense dominis
+     associats a iOS fins a la conformitat del Mestre (cap línia d'Universal Links). PORTES-02 (Gauntlet C1). */
+  assert.deepEqual(real.android.fcm, { firebase_messaging_auto_init_enabled: true, firebase_analytics_collection_enabled: true });
+  assert.deepEqual(real.android.capacitor, { llegible: true, configsDavant: [], claus: [] });
+  assert.deepEqual(p.problemesAppLinks(real.android.appLinks), { estat: 'apagats', problemes: [] });
+  assert.ok(real.android.appLinks.alies, 'l\'àlies .EnllacWeb adormit és al manifest real');
+  assert.equal(real.ios.universalLinks, null);
+
   const intern = p.liniesSeguretatBotigues(real, { plataformes: ['ios', 'android'], produccio: false });
   assert.deepEqual(intern.mal, []);
-  /* iOS, Android (R26) i Android (R30 · NAT-04). */
-  assert.equal(intern.linies.filter((l) => l.startsWith('  ✓ ')).length, 3);
+  /* iOS, Android (R26), Android (R30 · NAT-04) i, des d'Onada 261201 (T4), FCM, Capacitor i App Links. */
+  assert.equal(intern.linies.filter((l) => l.startsWith('  ✓ ')).length, 6);
+  assert.ok(intern.linies.includes(`  ✓ Android App Links apagats (cap empremta de Play): l'àlies .EnllacWeb queda desactivat amb ${p.PLACEHOLDER_APP_LINKS}`));
+  assert.equal(p.PLACEHOLDER_APP_LINKS, '${sdpAppLinks}');
   assert.ok(intern.linies.some((l) => l.startsWith('  ✓ Android: android/app/src/main/AndroidManifest.xml lleva USE_BIOMETRIC, USE_FINGERPRINT, USE_CREDENTIALS i GET_ACCOUNTS amb tools:node="remove"')));
 
   const prod = p.liniesSeguretatBotigues(real, { plataformes: ['ios', 'android'], produccio: true });
@@ -761,11 +772,14 @@ test('botigues: Onada R26 · seguretatBotigues i liniesSeguretatBotigues certifi
 
     const trencat = p.liniesSeguretatBotigues(p.seguretatBotigues(carpeta), { plataformes: ['ios', 'android'], produccio: true });
     /* Les 8 d'R26 i, des d'Onada R30 (NAT-04), una més: el manifest no lleva cap permís d'identitat.
-       Onada 261201 (kit S2 de Codex, T4): dues més, SCHEDULE_EXACT_ALARM i RECEIVE_BOOT_COMPLETED sense llevar. */
-    assert.equal(trencat.mal.length, 11);
-    assert.match(trencat.mal.at(-3), /^Android: android\/app\/src\/main\/AndroidManifest\.xml no lleva USE_BIOMETRIC, USE_FINGERPRINT, USE_CREDENTIALS i GET_ACCOUNTS amb tools:node="remove"/);
-    assert.match(trencat.mal.at(-2), /^Android: SCHEDULE_EXACT_ALARM ha de quedar llevat/);
-    assert.match(trencat.mal.at(-1), /^Android: RECEIVE_BOOT_COMPLETED ha de quedar llevat/);
+       Onada 261201 (kit S2 de Codex, T4): dues més, SCHEDULE_EXACT_ALARM i RECEIVE_BOOT_COMPLETED sense llevar;
+       i una de T4: cap meta-data de FCM ni d'Analytics a "false". Amb associacio-apps.json invàlid, cap línia d'App Links. */
+    assert.equal(trencat.mal.length, 12);
+    assert.match(trencat.mal.at(-4), /^Android: android\/app\/src\/main\/AndroidManifest\.xml no lleva USE_BIOMETRIC, USE_FINGERPRINT, USE_CREDENTIALS i GET_ACCOUNTS amb tools:node="remove"/);
+    assert.match(trencat.mal.at(-3), /^Android: SCHEDULE_EXACT_ALARM ha de quedar llevat/);
+    assert.match(trencat.mal.at(-2), /^Android: RECEIVE_BOOT_COMPLETED ha de quedar llevat/);
+    assert.match(trencat.mal.at(-1), /^Android: android\/app\/src\/main\/AndroidManifest\.xml no fixa firebase_messaging_auto_init_enabled="false" ni firebase_analytics_collection_enabled="false"/);
+    assert.ok(!trencat.linies.some((l) => l.includes('App Links')));
   } finally {
     fs.rmSync(carpeta, { recursive: true, force: true });
   }
@@ -776,11 +790,15 @@ test('botigues: Onada R26 · seguretatBotigues i liniesSeguretatBotigues certifi
    src="user", i deixava passar excepcions d'ATS, àncores @raw i una associacio-apps.json que el build
    web rebutjaria. Arbres sintètics fets amb els fitxers reals del repositori, cada un amb UNA relaxació. */
 test('botigues: Onada R26 · seguretatBotigues rebutja excepcions d’ATS, àncores que no són del sistema i una associacio-apps.json que el build web no acceptaria', () => {
+  /* Onada 261201 (PORTES-02) · El manifest real porta l'àlies .EnllacWeb adormit: la porta d'App Links exigix
+     android/app/associacio-apps.gradle aplicat des de build.gradle (els dos, reals). */
   const REALS = [
     ['ios', 'App', 'App', 'Info.plist'],
     ['ios', 'App', 'App', 'PrivacyInfo.xcprivacy'],
     ['android', 'app', 'src', 'main', 'AndroidManifest.xml'],
     ['android', 'app', 'src', 'main', 'res', 'xml', 'network_security_config.xml'],
+    ['android', 'app', 'build.gradle'],
+    ['android', 'app', 'associacio-apps.gradle'],
     ['scripts', 'botigues', 'associacio-apps.json']
   ];
   const carpetes = [];
@@ -812,6 +830,7 @@ test('botigues: Onada R26 · seguretatBotigues rebutja excepcions d’ATS, ànco
     assert.equal(net.android.networkConfigSegura, true);
     assert.equal(net.ios.associacioValida, true);
     assert.equal(net.android.associacioValida, true);
+    assert.deepEqual(p.problemesAppLinks(net.android.appLinks), { estat: 'apagats', problemes: [] });
     assert.deepEqual(p.liniesSeguretatBotigues(net, { plataformes: ['ios', 'android'], produccio: false }).mal, []);
 
     const ats = {
@@ -839,6 +858,9 @@ test('botigues: Onada R26 · seguretatBotigues rebutja excepcions d’ATS, ànco
 
     const associacio = {
       'ios.camins amb «..»': [json((cfg) => { cfg.ios.camins = ['/mur/../privat']; }), 'ios'],
+      // Carril 1 (r31) · Les tornades d'OAuth i de recuperació són del navegador: cap Universal Link les reclama.
+      'ios.camins d\'autenticació': [json((cfg) => { cfg.ios.camins = ['/mur/*', '/auth/*']; }), 'ios'],
+      'ios.camins amb un comodí que cobrix /registre': [json((cfg) => { cfg.ios.camins = ['/r*']; }), 'ios'],
       'ios.team_ids repetit': [json((cfg) => { cfg.ios.team_ids = ['9A8B7C6D5E', '9A8B7C6D5E']; }), 'ios'],
       'ios.origens en http': [json((cfg) => { cfg.ios.origens = ['http://socdepoble.org']; }), 'ios'],
       'android.origens en http': [json((cfg) => { cfg.android.origens = ['http://socdepoble.org']; }), 'android'],

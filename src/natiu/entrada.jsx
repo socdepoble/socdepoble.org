@@ -41,6 +41,7 @@ import { avisaEnllacDAccesInservible, ofereixAdrecaDeRecuperacio } from '../data
 import { ORIGEN_PUBLIC_PER_DEFECTE, origenPublic } from '../config/origenPublic.js';
 import { creaAvisosNatius } from './avisosNatius.js';
 import { connectaEnrereNatiu } from './enrereNatiu.js';
+import { connectaEnllacEntrant } from './enllacEntrant.js';
 import { publicaActualitzacioRecomanada } from '../config/actualitzacioRecomanada.js';
 import { estatDeVersio } from './versioMinima.js';
 import { iniciaActualitzacioAppNativa } from './actualitzacioAppNativa.js';
@@ -128,6 +129,11 @@ const init = () => {
        torna arrere. Abans del primer pintat; mai tomba l'arrencada. */
     try { connectaEnrereNatiu({ plataforma: plataformaDelDispositiu() }); }
     catch (e) { console.error('[natiu] Arrere natiu no connectat:', e); }
+    /* Carril 1 (r31, 261201) · Universal Links (iOS) i App Links (Android): l'enllaç de socdepoble.org que
+       obri l'App, validat, va al registre (config/enllacEntrant.js) i la closca hi navega amb el router.
+       Abans del primer pintat, perquè el retingut de l'arrencada en fred no es perda; mai tomba l'arrencada. */
+    try { connectaEnllacEntrant(); }
+    catch (e) { console.error('[natiu] Enllaços entrants no connectats:', e); }
     /* Un canvi de sessió caduca el lot que encara es llig, i el natiu (el
        tallador) en talla la còpia i les restes (pla 261028_1526, P1-31). */
     /* Onada R17 · AH-R17-11 / P0-88 (Sofía Bornay) · Un enllaç de recuperació
@@ -195,6 +201,22 @@ const init = () => {
        de l'App (encara pendent) el taparia. Abans, l'ordre depenia d'un encaix de temps. */
     let primerPintatFet;
     const primerPintat = new Promise((resol) => { primerPintatFet = resol; });
+    /* Onada IDEA-474 (r31, Gauntlet OTA-09) · Abans de la porta de versió i de l'avís de versió nova, la
+       build que diu el binari (LiveUpdate.getVersionCode), no la del paquet, que amb l'OTA pot ser més
+       nova (config/buildDelBinari.js). Per import(), com el push: @capacitor/core no entra al tros
+       d'entrada. Mai tomba l'arrencada: sense connector o amb error, la build nativa queda desconeguda.
+       Onada 261201 (build 33, OTA-A10) · I la versió del binari (getVersionName), en la mateixa lectura. */
+    const buildDelBinariFixada = import('./versioBinari.js').then((m) => m.fixaNatiu(), () => false).catch(() => false);
+    /* Onada 261201 (build 33) · L'OTA autoallotjada (natiu/actualitzacioOta.js), només a Android i iOS i ABANS
+       del primer pintat: el rellotge natiu de tornada enrere ja corre, i ready() arriba després del primer
+       pintat sa, també si la porta pinta «Cal actualitzar l'app». Mai espera l'arrencada del backend (la
+       xarxa). Un tros que no es carrega no tomba mai l'App ni escriu res a la consola. */
+    const plataformaOta = plataformaDelDispositiu();
+    const ota = plataformaOta === 'android' || plataformaOta === 'ios'
+      ? import('./actualitzacioOta.js')
+        .then((m) => m.iniciaOta({ plataforma: plataformaOta, primerPintat, arrel, binari: buildDelBinariFixada }), () => null)
+        .catch(() => null)
+      : Promise.resolve(null);
     pintaAmbDiccionari(() => {
       try {
         root.render(
@@ -210,12 +232,7 @@ const init = () => {
        l'App, en la llengua de l'App (la triada o la del dispositiu, TE-05).
        L'App no espera la resposta. Fail-open: una arrencada fallida, la
        capacitat absent o qualsevol error deixen l'App com està (versioMinima.js). */
-    /* Onada IDEA-474 (r31, Gauntlet OTA-09) · Abans de la porta de versió i de l'avís de versió nova, la
-       build que diu el binari (LiveUpdate.getVersionCode), no la del paquet, que amb l'OTA pot ser més
-       nova (config/buildDelBinari.js). Per import(), com el push: @capacitor/core no entra al tros
-       d'entrada. Mai tomba l'arrencada: sense connector o amb error, la build nativa queda desconeguda. */
-    const buildDelBinariFixada = import('./versioBinari.js').then((m) => m.fixaBuildNatiu(), () => false).catch(() => false);
-    arrencada
+    const portaDeVersio = arrencada
       .then(() => Promise.all([buildDelBinariFixada, primerPintat])
         .then(() => estatDeVersio({ plataforma: plataformaDelDispositiu(), config: capaDelPaquet() })), () => null)
       .then((estat) => {
@@ -225,12 +242,22 @@ const init = () => {
         } else if (estat?.estat === 'recomanada') {
           publicaActualitzacioRecomanada(estat);
         }
-      })
-      .catch((e) => console.error('[natiu] Porta de versió:', e));
+        return estat;
+      });
+    portaDeVersio.catch((e) => console.error('[natiu] Porta de versió:', e));
+    /* Onada 261201 (build 33) · La comprovació d'un paquet OTA nou, després de l'arrencada OTA (ready() ja
+       resolt) i només si la porta de versió no ha bloquejat l'App: un binari que ja no s'entén amb el servidor
+       s'actualitza per botiga, no per OTA. Silenciosa: la diagnosi és la de natiu/actualitzacioOta.js. */
+    Promise.all([ota, portaDeVersio.catch(() => null)])
+      .then(([actualitzacio, estat]) => actualitzacio?.arrencada.then(() => {
+        if (estat?.estat !== 'bloquejada') actualitzacio.comprova();
+      }))
+      .catch(() => {});
 
     /* Onada R32.3 (ordre del Mestre, 16-11-2026 22:09) · L'avís automàtic de versió nova: en
        arrencar i a cada tornada a primer pla, el manifest de socdepoble.org
-       (/.well-known/ard.json) contra el build i la versió d'este paquet. Publica a la mateixa
+       (/.well-known/ard.json) contra el build i la versió del binari instal·lat (OTA-A10: no les del paquet
+       JS, que amb l'OTA poden ser més noves). Publica a la mateixa
        barra d'actualització; fail-silent i inert fora d'Android i iOS o sense permís de la CSP
        (actualitzacioAppNativa.js). Mai tomba l'arrencada. */
     buildDelBinariFixada

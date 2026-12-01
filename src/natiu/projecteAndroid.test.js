@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { MAX_FITXERS_COMPARTITS } from '../config/compartirNatiu.js';
 import { CONNECTOR_COMPARTIR, ESDEVENIMENT_COMPARTIT } from './compartirNatiu.js';
+import { ARRELS_ENLLACOS, CONNECTOR_ENLLAC, ESDEVENIMENT_ENLLAC, MAX_CARACTERS_ENLLAC } from './enllacEntrant.js';
 
 const ARREL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MAIN = path.join(ARREL, 'android', 'app', 'src', 'main');
@@ -236,18 +237,118 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’Android (android/)', () => {
     expect(permisos.some((p) => p['android:name'] === 'android.permission.POST_NOTIFICATIONS' && p['tools:node'] === 'remove')).toBe(false);
   });
 
+  /* Carril 1 (r31, 261201) · AND-07 i AND-10 · El receptor de BOOT_COMPLETED de
+     @capacitor/local-notifications (l'App mai no programa res i ja lleva RECEIVE_BOOT_COMPLETED)
+     i l'activitat de X/Twitter del connector social (apagat) no arriben al manifest fusionat. Els
+     altres dos receptors d'avisos es queden: publiquen i descarten els avisos del moment. */
+  test('AndroidManifest: fora LocalNotificationRestoreReceiver i TwitterLoginActivity (tools:node="remove"), i res més dels connectors', () => {
+    const manifest = senseComentarisXml(llig(MAIN, 'AndroidManifest.xml'));
+    const llevats = [...manifest.matchAll(/<(receiver|activity|service|provider)\b[^>]*\btools:node="remove"[^>]*\/>/g)]
+      .map(([etiqueta, element]) => [element, atributs(etiqueta)['android:name']]);
+    expect(llevats.sort()).toEqual([
+      ['activity', 'ee.forgr.capacitor.social.login.TwitterLoginActivity'],
+      ['receiver', 'com.capacitorjs.plugins.localnotifications.LocalNotificationRestoreReceiver']
+    ]);
+    expect(manifest).not.toMatch(/TimedNotificationPublisher|NotificationDismissReceiver/);
+    // Els noms són els que declaren els connectors, si estan instal·lats.
+    const avisos = path.join(ARREL, 'node_modules', ...AVISOS_LOCALS.split('/'), 'android', 'src', 'main', 'AndroidManifest.xml');
+    if (fs.existsSync(avisos)) {
+      const del = fs.readFileSync(avisos, 'utf8');
+      expect(del).toContain('android:name="com.capacitorjs.plugins.localnotifications.LocalNotificationRestoreReceiver"');
+      expect(del).toMatch(/android\.intent\.action\.BOOT_COMPLETED/);
+    }
+    const social = path.join(ARREL, 'node_modules', '@capgo', 'capacitor-social-login', 'android', 'src', 'main', 'AndroidManifest.xml');
+    if (fs.existsSync(social)) expect(fs.readFileSync(social, 'utf8')).toContain('android:name="ee.forgr.capacitor.social.login.TwitterLoginActivity"');
+    // L'activitat només la llança el proveïdor de X, apagat a les dues bandes.
+    expect(JSON.parse(llig(ARREL, 'capacitor.config.json')).plugins.SocialLogin.providers.twitter).toBe(false);
+    expect(llig(ARREL, 'android', 'gradle.properties')).toMatch(/^socialLogin\.twitter\.include=false$/m);
+  });
+
+  /* Carril 1 (r31, 261201) · Els App Links: el connector propi «EnllacEntrant», el mateix
+     contracte que iOS (ControladorSdp.swift) i que l'adaptador de JS (enllacEntrant.js). */
+  test('EnllacEntrantPlugin.java: el nom, l’esdeveniment, els eixos i el sostre de l’adaptador de JS; només VIEW, cap intent repetit, i retingut fins a l’oient', () => {
+    const codi = senseComentarisJava(llig(JAVA, 'EnllacEntrantPlugin.java'));
+    expect(/@CapacitorPlugin\(name = "([^"]+)"\)/.exec(codi)?.[1]).toBe(CONNECTOR_ENLLAC);
+    expect(/static final String ESDEVENIMENT = "([^"]+)";/.exec(codi)?.[1]).toBe(ESDEVENIMENT_ENLLAC);
+    expect(/static final String ESQUEMA = "([^"]+)";/.exec(codi)?.[1]).toBe('https');
+    expect(/static final String HOST = "([^"]+)";/.exec(codi)?.[1]).toBe('socdepoble.org');
+    expect(/static final int MAX_CARACTERS = (\d+);/.exec(codi)?.[1]).toBe(String(MAX_CARACTERS_ENLLAC));
+    const arrels = /static final String\[\] ARRELS = \{([^}]*)\};/.exec(codi)?.[1] ?? '';
+    expect(arrels.split(',').map((a) => JSON.parse(a.trim()))).toEqual([...ARRELS_ENLLACOS]);
+
+    const nouIntent = cosDelMetode(codi, 'protected void handleOnNewIntent(Intent intent)');
+    const passos = [
+      'if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;',
+      'if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;',
+      'if (intent.getBooleanExtra(MARCA_CONSUMIT, false)) return;',
+      'intent.putExtra(MARCA_CONSUMIT, true);',
+      'url = enllacNet(intent.getData());',
+      'if (url == null) return;',
+      'getBridge().execute(() -> publica(url));'
+    ].map((pas) => nouIntent.indexOf(pas));
+    expect(passos.every((pas) => pas >= 0), nouIntent).toBe(true);
+    expect([...passos].sort((a, b) => a - b)).toEqual(passos);
+    // Els extres d'un intent hostil es lligen dins d'un try que no deixa escapar res.
+    const lectura = blocsTry(nouIntent).find((bloc) => bloc.cos.includes('getBooleanExtra(MARCA_CONSUMIT'));
+    expect(lectura?.cos).toContain('enllacNet(intent.getData())');
+    expect(lectura?.clausules.map((c) => c.excepcions)).toEqual(['RuntimeException e']);
+    expect(lectura?.clausules[0].cos).toMatch(/\breturn;/);
+
+    // Sense oients, només el darrer enllaç es reté; addListener el lliura. Cap retenció del SDK.
+    const publica = cosDelMetode(codi, 'private void publica(String url)');
+    expect(publica.replace(/\s+/g, ' ').trim()).toBe('if (hasListeners(ESDEVENIMENT)) emet(url); else pendent = url;');
+    const escolta = cosDelMetode(codi, 'public void addListener(PluginCall call)');
+    expect(escolta.indexOf('super.addListener(call);')).toBeGreaterThanOrEqual(0);
+    expect(escolta.indexOf('super.addListener(call);')).toBeLessThan(escolta.indexOf('emet(url);'));
+    expect(escolta).toContain('ESDEVENIMENT.equals(call.getString("eventName")) && pendent != null');
+    expect(escolta).toContain('pendent = null;');
+    expect(codi.match(/\bnotifyListeners\(/g)).toHaveLength(1);
+    expect(cosDelMetode(codi, 'private void emet(String url)')).toContain('notifyListeners(ESDEVENIMENT, dades, false);');
+    expect(codi).toMatch(/dades\.put\("url", url\);/);
+    expect(codi).not.toMatch(/retainUntilConsumed|notifyListeners\([^)]*,\s*true\)/);
+  });
+
+  test('EnllacEntrantPlugin.java: enllacNet valida esquema, host exacte, port i usuari abans del camí, i construïx la URL amb el HOST propi i sense fragment', () => {
+    const codi = senseComentarisJava(llig(JAVA, 'EnllacEntrantPlugin.java'));
+    const net = cosDelMetode(codi, 'static String enllacNet(Uri uri)');
+    const comprovacions = [
+      'if (uri == null || !ESQUEMA.equalsIgnoreCase(uri.getScheme())) return null;',
+      'if (host == null || !HOST.equals(host.toLowerCase(Locale.ROOT))) return null;',
+      'if (uri.getPort() != -1 || uri.getEncodedUserInfo() != null) return null;',
+      'if (cami == null || camiCodificat == null || !esDUnEix(cami)) return null;',
+      'if (cami.contains("..") || cami.contains("//") || cami.contains("\\\\") || teControls(cami)) return null;',
+      'if (CODIFICATS.matcher(camiCodificat).find()) return null;',
+      'String net = "https://" + HOST + camiCodificat + (consulta == null ? "" : "?" + consulta);',
+      'if (net.length() > MAX_CARACTERS || teControlsOEspais(net)) return null;',
+      'return net;'
+    ].map((pas) => net.indexOf(pas));
+    expect(comprovacions.every((pas) => pas >= 0), net).toBe(true);
+    expect([...comprovacions].sort((a, b) => a - b)).toEqual(comprovacions);
+    expect(net).toContain('String cami = uri.getPath();');
+    expect(net).toContain('String camiCodificat = uri.getEncodedPath();');
+    expect(net).toContain('String consulta = uri.getEncodedQuery();');
+    // Mai el fragment ni la URL tal com ve: el web rep l'enllaç reconstruït.
+    expect(codi).not.toMatch(/getFragment|getEncodedFragment|uri\.toString\(\)|getDataString/);
+    expect(/Pattern\.compile\("([^"]+)"\)/.exec(codi)?.[1]).toBe('%2[eEfF]|%5[cC]');
+    const eix = cosDelMetode(codi, 'private static boolean esDUnEix(String cami)');
+    expect(eix).toContain('if (cami.equals(arrel) || cami.startsWith(arrel + "/")) return true;');
+    expect(cosDelMetode(codi, 'private static boolean teControls(String text)')).toContain('if (c < 0x20 || c == 0x7f) return true;');
+    expect(cosDelMetode(codi, 'private static boolean teControlsOEspais(String text)')).toContain('if (c <= 0x20 || c == 0x7f) return true;');
+  });
+
   /* P0-24 · Arrere; R31 · el tercer connector espera les Tasks reals de Firebase.
-     v1.2.7 · P0-123 · El quart diu d'on ve l'App (Google Play o instal·lació directa). */
-  test('MainActivity: registra CompartirNatiuPlugin, EnrereNatiuPlugin, CiclePushNatiuPlugin i OrigenInstallacioPlugin abans de super.onCreate', () => {
+     v1.2.7 · P0-123 · El quart diu d'on ve l'App (Google Play o instal·lació directa).
+     Carril 1 (r31) · El cinqué rep els App Links de socdepoble.org (EnllacEntrantPlugin). */
+  test('MainActivity: registra CompartirNatiuPlugin, EnrereNatiuPlugin, CiclePushNatiuPlugin, OrigenInstallacioPlugin i EnllacEntrantPlugin abans de super.onCreate', () => {
     const codi = senseComentarisJava(llig(JAVA, 'MainActivity.java'));
     const onCreate = cosDelMetode(codi, 'protected void onCreate(Bundle savedInstanceState)');
     const pont = onCreate.indexOf('super.onCreate(savedInstanceState);');
-    for (const connector of ['CompartirNatiuPlugin', 'EnrereNatiuPlugin', 'CiclePushNatiuPlugin', 'OrigenInstallacioPlugin']) {
+    for (const connector of ['CompartirNatiuPlugin', 'EnrereNatiuPlugin', 'CiclePushNatiuPlugin', 'OrigenInstallacioPlugin', 'EnllacEntrantPlugin']) {
       const registre = onCreate.indexOf(`registerPlugin(${connector}.class);`);
       expect(registre, connector).toBeGreaterThanOrEqual(0);
       expect(pont, connector).toBeGreaterThan(registre);
     }
-    expect(codi.match(/registerPlugin\(/g)).toHaveLength(4);
+    expect(codi.match(/registerPlugin\(/g)).toHaveLength(5);
   });
 
   /* v1.2.7 · P0-123 · OrigenInstallacioPlugin: només llig l'instal·lador de la mateixa App (cap permís
@@ -306,6 +407,7 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’Android (android/)', () => {
     const bloc = cosDelMetode(onCreate.slice(restaurada), condicio);
     expect(bloc.split(';').map((ordre) => ordre.trim()).filter(Boolean).sort()).toEqual([
       'getIntent().putExtra(CompartirNatiuPlugin.MARCA_CONSUMIT, true)',
+      'getIntent().putExtra(EnllacEntrantPlugin.MARCA_CONSUMIT, true)',
       'getIntent().removeExtra(EXTRA_AVIS_LOCAL)',
       'getIntent().removeExtra(EXTRA_AVIS_PUSH)'
     ]);
@@ -320,6 +422,16 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’Android (android/)', () => {
     const marca = nouIntent.indexOf('if (intent.getBooleanExtra(MARCA_CONSUMIT, false)) return;');
     expect(marca).toBeGreaterThanOrEqual(0);
     expect(marca).toBeLessThan(nouIntent.indexOf('recullUris(intent)'));
+    // Carril 1 (r31) · I el dels App Links, abans de llegir l'enllaç; les dues marques són diferents.
+    const enllac = senseComentarisJava(llig(JAVA, 'EnllacEntrantPlugin.java'));
+    const marcaEnllac = /static final String MARCA_CONSUMIT = "([^"]+)";/.exec(enllac)?.[1];
+    expect(marcaEnllac).toBe('org.socdepoble.app.ENLLAC_CONSUMIT');
+    expect(marcaEnllac).not.toBe(/static final String MARCA_CONSUMIT = "([^"]+)";/.exec(connector)?.[1]);
+    const nouEnllac = cosDelMetode(enllac, 'protected void handleOnNewIntent(Intent intent)');
+    const marcaVista = nouEnllac.indexOf('if (intent.getBooleanExtra(MARCA_CONSUMIT, false)) return;');
+    expect(marcaVista).toBeGreaterThanOrEqual(0);
+    expect(marcaVista).toBeLessThan(nouEnllac.indexOf('intent.putExtra(MARCA_CONSUMIT, true);'));
+    expect(nouEnllac.indexOf('intent.putExtra(MARCA_CONSUMIT, true);')).toBeLessThan(nouEnllac.indexOf('enllacNet(intent.getData())'));
 
     // L'extra és el que llig el paquet d'avisos (NOTIFICATION_INTENT_KEY), si està instal·lat.
     const fontsAvisos = path.join(ARREL, 'node_modules', ...AVISOS_LOCALS.split('/'), 'android', 'src');

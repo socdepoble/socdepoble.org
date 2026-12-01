@@ -25,13 +25,20 @@
  * webcredentials) NOMÉS amb un Team ID real a ios.team_ids i NOMÉS per a un dels
  * ios.origens; sense Team ID no s'emet res.
  *
- * L'App no declara hui cap intent-filter amb android:autoVerify (AndroidManifest.xml)
- * ni cap domini associat d'iOS (App.entitlements no porta
- * com.apple.developer.associated-domains), i cap codi no escolta appUrlOpen:
- * publicar els fitxers no canvia res fins que el manifest i els drets ho declaren
- * i l'App sàpia obrir l'enllaç rebut. Els ios.camins són una política del Mestre,
- * no un fet: abans d'activar els Universal Links cal revisar-los (p. ex. /auth/*
- * inclou els retorns web /auth/callback.html i /auth/calendari-google.html).
+ * Carril 1 (r31, 261201) · Les dues apps ja saben obrir l'enllaç rebut (el connector
+ * propi EnllacEntrant: ControladorSdp.swift i EnllacEntrantPlugin.java, i
+ * src/natiu/enllacEntrant.js, que el torna a validar i navega amb el router de
+ * l'SPA), però cap de les dues no reclama encara el domini. iOS queda preparat per a
+ * applinks:socdepoble.org i adormit: App.entitlements NO porta
+ * com.apple.developer.associated-domains fins a la conformitat del Mestre (arbitratge
+ * q_a8c478ed; l'afig el pegat claude/natiu/activa_associated_domains.patch). Android porta
+ * l'àlies .EnllacWeb, apagat fins que hi ha una empremta de Play (android/app/associacio-apps.gradle).
+ * Publicar l'AASA amb el Team ID no encén res mentre l'entitlement no hi siga.
+ * Els ios.camins són una política del Mestre: /mur, /notes, /pobles i /mercat (també
+ * sols, sense «/*»). Mai cap camí d'autenticació: les tornades d'OAuth
+ * (/auth/callback.html, /auth/calendari-google.html) i la de recuperació
+ * (/registre) es queden sempre al navegador, i validaCamiIos les rebutja, també
+ * darrere d'un comodí.
  *
  * Forma del fitxer (developer.android.com, «Verify Android App Links»):
  *   [{ "relation": ["delegate_permission/common.handle_all_urls"],
@@ -59,6 +66,12 @@ export const MAXIM_CAMINS_IOS = 32;
 const EMPREMTA = /^[0-9A-F]{2}(?::[0-9A-F]{2}){31}$/;
 /* Apple Team ID: exactament 10 caràcters alfanumèrics en majúscula (Apple Developer › Membership). */
 const TEAM_ID_APPLE = /^[A-Z0-9]{10}$/;
+/* Carril 1 (r31) · Les tornades d'OAuth (/auth/callback.html, /auth/calendari-google.html) i la de
+   recuperació (/registre) es queden sempre al navegador: un iPhone amb l'App no les ha de reclamar.
+   El prefix literal, i les tornades reals contra el patró de l'AASA (on «*» i «?» són comodins). */
+const CAMI_D_AUTENTICACIO_IOS = /^\/(?:auth|registre)(?:[/*?]|$)/i;
+export const TORNADES_DEL_NAVEGADOR = Object.freeze(['/auth', '/auth/callback.html', '/auth/calendari-google.html', '/registre', '/registre/']);
+const patroDelCamiIos = (cami) => new RegExp(`^${cami.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i');
 const CLAUS_ARREL = Object.freeze(['$comentari', 'esquema', 'android', 'ios']);
 const CLAUS_ANDROID = Object.freeze(['package_name', 'origens', 'sha256_cert_fingerprints']);
 const CLAUS_IOS = Object.freeze(['bundle_id', 'origens', 'team_ids', 'camins']);
@@ -109,7 +122,10 @@ export function validaTeamId(valor) {
   return valor;
 }
 
-/** Ruta d'Universal Links vàlida (comença per «/», sense espais, control ni «..»). */
+/**
+ * Ruta d'Universal Links vàlida (comença per «/», sense espais, control ni «..») i que no reclama
+ * cap tornada del navegador (/auth, /registre), ni literal ni amb comodins («/*», «/a*», «/?uth/*»).
+ */
 export function validaCamiIos(valor) {
   if (typeof valor !== 'string' || !valor.startsWith('/') || valor.length > 120 || /\s|\.\.|\/\//.test(valor)) {
     throw new TypeError(`Camí d'Universal Links no vàlid: ${String(valor).slice(0, 120)}`);
@@ -117,6 +133,10 @@ export function validaCamiIos(valor) {
   for (let i = 0; i < valor.length; i += 1) {
     const codi = valor.charCodeAt(i);
     if (codi <= 0x1f || codi === 0x7f) throw new TypeError('Camí d\'Universal Links amb caràcters de control.');
+  }
+  const patro = patroDelCamiIos(valor);
+  if (CAMI_D_AUTENTICACIO_IOS.test(valor) || TORNADES_DEL_NAVEGADOR.some((tornada) => patro.test(tornada))) {
+    throw new TypeError(`Camí d'Universal Links d'autenticació rebutjat: ${valor.slice(0, 120)}`);
   }
   return valor;
 }

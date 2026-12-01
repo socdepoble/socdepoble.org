@@ -342,3 +342,46 @@ test('L9: un JWT service_role o un sb_secret_ a dist-natiu fan caure la porta; l
   assert.match(cau, /dist-natiu\/assets\/s\.js\n\s+↳ clau Supabase secreta \(sb_secret_\)/);
   for (const valor of [privat, secretDeProva]) assert.ok(!cau.includes(valor));
 });
+
+/* Onada 261201_1533 (build 33 OTA, Gauntlet OTA-A18) · Abans, el PEM només casava «PRIVATE KEY», «EC PRIVATE KEY» i
+   «ENCRYPTED PRIVATE KEY»: una RSA d'«openssl genrsa» (PKCS#1), la seua forma xifrada amb Proc-Type/DEK-Info o una
+   OPENSSH dins de dist-natiu passaven per davant de l'escàner abans de signar el zip OTA. Ara compta qualsevol
+   «… PRIVATE KEY» amb el seu cos, com el patró general de literals-secrets-node0. Claus d'un sol ús, mai escrites. */
+test('clau privada PEM: RSA (PKCS#1, també xifrada), OPENSSH, DSA i PGP hi compten, en clar i en un JSON escapat, sense filtrar-la', () => {
+  const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
+  const frase = ['una', 'frase', 'de', 'prova', 'sense', 'valor'].join(' ');
+  const pkcs1 = rsa.export({ type: 'pkcs1', format: 'pem' });
+  const pkcs1Xifrada = rsa.export({ type: 'pkcs1', format: 'pem', cipher: 'aes-256-cbc', passphrase: frase });
+  const cosOpenssh = Buffer.concat([Buffer.from('openssh-key-v1\0'), Buffer.alloc(240, 7)]).toString('base64').match(/.{1,70}/g).join('\n');
+  const openssh = `-----BEGIN OPENSSH PRIVATE KEY-----\n${cosOpenssh}\n-----END OPENSSH PRIVATE KEY-----\n`;
+  const dsa = `-----BEGIN DSA PRIVATE KEY-----\n${'MIIBuwIBAAKBgQD'.padEnd(64, 'A')}\n-----END DSA PRIVATE KEY-----\n`;
+  const pgp = `-----BEGIN PGP PRIVATE KEY BLOCK-----\nVersion: prova\nComment: sense valor\n\n${'lQOYBF'.padEnd(64, 'B')}\n-----END PGP PRIVATE KEY BLOCK-----\n`;
+  assert.match(pkcs1, /^-----BEGIN RSA PRIVATE KEY-----\n/);
+  assert.match(pkcs1Xifrada, /^-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: /);
+  for (const pem of [pkcs1, pkcs1Xifrada, openssh, dsa, pgp]) {
+    for (const text of [pem, `const k=${JSON.stringify(pem)};`, pem.replace(/\n/g, '\r\n')]) {
+      for (const [nom, troba] of [['findDistSecrets', findDistSecrets], ['findPrivateKeySecrets', findPrivateKeySecrets], ['findDistSecretsWeb', distSecrets.findDistSecretsWeb]]) {
+        const r = troba(text);
+        assert.deepEqual(r.map(({ label }) => label), ['clau privada (PEM)'], `${nom}: ${text.slice(0, 40)}`);
+        assert.ok(!JSON.stringify(r).includes(pem.split(/\r?\n/)[1].slice(0, 40)), 'cap tros del cos al diagnòstic');
+      }
+    }
+  }
+  /* Una capçalera sense cos, un PEM públic o la plantilla d'una biblioteca no són cap clau. */
+  for (const text of [
+    'const C="-----BEGIN RSA PRIVATE KEY-----",P="-----END RSA PRIVATE KEY-----";',
+    '"-----BEGIN OPENSSH PRIVATE KEY-----\\n"+cos+"\\n-----END OPENSSH PRIVATE KEY-----"',
+    rsa.export({ type: 'pkcs1', format: 'pem' }).replace(/PRIVATE KEY/g, 'PUBLIC KEY').split('\n').slice(0, 1).join('\n'),
+    generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({ type: 'pkcs1', format: 'pem' })
+  ]) assert.deepEqual(findPrivateKeySecrets(text), [], text.slice(0, 40));
+  const trampa = [`-----BEGIN ${'A '.repeat(3)}PRIVATE KEY-----${' \n'.repeat(4)}H: ${' '.repeat(159)}\n`.repeat(4000), '-----BEGIN RSA PRIVATE KEY-----\n'.repeat(20000)].join('');
+  const inici = performance.now();
+  assert.deepEqual(findPrivateKeySecrets(trampa), []);
+  assert.ok(performance.now() - inici < 2000, 'massa lent');
+  /* Gauntlet c1 (C1-PUB-03) · El cas niuat que feia polinòmic el patró anterior: capçaleres «x:» seguides d'espais, on
+     el valor i el terminador es podien solapar (733 B tardaven 31 s). Amb el terminador inequívoc, mil·lisegons. */
+  const niuada = [`-----BEGIN RSA PRIVATE KEY-----\n${('x:' + ' '.repeat(8)).repeat(70)}`, `-----BEGIN RSA PRIVATE KEY-----\n${'x: '.repeat(60)}`.repeat(1000)].join('\n');
+  const iniciNiuada = performance.now();
+  assert.deepEqual(findPrivateKeySecrets(niuada), []);
+  assert.ok(performance.now() - iniciNiuada < 500, 'el cas niuat de capçaleres és massa lent (ReDoS)');
+});

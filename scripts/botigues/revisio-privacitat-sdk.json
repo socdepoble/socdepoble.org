@@ -1,6 +1,6 @@
 {
   "schema": "sdp.botigues.privacitat-sdk.v1",
-  "descripcio": "A02 / D1 (v1.2.26) · Parelles Tipus|Finalitat que declara el manifest de privacitat de cada SDK enllaçat a l'App d'iOS, observades en un arxiu real. La revisió humana de l'etiqueta App Privacy d'App Store Connect no va ací: el Mestre l'apunta a revisio-etiqueta-asc.json de SDP_BUILDS_DIR (fora de Git), amb la data AAAA-MM-DD, la versió, qui l'ha feta i les parelles revisades. Ho comproven scripts/botigues/preflight.mjs (abans de compilar) i scripts/botigues/puja-ios.mjs (sobre l'App de l'IPA, abans de pujar).",
+  "descripcio": "A02 / D1 (v1.2.26) · Parelles Tipus|Finalitat que declara el manifest de privacitat de cada SDK enllaçat a l'App d'iOS, observades en un arxiu real. La revisió humana de l'etiqueta App Privacy d'App Store Connect no va ací: el Mestre l'apunta a revisio-etiqueta-asc.json de SDP_BUILDS_DIR (fora de Git), amb la data AAAA-MM-DD, la versió, qui l'ha feta i les parelles revisades. Ho comproven scripts/botigues/preflight.mjs (abans de compilar) i scripts/botigues/puja-ios.mjs (sobre l'App de l'IPA, abans de pujar). Una entrada sense parelles porta «observat» (el manifest no en declara cap) o «pendent» (encara no s'ha pogut llegir: cap categoria inventada).",
   "sdks": {
     "GoogleSignIn": {
       "paquet": "GoogleSignIn-iOS (dependència de @capgo/capacitor-social-login, producte GoogleSignIn)",
@@ -17,6 +17,16 @@
         "UserID|Analytics",
         "UserID|AppFunctionality"
       ]
+    },
+    "Alamofire": {
+      "paquet": "Alamofire (dependència SPM de @capawesome/capacitor-live-update 8.10.0, .upToNextMajor(from: \"5.10.2\"), producte Alamofire)",
+      "observat": "Compilació iOS per a simulador de l'arbre integrat b66985a6 (onada 261201, Carril 1, sandbox verifica_natiu_n1, xcodebuild sense signar, 2026-12-01), Alamofire_Alamofire.bundle/PrivacyInfo.xcprivacy, plutil -convert json: NSPrivacyCollectedDataTypes buit i NSPrivacyTracking false; NSPrivacyAccessedAPITypes buit. Versió fixada a Package.resolved: 5.12.2 (bda9ed57).",
+      "parells": []
+    },
+    "ZIPFoundation": {
+      "paquet": "ZIPFoundation (dependència SPM de @capawesome/capacitor-live-update 8.10.0, .upToNextMinor(from: \"0.9.0\"), producte ZIPFoundation)",
+      "observat": "Compilació iOS per a simulador de l'arbre integrat b66985a6 (onada 261201, Carril 1, sandbox verifica_natiu_n1, xcodebuild sense signar, 2026-12-01), ZIPFoundation_ZIPFoundation.bundle/PrivacyInfo.xcprivacy, plutil -convert json: NSPrivacyCollectedDataTypes buit i NSPrivacyTracking false; declara NSPrivacyAccessedAPICategoryFileTimestamp amb el motiu 0A2A.1 al seu propi manifest (cobrix IOS-06/ITMS-91053 sense tocar el PrivacyInfo de l’App). Versió fixada a Package.resolved: 0.9.21 (e7048f05).",
+      "parells": []
     }
   }
 }
