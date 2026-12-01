@@ -1,0 +1,45 @@
+{
+  "schema": "sdp.ota-zip-layout-contract.v1",
+  "format_profile": "sdp.zip.web.v1",
+  "status": "PROPOSED_STRICT_PUBLISHER_PROFILE_REQUIRES_EXPLICIT_ADAPTATION",
+  "base_commit": "55bd1996d075f76b833367f708af828f6a453ffc",
+  "api": "verifyNativeZipLayout({archiveBytes,manifest,limits}) -> frozen sdp.ota-zip-layout-receipt.v1 or Error.code ota_zip_*",
+  "producer_api": "buildNativeZipReference({files:[{path,bytes,method?:0|8}],manifest,limits}) -> Buffer; identity injected, paths never rewritten",
+  "runtime": "Node >=24, builtins only; synchronous pure APIs with no filesystem, extraction, network, signing or publishing operations",
+  "dependencies": {
+    "existing_repository_module": "tooling/gates/lib/radiografia-snapshot.mjs#parseStrictJson",
+    "dependency_behavior": "parseStrictJson is pure. Its module also exports filesystem helpers which are never called by these APIs; imports have no I/O side effects.",
+    "new_npm_dependencies": 0
+  },
+  "local_limits": {
+    "required_exact_fields": ["maxArchiveBytes", "maxUncompressedBytes", "maxFileBytes", "maxEntries", "maxCompressionRatio"],
+    "policy": "Trusted local positive safe integers, no defaults and no learned manifest/archive overrides. maxArchiveBytes/maxFileBytes <=2147483647; maxEntries <=65534. Publisher must choose memory/time ceilings suitable for its host.",
+    "example": {"maxArchiveBytes": 33554432, "maxUncompressedBytes": 134217728, "maxFileBytes": 16777216, "maxEntries": 4096, "maxCompressionRatio": 200},
+    "ratio": "Each declared uncompressed length <= maxCompressionRatio * max(1, compressed length). Per-file and aggregate declared ceilings are checked before decompression; actual length and CRC must then match exactly.",
+    "deflate": "inflateRawSync uses maxOutputLength=max(1, declared uncompressed length) before decompression. engine.bytesWritten must consume the entire compressed payload, rejecting appended/concatenated streams. Archive is copied before metadata or parsing."
+  },
+  "wire_layout": {
+    "supported": "Single-disk classic ZIP with methods stored(0) or raw deflate(8); general flags0 or2048; extraction/producer version20; producer host DOS0 or UNIX3.",
+    "entry_types": "Regular files only: UNIX external mode exactly0100644, or DOS host with UNIX mode0; DOS low attributes0 or32. No directory records, symlinks, executable/other nonregular modes.",
+    "prohibited": "ZIP64/sentinel values, splits, encryption, data descriptors, central/local extra fields, comments, unknown flags/methods, internal attributes, prefixes, trailing bytes, gaps, overlaps, hidden local records or reordered directory references.",
+    "contiguity": "Local records are contiguous from byte0 in the same order as the central directory. All duplicated local/central fields and filename bytes agree. Central directory exactly occupies its EOCD-declared range and EOCD is final22bytes.",
+    "paths": "ASCII printable NFC POSIX subset, max1024bytes, max32segments, max255bytes/segment; no absolute, empty, dot, dot-dot, backslash, controls/NUL, < > : quote | ? * %, Windows device names or trailing dot/space. Full-file and implicit-directory case collisions and file/directory prefix conflicts rejected. Unicode paths deliberately unsupported, not normalized/renamed.",
+    "required_files": "Exact case-sensitive nonempty root index.html and exact root sdp-ota-identity.json. Nested index.html files allowed when root exists.",
+    "identity": "UTF8 fatal, no BOM, strict JSON (duplicate/escaped-duplicate/prototype keys rejected), max4096bytes, exact5keys schema/app_id/bundle_id/build_seq/not_after. Values match snapshotted manifest projection. Schema sdp.ota-bundle-identity.v1; app_id org.socdepoble.app; positive safe build_seq; canonical ISO UTC milliseconds not_after. This module does not check expiry."
+  },
+  "reference_producer": {
+    "behavior": "Pure in-memory producer, no directory walk or output writing. Requires explicit flat files array, refuses caller-supplied identity filename even case aliases, copies bytes, injects canonical identity JSON, sorts ASCII paths, fixed DOS timestamp1980-01-01T00:00:00, UNIX0100644, no extras/comments/descriptors; self-validates output.",
+    "determinism": "Default stored files produce byte-identical output across file input order. Explicit deflate(level9) output is reproducible only under the pinned Node/zlib runtime; do not infer cross-zlib reproducibility.",
+    "usage": "import {buildNativeZipReference} from './tooling/ota/build-native-zip-reference.mjs';\nimport {verifyNativeZipLayout} from './tooling/ota/verify-native-zip-layout.mjs';\nconst limits={maxArchiveBytes:33554432,maxUncompressedBytes:134217728,maxFileBytes:16777216,maxEntries:4096,maxCompressionRatio:200};\nconst files=[{path:'index.html',bytes:Buffer.from('<!doctype html><p>fixture</p>')},{path:'assets/main.js',bytes:Buffer.from('console.log(1)')}];\nconst archive=buildNativeZipReference({files,manifest:draftV2,limits});\nconst layout=verifyNativeZipLayout({archiveBytes:archive,manifest:draftV2,limits});\n// Pass these exact immutable archive bytes through the separate native-RSA binding guard and full main-manifest verification before any authorized publication.",
+    "adaptation": "This is not a drop-in verifier for arbitrary zip -r output. A publisher must explicitly gather its reviewed asset bytes and reject or deliberately adapt incompatible names without silently changing imports, links or URLs. A failing archive must be rebuilt from source; this API never repairs, extracts or rewrites an existing ZIP."
+  },
+  "receipt_limits": [
+    "No principal Ed25519/P256 manifest verification, native RSA verification, freshness/expiry, anti-downgrade or authorization is implied. Receipt flags expressly false.",
+    "Does not certify native extractor behavior, installed native public key, download byte ceiling, scheduled boot, rollback, persistence or same-id race/reuse semantics.",
+    "Bounds describe offline parser resource admission. They do not prove that the native downloader/extractor uses equivalent limits.",
+    "The receipt binds a copied snapshot. Caller must keep exact archive bytes and captured metadata immutable through native signing, principal signing and publication; filesystem/publisher orchestration is outside this module.",
+    "No claim that all real site assets fit this restricted ASCII profile or these example ceilings. Production adaptation and native-device tests remain gates."
+  ],
+  "primary_format_reference": "https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT (APPNOTE6.3.10, sections4.3/4.4/4.5; implementation deliberately supports a restricted subset)",
+  "no_remote_actions": true
+}

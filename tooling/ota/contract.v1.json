@@ -1,0 +1,130 @@
+{
+  "schema": "sdp.ota-contract.v1",
+  "manifest_schema": "sdp.ota-manifest.v1",
+  "status": "candidate-pure-engine-not-native-integration",
+  "base_commit": "55bd1996d075f76b833367f708af828f6a453ffc",
+  "entrypoint": "tooling/ota/ota-manifest.mjs",
+  "production_imports": [],
+  "npm_dependencies_added": [],
+  "wp_initial_core_delta_bytes": 0,
+  "canonicalization": {
+    "wire": "UTF-8 exact compact JSON, flat scalar object, lexical ASCII key order, no whitespace/newline; duplicate fields rejected by parse-and-canonical equality",
+    "signed_bytes": "UTF8(sdp.ota-manifest.v1 + LF + canonicalJson(all fields except signature))",
+    "not_jcs_claim": "Restricted v1 scalar profile; do not claim full RFC8785 implementation",
+    "signature": "Unpadded canonical base64url. ed25519: RFC8032 Ed25519 (not ph/ctx), 64-byte signature, 32-byte raw public key. ecdsa-p256-sha256: ECDSA curve P-256 + SHA-256, IEEE P1363 r||s signature exactly64 bytes (32 per component); trusted raw SEC1 uncompressed public point exactly65 bytes (04||X||Y). DER signatures, compressed points and SPKI in public_key are rejected; offline provisioner may convert SPKI to raw65 before embedding trusted keyring.",
+    "schema_binding": "schema/app_id/resource_type/alg/key_id/native bounds/channel/rollback_to included in signature",
+    "field_aliases": "bundle_sha256 is canonical; sha256 alias rejected; min/max native build and version both required"
+  },
+  "crypto_agility": {
+    "registry": "Locally installed profiles ed25519 and ecdsa-p256-sha256. Each fixes key encoding, signature encoding, curve/hash and semantics for manifest schema v1; unknown algorithms fail closed. Local executable registry can add future IDs; remote manifests cannot register verifiers or keys. No multisignature array or new field is added.",
+    "rotation": "Ship both trusted key IDs before switching signer; key IDs never reused; scope keys by channels and time; revokedKeyIds overrides active status. Never remove compatibility with old clients by silently changing an alg ID.",
+    "revocation": "Keyring is a protected local/native trust root, not unsigned network data. Keyring updates require native release or separately authenticated root-signed monotonic trust update. That trust-update protocol is not implemented here. Reverify with current trust at download admission and again before boot; boot requires fresh authorization at the same nowMs. Offline clients cannot learn new revocations without an authenticated update.",
+    "keys": "Ed test private seeds are public RFC8032 vectors; P256 test private scalars1 and2 are trivially known. None is a release key. Release signing keys must be separately generated offline and kept outside app/packages."
+  },
+  "policy": {
+    "nativeBuild": "integer supplied by signed native binary, never manifest",
+    "nativeVersion": "strict numeric major.minor.patch without prerelease/build metadata; unsupported format fails closed",
+    "highestBuildSeq": "durable per installation/app global high-water across channels; advances before pending boot and never decreases on rollback",
+    "origin": "explicit local HTTPS origin allowlist; transport must enforce no redirects outside allowlist and download byte ceiling",
+    "release_time": "injected UTC nowMs for signature key validity/release freshness; future releases rejected; optional maxReleaseAgeMs detects stale feed",
+    "rollback_to": "only current healthy retained bundle ID or builtin; does not grant remote arbitrary downgrade authorization"
+  },
+  "states": {
+    "flow": [
+      "idle",
+      "downloading",
+      "staged",
+      "pending_confirm",
+      "active"
+    ],
+    "boot_window_ms": 10000,
+    "confirmation": "confirmBoot requires candidate bundleId + buildSeq, strictly before deadline. Equality is timeout.",
+    "rollback": "timeout or bootFailed returns to signed permitted previous/builtin; high-water retained. Restart while pending always rolls back without extending deadline.",
+    "restoration": "restoreState accepts only protected adapter durable state, validates exact fields and phase invariants, cancels incomplete download/stage and rolls back pending boot. Corrupted state must force bundled native fallback and preserve independently protected high-water.",
+    "immutability": "states/manifests deeply frozen; attestation/receipt identity cannot be forged by JSON copies; raw archive bytes copied before async digest, including Node Buffer input."
+  },
+  "required_native_adapter": [
+    "Before native bundle pointer switch, atomically persist pending boot intent and high-water in native protected durable storage. Do not rely on JS localStorage, cache or an unsigned manifest.",
+    "Arm a NATIVE monotonic 10-second watchdog before switching; it must work if JavaScript never starts, blocks or crashes. JS transition tick alone is not automatic rollback.",
+    "Keep trusted built-in dist-natiu and previous healthy package atomically available. Persist rollback pointer before relaunch; on pending state after restart choose recorded safe fallback.",
+    "Use wall-clock UTC only for released_at/key validity; drive boot elapsed lease from native monotonic time through a mapped local lease clock. Clock regression, storage corruption or crypto absence => bundled fallback. Never extend the lease.",
+    "Freshly verify manifest with current protected keyring before boot; ensure bundle digest attestation corresponds to bytes atomically committed. verifyBundle receipt is not a filesystem capability.",
+    "Download bounded bytes with abort and local origin enforcement. Extract only web HTML/JS/CSS/assets into a fresh private directory; reject absolute/parent/symlink/duplicate/case-colliding paths, zip bombs and executable/native libraries. Verify extracted inventory under signed archive identity.",
+    "Only call confirmBoot after critical native bridge, storage and minimum UI health are ready, from the actual pending bundle ID and seq.",
+    "Load module only by opt-in deferred import after native-platform guard. Never import from web/WP core. Pure kit has no src imports or production registration.",
+    "Actual connector selection, package install, build/signing, policy/legal review and physical Android/iOS rollback tests remain integration gates; no OTA deployment or store approval is claimed.",
+    "Freeze selected crypto profile/endpoint before fetching. On Ed25519-unavailable baseline choose P256 using local capability probe, not a received manifest alg. Missing both native WebCrypto profiles leaves app at healthy/bundled version. Native adapter must exercise browser/device matrix before declaring baseline certified."
+  ],
+  "publishing_integration": {
+    "proposed_point": "publica-tot.mjs after native web build and its guard checks, before any upload: produce deterministic archive + size/SHA256, sign canonical manifest with offline release signer, verify with shipped trust profile and CAS publish to self-hosted origin. No release private keys in browser or package. Publishing requires explicit approval.",
+    "atomic_feed": "Upload immutable content-addressed bundle first; publish signed channel manifest last with CAS. A feed rollback cannot bypass build_seq; recovery release uses new higher seq or local pending rollback.",
+    "profile_distribution": "Produce one immutable web bundle and exactly equivalent release identity under two separately signed scalar manifests at locally pinned profile+channel endpoints. Validate each profile with its independent trusted key before atomic feed publication. No multisig schema change. Do not publish one profile at a newer sequence than the other."
+  },
+  "primary_sources": [
+    {
+      "title": "RFC8032 EdDSA",
+      "url": "https://www.rfc-editor.org/rfc/rfc8032"
+    },
+    {
+      "title": "Node Web Crypto official docs",
+      "url": "https://nodejs.org/api/webcrypto.html"
+    },
+    {
+      "title": "WebKit Safari17 features: Ed25519 added",
+      "url": "https://webkit.org/blog/14205/news-from-wwdc23-webkit-features-in-safari-17-beta/"
+    },
+    {
+      "title": "WebCrypto ECDSA Recommendation2017",
+      "url": "https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/#ecdsa-operations"
+    },
+    {
+      "title": "Node crypto IEEE-P1363 signing/verification",
+      "url": "https://nodejs.org/api/crypto.html#cryptoverifyalgorithm-data-key-signature-callback"
+    }
+  ],
+  "validation": {
+    "shared_scenarios": 92,
+    "node": "node --test tooling/ota/ota.node.test.mjs",
+    "vitest": "node node_modules/vitest/vitest.mjs run --config tooling/ota/vitest.config.mjs",
+    "limits": "Node crypto + Node WebCrypto and simulated baseline without Ed25519 executed; actual baseline browser/WebView matrix, native watchdog/storage/archive and physical devices not executed."
+  },
+  "revision": 2,
+  "supersedes_candidate": {
+    "index": "../index_delivery.json",
+    "sha256": "a70968132f5332337ee6c504c4b0ca05d3774190cf1ec1f07d0b7a68b0d2c389",
+    "reason": "Ed25519 WebCrypto alone does not cover canonical Safari/iOS16 baseline; add preselected P256 profile, no wire schema mutation."
+  },
+  "baseline": {
+    "canonical_requirements": {
+      "source": ".agents/BASELINE.md",
+      "safari_ios": "16.0",
+      "chrome": "100",
+      "firefox": "100"
+    },
+    "observed_gap": "WebKit lists Ed25519 support as new in Safari17; Ed-only WebCrypto is not baseline sufficient.",
+    "resolution": "Add WebCrypto ECDSA P-256 SHA-256 profile, select using known-valid public-key importKey probes before any remote manifest. Ed25519 preferred only when local importKey succeeds; only NotSupportedError allows the next profile. No unsupported JS polyfill or npm dependency.",
+    "limits": "Node24 WebCrypto and simulated Ed25519-unavailable path executed. Actual Safari16/WKWebView, Chrome100, Firefox100 and physical Android/iOS matrix is not executed and remains a native-integration acceptance gate."
+  },
+  "profile_selection": {
+    "entrypoint": "selectManifestProfile({channel,endpoints},{subtle}); verifySelectedManifest(wire,selection,policy,trust,options)",
+    "configuration_authenticity": "endpoints, keyring and profile preference are shipped in signed native binary/protected local policy. Function cannot authenticate arbitrary caller configuration; unsigned network responses are never config/trust.",
+    "fixed_endpoints_shape": {
+      "ed25519": {
+        "alpha": "https://socdepoble.org/ota/alpha/manifest.ed25519.json",
+        "prod": "https://socdepoble.org/ota/prod/manifest.ed25519.json"
+      },
+      "ecdsa-p256-sha256": {
+        "alpha": "https://socdepoble.org/ota/alpha/manifest.p256.json",
+        "prod": "https://socdepoble.org/ota/prod/manifest.p256.json"
+      }
+    },
+    "endpoint_examples": "These are reviewable proposed paths, not deployed/published live endpoints. Native integrator must freeze exact approved URLs in signed configuration.",
+    "behavior": "Probe local fixed known-good public keys before fetch, no user-agent sniffing. Clone endpoint policy before awaits. Return a frozen identity-bound selection; pin expectedAlg and channel in one verification attempt.",
+    "transport": "Fetch exactly selection.endpoint, fatal UTF-8 decode, no remote algorithm-negotiation redirects and no URL/profile substitution. HTTPS certificate failure, unavailable endpoint, malformed JSON or any rejected signature/key/channel returns built-in/current healthy app without trying another profile. Network code is not implemented in the pure kit.",
+    "no_security_error_fallback": "After local Ed selection, invalid/revoked/unknown key, bad signature, incompatible version, stale feed or channel mismatch does not trigger P256 retry. After P256 selection, same fail-closed policy.",
+    "key_scope": "Separate key IDs per algorithm and rotation generation; trusted key.alg must equal signed manifest.alg; keys channel/time scoped and revokedKeyIds overrides. Never relabel a key or reuse its key_id for another profile.",
+    "cross_profile_identity": "Publisher signs two scalar manifests for exactly same release fields app_id/resource_type/bundle_id/bundle_url/bundle_sha256/size/build_seq/native bounds/version/channel/released_at/rollback_to; only alg/key_id/signature differ. Both share one global per-installation high-water; switching profile does not permit replay.",
+    "boot_reauthorization": "Reverify exact original signed wire with fresh current keyring before boot. Do not re-sign: ECDSA may produce a different valid signature for same content, and strict candidate identity intentionally rejects a different signed wire.",
+    "future_multisig": "Multiple signatures/threshold policy requires a new manifest schema and explicit local threshold/algorithm policy; an array must not be smuggled under sdp.ota-manifest.v1 or auto-negotiated."
+  }
+}

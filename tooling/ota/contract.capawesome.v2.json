@@ -1,0 +1,115 @@
+{
+  "schema": "sdp.ota-capawesome-contract.v1",
+  "revision": "3.1",
+  "manifest_wire": "sdp.ota-manifest.v2",
+  "native_profile": "capawesome.8.10.0.scheduled.v1",
+  "base_commit": "55bd1996d075f76b833367f708af828f6a453ffc",
+  "status": "pure-candidate-with-native-limitations-not-device-certified",
+  "entrypoint": "tooling/ota/ota-capawesome.mjs",
+  "previous_contract": "tooling/ota/contract.v1.json",
+  "compatibility": {
+    "v1_module_and_wire_schema": "Byte-identical to X2 revision2; existing v1 consumers still reject unknown v2 fields. v2 reader rejects v1. This is a new schema/domain, not an array or silent v1 extension.",
+    "signing_bytes": "UTF8(sdp.ota-manifest.v2 + LF + canonicalJson(all scalar fields except main signature)); main signature includes native RSA signature, RSA SPKI pin, profile, expiry, native bounds, channel and resource identity.",
+    "main_algorithms": [
+      "ed25519",
+      "ecdsa-p256-sha256"
+    ],
+    "main_encoding": "Exactly as X2v2: Ed raw32/P256 rawSEC1uncompressed65 and unpadded base64url signature64. No algorithm downgrade after invalid/revoked key/signature."
+  },
+  "cross_layer_authentication": {
+    "native_sig_rsa_sha256": "Standard padded canonical base64 RSA PKCS1v1.5 SHA256 signature over original ZIP octets, not over hex/base64 digest text and not RSA-PSS. Pass this EXACT signed field to downloadBundle({artifactType:zip,bundleId,url,signature}); never unsigned X-Signature headers, and never the outer Ed/P256 signature.",
+    "native_key_spki_sha256": "SHA256 of DER SubjectPublicKeyInfo of the stable native RSA publicKey embedded in this native binary. Local policy pin and signatureBytes(256/384/512) derive from reviewed signed-binary compatibility record, never from manifest itself or an invented getConfig publicKey getter. getConfig in8.10 does not expose it.",
+    "publisher_guard": "verify-native-release-artifact.mjs (separate independently tested CAS) verifies raw archive SHA256==bundle_sha256, byte length==size_bytes within publisher ceiling, RSA public SPKI hash==native_key_spki_sha256 and native signature over SAME bytes. It does NOT validate main Ed/P256 signature or ZIP content safety. Publisher must additionally verify outer manifest before release.",
+    "native_behavior": "8.10.0 native verifyFile uses RSA when publicKey configured, and ignores checksum in this branch. DownloadBundle success is a trusted host observation of SDK completion, not a JS byte-integrity receipt. No call to v1 verifyBundle, no fabricated receipt, no claim JS observed native ZIP bytes.",
+    "native_key_rotation": "Keep one RSA key stable for installed native binary generation. Rotate only with a new signed native build/compatibility record and distinct pinned feed for old/new RSA generations; plugin accepts one signature. Main Ed/P256 signing-key rotation/revocation remains independent.",
+    "endpoint_profile": "selectNativeManifestProfile wraps only the locally probed capability selector and pins schema2, native profile, key fingerprint, channel and fixed per-alg endpoint. Use new v2 endpoints per RSA-binary generation; verifySelectedNativeManifest once, no remote negotiation/header override. URLs are approved signed-native config, not deployed by this kit."
+  },
+  "archive_identity": {
+    "file": "sdp-ota-identity.json",
+    "schema": "sdp.ota-bundle-identity.v1",
+    "exact_fields": [
+      "schema",
+      "app_id",
+      "bundle_id",
+      "build_seq",
+      "not_after"
+    ],
+    "publishing_order": "Create canonical identity JSON INSIDE archive first, produce ZIP, calculate byte size/SHA256, sign ZIP RSA, then sign canonical manifest2 Ed/P256. No circular ZIP hash embedded in identity.",
+    "client": "Load identity from the actually executing native bundle using a protected local asset URL/loader; fatal UTF8 decode and exact fields, compare with freshly verified retained manifest and actual getCurrentBundle ID before health/ready. Network metadata/headers and a bundled JS constant alone do not authenticate the executing native bundle."
+  },
+  "scheduled_lifecycle": {
+    "phases": [
+      "idle",
+      "downloading",
+      "downloaded",
+      "scheduled",
+      "booting",
+      "active",
+      "recovery_required"
+    ],
+    "download": "planNativeDownload accepts a fresh cryptographic authorization, emits immutable signed download options. Host invokes native.downloadBundle; only after Promise resolves call nativeDownloadCompleted with the original requested ID. Native acknowledgment is not JS SHA/size proof.",
+    "schedule": "planNativeSchedule reserves monotonic highWater and emits setNextBundle. commitNativeSchedule snapshots immutable intent and persists state BEFORE native pointer call. Plan identity is single-use; serialization/restoration cannot manufacture a new schedule capability. Native scheduling failure keeps durable high-water; never revert/retry lower sequence.",
+    "no_early_timer": "setNextBundle only applies on next startup. scheduled has NO deadline or10-second lease; process may wait minutes/hours. Only first actual candidate launch becomes booting, after actual getCurrentBundle, new unique launch ID, exact local identity and fresh current-sequence Ed/P256 authorization bound to same retained signed wire. allowCurrentSequence can ONLY authorize locally expected ID at exact durable high-water, never new admission.",
+    "launch_ids": "Host supplies a fresh unique per-cold-start ID (not persisted/reused as current ID). Same process cannot pretend setNextBundle already booted. Serialized booting from prior launch never re-arms candidate; it requests native reset/reload builtin.",
+    "health_and_ready": "completeNativeHealth persists boot intent, reads getCurrentBundle, runs actual critical health check, reads getCurrentBundle again, then calls ready LAST. ready is never an observer: native implementation stops watchdog and updates previous pointer. One health invocation per state prevents duplicate ready calls. Health false/throw persists recovery then reset/reload; no ready. Native RPC/persistence failures propagate without claiming success; retained durable intent drives next-launch recovery.",
+    "native_reconciliation": "ReadyResult is source of actual current/previous/rollback. Candidate activation requires current expected candidate, previous expected last healthy native ID and rollback=false. Unexpected current/previous/rollback forces builtin recovery without decreasing high-water. A native rollback racing candidate health is recorded but requires reload and actual builtin health before builtin_healthy. Builtin observation can only be confirmed with health performed while native current ID is null and matching previous/rollback evidence.",
+    "restoration": "Protected native durable storage only. Exact state fields/phase invariants, current/previous IDs and monotonic high-water validated; arbitrary remote JSON is not a trusted state. Single writer or atomic compare-and-swap persistence must serialize operations across callbacks/process transitions. Unknown or corrupt state must preserve independent high-water and use builtin.",
+    "rollback_target": "builtin only; native built-in current ID is null. Never assume Capawesome restores previous downloaded bundle. Keep builtin dist-natiu available."
+  },
+  "native_limits_and_nonclaims": [
+    "8.10.0 readyTimeout must be configured10000 milliseconds in reviewed native build; default0 disables it. Timer is in-memory/foreground and pauses with activity/background lifecycle. It is not a durable10-second wall-clock or kill-safe watchdog.",
+    "If JavaScript never starts, native process is killed before timeout, health code blocks or lifecycle pauses timer, this pure adapter cannot guarantee rollback within10seconds. It conservatively refuses to re-arm a prior boot when JS next runs; no stronger native guarantee is claimed.",
+    "No public8.10 download size/redirect/ZIP extraction byte, entry-count, expansion-ratio or path safety limits have been certified or exposed here. Manifest size ceiling is metadata policy, not client-side enforcement on an unseen native download. Publisher ceilings/RSA binding do not prove native resource bounds.",
+    "No actual Android/iOS bridge, WebView, device boot, process death, native reset/reload, extraction or App Store policy certification executed by this kit. Injected native API mocks exercise ordering and state, not native capability.",
+    "Native publicKey configuration and readyTimeout are per-native-build trust inputs. Do not query or invent a getter for a publicKey/fingerprint unsupported by SDK. Pin via signed binary/reviewed build record.",
+    "Outer signature keyring updates still need authenticated monotonic trust updates or a new native release; remote unsigned configuration cannot rotate/revoke trust.",
+    "Archive content inventory/native executable exclusions and safety remain separate pre-publication checks; the RSA publisher guard explicitly returns archive_contents_validated:false and authorizes_publish:false."
+  ],
+  "pure_boundaries": {
+    "npm_added": 0,
+    "imports_into_wp_or_web_core": [],
+    "wp_initial_core_delta_bytes": 0,
+    "timers_started": 0,
+    "network_calls": 0,
+    "native_install_or_upload": false,
+    "effect_runner": "Only explicitly injected native/persistence/health callbacks; tests use synthetic adapters. State/policy functions themselves have no I/O."
+  },
+  "evidence": {
+    "sdk_tarball_sha256": "9c478ff595a1c6a290e7fc8ba95624cff2e832d979a239ca5341f7e0b5c01f56",
+    "native_method_provenance": "../bloc3_native_artifact/native_verify_replay/method_provenance.json",
+    "native_ready_source": "Android LiveUpdate.java457..475: stopRollbackTimer then read current/previous, return ReadyResult then setPrevious(current). No native runtime/device inference from source.",
+    "main_legacy_scenarios": 92,
+    "scheduled_native_scenarios": 145,
+    "node_total": 237,
+    "vitest_total_expected": 237,
+    "regressions_added_v3_1": 88
+  },
+  "integration_recipe": [
+    "Select protected schema2 endpoint/algorithm before fetching; verifySelectedNativeManifest with native build/version/channel/RSA pin and latest durable high-water.",
+    "Persist downloading state if host needs crash journal, invoke immutable signed native download options and record SDK completion.",
+    "Create schedule plan; commitNativeSchedule persists scheduled+high-water before setNextBundle; DO NOT start a JS boot deadline or call reload/ready to observe.",
+    "On a distinct real cold startup getCurrentBundle first, read local identity, reverify exact retained wire at current sequence/ID using current trust; observeNativeLaunch. If recovery required persist then reset/reload builtin; never ready.",
+    "For accepted boot observation run completeNativeHealth with real critical health checks, actual native getter/ready/reset/reload and serialized durable persist. Reconcile native result and preserve high-water on every failure.",
+    "Before any integration/publish, compose separate RSA publisher guard, authenticated outer signer, native-binary config/pins, archive-safety review and real-device tests. This kit is a CAS proposal, not activation."
+  ],
+  "local_trust_registry": {
+    "revision": "v3.1 whole-registry validation before key selection",
+    "root": "Protected authenticated native/local configuration only; snapshot before first async crypto operation. Extra local metadata does not grant capabilities.",
+    "keys": "Array of records; every record validated including unselected keys. key_id valid identifier and unique across algorithms; alg one of local ed25519/ecdsa-p256-sha256 profiles; status active/retired/revoked (only active authorizes).",
+    "channels": "Nonempty actual Array, unique members exactly alpha/prod. Strings, array-like objects, duplicate or unknown members fail the entire registry.",
+    "dates": "notBeforeMs/notAfterMs nonnegative safe integers in ascending inclusive order. Selected key interval contains both signed release time and local verification time.",
+    "public_key": "Canonical unpadded base64url raw32 Ed25519 or raw65 SEC1 P256 with 04 prefix. Every encoding validated; selected WebCrypto import validates cryptographic usability. Unselected algorithms are not capability-probed/imported, preserving P256 baseline when Ed is unavailable.",
+    "revokedKeyIds": "Actual Array of valid unique identifier strings; tombstones may refer to already-removed keys. Membership overrides active status. Malformed entries fail closed instead of silently ignoring intended revocation.",
+    "future_algorithms": "Adding an algorithm requires an authenticated local adapter/profile revision; unknown algorithms remain rejected. v1 module/ABI remains byte-identical."
+  },
+  "native_previous_evidence": {
+    "local_state_schema": "sdp.ota-capawesome-state.v2",
+    "field": "nativePreviousId is SDK previous-pointer evidence only, never a trusted bundle, authorization or rollback target.",
+    "before_ready": "Keep last known pointer through health failure/exception, reset and reload. Clearing active OTA does not clear native previous; builtin health must reconcile the retained pointer.",
+    "after_ready": "SDK returns current/old-previous/rollback, then sets native previous=current. A structurally valid result therefore advances evidence to its currentBundleId even when identity reconciliation requests builtin recovery.",
+    "serialization": "Host serializes native operations and waits for ready completion before reset/reload; native bridge/device scheduling remains uncertified. No extra ready call for observation.",
+    "snapshots": "Exact state.v2 only. Prior state.v1 is rejected; no implicit migration. Host preserves independent durable high-water and explicitly resets/reloads builtin for unknown/corrupt state.",
+    "unknown_ready_settlement": "RPC ready rejection, bridge exception or malformed ready result never claims success, leaves persisted boot intent pending and propagates. The SDK may already have changed previous; host must use conservative builtin recovery and protected high-water. A further mismatch can require another recovery; no settlement is fabricated.",
+    "sources": "Capawesome8.10.0 extracted official artifact Android LiveUpdate.java ready457–477/reset486–488 and iOS LiveUpdate.swift ready268–289/reset299–301."
+  }
+}

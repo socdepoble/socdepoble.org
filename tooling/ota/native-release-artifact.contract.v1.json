@@ -1,0 +1,78 @@
+{
+  "schema": "sdp.native-release-artifact.contract.v1",
+  "base_commit": "55bd1996d075f76b833367f708af828f6a453ffc",
+  "entrypoint": "tooling/ota/verify-native-release-artifact.mjs",
+  "api": "verifyNativeReleaseArtifact({manifest,archiveBytes,nativePublicKeyPem,maxArchiveBytes})",
+  "runtime": "Synchronous Node built-ins only; no file/network I/O, signing, key generation, private key parsing or npm dependency.",
+  "manifest_projection": {
+    "schema": "sdp.ota-manifest.v2",
+    "native_profile": "capawesome.8.10.0.scheduled.v1",
+    "bundle_sha256": "Exact lower-case hex64 SHA-256 over the ZIP bytes.",
+    "size_bytes": "Positive safe integer equal to the exact archive length and within maxArchiveBytes supplied by trusted local policy.",
+    "native_sig_rsa_sha256": "Canonical standard base64, padding exactly when required; RSASSA-PKCS1-v1_5 with SHA-256 over archive bytes, not hash text or raw hash bytes.",
+    "native_key_spki_sha256": "Exact lower-case hex64 SHA-256 over the canonical public SPKI DER."
+  },
+  "public_key_policy": [
+    "nativePublicKeyPem must come from trusted local publisher policy aligned with the key shipped in the native binary, never from the manifest.",
+    "One canonical SPKI PUBLIC KEY PEM block is accepted, with LF or CRLF. PKCS1 PEM, private/mixed PEM, paths, URLs and KeyObjects are rejected.",
+    "Only asymmetricKeyType rsa with modulus at least2048 bits. EC and RSA-PSS key kinds are rejected.",
+    "Public SPKI DER must equal canonical key.export({type:spki,format:der}); the manifest fingerprint must match it."
+  ],
+  "snapshot_policy": [
+    "Archive must be a genuine unshared Uint8Array or Node Buffer. DataView, other typed arrays, proxies, inherited metadata and accessors are rejected.",
+    "Byte length is obtained through the intrinsic typed-array getter, and the typed-array copy constructor makes the snapshot before metadata or key parsing/comparators. No Buffer.slice or overridable iterator is used.",
+    "All six manifest data properties are snapshotted before key parsing. No async gap exists in the implementation.",
+    "SharedArrayBuffer input is rejected because a copy cannot promise atomicity under concurrent writers.",
+    "A receipt describes the checked snapshot; it does not freeze the caller buffer, external files or a later publication. The producer must publish the same immutable checked bytes and sign the same metadata snapshot."
+  ],
+  "receipt": {
+    "schema": "sdp.ota-native-artifact-binding.v1",
+    "scope": "native-archive-bytes-only",
+    "frozen": true,
+    "main_manifest_signature_verified": false,
+    "archive_contents_validated": false,
+    "authorizes_publish": false
+  },
+  "publishing_order": [
+    "Prepare an immutable ZIP including the required identity file through the separate layout producer/validator.",
+    "Produce the native RSA signature under the approved offline signing procedure. This module does not sign.",
+    "Fill the main manifest draft SHA/size/native profile/native RSA signature/SPKI pin and call this guard with trusted local public-key policy and a local byte ceiling.",
+    "Only after successful native binding may the principal Ed/P256 publisher sign the same immutable manifest metadata. Verify that final signed manifest separately before any authorized publication.",
+    "A failure in native signature, size, hash, key pin or profile blocks the producer. Do not retry another signature scheme."
+  ],
+  "tests": {
+    "shared_cases": 38,
+    "node": "node --test tooling/ota/verify-native-release-artifact.node.test.mjs",
+    "vitest": "node node_modules/vitest/vitest.mjs run --config tooling/ota/native-release-artifact.vitest.config.mjs",
+    "native_interop": "Node signatures verified by local OpenSSL; local OpenSSL signatures verified by this module over the exact stored ZIP bytes. Test private key enters OpenSSL via stdin only and is never written or printed.",
+    "zip_fixtures": "Valid stored ZIPs assembled in memory, with root index.html and sdp-ota-identity.json. Different old/new archives intentionally have identical lengths.",
+    "test_key_policy": "Ephemeral in-memory RSA2048/RSA3072, RSA1024 negative, RSA-PSS and EC test keys only. No real release keys loaded.",
+    "old_bundle_refutations": [
+      "Legitimate old ZIP and old native signature with new manifest SHA/size are rejected.",
+      "Old ZIP with new ZIP native signature is rejected even when its own digest/size are supplied.",
+      "New ZIP with old ZIP native signature is rejected.",
+      "RSA over digest text, raw digest bytes, SHA384 or PSS cannot be confused with PKCS1v1.5/SHA256 over archive bytes."
+    ]
+  },
+  "sources": [
+    {
+      "title": "Node24 crypto official documentation",
+      "url": "https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptoverifyalgorithm-data-key-signature-callback"
+    },
+    {
+      "title": "Pinned Capawesome8.10.0 artifact, parent independent native audit",
+      "artifact": "../bloc3_native_artifact/inventory.json",
+      "package_sha256": "9c478ff595a1c6a290e7fc8ba95624cff2e832d979a239ca5341f7e0b5c01f56",
+      "native_method": "Android LiveUpdate.java1435–1446 uses SHA256withRSA over file chunks; verifyFile1858 signature branch may ignore checksum when a public key is configured."
+    }
+  ],
+  "limits": [
+    "Principal manifest Ed25519/P256 verification, manifest expiry, app/build identity semantics and anti-downgrade are handled by the separate X2 v2 client contract, not this receipt.",
+    "ZIP structure, CRC, safe paths, extraction bounds and identity-file contents are not checked here; the separate ZIP-layout guard must cover them.",
+    "Does not prove that the local public key is actually shipped in an installed app. That is a protected native-build evidence gate.",
+    "Does not make external storage immutable, certify the native extractor/watchdog, approve a release or publish/deploy anything.",
+    "OpenSSL interoperability was executed on Node24.13.0 and local LibreSSL3.3.6. No physical native device execution is claimed."
+  ],
+  "new_dependencies": 0,
+  "production_imports": []
+}

@@ -385,7 +385,11 @@
     "tests/m5b-preflight.native.test.mjs",
     "tests/cx2-mobile.node.test.mjs",
     "tests/pending-drawer-back.node.test.mjs",
-    "tests/botigues-ota-natiu.r31.test.mjs"
+    "tests/botigues-ota-natiu.r31.test.mjs",
+    "tooling/ota/capawesome.node.test.mjs",
+    "tooling/ota/ota.node.test.mjs",
+    "tooling/ota/verify-native-release-artifact.node.test.mjs",
+    "tooling/ota/verify-native-zip-layout.node.test.mjs"
   ],
   "files": [
     {
@@ -3236,6 +3240,26 @@
       "path": "tests/botigues-ota-natiu.r31.test.mjs",
       "suite": "primary",
       "reason": "Onada IDEA-474 (r31): guarda de l'OTA autoallotjada al preflight; amb @capawesome/capacitor-live-update al projecte, cap pujada sense clau pública RSA >= 2048, sense readyTimeout, amb el núvol de Capawesome o amb el graf natiu desincronitzat. Claus generades a la prova, cap xarxa."
+    },
+    {
+      "path": "tooling/ota/capawesome.node.test.mjs",
+      "suite": "primary",
+      "reason": "Kit X2 v3.1 de Codex (segellat 8fc829b6): perfil Capawesome del motor OTA (arrencada armada en la primera execució, ReadyResult com a font de veritat, marca d'aigua abans de setNextBundle, tornada al paquet de sèrie); pont natiu simulat."
+    },
+    {
+      "path": "tooling/ota/ota.node.test.mjs",
+      "suite": "primary",
+      "reason": "Kit X2 v3.1 de Codex (Onada IDEA-474, segellat 8fc829b6): motor pur sdp.ota-manifest v1/v2 amb agilitat criptogràfica (P-256 obligatori, Ed25519 preferit), rotació i revocació de claus, antidegradació i tornada enrere; claus sintètiques, cap xarxa."
+    },
+    {
+      "path": "tooling/ota/verify-native-release-artifact.node.test.mjs",
+      "suite": "primary",
+      "reason": "Kit publicador RSA de Codex (segellat 4d37b4c8): verificació pura del ZIP exacte (mida, SHA-256) i de la firma RSA PKCS#1 v1.5 SHA-256 contra el pin SPKI DER; claus sintètiques en memòria."
+    },
+    {
+      "path": "tooling/ota/verify-native-zip-layout.node.test.mjs",
+      "suite": "primary",
+      "reason": "Kit ZIP de Codex (segellat 99b8d654): perfil sdp.zip.web.v1 estricte (capçaleres, CRC, col·lisions, límits d'inflat, identitat del paquet) i productor determinista de referència; fixtures sintètiques."
     }
   ]
 }
