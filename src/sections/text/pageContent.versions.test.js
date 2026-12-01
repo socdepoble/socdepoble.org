@@ -8408,7 +8408,7 @@ describe('v1.2.28 · build 31 · Crònica d’obertura en les cinc llengües: re
   });
 });
 
-/* v1.2.29 · build 32 · WP 1.1.36 (ESBORRANY pendent d'aprovació del Mestre, 01-12-2026) · La crònica de la v1.2.29 obri
+/* v1.2.29 · build 32 · WP 1.1.36 (aprovada pel Mestre al xat el 01-12-2026, Frontissa «versions» 2f07fc04) · La crònica de la v1.2.29 obri
    /versions en les cinc llengües davant de la v1.2.28, amb la mateixa anatomia (títol, obertura, abast, límits i
    apartats), 7 negretes per paràgraf en els 8 paràgrafs, rutes vives i només els cinc fets de la directiva (la portada
    del Xat, editar en el mateix lloc, CONTROL, el connector 1.1.36 i les correccions de la tardor), en llenguatge planer. */

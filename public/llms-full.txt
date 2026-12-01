@@ -1241,7 +1241,7 @@ Un balanç datat dels serveis de Sóc de Poble. Cada avanç distingix producció
 
       En el desenvolupament del codi, sota la direcció d’arquitectura de Javi Llinares i l’orquestració tècnica de la IAIA MarIA en Google Antigravity IDE, coordinem en còpies aïllades (/tmp/) i paquets segellats amb SHA-256 quatre entorns complementaris: Claude Opus / Claude Fable 5.2 (Claude Code Ultracode) per a constructors i àrbitres en carrils paral·lels, GPT Codex per a migracions PostgreSQL i conformitat del port, Gemini Pro / Gemini 4 Carbon (High) per al cànon visual Pedra Seca, els Workspaces modulars i les 5 llengües, i els models locals del Node 0 · Mac mini M4 (punt 2) com a auditor addicional; cap IA publica sola i cada onada es comprova amb més de 33.000 proves automatitzades (Vitest, 6-11-2026) i amb les 60 portes del cens (run-portes --cens, 14-11-2026).
 
-      22 de novembre de 2026 · Inventari del codi local. El contracte declara 70 capacitats i 194 mètodes amb 260 casos. El balanç anterior conserva les xifres històriques de 46/138/190. Este inventari no acredita activació, desplegament, interoperabilitat remota ni lliurament a dispositius.
+      22 de novembre de 2026 · Inventari del codi local. El contracte declara 71 capacitats i 198 mètodes amb 264 casos. El balanç anterior conserva les xifres històriques de 46/138/190. Este inventari no acredita activació, desplegament, interoperabilitat remota ni lliurament a dispositius.
 
       Què és un node
 
@@ -6213,7 +6213,7 @@ Noves tecnologies aplicades a la cultura rural: desmuntant en 3D el Pou de Neu d
 
       En el desenvolupament del codi, sota la direcció d’arquitectura de Javi Llinares i l’orquestració tècnica de la IAIA MarIA en Google Antigravity IDE, coordinem en còpies aïllades (/tmp/) i paquets segellats amb SHA-256 quatre entorns complementaris: Claude Opus / Claude Fable 5.2 (Claude Code Ultracode) per a constructors i àrbitres en carrils paral·lels, GPT Codex per a migracions PostgreSQL i conformitat del port, Gemini Pro / Gemini 4 Carbon (High) per al cànon visual Pedra Seca, els Workspaces modulars i les 5 llengües, i els models locals del Node 0 · Mac mini M4 (punt 2) com a auditor addicional; cap IA publica sola i cada onada es comprova amb més de 33.000 proves automatitzades (Vitest, 6-11-2026) i amb les 60 portes del cens (run-portes --cens, 14-11-2026).
 
-      22 de novembre de 2026 · Inventari del codi local. El contracte declara 70 capacitats i 194 mètodes amb 260 casos. El balanç anterior conserva les xifres històriques de 46/138/190. Este inventari no acredita activació, desplegament, interoperabilitat remota ni lliurament a dispositius.
+      22 de novembre de 2026 · Inventari del codi local. El contracte declara 71 capacitats i 198 mètodes amb 264 casos. El balanç anterior conserva les xifres històriques de 46/138/190. Este inventari no acredita activació, desplegament, interoperabilitat remota ni lliurament a dispositius.
 
       Què és NGI Fediversity i què proposava Sóc de Poble
 
@@ -6272,7 +6272,7 @@ Noves tecnologies aplicades a la cultura rural: desmuntant en 3D el Pou de Neu d
 
           Un port neutral de dades, src/data/backendPort.js, amb un kit de conformitat per a qualsevol adaptador. En paraules de poble · l'aplicació està separada del servidor; hui tots els pobles utilitzen el servidor compartit de Sóc de Poble per estalviar costos, però qualsevol ajuntament pot enxufar el seu propi servidor demà sense refer la web.
 
-          L’inventari executable del port té 32 mètodes obligatoris i 70 capacitats opcionals declarades, amb 162 mètodes addicionals: 194 mètodes en total a src/data/contracte.js (recompte del codi local del 22 de novembre de 2026), incloent-hi les 6 operacions de connexions públiques i privades i rols d’entitat (connexionsPubliques: preferenciesConnexions, desaVisibilitatConnexions, connexionsPubliquesDe, membresIEntitatsConnectadesDe, inclouPersonaEnEntitat i solicitaUnirSeAEntitat). Una capacitat només està disponible si l’adaptador n’implementa tots els mètodes. El kit neutral disposa de 260 casos sobre 194 mètodes, l’adaptador local ofereix 53 d’estos 70 grups; protocolPublic i transportOAuth i ackCrdtRural i denunciesDiligents i revocacioPublicacions i administracioSessions i curadoriaCultural i iaia i xatRitme i xatAccionsMissatge i edicioPublicacionsPropies i revisionsPagines i importacioPaquetMunicipal i verificacioCorreu i recuperacioCorreu i moderacioLssi i denunciesModeracio continuen absents i els seus 49 casos s’ometen en local i l’assaig històric PGlite executa 60/60 proves d’aïllament multipoble sobre 75 migracions; això no certifica les 194 operacions contra un servidor remot. L’inventari és a la Wiki de Poble.
+          L’inventari executable del port té 32 mètodes obligatoris i 71 capacitats opcionals declarades, amb 166 mètodes addicionals: 198 mètodes en total a src/data/contracte.js (recompte del codi local del 22 de novembre de 2026), incloent-hi les 6 operacions de connexions públiques i privades i rols d’entitat (connexionsPubliques: preferenciesConnexions, desaVisibilitatConnexions, connexionsPubliquesDe, membresIEntitatsConnectadesDe, inclouPersonaEnEntitat i solicitaUnirSeAEntitat). Una capacitat només està disponible si l’adaptador n’implementa tots els mètodes. El kit neutral disposa de 264 casos sobre 198 mètodes, l’adaptador local ofereix 54 d’estos 71 grups; protocolPublic i transportOAuth i ackCrdtRural i denunciesDiligents i revocacioPublicacions i administracioSessions i curadoriaCultural i iaia i xatRitme i xatAccionsMissatge i edicioPublicacionsPropies i revisionsPagines i importacioPaquetMunicipal i verificacioCorreu i recuperacioCorreu i moderacioLssi i denunciesModeracio continuen absents i els seus 49 casos s’ometen en local i l’assaig històric PGlite executa 60/60 proves d’aïllament multipoble sobre 75 migracions; això no certifica les 198 operacions contra un servidor remot. L’inventari és a la Wiki de Poble.
 
           Connexions socials públiques per defecte, privacitat d'un sol clic i «Formar part» al xat (FEDI-10 a FEDI-14, FEDI-26 i D-13). Quan una persona connecta amb una altra persona o amb una associació com El Rentonar, es crea un vincle social públic visible als dos perfils (mai una nota solta al Bloc de Notes), amb un avís immediat per a passar-la a privada d'un sol clic si ho preferix. A més, el veí pot descarregar les seues connexions en un fitxer .sdp-export.json, compartir-les amb un enllaç amb clau o revocar-les, i el botó «Formar part» d'una entitat envia la petició directament al Xat de l'associació.
 
@@ -9871,7 +9871,7 @@ Un balanç datat dels serveis de Sóc de Poble. Cada avanç distingix producció
 
       En el desenvolupament del codi, sota la direcció d’arquitectura de Javi Llinares i l’orquestració tècnica de la IAIA MarIA en Google Antigravity IDE, coordinem en còpies aïllades (/tmp/) i paquets segellats amb SHA-256 quatre entorns complementaris: Claude Opus / Claude Fable 5.2 (Claude Code Ultracode) per a constructors i àrbitres en carrils paral·lels, GPT Codex per a migracions PostgreSQL i conformitat del port, Gemini Pro / Gemini 4 Carbon (High) per al cànon visual Pedra Seca, els Workspaces modulars i les 5 llengües, i els models locals del Node 0 · Mac mini M4 (punt 2) com a auditor addicional; cap IA publica sola i cada onada es comprova amb més de 33.000 proves automatitzades (Vitest, 6-11-2026) i amb les 60 portes del cens (run-portes --cens, 14-11-2026).
 
-      22 de novembre de 2026 · Inventari del codi local. El contracte declara 70 capacitats i 194 mètodes amb 260 casos. El balanç anterior conserva les xifres històriques de 46/138/190. Este inventari no acredita activació, desplegament, interoperabilitat remota ni lliurament a dispositius.
+      22 de novembre de 2026 · Inventari del codi local. El contracte declara 71 capacitats i 198 mètodes amb 264 casos. El balanç anterior conserva les xifres històriques de 46/138/190. Este inventari no acredita activació, desplegament, interoperabilitat remota ni lliurament a dispositius.
 
       De la vitrina del Mercat al cor del poble
 
@@ -10579,6 +10579,34 @@ Versions del Sistema
 
 Registre viu d'actualitzacions de Sóc de Poble. Ací pots consultar de forma clara què s'ha afegit, què s'ha millorat i què s'ha corregit en cada entrega, seguit de la crònica fundacional del projecte.
 
+      1 de desembre de 2026 · Una portada del Xat que es pot trobar, editar en el mateix lloc i el peu de CONTROL sempre a la vista
+
+      Esta entrega de Sóc de Poble fa que la portada del Xat es puga trobar als cercadors i diga qui som, permet editar en el mateix lloc les pàgines de Sistema i les publicacions editorials, deixa el peu de CONTROL sempre a la vista, prepara els modes del menú i fa més just el traductor del connector de WordPress.
+
+      La web passa a la versió 1.2.29 i el connector de WordPress passa a la 1.1.36, publicat a WordPress.org; les aplicacions de les botigues passen en este lliurament a la versió 1.2.29 (build 32).
+
+      La versió diu clarament els seus límits: els modes del menú de CONTROL i la pestanya «Missatges i perfils» de la Safata de denúncies depenen d’actualitzacions del servidor que esta crònica no dona per fetes, la declaració d’accessibilitat continua reconeixent un compliment parcial i el traductor continua avisant honestament de les limitacions del basc i de l’alemany.
+
+      Novetat · La portada del Xat es pot trobar i diu qui som
+
+      El Xat sense cap conversa oberta és la portada de Sóc de Poble, i ara els cercadors la poden trobar, amb l’arrel del lloc públic com a adreça principal; el títol «Sóc de Poble · Portal de Pobles Connectats» i una descripció de base arriben a la pàgina d’inici, a la targeta que es veu en compartir l’enllaç i a l’aplicació instal·lable, i les dades per als cercadors presenten Sóc de Poble com una organització no governamental, amb el seu nom legal i els seus perfils propis. La pestanya del navegador diu el mateix títol, amb el comptador de no llegits «(N)» al davant, i cada conversa conserva el seu; la targeta de benvinguda del Foraster porta en les cinc llengües la marca i el lema, «Sóc de Poble. Portal de Pobles Connectats», i cada conversa i les adreces antigues del xat continuen fora dels cercadors.
+
+      Millora · Editar en el mateix lloc
+
+      El llapis ✏️ de la barra blava edita les pàgines de Sistema en la mateixa pàgina, sense anar al Bloc de notes, i les publicacions editorials també s’editen en el mateix lloc; dins de l’«Edició avançada», les categories i les etiquetes de la pàgina i el seu territori també s’editen allí mateix, només per a qui administra el sistema amb el segon pas de seguretat.
+
+      Millora · CONTROL: la barra del mòbil, un peu sempre a la vista i els modes del menú
+
+      La barra inferior del mòbil i de la tauleta ja no porta una llista pròpia: són les quatre primeres seccions del menú lateral, i si eixe ordre canvia, la barra el seguix sola; el peu de CONTROL, amb la versió i «Legal i privacitat», queda fix i sempre visible encara que la llista de dalt llisque, i el menú de CONTROL estrena els modes del menú.
+
+      Millora · Connector de WordPress 1.1.36: un traductor més just
+
+      Al connector de WordPress, el traductor té un sostre diari per a cada adreça de connexió, de 5.000 caràcters de sèrie; una pausa del proveïdor ja no gasta el saldo reservat, i els comptadors de cada visitant es guarden fins a la mitjanit UTC.
+
+      Correcció · Les correccions de qualitat de la tardor
+
+      Esta versió consolida les correccions de qualitat de les dues rondes de revisió de la tardor, repartides per moltes pantalles de l’aplicació, i les porta alhora a la web, a les aplicacions de les botigues i al visor del connector de WordPress.
+
       28 de novembre de 2026 · Les 149 receptes amb escandall, el Calendari en lloc de l’Agenda i un Xat que ja no et fa perdre el lloc
 
       Esta entrega de Sóc de Poble maqueta les 149 receptes del llibre amb un escandall automàtic, posa el Calendari on deia «Agenda», fa que la IAIA diga clarament que parles amb un sistema d’intel·ligència artificial i porta la declaració d’accessibilitat a la pàgina legal.
@@ -10756,64 +10784,6 @@ Registre viu d'actualitzacions de Sóc de Poble. Ací pots consultar de forma cl
       Correcció · Pujar fotos grans des d’aparells modestos sense quedar-se a mitges
 
       Quan tries una fotografia molt gran per a acompanyar una nota o una publicació i un aparell modest va just de memòria al primer intent de preparar-la, l’aplicació prova una mida més lleugera per a completar la pujada o mostra un avís entenedor en la teua llengua, sense deixar mai la pantalla congelada ni perdre l’esborrany escrit.
-
-      23 de novembre de 2026 · El lloc de les fotos a la vista, «Editar» des de la pàgina i la versió al menú
-
-      Esta entrega de Sóc de Poble fa que les fotos i els vídeos que publiques conserven el lloc on es van fer, si el fitxer el porta dins, amb un avís i un sol toc per a amagar-lo. El que és teu s’edita des de la pàgina, el menú del Xat és més senzill i el menú de l’esquerra diu la versió que tens.
-
-      Les aplicacions passen a la versió 1.2.23 (build 28) al repositori i, quan s’escriu esta crònica, la versió encara no consta a cap botiga. El connector de WordPress publicat a WordPress.org és la 1.1.30; la 1.1.31 del repositori encara no s’ha publicat.
-
-      Els cinc canvis que esta versió porta per al servidor de Sóc de Poble s’aplicaren la nit del 23 al 24 de novembre de 2026, un a un, amb les comprovacions d’abans i de després en verd. El que conta esta crònica ja funcionava sense ells.
-
-      Els avisos del xat a les aplicacions del mòbil encara no estan encesos. La política de privacitat continua en la versió 2.5, que encara no parla d’«Amaga el lloc» ni del lloc dels adjunts del Xat: posar-la al dia i encendre els avisos depenen d’una decisió del Mestre.
-
-      Novetat · Les fotos i els vídeos del Xat conserven el lloc, amb «Amaga el lloc»
-
-      Des d’esta versió, les fotos i els vídeos que envies al Xat conserven el lloc on es van fer, si el fitxer el porta dins, per a situar-los al territori. Abans d’enviar, un avís diu el lloc que porten i un sol toc a «Amaga el lloc» el lleva; si l’has demanat i un vídeo no es pot netejar, no s’envia i un avís ho diu. El que reenvies ix sense el lloc. Les cròniques d’abans que diuen que les fotos i els vídeos del Xat ixen sense el lloc parlen del seu dia.
-
-      Novetat · El mateix interruptor a les notes i al Perfil
-
-      Quan una foto que poses de capçalera o dins del text d’una nota del Bloc de notes porta el lloc, l’avís diu «Este contingut conserva la ubicació per a situar-lo al territori.» i l’interruptor «Amaga el lloc», apagat de sèrie, el lleva d’un toc; si el lloc no es pot conservar, es veu en canvi la casella «Conserva la ubicació i la data de la foto». Val per al que publiques al Mur, al Mercat i als Esdeveniments, per a la capçalera d’una entitat i per al text del Perfil. La foto i la capçalera del teu perfil, el logotip d’una entitat i les imatges que enganxes ixen sempre nets. Si tries una foto ja pujada per a l’avatar, el logotip o la capçalera del perfil i porta dades dins del fitxer, o no es pot comprovar, no es posa i un avís ho diu. Fins ara es posava tal com era, per exemple una còpia d’una foto del Mur o la capçalera d’una entitat.
-
-      Novetat · La versió, al menú
-
-      Al menú de l’esquerra, dins de «Sistema», l’entrada de les versions diu la versió que tens, «Versions · v1.2.23». Amb el menú plegat a la pantalla gran, la diu quan hi passes el punter, i ho fa en les cinc llengües.
-
-      Novetat · «Editar» des de la mateixa pàgina
-
-      Amb el teu compte, les publicacions teues del Mur, del Mercat i dels Esdeveniments, i les d’una entitat per la qual pots signar, porten «Editar» a la barra blava. Un toc obri la peça al Bloc de notes i, si cal, canvia el perfil al de qui la signa, eixa entitat o tu, i un avís ho diu. En actualitzar tornes a la pàgina; si el perfil havia canviat, primer et pregunta si vols tornar al d’abans. Un acte conserva la data, l’hora i el lloc, i un producte, el preu. Una publicació d’altri no porta el botó; qui administra el sistema, però, el veu als actes i en algunes publicacions.
-
-      Millora · Les pàgines de Sóc de Poble, amb les seues versions
-
-      Qui pot signar per Sóc de Poble troba també «Editar» a les pàgines del sistema, i el Bloc de notes les reunix en una carpeta «Sistema». Cada canvi es veu i es desa només en este navegador, amb les seues versions, i «Desfer última edició» torna a l’anterior d’un toc.
-
-      Millora · Un menú del Xat més senzill
-
-      Al Xat, el títol de dalt, «Xats», obri i tanca el menú de l’esquerra, que ja no repetix els botons per a plegar-lo, i els ajustos són una fila més, «Ajustos del xat». Amb el teu compte, el peu del menú porta el nom amb què actues i obri el calaix «Amb qui actues?», amb les teues identitats; sense compte, diu «Tu» i obri els ajustos. Si eixes des d’ací amb canvis sense desar, primer t’ho diu i pots triar «No eixir encara».
-
-      Millora · Les fitxes de les notes, sense línies tallades
-
-      Al Bloc de notes, cada fitxa mostra el títol en dues línies com a molt, la data a la dreta i una sola línia d’entradilla, amb punts suspensius si no hi cap. Ja no s’hi veu mitja línia tallada per baix, ni al mòbil ni a la pantalla gran.
-
-      Millora · El Mode Bancal diu el contrast de veres
-
-      La descripció del Mode Bancal diu ara el que fa de veres: lletra més gran, el títol més gran que el subtítol i este més que el text, botons amples, el contrast màxim AAA (≥ 7:1) i el taronja de la marca. Ho diuen igual el Perfil, Disseny, les guies de l’aplicació i la guia pas a pas de la Wiki.
-
-      Millora · Un logotip que no salta
-
-      A la barra negra de dalt, el logotip de Sóc de Poble ja no es fa més menut de colp quan la pantalla passa de la mida d’un mòbil a la d’una tauleta: a la tauleta es veu tan gran com al mòbil.
-
-      Millora · Títols de secció iguals i textos a tota l’amplada
-
-      Al Panell de control, «Maquinària i Sistema» porta el mateix títol de secció que la resta d’apartats, com la pàgina dels drets d’autor i l’arxiu local de la Multimèdia. Els textos del control, dels ajustos i de les pantalles en construcció del Xat ja no queden en una columna estreta: ocupen tota l’amplada.
-
-      Correcció · Si la gravació de veu falla, la veu es queda per a escoltar-la
-
-      Si el telèfon talla una gravació de veu, o la gravació falla, la veu que ja s’havia recollit es queda preparada al Xat: la pots escoltar abans de decidir si l’envies, i un avís diu «No hem pogut acabar la gravació». Abans, si la gravació fallava, la veu es perdia.
-
-      Correcció · El mateix preu també a la cerca
-
-      La cerca i la còpia que es llig sense cobertura donen el preu d’un producte igual que el Mercat i el Mur: amb coma decimal i, si el producte té variants, el de la variant que obri la seua fitxa.
 
 ---
 

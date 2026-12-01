@@ -268,7 +268,7 @@ const dossier = {
 
 const enllacIntern = (ruta, text) => `<a href="${ruta}">${text}</a>`;
 
-/* ESBORRANY pendent d'aprovació del Mestre (directiva de fets de MarIA, Guió q_dc031bd2, contrastada amb el codi per Claude)
+/* Aprovada pel Mestre al xat el 01-12-2026 (Frontissa «versions», transacció de segell 2f07fc04; directiva de fets de MarIA, Guió q_dc031bd2, contrastada amb el codi per Claude)
    · v1.2.29 · build 32 · WP 1.1.36 (01-12-2026) · Crònica d'obertura de /versions en les cinc llengües per a la v1.2.29,
    feta només amb els cinc fets de la directiva (commits 9f477ce14..40a275822). Les fonts de cada apartat:
    · Novetat · La portada del Xat es pot trobar i diu qui som (IDEA-466 + IDEA-313): a9facdbef (/xat sense fil és la

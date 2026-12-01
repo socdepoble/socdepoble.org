@@ -298,7 +298,7 @@ describe('v1.2.28 · Revisió adversarial · registre i cròniques de /versions 
   });
 });
 
-/* v1.2.29 · build 32 · WP 1.1.36 (ESBORRANY pendent d'aprovació del Mestre, 01-12-2026) · L'entrada v1.2.29 del registre
+/* v1.2.29 · build 32 · WP 1.1.36 (aprovada pel Mestre al xat el 01-12-2026, Frontissa «versions» 2f07fc04) · L'entrada v1.2.29 del registre
    diu el mateix que la crònica FITA_V1229 de /versions: el títol, el lliurament coordinat (build 32 i WP 1.1.36) i els
    modes del menú, que depenen de la migració 144 (l'única que es nomena), sense res de fora de la directiva de fets. */
 describe('v1.2.29 · registre i crònica de /versions diuen el mateix', () => {

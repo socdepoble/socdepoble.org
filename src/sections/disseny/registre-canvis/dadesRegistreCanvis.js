@@ -119,7 +119,7 @@ export const TEXTOS_REGISTRE_CANVIS = Object.freeze({
    tests/lot-g3-registre-canvis-v1225.test.jsx la contrasta amb la versió de package.json, amb
    CATALOG_ITEMS (manifest.js) i amb CATALOG_DETAIL_LOADERS (detailRegistry.jsx). */
 export const VERSIONS_REGISTRE = Object.freeze([
-  /* v1.2.29 · build 32 · WP 1.1.36 (ESBORRANY pendent d'aprovació del Mestre, 01-12-2026) · Diu el mateix que la crònica
+  /* v1.2.29 · build 32 · WP 1.1.36 (aprovada pel Mestre al xat el 01-12-2026, Frontissa «versions» 2f07fc04) · Diu el mateix que la crònica
      FITA_V1229 de /versions: el títol, el lliurament coordinat i els modes del menú, que depenen de la migració 144. */
   Object.freeze({
     id: 'v1-2-29',
