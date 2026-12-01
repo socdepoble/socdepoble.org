@@ -43,14 +43,17 @@
    un paquet que ha fallat tres vegades fins que el manifest porte una seqüència nova; un diari que no
    s'escriu després de baixar (persistencia) no es reintenta en la sessió.
 
-   El diari (sobre { esquema, build, alg?, estat X2 }) i la marca d'aigua ({ seq, build }) van a
-   l'emmagatzematge local del WebView, injectat (`magatzem`): no hi ha cap connector natiu d'emmagatzematge
-   sense npm, i el WebView l'escriu a disc amb retard; un diari perdut només retarda la recuperació (límit
-   declarat, contract.capawesome.v2.json). La marca d'un altre binari no puja el sòl d'un binari nou per
+   El diari (sobre { esquema, build, alg?, estat X2 }) i la marca d'aigua ({ seq, build }) van al magatzem natiu
+   protegit (magatzemOtaProtegit.js, onada v1.2.30 T2.3: connector propi «MagatzemProtegit», fitxers atòmics de l'App
+   fora de la còpia de seguretat), injectat (`magatzem`): es llig sencer abans de restaurar el diari i cada
+   persistència espera que siga al disc (un sol escriptor, contract.capawesome.v2.json «restoration»). Sense
+   connector o amb una lectura que falla, l'OTA no té magatzem: cap baixada es programa i un paquet que s'executa
+   sense diari torna al de sèrie. Mai al localStorage del WebView. La marca d'un altre binari no puja el sòl d'un binari nou per
    damunt de SEQ_DEL_CODI (OTA-C1-04): la publicadora admet OTA entre generacions, i una OTA de la generació
    nova aplicada sota el binari vell no pot quedar refusada per sempre al binari nou.
    Mai llança, mai escriu a la consola: la diagnosi queda en memòria (diagnosiOta()). */
 import { connectorLiveUpdate } from './connectorLiveUpdate.js';
+import { creaMagatzemOtaProtegit } from './magatzemOtaProtegit.js';
 import { buildDelBinari, esBuildValida, versioDelBinari } from '../config/buildDelBinari.js';
 import { INTERVAL_MINIM_CONSULTES_MS, RETROCES_FALLADA_MS, TEMPS_MAXIM_CONSULTA_MS } from './actualitzacioAppNativa.js';
 import {
@@ -299,6 +302,13 @@ function nouLlancament() {
   try { return globalThis.crypto.randomUUID(); } catch { return null; }
 }
 
+/* T2.3 · Un sol magatzem protegit per procés: un sol escriptor (la cua del magatzem) i una sola lectura. */
+let magatzemProtegitDelProces = null;
+function magatzemOtaPerDefecte() {
+  magatzemProtegitDelProces ??= creaMagatzemOtaProtegit();
+  return magatzemProtegitDelProces;
+}
+
 /**
  * Engega l'OTA d'este llançament. Torna { arrencada, comprova, atura }: `arrencada` resol { estat, motiu } i no
  * rebutja mai; `comprova()` resol { estat, motiu } i no rebutja mai; `atura()` desconnecta escoltes i observadors.
@@ -312,7 +322,7 @@ export function iniciaOta({
   arrel = null,
   binari = null,
   finestra = globalThis,
-  magatzem = () => globalThis.localStorage,
+  magatzem = magatzemOtaPerDefecte,
   ara = () => Date.now(),
   nucli,
   fetchImpl = typeof finestra?.fetch === 'function' ? (url, opcions) => finestra.fetch(url, opcions) : null,
@@ -371,6 +381,27 @@ export function iniciaOta({
   const desconnexions = new Set();
   const document = finestra?.document;
 
+  /* ── El magatzem ──────────────────────────────────────────────────────────────────────────── */
+  /* T2.3 · Si el magatzem no es pot llegir (sense connector, resposta estranya o temps esgotat), l'OTA no en té:
+     magatzemViu() torna null, cap persistència no passa i res es programa (fail-closed). */
+  let magatzemFallit = false;
+  const magatzemViu = () => {
+    if (magatzemFallit) return null;
+    try { return magatzem(); } catch { return null; }
+  };
+  const preparaMagatzem = async () => {
+    try {
+      const lloc = magatzem();
+      if (typeof lloc?.prepara === 'function') await lloc.prepara();
+    } catch {
+      magatzemFallit = true;
+    }
+  };
+  const confirmaMagatzem = async () => {
+    const lloc = magatzemViu();
+    if (typeof lloc?.confirma === 'function') await lloc.confirma();
+  };
+
   /* ── El diari ─────────────────────────────────────────────────────────────────────────────── */
   let x2 = null;
   let buildActual = null;
@@ -389,7 +420,7 @@ export function iniciaOta({
     return buildActual === null || marca.build === buildActual ? marca.seq : 0;
   };
   const desa = (estat) => {
-    const lloc = magatzem();
+    const lloc = magatzemViu();
     if (!lloc || typeof lloc.setItem !== 'function' || typeof lloc.getItem !== 'function') throw ambMotiu(MOTIUS_OTA.PERSISTENCIA);
     /* La marca d'aigua primer i mai cap avall dins d'un mateix binari: un diari que no s'escriu no rebaixa res.
        La d'un altre binari se substituïx per la d'este (OTA-C1-04). */
@@ -400,12 +431,14 @@ export function iniciaOta({
   };
   const persisteix = async (estat) => {
     try { desa(estat); } catch (error) { fallada = MOTIUS_OTA.PERSISTENCIA; throw error; }
+    /* T2.3 · L'estat no val fins que és al disc protegit (abans de cap crida nativa que en depenga). */
+    try { await confirmaMagatzem(); } catch { fallada = MOTIUS_OTA.PERSISTENCIA; throw ambMotiu(MOTIUS_OTA.PERSISTENCIA); }
     x2 = estat;
   };
   /** L'estat X2 del diari, amb highWater = max(diari, marca d'este binari, SEQ_DEL_CODI del codi que s'executa). */
   const restaura = () => {
     let lloc = null;
-    try { lloc = magatzem(); } catch { lloc = null; }
+    lloc = magatzemViu();
     const llegible = Boolean(lloc) && typeof lloc.getItem === 'function';
     let marcaLlegida = null;
     try { marcaLlegida = llegible ? llegeixMarca(lloc) : null; } catch { marcaLlegida = null; }
@@ -604,6 +637,7 @@ export function iniciaOta({
     bundleIdArrencada = bundleId;
     buildActual = buildDelBinari(plataforma, true);
     const versio = versioDelBinari(plataforma);
+    await preparaMagatzem();
     const restaurat = restaura();
     x2 = restaurat.estat;
     if (restaurat.motiu) anota('diari', ESTATS_OTA.ARRENCANT, restaurat.motiu);
@@ -706,7 +740,7 @@ export function iniciaOta({
   const falladesDeSessio = new Map();
   const llegeixFalladesBaixada = () => {
     try {
-      const text = magatzem()?.getItem?.(CLAU_FALLADES_BAIXADA_OTA);
+      const text = magatzemViu()?.getItem?.(CLAU_FALLADES_BAIXADA_OTA);
       if (typeof text !== 'string' || text.length > MIDA_MAXIMA_FALLADES) return null;
       const json = JSON.parse(text);
       if (!json || typeof json !== 'object' || Array.isArray(json) || Object.keys(json).sort().join('|') !== 'build_seq|bundle_id|fallades'
@@ -724,7 +758,7 @@ export function iniciaOta({
   const anotaFalladaBaixada = (m) => {
     const persistides = falladesPersistides(m) + 1;
     try {
-      magatzem()?.setItem?.(CLAU_FALLADES_BAIXADA_OTA, JSON.stringify({ bundle_id: m.bundle_id, build_seq: m.build_seq, fallades: persistides }));
+      magatzemViu()?.setItem?.(CLAU_FALLADES_BAIXADA_OTA, JSON.stringify({ bundle_id: m.bundle_id, build_seq: m.build_seq, fallades: persistides }));
     } catch { /* sense magatzem: el sostre de la sessió continua valent */ }
     const deSessio = (falladesDeSessio.get(m.bundle_id) ?? 0) + 1;
     falladesDeSessio.set(m.bundle_id, deSessio);

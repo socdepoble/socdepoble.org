@@ -62,6 +62,9 @@ public class MainActivity extends BridgeActivity {
         // Carril 1 (r31) · App Links de socdepoble.org (l'àlies .EnllacWeb): abans del
         // pont, com el de Compartir, perquè rep també l'intent de l'arrencada.
         registerPlugin(EnllacEntrantPlugin.class);
+        // Onada v1.2.30 (T2.3) · El magatzem protegit de l'estat de l'OTA (fitxers atòmics fora
+        // d'Auto Backup): abans del pont, com la resta, perquè el client OTA el llig en arrencar.
+        registerPlugin(MagatzemProtegitPlugin.class);
         // Gauntlet 261026_1615 (Codex C1615-05) · Abans que cap connector llija els extres.
         setIntent(senseExtresIllegibles(getIntent()));
         // Revisió 261026 · Restaurada després que Android matara el procés, la

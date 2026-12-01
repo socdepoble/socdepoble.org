@@ -69,7 +69,7 @@ import { ascDisponible, clientAsc, consultaAppStore } from './app-store-connect.
 import { VERSIO_CLIENT_NATIU } from './versio-client.mjs';
 import { CANALS_JARVIS, recullEmpaquetats } from '../../tooling/vite/consola-iaia.mjs';
 import { inspeccionaHigienePaquets } from '../../tooling/gates/tractor-higiene-paquets.mjs';
-import { OPCIONS_NOMES_OTA, US_OTA, mainOta } from './ota-publica.mjs';
+import { OPCIONS_NOMES_OTA, ORDRE_WEB_OTA, US_OTA, mainOta } from './ota-publica.mjs';
 
 export const ESQUEMA_PUBLICA_TOT = 'sdp.botigues.publica-tot.v1';
 
@@ -119,7 +119,9 @@ const US = 'Ús: --notes "<notes>" [--canals web,wordpress,android,ios] [--sec] 
    amb l'arxiu sempre explícit. La ubicació és una proposta pendent del Mestre
    (D-consola-1): fora del repositori i de dist/, dins del satèl·lit de builds. */
 export const ARXIU_RETENCIO_PROPOSAT = '../_builds_de_poble/web_assets_retencio';
-export const ORDRE_WEB = `npm run build && npm run deploy:arxiva -- --arxiu ${ARXIU_RETENCIO_PROPOSAT} && npm run deploy:retencio -- --arxiu ${ARXIU_RETENCIO_PROPOSAT} && firebase deploy --only hosting`;
+/* Onada v1.2.30 (C1-PUB-04) · El build buida dist/; la recepta OTA (ORDRE_WEB_OTA) hi torna a posar N i N-1 de cada canal
+   del registre abans de la retenció i del desplegament, i el predeploy (--ota comprova) ho exigix. */
+export const ORDRE_WEB = `npm run build && ${ORDRE_WEB_OTA}`;
 
 /* El nom de l'antic APK públic (/descarregues/<NOM_APK_PUBLIC>). Des de la v1.2.16 firebase.json ja no en
    redirigix l'adreça (src/config/firebaseHosting.test.js exigix zero redireccions); el motiu del tall el nomena.

@@ -42,8 +42,10 @@ export const ORIGENS_PAQUET_OTA = Object.freeze([ORIGEN_OTA]);
 
 /** RSA-2048: 256 octets de signatura (el natiu d'iOS crea la clau amb kSecAttrKeySizeInBits 2048). */
 export const BYTES_SIGNATURA_RSA_OTA = 256;
-/** Sostre del zip (Gauntlet OTA-A07): el dist-natiu de la build 32 fa ≈105 MB empaquetat. */
-export const MIDA_MAXIMA_PAQUET_OTA = 134_217_728;
+/** Sostre del zip (Gauntlet OTA-A07): 32 MiB, el del contracte de la disposició (native-zip-layout.contract.v1).
+    La build 32 en feia ≈105,8 MB; amb els mitjans editorials sota demanda (CARPETES_NATIVES_SOTA_DEMANDA de
+    vite.natiu.config.js, C1-PUB-02) el paquet és el codi i la closca. Un zip més gran no es baixa mai. */
+export const MIDA_MAXIMA_PAQUET_OTA = 33_554_432;
 
 /** hex64 o null. El posa la cerimònia (tooling/ota/cerimonia-claus.mjs genera-rsa). */
 export const EMPREMTA_SPKI_RSA = null;

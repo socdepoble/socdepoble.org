@@ -18,6 +18,13 @@
  *   · instal·la --lot DIR --confirma=ota:<canal>:<versio>+<seq>@<sha12> · re-verifica, copia a
  *       dist/ota/v2/<generació>/<canal>/ (conserva N-1), apunta el registre i imprimix l'ordre web, que és del
  *       Mestre: no desplega res.
+ *   · restaura · (Onada v1.2.30, C1-PUB-04) després de qualsevol «npm run build», torna a posar a dist/ota, des
+ *       dels lots durables, N i N-1 de CADA canal del registre: custòdia SHA-256/SHA-512 contra el registre,
+ *       la signatura RSA nativa del zip N contra la clau de capacitor.config.json i els dos manifests N contra la
+ *       política del codi (confiança, empremta i caducitat). Idempotent: un canal que ja hi és ha de ser byte a
+ *       byte l'esperat. No apunta res al registre, no exigix HEAD = commit del lot i no desplega res.
+ *   · comprova · la porta de predeploy (firebase.json), només lectura: si el registre té OTA, dist/ota ha de
+ *       portar exactament N i N-1 de cada canal; si no, el desplegament web les retiraria i el telèfon rebria 404.
  *
  * SHA-512 · És la cadena de custòdia del PUBLICADOR (SHA256SUMS, SHA512SUMS i bundle_sha512 als rebuts,
  * recalculats a cada fase i a cada signatura de la cerimònia). El telèfon NO la verifica: el connector natiu
@@ -100,16 +107,22 @@ export const SOSTRES_ZIP = Object.freeze({ maxUncompressedBytes: 201_326_592, ma
 /* La recepta web de publica-tot.mjs (ORDRE_WEB) SENSE «npm run build»: un build nou buidaria dist/ i amb ell dist/ota.
    tests/botigues-ota-publica.r31.test.mjs exigix que ORDRE_WEB siga «npm run build && » seguit d'esta. */
 const ARXIU_RETENCIO = '../_builds_de_poble/web_assets_retencio';
-export const ORDRE_WEB_OTA = `npm run deploy:arxiva -- --arxiu ${ARXIU_RETENCIO} && npm run deploy:retencio -- --arxiu ${ARXIU_RETENCIO} && firebase deploy --only hosting`;
+/* Onada v1.2.30 (C1-PUB-04) · L'ordre web comença per restaura: un dist/ acabat de construir torna a portar N i N-1 de
+   cada canal (també el canal que la instal·lació no ha tocat), i la porta de predeploy (--ota comprova) ho exigix. */
+export const ORDRE_RESTAURA_OTA = 'node scripts/botigues/publica-tot.mjs --ota restaura';
+export const ORDRE_COMPROVA_OTA = 'node scripts/botigues/publica-tot.mjs --ota comprova';
+export const ORDRE_WEB_OTA = `${ORDRE_RESTAURA_OTA} && npm run deploy:arxiva -- --arxiu ${ARXIU_RETENCIO} && npm run deploy:retencio -- --arxiu ${ARXIU_RETENCIO} && firebase deploy --only hosting`;
 
 export const SUBORDRES_OTA = Object.freeze({
   prepara: Object.freeze({ obligatories: ['ota', 'versio', 'seq', 'canal', 'min-build', 'max-build', 'caduca'], opcionals: ['sortida'] }),
   verifica: Object.freeze({ obligatories: ['ota', 'lot'], opcionals: [] }),
-  'instal·la': Object.freeze({ obligatories: ['ota', 'lot', 'confirma'], opcionals: [] })
+  'instal·la': Object.freeze({ obligatories: ['ota', 'lot', 'confirma'], opcionals: [] }),
+  restaura: Object.freeze({ obligatories: ['ota'], opcionals: [] }),
+  comprova: Object.freeze({ obligatories: ['ota'], opcionals: [] })
 });
 /** Les opcions que publica-tot.mjs només admet amb --ota. */
 export const OPCIONS_NOMES_OTA = Object.freeze(['ota', 'seq', 'min-build', 'max-build', 'caduca', 'lot', 'sortida']);
-export const US_OTA = 'Ús OTA: --ota prepara --versio X.Y.Z --seq N --canal alpha|prod --min-build A --max-build B --caduca AAAA-MM-DDTHH:MM:SS.sssZ [--sortida DIR] | --ota verifica --lot DIR | --ota instal·la --lot DIR --confirma=ota:<canal>:<versio>+<seq>@<sha12> (cap clau privada: les signatures són de tooling/ota/cerimonia-claus.mjs, fora de línia)';
+export const US_OTA = 'Ús OTA: --ota prepara --versio X.Y.Z --seq N --canal alpha|prod --min-build A --max-build B --caduca AAAA-MM-DDTHH:MM:SS.sssZ [--sortida DIR] | --ota verifica --lot DIR | --ota instal·la --lot DIR --confirma=ota:<canal>:<versio>+<seq>@<sha12> | --ota restaura | --ota comprova (cap clau privada: les signatures són de tooling/ota/cerimonia-claus.mjs, fora de línia)';
 
 const HEX64 = /^[a-f0-9]{64}$/;
 const HEX128 = /^[a-f0-9]{128}$/;
@@ -779,6 +792,160 @@ export async function installa(opcions, entorn) {
   return EIXIDA.BE;
 }
 
+/* ─────────────────────────── restaura i comprova (C1-PUB-04) ─────────────────────────── */
+
+/** Les dues entrades de seqüència més alta de cada canal del registre: { canal: [N, N-1?] }. */
+export function nIAnteriorPerCanal(entrades) {
+  const perCanal = {};
+  for (const e of entrades) (perCanal[e.canal] ??= []).push(e);
+  for (const canal of Object.keys(perCanal)) {
+    const vistes = new Set();
+    perCanal[canal] = perCanal[canal].sort((a, b) => b.seq - a.seq).filter((e) => !vistes.has(e.seq) && vistes.add(e.seq)).slice(0, 2);
+  }
+  return perCanal;
+}
+
+/**
+ * Els fitxers que dist/ota ha de portar segons el registre, verificats des dels lots durables: per canal, la carpeta
+ * (camins de la política del codi) i { relatiu: bytes } amb els dos manifests de N, el zip i el SHA512SUMS de N i de
+ * N-1. Atura si un lot no és el del registre, si la signatura RSA de N no és la de la clau del binari o si els
+ * manifests de N ja no passen la política (caducats, clau revocada o una altra confiança).
+ */
+export async function fitxersOtaEsperats({ arrel, ara, carpetaOta }) {
+  const entrades = llegixRegistreOta(carpetaOta);
+  if (!entrades.length) return [];
+  const { politica } = await carregaPolitica(arrel);
+  if (!politica.politicaOtaCompleta()) atura(EIXIDA.ARBRE, 'el registre té OTA publicades però la política del codi és inert: no se\'n pot verificar cap');
+  const clau = clauRsaDelProjecte(arrel);
+  const ara0 = ara();
+  const canals = [];
+  for (const [canal, [n, anterior]] of Object.entries(nIAnteriorPerCanal(entrades)).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (!politica.CANALS_OTA.includes(canal)) atura(EIXIDA.ARBRE, `el registre porta el canal ${canal}, que la política no coneix`);
+    const trossosManifest = PERFILS_MANIFEST.map(({ fitxer, alg }) => ({ fitxer, alg, trossos: trossosDe(politica.ENDPOINTS_OTA[alg][canal]) }));
+    const carpeta = trossosManifest[0].trossos.slice(0, -1);
+    for (const { fitxer, trossos } of trossosManifest) {
+      if (trossos.slice(0, -1).join('/') !== carpeta.join('/') || trossos.at(-1) !== fitxer) atura(EIXIDA.ARBRE, `ENDPOINTS_OTA no posa ${fitxer} a /${carpeta.join('/')}/`);
+    }
+    const fitxers = new Map();
+    for (const e of [n, anterior].filter(Boolean)) {
+      const trossosZip = trossosDe(politica.rutaPaquetOta(canal, e.seq));
+      if (trossosZip.slice(0, -2).join('/') !== carpeta.join('/') || trossosZip.at(-2) !== String(e.seq)) atura(EIXIDA.ARBRE, 'rutaPaquetOta no penja de la carpeta del canal');
+      const custodia = custodiaDelLot(lotExistent(e.lot), { maximZip: politica.MIDA_MAXIMA_PAQUET_OTA });
+      if (custodia.sha256 !== e.bundle_sha256 || custodia.sha512 !== e.bundle_sha512 || custodia.zip.length !== e.size_bytes) {
+        atura(EIXIDA.VERIFICACIO, `el lot de l'OTA ${canal} ${e.seq} no és el del registre (custòdia SHA-256/SHA-512)`);
+      }
+      fitxers.set(`${e.seq}/${FITXERS_LOT.zip}`, custodia.zip);
+      fitxers.set(`${e.seq}/${FITXERS_LOT.sha512}`, Buffer.from(liniaSums(custodia.sha512)));
+      if (e !== n) continue;
+      let signaturaNativa = null;
+      for (const { alg, fitxer } of PERFILS_MANIFEST) {
+        const bytes = llegixFitxer(path.join(e.lot, fitxer), MAXIM_MANIFEST, fitxer);
+        const wire = bytes.toString('utf8');
+        let m;
+        try { m = parseNativeManifest(wire); } catch (error) { atura(EIXIDA.VERIFICACIO, `${canal} ${e.seq}: ${fitxer} no és un manifest v2 canònic (${error?.code ?? 'error'})`); }
+        if (m.alg !== alg || m.channel !== canal || m.build_seq !== e.seq || m.bundle_sha256 !== e.bundle_sha256 || m.bundle_id !== e.bundle_id) {
+          atura(EIXIDA.VERIFICACIO, `${canal} ${e.seq}: ${fitxer} no és el manifest de l'OTA del registre`);
+        }
+        if (signaturaNativa !== null && m.native_sig_rsa_sha256 !== signaturaNativa) atura(EIXIDA.VERIFICACIO, `${canal} ${e.seq}: els dos perfils no porten la mateixa signatura RSA`);
+        signaturaNativa = m.native_sig_rsa_sha256;
+        try {
+          verifyNativeReleaseArtifact({ manifest: { ...m }, archiveBytes: custodia.zip, nativePublicKeyPem: clau.pem, maxArchiveBytes: politica.MIDA_MAXIMA_PAQUET_OTA });
+        } catch (error) {
+          atura(EIXIDA.VERIFICACIO, `${canal} ${e.seq}: la signatura RSA nativa no verifica el zip amb la clau de capacitor.config.json (${error?.code ?? 'error'})`);
+        }
+        for (const build of [m.min_native_build, m.max_native_build]) {
+          for (const versioBinari of [m.min_native_version, m.max_native_version]) {
+            try {
+              await verifyNativeManifest(wire, {
+                expectedSchema: NATIVE_SCHEMA, nativeProfile: NATIVE_PROFILE, expectedAlg: alg,
+                nativeKeySpkiSha256: politica.EMPREMTA_SPKI_RSA, nativeRsaSignatureBytes: politica.BYTES_SIGNATURA_RSA_OTA,
+                nativeBuild: build, nativeVersion: versioBinari, highestBuildSeq: Math.max(e.seq - 1, build * 1000),
+                nowMs: ara0, maxBundleBytes: politica.MIDA_MAXIMA_PAQUET_OTA, allowedOrigins: [...politica.ORIGENS_PAQUET_OTA], channel: canal
+              }, politica.CONFIANCA_MANIFEST);
+            } catch (error) {
+              atura(EIXIDA.VERIFICACIO, `${canal} ${e.seq}: ${fitxer} ja no passa la política del codi (${error?.code ?? 'error'}); cal una OTA nova, no una restauració`);
+            }
+          }
+        }
+        fitxers.set(fitxer, bytes);
+      }
+    }
+    canals.push({ canal, carpeta, n: n.seq, anterior: anterior?.seq ?? null, fitxers });
+  }
+  return canals;
+}
+
+/** Els fitxers regulars d'una carpeta, recursivament: { relatiu: bytes }. Un enllaç o una entrada estranya atura. */
+function fitxersDe(carpeta) {
+  const fitxers = new Map();
+  const pendents = [''];
+  while (pendents.length) {
+    const rel = pendents.pop();
+    for (const entrada of fs.readdirSync(path.join(carpeta, rel), { withFileTypes: true })) {
+      const nom = rel ? `${rel}/${entrada.name}` : entrada.name;
+      if (entrada.isDirectory()) { pendents.push(nom); continue; }
+      if (!entrada.isFile()) atura(EIXIDA.ARBRE, `dist/ota porta una entrada que no és un fitxer regular: ${nom}`);
+      fitxers.set(nom, llegixFitxer(path.join(carpeta, nom), 64 * 1024 * 1024, nom));
+    }
+  }
+  return fitxers;
+}
+
+/** Cert si una carpeta de dist/ota porta exactament els fitxers esperats, byte a byte. */
+const coincidix = (presents, esperats) => presents.size === esperats.size
+  && [...esperats].every(([rel, bytes]) => presents.has(rel) && presents.get(rel).equals(bytes));
+
+function distDeLArrel(arrel) {
+  const dist = fs.realpathSync(path.join(arrel, 'dist'));
+  if (path.dirname(dist) !== fs.realpathSync(arrel)) atura(EIXIDA.ARBRE, 'dist/ no és una carpeta real de l\'arrel');
+  return dist;
+}
+
+export async function restaura(entorn) {
+  const { arrel, eixida } = entorn;
+  exigixForaDeGit(entorn.carpetaOta, 'la carpeta del registre OTA');
+  const canals = await fitxersOtaEsperats(entorn);
+  if (!canals.length) { eixida.write('  Cap OTA al registre: res a restaurar.\n'); return EIXIDA.BE; }
+  const fresc = avaluaBuildFresc(arrel, 'dist');
+  if (!fresc.ok) atura(EIXIDA.ARBRE, `dist/ no és un build d'esta versió (${fresc.motiu}): primer «npm run build»`);
+  const dist = distDeLArrel(arrel);
+  const linies = [];
+  for (const { canal, carpeta, n, anterior, fitxers } of canals) {
+    const desti = path.join(dist, ...carpeta);
+    if (fs.existsSync(desti)) {
+      if (!coincidix(fitxersDe(desti), fitxers)) atura(EIXIDA.ARBRE, `dist/${carpeta.join('/')} ja existix i no és N i N-1 del registre: torna a fer «npm run build» (mai se sobreescriu dist/ota)`);
+      linies.push(`  · ${canal}: ja hi era (${n}${anterior ? `, ${anterior}` : ''})`);
+      continue;
+    }
+    if (gitIgnora(arrel, desti) !== true) atura(EIXIDA.ARBRE, `git no ignora dist/${carpeta.join('/')}: un zip OTA no pot entrar mai al repositori`);
+    fs.mkdirSync(desti, { recursive: true });
+    if (!fs.realpathSync(desti).startsWith(`${dist}${path.sep}`)) atura(EIXIDA.ARBRE, 'dist/ota no és dins de dist/');
+    for (const [rel, bytes] of [...fitxers].sort(([a], [b]) => (a < b ? -1 : 1))) {
+      fs.mkdirSync(path.dirname(path.join(desti, rel)), { recursive: true });
+      escriuIComprova(path.join(desti, rel), bytes, sha256(bytes));
+    }
+    linies.push(`  · ${canal}: restaurada ${n}${anterior ? ` i ${anterior}` : ''}`);
+  }
+  eixida.write([`✓ OTA restaurades a dist/ota des dels lots durables (registre intacte, cap desplegament):`, ...linies, ''].join('\n'));
+  return EIXIDA.BE;
+}
+
+export async function comprova(entorn) {
+  const { arrel, eixida } = entorn;
+  const canals = await fitxersOtaEsperats(entorn);
+  if (!canals.length) { eixida.write('  Cap OTA al registre: dist/ota no ha de portar res.\n'); return EIXIDA.BE; }
+  const dist = distDeLArrel(arrel);
+  const problemes = [];
+  for (const { canal, carpeta, n, anterior, fitxers } of canals) {
+    const desti = path.join(dist, ...carpeta);
+    if (!fs.existsSync(desti)) { problemes.push(`${canal}: falta dist/${carpeta.join('/')} (${n}${anterior ? `, ${anterior}` : ''})`); continue; }
+    if (!coincidix(fitxersDe(desti), fitxers)) problemes.push(`${canal}: dist/${carpeta.join('/')} no és N i N-1 del registre`);
+  }
+  if (problemes.length) atura(EIXIDA.VERIFICACIO, `dist/ota no porta les OTA publicades: el desplegament les retiraria (executa «${ORDRE_RESTAURA_OTA}»)`, problemes);
+  eixida.write(`✓ dist/ota porta N i N-1 de ${canals.map(({ canal }) => canal).join(' i ')}\n`);
+  return EIXIDA.BE;
+}
+
 /* ─────────────────────────── L'entrada des de publica-tot.mjs ─────────────────────────── */
 
 /**
@@ -790,7 +957,7 @@ export async function mainOta(opcions, { arrel = null, ara = () => Date.now(), c
   try {
     const subordre = opcions.ota;
     const forma = typeof subordre === 'string' && Object.hasOwn(SUBORDRES_OTA, subordre) ? SUBORDRES_OTA[subordre] : null;
-    if (!forma) atura(EIXIDA.US, US_OTA, ['--ota necessita una subordre: prepara, verifica o instal·la']);
+    if (!forma) atura(EIXIDA.US, US_OTA, ['--ota necessita una subordre: prepara, verifica, instal·la, restaura o comprova']);
     const sobren = Object.keys(opcions).filter((nom) => !forma.obligatories.includes(nom) && !forma.opcionals.includes(nom));
     const falten = forma.obligatories.filter((nom) => opcions[nom] === undefined || opcions[nom] === true);
     if (sobren.length || falten.length) {
@@ -804,6 +971,8 @@ export async function mainOta(opcions, { arrel = null, ara = () => Date.now(), c
     eixida.write(`  registre OTA: ${entorn.carpetaOta}\n`);
     if (subordre === 'prepara') return await prepara(opcions, entorn);
     if (subordre === 'verifica') return await verifica(opcions, entorn);
+    if (subordre === 'restaura') return await restaura(entorn);
+    if (subordre === 'comprova') return await comprova(entorn);
     return await installa(opcions, entorn);
   } catch (error) {
     if (error instanceof ErrorOta) {

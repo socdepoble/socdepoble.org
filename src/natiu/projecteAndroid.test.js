@@ -339,16 +339,17 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’Android (android/)', () => {
   /* P0-24 · Arrere; R31 · el tercer connector espera les Tasks reals de Firebase.
      v1.2.7 · P0-123 · El quart diu d'on ve l'App (Google Play o instal·lació directa).
      Carril 1 (r31) · El cinqué rep els App Links de socdepoble.org (EnllacEntrantPlugin). */
-  test('MainActivity: registra CompartirNatiuPlugin, EnrereNatiuPlugin, CiclePushNatiuPlugin, OrigenInstallacioPlugin i EnllacEntrantPlugin abans de super.onCreate', () => {
+  // Onada v1.2.30 (T2.3) · I MagatzemProtegitPlugin, el magatzem protegit de l'estat OTA.
+  test('MainActivity: registra CompartirNatiuPlugin, EnrereNatiuPlugin, CiclePushNatiuPlugin, OrigenInstallacioPlugin, EnllacEntrantPlugin i MagatzemProtegitPlugin abans de super.onCreate', () => {
     const codi = senseComentarisJava(llig(JAVA, 'MainActivity.java'));
     const onCreate = cosDelMetode(codi, 'protected void onCreate(Bundle savedInstanceState)');
     const pont = onCreate.indexOf('super.onCreate(savedInstanceState);');
-    for (const connector of ['CompartirNatiuPlugin', 'EnrereNatiuPlugin', 'CiclePushNatiuPlugin', 'OrigenInstallacioPlugin', 'EnllacEntrantPlugin']) {
+    for (const connector of ['CompartirNatiuPlugin', 'EnrereNatiuPlugin', 'CiclePushNatiuPlugin', 'OrigenInstallacioPlugin', 'EnllacEntrantPlugin', 'MagatzemProtegitPlugin']) {
       const registre = onCreate.indexOf(`registerPlugin(${connector}.class);`);
       expect(registre, connector).toBeGreaterThanOrEqual(0);
       expect(pont, connector).toBeGreaterThan(registre);
     }
-    expect(codi.match(/registerPlugin\(/g)).toHaveLength(5);
+    expect(codi.match(/registerPlugin\(/g)).toHaveLength(6);
   });
 
   /* v1.2.7 · P0-123 · OrigenInstallacioPlugin: només llig l'instal·lador de la mateixa App (cap permís

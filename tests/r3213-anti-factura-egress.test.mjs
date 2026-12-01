@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspeccionaEgress, MAX_VIDEO_BYTES, MAX_ZIP_OPENDATA_BYTES } from '../tooling/gates/tractor-anti-factura-egress.mjs';
+import crypto from 'node:crypto';
+import { inspeccionaEgress, MAX_PAQUETS_OTA_PER_CANAL, MAX_VIDEO_BYTES, MAX_ZIP_OPENDATA_BYTES, MAX_ZIP_OTA_BYTES } from '../tooling/gates/tractor-anti-factura-egress.mjs';
+import { MIDA_MAXIMA_PAQUET_OTA, rutaPaquetOta } from '../src/natiu/otaPolitica.js';
 const immutable = { source: '/assets/**', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] };
 function fixture(t, extra = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-r3213-egress-'));
@@ -246,4 +248,45 @@ test('M4-C · el repositori real passa inspeccionaEgress amb vercel.json immutab
 
   const headersTxt = fs.readFileSync(path.join(arrelRepo, 'public/_headers'), 'utf8');
   assert.doesNotMatch(headersTxt, /immutable/i, 'public/_headers no pot declarar splats immutable sense validació de hash');
+});
+
+/* Onada v1.2.30 (C1-PUB-02) · El paquet OTA que instal·la el publicador: camí de rutaPaquetOta, <= 32 MiB,
+   SHA512SUMS de custòdia al costat i com a molt N i N-1 per canal. Res més no s'obri. */
+const sumsDe = (bytes) => `${crypto.createHash('sha512').update(bytes).digest('hex')}  bundle.zip\n`;
+const posaOta = (f, canal, seq, bytes = Buffer.from('PK\x05\x06' + '\0'.repeat(18), 'binary'), { sums = sumsDe(bytes) } = {}) => {
+  const dir = `dist/ota/v2/g1/${canal}/${seq}`;
+  f.put(`${dir}/bundle.zip`, bytes); if (sums !== null) f.put(`${dir}/SHA512SUMS`, sums);
+  return dir;
+};
+test('C1-PUB-02 · el sostre de la porta és el del telèfon i el camí és el de rutaPaquetOta', () => {
+  assert.equal(MAX_ZIP_OTA_BYTES, MIDA_MAXIMA_PAQUET_OTA);
+  assert.equal(MAX_PAQUETS_OTA_PER_CANAL, 2);
+  assert.equal(new URL(rutaPaquetOta('prod', 33001)).pathname, '/ota/v2/g1/prod/33001/bundle.zip');
+});
+test('C1-PUB-02 · admet N i N-1 custodiats a Hosting, en tots dos canals', t => {
+  const f = fixture(t); posaOta(f, 'prod', 33001); posaOta(f, 'prod', 33002, Buffer.from('un altre zip')); posaOta(f, 'alpha', 33002);
+  const r = inspeccionaEgress(f.root, { requireBuild: true });
+  assert.deepEqual(r.incidencies, []); assert.equal(r.valid, true);
+});
+test('C1-PUB-02 · refusa un zip OTA sense SHA512SUMS, amb custòdia que no casa o amb un nom fora del camí', t => {
+  const f = fixture(t); const dir = posaOta(f, 'prod', 33001, undefined, { sums: null });
+  assert.equal(inspeccionaEgress(f.root).valid, false, 'sense SHA512SUMS');
+  f.put(`${dir}/SHA512SUMS`, sumsDe(Buffer.from('uns altres octets'))); assert.equal(inspeccionaEgress(f.root).valid, false, 'custòdia que no casa');
+  fs.rmSync(path.join(f.root, 'dist/ota'), { recursive: true });
+  for (const cami of ['dist/ota/v2/g1/beta/33001', 'dist/ota/v2/g1/prod/033001', 'dist/ota/v1/g1/prod/33001', 'dist/ota/v2/g1/prod/33001/sub']) {
+    const bytes = Buffer.from('zip'); f.put(`${cami}/bundle.zip`, bytes); f.put(`${cami}/SHA512SUMS`, sumsDe(bytes));
+    assert.equal(inspeccionaEgress(f.root).valid, false, cami);
+    fs.rmSync(path.join(f.root, 'dist/ota'), { recursive: true });
+  }
+});
+test('C1-PUB-02 · refusa un zip OTA de més de 32 MiB encara que la custòdia case, i un tercer paquet al canal', t => {
+  const f = fixture(t); const gros = Buffer.alloc(MAX_ZIP_OTA_BYTES + 1); posaOta(f, 'prod', 33001, gros);
+  assert.match(JSON.stringify(inspeccionaEgress(f.root).incidencies), /Paquet OTA superior a 32 MiB/);
+  fs.rmSync(path.join(f.root, 'dist/ota'), { recursive: true });
+  for (const seq of [33001, 33002, 33003]) posaOta(f, 'prod', seq, Buffer.from(`zip ${seq}`));
+  assert.match(JSON.stringify(inspeccionaEgress(f.root).incidencies), /Més de 2 paquets OTA al canal/);
+});
+test('C1-PUB-02 · la font pública mai no pot portar un paquet OTA, ni amb custòdia', t => {
+  const f = fixture(t); const bytes = Buffer.from('zip'); f.put('public/ota/v2/g1/prod/33001/bundle.zip', bytes); f.put('public/ota/v2/g1/prod/33001/SHA512SUMS', sumsDe(bytes));
+  assert.equal(inspeccionaEgress(f.root).valid, false);
 });

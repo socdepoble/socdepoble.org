@@ -6,6 +6,7 @@
  * arbitrary computed destinations in scripts cannot be statically proved safe.
  * Firebase header ordering: https://firebase.google.com/docs/hosting/full-config#headers
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { esMain } from '../lib/arrel.mjs';
@@ -17,6 +18,15 @@ export const MAX_VIDEO_BYTES = 15_000_000;
    .zip d'OpenData més gros continuen bloquejats. */
 export const MAX_ZIP_OPENDATA_BYTES = 2_000_000;
 const ZIP_OPENDATA = /^opendata\/[^/]+\.zip$/i;
+/* Onada v1.2.30 (C1-PUB-02) · La segona excepció: el paquet OTA signat que instal·la scripts/botigues/ota-publica.mjs.
+   Només a l'arbre Hosting (mai a la font pública), al camí exacte de rutaPaquetOta (src/natiu/otaPolitica.js),
+   fitxer regular de 32 MiB o menys (MIDA_MAXIMA_PAQUET_OTA: el telèfon no en baixa cap de més gros), amb el
+   SHA512SUMS que el publicador hi copia al costat i que ha de casar byte a byte, i com a molt N i N-1 per canal.
+   Un zip d'OTA solt, més gros, sense custòdia o un tercer paquet continuen bloquejats. */
+export const MAX_ZIP_OTA_BYTES = 33_554_432;
+export const MAX_PAQUETS_OTA_PER_CANAL = 2;
+const ZIP_OTA = /^ota\/v2\/g[0-9]{1,3}\/(?:alpha|prod)\/[1-9][0-9]{0,8}\/bundle\.zip$/;
+const SUMS_OTA = /^([a-f0-9]{128}) {2}bundle\.zip\n$/;
 const BINARI = /\.(?:apk|aab|ipa|xcarchive|zip)$/i;
 const VIDEO = /\.(?:mp4|mov|m4v|avi|mkv|webm|mts|m2ts)$/i;
 // Vite emits an eight-character fingerprint suffix, not an arbitrary long
@@ -56,6 +66,28 @@ function glob(patro, nom) {
   // Firebase's leading ! negates the complete glob, unlike path.matchesGlob.
   if (patro.startsWith('!')) return !path.posix.matchesGlob(nom, patro.slice(1));
   return path.posix.matchesGlob(nom, patro);
+}
+/** Cert si el zip OTA té al costat el SHA512SUMS del publicador i els octets hi casen (lectura acotada, sense enllaços). */
+function zipOtaCustodiat(carpeta, stat) {
+  try {
+    const sums = path.join(carpeta, 'SHA512SUMS');
+    const s = fs.lstatSync(sums, { throwIfNoEntry: false });
+    if (!s?.isFile() || s.nlink !== 1 || s.size > 256) return false;
+    const esperat = SUMS_OTA.exec(fs.readFileSync(sums, 'utf8'))?.[1];
+    if (!esperat) return false;
+    const fd = fs.openSync(path.join(carpeta, 'bundle.zip'), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    try {
+      const actual = fs.fstatSync(fd);
+      if (actual.dev !== stat.dev || actual.ino !== stat.ino || actual.size !== stat.size) return false;
+      const resum = crypto.createHash('sha512'), tros = Buffer.alloc(1 << 20);
+      for (let offset = 0; offset < actual.size;) {
+        const llegits = fs.readSync(fd, tros, 0, Math.min(tros.length, actual.size - offset), offset);
+        if (llegits <= 0) return false;
+        resum.update(tros.subarray(0, llegits)); offset += llegits;
+      }
+      return resum.digest('hex') === esperat;
+    } finally { fs.closeSync(fd); }
+  } catch { return false; }
 }
 function ignorat(nom, regles) {
   let exclou = false;
@@ -225,6 +257,7 @@ function literals(text) {
 export function inspeccionaEgress(arrel, { requireBuild = false } = {}) {
   const root = fs.realpathSync(arrel), incidencies = [], absents = [], examinades = [], scriptsExaminats = [], referenciesArtefactes = [];
   let fitxers = 0, bytes = 0, assetsHash = 0, exclosos = 0;
+  const paquetsOta = new Map();
   const afegix = (cami, motiu) => incidencies.push({ cami, motiu });
   let configuracio;
   try { configuracio = JSON.parse(llig(root, 'firebase.json')); }
@@ -276,8 +309,17 @@ export function inspeccionaEgress(arrel, { requireBuild = false } = {}) {
         if (entrada.isSymbolicLink()) { afegix(cami, 'Enllaç simbòlic prohibit'); continue; }
         const zipOpendata = ZIP_OPENDATA.test(nom) && entrada.isFile()
           && fs.lstatSync(path.join(base, entrada.name)).size <= MAX_ZIP_OPENDATA_BYTES;
-        if (BINARI.test(nom) && !zipOpendata && (font || !ignorat(nom, ignore))) {
-          afegix(cami, ZIP_OPENDATA.test(nom) ? 'ZIP OpenData superior a 2 MB o no regular' : 'Binari de distribució dins de Hosting/font pública');
+        const candidatOta = !font && ZIP_OTA.test(nom) && entrada.isFile();
+        const estatOta = candidatOta ? fs.lstatSync(path.join(base, entrada.name)) : null;
+        const zipOta = Boolean(estatOta) && estatOta.nlink === 1 && estatOta.size <= MAX_ZIP_OTA_BYTES && zipOtaCustodiat(base, estatOta);
+        if (zipOta) {
+          const canal = nom.split('/').slice(0, 4).join('/');
+          paquetsOta.set(`${carpeta}/${canal}`, (paquetsOta.get(`${carpeta}/${canal}`) ?? 0) + 1);
+        }
+        if (BINARI.test(nom) && !zipOpendata && !zipOta && (font || !ignorat(nom, ignore))) {
+          afegix(cami, ZIP_OPENDATA.test(nom) ? 'ZIP OpenData superior a 2 MB o no regular'
+            : candidatOta ? 'Paquet OTA superior a 32 MiB, no regular o sense el SHA512SUMS del publicador'
+              : 'Binari de distribució dins de Hosting/font pública');
           continue;
         }
         if (entrada.isDirectory()) { pendents.push(nom); continue; }
@@ -336,6 +378,9 @@ export function inspeccionaEgress(arrel, { requireBuild = false } = {}) {
       if (!cacheImmutable('/assets/prova-AbCd1234.js', cache)) afegix(`hosting[${i}].headers`, 'Falta política immutable per a assets amb hash');
       recorre(carpeta, { ignore, cache });
     } catch (e) { afegix(`hosting[${i}]`, e.message); }
+  }
+  for (const [canal, quants] of paquetsOta) {
+    if (quants > MAX_PAQUETS_OTA_PER_CANAL) afegix(canal, `Més de ${MAX_PAQUETS_OTA_PER_CANAL} paquets OTA al canal (només N i N-1)`);
   }
   let paquet;
   try { paquet = JSON.parse(llig(root, 'package.json')); }

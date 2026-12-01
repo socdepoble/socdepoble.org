@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { _reiniciaBuildDelBinari, fixaBuildDelBinari, fixaVersioDelBinari } from '../config/buildDelBinari.js';
 import { INTERVAL_MINIM_CONSULTES_MS } from './actualitzacioAppNativa.js';
 import { CONNECTOR_LIVE_UPDATE } from './connectorLiveUpdate.js';
+import { CONNECTOR_MAGATZEM, creaMagatzemOtaProtegit } from './magatzemOtaProtegit.js';
 import {
   CLAUS_MAGATZEM_OTA, ENDPOINTS_OTA, MIDA_MAXIMA_PAQUET_OTA, SEQ_DEL_CODI, politicaOtaCompleta, rutaPaquetOta
 } from './otaPolitica.js';
@@ -1080,5 +1081,53 @@ describe('les garanties de forma', () => {
     const ota = iniciaOta({ plataforma: 'android', finestra: finestraFalsa(), magatzem: () => undefined, nucli: natiu.nucli, llancament: 'llancament-sense-magatzem', politica: POLITICA, ara: () => ARA });
     expect(await ota.arrencada).toEqual({ estat: ESTATS_OTA.ERROR, motiu: MOTIUS_OTA.PERSISTENCIA });
     expect(crides(natiu, 'ready')).toBe(0);
+  });
+});
+
+/* Onada v1.2.30 (T2.3) · El magatzem natiu protegit, sobre un pont fals: el diari i la marca són al connector natiu
+   (desa confirmat) abans de setNextBundle, i sense magatzem llegible no es programa res (fail-closed). */
+function pontMagatzem({ falla = false } = {}) {
+  const disc = new Map();
+  const nativePromise = vi.fn(async (connector, metode, opcions) => {
+    expect(connector).toBe(CONNECTOR_MAGATZEM);
+    if (metode === 'llig') return { valors: Object.fromEntries(opcions.claus.map((clau) => [clau, disc.has(clau) ? disc.get(clau) : null])) };
+    registre.push(`protegit:${opcions.clau === CLAUS_MAGATZEM_OTA.estat ? JSON.parse(opcions.valor).estat.phase : opcions.clau}`);
+    if (falla) return { desat: false };
+    if (opcions.valor === null) disc.delete(opcions.clau); else disc.set(opcions.clau, opcions.valor);
+    return { desat: true };
+  });
+  return { disc, finestra: { Capacitor: { nativePromise }, setTimeout, clearTimeout }, nativePromise };
+}
+
+describe('T2.3 · magatzem natiu protegit de l’estat OTA', () => {
+  test('el diari programat i la marca són al connector natiu abans de setNextBundle', async () => {
+    const pont = pontMagatzem();
+    const natiu = natiuFals();
+    const lloc = creaMagatzemOtaProtegit({ finestra: pont.finestra });
+    const m = manifest();
+    const { ota } = llança({ natiu, magatzem: { lloc }, actual: null, fetchImpl: xarxa({ manifest: m }) });
+    expect(await ota.arrencada).toEqual({ estat: ESTATS_OTA.SA, motiu: MOTIUS_OTA.DE_SERIE });
+    expect(await ota.comprova()).toEqual({ estat: ESTATS_OTA.PROGRAMADA, motiu: MOTIUS_OTA.PROGRAMADA });
+    ota.atura();
+    expect(natiu.estat.seguent).toBe(m.bundle_id);
+    expect(JSON.parse(pont.disc.get(CLAUS_MAGATZEM_OTA.estat)).estat.phase).toBe('scheduled');
+    expect(JSON.parse(pont.disc.get(CLAUS_MAGATZEM_OTA.marcaAigua)).seq).toBe(m.build_seq);
+    expect(registre.indexOf('protegit:scheduled')).toBeGreaterThan(-1);
+    expect(registre.indexOf('protegit:scheduled')).toBeLessThan(registre.indexOf('natiu:setNextBundle'));
+    expect(pont.nativePromise.mock.calls.filter(([, metode]) => metode === 'llig')).toHaveLength(1);
+  });
+
+  test('sense pont, o amb un desat que el natiu no confirma, no es programa cap paquet', async () => {
+    for (const finestra of [{}, pontMagatzem({ falla: true }).finestra]) {
+      registre = [];
+      const natiu = natiuFals();
+      const lloc = creaMagatzemOtaProtegit({ finestra });
+      const { ota } = llança({ natiu, magatzem: { lloc }, actual: null, fetchImpl: xarxa({ manifest: manifest() }) });
+      await ota.arrencada;
+      expect(await ota.comprova()).toEqual({ estat: ESTATS_OTA.ERROR, motiu: MOTIUS_OTA.PERSISTENCIA });
+      ota.atura();
+      expect(crides(natiu, 'setNextBundle')).toBe(0);
+      expect(natiu.estat.seguent).toBe(null);
+    }
   });
 });

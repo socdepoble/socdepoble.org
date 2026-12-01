@@ -280,11 +280,13 @@ test('el desplegament web encadena build → arxiva → incorpora → firebase d
   assert.equal(paquet.scripts['deploy:retencio'], 'node tooling/scripts/retencio-assets.mjs incorpora --dist dist');
   const publica = await import(new URL('../../scripts/botigues/publica-tot.mjs', import.meta.url));
   const passos = String(publica.ORDRE_WEB).split('&&').map((pas) => pas.trim());
+  // Onada v1.2.30 (C1-PUB-04) · Entre el build i la retenció, la restauració de N i N-1 de l'OTA (dist/ota).
   assert.deepEqual(passos.map((pas) => pas.split(' --')[0]), [
-    'npm run build', 'npm run deploy:arxiva', 'npm run deploy:retencio', 'firebase deploy'
+    'npm run build', 'node scripts/botigues/publica-tot.mjs', 'npm run deploy:arxiva', 'npm run deploy:retencio', 'firebase deploy'
   ]);
+  assert.equal(passos[1], 'node scripts/botigues/publica-tot.mjs --ota restaura');
   // L'arxiu va explícit a les dues passes (cap valor per defecte), és el mateix i és la proposta pendent (D-consola-1).
-  const arxius = passos.slice(1, 3).map((pas) => / -- --arxiu (\S+)$/.exec(pas)?.[1]);
+  const arxius = passos.slice(2, 4).map((pas) => / -- --arxiu (\S+)$/.exec(pas)?.[1]);
   assert.deepEqual(arxius, [publica.ARXIU_RETENCIO_PROPOSAT, publica.ARXIU_RETENCIO_PROPOSAT]);
   assert.equal(publica.ARXIU_RETENCIO_PROPOSAT, '../_builds_de_poble/web_assets_retencio');
   // El pas web del resum en sec és exactament esta ordre.

@@ -395,9 +395,33 @@ export function politicaDeMitjansNativa(politica, excloses = ORIGINALS_CITATS_SE
    que exclou la carpeta del paquet fixa l'origen al resolutor: mai URLs locals
    de fitxers absents. La resta de mitjans i el text literal continuen locals.
    Sense xarxa, les làmines i el PDF necessiten connexió; no hi ha precàrrega. */
+/* Onada v1.2.30 (build 33, C1-PUB-02) · Dieta d'egress de l'OTA. El dist-natiu de la build 32 feia 123 MB
+   (≈105,8 MB en zip), i el 79 % eren mitjans editorials immutables que no canvien d'una OTA a l'altra:
+   cada telèfon els tornava a baixar sencers per 4G. Estes carpetes van sota demanda, com el receptari
+   (P0-69): el resolutor (assetResolver.js) les demana a l'origen públic i el paquet no les porta, de manera
+   que el binari i el zip OTA ixen del mateix dist-natiu, amb la mateixa política. Totes són carpetes que la
+   variant WordPress.org ja servix externes pel mateix resolutor des de R32.14
+   (MITJANS_EXTERNS_DEL_DIRECTORI.prefixos; una prova ho exigix). Es queden locals, perquè l'app les vol
+   sense xarxa o les cita sense resolutor: la closca (system/, img/), el Mur (mur/, deute de
+   previaEnllacIntern.js), les cares del Xat (fotos/, uploads/avatars/, uploads/gent/) i les veus de la IAIA.
+   Sense xarxa, estes il·lustracions no es pinten fins que tornen a ser accessibles; no hi ha precàrrega. */
+export const CARPETES_NATIVES_SOTA_DEMANDA = Object.freeze([
+  'assets/events/',
+  'assets/importacio-wp/',
+  'assets/nano_cards/',
+  'assets/towns/',
+  'assets/ui/plugins/',
+  'assets/uploads/ajuntament/',
+  'assets/uploads/brain/',
+  'assets/uploads/companies/',
+  'assets/uploads/empresa/',
+  'assets/uploads/ia/',
+  'assets/uploads/patrimoni/',
+  'assets/uploads/poble/'
+]);
 export const MITJANS_NATIUS_SOTA_DEMANDA = Object.freeze({
   origen: 'https://socdepoble.org',
-  externs: Object.freeze(['assets/uploads/patrimoni/que-dinem/'])
+  externs: CARPETES_NATIVES_SOTA_DEMANDA
 });
 
 export function politicaDeMitjansNativaDelReceptari(politica) {

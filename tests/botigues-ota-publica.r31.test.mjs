@@ -41,6 +41,7 @@ const ota = await import('../scripts/botigues/ota-publica.mjs');
 const cerimonia = await import('../tooling/ota/cerimonia-claus.mjs');
 const { EIXIDA } = await import('../scripts/botigues/entorn.mjs');
 const { verifyNativeZipLayout } = await import('../tooling/ota/verify-native-zip-layout.mjs');
+const { inspeccionaEgress } = await import('../tooling/gates/tractor-anti-factura-egress.mjs');
 
 test.after(() => {
   globalThis.fetch = fetchOriginal;
@@ -413,6 +414,92 @@ test('r31 OTA · verifica refusa una seqüència que no passa de l\'última inst
   const r = await publica(m, ['--ota', 'verifica', '--lot', lot2], { ara: T0 + DIA + 180_000 });
   assert.equal(r.codi, EIXIDA.VERIFICACIO);
   assert.match(r.errors, /última OTA instal·lada/);
+});
+
+/* Onada v1.2.30 (C1-PUB-04) · Un desplegament web posterior no retira mai N i N-1: restaura els torna des dels lots
+   durables (sense tocar el registre) i comprova, la porta de predeploy, ho exigix. C1-PUB-02: la porta d'egress admet
+   eixos zips custodiats. */
+const fitxersArbre = (dir) => fs.readdirSync(dir, { recursive: true }).filter((rel) => fs.statSync(path.join(dir, rel)).isFile()).sort()
+  .map((rel) => [rel, sha256(fs.readFileSync(path.join(dir, rel)))]);
+async function instalAmbOta(m, seq, { ara = T0, ordinal = 1 } = {}) {
+  if (ordinal !== 1) {
+    m.escriu('src/natiu/otaPolitica.js', politicaDeMostra({ ordinal }));
+    m.git('commit', '-q', '--no-verify', '-am', `ordinal ${ordinal}`);
+    m.compila();
+  }
+  assert.equal((await publica(m, argsPrepara({ seq }), { ara })).codi, EIXIDA.BE);
+  const lot = lotPerDefecte(m, seq);
+  const c = await signa(lot, { ara: ara + 60_000 });
+  const r = await publica(m, ['--ota', 'instal·la', '--lot', lot, confirma(c, seq)], { ara: ara + 120_000 });
+  assert.equal(r.codi, EIXIDA.BE, r.errors);
+  return { lot, c };
+}
+test('C1-PUB-04 · un build web nou retira dist/ota; comprova ho para, restaura torna N des del lot sense tocar el registre, i l\'egress l\'admet', async (t) => {
+  const m = mostra(t);
+  const buit = await publica(m, ['--ota', 'comprova']);
+  assert.equal(buit.codi, EIXIDA.BE, 'sense registre, res a exigir');
+  assert.equal((await publica(m, ['--ota', 'restaura'])).codi, EIXIDA.BE);
+  assert.equal(fs.existsSync(path.join(m.arrel, 'dist', 'ota')), false, 'sense registre, restaura no escriu res');
+
+  const { lot, c } = await instalAmbOta(m, SEQ);
+  const canal = path.join(m.arrel, 'dist', 'ota', 'v2', 'g1', 'prod');
+  const installat = fitxersArbre(canal);
+  assert.equal((await publica(m, ['--ota', 'comprova'], { ara: T0 + 200_000 })).codi, EIXIDA.BE);
+
+  /* L'endemà, un desplegament web rutinari: «npm run build» buida dist/. */
+  m.compila();
+  assert.equal(fs.existsSync(canal), false);
+  const registre = fs.readFileSync(path.join(m.builds, 'registre.jsonl'));
+  const parat = await publica(m, ['--ota', 'comprova'], { ara: T0 + DIA });
+  assert.equal(parat.codi, EIXIDA.VERIFICACIO);
+  assert.match(parat.errors, /--ota restaura/);
+  const r = await publica(m, ['--ota', 'restaura'], { ara: T0 + DIA });
+  assert.equal(r.codi, EIXIDA.BE, r.errors);
+  assert.match(r.eixida, /prod: restaurada 33001/);
+  assert.deepEqual(fitxersArbre(canal), installat, 'byte a byte el que va instal·lar instal·la');
+  assert.deepEqual(fs.readFileSync(path.join(m.builds, 'registre.jsonl')), registre, 'el registre no canvia');
+  const otra = await publica(m, ['--ota', 'restaura'], { ara: T0 + DIA });
+  assert.equal(otra.codi, EIXIDA.BE, 'idempotent'); assert.match(otra.eixida, /prod: ja hi era/);
+  assert.equal((await publica(m, ['--ota', 'comprova'], { ara: T0 + DIA })).codi, EIXIDA.BE);
+
+  /* C1-PUB-02 · La porta d'egress, sobre este mateix dist/, admet el zip custodiat. */
+  fs.mkdirSync(path.join(m.arrel, 'public'), { recursive: true });
+  fs.writeFileSync(path.join(m.arrel, 'firebase.json'), JSON.stringify({ hosting: { public: 'dist', headers: [{ source: '/assets/**', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }] } }));
+  const egress = inspeccionaEgress(m.arrel, { requireBuild: true });
+  assert.deepEqual(egress.incidencies, []);
+
+  /* Un zip retocat a dist/ota: comprova ho para i restaura no el sobreescriu. */
+  const zip = path.join(canal, String(SEQ), 'bundle.zip');
+  const bytes = fs.readFileSync(zip); bytes[bytes.length - 1] ^= 1; fs.writeFileSync(zip, bytes);
+  assert.equal((await publica(m, ['--ota', 'comprova'], { ara: T0 + DIA })).codi, EIXIDA.VERIFICACIO);
+  assert.equal((await publica(m, ['--ota', 'restaura'], { ara: T0 + DIA })).codi, EIXIDA.ARBRE);
+  assert.equal(inspeccionaEgress(m.arrel, { requireBuild: true }).valid, false, 'la custòdia del SHA512SUMS ja no casa');
+
+  /* Un lot durable alterat no es restaura mai. */
+  m.compila();
+  const zipLot = path.join(lot, 'bundle.zip'); const deLot = fs.readFileSync(zipLot); deLot[10] ^= 1; fs.writeFileSync(zipLot, deLot);
+  const alterat = await publica(m, ['--ota', 'restaura'], { ara: T0 + DIA });
+  assert.equal(alterat.codi, EIXIDA.VERIFICACIO); assert.match(alterat.errors, /custòdia/);
+  fs.writeFileSync(zipLot, c.zip);
+  assert.equal(fs.existsSync(canal), false, 'res escrit');
+});
+
+test('C1-PUB-04 · restaura porta N i N-1, i no restaura una OTA caducada (cal una de nova)', async (t) => {
+  const m = mostra(t);
+  const u = await instalAmbOta(m, SEQ);
+  const d = await instalAmbOta(m, SEQ + 1, { ara: T0 + DIA, ordinal: 2 });
+  m.compila();
+  const r = await publica(m, ['--ota', 'restaura'], { ara: T0 + 2 * DIA });
+  assert.equal(r.codi, EIXIDA.BE, r.errors);
+  const canal = path.join(m.arrel, 'dist', 'ota', 'v2', 'g1', 'prod');
+  assert.deepEqual(fs.readdirSync(canal).sort(), [String(SEQ), String(SEQ + 1), 'manifest.ed25519.json', 'manifest.p256.json']);
+  assert.deepEqual(fs.readFileSync(path.join(canal, String(SEQ), 'bundle.zip')), u.c.zip);
+  assert.deepEqual(fs.readFileSync(path.join(canal, String(SEQ + 1), 'bundle.zip')), d.c.zip);
+  assert.equal(fs.readFileSync(path.join(canal, 'manifest.p256.json'), 'utf8'), fs.readFileSync(path.join(d.lot, 'manifest.p256.json'), 'utf8'), 'els manifests són els de N');
+  m.compila();
+  const caducada = await publica(m, ['--ota', 'restaura'], { ara: Date.parse(CADUCA) + DIA });
+  assert.equal(caducada.codi, EIXIDA.VERIFICACIO); assert.match(caducada.errors, /cal una OTA nova/);
+  assert.equal(fs.existsSync(canal), false);
 });
 
 test('r31 OTA · cap xarxa: el graf del publicador no importa http, https, net, tls ni dgram, ningú no ha cridat fetch i l\'únic procés fill ha sigut git', () => {

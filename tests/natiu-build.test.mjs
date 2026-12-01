@@ -12,6 +12,7 @@ import configNatiu, {
   ESQUEMA_GOOGLE_PENDENT,
   FONTS_LOCALS,
   MODE_NATIU,
+  CARPETES_NATIVES_SOTA_DEMANDA,
   MITJANS_NATIUS_SOTA_DEMANDA,
   ORIGINALS_CITATS_SENSE_RESOLUTOR,
   RECURSOS_NOMES_DEL_HEAD,
@@ -30,7 +31,7 @@ import configNatiu, {
   ORIGEN_MANIFEST_VERSIO
 } from '../vite.natiu.config.js';
 import { PROPIS_DEL_LLOC, esHostLocal, politicaDeMitjans, recursosDelPlugin } from '../vite.standalone.config.js';
-import { bessonaDe } from '../src/config/politicaDeMitjans.js';
+import { MITJANS_EXTERNS_DEL_DIRECTORI, bessonaDe } from '../src/config/politicaDeMitjans.js';
 import { esquemaInvertitDeGoogleIos } from '../src/config/publicCredentials.js';
 import { SEGELL } from '../scripts/botigues/entorn.mjs';
 import { trossDArrencada } from '../tooling/vite/trossos-arrencada.mjs';
@@ -896,7 +897,7 @@ test('eixida real de dist-natiu/: les bessones en lloc dels originals substituï
   }
   // El define, dins del JS: l'objecte literal amb les mateixes bessones, en el mateix ordre.
   const segellades = fitxersAmb(dir, ['.js']).flatMap((f) =>
-    [...fs.readFileSync(f, 'utf8').matchAll(/\{origen:"https:\/\/socdepoble\.org",externs:\["assets\/uploads\/patrimoni\/que-dinem\/"\],bessones:(\[[^\]]*\])\}/g)].map((m) => JSON.parse(m[1])));
+    [...fs.readFileSync(f, 'utf8').matchAll(new RegExp(`\\{origen:"https://socdepoble\\.org",externs:${JSON.stringify(MITJANS_NATIUS_SOTA_DEMANDA.externs).replace(/[[\]./]/g, '\\$&')},bessones:(\\[[^\\]]*\\])\\}`, 'g'))].map((m) => JSON.parse(m[1])));
   assert.ok(segellades.length > 0, 'cap .js porta la política segellada');
   for (const bessones of segellades) assert.deepEqual(bessones, politica.bessones);
 });
@@ -949,6 +950,46 @@ test('eixida real del web (dist/): cap rastre de Capacitor ni del connector d\'e
 });
 
 
+test('C1-PUB-02 · les carpetes natives sota demanda són carpetes que la variant WordPress.org ja servix externes', () => {
+  assert.deepEqual(MITJANS_NATIUS_SOTA_DEMANDA.externs, CARPETES_NATIVES_SOTA_DEMANDA);
+  assert.deepEqual([...CARPETES_NATIVES_SOTA_DEMANDA].sort(), [...CARPETES_NATIVES_SOTA_DEMANDA], 'en ordre, sense duplicats');
+  assert.equal(new Set(CARPETES_NATIVES_SOTA_DEMANDA).size, CARPETES_NATIVES_SOTA_DEMANDA.length);
+  for (const carpeta of CARPETES_NATIVES_SOTA_DEMANDA) {
+    assert.match(carpeta, /^assets\/(?:[a-z0-9_-]+\/)+$/, carpeta);
+    assert.ok(MITJANS_EXTERNS_DEL_DIRECTORI.prefixos.some((prefix) => carpeta.startsWith(prefix)), `${carpeta}: el directori no la servix externa`);
+  }
+  // La closca, el Mur i les cares del Xat continuen dins del paquet (sense xarxa, o citades sense resolutor).
+  for (const local of ['assets/system/', 'assets/img/', 'assets/mur/', 'assets/fotos/', 'assets/uploads/avatars/', 'assets/uploads/gent/', 'assets/audio/']) {
+    assert.ok(!CARPETES_NATIVES_SOTA_DEMANDA.some((carpeta) => carpeta.startsWith(local) || local.startsWith(carpeta)), `${local} ha de viatjar dins del paquet`);
+  }
+});
+
+test('C1-PUB-02 · el resolutor natiu porta cada carpeta sota demanda a l\'origen públic i deixa la closca local', async () => {
+  const { fixaPoliticaDeMitjans, resolRecursPropi } = await import('../src/config/assetResolver.js');
+  try {
+    fixaPoliticaDeMitjans(politicaDeMitjansNativaDelReceptari(null));
+    for (const carpeta of CARPETES_NATIVES_SOTA_DEMANDA) {
+      assert.equal(resolRecursPropi(`/${carpeta}mostra.webp`), `https://socdepoble.org/${carpeta}mostra.webp`, carpeta);
+    }
+    for (const local of ['/assets/system/ui/logo.svg', '/assets/mur/mostra.webp', '/assets/fotos/mostra.webp', '/assets/uploads/avatars/mostra.webp']) {
+      assert.equal(resolRecursPropi(local), local);
+    }
+  } finally { fixaPoliticaDeMitjans(null); }
+});
+
+test('C1-PUB-02 · l\'emissor natiu no copia cap fitxer de les carpetes sota demanda', () => {
+  ambEntornNatiu({ VITE_SUPABASE_URL: ORIGEN, VITE_SUPABASE_ANON_KEY: CLAU }, () => {
+    const cfg = configNatiu({ mode: MODE_NATIU, command: 'build' });
+    const connector = cfg.plugins.flat(Infinity).find((p) => p?.name === 'sdp-recursos-publics');
+    connector.configResolved({ publicDir: PUBLIC });
+    const emitted = [];
+    connector.generateBundle.call({ emitFile: ({ fileName }) => emitted.push(fileName) });
+    assert.deepEqual(emitted.filter((name) => CARPETES_NATIVES_SOTA_DEMANDA.some((carpeta) => name.startsWith(carpeta))), []);
+    assert.ok(emitted.includes('assets/system/ui/xat-bg-map-v2.webp'));
+    assert.ok(emitted.some((name) => name.startsWith('assets/uploads/avatars/')), 'les cares del Xat continuen dins');
+  });
+});
+
 test('P0-69 · native recipe media is remote on demand, unrelated resources stay local', async () => {
   const { fixaPoliticaDeMitjans, resolRecursPropi } = await import('../src/config/assetResolver.js');
   const politica = politicaDeMitjansNativaDelReceptari(null);
@@ -958,7 +999,8 @@ test('P0-69 · native recipe media is remote on demand, unrelated resources stay
       const relative = `assets/uploads/patrimoni/que-dinem/${name}`;
       assert.equal(resolRecursPropi('/' + relative), 'https://socdepoble.org/' + relative);
     }
-    assert.equal(resolRecursPropi('/assets/uploads/patrimoni/que-dinem-extra/example.webp'), '/assets/uploads/patrimoni/que-dinem-extra/example.webp');
+    // Comparació exacta de carpeta: una germana amb el mateix començament continua local (C1-PUB-02: tota patrimoni/ és externa).
+    assert.equal(resolRecursPropi('/assets/uploads/patrimoni-extra/example.webp'), '/assets/uploads/patrimoni-extra/example.webp');
     assert.equal(resolRecursPropi('/assets/system/ui/logo.svg'), '/assets/system/ui/logo.svg');
   } finally { fixaPoliticaDeMitjans(null); }
 });

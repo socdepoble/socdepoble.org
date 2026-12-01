@@ -37,7 +37,7 @@ export const readOnly = true;
 /* El mateix límit de lectura que la Vigilant (lligBuffer): un manifest més gran no és cap manifest. */
 const MAX_LECTURA = 8 * 1024 * 1024;
 /* La recepta web canònica (ORDRE_WEB de scripts/botigues/publica-tot.mjs): un build sol no conserva la retenció N-1. */
-const REMEI = 'Torna a fer la recepta web sencera (ORDRE_WEB de scripts/botigues/publica-tot.mjs: npm run build, deploy:arxiva, deploy:retencio i després firebase deploy)';
+const REMEI = 'Torna a fer la recepta web sencera (ORDRE_WEB de scripts/botigues/publica-tot.mjs: npm run build, --ota restaura, deploy:arxiva, deploy:retencio i després firebase deploy)';
 
 /* El text d'un fitxer, null si no hi és, o MANIFEST_ILLEGIBLE si hi és però no és un fitxer regular llegible.
    Un enllaç simbòlic no compta: podria apuntar a un manifest fresc d'un altre lloc (Gauntlet T4). */

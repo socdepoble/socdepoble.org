@@ -66,11 +66,14 @@ test('dist, sense barra final i sense URL netes', () => {
   // R32.13 · Cap artefacte de distribució entra a Hosting. R32.14 (D07/D14) · El
   // paquet OpenData municipal lleuger (opendata/*.zip <= 2 MB) sí que es publica:
   // l'ignore deixa fora els ZIP de /descarregues i el preflight de Hosting
-  // (tractor-anti-factura-egress.mjs --require-build) bloqueja qualsevol altre ZIP.
+  // (tractor-anti-factura-egress.mjs --require-build) bloqueja qualsevol altre ZIP, llevat del paquet OTA signat i
+  // custodiat (dist/ota/v2/…/<seq>/bundle.zip ≤ 32 MiB amb el seu SHA512SUMS, N i N-1 per canal; C1-PUB-02).
   expect(hosting.ignore).toEqual(['**/.*', '!.well-known', '**/node_modules/**', '_headers', '_redirects', '**/*.apk', '**/*.apk.sha256',
     '**/*.aab', '**/*.ipa', '**/*.xcarchive', '**/*.xcarchive/**', 'descarregues/**/*.zip']);
   // PWA-03b (v1.2.25, Guàrdia #6 de MarIA) · Primer, la porta del build fresc: cap dist/ d'una altra versió no es desplega.
+  // Onada v1.2.30 (C1-PUB-04) · Després, la porta de l'OTA: si el registre té OTA publicades, dist/ota ha de portar N i N-1.
   expect(hosting.predeploy).toEqual(['node tooling/gates/porta-build-fresc.mjs --build dist',
+    'node scripts/botigues/publica-tot.mjs --ota comprova',
     'node tooling/gates/tractor-anti-factura-egress.mjs --require-build']);
 });
 

@@ -387,6 +387,7 @@
     ],
     "predeploy": [
       "node tooling/gates/porta-build-fresc.mjs --build dist",
+      "node scripts/botigues/publica-tot.mjs --ota comprova",
       "node tooling/gates/tractor-anti-factura-egress.mjs --require-build"
     ]
   }

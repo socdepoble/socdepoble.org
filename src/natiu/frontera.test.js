@@ -366,10 +366,23 @@ describe('els adaptadors natius', () => {
     expect(especificadors(codi).filter(esCapacitor)).toEqual([]);
     expect(codi.includes(['Capacitor', 'Plugins'].join('.'))).toBe(false);
     expect(especificadors(codi).filter((e) => !e.startsWith('.'))).toEqual([]);
-    // L'emmagatzematge, només pel paràmetre `magatzem` (el valor per defecte és l'únic lloc que el nomena).
-    const usos = codi.match(new RegExp(['local', 'Storage'].join(''), 'g')) ?? [];
-    expect(usos).toHaveLength(1);
-    expect(codi).toContain(`magatzem = () => globalThis.${['local', 'Storage'].join('')}`);
+    // Onada v1.2.30 (T2.3) · L'emmagatzematge, només pel paràmetre `magatzem`, i el valor per defecte és el magatzem
+    // natiu protegit: el client no toca mai l'emmagatzematge del WebView (el nomena només el comentari que ho diu).
+    expect(codi).toContain('magatzem = magatzemOtaPerDefecte,');
+    expect(codi).toContain("import { creaMagatzemOtaProtegit } from './magatzemOtaProtegit.js';");
+    expect(codi.includes(`globalThis.${['local', 'Storage'].join('')}`)).toBe(false);
+    expect(codi.includes(`.${['local', 'Storage'].join('')}`)).toBe(false);
+  });
+
+  test('T2.3 · el magatzem protegit de l’OTA parla amb el seu connector pel pont, i del WebView només esborra les claus antigues', () => {
+    const codi = llig(`${NATIU}/magatzemOtaProtegit.js`);
+    expect(especificadors(codi)).toEqual(['./otaPolitica.js']);
+    expect(codi.includes(['Capacitor', 'Plugins'].join('.'))).toBe(false);
+    expect(codi).toContain("pont.nativePromise(CONNECTOR_MAGATZEM, metode, opcions)");
+    const web = ['local', 'Storage'].join('');
+    expect(codi).toContain(`finestra?.${web}`);
+    expect(codi).toContain('removeItem?.(clau)');
+    expect(/localStorage[^\n]*\.(?:getItem|setItem)\(/.test(codi)).toBe(false);
   });
 
   test('el registre de l’entrada nativa (src/config/entradaNativa.js) no importa res i no nomena el pont', () => {
