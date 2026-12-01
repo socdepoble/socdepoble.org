@@ -3,6 +3,7 @@
  * escrivim al seu inode original, que un altre procés podria haver reenllaçat.
  */
 import fs from 'node:fs';
+import { rutaFitxerUtf8Valida } from '../../src/utils/nomFitxerUtf8.js';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { CAMINS } from '../lib/arrel.mjs';
@@ -14,7 +15,7 @@ const failure = () => new Error('Destí documental substituït, enllaçat o fora
 
 function parents(root, file, create = false) {
   const rel = path.relative(root, file);
-  if (!rel || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) throw failure();
+  if (!rutaFitxerUtf8Valida(rel.split(path.sep).join('/')) || !rel || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) throw failure();
   let current = root;
   for (const part of rel.split(path.sep).slice(0, -1)) {
     current = path.join(current, part);

@@ -12,7 +12,7 @@ import {REPO} from './helpers/documental.mjs';
 function setup(t) {
  const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'sdp git ')));
  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
- for(const rel of ['tooling','.husky','AGENTS.md','.agents/AGENTS.md','.agents/PROTOCOL_PETORRETA.md','.agents/protocolledge.json']) {
+ for(const rel of ['tooling','.husky','.node-version','AGENTS.md','.agents/AGENTS.md','.agents/PROTOCOL_PETORRETA.md','.agents/protocolledge.json']) {
   fs.mkdirSync(path.dirname(path.join(root,rel)),{recursive:true});
   fs.cpSync(path.join(REPO,rel),path.join(root,rel),{recursive:true,filter:p=>!p.includes('/node_modules')&&!p.includes('/.husky/_')});
  }
@@ -35,6 +35,8 @@ function setup(t) {
  // Seed only this synthetic fixture. Human/agent CLI authorization is tested in frontissa-dual-cas.
  fs.writeFileSync(path.join(root,REGISTRE),JSON.stringify({schema:'sdp.contingut.v1',claus:{projecte:{...empremta({title:'P',html:'<p>p</p>'}),aprovat_per:'Fixture',data:'2026-11-23'}}}));
  good('git',['init','--quiet']);
+ // KIT_S8 (N0-02) · El pre-commit exigix el pin local del binari de Node: la prova fixa el seu, al directori de git del fixture.
+ good(process.execPath,['tooling/hooks/node-runtime.mjs','pin']);
  // The hook fixture owns no background maintenance. Auto-packing can outlive
  // commit and race its teardown (ENOTEMPTY in .git/objects/info or pack).
  good('git',['config','gc.auto','0']);good('git',['config','maintenance.auto','false']);

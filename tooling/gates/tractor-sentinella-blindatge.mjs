@@ -57,6 +57,7 @@ export function parseArgs(argv) {
     if (seen.has(key)) fail('INVALID_ARGUMENT'); seen.add(key);
     if (key === '--json' && !parts.length) options.json = true;
     else if (key === '--remot' && !parts.length) options.remote = true;
+    else if (key === '--exposicio' && !parts.length) options.exposure = true;
     else if (key === '--seo' && !parts.length) options.seo = true;
     else if (key === '--domini' && Object.hasOwn(SEO_DOMAINS, value)) options.domain = value;
     else if (key === '--config' && value) options.configPath = value;
@@ -65,7 +66,8 @@ export function parseArgs(argv) {
     else fail('INVALID_ARGUMENT');
   }
   if ((!options.remote && (options.iterations !== 1 || options.configPath)) || (seen.has('--interval-ms') && options.iterations === 1)) fail('INVALID_ARGUMENT');
-  if (options.seo && (!options.remote || options.configPath) || options.domain && !options.seo) fail('INVALID_ARGUMENT');
+  if (options.seo && (!options.remote || options.configPath) || options.domain && !options.seo
+    || options.exposure && (!options.remote || options.seo)) fail('INVALID_ARGUMENT');
   return options;
 }
 
@@ -584,13 +586,26 @@ function compareSeo(work, output, projections, cycle) {
   return result;
 }
 
-function targets(config) {
+export const RUTES_EXPOSICIO = Object.freeze(['/.env', '/assets/index.js.map', '/backup.zip', '/assets/']);
+export function auditaExposicio(response) {
+  if (response.tls?.authorized !== true) return { status: 'unknown', code: 'TLS_NOT_VERIFIED' };
+  if ([401, 403, 404, 410].includes(response.status)) return { status: 'ok', code: 'EXPOSED_PATH_BLOCKED' };
+  if (response.status === 200) {
+    // Un noindex no protegix secrets ni backups; una closca SPA tampoc acredita un 404 real.
+    const html = /^text\/html\b/i.test(headersOf(response.headers)['content-type'] || '');
+    return { status: html ? 'unknown' : 'fail', code: html ? 'SPA_FALLBACK_UNPROVED' : 'EXPOSED_ARTIFACT' };
+  }
+  return { status: 'unknown', code: 'EXPOSURE_INCONCLUSIVE' };
+}
+function targets(config, exposure = false) {
   const result = [
     { id: 'org-home', url: OWN[0] + '/', kind: 'html', maxBytes: LIMITS.htmlBytes },
     { id: 'org-ard', url: OWN[0] + '/.well-known/ard.json', kind: 'public-json', maxBytes: LIMITS.jsonBytes },
     { id: 'cat-home', url: OWN[1] + '/', kind: 'html', maxBytes: LIMITS.htmlBytes },
     { id: 'cat-status', url: OWN[1] + '/api/v1/node0/status', kind: 'public-json', maxBytes: LIMITS.jsonBytes },
   ];
+  if (exposure) result.push(...RUTES_EXPOSICIO.map((route, i) => ({ id: `exposure-${i + 1}`,
+    url: OWN[0] + route, kind: 'exposure', maxBytes: LIMITS.privateBytes })));
   if (config) for (const [table, column] of Object.entries(TABLES)) result.push({ id: table, kind: 'anonymous',
     url: config.origin + '/rest/v1/' + table + '?select=' + column + '&limit=1', maxBytes: LIMITS.privateBytes });
   return result;
@@ -613,7 +628,8 @@ export async function auditaBlindatge(options = {}, deps = {}) {
   const iterations = options.iterations ?? 1, intervalMs = options.intervalMs ?? LIMITS.intervalMin;
   if (!Number.isInteger(iterations) || iterations < 1 || iterations > LIMITS.iterations || !Number.isInteger(intervalMs)
     || intervalMs < LIMITS.intervalMin || intervalMs > LIMITS.intervalMax || !options.remote && iterations !== 1) fail('INVALID_ARGUMENT');
-  if (options.seo && (!options.remote || options.configPath || options.config) || options.domain && (!options.seo || !Object.hasOwn(SEO_DOMAINS, options.domain))) fail('INVALID_ARGUMENT');
+  if (options.seo && (!options.remote || options.configPath || options.config) || options.domain && (!options.seo || !Object.hasOwn(SEO_DOMAINS, options.domain))
+    || options.exposure && (!options.remote || options.seo)) fail('INVALID_ARGUMENT');
   const config = configValidated(options.config || (options.configPath ? readConfig(root, options.configPath) : {}));
   const budget = newBudget(iterations, intervalMs, now), localSecrets = scanPublic(root), cycles = [], results = [], pauses = new Map();
   let interrupted = false;
@@ -627,7 +643,7 @@ export async function auditaBlindatge(options = {}, deps = {}) {
     const control = new AbortController(), abort = () => control.abort(Object.assign(new Error('ABORTED'), { code: 'ABORTED' }));
     options.signal?.addEventListener('abort', abort, { once: true });
     const timeout = (deps.setTimer || setTimeout)(() => control.abort(Object.assign(new Error('TIMEOUT'), { code: 'TIMEOUT' })), Math.max(1, cycle.deadline - now()));
-    const work = options.seo ? seoTargets(options.domain) : targets(config), output = new Array(work.length), projections = new Array(work.length).fill(null); let index = 0;
+    const work = options.seo ? seoTargets(options.domain) : targets(config, options.exposure), output = new Array(work.length), projections = new Array(work.length).fill(null); let index = 0;
     try {
       await Promise.all(Array.from({ length: 2 }, async () => {
         for (let at = index++; at < work.length; at = index++) {
@@ -656,6 +672,7 @@ export async function auditaBlindatge(options = {}, deps = {}) {
               observation = seo.observation; projections[at] = secrets.length ? null : seo.projection;
             }
             else if (item.kind === 'anonymous') observation = auditaAnonim(response);
+            else if (item.kind === 'exposure') observation = auditaExposicio(response);
             else {
               const headers = headersOf(response.headers), errors = auditaCapcaleres(headers, item.kind, new URL(item.url).origin);
               if (response.status !== 200) errors.push('HTTP_STATUS');

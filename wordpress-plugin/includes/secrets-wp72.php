@@ -38,6 +38,23 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** Neteja de millor esforç: Sodium natiu si el proveïdor no oferix wrapper. Mai xifra amb SALTs ni desa text pla. */
+function socdepoble_enxufe_secret_memzero( &$valor ) {
+	if ( ! is_string( $valor ) ) {
+		return;
+	}
+	try {
+		if ( function_exists( 'wp_secrets_memzero' ) ) {
+			wp_secrets_memzero( $valor );
+		} elseif ( function_exists( 'sodium_memzero' ) ) {
+			sodium_memzero( $valor );
+		}
+	} catch ( Throwable $error ) {
+		// No exposar cap valor ni convertir un resultat segur en una excepció del proveïdor.
+	}
+	$valor = '';
+}
+
 /**
  * Les claus opcionals que coneix el connector: la constant (o variable
  * d'entorn) i el nom a la Secrets API, amb el format connector/nom.
@@ -183,14 +200,14 @@ function socdepoble_enxufe_secret_wp72_resol( $nom_secret ) {
 			'valor' => $valor,
 		);
 	} finally {
-		if ( function_exists( 'wp_secrets_memzero' ) ) {
+		if ( function_exists( 'wp_secrets_memzero' ) || function_exists( 'sodium_memzero' ) ) {
 			/* v1.2.18 · Gauntlet R1 (L4-04) · Només cadenes: un reveal() que no en dona cap ja torna «error»,
 			   i un memzero estil sodium llançaria des del finally i taparia eixe return. */
 			if ( isset( $revelat ) && is_string( $revelat ) ) {
-				wp_secrets_memzero( $revelat );
+				socdepoble_enxufe_secret_memzero( $revelat );
 			}
 			if ( isset( $valor ) && is_string( $valor ) ) {
-				wp_secrets_memzero( $valor );
+				socdepoble_enxufe_secret_memzero( $valor );
 			}
 		}
 	}
@@ -267,8 +284,8 @@ function socdepoble_enxufe_estat_secret( $nom_constant, $nom_secret ) {
 			'estat'  => $resultat['estat'],
 		);
 	} finally {
-		if ( function_exists( 'wp_secrets_memzero' ) && isset( $resultat['valor'] ) ) {
-			wp_secrets_memzero( $resultat['valor'] );
+		if ( ( function_exists( 'wp_secrets_memzero' ) || function_exists( 'sodium_memzero' ) ) && isset( $resultat['valor'] ) ) {
+			socdepoble_enxufe_secret_memzero( $resultat['valor'] );
 		}
 	}
 }
@@ -354,16 +371,16 @@ function socdepoble_enxufe_desa_secret_wp72( $nom_secret_wp72, $valor ) {
 
 		return true;
 	} finally {
-		if ( function_exists( 'wp_secrets_memzero' ) ) {
+		if ( function_exists( 'wp_secrets_memzero' ) || function_exists( 'sodium_memzero' ) ) {
 			// v1.2.18 · Gauntlet R1 (L4-04) · Només cadenes: un $valor que no ho és ja torna WP_Error i no pot llançar ací.
 			if ( is_string( $valor ) ) {
-				wp_secrets_memzero( $valor );
+				socdepoble_enxufe_secret_memzero( $valor );
 			}
 			if ( isset( $net ) && is_string( $net ) ) {
-				wp_secrets_memzero( $net );
+				socdepoble_enxufe_secret_memzero( $net );
 			}
 			if ( isset( $actual['valor'] ) && is_string( $actual['valor'] ) ) {
-				wp_secrets_memzero( $actual['valor'] );
+				socdepoble_enxufe_secret_memzero( $actual['valor'] );
 			}
 		}
 	}

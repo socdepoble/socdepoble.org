@@ -233,6 +233,17 @@ export function lotExistent(cami) {
   try { real = fs.realpathSync(cami); } catch { return atura(EIXIDA.FALTA, `el lot ${cami} no hi és`); }
   if (!fs.statSync(real).isDirectory()) atura(EIXIDA.ARBRE, `el lot ${cami} no és una carpeta`);
   exigixForaDeGit(real, 'el lot');
+  const reconeguts = new Set([...Object.values(FITXERS_LOT), 'rebut-installa.json', 'rebut-signa-zip.json',
+    'rebut-signa-manifest-p256.json', 'rebut-signa-manifest-ed25519.json']);
+  const noms = fs.readdirSync(real);
+  if (noms.length > 256) atura(EIXIDA.ARBRE, 'unrecognized: inventari del lot fora del pressupost');
+  for (const nom of noms) {
+    const stat = fs.lstatSync(path.join(real, nom));
+    if ((!reconeguts.has(nom) && !/^rebut-verifica-\d{8}T\d{6}Z\.json$/.test(nom))
+      || !stat.isFile() || stat.nlink !== 1 || stat.isSymbolicLink()) {
+      atura(EIXIDA.ARBRE, 'unrecognized: el lot conté un artefacte no reconegut o no regular');
+    }
+  }
   return real;
 }
 

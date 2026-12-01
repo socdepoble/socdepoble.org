@@ -27,7 +27,7 @@ function idees(text) {
 }
 export function comprovaAntiTruncament(abans, despres) {
   if (typeof abans !== 'string' || typeof despres !== 'string' || !despres.trim() || despres.includes('\0')) throw new Error('Document buit o invàlid');
-  if (Buffer.byteLength(despres) < Buffer.byteLength(abans) * 0.9) throw new Error('Anti-truncament: pèrdua de més del 10% dels bytes');
+  if (Buffer.byteLength(despres) <= Buffer.byteLength(abans) * 0.9) throw new Error('Anti-truncament: cal conservar més del 90% dels bytes');
   if (linies(despres) < linies(abans) * 0.9) throw new Error('Anti-truncament: pèrdua de més del 10% de les línies');
   const nous = idees(despres);
   for (const [id, count] of idees(abans)) if ((nous.get(id) || 0) < count) throw new Error(`Anti-truncament: capçalera ${id} perduda`);

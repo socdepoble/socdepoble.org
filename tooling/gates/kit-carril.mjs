@@ -20,6 +20,7 @@
  * La Frontissa avalua JavaScript: reviseu el codi abans d'executar un kit alié.
  */
 import fs from 'node:fs';
+import { rutaFitxerUtf8Valida } from '../../src/utils/nomFitxerUtf8.js';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -43,7 +44,7 @@ function rootDirectory(value) {
 
 /** Forma única, portable entre macOS/Linux/Windows i sense àlies de ruta. */
 export function validatePath(value) {
-  if (typeof value !== 'string' || !value || value.length > 4096 || value !== value.normalize('NFC')
+  if (!rutaFitxerUtf8Valida(value) || typeof value !== 'string' || !value || value.length > 4096 || value !== value.normalize('NFC')
       || value.includes('\\') || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(value) || path.posix.isAbsolute(value)) {
     fail('Ruta relativa invàlida');
   }

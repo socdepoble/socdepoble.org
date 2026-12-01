@@ -1,6 +1,10 @@
 #!/bin/sh
 # SDP-REFLEX-HOOK:v2:pre-commit
 # DESTÍ: .husky/pre-commit (substitució sencera).
+# KIT_S8 (N0-02) · Abans de res, la guarda del binari de Node: la versió de .node-version, el camí i el SHA-256 contra
+# el pin local (node tooling/hooks/node-runtime.mjs pin). Les portes que seguixen fan servir el mateix «node» del PATH
+# que la guarda acaba de validar.
+node tooling/hooks/node-runtime.mjs comprova || exit 1
 # Primer, i fora de la cadena de portes: una cadena que para a la porta 3 no
 # pot protegir el contingut estructural ni els noms dels documents nous.
 node tooling/gates/frontissa-contingut.mjs || exit 1

@@ -1,3 +1,5 @@
+import { nomFitxerUtf8Valid } from '../utils/nomFitxerUtf8.js';
+
 /** Contracte neutral dels adjunts. La quota efectiva sempre la decidix el servidor. */
 /* Gauntlet 261022_0225 (crítica Claude, ADV-MEDIA-14) · Al port,
    urlAdjuntXat(id, config, { renova }?): amb renova=true, una signatura nova
@@ -134,6 +136,7 @@ export function normalitzaUbicacioXat(valor) {
 }
 
 export function validaAdjuntXat({ fitxer, tipus, duradaMs, ubicacio, conservaUbicacio }) {
+  if (typeof fitxer?.name === 'string' && !nomFitxerUtf8Valid(fitxer.name)) throw errorAdjuntXat('format');
   if (!(fitxer instanceof Blob) || !fitxer.size || MIME_XAT[fitxer.type] !== tipus) throw errorAdjuntXat('format');
   if (fitxer.size > MAXIM_ADJUNT_XAT[tipus]) throw errorAdjuntXat(tipus === 'document' ? 'document-mida' : tipus === 'video' ? 'video-mida' : 'SDP-XAT-020');
   if (tipus === 'document' && (duradaMs != null || ubicacio != null)) throw errorAdjuntXat('document-format');
