@@ -338,6 +338,57 @@ function socdepoble_enxufe_ability_diagnostica() {
  * @param string $html Contingut HTML de l'entrada.
  * @return array{imatges_sense_alt: int, salts_encapcalament: int, recursos_tercers: int, detalls: array<int, string>}
  */
+function socdepoble_enxufe_ability_etiquetes_img( $html ) {
+	$imatges = array();
+	$pos     = 0;
+	$fi      = -1;
+	$llarg   = strlen( $html );
+	while ( false !== ( $inici = stripos( $html, '<img', $pos ) ) ) {
+		$pos = $inici + 4;
+		if ( $pos < $llarg && false !== strpos( 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_', $html[ $pos ] ) ) {
+			continue;
+		}
+		// Reaprofita el primer «>»: les obertures sense tancar mai rescannen el cos.
+		if ( $fi < $pos ) {
+			$fi = strpos( $html, '>', $pos );
+			if ( false === $fi ) {
+				break;
+			}
+		}
+		$imatges[] = substr( $html, $inici, $fi + 1 - $inici );
+		$pos       = $fi + 1;
+	}
+	return $imatges;
+}
+
+/** Atributs reals de la imatge en una passada; data-alt no és alt. Primer duplicat, com HTML. */
+function socdepoble_enxufe_ability_atributs_img( $etiqueta ) {
+	$atributs = array();
+	$pos      = 4;
+	$llarg    = strlen( $etiqueta );
+	$blancs   = " \t\r\n\f";
+	while ( $pos < $llarg ) {
+		while ( $pos < $llarg && false !== strpos( $blancs . '/', $etiqueta[ $pos ] ) ) { ++$pos; }
+		$inici = $pos;
+		while ( $pos < $llarg && false === strpos( $blancs . '=/>', $etiqueta[ $pos ] ) ) { ++$pos; }
+		if ( $pos === $inici ) { ++$pos; continue; }
+		$nom = strtolower( substr( $etiqueta, $inici, $pos - $inici ) );
+		while ( $pos < $llarg && false !== strpos( $blancs, $etiqueta[ $pos ] ) ) { ++$pos; }
+		$valor = '';
+		if ( $pos < $llarg && '=' === $etiqueta[ $pos ] ) {
+			++$pos;
+			while ( $pos < $llarg && false !== strpos( $blancs, $etiqueta[ $pos ] ) ) { ++$pos; }
+			$cometa = $pos < $llarg && ( '"' === $etiqueta[ $pos ] || "'" === $etiqueta[ $pos ] ) ? $etiqueta[ $pos++ ] : null;
+			$inici = $pos;
+			while ( $pos < $llarg && ( null !== $cometa ? $etiqueta[ $pos ] !== $cometa : false === strpos( $blancs . '>', $etiqueta[ $pos ] ) ) ) { ++$pos; }
+			$valor = substr( $etiqueta, $inici, $pos - $inici );
+			if ( null !== $cometa && $pos < $llarg ) { ++$pos; }
+		}
+		if ( ! array_key_exists( $nom, $atributs ) ) { $atributs[ $nom ] = $valor; }
+	}
+	return $atributs;
+}
+
 function socdepoble_enxufe_analitza_html_a11y_privadesa( $html ) {
 	$contingut = is_string( $html ) ? $html : '';
 	$sense_alt = 0;
@@ -345,11 +396,13 @@ function socdepoble_enxufe_analitza_html_a11y_privadesa( $html ) {
 	$tercers   = 0;
 	$detalls   = array();
 
-	if ( preg_match_all( '/<img\b[^>]*>/i', $contingut, $imatges ) ) {
-		foreach ( $imatges[0] as $etiqueta ) {
-			if ( ! preg_match( '/\balt\s*=\s*(["\'])(.*?)\1/is', $etiqueta, $alt_match ) ) {
+	$imatges = socdepoble_enxufe_ability_etiquetes_img( $contingut );
+	if ( $imatges ) {
+		foreach ( $imatges as $etiqueta ) {
+			$atributs = socdepoble_enxufe_ability_atributs_img( $etiqueta );
+			if ( ! array_key_exists( 'alt', $atributs ) ) {
 				$sense_alt += 1;
-			} elseif ( '' === trim( $alt_match[2] ) && ! preg_match( '/\b(?:role\s*=\s*["\']presentation["\']|aria-hidden\s*=\s*["\']true["\'])/i', $etiqueta ) ) {
+			} elseif ( '' === trim( $atributs['alt'] ) && 'presentation' !== strtolower( $atributs['role'] ?? '' ) && 'true' !== strtolower( $atributs['aria-hidden'] ?? '' ) ) {
 				$sense_alt += 1;
 			}
 		}

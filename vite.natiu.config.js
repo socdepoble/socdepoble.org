@@ -91,7 +91,7 @@ export function cspNativa(origenBackend) {
     "img-src 'self' data: blob: https:",
     "media-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    "frame-src 'self' https:",
+    "frame-src 'self' https://www.youtube-nocookie.com https://www.openstreetmap.org",
     "worker-src 'none'",
     "object-src 'none'",
     "base-uri 'self'"

@@ -402,7 +402,10 @@
     "tests/ota-pin-coherencia.r31.test.mjs",
     "tests/botigues-empremta-play.test.mjs",
     "tests/botigues-portes-t4.test.mjs",
-    "tests/xat-presencia-sostre-postgres.test.mjs"
+    "tests/xat-presencia-sostre-postgres.test.mjs",
+    "tests/botigues-manifest-fusionat-s6.test.mjs",
+    "tests/enxufe-a11y-s6.test.mjs",
+    "tests/natiu-csp-s6.test.mjs"
   ],
   "files": [
     {
@@ -3340,6 +3343,21 @@
       "suite": "primary",
       "kind": "postgres",
       "reason": "Onada 261201_1533 (T5, F04): regressió de 2611080432 en PostgreSQL 18.6 natiu (catàleg sencer) i PGlite (fins a 2611080432): sostre de 32 instàncies (54000 SDP-XAT-429), tombstone de revisió, canal/comunitat i no participant amb 42501 SDP-XAT-006, anon sense EXECUTE, bloqueig persona↔persona a xat_ritme i rebut_fins acotat a ultim_seq, sense cap servei remot."
+    },
+    {
+      "path": "tests/botigues-manifest-fusionat-s6.test.mjs",
+      "suite": "primary",
+      "reason": "KIT_S6: manifest Android fusionat comprovat amb la política App Links; targetActivity, host, esquemes, camins, accions i atributs inesperats es refusen en fixtures locals."
+    },
+    {
+      "path": "tests/enxufe-a11y-s6.test.mjs",
+      "suite": "primary",
+      "reason": "KIT_S6: lector lineal d’imatges i atributs PHP; falsos negatius data-alt/data-role/data-aria-hidden, 5007 diferencials i entrada hostil sense JIT, sense WordPress remot."
+    },
+    {
+      "path": "tests/natiu-csp-s6.test.mjs",
+      "suite": "primary",
+      "reason": "KIT_S6: CSP nativa amb els dos orígens d’iframe explícits; fora https genèric i comodins, resta de directives conservada."
     }
   ]
 }

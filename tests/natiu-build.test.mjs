@@ -165,7 +165,7 @@ test('transformaIndexNatiu sobre l\'index.html real: entrada nativa, CSP del §4
   // Gauntlet 261022_0225 (crítica Claude, MEDIA-2) · Les notes de veu i els vídeos del xat (URL signades del Storage).
   assert.deepEqual(d['media-src'], ["'self'", 'data:', 'blob:', 'https:']);
   assert.deepEqual(d['font-src'], ["'self'", 'data:']);
-  assert.deepEqual(d['frame-src'], ["'self'", 'https:']);
+  assert.deepEqual(d['frame-src'], ["'self'", 'https://www.youtube-nocookie.com', 'https://www.openstreetmap.org']);
   assert.deepEqual(d['object-src'], ["'none'"]);
   assert.deepEqual(d['base-uri'], ["'self'"]);
 

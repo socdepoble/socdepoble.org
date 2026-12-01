@@ -802,7 +802,7 @@ function appLinksDelManifest(manifest) {
  * no és vàlid: ja és un ✗ a banda), gradle: { fitxer, aplicat } }.
  * @returns {{ estat: 'apagats'|'encesos'|null, problemes: string[] }}
  */
-export function problemesAppLinks(appLinks) {
+export function problemesAppLinks(appLinks, { fusionat = false } = {}) {
   const problemes = [];
   if (!appLinks) return { estat: null, problemes };
   const { alies, autoVerifyFora = 0, empremtes = null, gradle = null } = appLinks;
@@ -815,10 +815,11 @@ export function problemesAppLinks(appLinks) {
   if (alies.repetit) problemes.push('hi ha més d\'un àlies .EnllacWeb');
   if (!ACTIVITAT_PRINCIPAL.includes(alies.targetActivity)) problemes.push(`l'àlies .EnllacWeb apunta a ${curt(alies.targetActivity ?? 'cap activitat')}, no a .MainActivity`);
   if (alies.exported !== 'true') problemes.push('l\'àlies .EnllacWeb ha de ser android:exported="true": el sistema hi lliura l\'enllaç');
-  if (alies.enabled !== PLACEHOLDER_APP_LINKS) problemes.push(`l'àlies .EnllacWeb porta android:enabled="${curt(alies.enabled)}"${literal(alies.enabled)}: ha de ser "${PLACEHOLDER_APP_LINKS}"`);
+  const esperat = fusionat ? (empremtes > 0 ? 'true' : 'false') : PLACEHOLDER_APP_LINKS;
+  if (alies.enabled !== esperat) problemes.push(`l'àlies .EnllacWeb porta android:enabled="${curt(alies.enabled)}"${literal(alies.enabled)}: ha de ser "${esperat}"`);
   if (alies.filtres.length !== 1) problemes.push(`l'àlies .EnllacWeb ha de portar un sol intent-filter (en porta ${alies.filtres.length})`);
   for (const filtre of alies.filtres) {
-    if (filtre.autoVerify !== PLACEHOLDER_APP_LINKS) problemes.push(`l'intent-filter de l'àlies porta android:autoVerify="${curt(filtre.autoVerify)}"${literal(filtre.autoVerify)}: ha de ser "${PLACEHOLDER_APP_LINKS}"`);
+    if (filtre.autoVerify !== esperat) problemes.push(`l'intent-filter de l'àlies porta android:autoVerify="${curt(filtre.autoVerify)}"${literal(filtre.autoVerify)}: ha de ser "${esperat}"`);
     if (filtre.accions.length !== 1 || filtre.accions[0] !== 'android.intent.action.VIEW') problemes.push('l\'intent-filter de l\'àlies només pot portar l\'acció android.intent.action.VIEW');
     if (!CATEGORIES_APP_LINKS.every((categoria) => filtre.categories.includes(categoria))) problemes.push('l\'intent-filter de l\'àlies ha de portar les categories DEFAULT i BROWSABLE');
   }
@@ -835,7 +836,7 @@ export function problemesAppLinks(appLinks) {
   if (noAdmesos.length) {
     problemes.push(`l'àlies .EnllacWeb porta a <data> atributs fora de scheme, host, path i pathPrefix (${noAdmesos.map((a) => `${curt(a.atribut)}=${curt(a.valor)}`).join(', ')}): eixamplarien el filtre més enllà de la forma exacta`);
   }
-  if (!gradle?.fitxer || !gradle?.aplicat) {
+  if (!fusionat && (!gradle?.fitxer || !gradle?.aplicat)) {
     problemes.push(`android/app/build.gradle no aplica ${GRADLE_APP_LINKS} (apply from: '${GRADLE_APP_LINKS}')${gradle?.fitxer ? '' : ' o android/app/' + GRADLE_APP_LINKS + ' no hi és'}: ${PLACEHOLDER_APP_LINKS} no tindria valor`);
   }
   return { estat: problemes.length || empremtes === null ? null : (empremtes > 0 ? 'encesos' : 'apagats'), problemes };
@@ -1306,6 +1307,11 @@ export function verificaManifestFusionat(text, { build, appLinksActius = false }
     if (actiu && exportat) exportats.push(ALIES_APP_LINKS_FUSIONAT);
   }
   if (appLinksActius && !alies.length) errada('manifest fusionat: App Links encesos a associacio-apps.json, però no hi ha l\'àlies .EnllacWeb');
+
+  // S6-MF · La fusió pot canviar target, host, accions o camins sense tocar enabled/autoVerify.
+  // La mateixa política que el manifest font valida també els valors literals finals de l'AAB.
+  const appLinks = { ...appLinksDelManifest(manifest), empremtes: appLinksActius ? 1 : 0 };
+  for (const problema of problemesAppLinks(appLinks, { fusionat: true }).problemes) errada(`manifest fusionat: ${problema}`);
 
   if (!mal.length) {
     linies.push(`  ✓ manifest fusionat de l'AAB (versionCode ${versionCode}): ${permisos.length} permisos de la llista blanca, ${exportats.length} components exportats admesos amb el seu permís, cap permís prohibit ni acció d'arrencada, sense debuggable ni HTTP en clar, FCM i Analytics apagats fins a l'opt-in; App Links ${appLinksActius ? 'encesos' : 'apagats'}`);

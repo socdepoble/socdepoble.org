@@ -4,6 +4,7 @@ import { Casella, Dialeg } from '../PedraSeca/index.js';
 import { tradueix, useTraductorOpcional } from '../PedraSeca/hooks/useTraductorOpcional.js';
 import { useUIStateOpcional } from '../../app/contexts/UIContext';
 import { sanitizeHtml } from '../../utils/sanitize.js';
+import { llevaEtiquetes } from '../../config/contentHelpers.js';
 import { textosUniversalControlsA11y } from './i18nUniversalControlsA11y.js';
 
 /* El document de l'iframe és autònom (CSP pròpia, sense el full de l'app):
@@ -18,7 +19,7 @@ const PAPER = Object.freeze({
 const AVIS_IMPRESSIO = 'El document es prepara al teu dispositiu. En imprimir, tria A4 i «Desar com a PDF». Revisa els salts de pàgina en la vista prèvia del navegador.';
 
 const escape = value => String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-const plain = value => String(value || '').replace(/<[^>]*>/g, '');
+const plain = value => llevaEtiquetes(String(value || ''), '');
 // Independent of storage/backend: the same document DTO works in WordPress,
 // Sollutia and local mode. The browser's PDF engine performs pagination locally.
 /* Onada 11 (261010; prompt 261010_1730, tasca 3) · un sol H1 per document (la

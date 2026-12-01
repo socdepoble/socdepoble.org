@@ -16,6 +16,7 @@ import { Alerta, Boto, DateTimeControl, Dialeg } from '../PedraSeca/index.js';
 import { textPlaSenseMarkdown } from '../../config/textPlaSenseMarkdown.js';
 import { dataHoraAra } from './barres/dataHoraBarra.js';
 import { sanitizeHtml } from '../../utils/sanitize.js';
+import { llevaEtiquetes } from '../../config/contentHelpers.js';
 import { contingutNoTraduible } from '../../data/traductor.js';
 import {
   useUniversalRichText,
@@ -69,8 +70,7 @@ const META_DESFES_PROPOSTA = 'sdpDesfesProposta';
    parser; un cos de només imatges no en porta. */
 const TE_TEXT = /(?:^|>)\s*[^\s<]/;
 /* El text d'un camp per a comparar-lo: sense etiquetes, entitats ni espais de més. */
-const textDelCamp = (html) => String(html ?? '')
-  .replace(/<[^>]*>/g, ' ')
+const textDelCamp = (html) => llevaEtiquetes(html)
   .replace(/&nbsp;/gi, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
   .replace(/\s+/g, ' ')
   .trim();
