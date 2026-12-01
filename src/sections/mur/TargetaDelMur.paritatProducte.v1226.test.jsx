@@ -9,8 +9,9 @@
  */
 import '../../../tests/helpers/diccionaris.js';
 import React from 'react';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { assertNoLikeAffordances } from '../../../tests/helpers/zeroLikeAffordances.js';
 
 const mocks = vi.hoisted(() => ({ language: 'ca', t: (_clau, reserva) => reserva, towns: [] }));
 vi.mock('../../app/contexts/RouterContext', () => ({
@@ -21,11 +22,16 @@ vi.mock('../../app/contexts/RouterContext', () => ({
 vi.mock('../../components/universal/NotificationContext.jsx', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock('../../app/contexts/UIContext', () => ({
   useUIActions: () => ({ t: mocks.t, language: mocks.language }),
-  useUIState: () => ({ externalConfig: {} })
+  useUIActionsOpcional: () => ({ t: mocks.t, language: mocks.language }),
+  useUIState: () => ({ externalConfig: {} }),
+  useUIStateOpcional: () => ({ externalConfig: {} })
 }));
 vi.mock('../../app/contexts/CoreContentContext', () => ({ useCoreContent: () => ({ status: 'ready', towns: mocks.towns }) }));
 
 import { TargetaDelMur } from './TargetaDelMur.jsx';
+import { UniversalCard } from '../../components/PedraSeca/organismes/UniversalCard.jsx';
+import { BotoneraClassificacio } from '../../components/universal/classificacio/BotoneraClassificacio.jsx';
+import { DialegValors } from '../../components/universal/classificacio/DialegValors.jsx';
 import { TargetaDelMercat } from '../mercat/TargetaDelMercat.jsx';
 import { paginaDElement } from '../detail/elementDeSeccio.js';
 import { buildMercatDetailSectionMeta } from '../detail/detailSectionMeta.jsx';
@@ -51,13 +57,19 @@ const OLI = mapSectionSubmissionToItem({
 });
 
 /* [text, classe, href] de les pastilles pintades, en l'ordre de la targeta. */
-const pastilles = (container) => [...container.querySelectorAll('li.sp-card-label')].map((li) => [
-  li.textContent, li.className.replace(/^sp-card-label\s*/, ''), li.querySelector('a')?.getAttribute('href') ?? null
-]);
+const pastilles = (container) => {
+  assertNoLikeAffordances(container);
+  return [...container.querySelectorAll('li.sp-card-label')].map((li) => [
+    li.textContent, li.className.replace(/^sp-card-label\s*/, ''), li.querySelector('a')?.getAttribute('href') ?? null
+  ]);
+};
 /* Les de la UniversalPage, amb la mateixa regla de ruta que pinta PageFrame i UniversalCard (IDEA-365). */
 const deLaPagina = (labels) => labels.map((l) => [l.text, l.className, rutaDePindola(l)]);
 
-afterEach(() => { cleanup(); mocks.language = 'ca'; mocks.t = (_clau, reserva) => reserva; mocks.towns = []; });
+afterEach(() => {
+  try { assertNoLikeAffordances(document.body); }
+  finally { cleanup(); mocks.language = 'ca'; mocks.t = (_clau, reserva) => reserva; mocks.towns = []; }
+});
 
 describe('C26-2 #1 · IDEA-365 · la Card del Mur d’un producte és la Card del Mercat i la seua pàgina, en 5L', () => {
   test.each(IDIOMES)('%s: mateixes pastilles, mateix ordre i mateixes rutes a les tres superfícies', (idioma) => {
@@ -114,5 +126,61 @@ describe('C26-2 #1 · IDEA-365 · la Card del Mur d’un producte és la Card de
     cleanup();
     expect(pastilles(render(<TargetaDelMercat item={nomesMercat} />).container)).toEqual(mur);
     expect(mur.filter(([, classe]) => classe === 'sdp-badge-system').map(([text]) => text)).toEqual(['Mercat']);
+  });
+
+  test.each([
+    ['etiqueta d’usuari', 'sdp-badge-tag', '/etiqueta/'],
+    ['categoria d’usuari', 'sdp-badge-category', '/categoria/'],
+    ['categoria de sistema', 'sdp-badge-system', '/categoria/']
+  ])('IDEA-469 matís: %s interactiva pot dir-se M’agrada', (_origen, classe, prefix) => {
+    const { container } = render(<UniversalCard title="Fixture de taxonomia lliure" labels={[{ text: "M'agrada", className: classe }]} />);
+    const link = [...container.querySelectorAll('a.sp-card-label')].find(node => node.textContent === "M'agrada");
+    expect(link).toBeTruthy();
+    expect(link.getAttribute('href').startsWith(prefix)).toBe(true);
+    expect(link.getAttribute('aria-label')).toContain("M'agrada");
+    expect(() => assertNoLikeAffordances(container)).not.toThrow();
+  });
+
+  test('IDEA-469 matís: una etiqueta vàlida no amaga una acció d’un toc amb comptador públic', () => {
+    const { container } = render(<>
+      <UniversalCard title="Fixture de taxonomia lliure" labels={[{ text: "M'agrada", className: 'sdp-badge-tag' }]} />
+      {/* Negativa sintètica; no és cap funcionalitat legítima ni una troballa productiva. */}
+      <button type="button" aria-label="M’agrada" aria-pressed="false"><svg className="lucide lucide-heart" aria-hidden="true" /><span className="likes-count">8</span></button>
+    </>);
+    try {
+      const label = [...container.querySelectorAll('a.sp-card-label')].find(node => node.textContent === "M'agrada");
+      expect(label.getAttribute('href')).toMatch(/^\/etiqueta\//);
+      expect(() => assertNoLikeAffordances(label.closest('li'))).not.toThrow();
+      expect(() => assertNoLikeAffordances(container)).toThrow(/ZERO_LIKES/);
+    } finally { cleanup(); }
+  });
+
+  test.each(["M'agrada", 'M’agrada'])('IDEA-469: BotoneraClassificacio real obri categories anomenades %s', (nom) => {
+    const onObri = vi.fn();
+    const { container } = render(<BotoneraClassificacio categories={[nom]} etiquetes={[]} onObri={onObri} />);
+    const boto = screen.getByRole('button', { name: `Categories: ${nom}` });
+    expect(boto.getAttribute('aria-haspopup')).toBe('dialog');
+    fireEvent.click(boto);
+    expect(onObri).toHaveBeenLastCalledWith('categories');
+    expect(() => assertNoLikeAffordances(container)).not.toThrow();
+  });
+
+  test.each(["M'agrada", 'M’agrada'])('IDEA-469: DialegValors real selecciona i desa %s com a categoria', (nom) => {
+    const onDesa = vi.fn();
+    render(<DialegValors obert titol="Categories de la nota" etiquetaNou="Nova categoria" cataleg={[nom]} seleccionats={[]} onDesa={onDesa} onTanca={() => {}} />);
+    const input = screen.getByRole('checkbox', { name: nom });
+    fireEvent.click(input);
+    expect(input.checked).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Desar' }));
+    expect(onDesa).toHaveBeenLastCalledWith([nom]);
+    expect(() => assertNoLikeAffordances(document.body)).not.toThrow();
+  });
+
+  test.each(['likes-count', 'M’agrades', '1.2k'])('IDEA-469: %s continua sent un nom taxonòmic interactiu legal', (nom) => {
+    const { container } = render(<UniversalCard title="Taxonomia sense paraules reservades" labels={[{ text: nom, className: 'sdp-badge-tag' }]} />);
+    const link = [...container.querySelectorAll('a.sp-card-label')].find(node => node.textContent === nom);
+    expect(link).toBeTruthy();
+    expect(link.getAttribute('href')).toMatch(/^\/etiqueta\//);
+    expect(() => assertNoLikeAffordances(container)).not.toThrow();
   });
 });
