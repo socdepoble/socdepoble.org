@@ -15,7 +15,10 @@
  * src/sections/disseny/cataleg/detalls`, sense comptar les proves ni este
  * fitxer). Una versió que no és la darrera és una data falsa a la pastilla.
  *
- * Darrera posada al dia: manifest.js, detailRegistry.jsx, detalls/EspecimenRegistreCanvisV1226.jsx i
+ * Darrera posada al dia: manifest.js, detailRegistry.jsx i detalls/EspecimenRegistreCanvisV1229.jsx,
+ * 2026-12-01T02:58:09+01:00, v1.2.29 · build 32 (tall de versió del 01-12-2026): el registre de canvis estrena la v1.2.29
+ * dalt de tot, fidel a la crònica FITA_V1229 de /versions, sense cap salt de versió entre la v1.2.20 i la de package.json.
+ * Versió anterior: manifest.js, detailRegistry.jsx, detalls/EspecimenRegistreCanvisV1226.jsx i
  * detalls/EspecimenRegistreCanvisV1228.jsx, 2026-11-28T21:05:36+01:00, v1.2.28 · IDEA-442 (ordre del Mestre del
  * 28-11-2026): el registre de canvis torna a portar la v1.2.26, fidel a la seua crònica, i estrena la v1.2.28 dalt de
  * tot, sense cap salt de versió entre la v1.2.20 i la de package.json.
@@ -526,4 +529,4 @@
  * Quan el manifest porte `creat` i `modificat` per espècimen, manaran eixos
  * camps i esta constant només farà de versió del conjunt.
  */
-export const VERSIO_CATALEG = '2026-11-28T21:05:36+01:00';
+export const VERSIO_CATALEG = '2026-12-01T02:58:09+01:00';

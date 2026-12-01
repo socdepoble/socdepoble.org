@@ -31,8 +31,9 @@ test('canonical source manifest pins all current files and contains no hidden LA
   // v1.2.28 · rebase de r28-fortificacio sobre v1.2.27 (a3aee4848) · contracte.js porta alhora VERSIO_CLIENT_NATIU = 30 i les capacitats opcionals perfilsPublics i denunciesModeracio (cap camí ni secret nou): el pin passa a fb0ec1….
   // v1.2.28 · salt de versió (directiva del Mestre IDEA-442 b) · VERSIO_CLIENT_NATIU 30 → 31 i el seu comentari (cap camí ni secret nou): el pin passa de fb0ec1… a b56568…. I activitypub.js perd l'exportació morta PERFIL_NODEINFO (cap consumidor, cap camí ni secret nou): el seu pin del manifest passa de 8a4cb1… a 3a074a….
   // v1.2.29 · Costura final · contracte.js afig la capacitat opcional modesMenuControl de CX-2 (IDEA-396; quatre noms i el seu comentari, 198 mètodes i 71 capacitats; cap camí ni secret nou): el pin passa de b56568… a 41835a…. I contracteOrganitzacions.js afig el missatge SDP-ORGMEM-009 de Q2-A (cap camí ni secret nou): el seu pin del manifest passa de c6ac84… a 7d48a5….
+  // v1.2.29 · tall de versió (build 32, 01-12-2026) · VERSIO_CLIENT_NATIU 31 → 32 i el seu comentari (cap camí ni secret nou): el pin passa de 41835a… a 200735….
   for(const [source,pin] of Object.entries({
-    'src/data/contracte.js':'41835a6d79507aebf183f88cc67613f7bbaf56be74da0b37776083a47d84b33b',
+    'src/data/contracte.js':'2007350af87003d68667b877196268a01d8a1ef170fce4372e5ed9869a7d63c6',
     'src/data/contracteAvisos.js':'9d8ee9cc8af5f3cb811ecfa345828ee165375972f3a70f83a8617371301cf5b2',
     'src/data/contracteConnexions.js':'547b1f339dbedc867ba1d0989f3d0b6407b7bd1901d72d017c0c06a5eb82cc17',
     'src/data/contracteOrganitzacions.js':'7d48a5f5a1b5e7ed344aa2574a5c5a33860615de94b88774c3e9096c18ada829',

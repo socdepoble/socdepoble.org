@@ -90,9 +90,10 @@ export const ICONES_ESPECIMENS = Object.freeze({
   }),
   /* IDEA-354 (Onada v1.2.25 · Lot G3) · Registre de canvis atòmic (emojis RGI <= Unicode 13).
      GEM-11 · v1-2-21 (Lot G9), l'Atles a tota l'amplada: el seu, com els germans.
-     IDEA-442 (v1.2.28) · v1-2-28, les receptes del llibre; v1-2-26, les pàgines de categoria i d'etiqueta. */
+     IDEA-442 (v1.2.28) · v1-2-28, les receptes del llibre; v1-2-26, les pàgines de categoria i d'etiqueta.
+     v1.2.29 · v1-2-29, la portada del Xat que es pot trobar. */
   'registre-de-canvis': Object.freeze({
-    conjunt: '🗂️', 'v1-2-28': '🍲', 'v1-2-27': '🌿', 'v1-2-26': '🏷️', 'v1-2-25': '✨', 'v1-2-24': '🏅', 'v1-2-23': '📍', 'v1-2-22': '🫒', 'v1-2-21': '🗺️', 'v1-2-20': '📡',
+    conjunt: '🗂️', 'v1-2-29': '🔎', 'v1-2-28': '🍲', 'v1-2-27': '🌿', 'v1-2-26': '🏷️', 'v1-2-25': '✨', 'v1-2-24': '🏅', 'v1-2-23': '📍', 'v1-2-22': '🫒', 'v1-2-21': '🗺️', 'v1-2-20': '📡',
     historic: '📚'
   })
 });
@@ -734,6 +735,9 @@ CATALOG_ITEMS.push(
   especimen('registre-de-canvis', 'conjunt', 'Vista de conjunt', 'Estat dels canals i últimes versions', ['versions', 'canals', 'registre'],
     'Consulta en una sola pantalla l’estat en viu dels quatre canals oficials i les últimes entregues atòmiques amb blocs desplegables de millores i correccions.',
     'registre canvis changelog versions conjunt canals oficials millores correccions'),
+  especimen('registre-de-canvis', 'v1-2-29', 'v1.2.29', '1 de desembre de 2026 · Una portada del Xat que es pot trobar, editar en el mateix lloc i el peu de CONTROL sempre a la vista', ['versions', 'v1.2.29'],
+    'Fa que la portada del Xat es puga trobar als cercadors i diga qui som, permet editar en el mateix lloc les pàgines de Sistema i les publicacions editorials, deixa el peu de CONTROL sempre a la vista, prepara els modes del menú i fa més just el traductor del connector de WordPress.',
+    'v1.2.29 portada xat cercadors marca lema foraster editar mateix lloc llapis sistema taxonomia control barra mobil peu modes menu traductor wp 1.1.36 build 32'),
   especimen('registre-de-canvis', 'v1-2-28', 'v1.2.28', '28 de novembre de 2026 · Les 149 receptes del llibre amb escandall, el Calendari en lloc de l’Agenda i un Xat que ja no et fa perdre el lloc', ['versions', 'v1.2.28'],
     'Maqueta les 149 receptes del llibre amb un escandall automàtic a 4 racions, posa «Calendari» on deia «Agenda» i «Esdeveniments», afig el llapis d’editar a les fitxes, deixa el Xat quiet mentre llegixes i reforça la seguretat del connector de WordPress.',
     'v1.2.28 receptes escandall rebost calendari agenda esdeveniments llapis editar pobles demografia perfils herbari banc llavors iaia moderacio accessibilitat facturacio xat traductor seguretat wp 1.1.35'),

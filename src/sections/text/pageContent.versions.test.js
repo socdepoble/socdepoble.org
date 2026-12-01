@@ -32,8 +32,9 @@ import { VERSIO_FORMAT, exportaMunicipiOpenData } from '../../data/exportaMunici
 import { webcrypto } from 'node:crypto';
 import { VIGENCIA_ALERTA_MS } from '../mur/alertesMunicipals.js';
 import { PAGE_COPY } from './pageContent.js';
-import { FITA_V1223, FITA_V1224, FITA_V1226, FITA_V1227, FITA_V1228, SERVIDOR_V1223, SERVIDOR_V1224, localitzaPagina } from './pageContent.r10.js';
-import { obtePaginaVersionsCompleta } from './pageContent.versionsHistoric.js';
+import { FITA_V1224, FITA_V1226, FITA_V1227, FITA_V1228, FITA_V1229, SERVIDOR_V1224, localitzaPagina } from './pageContent.r10.js';
+/* v1.2.29 · build 32 · Rotació IDEA-332: la crònica de la v1.2.23 (FITA_V1223 i SERVIDOR_V1223) viu ara a l'arxiu històric. */
+import { FITA_V1223, SERVIDOR_V1223, obtePaginaVersionsCompleta } from './pageContent.versionsHistoric.js';
 const localitzaVersions = (llengua) => obtePaginaVersionsCompleta(PAGE_COPY.versions, llengua);
 /* v1.2.23 · C (ordre del Mestre 261123) · La crònica de la v1.2.23 cita el rètol viu del menú (IDEA-333) i els textos de
    l'edició in situ (Gemini R32.44 i R32.45), els del codi. */
@@ -60,6 +61,8 @@ import { DICCIONARI_SAFATA_MODERACIO as DICCIONARI_SAFATA_MODERACIO_V1228 } from
 import { OPCIONS_PRINCIPALS as OPCIONS_PRINCIPALS_POBLES_V1228 } from '../pobles/subnavigacioPoblesIGentModel.js';
 import { PAGINES_PATRIMONI_R9 as PAGINES_PATRIMONI_R9_V1228 } from './pageContent.patrimoniR9.js';
 import { TEXTOS_CALENDARI_POBLE as TEXTOS_CALENDARI_POBLE_V1228 } from '../calendari/i18nCalendariDelPoble.js';
+/* v1.2.29 · build 32 · El títol de la portada que cita la crònica FITA_V1229 (index.html, la targeta social i la pestanya). */
+import { CAP_SOCIAL_BASE as CAP_SOCIAL_BASE_V1229 } from '../../config/imatgeSocialBase.js';
 import { AMBITS, RESERVES_I18N } from '../../utils/publicacioUniversal.js';
 import { TOOLBAR_SCHEMA, FORMATS } from '../../components/universal/richText/toolbarContract.js';
 import { RECOMPTES_QUE_DINEM } from '../../data/patrimoni/queDinem.js';
@@ -184,8 +187,9 @@ const CONNECTOR_PUBLICAT = '1.1.12';
    v1.2.26 · Opció A · Ara la 1.1.32 (SVN r3821743, v1.2.24), la mateixa que diu la crònica de la v1.2.26 (FITA_V1226). La crònica de
    la v1.2.24 conserva la seua (CONNECTOR_PUBLICAT_V1224, la 1.1.31).
    v1.2.27 · build 30 · Ara la 1.1.34 (llançament coordinat v1.2.27, FITA_V1227). La v1.2.26 conserva la 1.1.32.
-   v1.2.28 · build 31 · Ara la 1.1.35 (salt de versió IDEA-442 b, FITA_V1228). La v1.2.27 conserva la 1.1.34. */
-const CONNECTOR_A_WPORG = '1.1.35';
+   v1.2.28 · build 31 · Ara la 1.1.35 (salt de versió IDEA-442 b, FITA_V1228). La v1.2.27 conserva la 1.1.34.
+   v1.2.29 · build 32 · Ara la 1.1.36 (tall de versió del 01-12-2026, FITA_V1229). La v1.2.28 conserva la 1.1.35. */
+const CONNECTOR_A_WPORG = '1.1.36';
 const RUTES = llegix('src/app/App.jsx');
 
 /* Un bloc d'entrega: del seu <h3> fins al <h3> següent (o fins al final). */
@@ -619,8 +623,24 @@ const INICIS_V1228 = {
   eu: '2026ko azaroaren 28a · Liburuko 149 errezetak',
   gl: '28 de novembro de 2026 · As 149 receitas'
 };
-const desDeV1227 = (cos) => (Object.values(INICIS_V1228).some((inici) => cos.startsWith(`<h3>${inici}`))
+/* v1.2.29 · build 32 · WP 1.1.36 · La crònica FITA_V1229 obri /versions davant de FITA_V1228. desDeV1228 lleva el seu bloc
+   quan obri la pàgina, i desDeV1227 en lleva, a més, el de la v1.2.28. */
+const TITOL_FITA_V1229 = '1 de desembre de 2026 · Una portada del Xat que es pot trobar, editar en el mateix lloc i el peu de CONTROL sempre a la vista';
+const fitaV1229Bloc = blocDe(TITOL_FITA_V1229);
+const INICIS_V1229 = {
+  ca: '1 de desembre de 2026 · Una portada del Xat',
+  es: '1 de diciembre de 2026 · Una portada del Chat',
+  en: '1 December 2026 · A Chat front page',
+  eu: '2026ko abenduaren 1a · Aurki daitekeen Txataren hasiera-orria',
+  gl: '1 de decembro de 2026 · Unha portada do Chat'
+};
+const desDeV1228 = (cos) => (Object.values(INICIS_V1229).some((inici) => cos.startsWith(`<h3>${inici}`))
   ? cos.slice(cos.indexOf('<h3>', 4)) : cos);
+const desDeV1227 = (cos) => {
+  const resta = desDeV1228(cos);
+  return Object.values(INICIS_V1228).some((inici) => resta.startsWith(`<h3>${inici}`))
+    ? resta.slice(resta.indexOf('<h3>', 4)) : resta;
+};
 const desDeV1226 = (cos) => {
   const resta = desDeV1227(cos);
   return Object.values(INICIS_V1227).some((inici) => resta.startsWith(`<h3>${inici}`))
@@ -793,7 +813,9 @@ describe('Onada 6 · /versions sense llistes: h3 + obertura + h4 amb prefix i pa
       // Onada v1.2.17 · La crònica de les Onades R32.25 i R32.26 obri la pàgina, davant de R32.21–R32.24, sense cap número vX.Y.Z al títol.
       // Onada v1.2.18 · La crònica de les Onades R32.27 i R32.28 obri la pàgina, davant de R32.25 i R32.26, sense cap número vX.Y.Z al títol.
       // Onada v1.2.19 · La crònica de les Onades R32.29 a R32.33 obri la pàgina, davant de R32.27 i R32.28, sense cap número vX.Y.Z al títol.
-      // v1.2.28 · build 31 · La crònica de la v1.2.28 obri la pàgina, davant de la v1.2.27, sense cap número vX.Y.Z al títol.
+      // v1.2.29 · build 32 · La crònica de la v1.2.29 obri la pàgina, davant de la v1.2.28, sense cap número vX.Y.Z al títol.
+      TITOL_FITA_V1229,
+      // v1.2.28 · build 31 · La crònica de la v1.2.28 va darrere de la v1.2.29 i davant de la v1.2.27, sense cap número vX.Y.Z al títol.
       TITOL_FITA_V1228,
       // v1.2.27 · build 30 · La crònica de la v1.2.27 va darrere de la v1.2.28 i davant de la v1.2.26, sense cap número vX.Y.Z al títol.
       TITOL_FITA_V1227,
@@ -911,7 +933,8 @@ describe('Onada 6 · /versions sense llistes: h3 + obertura + h4 amb prefix i pa
     // v1.2.26 · Opció A · I la crònica de la v1.2.26: 44.
     // v1.2.27 · build 30 · I la crònica de la v1.2.27: 45.
     // v1.2.28 · build 31 · I la crònica de la v1.2.28: 46.
-    expect(entregues).toHaveLength(46);
+    // v1.2.29 · build 32 · I la crònica de la v1.2.29: 47.
+    expect(entregues).toHaveLength(47);
     for (const entrega of entregues) {
       const titol = entrega.match(/^<h3>([^<]+)<\/h3>/)[1];
       expect(entrega, titol).toMatch(/^<h3>[^<]+<\/h3>\n {6}<p>/);
@@ -1009,8 +1032,9 @@ describe('Onada 6 · l’entrada de la 1.1.0, la primera i honesta', () => {
     /* v1.2.24 · R32.85 · I de la 1.2.23 a la 1.2.24: la crònica de la v1.2.24 (FITA_V1224) ho explica. */
     /* v1.2.26 · Opció A · I de la 1.2.24 a la 1.2.26: la crònica de la v1.2.26 (FITA_V1226) ho explica.
        v1.2.27 · build 30 · I de la 1.2.26 a la 1.2.27: la crònica de la v1.2.27 (FITA_V1227) ho explica.
-       v1.2.28 · build 31 · I de la 1.2.27 a la 1.2.28: la crònica de la v1.2.28 (FITA_V1228) ho explica. */
-    expect(['1.2.27', '1.2.28']).toContain(PAQUET.version);
+       v1.2.28 · build 31 · I de la 1.2.27 a la 1.2.28: la crònica de la v1.2.28 (FITA_V1228) ho explica.
+       v1.2.29 · build 32 · I de la 1.2.28 a la 1.2.29: la crònica de la v1.2.29 (FITA_V1229) ho explica. */
+    expect(['1.2.28', '1.2.29']).toContain(PAQUET.version);
     expect(TITOL_110).toContain('· v1.1.0 (');
     /* Gauntlet O6 (VER-02/VER-03) · El connector del títol és el publicat a WordPress.org, que no pot ser més nou
        que el del repositori (la capçalera del connector). Onada R21 · El repositori ja porta la 1.1.13 i el títol
@@ -1057,14 +1081,15 @@ describe('Onada 6 · l’entrada de la 1.1.0, la primera i honesta', () => {
     const pbx = llegix('ios/App/App.xcodeproj/project.pbxproj');
     /* v1.2.26 · Opció A · I de la 1.2.24 a la 1.2.26: la crònica de la v1.2.26 (FITA_V1226) ho explica.
        v1.2.27 · build 30 · I de la 1.2.26 a la 1.2.27: la crònica de la v1.2.27 (FITA_V1227) ho explica.
-       v1.2.28 · build 31 · I de la 1.2.27 a la 1.2.28: la crònica de la v1.2.28 (FITA_V1228) ho explica. */
-    expect(['1.2.27', '1.2.28']).toContain(PAQUET.version);
+       v1.2.28 · build 31 · I de la 1.2.27 a la 1.2.28: la crònica de la v1.2.28 (FITA_V1228) ho explica.
+       v1.2.29 · build 32 · I de la 1.2.28 a la 1.2.29: la crònica de la v1.2.29 (FITA_V1229) ho explica. */
+    expect(['1.2.28', '1.2.29']).toContain(PAQUET.version);
     expect(gradle).toContain(`versionName "${PAQUET.version}"`);
     expect([...pbx.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map((m) => m[1])).toEqual(expect.arrayContaining([PAQUET.version]));
     expect(new Set([...pbx.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map((m) => m[1]))).toEqual(new Set([PAQUET.version]));
     const build = gradle.match(/versionCode (\d+)/)[1];
     expect(new Set([...pbx.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].map((m) => m[1]))).toEqual(new Set([build]));
-    expect(['30', '31']).toContain(build);
+    expect(['31', '32']).toContain(build);
     expect(String(VERSIO_CLIENT_NATIU)).toBe(build);
     expect(pla).toContain('el número de build de les apps, el 2, no canvia');
   });
@@ -1235,7 +1260,8 @@ describe('Gauntlet 2 261101 · /versions té l’entrada honesta de l’1 de nov
     // v1.2.26 · Opció A · I la de la v1.2.26, una altra.
     // v1.2.27 · build 30 · I la de la v1.2.27, una altra.
     // v1.2.28 · build 31 · I la de la v1.2.28, una altra.
-    expect(titols[42]).toMatch(/^1 de novembre de 2026 · v/);
+    // v1.2.29 · build 32 · I la de la v1.2.29, una altra.
+    expect(titols[43]).toMatch(/^1 de novembre de 2026 · v/);
     expect(entrega261101).toMatch(/^<h3>1 de novembre de 2026 · v1\.0\.3 \(build pendent de desplegar\) · Connector WordPress v1\.1\.10<\/h3>\n {6}<p>/);
     expect(titolsH4(entrega261101)).toEqual([
       'Novetat · Connector a WordPress.org (wordpress.org/plugins/socdepoble)', 'Novetat · Alertes municipals al Mur',
@@ -1301,11 +1327,12 @@ describe('T8 · D-12 · capçalera estàtica i entrada de les Rondes 1, 2 i 3', 
   test('la capçalera diu la versió de package.json i la del connector publicada, sense cap build', () => {
     const { subtitle, labels } = PAGE_COPY.versions;
     const capcalera = subtitle.match(/^Versió actual: v(\d+\.\d+\.\d+) · Connector WordPress v(\d+\.\d+\.\d+) a WordPress\.org$/);
-    expect(['1.2.27', '1.2.28']).toContain(PAQUET.version);
+    expect(['1.2.28', '1.2.29']).toContain(PAQUET.version);
     /* v1.2.27 · build 30 · La capçalera diu la 1.2.27 (la de package.json) i el connector que servix WordPress.org en este
        llançament coordinat: la 1.1.34 (FITA_V1227).
-       v1.2.28 · build 31 · Ara la 1.2.28 i el connector 1.1.35 del salt de versió (FITA_V1228). */
-    const versioCapcaleraEsperada = '1.2.28';
+       v1.2.28 · build 31 · Ara la 1.2.28 i el connector 1.1.35 del salt de versió (FITA_V1228).
+       v1.2.29 · build 32 · Ara la 1.2.29 i el connector 1.1.36 del tall de versió (FITA_V1229). */
+    const versioCapcaleraEsperada = '1.2.29';
     expect(capcalera?.[1]).toBe(versioCapcaleraEsperada);
     const publicada = capcalera[2];
     /* P0-40/IDEA-167 (ordre directa del Mestre, 261107 05:23) · La insígnia de versió es conserva i va primer, com
@@ -1315,8 +1342,9 @@ describe('T8 · D-12 · capçalera estàtica i entrada de les Rondes 1, 2 i 3', 
        darrere de Sistema. */
     expect(labels.map((l) => l.text)).toEqual([`v${versioCapcaleraEsperada} · WP v${publicada}`, 'Sistema', 'Mur', '💻 Tecnologia i Disseny', 'Documentació']);
     for (const t of [subtitle, ...labels.map((l) => l.text)]) expect(t).not.toMatch(/build|\b\d{6}\b/i);
-    /* v1.2.27 · build 30 · Es llig del cos de la crònica d'obertura (FITA_V1227). v1.2.28 · build 31 · Ara, de FITA_V1228. */
-    const darreraPublicada = text(fitaV1228Bloc).match(/connector de WordPress passa a la (\d+\.\d+\.\d+), publicat a WordPress\.org/)?.[1];
+    /* v1.2.27 · build 30 · Es llig del cos de la crònica d'obertura (FITA_V1227). v1.2.28 · build 31 · Ara, de FITA_V1228.
+       v1.2.29 · build 32 · Ara, de FITA_V1229. */
+    const darreraPublicada = text(fitaV1229Bloc).match(/connector de WordPress passa a la (\d+\.\d+\.\d+), publicat a WordPress\.org/)?.[1];
     expect(publicada).toBe(darreraPublicada);
     expect(noMesNova(publicada, CONNECTOR), `${publicada} ≤ ${CONNECTOR}`).toBe(true);
   });
@@ -1420,7 +1448,8 @@ describe('Assalt 10/10 · /versions té l’entrada honesta de la tarda de l’1
     // v1.2.26 · Opció A · I la de la v1.2.26, una altra.
     // v1.2.27 · build 30 · I la de la v1.2.27, una altra.
     // v1.2.28 · build 31 · I la de la v1.2.28, una altra.
-    expect(titols[41]).toMatch(/^1 de novembre de 2026, tarda · /);
+    // v1.2.29 · build 32 · I la de la v1.2.29, una altra.
+    expect(titols[42]).toMatch(/^1 de novembre de 2026, tarda · /);
     expect(entregaAssalt).toMatch(/^<h3>1 de novembre de 2026, tarda · v1\.0\.4 \(build pendent de desplegar\) · Connector WordPress v(\d+\.\d+\.\d+) al repositori<\/h3>\n {6}<p>/);
     expect(titolsH4(entregaAssalt).map((t) => t.split(' · ')[0])).toEqual([
       ...Array(6).fill('Novetat'), ...Array(12).fill('Millora'), ...Array(3).fill('Correcció')
@@ -2335,15 +2364,15 @@ describe('R21 · /versions porta la fita R21, la de la versió 1.2.0, darrere de
     // El repositori no pot anar per darrere del que conta la fita, i la capçalera no diu cap connector sense publicar.
     expect(noMesNova(VERSIO_R21, PAQUET.version), `${VERSIO_R21} ≤ ${PAQUET.version}`).toBe(true);
     expect(noMesNova(CONNECTOR_R21, CONNECTOR), `${CONNECTOR_R21} ≤ ${CONNECTOR}`).toBe(true);
-    expect(PAGE_COPY.versions.subtitle).toBe(`Versió actual: v1.2.28 · Connector WordPress v${CONNECTOR_A_WPORG} a WordPress.org`);
+    expect(PAGE_COPY.versions.subtitle).toBe(`Versió actual: v1.2.29 · Connector WordPress v${CONNECTOR_A_WPORG} a WordPress.org`);
   });
 
   test('el subtítol de les altres quatre llengües diu la mateixa versió actual i el mateix connector publicat que el valencià', () => {
     const SUBTITOLS = {
-      es: `Versión actual: v1.2.28 · Conector WordPress v${CONNECTOR_A_WPORG} en WordPress.org`,
-      en: `Current version: v1.2.28 · WordPress plugin v${CONNECTOR_A_WPORG} on WordPress.org`,
-      eu: `Uneko bertsioa: v1.2.28 · WordPress konektorea v${CONNECTOR_A_WPORG} WordPress.org-en`,
-      gl: `Versión actual: v1.2.28 · Conector WordPress v${CONNECTOR_A_WPORG} en WordPress.org`
+      es: `Versión actual: v1.2.29 · Conector WordPress v${CONNECTOR_A_WPORG} en WordPress.org`,
+      en: `Current version: v1.2.29 · WordPress plugin v${CONNECTOR_A_WPORG} on WordPress.org`,
+      eu: `Uneko bertsioa: v1.2.29 · WordPress konektorea v${CONNECTOR_A_WPORG} WordPress.org-en`,
+      gl: `Versión actual: v1.2.29 · Conector WordPress v${CONNECTOR_A_WPORG} en WordPress.org`
     };
     for (const [llengua, esperat] of Object.entries(SUBTITOLS)) {
       const { subtitle } = localitzaVersions( llengua);
@@ -2598,7 +2627,7 @@ describe('R21 C5 · /versions s’obri amb la fita R21 C5, la del build 5, en le
     expect(noMesNova(CONNECTOR_C5, CONNECTOR), `${CONNECTOR_C5} ≤ ${CONNECTOR}`).toBe(true);
     expect(VERSIO_CLIENT_NATIU).toBeGreaterThanOrEqual(BUILD_C5);
     expect(Number(llegix('android/app/build.gradle').match(/versionCode (\d+)/)[1])).toBeGreaterThanOrEqual(BUILD_C5);
-    expect(PAGE_COPY.versions.subtitle).toBe(`Versió actual: v1.2.28 · Connector WordPress v${CONNECTOR_A_WPORG} a WordPress.org`);
+    expect(PAGE_COPY.versions.subtitle).toBe(`Versió actual: v1.2.29 · Connector WordPress v${CONNECTOR_A_WPORG} a WordPress.org`);
   });
 
   test('els kits que reunix, i cap promesa per damunt del que hi ha: migracions sense aplicar, co-publicació apagada i cap tasca programada', () => {
@@ -5183,7 +5212,9 @@ describe('Onades R32.14 i R32.15 · Crònica d’obertura en les cinc llengües 
     // v1.2.26 · Opció A · I davant de la v1.2.24, la de la v1.2.26 (desDeV1224 la lleva).
     // v1.2.27 · build 30 · I davant de la v1.2.26, la de la v1.2.27 (desDeV1226 la lleva).
     // v1.2.28 · build 31 · I davant de la v1.2.27, la de la v1.2.28 (desDeV1227 la lleva).
-    expect(html.trimStart().startsWith(`<h3>${TITOL_FITA_V1228}</h3>`)).toBe(true);
+    // v1.2.29 · build 32 · I davant de la v1.2.28, la de la v1.2.29 (desDeV1228 la lleva).
+    expect(html.trimStart().startsWith(`<h3>${TITOL_FITA_V1229}</h3>`)).toBe(true);
+    expect(desDeV1228(html.trimStart()).startsWith(`<h3>${TITOL_FITA_V1228}</h3>`)).toBe(true);
     expect(desDeV1227(html.trimStart()).startsWith(`<h3>${TITOL_FITA_V1227}</h3>`)).toBe(true);
     expect(desDeV1226(html.trimStart()).startsWith(`<h3>${TITOL_FITA_V1226}</h3>`)).toBe(true);
     expect(desDeV1224(html.trimStart()).startsWith(`<h3>${TITOL_FITA_V1224}</h3>`)).toBe(true);
@@ -7757,9 +7788,11 @@ describe('Onada v1.2.24 · Crònica d’obertura en les cinc llengües: reconeix
   };
   const PROMESES_FALSES_V1224 = /24 hores|24 horas|24 hours|24 ordu|sincronitz|sincroniz|will sync|sinkroniza|ja publicada|ya publicada|already published|argitaratuta dago|xa publicada|homolog|certified|garantit|garantizado|guaranteed|bermatu|garantido|més ràpid|más rápid|faster|azkarrago|máis rápid|\d+\s?%|xifrat|cifrad|encrypt|zifratu/i;
 
-  /* v1.2.26 · Opció A · La v1.2.24 ja no obri /versions: es llig darrere de la v1.2.26 (desDeV1224). */
+  /* v1.2.26 · Opció A · La v1.2.24 ja no obri /versions: es llig darrere de la v1.2.26 (desDeV1224).
+     v1.2.29 · build 32 · La v1.2.24 tanca ara el Nivell 1 (la v1.2.23 passa a l’arxiu històric): es llig de la pàgina
+     completa (localitzaVersions), on la v1.2.23 continua just darrere, com fa la prova de la v1.2.23. */
   const blocV1224 = (llengua) => {
-    const cos = desDeV1224(localitzaPagina(PAGE_COPY.versions, llengua).html.trimStart());
+    const cos = desDeV1224(localitzaVersions(llengua).html.trimStart());
     return cos.slice(0, cos.indexOf('<h3>', 4));
   };
   const paragrafs = (bloc) => [...bloc.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
@@ -7776,7 +7809,7 @@ describe('Onada v1.2.24 · Crònica d’obertura en les cinc llengües: reconeix
     expect(negretesCa).toEqual(Array(12).fill(7));
 
     for (const [llengua, iniciTitol] of Object.entries(INICIS_V1224)) {
-      const cos = desDeV1224(localitzaPagina(PAGE_COPY.versions, llengua).html.trimStart());
+      const cos = desDeV1224(localitzaVersions(llengua).html.trimStart());
       expect(cos.startsWith(`<h3>${iniciTitol}`), llengua).toBe(true);
       const bloc = blocV1224(llengua);
       expect(bloc.startsWith(`<h3>${FITA_V1224[llengua][0]}</h3>`), llengua).toBe(true);
@@ -8223,8 +8256,9 @@ describe('v1.2.28 · build 31 · Crònica d’obertura en les cinc llengües: re
   const PROMESES_FALSES_V1228 = /24 hores|24 horas|24 hours|24 ordu|sincronitz|sincroniz|will sync|sinkroniza|homolog|certified|garantit|garantizado|guaranteed|bermatu|garantido|s’aplicaren|se aplicaron|were applied|aplikatu ziren|foron aplicados/i;
   const ARGOT_INTERN_V1228 = /IDEA-\d|P\d-\d|D-R\d|DOL-\d|MOD-UGC|\bCX-\d|\bC\d{1,2}-\d|\bG2\d-\d|\bK\d{1,2}\b|\bR\d{2}(?:\.\d+)?\b|torn_|mas[ií]a|sobir|soberan|sovereign|burujabe|Claude|Codex|Gemini|MarIA|Anthropic|OpenAI|\bcommit\b|\b[0-9a-f]{9}\b|nonce|\bCSP\b|\bSW\b|service worker|fail-closed|\bcache\b|Supabase|\bSQL\b|\bRPC\b|migraci|Gauntlet|Frontissa|Enxufe/i;
 
+  /* v1.2.29 · La v1.2.28 ja no obri /versions: es llig darrere de la v1.2.29 (desDeV1228). */
   const blocV1228 = (llengua) => {
-    const cos = localitzaPagina(PAGE_COPY.versions, llengua).html.trimStart();
+    const cos = desDeV1228(localitzaPagina(PAGE_COPY.versions, llengua).html.trimStart());
     return cos.slice(0, cos.indexOf('<h3>', 4));
   };
   const paragrafs = (bloc) => [...bloc.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
@@ -8234,7 +8268,7 @@ describe('v1.2.28 · build 31 · Crònica d’obertura en les cinc llengües: re
     expect(TITOL_FITA_V1228).not.toMatch(/ · v\d+\.\d+\.\d+/);
     expect(FITA_V1228.ca[0]).toBe(TITOL_FITA_V1228);
     expect(fitaV1228Bloc.startsWith(`<h3>${TITOL_FITA_V1228}</h3>`)).toBe(true);
-    expect(html.trimStart().startsWith(fitaV1228Bloc)).toBe(true);
+    expect(desDeV1228(html.trimStart()).startsWith(fitaV1228Bloc)).toBe(true);
     expect(interns(fitaV1228Bloc)).toEqual(RUTES_V1228);
     const rutaViva = (href) => rutaExistix(href) || new RegExp(`<Route path="/?${href.split('/')[1]}/:[a-zA-Z]+" `).test(RUTES);
     expect(interns(fitaV1228Bloc).filter((href) => !rutaViva(href))).toEqual([]);
@@ -8243,7 +8277,7 @@ describe('v1.2.28 · build 31 · Crònica d’obertura en les cinc llengües: re
     expect(negretesCa).toEqual(Array(15).fill(7));
 
     for (const [llengua, iniciTitol] of Object.entries(INICIS_V1228)) {
-      const cos = localitzaPagina(PAGE_COPY.versions, llengua).html.trimStart();
+      const cos = desDeV1228(localitzaPagina(PAGE_COPY.versions, llengua).html.trimStart());
       expect(cos.startsWith(`<h3>${iniciTitol}`), llengua).toBe(true);
       const bloc = blocV1228(llengua);
       expect(bloc.startsWith(`<h3>${FITA_V1228[llengua][0]}</h3>`), llengua).toBe(true);
@@ -8292,13 +8326,19 @@ describe('v1.2.28 · build 31 · Crònica d’obertura en les cinc llengües: re
   });
 
   test('Llei 0 · cada fet de la v1.2.28 té el seu consumidor real i versions unificades (1.2.28 · build 31 · WP 1.1.35)', () => {
-    expect(PAQUET.version).toBe('1.2.28');
-    expect(JSON.parse(llegix('public/versio-viva.json')).versioSistema).toBe('1.2.28');
-    expect(CONNECTOR).toBe('1.1.35');
-    expect(VERSIO_CLIENT_NATIU).toBe(31);
-    expect(rotolDeLaSeccio(SECTIONS.find((s) => s.id === 'versions'), 'Versions', PAQUET.version)).toBe('Versions · v1.2.28');
-    expect(PAGE_COPY.versions.subtitle).toBe('Versió actual: v1.2.28 · Connector WordPress v1.1.35 a WordPress.org');
-    expect(PAGE_COPY.versions.labels[0].text).toBe('v1.2.28 · WP v1.1.35');
+    /* v1.2.29 · build 32 · La v1.2.28 ja és història: el repositori no pot anar per darrere del que conta, i els números
+       exactes de la v1.2.28 només es fixen mentre package.json diga la 1.2.28. */
+    expect(noMesNova('1.2.28', PAQUET.version), `1.2.28 ≤ ${PAQUET.version}`).toBe(true);
+    expect(noMesNova('1.1.35', CONNECTOR), `1.1.35 ≤ ${CONNECTOR}`).toBe(true);
+    expect(VERSIO_CLIENT_NATIU).toBeGreaterThanOrEqual(31);
+    if (PAQUET.version === '1.2.28') {
+      expect(JSON.parse(llegix('public/versio-viva.json')).versioSistema).toBe('1.2.28');
+      expect(CONNECTOR).toBe('1.1.35');
+      expect(VERSIO_CLIENT_NATIU).toBe(31);
+      expect(rotolDeLaSeccio(SECTIONS.find((s) => s.id === 'versions'), 'Versions', PAQUET.version)).toBe('Versions · v1.2.28');
+      expect(PAGE_COPY.versions.subtitle).toBe('Versió actual: v1.2.28 · Connector WordPress v1.1.35 a WordPress.org');
+      expect(PAGE_COPY.versions.labels[0].text).toBe('v1.2.28 · WP v1.1.35');
+    }
     // Receptes: l'escandall automàtic és per a 4 racions.
     expect(llegix('src/data/menjarIBeure/escandallAutomatic.js')).toContain('export const RACIONS_BASE_QUE_DINEM = 4;');
     // La memòria fora de línia, fins a 2.400 fitxers.
@@ -8365,6 +8405,147 @@ describe('v1.2.28 · build 31 · Crònica d’obertura en les cinc llengües: re
     expect(entrada1135).not.toMatch(/2\.400|política de seguretat de contingut|adreces locals/);
     expect(llegix('vite.standalone.config.js')).toContain("'sw.js',");
     expect(llegix('vite.standalone.config.js')).toContain("'_headers',");
+  });
+});
+
+/* v1.2.29 · build 32 · WP 1.1.36 (ESBORRANY pendent d'aprovació del Mestre, 01-12-2026) · La crònica de la v1.2.29 obri
+   /versions en les cinc llengües davant de la v1.2.28, amb la mateixa anatomia (títol, obertura, abast, límits i
+   apartats), 7 negretes per paràgraf en els 8 paràgrafs, rutes vives i només els cinc fets de la directiva (la portada
+   del Xat, editar en el mateix lloc, CONTROL, el connector 1.1.36 i les correccions de la tardor), en llenguatge planer. */
+describe('v1.2.29 · build 32 · Crònica d’obertura en les cinc llengües: la portada del Xat, editar en el mateix lloc, CONTROL, el connector 1.1.36 i les correccions de la tardor, amb Llei 0', () => {
+  const PREFIXOS_V1229 = {
+    ca: ['Novetat', ...Array(3).fill('Millora'), 'Correcció'],
+    es: ['Novedad', ...Array(3).fill('Mejora'), 'Corrección'],
+    en: ['New', ...Array(3).fill('Improvement'), 'Fix'],
+    eu: ['Berritasuna', ...Array(3).fill('Hobekuntza'), 'Zuzenketa'],
+    gl: ['Novidade', ...Array(3).fill('Mellora'), 'Corrección']
+  };
+  const RUTES_V1229 = ['/xat', '/notes'];
+  const WEB_V1229 = { ca: 'versió 1.2.29', es: 'versión 1.2.29', en: 'version 1.2.29', eu: '1.2.29 bertsiora', gl: 'versión 1.2.29' };
+  const BOTIGUES_V1229 = {
+    ca: 'versió 1.2.29 (build 32)', es: 'versión 1.2.29 (build 32)', en: 'version 1.2.29 (build 32)',
+    eu: '1.2.29 bertsiora (32. builda)', gl: 'versión 1.2.29 (build 32)'
+  };
+  /* El sostre diari del traductor (5.000 caràcters per defecte), en la forma de cada llengua. */
+  const SOSTRE_V1229 = { ca: '5.000 caràcters', es: '5.000 caracteres', en: '5,000 characters', eu: '5.000 karaktere', gl: '5.000 caracteres' };
+  const DICCIONARIS_V1229 = { ca: CA, es: ES, en: EN, eu: EU, gl: GL };
+  const SAFATA = DICCIONARI_SAFATA_MODERACIO_V1228;
+  const escapaHtml = (t) => t.replace(/&/g, '&amp;');
+  const PROMESES_FALSES_V1229 = /24 hores|24 horas|24 hours|24 ordu|sincronitz|sincroniz|will sync|sinkroniza|homolog|certified|garantit|garantizado|guaranteed|bermatu|garantido|s’aplicaren|se aplicaron|were applied|aplikatu ziren|foron aplicados/i;
+  /* Fora de la directiva de fets: cap actualització en calent ni automàtica de les apps, cap avís natiu, cap número de
+     migració, cap eina ni agent intern i cap nom de ronda. */
+  const FORA_DE_DIRECTIVA_V1229 = /\bOTA\b|over the air|en calent|en caliente|automàtic|automátic|automatic|automatiko|automátic|\bpush\b|notificaci|notification|jakinarazpen|Capawesome|popup|emergent|IDEA-\d|\b1[34]\d\b|migraci|migrazio|Claude|Codex|Gemini|MarIA|Anthropic|OpenAI|Gauntlet|Frontissa|Enxufe|Tellado|Reflex|Almàssera|Jarvis|\br3\d\b|torn_|\bcommit\b|\b[0-9a-f]{9}\b|mas[ií]a/i;
+  const ARGOT_TECNIC_V1229 = /JSON|schema|\bcanonical\b|noindex|nofollow|sameAs|\bPWA\b|manifest|\bAAL2\b|superadmin|\b503\b|transient|\bnonce\b|\bCSP\b|Supabase|\bSQL\b|\bRPC\b|\bHTML\b|\bCSS\b|\bJS\b/i;
+
+  const blocV1229 = (llengua) => {
+    const cos = localitzaPagina(PAGE_COPY.versions, llengua).html.trimStart();
+    return cos.slice(0, cos.indexOf('<h3>', 4));
+  };
+  const paragrafs = (bloc) => [...bloc.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+  const negretes = (p) => (p.match(/<strong>/g) ?? []).length;
+
+  test('obri /versions en ca, es, en, eu i gl davant de la v1.2.28, sense vX.Y.Z al títol, amb 7 negretes per paràgraf, rutes vives i sense argot intern', () => {
+    expect(TITOL_FITA_V1229).not.toMatch(/ · v\d+\.\d+\.\d+/);
+    expect(FITA_V1229.ca[0]).toBe(TITOL_FITA_V1229);
+    expect(fitaV1229Bloc.startsWith(`<h3>${TITOL_FITA_V1229}</h3>`)).toBe(true);
+    expect(html.trimStart().startsWith(fitaV1229Bloc)).toBe(true);
+    expect(interns(fitaV1229Bloc)).toEqual(RUTES_V1229);
+    expect(interns(fitaV1229Bloc).filter((href) => !rutaExistix(href))).toEqual([]);
+    expect(Object.keys(FITA_V1229)).toEqual(['ca', 'es', 'en', 'eu', 'gl']);
+    const negretesCa = paragrafs(blocV1229('ca')).map(negretes);
+    expect(negretesCa).toEqual(Array(8).fill(7));
+
+    for (const [llengua, iniciTitol] of Object.entries(INICIS_V1229)) {
+      const cos = localitzaPagina(PAGE_COPY.versions, llengua).html.trimStart();
+      expect(cos.startsWith(`<h3>${iniciTitol}`), llengua).toBe(true);
+      const bloc = blocV1229(llengua);
+      expect(bloc.startsWith(`<h3>${FITA_V1229[llengua][0]}</h3>`), llengua).toBe(true);
+      expect(cos.startsWith(`<h3>${INICIS_V1228[llengua]}`, bloc.length), llengua).toBe(true);
+      expect(desDeV1228(cos), llengua).toBe(cos.slice(bloc.length));
+      expect(interns(bloc), llengua).toEqual(RUTES_V1229);
+      expect(titolsH4(bloc).map((t) => t.split(' · ')[0])).toEqual(PREFIXOS_V1229[llengua]);
+      expect(apartats(bloc), llengua).toHaveLength(5);
+      expect(bloc.match(/[^\s>]<a |<\/a>[^\s,.:]/g), llengua).toBeNull();
+
+      const pla = text(bloc);
+      expect(PLATAFORMA_ALIENA.test(pla), llengua).toBe(false);
+      expect(pla.match(FORA_DE_DIRECTIVA_V1229), llengua).toBeNull();
+      expect(pla.match(ARGOT_TECNIC_V1229), llengua).toBeNull();
+      expect(PROMESES_FALSES_V1229.test(pla), llengua).toBe(false);
+      expect(/\bdel poble\b|\bdel pueblo\b|\bdo pobo\b|La Torre|Gent de la Torre/i.test(pla), llengua).toBe(false);
+
+      expect(pla, llengua).toContain(WEB_V1229[llengua]);
+      expect(pla, llengua).toContain(BOTIGUES_V1229[llengua]);
+      expect(pla, llengua).toContain('1.1.36');
+      expect(pla, llengua).toContain(SOSTRE_V1229[llengua]);
+      expect(pla, llengua).toContain('CONTROL');
+      expect(pla, llengua).toContain('«(N)»');
+      // Les etiquetes de la pantalla, tal com les diu cada llengua: el títol de la portada (el mateix en totes), el de la
+      // targeta del Foraster, «Edició avançada» i «Legal i privacitat».
+      expect(pla, llengua).toContain(`«${CAP_SOCIAL_BASE_V1229.title}»`);
+      expect(pla, llengua).toContain(`«${TEXTOS_BENVINGUDA_FORASTER[llengua].titol}»`);
+      expect(pla, llengua).toContain(`«${DICCIONARIS_V1229[llengua]['editor.closca.edicioAvancada']}»`);
+      expect(pla, llengua).toContain(`«${escapaHtml(DICCIONARIS_V1229[llengua]['nav.legal'])}»`);
+      // Els límits: els modes del menú i la pestanya de la Safata, que depenen del servidor.
+      expect(text(paragrafs(bloc)[2]), llengua).toContain(`«${SAFATA[llengua].pestanyaModeracio}»`);
+
+      const ps = paragrafs(bloc);
+      expect(ps, llengua).toHaveLength(8);
+      expect(ps.map(negretes), llengua).toEqual(negretesCa);
+
+      const segmentador = new Intl.Segmenter(llengua, { granularity: 'word' });
+      for (const m of bloc.matchAll(/<strong>([\s\S]*?)<\/strong>/g)) {
+        const w = [...segmentador.segment(m[1].replace(/<[^>]+>/g, ''))].filter((x) => x.isWordLike).length;
+        expect(w >= 1 && w <= 6, `${llengua} · negreta de ${w} paraules: «${m[1]}»`).toBe(true);
+      }
+      expect(bloc, llengua).not.toMatch(/<h([34])>(?:(?!<\/h\1>)[\s\S])*<strong>/);
+    }
+    // Norma de la casa: «el Mas», mai l'altra forma; i cap «llegeix».
+    expect(text(blocV1229('ca'))).not.toMatch(/llegeix/);
+  });
+
+  test('Llei 0 · cada fet de la v1.2.29 té el seu consumidor real i versions unificades (1.2.29 · build 32 · WP 1.1.36)', () => {
+    expect(PAQUET.version).toBe('1.2.29');
+    expect(JSON.parse(llegix('public/versio-viva.json')).versioSistema).toBe('1.2.29');
+    expect(CONNECTOR).toBe('1.1.36');
+    expect(VERSIO_CLIENT_NATIU).toBe(32);
+    expect(rotolDeLaSeccio(SECTIONS.find((s) => s.id === 'versions'), 'Versions', PAQUET.version)).toBe('Versions · v1.2.29');
+    expect(PAGE_COPY.versions.subtitle).toBe('Versió actual: v1.2.29 · Connector WordPress v1.1.36 a WordPress.org');
+    expect(PAGE_COPY.versions.labels[0].text).toBe('v1.2.29 · WP v1.1.36');
+    // La portada del Xat (a9facdbef, 63217f71e i 0ae50fac1): títol, publisher, portada indexable, pestanya i Foraster.
+    expect(CAP_SOCIAL_BASE_V1229.title).toBe('Sóc de Poble · Portal de Pobles Connectats');
+    const indexHtml = llegix('index.html');
+    expect(indexHtml).toContain('<title>Sóc de Poble · Portal de Pobles Connectats</title>');
+    expect(indexHtml).toContain('"@type": ["Organization", "NGO"],');
+    expect(indexHtml).toContain('"legalName": "Projecte Sóc de Poble",');
+    const seo = llegix('src/hooks/useSEO.js');
+    expect(seo).toContain("const TRAM_DE_LA_PORTADA = 'xat';");
+    expect(seo).toContain("const PRIVATE = new Set(['notes', 'xat', 'chat', 'chats',");
+    expect(seo).toContain('const titolSencer = portada ? `${/^\\(\\d+\\) /.exec(String(title ?? \'\'))?.[0] ?? \'\'}${CAP_SOCIAL_BASE.title}` : null;');
+    expect(JSON.parse(llegix('public/manifest.webmanifest')).description).toContain('Portal de pobles connectats');
+    expect(TEXTOS_BENVINGUDA_FORASTER.ca.titol).toBe('Sóc de Poble. Portal de Pobles Connectats');
+    // Editar en el mateix lloc (25a16597e, f5ff54bf4 i eac1c7b48): Sistema sempre, publicacions editorials quan és segur,
+    // i la taxonomia només per a superadmin AAL2.
+    expect(llegix('src/hooks/useEdicioEnLloc.js')).toContain("const enLlocSegur = resolucio.seccio === 'sistema'");
+    expect(llegix('src/sections/text/TextSection.jsx')).toContain("import { useEdicioEnLlocDeLaPagina } from '../../hooks/useEdicioEnLlocDeLaPagina.js';");
+    expect(llegix('src/sections/detail/ItemDetailSection.jsx')).toContain("const EdicioDePublicacioEnLloc = lazyRoute(() => import('./EdicioDePublicacioEnLloc.jsx'));");
+    expect(llegix('src/sections/taxonomia/useTaxonomiaPaginaOverlay.js')).toContain("return sessio?.esSuperadmin === true && sessio?.nivell === 'aal2';");
+    // CONTROL (ed5e93c57, 5c67e03a6 i 55bd1996d): la barra mòbil, el peu fix i els modes del menú, que depenen de la 144.
+    expect(llegix('src/app/barraMobil.js')).toContain('export function particioBarraMobil(seccions) {');
+    expect(existsSync(resolve(process.cwd(), 'src/app/menuControlActiu.js'))).toBe(true);
+    expect(llegix('supabase/README.md')).toMatch(/\| 144 \| `20261129165500` \| `20261129165500_cx29_modes_menu_control\.sql` \| \*\*NO aplicada/);
+    // El connector 1.1.36 (a052e0246): sostre diari per adreça i comptadors fins a mitjanit UTC.
+    const traduccio = llegix('wordpress-plugin/includes/traduccio.php');
+    expect(traduccio).toContain("'SDP_TRADUCCIO_LIMIT_IP_DIARI',");
+    expect(traduccio).toContain('que dura fins a mitjanit UTC');
+    const entrada1136 = llegix('wordpress-plugin/readme.txt').split('== Changelog ==')[1].split(/^= 1\.1\.35 =$/m)[0];
+    expect(entrada1136).toContain('= 1.1.36 =\n* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.29 de Sóc de Poble');
+    expect(entrada1136).toContain('* **Traductor més just:** cada adreça té un sostre diari propi (5.000 caràcters per defecte; constant SDP_TRADUCCIO_LIMIT_IP_DIARI)');
+    expect(entrada1136).not.toMatch(/\bOTA\b|over the air|automàtic|push|notificaci|Capawesome|Claude|Codex|Gemini|MarIA/i);
+    // Els límits que es conserven, contrastats: la Safata (143, no aplicada), la declaració parcial i l'avís del basc i de l'alemany.
+    expect(llegix('supabase/README.md')).toMatch(/\| 143 \| `20261128030000` \| `20261128030000_v1228_llista_denuncies_moderacio\.sql` \| \*\*NO aplicada/);
+    expect(llegix('src/sections/text/declaracioAccessibilitatEAA.js')).toContain('esta aplicació és <strong>parcialment conforme</strong>');
+    expect(llegix('src/components/PedraSeca/hooks/useTraduccioPagina.js')).toContain('El basc i l’alemany passen per un servei gratuït limitat');
   });
 });
 

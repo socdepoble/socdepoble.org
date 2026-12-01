@@ -119,6 +119,90 @@ export const TEXTOS_REGISTRE_CANVIS = Object.freeze({
    tests/lot-g3-registre-canvis-v1225.test.jsx la contrasta amb la versió de package.json, amb
    CATALOG_ITEMS (manifest.js) i amb CATALOG_DETAIL_LOADERS (detailRegistry.jsx). */
 export const VERSIONS_REGISTRE = Object.freeze([
+  /* v1.2.29 · build 32 · WP 1.1.36 (ESBORRANY pendent d'aprovació del Mestre, 01-12-2026) · Diu el mateix que la crònica
+     FITA_V1229 de /versions: el títol, el lliurament coordinat i els modes del menú, que depenen de la migració 144. */
+  Object.freeze({
+    id: 'v1-2-29',
+    itemId: 'registre-de-canvis-v1-2-29',
+    versio: 'v1.2.29',
+    data: Object.freeze({
+      ca: '1 de desembre de 2026',
+      es: '1 de diciembre de 2026',
+      en: '1 December 2026',
+      eu: '2026ko abenduaren 1a',
+      gl: '1 de decembro de 2026'
+    }),
+    titol: Object.freeze({
+      ca: 'Una portada del Xat que es pot trobar, editar en el mateix lloc i el peu de CONTROL sempre a la vista',
+      es: 'Una portada del Chat que se puede encontrar, editar en el mismo sitio y el pie de CONTROL siempre a la vista',
+      en: 'A Chat front page you can find, editing in place and the CONTROL footer always in view',
+      eu: 'Aurki daitekeen Txataren hasiera-orria, leku berean editatzea eta CONTROL oina beti agerian',
+      gl: 'Unha portada do Chat que se pode atopar, editar no mesmo sitio e o pé de CONTROL sempre á vista'
+    }),
+    resum: Object.freeze({
+      ca: 'Fa que la portada del Xat es puga trobar als cercadors i diga qui som, permet editar en el mateix lloc les pàgines de Sistema i les publicacions editorials, deixa el peu de CONTROL sempre a la vista, prepara els modes del menú i fa més just el traductor del connector de WordPress.',
+      es: 'Hace que la portada del Chat se pueda encontrar en los buscadores y diga quiénes somos, permite editar en el mismo sitio las páginas de Sistema y las publicaciones editoriales, deja el pie de CONTROL siempre a la vista, prepara los modos del menú y hace más justo el traductor del conector de WordPress.',
+      en: 'Makes the Chat front page findable by search engines and has it say who we are, lets you edit System pages and editorial posts in place, keeps the CONTROL footer always in view, prepares menu modes and makes the WordPress plugin’s translator fairer.',
+      eu: 'Txataren hasiera-orria bilatzaileetan aurkitzeko moduan jartzen du eta nor garen esanarazten dio, sistemako orriak eta argitalpen editorialak leku berean editatzeko aukera ematen du, CONTROL oina beti agerian uzten du, menu-moduak prestatzen ditu eta WordPress konektorearen itzultzailea zuzenagoa egiten du.',
+      gl: 'Fai que a portada do Chat se poida atopar nos buscadores e diga quen somos, permite editar no mesmo sitio as páxinas de Sistema e as publicacións editoriais, deixa o pé de CONTROL sempre á vista, prepara os modos do menú e fai máis xusto o tradutor do conector de WordPress.'
+    }),
+    abast: Object.freeze({
+      ca: 'Lliurament coordinat: web 1.2.29, connector de WordPress 1.1.36 publicat a WordPress.org i aplicacions de les botigues 1.2.29 (build 32). Els modes del menú de CONTROL depenen d’una actualització del servidor (migració 144) que esta crònica no dona per feta.',
+      es: 'Entrega coordinada: web 1.2.29, conector de WordPress 1.1.36 publicado en WordPress.org y aplicaciones de las tiendas 1.2.29 (build 32). Los modos del menú de CONTROL dependen de una actualización del servidor (migración 144) que esta crónica no da por hecha.',
+      en: 'Coordinated release: website 1.2.29, WordPress plugin 1.1.36 published on WordPress.org and store apps 1.2.29 (build 32). The CONTROL menu modes depend on a server update (migration 144) that this entry does not take for granted.',
+      eu: 'Entrega koordinatua: weba 1.2.29, WordPress konektorea 1.1.36 WordPress.org-en argitaratuta eta denden aplikazioak 1.2.29 (32. builda). CONTROL menuko menu-moduak sarrera honek egintzat ematen ez duen zerbitzariko eguneratze baten mende daude (144. migrazioa).',
+      gl: 'Entrega coordinada: web 1.2.29, conector de WordPress 1.1.36 publicado en WordPress.org e aplicacións das tendas 1.2.29 (build 32). Os modos do menú de CONTROL dependen dunha actualización do servidor (migración 144) que esta entrada non dá por feita.'
+    }),
+    millores: Object.freeze({
+      ca: Object.freeze([
+        'Portada del Xat: /xat sense cap conversa oberta és la portada i els cercadors la poden trobar, amb l’arrel del lloc públic com a adreça principal; el títol «Sóc de Poble · Portal de Pobles Connectats» i una descripció de base arriben a la pàgina d’inici, a la targeta que es veu en compartir l’enllaç i a l’aplicació instal·lable, i les dades per als cercadors presenten Sóc de Poble com una organització no governamental, amb el seu nom legal i els seus perfils propis. La pestanya del navegador diu el mateix títol, amb el comptador de no llegits «(N)» al davant, i cada conversa conserva el seu; la targeta de benvinguda del Foraster porta en les cinc llengües la marca i el lema, «Sóc de Poble. Portal de Pobles Connectats», i cada conversa i les adreces antigues del xat continuen fora dels cercadors.',
+        'Editar en el mateix lloc: el llapis ✏️ de la barra blava edita les pàgines de Sistema en la mateixa pàgina, sense anar a /notes, i les publicacions editorials també s’editen en el mateix lloc; dins de l’«Edició avançada», les categories, les etiquetes i el territori de la pàgina també s’editen allí mateix, només per a qui administra el sistema amb el segon pas de seguretat.',
+        'CONTROL: la barra inferior del mòbil i de la tauleta són les quatre primeres seccions del menú lateral, i si eixe ordre canvia, la barra el seguix sola; el peu de CONTROL, amb la versió i «Legal i privacitat», queda fix i sempre visible encara que la llista de dalt llisque, i el menú de CONTROL estrena els modes del menú.'
+      ]),
+      es: Object.freeze([
+        'Portada del Chat: /xat sin ninguna conversación abierta es la portada y los buscadores la pueden encontrar, con la raíz del sitio público como dirección principal; el título «Sóc de Poble · Portal de Pobles Connectats» y una descripción de base llegan a la página de inicio, a la tarjeta que se ve al compartir el enlace y a la aplicación instalable, y los datos para los buscadores presentan Sóc de Poble como una organización no gubernamental, con su nombre legal y sus perfiles propios. La pestaña del navegador dice el mismo título, con el contador de no leídos «(N)» delante, y cada conversación conserva el suyo; la tarjeta de bienvenida del Forastero lleva en las cinco lenguas la marca y el lema, «Sóc de Poble. Portal de Pueblos Conectados», y cada conversación y las direcciones antiguas del chat siguen fuera de los buscadores.',
+        'Editar en el mismo sitio: el lápiz ✏️ de la barra azul edita las páginas de Sistema en la misma página, sin ir a /notes, y las publicaciones editoriales también se editan en el mismo sitio; dentro de la «Edición avanzada», las categorías, las etiquetas y el territorio de la página también se editan allí mismo, solo para quien administra el sistema con el segundo paso de seguridad.',
+        'CONTROL: la barra inferior del móvil y de la tableta son las cuatro primeras secciones del menú lateral, y si ese orden cambia, la barra lo sigue sola; el pie de CONTROL, con la versión y «Legal y privacidad», queda fijo y siempre visible aunque la lista de arriba se desplace, y el menú de CONTROL estrena los modos del menú.'
+      ]),
+      en: Object.freeze([
+        'Chat front page: /xat with no conversation open is the front page and search engines can find it, with the root of the public site as its main address; the title «Sóc de Poble · Portal de Pobles Connectats» and a base description reach the home page, the card shown when the link is shared and the installable app, and the data for search engines present Sóc de Poble as a non-governmental organisation, with its legal name and its own profiles. The browser tab shows the same title, with the unread counter «(N)» in front, and each conversation keeps its own; the Outsider’s welcome card carries the brand and motto in all five languages, «Sóc de Poble. Portal of Connected Villages», and each conversation and the old chat addresses stay out of search engines.',
+        'Editing in place: the ✏️ pencil on the blue bar edits System pages on the page itself, without going to /notes, and editorial posts are edited in place too; inside «Advanced editing», the page’s categories, tags and territory are also edited right there, only for whoever manages the system with two-step security.',
+        'CONTROL: the bottom bar on phones and tablets shows the first four sections of the side menu, and if that order changes, the bar follows it by itself; the CONTROL footer, with the version and «Legal & privacy», stays fixed and always visible even when the list above scrolls, and the CONTROL menu gains menu modes.'
+      ]),
+      eu: Object.freeze([
+        'Txataren hasiera-orria: elkarrizketarik irekita ez duen /xat hasiera-orria da eta bilatzaileek aurki dezakete, gune publikoaren erroa helbide nagusitzat hartuta; «Sóc de Poble · Portal de Pobles Connectats» izenburua eta oinarrizko deskribapen bat orri nagusira, esteka partekatzean ikusten den txartelera eta aplikazio instalagarrira iristen dira, eta bilatzaileentzako datuek Sóc de Poble gobernuz kanpoko erakunde gisa aurkezten dute, bere izen legalarekin eta bere profil propioekin. Nabigatzailearen fitxak izenburu bera erakusten du, irakurri gabekoen «(N)» kontagailua aurrean duela, eta elkarrizketa bakoitzak berea gordetzen du; Arrotzaren ongietorri-txartelak marka eta leloa dakartza bost hizkuntzetan, «Sóc de Poble. Konektatutako Herrien Ataria», eta elkarrizketa bakoitza eta txataren helbide zaharrak bilatzaileetatik kanpo geratzen dira.',
+        'Leku berean editatzea: barra urdineko ✏️ arkatzak sistemako orriak orri berean editatzen ditu, /notes orrira joan gabe, eta argitalpen editorialak ere leku berean editatzen dira; «Edizio aurreratua» atalaren barruan, orriaren kategoriak, etiketak eta lurraldea ere bertan editatzen dira, bigarren segurtasun-urratsa duen sistema kudeatzen duenarentzat bakarrik.',
+        'CONTROL: mugikorreko eta tabletako beheko barra alboko menuaren lehen lau atalak dira, eta ordena hori aldatzen bada, barrak berak jarraitzen dio; CONTROL oina, bertsioarekin eta «Legea eta pribatutasuna» estekarekin, finko eta beti ikusgai geratzen da goiko zerrenda mugitzen denean ere, eta CONTROL menuak menu-moduak estreinatzen ditu.'
+      ]),
+      gl: Object.freeze([
+        'Portada do Chat: /xat sen ningunha conversa aberta é a portada e os buscadores poden atopala, coa raíz do sitio público como enderezo principal; o título «Sóc de Poble · Portal de Pobles Connectats» e unha descrición de base chegan á páxina de inicio, á tarxeta que se ve ao compartir a ligazón e á aplicación instalable, e os datos para os buscadores presentan Sóc de Poble como unha organización non gobernamental, co seu nome legal e os seus perfís propios. A lapela do navegador di o mesmo título, co contador de non lidas «(N)» diante, e cada conversa conserva o seu; a tarxeta de benvida do Forasteiro leva nas cinco linguas a marca e o lema, «Sóc de Poble. Portal de Vilas Conectadas», e cada conversa e os enderezos antigos do chat seguen fóra dos buscadores.',
+        'Editar no mesmo sitio: o lapis ✏️ da barra azul edita as páxinas de Sistema na mesma páxina, sen ir a /notes, e as publicacións editoriais tamén se editan no mesmo sitio; dentro da «Edición avanzada», as categorías, as etiquetas e o territorio da páxina tamén se editan alí mesmo, só para quen administra o sistema co segundo paso de seguridade.',
+        'CONTROL: a barra inferior do móbil e da tableta son as catro primeiras seccións do menú lateral, e se esa orde cambia, a barra séguea soa; o pé de CONTROL, coa versión e «Legal e privacidade», queda fixo e sempre visible aínda que a lista de arriba se desprace, e o menú de CONTROL estrea os modos do menú.'
+      ])
+    }),
+    correccions: Object.freeze({
+      ca: Object.freeze([
+        'Connector de WordPress 1.1.36: el traductor té un sostre diari per a cada adreça de connexió (5.000 caràcters de sèrie), una pausa del proveïdor ja no gasta el saldo reservat i els comptadors de cada visitant es guarden fins a la mitjanit UTC.',
+        'Qualitat: esta versió consolida les correccions de qualitat de les dues rondes de revisió de la tardor, repartides per moltes pantalles de l’aplicació, i les porta alhora a la web, a les aplicacions de les botigues i al visor del connector de WordPress.'
+      ]),
+      es: Object.freeze([
+        'Conector de WordPress 1.1.36: el traductor tiene un techo diario por cada dirección de conexión (5.000 caracteres de serie), una pausa del proveedor ya no gasta el saldo reservado y los contadores de cada visitante se guardan hasta la medianoche UTC.',
+        'Calidad: esta versión consolida las correcciones de calidad de las dos rondas de revisión del otoño, repartidas por muchas pantallas de la aplicación, y las lleva a la vez a la web, a las aplicaciones de las tiendas y al visor del conector de WordPress.'
+      ]),
+      en: Object.freeze([
+        'WordPress plugin 1.1.36: the translator has a daily cap for each connection address (5,000 characters by default), a provider pause no longer spends the reserved balance and the counters for each visitor are kept until midnight UTC.',
+        'Quality: this version consolidates the quality fixes from the two rounds of the autumn review, spread across many screens of the app, and brings them at once to the website, the store apps and the viewer of the WordPress plugin.'
+      ]),
+      eu: Object.freeze([
+        'WordPress konektorea 1.1.36: itzultzaileak eguneko muga du konexio-helbide bakoitzeko (berez 5.000 karaktere), hornitzailearen eten batek ez du jada erreserbatutako saldoa gastatzen eta bisitari bakoitzaren kontagailuak UTC gauerdira arte gordetzen dira.',
+        'Kalitatea: bertsio honek udazkeneko berrikuspenaren bi txandetako kalitate-zuzenketak finkatzen ditu, aplikazioaren pantaila askotan banatuta, eta aldi berean eramaten ditu webera, denden aplikazioetara eta WordPress konektorearen ikustailera.'
+      ]),
+      gl: Object.freeze([
+        'Conector de WordPress 1.1.36: o tradutor ten un teito diario por cada enderezo de conexión (5.000 caracteres de serie), unha pausa do provedor xa non gasta o saldo reservado e os contadores de cada visitante gárdanse ata a medianoite UTC.',
+        'Calidade: esta versión consolida as correccións de calidade das dúas roldas de revisión do outono, repartidas por moitas pantallas da aplicación, e lévaas á vez á web, ás aplicacións das tendas e ao visor do conector de WordPress.'
+      ])
+    })
+  }),
   Object.freeze({
     id: 'v1-2-28',
     itemId: 'registre-de-canvis-v1-2-28',

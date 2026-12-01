@@ -79,8 +79,10 @@ describe('la versió canònica', () => {
        v1.2.27 · Tancament coordinat (runbook_deploy_v1_2_27_build30.md, 28-11-2026): versió unificada 1.2.27 amb el build 30
        (VERSIO_CLIENT_NATIU 30) i connector WordPress 1.1.34.
        v1.2.28 · Salt de versió (directiva del Mestre IDEA-442 b, 28-11-2026): versió unificada 1.2.28 amb el build 31
-       (VERSIO_CLIENT_NATIU 31) i connector WordPress 1.1.35. */
-    expect(versioCanonica()).toBe('v1.2.28');
+       (VERSIO_CLIENT_NATIU 31) i connector WordPress 1.1.35.
+       v1.2.29 · Tall de versió (01-12-2026): versió unificada 1.2.29 amb el build 32 (VERSIO_CLIENT_NATIU 32) i connector
+       WordPress 1.1.36. */
+    expect(versioCanonica()).toBe('v1.2.29');
   });
 
   test('la forma: «vX.Y.Z» o «vX.Y.Z (build aammdd)»; un segell que no és aammdd no s’hi posa', () => {

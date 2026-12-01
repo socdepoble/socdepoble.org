@@ -1,0 +1,23 @@
+{
+  "session": "1e67908d-b648-4fc6-a762-50d1153bc81c",
+  "operationId": "frontissa-aprova",
+  "planHash": "ec14e30089bde7763b2a34914fd1361e90c234ea31d036144055a3e2fa5953fe",
+  "beforeSeal": "7acebf544ad66cd6f70660a4aef62138fc2a32055ecbedfa0fabc3b28ead7941",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "versions",
+  "actor": "Javi Llinares (xat 261201: Sí, aprove-la)",
+  "reason": "v1.2.29 · build 32 · WP 1.1.36: crònica FITA_V1229 a /versions i rotació de la v1.2.23 al fragment històric (Onada IDEA-474, tall r31-tall-build32). Aprovació del Mestre donada al xat de Claude; escrita per Claude amb lease Reflex.",
+  "acceptaRetall": false,
+  "id": "2f07fc04-b210-42cb-93e9-2ff271561981",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "e2d60cc50f359dde586f863239b367b0604a7f8b3faa07802ec64eec8698e436",
+      "after": "5bb60880f20bb942dd7f2c7c4e8f567c6c80bfb598a2f67c59cd652425790af6"
+    }
+  ],
+  "claim": "1e67908d-b648-4fc6-a762-50d1153bc81c:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}

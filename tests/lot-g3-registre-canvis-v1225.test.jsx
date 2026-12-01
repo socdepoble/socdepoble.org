@@ -23,7 +23,7 @@ import {
 } from '../src/sections/disseny/registre-canvis/dadesRegistreCanvis.js';
 import { CATALOG_CATEGORIES, CATALOG_ITEMS } from '../src/sections/disseny/cataleg/manifest.js';
 import { CATALOG_DETAIL_LOADERS } from '../src/sections/disseny/cataleg/detailRegistry.jsx';
-import { FITA_V1226, FITA_V1228 } from '../src/sections/text/pageContent.r10.js';
+import { FITA_V1226, FITA_V1228, FITA_V1229 } from '../src/sections/text/pageContent.r10.js';
 
 afterEach(() => {
   cleanup();
@@ -295,6 +295,48 @@ describe('v1.2.28 · Revisió adversarial · registre i cròniques de /versions 
     const ca = [v1228.resum.ca, ...v1228.millores.ca, ...v1228.correccions.ca].join(' ');
     expect(ca).not.toMatch(/llegeix/);
     expect(CATALOG_ITEMS.find((i) => i.id === `${CATEGORIA}-v1-2-28`).lead).toBe(v1228.resum.ca);
+  });
+});
+
+/* v1.2.29 · build 32 · WP 1.1.36 (ESBORRANY pendent d'aprovació del Mestre, 01-12-2026) · L'entrada v1.2.29 del registre
+   diu el mateix que la crònica FITA_V1229 de /versions: el títol, el lliurament coordinat (build 32 i WP 1.1.36) i els
+   modes del menú, que depenen de la migració 144 (l'única que es nomena), sense res de fora de la directiva de fets. */
+describe('v1.2.29 · registre i crònica de /versions diuen el mateix', () => {
+  const entrada = (id) => VERSIONS_REGISTRE.find((v) => v.id === id);
+  const sensePrefixDeData = (titol) => titol.slice(titol.indexOf(' · ') + 3);
+
+  test('la v1.2.29: el títol del registre i el de la targeta del catàleg són els de FITA_V1229, i obri el registre', () => {
+    const v1229 = entrada('v1-2-29');
+    expect(VERSIONS_REGISTRE[0]).toBe(v1229);
+    for (const llengua of LLENGUES_REGISTRE_CANVIS) {
+      expect(v1229.titol[llengua], llengua).toBe(sensePrefixDeData(FITA_V1229[llengua][0]));
+    }
+    const targeta = CATALOG_ITEMS.find((i) => i.id === `${CATEGORIA}-v1-2-29`);
+    expect(targeta.subtitle).toBe(FITA_V1229.ca[0]);
+    expect(targeta.lead).toBe(v1229.resum.ca);
+  });
+
+  test('la v1.2.29: lliurament coordinat amb el build 32 i els modes del menú pendents de la migració 144, en les cinc llengües', () => {
+    const v1229 = entrada('v1-2-29');
+    const BOTIGUES = { ca: '1.2.29 (build 32)', es: '1.2.29 (build 32)', en: '1.2.29 (build 32)', eu: '1.2.29 (32. builda)', gl: '1.2.29 (build 32)' };
+    const MIGRACIO = { ca: 'migració 144', es: 'migración 144', en: 'migration 144', eu: '144. migrazioa', gl: 'migración 144' };
+    const BOTIGUES_FITA = { ca: '1.2.29 (build 32)', es: '1.2.29 (build 32)', en: '1.2.29 (build 32)', eu: '1.2.29 bertsiora (32. builda)', gl: '1.2.29 (build 32)' };
+    for (const llengua of LLENGUES_REGISTRE_CANVIS) {
+      const abast = v1229.abast[llengua];
+      expect(abast, llengua).toContain('1.1.36');
+      expect(abast, llengua).toContain('WordPress.org');
+      expect(abast, llengua).toContain(BOTIGUES[llengua]);
+      expect(abast, llengua).toContain(MIGRACIO[llengua]);
+      expect(abast, llengua).toContain('CONTROL');
+      // La mateixa prudència que la crònica: FITA_V1229 diu el build 32 al paràgraf de l'abast.
+      expect(FITA_V1229[llengua][2], llengua).toContain(BOTIGUES_FITA[llengua]);
+      const tot = [v1229.titol, v1229.resum, v1229.abast].map((camp) => camp[llengua]).join(' ')
+        + [...v1229.millores[llengua], ...v1229.correccions[llengua]].join(' ');
+      // Cap número de migració fora de la 144, cap actualització en calent ni automàtica, cap avís natiu ni eina o agent intern.
+      expect([...tot.matchAll(/\b1[34]\d\b/g)].map((m) => m[0]).filter((n) => n !== '144'), llengua).toEqual([]);
+      expect(tot, llengua).not.toMatch(/\bOTA\b|over the air|en calent|en caliente|automàtic|automátic|automatic|automatiko|\bpush\b|notificaci|notification|jakinarazpen|Capawesome|popup|IDEA-\d|Claude|Codex|Gemini|MarIA|Gauntlet|Frontissa|Enxufe|\br3\d\b/i);
+    }
+    expect([v1229.resum.ca, ...v1229.millores.ca, ...v1229.correccions.ca].join(' ')).not.toMatch(/llegeix/);
   });
 });
 
