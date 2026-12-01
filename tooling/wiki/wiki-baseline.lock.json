@@ -1,7 +1,7 @@
 {
   "schema": "socdepoble.wiki-baseline.v1",
   "documents": 504,
-  "bytes": 13696292,
+  "bytes": 13696289,
   "zones": {
     "00_index.md": 1,
     "01_ser": 10,
@@ -12,7 +12,7 @@
     "10_metriques": 2,
     "90_arxiu_historic": 259
   },
-  "treeSha256": "6bbcc7c115615eb981ebfdc4e430cdb1f346bd08199b6dacf46270c55e262d7f",
+  "treeSha256": "27e90d5da807af44e60daedc43010cce6271c3013a8709c10bc921d57edae4db",
   "graphConfig": {
     "path": "_wiki_de_poble/.obsidian/graph.json",
     "contractSha256": "1350e18598101a2f6904368dfd5c30f37b11803b04639225ee94faffece95183"

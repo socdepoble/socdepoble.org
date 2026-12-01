@@ -109,11 +109,14 @@ export const ERRORS_ADJUNT_XAT = Object.freeze({
   obrir: 'No hem pogut obrir el fitxer.'
 });
 
-/* Gauntlet 261022_0225 (crítica Claude, MEDIA-9) · El temps de la pujada
-   creix amb la mida: 30 s de marge i un segon per cada 50 kB (unes 400 kbit/s
-   de pujada, una connexió rural modesta). 20 MB tenen uns set minuts; la UI
-   deixa cancel·lar mentrestant. */
-export const tempsLimitPujada = (bytes) => 30_000 + Math.ceil(Math.max(0, Number(bytes) || 0) / 50_000) * 1000;
+/* S5 · Els primers 3 MB tenen pressupost a 8 kB/s (64 kbit/s) més 30 s.
+   És un perfil de transport, no una garantia per a totes les xarxes 2G.
+   Es conserva el pressupost anterior per a fitxers grans (20 MB: 430 s)
+   i la cancel·lació continua disponible durant tota l'espera. */
+export const tempsLimitPujada = (bytes) => {
+  const mida = Math.max(0, Number(bytes) || 0);
+  return 30_000 + Math.ceil(Math.max(mida / 50_000, Math.min(mida, 3_000_000) / 8_000)) * 1000;
+};
 
 /** Un Error amb el `code` i el text valencià d'ERRORS_ADJUNT_XAT. */
 export const errorAdjuntXat = (code, extra = {}) => Object.assign(new Error(ERRORS_ADJUNT_XAT[code]), { code, ...extra });

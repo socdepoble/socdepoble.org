@@ -367,10 +367,13 @@ test('un canvi de mida sense canvi de DOM (ResizeObserver de l’article i de la
     disconnect() { this.desconnectat = true; }
   });
   const { element, moviments, posicio } = muntaSaltVigilat('Davall del logotip');
-  expect(observadors).toEqual([]);
+  /* KIT_G3 (v1.2.30) · La barra taronja mesura el seu ample (pastilla IAIA centrada o compacta) amb el seu propi
+     observador, sobre section.bar-orange; el de la pàgina continua esperant el fotograma. */
+  const deLaPagina = () => observadors.filter((o) => !(o.nodes.length && o.nodes.every((node) => node.matches?.('section.bar-orange'))));
+  expect(deLaPagina()).toEqual([]);
   fotograma();
-  expect(observadors).toHaveLength(1);
-  const [observador] = observadors;
+  expect(deLaPagina()).toHaveLength(1);
+  const [observador] = deLaPagina();
   const article = element.closest('article.content-wrapper');
   expect(observador.nodes).toEqual([article, article.closest('.sdp-universal-page-container')]);
   posicio.valor = 1656;

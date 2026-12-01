@@ -59,7 +59,8 @@
  * data» en la llengua de la interfície (TEXTOS_BARRA.autoria); fora de l'app,
  * o en valencià, el de sempre. Una `etiqueta` explícita mana, com abans.
  */
-import { UserRound } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Square, UserRound, Volume2 } from 'lucide-react';
 import { resolveAsset } from '../../../config/assetResolver';
 import { useResolvedAsset } from '../../../hooks/useResolvedAsset.js';
 import { esMitjaOpac } from '../../../utils/mitjaOpac.js';
@@ -71,6 +72,9 @@ import { emoticonaDeBarra } from '../../../utils/emoji.js';
 import { TEXTOS_BARRA } from './textosBarres.js';
 import { AvatarCompostPublicadors } from './AvatarCompostPublicadors.jsx';
 import { resolPublicadorsRegistrats, resumPoblesPublicadors } from './publicadorsBarraTaronja.js';
+
+/** El text de la pastilla de veu: el nom propi de la IAIA, sense traduir (translate="no"). */
+const TEXT_PASTILLA_VEU = 'IAIA';
 
 /* Ordre del Mestre, 14-10-2026 (prompt 261014_2015, punt 4) · El que es
    demana al port: només una referència opaca, sense espais i amb l'esquema
@@ -88,6 +92,9 @@ export function BarraTaronja({
   /* Fase D (261020, tasca 2) · El ⋮ «Més opcions» (Moderacio.jsx), dins de
      .bar-actions i darrere del que ja hi havia. Null, el DOM de sempre. */
   accioModeracio = null,
+  /* Ronda 2 KIT_G3 · Pastilla universal «Escolta la IAIA» integrada a la barra
+     taronja (centrada en >367px, icona compacta dins .bar-actions en <=367px). */
+  accioVeu = null,
 }) {
   const publicadors = resolPublicadorsRegistrats(publicadorsRegistrats);
   const esComposta = Array.isArray(publicadors) && publicadors.length >= 2;
@@ -106,14 +113,39 @@ export function BarraTaronja({
   const href = rutaDAutorSegura(hrefCru);
   const Autor = href ? (LinkComponent === 'a' ? 'a' : LinkComponent) : 'div';
   const propsAutor = href ? (LinkComponent === 'a' ? { href } : { to: href }) : {};
+
+  const barraRef = useRef(null);
+  const [barraEstreta, setBarraEstreta] = useState(false);
+  const mostraVeu = Boolean(accioVeu) && typeof onObriEmoticona !== 'function';
+
+  useEffect(() => {
+    const node = barraRef.current;
+    if (!mostraVeu || !node || typeof ResizeObserver !== 'function') return undefined;
+    const obs = new ResizeObserver((entrades) => {
+      /* Costura v1.2.30 · Un observador pot avisar sense entrades (proves i alguns polyfills): es mesura el node. */
+      const entry = Array.isArray(entrades) ? entrades[0] : undefined;
+      const ample = entry?.borderBoxSize?.[0]?.inlineSize
+        || node.offsetWidth
+        || node.getBoundingClientRect?.().width
+        || entry?.contentRect?.width
+        || 0;
+      if (ample > 0) setBarraEstreta(ample <= 367);
+    });
+    obs.observe(node);
+    return () => obs.disconnect();
+  }, [mostraVeu]);
+
+  const veuEnAccions = mostraVeu && barraEstreta;
+  const veuAlCentre = mostraVeu && !barraEstreta;
+
   /* Correcció de l'Onada 6 (QA visual, 375px: «Gent de la Torre» i «La
      Torre de les Maçanes» es tallaven a 100px amb 100px lliures fins a la
      data) · En lectura sense emoticona l'espai central és buit i no hi ha
      res a centrar: la barra ho diu amb data-centre="buit" i l'autoria pot
-     ocupar l'ample que deixa la data (components.css). Amb emoticona o en
-     edició, la graella de T51 de sempre. */
+     ocupar l'ample que deixa la data (components.css). Amb emoticona, edició
+     o veu centrada (>367px), la graella de T51 de sempre. */
   const { mostra } = emoticonaDeBarra({ mode: typeof onObriEmoticona === 'function' ? 'edicio' : 'lectura', icon: emoticona });
-  const centreBuit = mostra !== 'boto' && mostra !== 'glif';
+  const centreBuit = mostra !== 'boto' && mostra !== 'glif' && !veuAlCentre;
   /* T7 · P1-22 · El nom de la regió: l'explícit, o el de la interfície. */
   const t = useTraductorOpcional();
   const nomRegio = etiqueta === undefined ? tradueix(t, TEXTOS_BARRA.autoria) : etiqueta;
@@ -126,12 +158,34 @@ export function BarraTaronja({
     ? tradueix(t, TEXTOS_BARRA.avatarCompost).replace('{nom}', publicadors[0].name)
     : '';
 
+  /* Costura v1.2.30 (WCAG 2.5.3, nom en l'etiqueta) · Amb la pastilla visible, el nom accessible comença pel text
+     que es veu («IAIA») i després diu l'acció; en la icona compacta de la barra estreta, només l'acció. */
+  const IconaVeu = accioVeu?.parlant ? Square : Volume2;
+  const botoVeu = mostraVeu ? (
+    <button
+      ref={accioVeu.ref}
+      type="button"
+      className={veuEnAccions ? 'sdp-boto-veu-barra sdp-boto-veu-barra--compacta' : 'sdp-boto-veu-barra'}
+      aria-label={veuEnAccions ? accioVeu.etiqueta : `${TEXT_PASTILLA_VEU} · ${accioVeu.etiqueta}`}
+      aria-pressed={Boolean(accioVeu.oberta)}
+      data-parlant={accioVeu.parlant ? 'true' : 'false'}
+      translate="no"
+      data-sdp-no-locutar=""
+      onClick={accioVeu.onPrem}
+    >
+      <IconaVeu size={accioVeu.parlant ? 18 : 20} className="icon" aria-hidden="true" focusable="false" />
+      <span className="sdp-boto-veu-barra__text">{TEXT_PASTILLA_VEU}</span>
+    </button>
+  ) : null;
+
   return (
     <section
+      ref={barraRef}
       className="bar-orange"
       aria-label={nomRegio}
       data-centre={centreBuit ? 'buit' : undefined}
       data-copublicacio={esComposta ? 'composta' : undefined}
+      data-veu={mostraVeu ? (veuEnAccions ? 'accions' : 'centre') : undefined}
     >
       {esComposta ? (
         <div className="sp-card-author sp-card-author--compost" data-publicadors-count={publicadors.length}>
@@ -194,8 +248,16 @@ export function BarraTaronja({
           </div>
         </Autor>
       )}
-      <EmoticonaBarra emoticona={emoticona} onObri={onObriEmoticona} />
+      {veuAlCentre ? (
+        <div className="sdp-barra-taronja__centre" data-mixt={mostra === 'glif' ? 'si' : undefined}>
+          {mostra === 'glif' ? <EmoticonaBarra emoticona={emoticona} onObri={null} /> : null}
+          {botoVeu}
+        </div>
+      ) : (
+        <EmoticonaBarra emoticona={emoticona} onObri={onObriEmoticona} />
+      )}
       <div className="bar-actions">
+        {veuEnAccions ? botoVeu : null}
         {barActions ? barActions : ((time || date || dateTime)
           ? <DateTimeControl time={time} date={date} dateTime={dateTime} label={etiquetaData} onClick={onDateTime} />
           : null)}

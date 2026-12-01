@@ -55,7 +55,7 @@ import { textDAdjunt } from '../conversa.js';
 import { senseMarquesDeNegreta } from '../negreta.js';
 import { etiquetaLlista } from '../temps.js';
 import { caraDeComunitat } from '../caraDeSocDePoble.js';
-import { identitatsDeLaFila } from '../unaFilaPerPersona.js';
+import { identitatsDeLaFila, nomDIdentitat } from '../unaFilaPerPersona.js';
 
 const esCanal = (fil) => Boolean(fil?.esCanal) || fil?.tipus === 'canal';
 const esGrup = (fil) => Boolean(fil?.esGrup) || fil?.tipus === 'grup';
@@ -67,8 +67,8 @@ export function etiquetaDeTipus(fil, t) {
   if (esComunitat(fil)) return t('section.xat.comunitat.etiqueta', 'Comunitat');
   if (esCanal(fil)) return t('section.xat.canal.etiqueta', "Canal d'avisos");
   if (esGrup(fil)) return t('section.xat.grup.etiqueta', 'Grup');
-  if (fil?.comEntitat && fil?.entitatNom) {
-    return t('section.xat.entitat.canal', 'Canal de {nom}').replace('{nom}', () => fil.entitatNom);
+  if (fil?.comEntitat) {
+    return t('section.xat.entitat.canal', 'Canal de {nom}').replace('{nom}', () => nomDIdentitat({ nom: fil.entitatNom, tipus: 'entitat' }, t));
   }
   return null;
 }
@@ -88,7 +88,7 @@ function llistaDeNoms(noms, locale) {
 
 /** Onada R24 · El text per a lectors de pantalla d'una fila plegada. */
 export function etiquetaDeLesConverses(identitats, t, locale) {
-  const noms = identitats.map(({ nom }) => nom || t('section.xat.canals.personal', 'Personal'));
+  const noms = identitats.map((identitat) => nomDIdentitat(identitat, t));
   return t('section.xat.canals.grup', '{n} converses: {llista}')
     .replace('{n}', () => String(identitats.length))
     .replace('{llista}', () => llistaDeNoms(noms, locale));
@@ -226,19 +226,19 @@ export default function FilaConversa({ fil, activa = false, onSelect, locale, t,
       <span className="sdp-xat-fila__cos">
         {plegada ? (
           <span className="sdp-xat-fila__identitats" aria-hidden="true">
-            {identitats.map(({ clau, nom }) => (
+            {identitats.map(({ clau, nom, tipus }) => (
               <span key={clau} className="sdp-xat-fila__entitat">
-                {nom
+                {tipus === 'entitat'
                   ? <Building2 size={14} aria-hidden="true" focusable="false" />
                   : <User size={14} aria-hidden="true" focusable="false" />}
-                <span className="sdp-xat-fila__entitat-nom">{nom || t('section.xat.canals.personal', 'Personal')}</span>
+                <span className="sdp-xat-fila__entitat-nom">{nomDIdentitat({ nom, tipus }, t)}</span>
               </span>
             ))}
           </span>
-        ) : fil.comEntitat && fil.entitatNom ? (
+        ) : fil.comEntitat ? (
           <span className="sdp-xat-fila__entitat" aria-hidden="true">
             <Building2 size={14} aria-hidden="true" focusable="false" />
-            <span className="sdp-xat-fila__entitat-nom">{fil.entitatNom}</span>
+            <span className="sdp-xat-fila__entitat-nom">{nomDIdentitat({ nom: fil.entitatNom, tipus: 'entitat' }, t)}</span>
           </span>
         ) : null}
         <span className="sdp-xat-fila__cap">

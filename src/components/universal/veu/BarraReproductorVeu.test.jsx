@@ -284,9 +284,9 @@ describe('IDEA-255 · Reproductor Flotant Universal de Veu (PageFrame + BarraRep
     });
 
     await waitFor(() => {
-      expect(ombra.querySelector('.sdp-veu-lectura-marc button')).not.toBeNull();
+      expect(ombra.querySelector('section.bar-orange .sdp-boto-veu-barra')).not.toBeNull();
     });
-    const boto = ombra.querySelector('.sdp-veu-lectura-marc button');
+    const boto = ombra.querySelector('section.bar-orange .sdp-boto-veu-barra');
 
     await act(async () => {
       boto.click();
@@ -711,7 +711,8 @@ describe('Onada R28 · revisió adversarial del Reproductor Universal de So', ()
     const botoEscolta = await screen.findByRole('button', { name: /Escolta la IAIA/i });
     fireEvent.click(botoEscolta);
     await waitFor(() => expect(cua.pendents.length).toBe(1));
-    await waitFor(() => expect(botoEscolta.className).toContain('sdp-boto--primari'));
+    await waitFor(() => expect(botoEscolta.getAttribute('data-parlant')).toBe('true'));
+    expect(botoEscolta.querySelector('svg.lucide-square')).not.toBeNull();
 
     /* El que fa veuIaiaService.atura() quan una altra peça (el Refranyer, el joc o el menú Traduir)
        comença a parlar: rebutja la promesa en curs amb VEU_AVORTADA sense tocar el senyal de la barra. */
@@ -725,7 +726,8 @@ describe('Onada R28 · revisió adversarial del Reproductor Universal de So', ()
     await waitFor(() => expect(screen.getByRole('button', { name: /Continua la lectura/i })).toBeTruthy());
     expect(screen.queryByRole('button', { name: /Pausa la lectura/i })).toBeNull();
     expect(screen.getByText('Bloc 1 de 7')).toBeTruthy();
-    expect(botoEscolta.className).toContain('sdp-boto--secundari');
+    expect(botoEscolta.getAttribute('data-parlant')).toBe('false');
+    expect(botoEscolta.querySelector('svg.lucide-volume-2')).not.toBeNull();
     expect(cua.pendents).toHaveLength(1);
 
     /* Continua reprén el mateix bloc, com després d'una pausa pròpia. */
@@ -746,7 +748,8 @@ describe('Onada R28 · revisió adversarial del Reproductor Universal de So', ()
     await screen.findByRole('complementary', { name: /Reproductor de lectura en veu alta/i });
     await waitFor(() => expect(cua.pendents.length).toBe(1));
     await waitFor(() => expect(sonda.textContent).toBe('true|true'));
-    expect(botoEscolta.className).toContain('sdp-boto--primari');
+    expect(botoEscolta.getAttribute('data-parlant')).toBe('true');
+    expect(botoEscolta.querySelector('svg.lucide-square')).not.toBeNull();
     expect(botoEscolta.getAttribute('aria-pressed')).toBe('true');
 
     fireEvent.click(botoEscolta);
@@ -754,8 +757,9 @@ describe('Onada R28 · revisió adversarial del Reproductor Universal de So', ()
       expect(screen.queryByRole('complementary', { name: /Reproductor de lectura en veu alta/i })).toBeNull();
     });
     expect(botoEscolta.getAttribute('aria-pressed')).toBe('false');
-    expect(botoEscolta.className).toContain('sdp-boto--secundari');
-    expect(botoEscolta.className).not.toContain('sdp-boto--primari');
+    expect(botoEscolta.getAttribute('data-parlant')).toBe('false');
+    expect(botoEscolta.querySelector('svg.lucide-volume-2')).not.toBeNull();
+    expect(botoEscolta.querySelector('svg.lucide-square')).toBeNull();
     expect(sonda.textContent).toBe('false|false');
     expect(serveiVeu.atura).toHaveBeenCalled();
   });

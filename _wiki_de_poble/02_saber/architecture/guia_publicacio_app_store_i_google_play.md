@@ -72,7 +72,7 @@ Sóc de Poble
 Subtítol:
 
 ```text
-La xarxa veïnal del teu poble
+Portal de Pobles Connectats
 ```
 
 Text promocional:

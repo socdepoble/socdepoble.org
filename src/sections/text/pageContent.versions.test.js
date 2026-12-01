@@ -158,7 +158,12 @@ const NOVES_V1229 = new Set([
   '20261130060000_q2a_membre_entitat_respecta_bloqueig.sql',
   '20261130070000_q3_isoglosses_resum_moderat.sql'
 ]);
-const posteriorsALaV1224 = (nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom) || NOVES_C276.has(nom) || NOVES_V1228.has(nom) || NOVES_V1229.has(nom);
+/* v1.2.30 (build 33, onada 261201_2117) · KIT_S5 de Codex (S5-2, B7-D09) · La 150 (privadesa de les lectures
+   públiques), candidata i NO aplicada, és posterior a totes les cròniques d'abans i no entra en els seus recomptes. */
+const NOVES_V1230 = new Set([
+  '20261201164000_s5_privadesa_lectures_publiques.sql'
+]);
+const posteriorsALaV1224 = (nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom) || NOVES_C276.has(nom) || NOVES_V1228.has(nom) || NOVES_V1229.has(nom) || NOVES_V1230.has(nom);
 
 const html = String(localitzaVersions('ca')?.html ?? '');
 const llegix = (ruta) => readFileSync(resolve(process.cwd(), ruta), 'utf8');
@@ -8558,7 +8563,8 @@ const versioDeMigracio = (nom) => { const v = /^(\d{14}|\d{10})_/.exec(nom)?.[1]
 const migracionsSql = () => readdirSync(resolve(process.cwd(), 'supabase/migrations')).filter((nom) => nom.endsWith('.sql'));
 /* v1.2.28 · Les proves de les versions d'abans fixen el catàleg tal com era en tancar-les: sense les de NOVES_V1228.
    v1.2.29 · I sense les de NOVES_V1229 (la v1.2.28 es fixa amb migracionsFinsV1228). */
-const migracionsFinsV1228 = () => migracionsSql().filter((nom) => !NOVES_V1229.has(nom));
+const migracionsFinsV1229 = () => migracionsSql().filter((nom) => !NOVES_V1230.has(nom));
+const migracionsFinsV1228 = () => migracionsFinsV1229().filter((nom) => !NOVES_V1229.has(nom));
 const migracionsFinsV1227 = () => migracionsFinsV1228().filter((nom) => !NOVES_V1228.has(nom));
 describe('v1.2.25 · Costura 2 · NOVES_V1225 nomena exactament les migracions posteriors a la 136', () => {
   test('les posteriors a 20261124174000, fins a la 139, són les de NOVES_V1225, i les de la v1.2.24 són de NOVES_V1224', () => {
@@ -8623,11 +8629,23 @@ describe('v1.2.28 · C1 · NOVES_V1228 nomena exactament les migracions posterio
    cròniques d'abans. */
 describe('v1.2.29 · CX-2 i costura final · NOVES_V1229 nomena exactament les migracions posteriors a la 143', () => {
   test('les posteriors a 20261128030000 són les de NOVES_V1229, sense cap de les llistes d’abans, i el catàleg en suma 149', () => {
-    const migracions = migracionsSql();
+    const migracions = migracionsFinsV1229();
     expect(migracions.filter((nom) => versioDeMigracio(nom) > '20261128030000').sort()).toEqual([...NOVES_V1229].sort());
     expect([...NOVES_V1229].filter((nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom) || NOVES_C276.has(nom) || NOVES_V1228.has(nom))).toEqual([]);
     expect(new Set(migracions).size).toBe(149);
     expect(NOVES_V1229.size).toBe(6);
+    expect(migracions.filter((nom) => !posteriorsALaV1224(nom))).toHaveLength(131);
+  });
+});
+
+/* v1.2.30 · KIT_S5 (onada 261201_2117) · La 150 és l'única posterior a la 149: la nomena NOVES_V1230, i cap no és de
+   cap llista d'abans. Una migració nova que no hi és mouria en silenci els recomptes de les cròniques d'abans. */
+describe('v1.2.30 · KIT_S5 · NOVES_V1230 nomena exactament les migracions posteriors a la 149', () => {
+  test('les posteriors a 20261130070000 són les de NOVES_V1230, sense cap de les llistes d’abans, i el catàleg en suma 150', () => {
+    const migracions = migracionsSql();
+    expect(migracions.filter((nom) => versioDeMigracio(nom) > '20261130070000').sort()).toEqual([...NOVES_V1230].sort());
+    expect([...NOVES_V1230].filter((nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom) || NOVES_C276.has(nom) || NOVES_V1228.has(nom) || NOVES_V1229.has(nom))).toEqual([]);
+    expect(new Set(migracions).size).toBe(150);
     expect(migracions.filter((nom) => !posteriorsALaV1224(nom))).toHaveLength(131);
   });
 });

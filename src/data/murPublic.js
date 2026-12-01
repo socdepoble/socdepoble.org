@@ -25,6 +25,10 @@ export function elementDeMurPublic(row, sectionId) {
 
 /** La fila rica té autoritat de columnes, mai del payload ni d'un perfil privat. */
 export function elementDeMurMembre(row, sectionId) {
+  // S5: a mixed member list carries public DTOs for rows without specific metadata authority.
+  if (row?._s5_public === true && row.section_id === sectionId && typeof row.id === 'string') {
+    return elementDeMurPublic(row, sectionId);
+  }
   if (!row || typeof row !== 'object' || Array.isArray(row) || typeof row.id !== 'string'
       || typeof row.owner_user_id !== 'string' || row.section_id !== sectionId) {
     throw new Error('Fila de membres amb un format inesperat.');

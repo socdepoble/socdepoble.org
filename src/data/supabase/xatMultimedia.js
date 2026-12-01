@@ -57,6 +57,27 @@ async function crida(nom, params, config) {
 }
 const primera = (valor) => Array.isArray(valor) ? valor[0] : valor;
 
+// La neteja no és part de l'ACK ni pot retindre la UI després d'un timeout.
+// Es dispara amb el llinatge capturat, un termini propi i errors observats;
+// un canvi de sessió la talla abans que puga continuar amb una identitat nova.
+function alliberaReservaEnSegonPla(id, config, comprova, fallada) {
+  const control = new AbortController();
+  const finestra = globalThis.window;
+  const revalida = () => {
+    try { comprova({ ignoraAbort: true }); }
+    catch (error) { control.abort(error); }
+  };
+  const termini = setTimeout(() => control.abort(new DOMException('Neteja de reserva fora de termini.', 'TimeoutError')), 5000);
+  termini.unref?.();
+  finestra?.addEventListener?.('sdp:auth-change', revalida);
+  revalida();
+  const neteja = control.signal.aborted ? Promise.reject(control.signal.reason)
+    : crida('xat_cancella_reserva', { p_id: id }, { ...config, signal: control.signal });
+  return esperaAmbSenyal(neteja, control.signal)
+    .catch((error) => { fallada.errorAlliberament = error; })
+    .finally(() => { clearTimeout(termini); finestra?.removeEventListener?.('sdp:auth-change', revalida); });
+}
+
 /* EXIF_T03 · La reserva i el seu objecte són immutables. Un adjunt antic
    amb GPS s'ha de preparar de nou (ID nou), abans de reservar: no podem
    substituir a cegues un objecte que Storage pot haver confirmat ja.
@@ -255,13 +276,16 @@ async function puja(ruta, fitxer, usuari, config, onProgres, comprova = () => vi
       method: 'POST', signal: controller.signal, body: fitxer,
       headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${jwt}`, 'Content-Type': fitxer.type, 'x-upsert': 'false' }
     };
-    const resposta = typeof onProgres === 'function' && typeof XMLHttpRequest === 'function'
-      ? await enviaAmbProgres(url, peticio, onProgres)
-      : await fetch(url, { ...peticio, redirect: 'error' });
+    // Un transport del WebView pot ignorar l'abort. El termini liquida qui
+    // espera igualment; la promesa tardana continua observada, sense ACK.
+    const transport = typeof onProgres === 'function' && typeof XMLHttpRequest === 'function'
+      ? enviaAmbProgres(url, peticio, onProgres)
+      : fetch(url, { ...peticio, redirect: 'error' });
+    const resposta = await esperaAmbSenyal(transport, controller.signal);
     if (controller.signal.aborted) throw controller.signal.reason;
     // Un 409 exigix GET + SHA-256 abans de publicar: MIME/mida de la RPC no acrediten el cos.
     if (!resposta.ok && resposta.status !== 409) {
-      const cos = await resposta.text();
+      const cos = await esperaAmbSenyal(resposta.text(), controller.signal);
       throw tradueix(Object.assign(new Error(`No hem pogut pujar el fitxer: ${cos || resposta.status}`), { status: resposta.status }));
     }
     return resposta.status === 409;
@@ -358,8 +382,10 @@ export async function publicaAdjuntXat(filId, entrada, { onProgres, ...config } 
       let mateixaSessio = false;
       try { comprova({ ignoraAbort: true }); mateixaSessio = true; } catch { /* Cap neteja amb una altra sessió o un JWT caducat. */ }
       if (mateixaSessio) {
-        try { await crida('xat_cancella_reserva', { p_id: id }, { ...config, signal: undefined }); }
-        catch (errorAlliberament) { fallada.errorAlliberament = errorAlliberament; }
+        const neteja = alliberaReservaEnSegonPla(id, config, comprova, fallada);
+        // Una fallada ordinària conserva el diagnòstic secundari i espera com
+        // a màxim el termini propi. Cancel·lar o esgotar el temps torna de seguida.
+        if (fallada.name !== 'AbortError' && fallada.code !== 'temps-esgotat') await neteja;
       }
       throw fallada;
     }

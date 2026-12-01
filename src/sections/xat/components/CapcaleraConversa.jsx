@@ -93,7 +93,7 @@ import { RUTA_DE_LA_IAIA, rutaCanonicaDelXat } from '../actorsDelXat.js';
 import { mouFocusDelMenu, quiSigna } from './Compositor.jsx';
 import IndicadorEscrivint from './IndicadorEscrivint.jsx';
 import PastillaNoLlegits from './PastillaNoLlegits.jsx';
-import { identitatsDeLaFila } from '../unaFilaPerPersona.js';
+import { identitatsDeLaFila, nomDIdentitat } from '../unaFilaPerPersona.js';
 
 /* Onada R24 · CA-3 · El selector d'identitat d'una fila plegada: la mateixa
    fila de píndoles que els filtres de la llista (FiltreConverses).
@@ -104,7 +104,7 @@ import { identitatsDeLaFila } from '../unaFilaPerPersona.js';
 function SelectorDeCanal({ identitats, actiu, onTria, t }) {
   return (
     <div className="sdp-xat-pindoles" role="group" aria-label={t('section.xat.canals.selector', 'Escrius com a')}>
-      {identitats.map(({ clau, nom, detall, fil }) => {
+      {identitats.map(({ clau, nom, tipus, detall, fil }) => {
         const premut = String(fil.id) === actiu;
         return (
           <button
@@ -114,7 +114,7 @@ function SelectorDeCanal({ identitats, actiu, onTria, t }) {
             aria-pressed={premut}
             onClick={() => { if (!premut) onTria(fil.id); }}
           >
-            {nom || t('section.xat.canals.personal', 'Personal')}
+            {nomDIdentitat({ nom, tipus }, t)}
             {detall ? ` · ${detall}` : null}
             {premut ? null : <PastillaNoLlegits quants={fil.noLlegits} silenciada={Boolean(fil.silenciat)} t={t} />}
           </button>
@@ -309,7 +309,7 @@ export default function CapcaleraConversa({
   const esGrup = fil?.tipus === 'grup';
   const subjecte = fil?.subjecte || null;
   const esCanalDEntitat = !subjecte && !fil?.esPropi && !(esGrup || altres.length > 1)
-    && Boolean(fil?.comEntitat && fil?.entitatNom);
+    && Boolean(fil?.comEntitat);
   /* Gauntlet R22 (xat-06) · R21.8 va retirar «Escrius com a…» de damunt del
      compositor perquè la fila i la capçalera ja ho deien, però la capçalera
      només ho deia en el canal 1:1 d'una entitat. Als Avisos (un canal amb
@@ -326,7 +326,7 @@ export default function CapcaleraConversa({
   if (subjecte) linia = participantsDe(fil?.participants, t);
   else if (fil?.esPropi) linia = t('section.xat.nou.tuMateix', "Envia't missatges a tu mateix");
   else if (esGrup || altres.length > 1) linia = altres.join(', ');
-  else if (esCanalDEntitat) linia = t('section.xat.entitat.canal', 'Canal de {nom}').replace('{nom}', () => fil.entitatNom);
+  else if (esCanalDEntitat) linia = t('section.xat.entitat.canal', 'Canal de {nom}').replace('{nom}', () => nomDIdentitat({ nom: fil.entitatNom, tipus: 'entitat' }, t));
   else if (fil?.esIA) linia = t('section.xat.ia.avis', 'Intel·ligència artificial en proves');
 
   /* L'altra part, amb id i tipus: només llavors hi ha perfil on anar. Un fil

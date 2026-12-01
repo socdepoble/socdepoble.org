@@ -385,6 +385,7 @@
     "tests/m5b-preflight.native.test.mjs",
     "tests/cx2-mobile.node.test.mjs",
     "tests/pending-drawer-back.node.test.mjs",
+    "tests/s5-privacy-pglite-pg18.test.mjs",
     "tests/botigues-ota-natiu.r31.test.mjs",
     "tooling/ota/capawesome.node.test.mjs",
     "tooling/ota/ota.node.test.mjs",
@@ -3247,6 +3248,12 @@
       "path": "tests/pending-drawer-back.node.test.mjs",
       "suite": "primary",
       "reason": "Delta Back/v2 de Codex sobre la dieta v2 (segellat d0ef4290): amb el tros del calaix d'identitats encara pendent, tornar arrere no l'obri tard a la pàgina següent. Sense xarxa."
+    },
+    {
+      "path": "tests/s5-privacy-pglite-pg18.test.mjs",
+      "suite": "primary",
+      "kind": "postgres",
+      "reason": "S5-2 / B7-D09: catàleg real149→150, públic anònim sense login wall i mínim privilegi per metadades, perfils privats, notes i cerca; PGlite0.3.16/PG17.5 i PG18.6 locals obligatoris, owner/editor específic i participant privat preservats, denúncia LSSI i retry idempotent reals; zero SQL remot. Perfil públic actiu accessible anon amb DTO tipat existent; privats owner-only, baixa/bloqueig, sub anon alié i preimatge real negativa; cap CX1."
     },
     {
       "path": "tests/botigues-ota-natiu.r31.test.mjs",

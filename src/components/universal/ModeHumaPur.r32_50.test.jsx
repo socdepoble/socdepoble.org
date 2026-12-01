@@ -140,15 +140,16 @@ describe('IDEA-334 · Experiència 100 % humana (amagar assistents d’IA) en 5 
       </MemoryRouter>
     );
 
-    expect(document.querySelector('.sdp-veu-lectura-marc')).toBeTruthy();
+    expect(document.querySelector('section.bar-orange .sdp-boto-veu-barra')).toBeTruthy();
+    expect(document.querySelector('.sdp-veu-lectura-marc')).toBeNull();
     expect(screen.getByTestId('boto-veu-directe')).toBeTruthy();
 
     act(() => { activaModeHumaPur(true); });
-    expect(document.querySelector('.sdp-veu-lectura-marc')).toBeNull();
+    expect(document.querySelector('section.bar-orange .sdp-boto-veu-barra')).toBeNull();
     expect(screen.queryByTestId('boto-veu-directe')).toBeNull();
 
     act(() => { activaModeHumaPur(false); });
-    expect(document.querySelector('.sdp-veu-lectura-marc')).toBeTruthy();
+    expect(document.querySelector('section.bar-orange .sdp-boto-veu-barra')).toBeTruthy();
     expect(screen.getByTestId('boto-veu-directe')).toBeTruthy();
   });
 

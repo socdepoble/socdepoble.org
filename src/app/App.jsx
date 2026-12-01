@@ -7,6 +7,7 @@ import { useEntitatDelProjecte } from '../hooks/useEntitatDelProjecte.js';
 import { useScrollDeNavegacio } from '../hooks/useScrollDeNavegacio.js';
 import React, { Suspense, useCallback, useEffect, useRef, memo, StrictMode, useMemo, useState, useSyncExternalStore } from 'react';
 import { Navigate, NavLink, Route, Routes, useNavigate, useLocation, useParams, useRouter } from './contexts/RouterContext';
+import { esActivacioTeclatMenu, gestionaTeclaMenuLateral } from '../components/universal/workspace/navegacioMenuLateral.js';
 import { MoonStar, Search, Settings, Sun } from '../icons.jsx';
 import { ChevronDown, LayoutGrid, PanelLeftClose, Tag } from 'lucide-react';
 import { IaiaIcon } from '../components/PedraSeca/atoms/IaiaIcon.jsx';
@@ -299,7 +300,7 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
     const rotol = rotolDeLaSeccio(section, traduides.label, VERSIO_SISTEMA);
     const titolDelRail = section.versioViva === true && isDesktopSidebarClosed && !isCompact ? rotol : undefined;
     const pinta = (nomAccessible, insignia) => (
-      <NavLink key={section.id} to={section.path} matchPaths={section.subrutes} transicio className={['nav-item', classeExtra.trim()].filter(Boolean).join(' ')} aria-label={nomAccessible} title={titolDelRail} onClick={() => { if (isCompact) toggleSidebar(); }}>
+      <NavLink key={section.id} to={section.path} matchPaths={section.subrutes} transicio className={['nav-item', classeExtra.trim()].filter(Boolean).join(' ')} aria-label={nomAccessible} title={titolDelRail} onClick={(event) => { if (isCompact && !esActivacioTeclatMenu(event.currentTarget)) toggleSidebar(); }}>
         <Icon className="icona-linia" strokeWidth={2.1} size={24} aria-hidden="true" focusable="false" />
         <span className="nav-item__text">
           {rotol}
@@ -386,7 +387,7 @@ const SidebarContent = memo(({ isCompact, isDesktopSidebarClosed, toggleSidebar,
               data-testid="barra-versio-peu"
               aria-label={`${nom(NOMS_CLOSCA.registreCanvis)} · v${VERSIO_SISTEMA}`}
               title={isDesktopSidebarClosed && !isCompact ? `${nom(NOMS_CLOSCA.registreCanvis)} · v${VERSIO_SISTEMA}` : undefined}
-              onClick={() => { if (isCompact) toggleSidebar(); }}
+              onClick={(event) => { if (isCompact && !esActivacioTeclatMenu(event.currentTarget)) toggleSidebar(); }}
             >
               <Tag className="icona-linia" strokeWidth={2.1} size={20} aria-hidden="true" focusable="false" />
               <span className="nav-item__text">{`v${VERSIO_SISTEMA}`}</span>
@@ -517,6 +518,15 @@ function AppShell({ children, mobileNav }) {
   useEffect(() => { sincronitzaMenuControl(usuariDelMenu, externalConfig); }, [usuariDelMenu, externalConfig]);
   const titolMenu = useTitolBarraLateral();
   const mainRef = useRef(null);
+  const focusMenuTeclat = useRef(null);
+  const alTeclatMenu = (event) => {
+    focusMenuTeclat.current = null;
+    gestionaTeclaMenuLateral(event, (element) => {
+      const cami = new URL(element.href, element.ownerDocument.baseURI).pathname;
+      const ruta = basename && cami.startsWith(`${basename}/`) ? cami.slice(basename.length) : cami;
+      if (ruta !== location.pathname) focusMenuTeclat.current = { element, ruta };
+    });
+  };
   const contentRef = useRef(null);
   useScrollDeNavegacio({ contentRef, ...location, navegacio, subscriuAbansDeNavegar });
 
@@ -640,6 +650,14 @@ function AppShell({ children, mobileNav }) {
   amaDelDocumentAra.current = esAmaDelDocument(externalConfig);
   useEffect(() => {
     if (mainRef.current) {
+      const menu = focusMenuTeclat.current;
+      focusMenuTeclat.current = null;
+      if (menu?.ruta === location.pathname && menu.element.isConnected) {
+        // El recorregut de fletxes continua al menú; no captura un focus que ja ha triat la persona.
+        const actiu = menu.element.getRootNode().activeElement;
+        if (actiu === menu.element || actiu === mainRef.current || actiu === menu.element.ownerDocument.body) menu.element.focus({ preventScroll: true });
+        return;
+      }
       if (!amaDelDocumentAra.current && focusALAmfitrio(rootRef.current)) return;
       mainRef.current.focus({ preventScroll: true });
     }
@@ -870,7 +888,7 @@ function AppShell({ children, mobileNav }) {
           className="sdp-dialeg-sidebar"
           variant="sense-marc"
         >
-          <nav id="app-sidebar" className="app-sidebar" aria-label={tradueix(t, NOMS_CLOSCA.navegacioPrincipal)}>
+          <nav id="app-sidebar" className="app-sidebar" aria-label={tradueix(t, NOMS_CLOSCA.navegacioPrincipal)} onKeyDown={alTeclatMenu} onPointerDownCapture={() => { focusMenuTeclat.current = null; }}>
             <BarraLateral isCompact={isCompact} isDesktopSidebarClosed={isDesktopSidebarClosed} toggleSidebar={toggleSidebar}>
              <SidebarContent
                 isCompact={isCompact}
@@ -883,7 +901,7 @@ function AppShell({ children, mobileNav }) {
           </nav>
         </Dialeg>
       ) : (
-        <nav id="app-sidebar" className={`app-sidebar ${isDesktopSidebarClosed ? 'app-sidebar--tancada' : 'app-sidebar--oberta'}`} aria-label={tradueix(t, NOMS_CLOSCA.navegacioPrincipal)}>
+        <nav id="app-sidebar" className={`app-sidebar ${isDesktopSidebarClosed ? 'app-sidebar--tancada' : 'app-sidebar--oberta'}`} aria-label={tradueix(t, NOMS_CLOSCA.navegacioPrincipal)} onKeyDown={alTeclatMenu} onPointerDownCapture={() => { focusMenuTeclat.current = null; }}>
           <BarraLateral isCompact={isCompact} isDesktopSidebarClosed={isDesktopSidebarClosed} toggleSidebar={toggleSidebar}>
            <SidebarContent
               isCompact={isCompact}

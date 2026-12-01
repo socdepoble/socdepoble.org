@@ -1906,9 +1906,11 @@ test('AppShell · amplària inicial i canvis fraccionaris del contenidor, sense 
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
     return { width: this.classList.contains('sdp-root') ? ample : 1440, height: 480, top: 0, left: 0, bottom: 480, right: ample };
   });
+  /* KIT_G3 (v1.2.30) · La barra taronja també mesura el seu ample amb un observador: la notificació va al de la
+     closca (el que observa .sdp-root), no a l'últim que s'ha creat. */
   class Observer {
-    constructor(callback) { notifica = callback; }
-    observe() {}
+    constructor(callback) { this.callback = callback; }
+    observe(node) { if (node?.classList?.contains('sdp-root')) notifica = () => this.callback([]); }
     disconnect() { disconnect(); }
   }
   await muntaSenseSessio('/legal', async () => {
@@ -2000,8 +2002,8 @@ test('R8 · el calaix mòbil obert es tanca en passar a ample i no reapareix en 
     return { width: this.classList.contains('sdp-root') ? ample : 1440, height: 480, top: 0, left: 0, bottom: 480, right: ample };
   });
   class Observer {
-    constructor(callback) { notifica = callback; }
-    observe() {}
+    constructor(callback) { this.callback = callback; }
+    observe(node) { if (node?.classList?.contains('sdp-root')) notifica = () => this.callback([]); }
     disconnect() {}
   }
   await muntaSenseSessio('/mur', async () => {
@@ -2025,4 +2027,65 @@ test('R8 · el calaix mòbil obert es tanca en passar a ample i no reapareix en 
     expect(calaix().open).toBe(false);
     expect(within(document.querySelector('header.bar-black')).getByRole('button', { name: 'Obrir menú' }).getAttribute('aria-expanded')).not.toBe('true');
   }, { routerType: 'browser' }, {}, Observer);
+});
+
+test('S5 B7 D23 · barra lateral recorre ↑↓ Home/End en viu i conserva focus després de ruta', async () => {
+  await muntaSenseSessio('/xat', async () => {
+    const calaix = document.querySelector('dialog.sdp-dialeg-sidebar');
+    if (calaix && !calaix.open) {
+      fireEvent.click(within(document.querySelector('header.bar-black')).getByRole('button', { name: 'Obrir menú' }));
+      await waitFor(() => expect(calaix.open).toBe(true));
+    }
+    const nav = document.getElementById('app-sidebar');
+    const xat = nav.querySelector('a[href="/xat"]');
+    const mur = nav.querySelector('a[href="/mur"]');
+    expect(xat).not.toBeNull(); expect(mur).not.toBeNull();
+    xat.focus(); fireEvent.keyDown(xat, { key: 'ArrowDown' });
+    await waitFor(() => expect(window.location.pathname).toBe('/mur'));
+    expect(document.activeElement).toBe(mur);
+    fireEvent.keyDown(mur, { key: 'ArrowUp' });
+    await waitFor(() => expect(window.location.pathname).toBe('/xat'));
+    expect(document.activeElement).toBe(xat);
+    fireEvent.keyDown(xat, { key: 'End' });
+    const legal = nav.querySelector('.nav-item--legal-peu');
+    await waitFor(() => expect(window.location.pathname).toBe(legal.getAttribute('href')));
+    expect(document.activeElement).toBe(legal);
+    fireEvent.keyDown(legal, { key: 'Home' });
+    await waitFor(() => expect(window.location.pathname).toBe('/xat'));
+    expect(document.activeElement).toBe(xat);
+    if (calaix) expect(calaix.open).toBe(true);
+  });
+});
+
+test('S5 B7 D23 · barra lateral respecta camps, editors, IME, modificadors i modals', async () => {
+  await muntaSenseSessio('/xat', async () => {
+    const nav = document.getElementById('app-sidebar');
+    const input = document.createElement('input');
+    const editor = document.createElement('div'); editor.setAttribute('contenteditable', 'true'); editor.tabIndex = 0;
+    const modal = document.createElement('div'); modal.setAttribute('role', 'dialog');
+    const button = document.createElement('button'); button.className = 'nav-item'; button.textContent = 'Dins del modal'; modal.append(button);
+    nav.append(input, editor, modal);
+    for (const element of [input, editor, button]) {
+      element.focus(); expect(fireEvent.keyDown(element, { key: 'ArrowDown' })).toBe(true);
+      expect(document.activeElement).toBe(element); expect(window.location.pathname).toBe('/xat');
+    }
+    const link = nav.querySelector('a[href="/xat"]');
+    link.focus(); expect(fireEvent.keyDown(link, { key: 'ArrowDown', ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(link, { key: 'ArrowDown', isComposing: true })).toBe(true);
+    expect(window.location.pathname).toBe('/xat');
+  });
+});
+
+test('S5 B7 D23 · clic normal conserva el focus de ruta i tanca el calaix compacte', async () => {
+  await muntaSenseSessio('/xat', async () => {
+    const calaix = document.querySelector('dialog.sdp-dialeg-sidebar');
+    if (calaix && !calaix.open) {
+      fireEvent.click(within(document.querySelector('header.bar-black')).getByRole('button', { name: 'Obrir menú' }));
+      await waitFor(() => expect(calaix.open).toBe(true));
+    }
+    fireEvent.click(document.querySelector('#app-sidebar a[href="/mur"]'));
+    await waitFor(() => expect(window.location.pathname).toBe('/mur'));
+    if (calaix) expect(calaix.open).toBe(false);
+    expect(document.activeElement).not.toBe(document.querySelector('#app-sidebar a[href="/mur"]'));
+  });
 });

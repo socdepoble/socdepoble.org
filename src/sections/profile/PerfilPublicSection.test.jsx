@@ -466,7 +466,13 @@ test('T66 · la barra taronja de la fitxa pública mostra l’emoticona triada, 
 test('T66 · sense emoticona (o un DTO sense el camp) la cel·la queda buida, sense ploma', async () => {
   const { container } = render(<PerfilPublicSection agents={mocks.agents} />);
   await screen.findByRole('heading', { level: 1, name: 'IAIA MarIA' });
-  expect(container.querySelector('section.bar-orange .sdp-emoticona-barra--buida')).not.toBeNull();
+  /* KIT_G3 (v1.2.30) · Amb lectura en veu disponible, la cel·la central l'ocupa només la pastilla IAIA: cap glif ni ploma. */
+  const centre = container.querySelector('section.bar-orange .sdp-barra-taronja__centre');
+  if (centre) {
+    expect([...centre.children].map((fill) => fill.className)).toEqual(['sdp-boto-veu-barra']);
+  } else {
+    expect(container.querySelector('section.bar-orange .sdp-emoticona-barra--buida')).not.toBeNull();
+  }
   expect(container.querySelector('section.bar-orange .sdp-emoticona-barra--glif')).toBeNull();
   expect(container.querySelector('section.bar-orange .sdp-emoticona-barra--boto')).toBeNull();
 });

@@ -527,6 +527,21 @@
         "20261129165500"
       ],
       "font": "README, vinyeta de 20261129165500 (CX-2, v1.2.29 · Gauntlet de la costura final, nit): la branca elsif de 20261122230000 passa el seu embolcall al cim de l'exportació RGPD i menu_control_modes en desapareix; reaplicar cx29, que el torna al cim."
+    },
+    {
+      "si": "2611122200",
+      "llavors": ["20261201164000"],
+      "font": "README S5-2: 2611122200 restaura mur_fila_membre amb payload complet; reaplicar la projecció mínima per a membres sense autorització específica."
+    },
+    {
+      "si": "20261113060000",
+      "llavors": ["20261201164000"],
+      "font": "README S5-2: 20261113060000 recrea perfil_public amb descoberta de perfils privats pel simple padró; reaplicar el blindatge."
+    },
+    {
+      "si": "20261114000100",
+      "llavors": ["20261201164000"],
+      "font": "README S5-2: 20261114000100 restaura membres_del_poble sense opt-in o conversa autoritzada; reaplicar el filtre de cerca."
     }
   ]
 }

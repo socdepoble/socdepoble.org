@@ -400,7 +400,11 @@ export default function OnboardingSection() {
        mode de la consulta ja és la recuperació: sense forçar-ne un altre, el
        botó es quedaria mort. Qui ve a recuperar ja té compte: «Entrar». */
     if (modeInicial === 'recuperar') setModeForcat('entrar');
-    setTimeout(() => { document.getElementById('reg-email')?.focus(); }, 0);
+    setTimeout(() => {
+      const el = document.getElementById('reg-email');
+      el?.scrollIntoView?.({ block: 'center' });
+      el?.focus();
+    }, 0);
   };
   const copiaAdrecaWebview = async () => {
     if (!adrecaWebview) return;
@@ -782,6 +786,8 @@ export default function OnboardingSection() {
                   error={errorNatiu}
                   onEntra={entraNatiu}
                   onCancela={cancelaNatiu}
+                  onObreCorreu={obriCorreuDesDeWebview}
+                  etiquetaCorreu={txWebview.botoCorreu}
                   refBoto={desaBotoNatiu}
                 />
                 <Divisor text={tr('section.login.nativa.divisor')} />
@@ -906,9 +912,23 @@ export default function OnboardingSection() {
                   </>
                 )}
                 {googleError && (
-                  <div className="sdp-alerta sdp-alerta--error" role="alert">
-                    {googleError}
-                  </div>
+                  <>
+                    <div className="sdp-alerta sdp-alerta--error" role="alert">
+                      {googleError}
+                    </div>
+                    {!webviewSocial.esWebViewSocial ? (
+                      <div className="onboarding-card__action--ple">
+                        <Boto
+                          varietat="secundari"
+                          ple
+                          disabled={(canviDeModePendent && !simulaLocal) || busyStep !== null}
+                          onClick={obriCorreuDesDeWebview}
+                        >
+                          {txWebview.botoCorreu}
+                        </Boto>
+                      </div>
+                    ) : null}
+                  </>
                 )}
               </div>
             </section>

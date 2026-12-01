@@ -11,6 +11,7 @@ import { muntaPlataforma, preparaNavegador } from './__fixtures__/munta.jsx';
 import { manifestDeProva, manifestExternDeProva } from './__fixtures__/manifests.js';
 import { BarraLateral, TITOL_MENU_SDP, useTitolBarraLateral } from './BarraLateral.jsx';
 import { creaRegistre } from './registreApps.js';
+import { gestionaTeclaMenuLateral } from '../../components/universal/workspace/navegacioMenuLateral.js';
 
 afterEach(() => {
   cleanup();
@@ -68,6 +69,21 @@ function muntaBarra(url, { toggleSidebar = vi.fn(), isCompact = false, isDesktop
 
 /* Què diu «estic ací» dins de la barra. */
 const actius = (nav) => [...nav.querySelectorAll('[aria-current]')].map((el) => el.getAttribute('href') ?? el.getAttribute('aria-label'));
+
+test('S5 B7 D23 · barra de microapp recorre entrades amb fletxes sense tancar el calaix; clic normal sí', () => {
+  const { nav, toggleSidebar } = muntaBarra('/app/prova/inici', { isCompact: true });
+  nav.addEventListener('keydown', gestionaTeclaMenuLateral);
+  const inici = within(nav).getByRole('link', { name: 'Inici' });
+  const caixa = within(nav).getByRole('link', { name: 'Caixa' });
+  inici.focus(); fireEvent.keyDown(inici, { key: 'ArrowDown' });
+  expect(window.location.pathname).toBe('/app/prova/caixa');
+  expect(document.activeElement).toBe(caixa); expect(toggleSidebar).not.toHaveBeenCalled();
+  fireEvent.keyDown(caixa, { key: 'End' });
+  expect(window.location.pathname).toBe('/app/prova/caixa-b');
+  fireEvent.keyDown(document.activeElement, { key: 'Home' });
+  expect(window.location.pathname).toBe('/app/prova/inici');
+  fireEvent.click(caixa); expect(toggleSidebar).toHaveBeenCalledTimes(1);
+});
 
 describe('Llei del Píxel: fora d’una app, la barra de Sóc de Poble no canvia', () => {
   /* Els nodes que pinten els fills sols, sense BarraLateral: la referència. */

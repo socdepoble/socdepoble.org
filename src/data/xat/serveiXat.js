@@ -295,10 +295,11 @@ export function normalitzaMissatgeSortida(entrada, { generaUuid = generaUuidPerD
   return Object.freeze(base);
 }
 
-function empremtaPayloadCanonic(filId, payload) {
+function empremtaPayloadCanonic(filId, payload, actorOrgId) {
   return serialitzaDeterminista({
     filId: String(filId || '').trim().toLowerCase(),
     id: payload.id,
+    actorOrgId: actorOrgId ?? null,
     text: payload.text,
     tipus: payload.tipus,
     respostaA: payload.respostaA,
@@ -520,6 +521,7 @@ export function creaServeiXat({
   const empremtesEnviades = Object.create(null);
   const ordreEmpremtes = [];
   const operacionsEnVol = new Set();
+  const enviamentsEnVol = new Map();
   const entregues = new Map();
   let motiuTancament = null;
   let desubscriu = null;
@@ -983,13 +985,16 @@ export function creaServeiXat({
     const payloadCongelat = normalitzaMissatgeSortida(entrada, { generaUuid });
     // p_id és global al servidor: la mateixa persona i backend no poden reutilitzar un UUID amb un altre fil o contingut.
     const clauIdempotencia = `${contextOrigen.backend}::${contextOrigen.usuariId}::${payloadCongelat.client_msg_id}`;
-    registraOVerificaEmpremta(clauIdempotencia, empremtaPayloadCanonic(filNet, payloadCongelat));
+    const empremta = empremtaPayloadCanonic(filNet, payloadCongelat, contextOrigen.actorOrgId);
+    registraOVerificaEmpremta(clauIdempotencia, empremta);
 
     op.contextOrigen = contextOrigen;
     op.clauAmbit = clauLlinatge(contextOrigen);
     op.payload = payloadCongelat;
     purgaEntregues(contextOrigen);
     const keyEntrega = clauEntrega(contextOrigen, filNet, payloadCongelat.id, config);
+    op.clauDeduplicacio = keyEntrega;
+    op.empremta = empremta;
     let entrega = entregues.get(keyEntrega);
     if (!entrega) {
       entrega = { context: contextOrigen, registre: iniciaEntregaHonesta(op.clauAmbit, filNet, payloadCongelat.id) };
@@ -1000,6 +1005,12 @@ export function creaServeiXat({
     op.normalitzaResposta = (resposta) => {
       if (!resposta || typeof resposta !== 'object' || Array.isArray(resposta)) {
         return resposta;
+      }
+      if (remot && ((Object.hasOwn(resposta, 'comOrgId') && (resposta.comOrgId ?? null) !== contextOrigen.actorOrgId)
+        || (Object.hasOwn(resposta, 'usuariId') && resposta.usuariId !== contextOrigen.usuariId))) {
+        throw creaErrorXat('La confirmació no correspon a este enviament.', {
+          codi: 'ACK_SERVIDOR_INVALID', retriable: false,
+        });
       }
       entrega.registre = confirmaAckEntrega(entrega.registre, resposta, remot);
       return {
@@ -1076,27 +1087,47 @@ export function creaServeiXat({
     } catch (err) {
       return Promise.reject(err);
     }
-    const flux = executaFlux(op);
-    /* La promesa de qui crida es liquida en avortar-se l'operació encara que el
-       transport no respecte el senyal: cap resposta tardana no hi arriba després. */
-    return new Promise((resol, rebutja) => {
-      const senyal = op.control.signal;
-      let acabat = false;
-      const acaba = () => {
-        if (acabat) return false;
-        acabat = true;
-        senyal.removeEventListener('abort', enAvortar);
+    // Els callbacks particulars pertanyen a cada operació. El servidor
+    // deduplica el mateix UUID; no compartim ni relleu ni font d'actor.
+    if (op.obteSenyalIntent || op.obteActorOrgId) return enviaOperacioIndependent(op);
+    const existent = enviamentsEnVol.get(op.clauDeduplicacio);
+    if (existent) {
+      if (existent.empremta !== op.empremta) {
         retiraOperacio(op);
-        return true;
-      };
-      function enAvortar() {
-        if (acaba()) rebutja(senyal.reason ?? new DOMException('Operació cancel·lada.', 'AbortError'));
+        return Promise.reject(creaErrorXat('No es pot reutilitzar un enviament en vol amb un altre contingut.', {
+          codi: 'COLISIO_PAYLOAD_IDEMPOTENT', retriable: false,
+        }));
       }
-      senyal.addEventListener('abort', enAvortar, { once: true });
-      flux.then(
-        (valor) => { if (acaba()) resol(valor); },
-        (err) => { if (acaba()) rebutja(err); },
-      );
+      return observaEnviament(existent, op);
+    }
+    // El transport compartit té controlador propi: el primer observador no
+    // és l'amo de les cancel·lacions dels altres. El llinatge i cancelaTot
+    // continuen tallant també esta operació interna.
+    const transport = { ...op, control: new AbortController(), desenganxaSenyal: null, internaCompartida: true };
+    const compartit = { empremta: op.empremta, transport, observadors: new Set(), acabat: false, promesa: null };
+    registraOperacio(transport);
+    compartit.promesa = tallaAmbSenyal(executaFlux(transport), transport.control.signal).finally(() => {
+      compartit.acabat = true;
+      retiraOperacio(transport);
+      if (enviamentsEnVol.get(op.clauDeduplicacio) === compartit) enviamentsEnVol.delete(op.clauDeduplicacio);
+    });
+    enviamentsEnVol.set(op.clauDeduplicacio, compartit);
+    return observaEnviament(compartit, op);
+  }
+
+  function enviaOperacioIndependent(op) {
+    const flux = executaFlux(op);
+    return tallaAmbSenyal(flux, op.control.signal).finally(() => retiraOperacio(op));
+  }
+
+  function observaEnviament(compartit, op) {
+    compartit.observadors.add(op);
+    return tallaAmbSenyal(compartit.promesa, op.control.signal).finally(() => {
+      compartit.observadors.delete(op);
+      retiraOperacio(op);
+      if (!compartit.acabat && compartit.observadors.size === 0 && !compartit.transport.control.signal.aborted) {
+        compartit.transport.control.abort(op.control.signal.reason ?? new DOMException('Operació cancel·lada.', 'AbortError'));
+      }
     });
   }
 
@@ -1130,7 +1161,9 @@ export function creaServeiXat({
     revalidaEnVol,
     cancelaTot,
     tanca,
-    comptaEnVol: () => operacionsEnVol.size,
+    // Contracte públic: crides observadores, sense comptar dos vegades el
+    // controlador intern del transport compartit.
+    comptaEnVol: () => [...operacionsEnVol].filter((op) => !op.internaCompartida).length,
     teRefrescEnVol: (clau) => (clau
       ? Object.hasOwn(refrescosEnVol, clau)
       : Object.keys(refrescosEnVol).length > 0),

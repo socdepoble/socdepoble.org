@@ -56,6 +56,7 @@ import { useCallback, useId } from 'react';
 import { usePulsacioLlarga } from '../../../components/PedraSeca/organismes/pulsacioLlarga.js';
 import FilaConversa, { FilaComunitat } from './FilaConversa.jsx';
 import FilaPoble from './FilaPoble.jsx';
+import { gestionaTeclaLlista } from '../../../components/universal/workspace/navegacioTeclat.js';
 
 const sensePortar = () => {};
 
@@ -68,7 +69,7 @@ export function esFilaTriable(fila) {
 
 export default function LlistaConverses({
   files = null, fils = [], filActiuId = null, onSelect, onObriComunitat, onObriPoble = null, onObriEntitat = null, locale, t,
-  estatBuit = null, avis = null, carregant = false, seleccio = null, joId = null, peu = null, onSelecciona = null
+  estatBuit = null, avis = null, carregant = false, seleccio = null, joId = null, peu = null, onSelecciona = null, onSelectTeclat = null
 }) {
   const idPista = useId();
   const ambPulsacio = typeof onSelecciona === 'function';
@@ -110,6 +111,15 @@ export default function LlistaConverses({
   const premudaDe = (fila) => (ambPulsacio && esFilaTriable(fila)
     ? { ...premuda(fila.clau), pista: ambPista ? idPista : null }
     : null);
+  const alTeclat = (event) => {
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    gestionaTeclaLlista(event, { onTria: (index) => {
+      if (seleccio) return; // recórrer caselles no les marca ni obri converses
+      const fila = llista[index];
+      if (fila?.tipus === 'fil') (onSelectTeclat || onSelect)?.(fila.fil.id);
+      else event.currentTarget.children[index]?.querySelector('button')?.click();
+    } });
+  };
   return (
     <>
       {ambPista ? (
@@ -117,7 +127,7 @@ export default function LlistaConverses({
           {t('section.xat.seleccio.pista', 'Mantín premuda una conversa, fes clic amb el botó dret o prem Maj+F10 per a seleccionar xats.')}
         </p>
       ) : null}
-      <ul className={peu ? 'sdp-xat-llista sdp-xat-llista--amb-peu' : 'sdp-xat-llista'} aria-label={t('section.xat.rail.converses', 'Converses')}>
+      <ul className={peu ? 'sdp-xat-llista sdp-xat-llista--amb-peu' : 'sdp-xat-llista'} aria-label={t('section.xat.rail.converses', 'Converses')} onKeyDown={alTeclat}>
         {llista.map((fila) => (
           <li key={fila.clau} data-clau={fila.clau} data-canals={fila.canals ? fila.canals.map((c) => c.id).join(' ') : undefined}>
             {fila.tipus === 'poble' ? (

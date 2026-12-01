@@ -33,7 +33,7 @@
     line-height: 1.2;
     text-align: start;
     overflow-wrap: break-word;
-    hyphens: auto;
+    hyphens: manual;
   }
 
   .sdp-foraster-xat__tanca {
@@ -57,11 +57,13 @@
     font-size: var(--sdp-text-small);
     line-height: 1.6;
     text-align: start;
+    overflow-wrap: anywhere;
   }
 
   .sdp-foraster-xat__emfasi {
     color: var(--sdp-text-titol);
     font-weight: 800;
+    overflow-wrap: anywhere;
   }
 
   /* v1.2.28 · C8-b (IDEA-420, ordre del Mestre 261128_0238) · «🌐 Idioma» (el Boto secundari) just damunt
@@ -122,17 +124,17 @@
     line-height: 1.65;
   }
 
-  /* v1.2.17 · Gauntlet R2 (L1R2-02) · Un mòbil apaïsat (500 px d'alt o menys): la targeta es compacta, com el peu
-     d'accés (modules.css), sense tocar el literal, perquè la primera conversa no quede davall del plec. */
-  @media (max-height: 500px) {
+  /* v1.2.17 · Gauntlet R2 (L1R2-02) · Un mòbil apaïsat (500 px d'alt o menys) o estret (320×568): la targeta es compacta
+     sense alterar line-height ni font-size base/entrar perquè el botó «Entrar» quede sencer damunt nav.mobile-nav. */
+  @media (max-height: 500px), (max-width: 360px) and (max-height: 600px) {
     .sdp-foraster-xat {
-      margin: var(--sdp-space-2);
+      margin: var(--sdp-space-1) var(--sdp-space-3);
       padding: var(--sdp-space-2) var(--sdp-space-3);
     }
 
     .sdp-foraster-xat__titol {
       margin-block-start: var(--sdp-space-1);
-      font-size: 1.25rem;
+      font-size: 1.125rem;
     }
 
     .sdp-foraster-xat__text {

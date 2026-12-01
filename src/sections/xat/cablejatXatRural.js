@@ -57,7 +57,7 @@ export function creaCablejatXatRural({ obteToken, obteOperacio, enviaMissatge, r
   let ambit = null;
   let tancat = false;
   const registres = new Map();
-  const enVol = new Set();
+  const enVol = new Map();
   /* R32 · F7 · Els que el motor E2EE ha desat a la safata del dispositiu. */
   const encuats = new Set();
   const contextViu = () => {
@@ -108,7 +108,7 @@ export function creaCablejatXatRural({ obteToken, obteOperacio, enviaMissatge, r
     });
     registre = preparaReintentMissatge(registre);
     registres.set(entrada.id, registre);
-    enVol.add(entrada.id);
+    enVol.set(entrada.id, (enVol.get(entrada.id) || 0) + 1);
     try {
       const desat = await servei.enviaMissatge(filId, entrada, {
         ...opcions,
@@ -125,9 +125,15 @@ export function creaCablejatXatRural({ obteToken, obteOperacio, enviaMissatge, r
          cua_local i la bombolla, 'pendent'. Una renovació no la passa a error
          (interromp), perquè «Descarta» no pot traure-la de la safata. Només
          amb el mateix id i fil; qualsevol altra forma passa per l'ACK estricte. */
-      if (desat?.encuat === true && String(desat.id).toLowerCase() === registre.client_msg_id && desat.filId === filId) {
+      if (desat?.encuat === true && desat.seq == null && String(desat.id).toLowerCase() === registre.client_msg_id && desat.filId === filId) {
         encuats.add(entrada.id);
         return { desat, op, encuat: true };
+      }
+      if ((desat?.encuat === true && desat.seq != null)
+        || (desat?.encuat !== true && desat && Object.hasOwn(desat, 'filId') && desat.filId !== filId)) {
+        throw Object.assign(new Error('La confirmació no correspon a esta conversa.'), {
+          codi: 'ACK_SERVIDOR_INVALID', retriable: false,
+        });
       }
       registre = confirmaEnviamentServidor(registre, desat);
       registres.set(entrada.id, registre);
@@ -138,7 +144,11 @@ export function creaCablejatXatRural({ obteToken, obteOperacio, enviaMissatge, r
       }
       throw error;
     } finally {
-      if (ambit === generacioOrigen) enVol.delete(entrada.id);
+      if (ambit === generacioOrigen) {
+        const restants = (enVol.get(entrada.id) || 1) - 1;
+        if (restants > 0) enVol.set(entrada.id, restants);
+        else enVol.delete(entrada.id);
+      }
     }
   }
 

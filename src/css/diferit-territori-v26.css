@@ -16,7 +16,7 @@
     position: relative;
     z-index: 2;
     margin: var(--sdp-space-3) 0 0;
-    padding: var(--sdp-space-2) 0;
+    padding: 0;
     border-top: 1px solid var(--sdp-vora);
     border-bottom: 1px solid var(--sdp-vora);
     text-align: center;
@@ -27,6 +27,12 @@
   }
 
   .sp-card-territori__enllac {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    padding-inline: var(--sdp-space-1);
     color: var(--sdp-text-titol);
     text-decoration: none;
     font-weight: 500;

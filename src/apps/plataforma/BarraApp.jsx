@@ -19,6 +19,7 @@ import { NavLink } from '../../app/contexts/RouterContext';
 import { useUIState } from '../../app/contexts/UIContext';
 import { iconaDe } from './iconesApp.js';
 import { rutaDeApp, titolDe } from './manifestApp.js';
+import { esActivacioTeclatMenu } from '../../components/universal/workspace/navegacioMenuLateral.js';
 
 export function BarraApp({ app, isCompact = false, isDesktopSidebarClosed = false, toggleSidebar, onTorna }) {
   const titolAppsRef = useRef(null);
@@ -27,7 +28,7 @@ export function BarraApp({ app, isCompact = false, isDesktopSidebarClosed = fals
   const { language, llenguaDelText = language } = useUIState();
   const titol = titolDe(app.titol, llenguaDelText);
   const IconaApp = iconaDe(app.icona);
-  const tancaSiCompacte = () => { if (isCompact) toggleSidebar?.(); };
+  const tancaSiCompacte = (event) => { if (isCompact && !esActivacioTeclatMenu(event?.currentTarget)) toggleSidebar?.(); };
 
   const enllac = (entrada) => {
     const Icona = iconaDe(entrada.icona);

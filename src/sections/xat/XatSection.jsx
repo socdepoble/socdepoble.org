@@ -585,6 +585,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
      `filaDeLaSeleccio` guarda la clau de la fila que ha obert la selecció
      amb la pulsació llarga (el focus hi torna en eixir-ne). */
   const columnaRef = useRef(null);
+  const filaTeclatRef = useRef(null);
   const botoNovaRef = useRef(null);
   const botoArxivatsRef = useRef(null);
   const tornaArxivatsRef = useRef(null);
@@ -1618,7 +1619,8 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
 
   /* Una conversa oberta des de la fitxa conserva la fitxa i, si n'hi havia,
      la vista d'on venia la fitxa. */
-  const handleSelectThread = (id) => {
+  const handleSelectThread = (id, { teclat = false } = {}) => {
+    filaTeclatRef.current = teclat ? String(id) : null;
     navigate(`/xat/${enc(id)}${consulta(comunitatOberta ? comunitatOberta.fil.id : '', comunitatOberta ? vista : '')}`);
   };
 
@@ -1917,6 +1919,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
         files={filesArxivadesVisibles}
         filActiuId={filActiuId}
         onSelect={handleSelectThread}
+        onSelectTeclat={(id) => handleSelectThread(id, { teclat: true })}
         onObriComunitat={obriComunitat}
         onObriPoble={obriPoble}
         onObriEntitat={obriEntitat}
@@ -1956,6 +1959,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
         files={filesVisibles}
         filActiuId={filActiuId}
         onSelect={handleSelectThread}
+        onSelectTeclat={(id) => handleSelectThread(id, { teclat: true })}
         onObriComunitat={obriComunitat}
         onObriPoble={obriPoble}
         onObriEntitat={obriEntitat}
@@ -2251,7 +2255,7 @@ function XatWorkspace({ origen = null, referenciaEntrada = null }) {
           encara s'ha de resoldre) fins que arriba el xat real. */}
       <PanellInicialMobil llistaPrimer={!threadId || trobatEsComunitat || idPerDefecte} />
       {/* xat-ux-a11y-03 (T7a, 261104) · El focus en obrir i tancar una conversa. */}
-      <FocusDeLaConversa threadId={threadId} conversaId={filActiuId} columnaRef={columnaRef} botoNovaRef={botoNovaRef} tornaFitxaRef={tornaFitxaRef} ambComunitat={Boolean(comunitatId)} />
+      <FocusDeLaConversa threadId={threadId} conversaId={filActiuId} columnaRef={columnaRef} botoNovaRef={botoNovaRef} tornaFitxaRef={tornaFitxaRef} ambComunitat={Boolean(comunitatId)} filaTeclatRef={filaTeclatRef} />
       <EntradaDelPoble poble={poble} comunitat={comunitatDelPoble} aLaLlista={!threadId && pathname === '/xat' && !params.toString()} onEntra={entraALaComunitat} />
       {activeThread ? <ConversaAPantallaCompleta /> : null}
       <CapaDeLaSafataArxivats oberta={capaSafataArxivats} ambConversa={Boolean(activeThread)} onTanca={() => setSafataArxivatsOberta(false)} />
@@ -2637,7 +2641,7 @@ function ConversaAPantallaCompleta() {
      · Mai al muntatge (un enllaç directe: el focus d'App es queda) ni si la
        persona ja és en un altre control quan arriba el fotograma. Viu dins
        de la closca per a llegir-ne la mida i el panell (useAppGrid). */
-function FocusDeLaConversa({ threadId, conversaId, columnaRef, botoNovaRef, tornaFitxaRef, ambComunitat }) {
+function FocusDeLaConversa({ threadId, conversaId, columnaRef, botoNovaRef, tornaFitxaRef, ambComunitat, filaTeclatRef }) {
   const { mida, panellObert } = useAppGrid();
   const filPrevi = useRef(threadId || null);
   const pendent = useRef(null);
@@ -2646,7 +2650,7 @@ function FocusDeLaConversa({ threadId, conversaId, columnaRef, botoNovaRef, torn
     if (filPrevi.current !== actual) {
       const previ = filPrevi.current;
       filPrevi.current = actual;
-      if (actual) pendent.current = { obri: String(actual) };
+      if (actual) pendent.current = { obri: String(actual), teclat: filaTeclatRef?.current === String(actual) };
       else pendent.current = previ ? { torna: String(previ) } : null;
     }
     const tasca = pendent.current;
@@ -2660,13 +2664,18 @@ function FocusDeLaConversa({ threadId, conversaId, columnaRef, botoNovaRef, torn
       const columna = columnaRef.current;
       if (!columna || !focusLliureDelXat(columna)) return;
       if (tasca.obri) {
+        // El focus de ruta d'App no ha de trencar un recorregut viu de fletxes.
+        if (tasca.teclat) {
+          botoDeLaFila(columna, tasca.obri)?.focus({ preventScroll: true });
+          return;
+        }
         columna.closest('.app-grid-shell')?.querySelector('.app-grid-column--right .sdp-xat-missatges')?.focus({ preventScroll: true });
         return;
       }
       (botoDeLaFila(columna, tasca.torna) || (ambComunitat ? tornaFitxaRef : botoNovaRef).current)?.focus();
     });
     return () => cancelAnimationFrame(fotograma);
-  }, [threadId, conversaId, mida, panellObert, columnaRef, botoNovaRef, tornaFitxaRef, ambComunitat]);
+  }, [threadId, conversaId, mida, panellObert, columnaRef, botoNovaRef, tornaFitxaRef, ambComunitat, filaTeclatRef]);
   return null;
 }
 

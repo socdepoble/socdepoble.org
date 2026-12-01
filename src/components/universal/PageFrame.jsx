@@ -765,7 +765,7 @@ export function PageFrame({
   /* v1.2.17 · Gauntlet R1 (L3-01) · El mode de taulell (chrome 'feed') conserva el botó d'escoltar la pàgina: IDEA-305
      només hi lleva el tercer logotip i l'entradeta, i retirar la veu dels taulells és una decisió del Mestre.
      v1.2.23 · IDEA-334 · En Experiència 100 % humana (nivell d'IA 0) s'oculta el botó «Escolta la IAIA» i es tanca el reproductor. */
-  const enEdicioVeu = Boolean(onCanviaCopyright) || Boolean(accionsInoperatives) || chrome === 'none' || veuLectura === false || modeHumaPur;
+  const enEdicioVeu = Boolean(onCanviaCopyright) || Boolean(accionsInoperatives) || typeof topBarData?.onObriEmoticona === 'function' || chrome === 'none' || veuLectura === false || modeHumaPur;
   const [teLecturaVeu, setTeLecturaVeu] = useState(false);
   const [reproductorVeuObert, setReproductorVeuObert] = useState(false);
   const [estatVeu, setEstatVeu] = useState({ oberta: false, parlant: false });
@@ -913,10 +913,9 @@ export function PageFrame({
   /* Onada R28 · veu-editorial-05 · «Parlant» només mentre la barra és oberta i pintada: cap
      estat caducat d'una barra ja desmuntada arriba al botó ni als fills. */
   const veuParlant = reproductorVeuObert && teLecturaVeu && Boolean(estatVeu.parlant);
-  const classeBotoVeu = veuParlant ? 'sdp-boto sdp-boto--primari sdp-boto-veu-iaia' : 'sdp-boto sdp-boto--secundari sdp-boto-veu-iaia';
 
   const valorContextVeu = useMemo(() => {
-    if (enEdicioVeu) return false;
+    if (enEdicioVeu || senseBarraTaronja === true) return false;
     return {
       activa: true,
       reproductorObert: reproductorVeuObert,
@@ -925,7 +924,7 @@ export function PageFrame({
       tancaReproductor: tancaReproductorVeu,
       alternaReproductor: premBotoVeuLectura,
     };
-  }, [enEdicioVeu, reproductorVeuObert, veuParlant, obriReproductorVeu, tancaReproductorVeu, premBotoVeuLectura]);
+  }, [enEdicioVeu, senseBarraTaronja, reproductorVeuObert, veuParlant, obriReproductorVeu, tancaReproductorVeu, premBotoVeuLectura]);
 
   const etiquetaVeuTraduida = String(tradueix(tAvis, PARELL_ESCOLTA_VEU));
   const etiquetaEscoltaVeu = etiquetaVeuTraduida.replace(RE_EMOJI_INICIAL_VEU, '') || etiquetaVeuTraduida;
@@ -1240,6 +1239,13 @@ export function PageFrame({
             <BotoModeracio titol={typeof title === 'string' ? title : ''} nomAutor={moderacio.objectiu.autor?.nom}
               tipusObjectiu={moderacio.objectiu.tipus} potBloquejar={moderacio.potBloquejar} onTria={moderacio.onTria} />
           ) : null}
+          accioVeu={teLecturaVeu ? {
+            ref: botoVeuLecturaRef,
+            etiqueta: etiquetaEscoltaVeu,
+            oberta: reproductorVeuObert,
+            parlant: veuParlant,
+            onPrem: premBotoVeuLectura,
+          } : null}
         />
       )}
 
@@ -1363,40 +1369,12 @@ export function PageFrame({
           </div>
         )}
         {filaInsignia}
-        {teLecturaVeu && !traduida ? (
-          <div className="sdp-veu-lectura-marc" translate="no" data-sdp-no-locutar="">
-            <button
-              ref={botoVeuLecturaRef}
-              type="button"
-              className={classeBotoVeu}
-              aria-pressed={reproductorVeuObert}
-              onClick={premBotoVeuLectura}
-            >
-              <span aria-hidden="true">🔊</span>
-              <span>{etiquetaEscoltaVeu}</span>
-            </button>
-          </div>
-        ) : null}
         <VeuLecturaPaginaContext.Provider value={valorContextVeu}>
           <LlenguaDelContingut.Provider value={langDelContingut}>
             {children}
           </LlenguaDelContingut.Provider>
         </VeuLecturaPaginaContext.Provider>
       </article>
-      {traduida && teLecturaVeu ? (
-        <div className="sdp-veu-lectura-marc sdp-veu-lectura-marc--traduit" translate="no" data-sdp-no-locutar="">
-          <button
-            ref={botoVeuLecturaRef}
-            type="button"
-            className={classeBotoVeu}
-            aria-pressed={reproductorVeuObert}
-            onClick={premBotoVeuLectura}
-          >
-            <span aria-hidden="true">🔊</span>
-            <span>{etiquetaEscoltaVeu}</span>
-          </button>
-        </div>
-      ) : null}
       {traduida ? (
         <article className="content-wrapper sdp-traduccio-cos" ref={traduccioRef} lang={traduida.lang}>
           {/* Cicle 4 (traduccio-llista-niuada-hereta-lang-ca) · La llengua de

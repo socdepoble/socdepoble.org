@@ -96,7 +96,19 @@ const noLlegitsDe = (fil) => Math.max(0, Number(fil?.noLlegits) || 0);
 
 /* La identitat amb què qui mira és en un canal: la personal o la d'una entitat. */
 function clauDIdentitat(fil) {
-  return fil?.comEntitat && fil?.entitatNom ? `entitat:${fil.entitatId ?? fil.entitatNom}` : PERSONAL;
+  if (!fil?.comEntitat) return PERSONAL;
+  // El nom pot faltar o canviar: mai convertix un canal corporatiu en personal.
+  // Sense ID d'entitat, conserva cada fil separat; un nom no identifica ningú.
+  return fil.entitatId != null && String(fil.entitatId) !== ''
+    ? `entitat:${fil.entitatId}` : `entitat:fil:${idDe(fil)}`;
+}
+
+/** Nom de presentació: la identitat d'entitat no es fa passar per «Personal» si falta el nom. */
+export function nomDIdentitat({ nom, tipus }, t) {
+  if (typeof nom === 'string' && nom.trim()) return nom;
+  return tipus === 'entitat'
+    ? t('section.connectar.objecte.entitat', 'Entitat')
+    : t('section.xat.canals.personal', 'Personal');
 }
 
 /* «dd/mm» de l'última activitat d'un fil, per a distingir dos fils de la mateixa

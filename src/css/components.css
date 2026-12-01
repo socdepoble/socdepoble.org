@@ -2313,7 +2313,71 @@ section.bar-orange {
 }
 .bar-orange > .sp-card-author { grid-column: 1; min-width: 0; }
 .bar-orange > .sdp-emoticona-barra { grid-column: 2; justify-self: center; }
+.bar-orange > .sdp-barra-taronja__centre {
+  grid-column: 2;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sdp-space-2);
+  min-width: 0;
+}
 .bar-orange > .bar-actions { grid-column: 3; justify-self: end; }
+.sdp-boto-veu-barra {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sdp-space-2);
+  flex: none;
+  min-width: var(--sdp-touch-comode);
+  height: var(--sdp-touch-comode);
+  min-height: var(--sdp-touch-comode);
+  padding: 0 var(--sdp-space-4);
+  border: none;
+  border-radius: var(--sdp-radi-boto);
+  background: var(--sdp-crom-pastilla-data);
+  color: var(--sdp-sobre-color);
+  font: inherit;
+  font-size: var(--sdp-text-meta);
+  font-weight: 700;
+  line-height: var(--sdp-leading-snug);
+  white-space: nowrap;
+  cursor: pointer;
+  transform: none;
+  transition: background-color var(--sdp-t), color var(--sdp-t);
+}
+.sdp-boto-veu-barra .icon {
+  width: var(--sdp-space-5);
+  height: var(--sdp-space-5);
+  flex-shrink: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sdp-boto-veu-barra:hover:not(:disabled) {
+    background: var(--sdp-crom-pastilla-data-hover);
+  }
+}
+.sdp-boto-veu-barra:active:not(:disabled),
+.sdp-boto-veu-barra[aria-pressed="true"] {
+  background: var(--sdp-crom-pastilla-data-viu);
+}
+section.bar-orange .sdp-boto-veu-barra:focus-visible {
+  outline: var(--sdp-focus-gruix) solid var(--sdp-sobre-accent);
+  outline-offset: var(--sdp-focus-separacio);
+}
+.sdp-boto-veu-barra--compacta {
+  width: var(--sdp-touch);
+  min-width: var(--sdp-touch);
+  height: var(--sdp-touch);
+  min-height: var(--sdp-touch);
+  padding: 0;
+  gap: 0;
+}
+.sdp-boto-veu-barra--compacta .sdp-boto-veu-barra__text {
+  display: none;
+}
 /* Correcció de l'Onada 6 (QA visual, 375×812: l'autoria es tallava a 100px
    amb uns 100px lliures fins a la data; «Gent de la Torre» 127/100, «La
    Torre de les Maçanes» 157/100) · Sense emoticona (BarraTaronja:
@@ -2348,6 +2412,17 @@ section.bar-orange[data-centre="buit"] > .sp-card-author { justify-self: start; 
   }
   section.bar-orange .btn-date-time {
     padding-inline: var(--sdp-space-2);
+  }
+  section.bar-orange .sdp-boto-veu-barra {
+    width: var(--sdp-touch);
+    min-width: var(--sdp-touch);
+    height: var(--sdp-touch);
+    min-height: var(--sdp-touch);
+    padding: 0;
+    gap: 0;
+  }
+  section.bar-orange .sdp-boto-veu-barra__text {
+    display: none;
   }
 }
 @container (max-width: 280px) {
@@ -4167,6 +4242,7 @@ section.bar-orange[data-copublicacio="composta"] {
   }
   @media print {
     .sdp-veu-lectura-marc,
+    .sdp-boto-veu-barra,
     .sdp-barra-veu {
       display: none;
     }

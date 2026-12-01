@@ -4842,7 +4842,13 @@ details[open] summary.accordion-header svg:last-child {
     color: var(--sdp-text-suau);
   }
   .sdp-xat-marques { display: inline-flex; align-items: center; color: var(--sdp-text-suau); }
-  .sdp-xat-marques--pendent,
+  .sdp-xat-marques--pendent {
+    padding: 0 var(--sdp-space-1);
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-avis-fons);
+    color: var(--sdp-avis-text);
+    font-weight: 700;
+  }
   .sdp-xat-marques--enviat,
   .sdp-xat-marques--lliurat { color: var(--sdp-text-suau); }
   .sdp-xat-escrivint {
@@ -4863,12 +4869,24 @@ details[open] summary.accordion-header svg:last-child {
     align-items: center;
     gap: var(--sdp-space-2);
     margin-top: var(--sdp-space-2);
-    padding-top: var(--sdp-space-2);
-    border-top: 1px solid var(--sdp-vora);
+    padding: var(--sdp-space-2) var(--sdp-space-3);
+    border: 1px solid var(--sdp-error);
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-error-fons);
     color: var(--sdp-error-text);
     font-size: var(--sdp-text-meta);
+    font-weight: 600;
   }
   .sdp-xat-bombolla__error > svg { flex: none; }
+  .sdp-xat-bombolla__error .sdp-xat-bombolla__accio {
+    min-block-size: var(--sdp-touch);
+    padding-inline: var(--sdp-space-3);
+    border-color: var(--sdp-error);
+    background: var(--sdp-fons-elevat);
+    color: var(--sdp-error-text);
+    font-weight: 700;
+    text-decoration: underline;
+  }
   .sdp-xat-enllac { color: var(--sdp-accio-text); text-decoration: underline; }
   .sdp-xat-enllac__avis {
     display: inline-flex;
@@ -9514,13 +9532,47 @@ details[open] summary.accordion-header svg:last-child {
   .sdp-targeta-opcio__control {
     position: absolute;
     z-index: 1;
-    inset-block-start: var(--sdp-space-5);
-    inset-inline-end: var(--sdp-space-5);
-    width: var(--sdp-space-6);
-    height: var(--sdp-space-6);
+    inset-block-start: var(--sdp-space-2);
+    inset-inline-end: var(--sdp-space-2);
+    width: var(--sdp-touch);
+    height: var(--sdp-touch);
     margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: var(--sdp-radi-s);
+    background: transparent;
     accent-color: var(--sdp-accio);
     cursor: pointer;
+  }
+  .sdp-targeta-opcio__control::before {
+    content: '';
+    grid-area: 1 / 1;
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 2px solid var(--sdp-vora-control);
+    border-radius: var(--sdp-radi-pastilla);
+    background: var(--sdp-fons-targeta);
+    transition: border-color var(--sdp-t), background-color var(--sdp-t);
+  }
+  .sdp-targeta-opcio__control[type="checkbox"]::before {
+    border-radius: var(--sdp-radi-s);
+  }
+  .sdp-targeta-opcio__control:checked::before {
+    border-color: var(--sdp-accio-control);
+  }
+  .sdp-targeta-opcio__control:checked::after {
+    content: '';
+    grid-area: 1 / 1;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: var(--sdp-radi-pastilla);
+    background: var(--sdp-accio-control);
+  }
+  .sdp-targeta-opcio__control[type="checkbox"]:checked::after {
+    border-radius: var(--sdp-space-1);
   }
   /* La zona tàctil és la targeta sencera (el label), mai menys de --sdp-touch.
      En columna: la icona dalt, al costat del ràdio, i el text amb tot l'ample. */
@@ -9578,7 +9630,7 @@ details[open] summary.accordion-header svg:last-child {
   .sdp-targeta-opcio__text { display: flex; flex-direction: column; gap: var(--sdp-space-1); min-width: 0; }
   /* Sense icona, antetítol i títol queden a l'altura del ràdio: li deixen lloc. */
   .sdp-targeta-opcio__antetitol,
-  .sdp-targeta-opcio__titol { padding-inline-end: var(--sdp-space-8); }
+  .sdp-targeta-opcio__titol { padding-inline-end: var(--sdp-space-10); }
   .sdp-targeta-opcio__antetitol { font-size: var(--sdp-text-meta); font-weight: 700; color: var(--sdp-text-suau); }
   .sdp-targeta-opcio__titol { font-size: var(--sdp-text-h6); font-weight: 800; line-height: 1.2; color: var(--sdp-text-titol); }
   .sdp-targeta-opcio__ajuda { font-size: var(--sdp-text-small); line-height: 1.6; }
@@ -10124,10 +10176,30 @@ details[open] summary.accordion-header svg:last-child {
   :where(.cms-preview, .content-wrapper) :where(a, code) {
     overflow-wrap: break-word;
   }
+  /* G2-1 + G2-3 · Trencament segur de <code>/<strong> llargs en Zoom 200 % (/legal, /disseny, /versions) i dianes tàctils >= 44 px a /fediversity.
+     code inline dins prosa frena el padding/border d'sdp.css amb box-sizing: border-box + max-inline-size: 100% (fora de taules/pre). */
+  :where(.cms-preview, .content-wrapper, .sdp-prose) :where(code, strong) {
+    overflow-wrap: anywhere;
+  }
+  :where(.cms-preview, .content-wrapper, .sdp-prose) :where(p, li, dd, strong) :where(code:not([class], pre code, td *, th *)) {
+    display: inline-block;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+  }
+  :where(.cms-preview, .content-wrapper) nav > p > a[href^="/page/"] {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--sdp-touch);
+    min-inline-size: var(--sdp-touch);
+    padding-block: var(--sdp-space-1);
+  }
 
   /* v1.2.29 (WCAG 1.4.10 320px) · Trencament segur d'identificadors com acct:socdepoble@socdepoble.org a /versions. */
   [data-testid="croniques-fites-261104"] :where(a, code) {
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 
   /* v1.2.29 · IDEA-456 · Cita documental serena per a fitxes botàniques i de llavors (zero quadres d'alarma). */
@@ -11302,7 +11374,20 @@ details[open] summary.accordion-header svg:last-child {
     outline-offset: var(--sdp-focus-separacio);
   }
   .sdp-xat-adjunt__imatge, .sdp-xat-adjunt__video { display: block; width: 100%; max-height: 16rem; object-fit: contain; border-radius: var(--sdp-radi-s); }
-  .sdp-xat-adjunt__estat { margin: 0; color: var(--sdp-text-suau); font-size: var(--sdp-text-meta); }
+  .sdp-xat-adjunt__estat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sdp-space-2);
+    margin: var(--sdp-space-2) 0 0;
+    padding: var(--sdp-space-2) var(--sdp-space-3);
+    border: 1px solid var(--sdp-avis);
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-avis-fons);
+    color: var(--sdp-avis-text);
+    font-size: var(--sdp-text-meta);
+    font-weight: 600;
+  }
 
   /* R21.9 · VisorGaleriaXat (Lightbox + carrusel complet de fotos de la conversa).
      Gauntlet R22 (xat-01) · Es pinta amb un portal a la capa de dalt de l'App

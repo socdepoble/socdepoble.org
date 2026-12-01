@@ -275,12 +275,12 @@ export function entradaDelDetall(arrel) {
  *   · →: el focus va a l'entrada del detall (`detall`, l'arrel de la Columna 3).
  * Torna l'índex triat, o null si no ha triat res.
  */
-export function gestionaTeclaLlista(event, { onTria, navegacio = null, expandir = null, detall = null } = {}) {
+export function gestionaTeclaLlista(event, { onTria, navegacio = null, expandir = null, detall = null, files: filesExplicites = null, controlDeFila = fitxaPrincipal } = {}) {
   if (!TECLES_GRAELLA.has(event.key) || ignoraTecla(event)) return null;
   const llista = event.currentTarget;
-  const files = [...llista.children];
+  const files = filesExplicites ?? [...llista.children];
   const index = files.findIndex((fila) => fila.contains(event.target));
-  if (index < 0 || fitxaPrincipal(files[index]) !== event.target) return null;
+  if (index < 0 || controlDeFila(files[index]) !== event.target) return null;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     const objectiu = event.key === 'ArrowLeft' ? opcioActivaDeNavegacio(navegacio, expandir) : entradaDelDetall(detall);
     if (!objectiu) return null;
@@ -293,7 +293,7 @@ export function gestionaTeclaLlista(event, { onTria, navegacio = null, expandir 
     event.preventDefault();
     return null;
   }
-  const objectiu = fitxaPrincipal(files[desti]);
+  const objectiu = controlDeFila(files[desti]);
   if (!objectiu) return null;
   event.preventDefault();
   onTria?.(desti);
