@@ -247,13 +247,13 @@ describe('Grup E · les pàgines del sistema al Mur de l’actor', () => {
      Ordre del Mestre (30-10-2026; candidatura NLnet NGI Fediversity) ·
      Catorze: hi entra «Candidatura Europea NLnet · NGI Fediversity». Abans,
      tretze. */
-  test('amb el contingut core: les 15 pàgines i les 5 de patrimoni del Mur, memoritzades sobre pageCopy', () => {
+  test('amb el contingut core: les 16 pàgines i les 5 de patrimoni del Mur, memoritzades sobre pageCopy', () => {
     mocks.core = NUCLI;
     const { result, rerender } = renderHook(() => useTargetesDeSistema());
-    expect(SYSTEM_PAGES).toHaveLength(17); // R32.86 · + «Cada cosa al seu lloc»
-    expect(CLAUS).toHaveLength(21);
+    expect(SYSTEM_PAGES).toHaveLength(18); // R32.86 · + «Cada cosa al seu lloc»; KIT_G5 (v1.2.30) · + «L'Ànima de la IAIA»
+    expect(CLAUS).toHaveLength(22); // KIT_G5 · + mur:anima
     expect(CLAUS).not.toContain('mur:la-iaia-sabuda');
-    expect(result.current).toHaveLength(22);
+    expect(result.current).toHaveLength(23);
     expect(result.current.some((targeta) => targeta.id === 'anatomia-rural')).toBe(false);
     expect(PAGE_COPY['anatomia-rural']).toBeDefined(); // El document directe es conserva; la targeta no forma part de la projecció del Mur.
     expect(result.current.map((targeta) => targeta.id)).toEqual(TARGETES);
@@ -352,7 +352,7 @@ describe('Grup E · les pàgines del sistema al Mur de l’actor', () => {
     mocks.mur = { status: 'ready', error: null, refresh: vi.fn(), sortedFeedPosts: [], sortedMarketItems: [], sortedEvents: [] };
     const llest = renderHook(() => usePublicacionsDeLActor('mur')).result.current.elements;
     expect(ids(llest)).toEqual(expect.arrayContaining(CLAUS));
-    expect(llest).toHaveLength(22); // IDEA-398 · també el llibre que publica Sóc de Poble.
+    expect(llest).toHaveLength(23); // IDEA-398 · també el llibre que publica Sóc de Poble; KIT_G5 · i l'ànima.
     expect(ids(llest)).toContain('mur:que-dinem');
     expect(ids(llest)).not.toContain('mur:anatomia-rural');
   });

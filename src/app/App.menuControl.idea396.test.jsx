@@ -79,13 +79,13 @@ vi.mock('./menuControlActiu.js', async (importOriginal) => {
    Legal, a «Sistema»; i la barra mòbil Xat, Mur, [Panell], Mercat, Pobles. */
 const HEAD = Object.freeze({
   principals: ['/xat', '/mur', '/mercat', '/pobles'],
-  sistema: ['/notes', '/calendari', '/multimedia', '/dispositius', '/disseny', '/wikidepoble', '/projecte', '/constitucio', '/anima', '/roadmap'],
+  sistema: ['/notes', '/calendari', '/mapa', '/multimedia', '/dispositius', '/disseny', '/wikidepoble'],
   mobil: ['/xat', '/mur', 'Panell de Control', '/mercat', '/pobles']
 });
 const MODE_EMPRESA = Object.freeze({
   id: 'p-empresa', nom: 'Empresa',
   principals: ['notes', 'xat', 'mercat', 'mur'],
-  grups: [{ id: 'sistema', entrades: ['pobles', 'calendari', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'projecte', 'constitucio', 'ia', 'roadmap'] }],
+  grups: [{ id: 'sistema', entrades: ['pobles', 'calendari', 'mapa', 'multimedia', 'dispositius', 'disseny', 'wikidepoble'] }],
   ocultes: []
 });
 const dto = (actiuId) => ({
@@ -194,7 +194,7 @@ describe('IDEA-396 · frontera diferida del menú de CONTROL a la closca real', 
     await waitFor(() => expect(getSessionState().estat).toBe('dins'));
     await waitFor(() => expect(m.llegixBarres()?.principals).toEqual(['/notes', '/xat', '/mercat', '/mur']));
     const barres = m.llegixBarres();
-    expect(barres.sistema).toEqual(['/pobles', '/calendari', '/multimedia', '/dispositius', '/disseny', '/wikidepoble', '/projecte', '/constitucio', '/anima', '/roadmap']);
+    expect(barres.sistema).toEqual(['/pobles', '/calendari', '/mapa', '/multimedia', '/dispositius', '/disseny', '/wikidepoble']);
     expect(barres.mobil).toEqual(['/notes', '/xat', 'Panell de Control', '/mercat', '/mur']);
     /* Les quatre caselles de la barra mòbil són, en ordre, les quatre principals de CONTROL. */
     expect(barres.mobil.filter((casella) => casella.startsWith('/'))).toEqual(barres.principals.slice(0, 4));

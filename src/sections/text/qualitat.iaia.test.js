@@ -101,9 +101,11 @@ describe('Model B', () => {
     expect(adaptador.test("from '../../data/localXat.js'")).toBe(true);
   });
 
-  test('la taula d’accions de text no toca systemPages.js: ’anima’ no hi entra', () => {
+  /* KIT_G5 (v1.2.30, ordre del Mestre del 01-12-2026) · L'ànima torna a SYSTEM_PAGES perquè la seua targeta torne al Mur
+     com les altres pàgines del sistema; la taula d'accions de text continua sense importar res a systemPages.js. */
+  test('l’ànima és una pàgina del sistema del Mur (KIT_G5) i systemPages.js no importa res', () => {
     const sistema = llig('src/config/systemPages.js');
-    expect(sistema).not.toMatch(/key:\s*'anima'/);
+    expect(sistema).toMatch(/key:\s*'anima',\s*isAvis:\s*false,\s*href:\s*'\/anima'/);
     expect(sistema).not.toMatch(/^import\s/m);
   });
 });

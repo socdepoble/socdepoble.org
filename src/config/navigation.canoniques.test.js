@@ -135,7 +135,8 @@ describe('Bloc 3.6.3 · /iaia, la fitxa de la IAIA; /anima, el manifest', () => 
     expect(SECTIONS.find((s) => s.pageKey === 'anima')).toMatchObject({ id: 'ia', path: '/anima' });
     expect(SECTIONS.filter((s) => s.path === RUTA_FITXA_IAIA)).toEqual([]);
     expect(['iaia', 'iaia-maria', IAIA_ID].map(resolvePageSlugPath)).toEqual([null, null, null]);
-    expect(SYSTEM_PAGES.filter((p) => p.href === RUTA_FITXA_IAIA || p.href === '/anima')).toEqual([]);
+    expect(SYSTEM_PAGES.filter((p) => p.href === RUTA_FITXA_IAIA)).toEqual([]);
+    expect(SYSTEM_PAGES.find((p) => p.key === 'anima')).toMatchObject({ key: 'anima', href: '/anima' });
   });
 
   test('Pobles s’encén a /iaia, com a /perfil, i cap altra secció la declara', () => {

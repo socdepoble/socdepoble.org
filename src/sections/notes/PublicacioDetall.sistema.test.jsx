@@ -201,16 +201,17 @@ describe('PublicacioDetall · una pàgina del sistema', () => {
     /* v1.2.26 · IDEA-367 (Llibre Mestre, 23:06, punt 3) · El Mur porta també la card del llibre «Què dinem?» (22 i 23
        amb la bandera). No és cap pàgina de Sóc de Poble (P0-115: la signa l'associació, isSystem fals) i el Bloc no la
        llig com a pàgina del sistema: el recorregut és el de les pàgines de Sóc de Poble. */
-    expect(SISTEMA).toHaveLength(22);
+    // KIT_G5 (v1.2.30) · + L'Ànima de la IAIA, de nou pàgina del sistema al Mur.
+    expect(SISTEMA).toHaveLength(23);
     expect(SISTEMA.map(item => item.id)).not.toContain('la-iaia-sabuda');
     expect(SISTEMA.filter(item => !item.isSystem).map(item => item.id)).toEqual(['que-dinem']);
     vi.stubEnv('VITE_SDP_CURADORIA_CULTURAL', '1');
     let ambCuradoria;
     try { ambCuradoria = targetesDeSistema(PAGE_COPY); } finally { vi.unstubAllEnvs(); }
-    expect(ambCuradoria).toHaveLength(23);
+    expect(ambCuradoria).toHaveLength(24);
     expect(ambCuradoria.map(item => item.id)).toContain('la-iaia-sabuda');
     expect(ambCuradoria.filter(item => item.id !== 'la-iaia-sabuda')).toEqual(SISTEMA);
-    expect(new Set(ambCuradoria.map(item => item.id)).size).toBe(23);
+    expect(new Set(ambCuradoria.map(item => item.id)).size).toBe(24);
     expect(ambCuradoria.map(item => item.id)).not.toContain('anatomia-rural');
     for (const targeta of ambCuradoria.filter(item => item.isSystem)) {
       const { container, unmount } = render(<PublicacioDetall item={publicacioComANota(targeta, 'mur')} />);

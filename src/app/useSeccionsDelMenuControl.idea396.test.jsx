@@ -75,7 +75,7 @@ function munta(usuariId = 'U', externalConfig = undefined) {
 const modePersonal = Object.freeze({
   id: 'p-empresa', nom: 'Empresa',
   principals: ['notes', 'xat', 'mercat', 'mur'],
-  grups: [{ id: 'sistema', entrades: ['pobles', 'calendari', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'projecte', 'constitucio', 'ia', 'roadmap'] }],
+  grups: [{ id: 'sistema', entrades: ['pobles', 'calendari', 'mapa', 'multimedia', 'dispositius', 'disseny', 'wikidepoble'] }],
   ocultes: []
 });
 const dto = (actiuId) => ({
@@ -156,13 +156,13 @@ describe('IDEA-396 · seccions de CONTROL des del mode actiu', () => {
       grups: [
         { id: 'personal', entrades: ['calendari', 'notes'] },
         { id: 'sistema', entrades: ['notes', 'versions', 'mur', 'pobles'] },
-        { id: 'eines', entrades: ['disseny', 'calendari', 'ia'] }
+        { id: 'eines', entrades: ['disseny', 'calendari', 'mapa'] }
       ],
       ocultes: ['notes']
     };
     const r = seccionsDelMode(mode, NAVEGABLES);
     expect(ids(r.principals)).toEqual(['xat', 'mur']);
-    expect(ids(r.sistema)).toEqual(['calendari', 'pobles', 'disseny', 'ia']);
+    expect(ids(r.sistema)).toEqual(['calendari', 'pobles', 'disseny', 'mapa']);
   });
 
   test('F3a · arrencada en fred per a visitant anònim (usuariId = null): espera host.quanLlest() i carrega el mode del poble', async () => {
@@ -178,7 +178,7 @@ describe('IDEA-396 · seccions de CONTROL des del mode actiu', () => {
     const modePoble = Object.freeze({
       id: 'soc-de-poble', nom: 'Mode Sóc de Poble',
       principals: ['mur', 'xat', 'calendari', 'pobles'],
-      grups: [{ id: 'sistema', entrades: ['mercat', 'notes', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'projecte', 'constitucio', 'ia', 'roadmap'] }],
+      grups: [{ id: 'sistema', entrades: ['mercat', 'notes', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'mapa'] }],
       ocultes: []
     });
     m.dto = { canonic: { versio: 2, mode: modePoble }, personal: null };
@@ -242,7 +242,7 @@ describe('IDEA-396 · frontera diferida (fulla estàtica ↔ tros)', () => {
     expect(Object.isFrozen(vistos.at(-1))).toBe(true);
     expect(menuControlActiu()).toEqual({
       principals: ['notes', 'xat', 'mercat', 'mur'],
-      sistema: ['pobles', 'calendari', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'projecte', 'constitucio', 'ia', 'roadmap']
+      sistema: ['pobles', 'calendari', 'mapa', 'multimedia', 'dispositius', 'disseny', 'wikidepoble']
     });
     expect(ids(vist.valor.principals)).toEqual(['notes', 'xat', 'mercat', 'mur']);
   });
@@ -250,10 +250,10 @@ describe('IDEA-396 · frontera diferida (fulla estàtica ↔ tros)', () => {
   test('idsDelMode publica només identificadors, aplanats, nets i congelats', () => {
     const r = idsDelMode({
       principals: ['xat', 'xat', 'inventada', 'legal', 'mur'],
-      grups: [{ id: 'personal', entrades: ['calendari'] }, { id: 'eines', entrades: ['versions', 'ia', 'mur'] }],
+      grups: [{ id: 'personal', entrades: ['calendari'] }, { id: 'eines', entrades: ['versions', 'mapa', 'mur'] }],
       ocultes: []
     });
-    expect(r).toEqual({ principals: ['xat', 'mur'], sistema: ['calendari', 'ia'] });
+    expect(r).toEqual({ principals: ['xat', 'mur'], sistema: ['calendari', 'mapa'] });
     expect(Object.isFrozen(r) && Object.isFrozen(r.principals) && Object.isFrozen(r.sistema)).toBe(true);
   });
 

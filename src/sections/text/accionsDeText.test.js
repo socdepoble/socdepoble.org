@@ -106,9 +106,9 @@ describe('accioDeLaPaginaDeText', () => {
     }
   });
 
-  test('la pàgina de la IAIA no és cap pàgina del sistema: ni targeta al Mur ni acció a systemPages.js', () => {
-    expect(SYSTEM_PAGES.map((pagina) => pagina.key)).not.toContain('anima');
-    expect(SYSTEM_PAGES.filter((pagina) => pagina.key === 'anima')).toEqual([]);
+  test('la pàgina anima és targeta pública del sistema al Mur (G5) sense acció de llista pròpia', () => {
+    expect(SYSTEM_PAGES.map((pagina) => pagina.key)).toContain('anima');
+    expect(SYSTEM_PAGES.find((pagina) => pagina.key === 'anima')).toMatchObject({ key: 'anima', isAvis: false, href: '/anima' });
     expect(SYSTEM_PAGES.find(pagina => pagina.key === 'la-iaia-sabuda')).toMatchObject({ href: '/page/la-iaia-sabuda' });
     expect(accioDeLaPagina('anima')).toBeNull();
     /* La seua secció és una pàgina de text amb ruta pròpia: la pinta TextRoute.

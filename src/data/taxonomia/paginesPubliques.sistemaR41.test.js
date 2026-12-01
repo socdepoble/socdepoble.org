@@ -127,7 +127,7 @@ const systemText=(name,language)=>SYSTEM_NAMES[name][LANGUAGES.indexOf(language)
 /* IDEA-365 (Llibre Mestre, línia 3804) · Totes les cards que es mostren al /mur porten Mur: les 16 pàgines del sistema
    que el Mur barreja i /page/fediversity, Mur darrere de Sistema. Les biblioteques, Mur + Catàlegs i FORA Sistema
    (línies 3840-3845). La resta de pàgines tècniques, que no són cap card del Mur, només Sistema (línia 3807). */
-const MUR_SYSTEM_PAGES=new Set(['projecte','wikidepoble','constitucio','roadmap','notes','disseny','consola','cervell','versions','legal','xat','drets-autor','reconeixements','descarregues','la-iaia-sabuda','cada-cosa-al-seu-lloc','fediversity']);
+const MUR_SYSTEM_PAGES=new Set(['projecte','wikidepoble','constitucio','roadmap','anima','notes','disseny','consola','cervell','versions','legal','xat','drets-autor','reconeixements','descarregues','la-iaia-sabuda','cada-cosa-al-seu-lloc','fediversity']);
 const systemsExpected=(key,language)=>MUR_SYSTEM_PAGES.has(key)?['Sistema','Mur'].map(n=>systemText(n,language)):LIBRARIES.has(key)?['Mur','Catàlegs'].map(n=>systemText(n,language)):[SYSTEM[LANGUAGES.indexOf(language)]];
 // IDEA-367 (23:06, punt 3; línia 3877) · La card del llibre «Què dinem?»: Mur + Catàlegs + PDF, FORA Sistema, sense mare ni etiquetes.
 const queDinemLabels=language=>{
@@ -144,7 +144,7 @@ const actionLabels=(key,language)=>['Sistema',ACTION_DESTINATIONS[key]].map(n=>(
 // Publicació vigent: 15 documents del sistema amb La IAIA Sabuda (P0-64) + 5 de patrimoni, amb el receptari «Què dinem?» (R16).
 // P0-51 / IDEA-182 conserva Anatomia rural fora de les targetes del Mur.
 // v1.2.24 · costura R32.75 · IDEA-340 · 16 documents del sistema amb Reconeixements i fonts d'inspiració: 21 en total.
-const PUBLISHED_21=['projecte','wikidepoble','constitucio','roadmap','notes','disseny','consola','cervell','versions','legal','xat','drets-autor','reconeixements','descarregues','la-iaia-sabuda','fediversity','herbari','banc-de-llavors','rutes-de-poble','arbres-monumentals','receptes',
+const PUBLISHED_21=['projecte','wikidepoble','constitucio','roadmap','anima','notes','disseny','consola','cervell','versions','legal','xat','drets-autor','reconeixements','descarregues','la-iaia-sabuda','fediversity','herbari','banc-de-llavors','rutes-de-poble','arbres-monumentals','receptes',
  // R32.86 · IDEA-348 · el joc públic «Cada cosa al seu lloc» també és targeta del sistema.
  'cada-cosa-al-seu-lloc'];
 
@@ -194,7 +194,7 @@ describe('R41 independent public-page contract',()=>{
   const keys=[...PAGES.map(([key])=>key),...ACTION_PAGES];expect(new Set(keys).size).toBe(37);
   expect(Object.keys(PAGE_COPY).sort()).toEqual(keys.sort());
   expect(Object.keys(CATEGORIES)).toHaveLength(6);expect(new Set(TAGS_49).size).toBe(49);expect(new Set(TAGS_TRIATGE).size).toBe(TAGS_TRIATGE.length);
-  expect(MUR_SYSTEM_PAGES.size).toBe(17);
+  expect(MUR_SYSTEM_PAGES.size).toBe(18);
  });
  it.each(LANGUAGES)('IDEA-367 · %s: la card del llibre Què dinem? al Mur porta Mur, Catàlegs i PDF, fora Sistema, i obri el seu lector',language=>{
   const card=targetesDeSistema(PAGE_COPY,{nativa:false,language}).find(item=>item.id==='que-dinem');
@@ -290,7 +290,7 @@ describe('R41 independent public-page contract',()=>{
   // v1.2.24 · costura R32.75 · IDEA-340 · Amb Reconeixements i fonts d'inspiració, 20. R32.86 · Amb el joc, 21.
   // v1.2.26 · IDEA-367 (línia 3877) · I la card del llibre «Què dinem?», que naix de la seua biblioteca: 22.
   expect(cards.map(card=>card.id).sort()).toEqual([...PUBLISHED_21.filter(key=>key!=='la-iaia-sabuda'),'que-dinem'].sort());
-  expect(cards).toHaveLength(22);expect(cards.map(card=>card.id)).not.toContain('anatomia-rural');expect(cards.map(card=>card.id)).not.toContain('la-iaia-sabuda');
+  expect(cards).toHaveLength(23);expect(cards.map(card=>card.id)).not.toContain('anatomia-rural');expect(cards.map(card=>card.id)).not.toContain('la-iaia-sabuda');
   for(const card of cards){
    if(card.id==='que-dinem'){expect(card.labels).toEqual(queDinemLabels(language));continue;}
    const [,category,tag]=PAGES.find(([key])=>key===card.id);

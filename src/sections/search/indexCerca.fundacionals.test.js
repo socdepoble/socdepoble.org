@@ -412,7 +412,7 @@ describe('261019 · una sola fitxa per identitat, persones i organitzacions', ()
 describe('cap dels tres té una targeta de sistema al Mur', () => {
   test('SYSTEM_PAGES no porta cap clau ni cap ruta seua', () => {
     const seues = new Set([
-      'iaia', 'ia', 'anima', 'iaia-maria', IAIA_ID,
+      'iaia', 'ia', 'iaia-maria', IAIA_ID,
       'socdepoble', 'soc-de-poble', ENTITAT_PILOT_ID, ENTITAT_PILOT_SLUG,
       'javi', 'javillinares', AGENTS_MAP.JAVI.id, ...PERSONA_PILOT.alies
     ]);

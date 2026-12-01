@@ -126,7 +126,9 @@ test.each([
   const maquinaria = MAQUINARIA.map(([id]) => titolDe(llavor, ['pages', id]));
   const tecniques = TECNIQUES_DEL_MUR.map((fila) => titolDe(llavor, fila));
   const avall = [titolDe(llavor, ['pages', 'drets-autor']), ...IMPORTANTS_HISTORIQUES_DEL_MUR.map(fila => titolDe(llavor, fila)), '2n Aplec pel Territori'];
-  expect(titols()).toEqual([...dalt, ...maquinaria, ...tecniques, ...avall]);
+  /* KIT_G5 (v1.2.30) · L'ànima torna al Mur amb la seua data real (11-08-2026): darrere de les tècniques i davant de Drets d'autor. */
+  const anima = [titolDe(llavor, ['pages', 'anima'])];
+  expect(titols()).toEqual([...dalt, ...maquinaria, ...tecniques, ...anima, ...avall]);
   // El pou té una sola targeta: l'article (i /page/anatomia-rural hi porta per l'àlies).
   /* Onada R23 · tretze: «La Veu de Sóc de Poble». Onada R25 (IDEA-267) · catorze: «El Farcellet Digital
      de Sóc de Poble» n'és ara la primera (datesDeProvaMur.js, datesDeProvaMur.test.js).

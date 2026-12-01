@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Sóc de Poble / Associació Cultural El Rentonar
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /** Fulla lleugera. Els DTO els valida modesMenuControl.js abans d'arribar ací. */
-export const ENTRADES_MENU_CONTROL = Object.freeze(['xat','mur','mercat','pobles','notes','calendari','multimedia','dispositius','disseny','wikidepoble','projecte','constitucio','ia','roadmap']);
+export const ENTRADES_MENU_CONTROL = Object.freeze(['xat','mur','mercat','pobles','notes','calendari','mapa','multimedia','dispositius','disseny','wikidepoble']);
 export const GRUPS_MENU_CONTROL = Object.freeze(['sistema','personal','eines']);
 export const MODE_SOC_DE_POBLE = Object.freeze({ id: 'soc-de-poble', nom: 'Mode Sóc de Poble',
   principals: Object.freeze(['xat','mur','mercat','pobles']),

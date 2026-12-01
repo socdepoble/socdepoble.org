@@ -70,7 +70,7 @@ describe('C26-2 #8 · Mur a totes les cards del /mur', () => {
   });
 
   test('les pàgines que no són del Mur només porten Sistema (notes_shared: cap Mur per llevar)', () => {
-    for (const clau of ['notes_shared', 'anima', 'fedivers', 'node-zero', 'dispositius', 'tot-el-que-pots-fer', 'anatomia-rural']) {
+    for (const clau of ['notes_shared', 'fedivers', 'node-zero', 'dispositius', 'tot-el-que-pots-fer', 'anatomia-rural']) {
       expect([clau, categoriesSistemaDePagina(clau)]).toEqual([clau, ['Sistema']]);
     }
   });

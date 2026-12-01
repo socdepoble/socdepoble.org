@@ -47,6 +47,7 @@ test('L’Ànima de la IAIA (/ia): les props exactes de la UniversalPage i el co
     /* v1.2.27 · IDEA-392 + IDEA-393 + IDEA-394 (G27-7) · Projecció de 4 nivells + Xarxa de Pobles per defecte. */
     labels: [
       { text: 'Sistema', className: 'sdp-badge-system', lang: 'ca' },
+      { text: 'Mur', className: 'sdp-badge-system', lang: 'ca' }, // KIT_G5 (v1.2.30) · la targeta torna al Mur: la pàgina ho diu com les altres
       { text: '💻 TIC', className: 'sdp-badge-category', href: '/categoria/tic', lang: 'ca' },
       { text: 'Documentació', className: 'sdp-badge-tag-system', href: '/etiqueta/documentacio', lang: 'ca' },
       { text: 'Identitat', className: 'sdp-badge-tag', href: '/etiqueta/identitat', lang: 'ca' }

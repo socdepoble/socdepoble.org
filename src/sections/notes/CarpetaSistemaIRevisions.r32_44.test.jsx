@@ -128,7 +128,8 @@ describe('IDEA-324a · Carpeta Sistema, edició de pàgines de PAGE_COPY i histo
     // El Mur públic conserva les 20 targetes canòniques (19 + /page/reconeixements afegida en R32.61).
     // v1.2.26 · IDEA-367 (Llibre Mestre, 23:06, punt 3) · + la card del llibre «Què dinem?», que no és cap pàgina de PAGE_COPY.
     const delMur = targetesDeSistema(PAGE_COPY, { nativa: false });
-    expect(delMur).toHaveLength(22);
+    // KIT_G5 (v1.2.30) · + la targeta de l'ànima.
+    expect(delMur).toHaveLength(23);
     expect(delMur.filter((targeta) => !Object.hasOwn(PAGE_COPY, targeta.id)).map((targeta) => targeta.id)).toEqual(['que-dinem']);
   });
 

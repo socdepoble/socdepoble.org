@@ -110,6 +110,7 @@ export const SYSTEM_PAGES = Object.freeze([
   { key: 'projecte', isAvis: false, href: '/projecte' },
   { key: 'wikidepoble', isAvis: false, href: '/wikidepoble' },
   { key: 'constitucio', isAvis: false, href: '/constitucio' },
+  { key: 'anima', isAvis: false, href: '/anima' },
   { key: 'roadmap', isAvis: false, href: '/roadmap' },
   { key: 'notes', isAvis: false, href: '/notes' },
   { key: 'disseny', isAvis: false, href: '/disseny' },

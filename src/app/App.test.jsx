@@ -605,7 +605,7 @@ test('IDEA-397 + IDEA-443 · 4 principals, «Sistema» en l’ordre del Mestre s
     const abansDeSistema = fills.slice(0, fills.indexOf(within(seccions).getByRole('button', { name: 'Sistema' })));
     expect(abansDeSistema.map((a) => a.getAttribute('href'))).toEqual(['/xat', '/mur', '/mercat', '/pobles']);
     expect([...sistema.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
-      '/notes', '/calendari', '/multimedia', '/dispositius', '/disseny', '/wikidepoble', '/projecte', '/constitucio', '/anima', '/roadmap'
+      '/notes', '/calendari', '/mapa', '/multimedia', '/dispositius', '/disseny', '/wikidepoble'
     ]);
     expect(barra.querySelectorAll('hr.app-sidebar-divider')).toHaveLength(0);
     const legal = within(barra).getByRole('link', { name: 'Legal i privacitat' });

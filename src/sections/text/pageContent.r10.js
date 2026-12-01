@@ -1295,7 +1295,7 @@ export function localitzaPagina(page, language = 'ca', publicKey) {
  const translated = page?.translations?.[language];
  const bodyLanguage=key&&translated&&!Object.hasOwn(translated,'html')?(page.contentLanguage||'ca'):language;
  const localized=translated ? { ...page, ...translated, contentLanguage: bodyLanguage } : page;
- const labels=key&&IDIOMES_TAXONOMIA.includes(language)&&(!registeredKey||!translated&&language!=='ca')?etiquetesDePaginaPublica(key,localized?.labels,language):localized?.labels;
+ const labels=key&&IDIOMES_TAXONOMIA.includes(language)&&(!registeredKey||!translated&&language!=='ca'||key==='anima')?etiquetesDePaginaPublica(key,localized?.labels,language):localized?.labels;
  return localized&&labels!==localized.labels?{...localized,labels}:localized;
 }
 

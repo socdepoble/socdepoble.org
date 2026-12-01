@@ -53,7 +53,7 @@ const congela=noms=>Object.freeze(noms);
 const SISTEMA_I_MUR=congela(['Sistema','Mur']);
 const CATALEG_AL_MUR=congela(['Mur','Catàlegs']);
 export const SISTEMES_DE_PAGINA=Object.freeze({
- projecte:SISTEMA_I_MUR, wikidepoble:SISTEMA_I_MUR, constitucio:SISTEMA_I_MUR, roadmap:SISTEMA_I_MUR, notes:SISTEMA_I_MUR,
+ projecte:SISTEMA_I_MUR, wikidepoble:SISTEMA_I_MUR, constitucio:SISTEMA_I_MUR, anima:SISTEMA_I_MUR, roadmap:SISTEMA_I_MUR, notes:SISTEMA_I_MUR,
  disseny:SISTEMA_I_MUR, consola:SISTEMA_I_MUR, cervell:SISTEMA_I_MUR, versions:SISTEMA_I_MUR, legal:SISTEMA_I_MUR,
  xat:SISTEMA_I_MUR, 'drets-autor':SISTEMA_I_MUR, reconeixements:SISTEMA_I_MUR, descarregues:SISTEMA_I_MUR,
  'la-iaia-sabuda':SISTEMA_I_MUR, 'cada-cosa-al-seu-lloc':SISTEMA_I_MUR, fediversity:SISTEMA_I_MUR,
@@ -65,6 +65,7 @@ export const SISTEMES_DE_PAGINA=Object.freeze({
  treball:congela(['Sistema','Treball']), habitatge:congela(['Sistema','Habitatge'])
 });
 const NOMES_SISTEMA=congela(['Sistema']);
+const FRONTISSA_SISTEMA_ESTATIC=Object.freeze({anima:NOMES_SISTEMA});
 /** Les Categories de Sistema d'una pàgina pública (IDEA-365): la taula, o només Sistema. Mai del títol. */
 export const categoriesSistemaDePagina=key=>(Object.hasOwn(SISTEMES_DE_PAGINA,key)?SISTEMES_DE_PAGINA[key]:NOMES_SISTEMA);
 const esClauPublica=key=>Object.hasOwn(CLASSIFICACIO_PAGINES_PUBLIQUES,key)||Object.hasOwn(SISTEMES_DE_PAGINA,key);
@@ -75,15 +76,16 @@ export const clauDePaginaPublica=(page,publicKey)=>{
  return clausDePaginesPubliques.get(page)??(esClauPublica(publicKey)?publicKey:undefined);
 };
 
-export function etiquetesDePaginaPublica(key,originals=[],idioma='ca'){
+export function etiquetesDePaginaPublica(key,originals=[],idioma='ca',opcions){
  if(!esClauPublica(key))return originals;
  const row=CLASSIFICACIO_PAGINES_PUBLIQUES[key]??[];
  const language=IDIOMES_TAXONOMIA.includes(idioma)?idioma:'ca';
  // La versió és metadada d’edició, no una segona etiqueta «Sistema» ni un tag editorial.
  const version=key==='versions'?(Array.isArray(originals)?originals:[]).filter(label=>label?.className==='sdp-badge-system'&&/^v\d/.test(label.text)).map(label=>({text:label.text,className:label.className})):[];
  const [category,...tags]=row;
+ const sistemes=opcions?.frontissaEstatic&&Object.hasOwn(FRONTISSA_SISTEMA_ESTATIC,key)?FRONTISSA_SISTEMA_ESTATIC[key]:categoriesSistemaDePagina(key);
  // Arbitratge R46, Loop 3 · La pastilla de versió va primer, com a HEAD (T8 · D-12, pageContent.versions.test.js).
- const labels=[...version,...categoriesSistemaDePagina(key).map(nom=>({text:nomEstructural(nom,language),className:'sdp-badge-system'})),...(category?[{text:nomCategoriaCanonica(category,language),className:'sdp-badge-category'}]:[]),...tags.map(name=>({text:nomEtiquetaCanonica(name,language),className:'sdp-badge-tag'}))];
+ const labels=[...version,...sistemes.map(nom=>({text:nomEstructural(nom,language),className:'sdp-badge-system'})),...(category?[{text:nomCategoriaCanonica(category,language),className:'sdp-badge-category'}]:[]),...tags.map(name=>({text:nomEtiquetaCanonica(name,language),className:'sdp-badge-tag'}))];
  return language==='ca'?labels:labels.map(label=>({...label,lang:language}));
 }
 
@@ -93,8 +95,9 @@ export function aplicaClassificacioPaginesPubliques(copy){
   if(!esClauPublica(key)||!clauDePaginaPublica(page,key))continue;
   clausDePaginesPubliques.set(page,key);
   const originals=page.labels||[];
-  page.labels=etiquetesDePaginaPublica(key,originals);
+  const estatic=Object.hasOwn(FRONTISSA_SISTEMA_ESTATIC,key)?{frontissaEstatic:true}:undefined;
+  page.labels=etiquetesDePaginaPublica(key,originals,'ca',estatic);
   if(Object.hasOwn(GEOGRAFIA_DE_PAGINA,key)&&!Array.isArray(page.paratges))page.paratges=[...GEOGRAFIA_DE_PAGINA[key]];
-  for(const [language,translated] of Object.entries(page.translations||{}))translated.labels=etiquetesDePaginaPublica(key,originals,language);
+  for(const [language,translated] of Object.entries(page.translations||{}))translated.labels=etiquetesDePaginaPublica(key,originals,language,estatic);
  }
 }

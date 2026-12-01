@@ -226,21 +226,20 @@ describe('Bloc 3.6.3 · /iaia és la fitxa de la IAIA MarIA; el manifest, a /ani
       expect(screen.queryByRole('link', { name: 'Anar al xat' })).toBeNull();
       expect([...document.querySelectorAll('h3')].map((h) => h.textContent)).not.toContain('El despertar de la nina de silici');
       expect(window.location.pathname).toBe('/iaia');
-      /* La barra: el manifest penja de «Sistema» cap a /anima; a la fitxa s'encén Pobles. */
+      /* KIT_G5: el manifest ix de «Sistema» (torna al Mur com a card) i a la fitxa s'encén Pobles. */
       const sistema = document.getElementById('app-sidebar-sistema');
-      expect(sistema.querySelectorAll('a[href="/anima"]')).toHaveLength(1);
+      expect(sistema.querySelectorAll('a[href="/anima"]')).toHaveLength(0);
       expect(document.querySelectorAll('.app-sidebar-nav a[href="/iaia"]')).toHaveLength(0);
       expect(document.querySelector('.app-sidebar-nav a[href="/pobles"]').getAttribute('aria-current')).toBe('page');
-      expect(sistema.querySelector('a[href="/anima"]').hasAttribute('aria-current')).toBe(false);
     });
   }, LIMIT_DE_PROVA);
 
-  test('a /anima, l’entrada del manifest del menú «Sistema» és l’encesa, i cap altra', async () => {
+  test('a /anima, el manifest ja no penja del menú «Sistema» (KIT_G5) i no encén cap entrada de barra', async () => {
     await muntaLApp('/anima', { dataMode: 'seed' }, async () => {
       await capcaleraDe(PAGE_COPY.anima.title);
       const encesos = [...document.querySelectorAll('.app-sidebar-nav a[aria-current="page"]')].map((a) => a.getAttribute('href'));
-      expect(encesos).toEqual(['/anima']);
-      expect(document.getElementById('app-sidebar-sistema').hidden).toBe(false);
+      expect(encesos).toEqual([]);
+      expect(document.getElementById('app-sidebar-sistema').querySelectorAll('a[href="/anima"]')).toHaveLength(0);
     });
   }, LIMIT_DE_PROVA);
 
@@ -334,7 +333,7 @@ describe('261021 · /iaia, la porta única de la IAIA MarIA, amb el Selector de 
       expect(presentacio.compareDocumentPosition(selector) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(presentacio.contains(selector)).toBe(false);
       expect(document.querySelectorAll('a[href="/realitat"]')).toHaveLength(0);
-      expect(document.getElementById('app-sidebar-sistema').querySelector('a[href="/anima"]').hasAttribute('aria-current')).toBe(false);
+      expect(document.getElementById('app-sidebar-sistema').querySelector('a[href="/anima"]')).toBeNull();
     });
   }, LIMIT_DE_PROVA);
 

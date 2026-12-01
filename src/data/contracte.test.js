@@ -220,12 +220,15 @@ describe('T63.2 · subjecteDeXat', () => {
      xat comú (seria una migració). */
   it('PAGINES_AMB_XAT són pàgines públiques de SECTION_ORDER, amb el seu nom, sense el Xat ni les Notes', () => {
     expect(Object.isFrozen(PAGINES_AMB_XAT)).toBe(true);
+    /* KIT_G5 (v1.2.30, ordre del Mestre del 01-12-2026) · El projecte, Constitució, L'ànima de la iaia i Full de ruta
+       ixen de la barra lateral (SECTION_ORDER) però continuen vius al Mur i per ruta pròpia: conserven el xat. */
+    const VIVES_FORA_DE_LA_BARRA = ['projecte', 'constitucio', 'ia', 'roadmap'];
     /* Només en un sentit: una secció nova no té xat fins que el Mestre ho decidix. */
     for (const [ruta, titol] of Object.entries(PAGINES_AMB_XAT)) {
       if (ruta === RUTA_FITXA_IAIA) continue;
       const seccio = SECTIONS.find((s) => s.path === ruta);
       expect(seccio, ruta).toBeTruthy();
-      expect(SECTION_ORDER, ruta).toContain(seccio.id);
+      expect([...SECTION_ORDER, ...VIVES_FORA_DE_LA_BARRA], ruta).toContain(seccio.id);
       expect(['xat', 'notes'], ruta).not.toContain(seccio.id);
       expect(titol, ruta).toBe(seccio.label);
     }

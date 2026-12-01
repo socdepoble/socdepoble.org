@@ -38,11 +38,14 @@ describe('els sis àmbits del Mur i les cinc seccions verticals, cablejats a tot
     expect(SECCIONS_VERTICALS).toEqual(['mapa', 'vehicle', 'animalets', 'treball', 'habitatge']);
   });
 
-  test('sections.js: una entrada per secció vertical, amb path /<ambit> i kind vertical, fora de SECTION_ORDER (no ixen a la barra lateral)', () => {
+  test('sections.js: una entrada per secció vertical, amb path /<ambit> i kind vertical; només mapa entra al menú Sistema (G5)', () => {
     for (const ambit of SECCIONS_VERTICALS) {
       expect(SECTIONS.find((seccio) => seccio.id === ambit), ambit).toMatchObject({ id: ambit, path: `/${ambit}`, kind: 'vertical' });
-      expect(SECTION_ORDER).not.toContain(ambit);
+      if (ambit !== 'mapa') {
+        expect(SECTION_ORDER).not.toContain(ambit);
+      }
     }
+    expect(SECTION_ORDER).toContain('mapa');
     expect(SECTIONS.find((seccio) => seccio.id === 'calendari')).toMatchObject({ id: 'calendari', path: '/calendari' });
   });
 

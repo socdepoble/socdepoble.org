@@ -91,8 +91,8 @@ describe('Grup E · les pàgines del sistema al MAS', () => {
     /* IDEA-398 · Publica Sóc de Poble: el llibre entra al seu MAS, sense ser Sistema ni perdre els drets del llibre. */
     expect(SISTEMA).toHaveLength(SYSTEM_PAGES.length - 1 + PATRIMONI_AL_MUR.length);
     expect(SISTEMA.filter((item) => !item.isSystem).map((item) => item.id)).toEqual(['que-dinem']);
-    expect(SYSTEM_PAGES).toHaveLength(17); // R32.86 · + «Cada cosa al seu lloc»
-    expect(AL_MUR).toHaveLength(22);
+    expect(SYSTEM_PAGES).toHaveLength(18); // R32.86 + KIT_G5 (+anima)
+    expect(AL_MUR).toHaveLength(23);
     expect(AL_MUR.map(item => item.key)).not.toContain('la-iaia-sabuda');
     expect(AL_MUR.map(item => item.key)).not.toContain('anatomia-rural');
     for (const alies of [ENTITAT_LLAVOR, ENTITAT_REMOTA]) {

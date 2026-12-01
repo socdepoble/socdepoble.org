@@ -12,7 +12,7 @@ import {particioBarraMobil} from './barraMobil.js';
 
 const A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',B='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const config=id=>({backendUrl:'https://fixture.invalid/api/'+id,tenantId:id,dataMode:'remote'});
-function dto(tenant){const principals=tenant===A?['notes','xat','mercat','mur','calendari','pobles']:['ia','mur','pobles','xat','notes','mercat'];
+function dto(tenant){const principals=tenant===A?['notes','xat','mercat','mur','calendari','pobles']:['mapa','mur','pobles','xat','notes','mercat'];
  const mode={id:tenant===A?'town-a':'town-b',nom:'Tenant fixture',principals,grups:[{id:'sistema',entrades:ENTRADES_MENU_CONTROL.filter(id=>!principals.includes(id))}],ocultes:[]};
  return normalitzaRespostaModesMenu({canonic:{versio:1,mode:MODE_SOC_DE_POBLE},personal:{versio:1,estat:{modes:[mode],actiuId:mode.id}}});}
 const reserve=[ENTRADES_MENU_CONTROL.slice(0,4).map(id=>({id})),ENTRADES_MENU_CONTROL.slice(4).map(id=>({id}))];
@@ -36,7 +36,7 @@ test('CX2-CAP: late valid DTO cannot publish after capability was withdrawn in f
 });
 test('CX2-ORDER: six principal entries preserve complete lateral order and exact first four mobile entries',async()=>{
  render(<Consumers/>);await act(async()=>sincronitza('actor-one',config(A)));expect(screen.getByRole('navigation',{name:'lateral'}).textContent.trim().split(/\s+/).slice(0,6)).toEqual(['notes','xat','mercat','mur','calendari','pobles']);expect(screen.getByRole('navigation',{name:'mobile'}).textContent.trim()).toBe('notes xat mercat mur');
- await act(async()=>sincronitza('actor-two',config(B)));expect(screen.getByRole('navigation',{name:'mobile'}).textContent.trim()).toBe('ia mur pobles xat');
+ await act(async()=>sincronitza('actor-two',config(B)));expect(screen.getByRole('navigation',{name:'mobile'}).textContent.trim()).toBe('mapa mur pobles xat');
 });
 test('CX2-CAP: reenable after withdrawn shared read fetches fresh data and never revives old DTO',async()=>{
  let resolve;m.read=()=>new Promise(r=>{resolve=r;});let old;act(()=>{old=sincronitza('actor-one',config(A));});await act(async()=>Promise.resolve());m.cap=false;await act(async()=>sincronitza('actor-one',config(A)));m.cap=true;m.read=async()=>dto(A);await act(async()=>sincronitza('actor-one',config(A)));expect(m.calls).toHaveLength(2);await act(async()=>{resolve(dto(B));await old;});expect(menuControlActiu().principals[0]).toBe('notes');
@@ -45,5 +45,5 @@ test('CX2-SCOPE: invalid config supersedes a pending valid read and cannot reach
  let resolve;m.read=()=>new Promise(r=>{resolve=r;});let old;act(()=>{old=sincronitza('actor-one',config(A));});await act(async()=>Promise.resolve());await act(async()=>sincronitza('actor-one',{...config(A),backendUrl:'https://fixture.invalid/?private=1'}));await act(async()=>{resolve(dto(A));await old;});expect(m.calls).toHaveLength(1);expect(menuControlActiu()).toBeNull();
 });
 test('CX2-SCOPE: same backend actor A→B→A cannot inherit the other actor cached menu',async()=>{
- render(<Consumers/>);let actor=A;m.read=async()=>dto(actor);await act(async()=>sincronitza('actor-one',config(A)));actor=B;await act(async()=>sincronitza('actor-two',config(A)));expect(screen.getByRole('navigation',{name:'mobile'}).textContent.trim()).toBe('ia mur pobles xat');actor=A;await act(async()=>sincronitza('actor-one',config(A)));expect(screen.getByRole('navigation',{name:'mobile'}).textContent.trim()).toBe('notes xat mercat mur');expect(m.calls).toHaveLength(2);
+ render(<Consumers/>);let actor=A;m.read=async()=>dto(actor);await act(async()=>sincronitza('actor-one',config(A)));actor=B;await act(async()=>sincronitza('actor-two',config(A)));expect(screen.getByRole('navigation',{name:'mobile'}).textContent.trim()).toBe('mapa mur pobles xat');actor=A;await act(async()=>sincronitza('actor-one',config(A)));expect(screen.getByRole('navigation',{name:'mobile'}).textContent.trim()).toBe('notes xat mercat mur');expect(m.calls).toHaveLength(2);
 });
