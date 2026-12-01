@@ -118,7 +118,7 @@ import { MultimediaProvider } from '../sections/multimedia/MultimediaContext';
 import { useUIActions, useUIState } from './contexts/UIContext';
 /* T43 (ordre del Mestre, 260928) · la identitat activa de la barra negra. */
 import { BotoIdentitatActiva } from '../components/universal/identitat/BotoIdentitatActiva.jsx';
-import { CalaixIdentitats } from '../components/universal/identitat/CalaixIdentitats.jsx';
+import CalaixIdentitats from './CalaixIdentitatsAjornat.jsx';
 import { useIdentitatDeLaBarra } from '../components/universal/identitat/useIdentitatDeLaBarra.js';
 /* Enxufe universal (260929) · marca de l'amfitrió i enllaços interns.
    T7 (261001) · l'estat de connexió amb el node, per a la franja. */
@@ -903,7 +903,7 @@ function AppShell({ children, mobileNav }) {
         className="app-main" 
         aria-busy={status === 'loading' ? 'true' : 'false'}
       >
-        <TopBar onToggleSidebar={toggleSidebar} menuObert={isCompact ? isMobileSidebarOpen : !isDesktopSidebarClosed} nomPoble={isCompact ? undefined : nomPoble} />
+        <TopBar externalConfig={externalConfig} onToggleSidebar={toggleSidebar} menuObert={isCompact ? isMobileSidebarOpen : !isDesktopSidebarClosed} nomPoble={isCompact ? undefined : nomPoble} />
         {franjaVisible ? (
           <FranjaAmfitrio
             nomPoble={nomPoble}
@@ -978,7 +978,7 @@ function TornarADalt({ barres }) {
   return potPujar ? <BotoTornarADalt onPuja={barres.pujaADalt} /> : null;
 }
 
-const TopBar = memo(function TopBar({ onToggleSidebar, menuObert = false, nomPoble }) {
+const TopBar = memo(function TopBar({ onToggleSidebar, menuObert = false, nomPoble, externalConfig }) {
   const navigate = useNavigate();
   const { t, toggleTheme } = useUIActions();
   const { themeMode } = useUIState();
@@ -1055,7 +1055,7 @@ const TopBar = memo(function TopBar({ onToggleSidebar, menuObert = false, nomPob
         <BotoIdentitatActiva {...boto} />
       </div>
     </header>
-    {calaix ? <CalaixIdentitats {...calaix} /> : null}
+    {calaix ? <CalaixIdentitats {...calaix} externalConfig={externalConfig} /> : null}
     </>
   );
 });

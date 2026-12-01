@@ -62,14 +62,15 @@ class BarreraDeRuta extends Component {
     console.error('[RouteErrorBoundary] Error capturat a la ruta:', error, info);
     registraIncident(esErrorLazy(error) ? 'tros' : 'ruta',
       String(this.props.resetKey ?? '').split(/[?#]/)[0].split('/').filter(Boolean)[0] || 'inici', 'fallback');
+    if (this.props.activa === false) return;
     if (this.props.prenElFocus || document.activeElement === document.body) this.titolRef.current?.focus();
     this.carrega();
   }
   getSnapshotBeforeUpdate() { return this.reintentRef.current === document.activeElement; }
-  componentDidUpdate(_p, prev, teniaFocus) {
-    if (!this.state.error) return;
+  componentDidUpdate(anterior, prev, teniaFocus) {
+    if (!this.state.error || this.props.activa === false) return;
     this.carrega();
-    if (prev.reintents !== this.state.reintents || (teniaFocus && (!this.reintentRef.current || this.reintentRef.current.disabled))) {
+    if ((anterior.activa === false && this.props.prenElFocus) || prev.reintents !== this.state.reintents || (teniaFocus && (!this.reintentRef.current || this.reintentRef.current.disabled))) {
       this.titolRef.current?.focus();
     }
   }
@@ -81,6 +82,8 @@ class BarreraDeRuta extends Component {
   render() {
     const { error, reintents } = this.state;
     if (!error) return this.props.children;
+    // Un tros accessori tancat conserva la instància, però no exposa ni enfoca la seua fallada.
+    if (this.props.activa === false) return null;
     const importFallat = esErrorLazy(error);
     const ama = esAmaDelDocument(this.props.externalConfig);
     const enLinia = this.props.enLinia ?? (typeof navigator === 'undefined' || navigator.onLine !== false);

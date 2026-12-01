@@ -23,13 +23,16 @@
  * v1.2.23 · R2E-04 (Gauntlet R2) · La barra negra també (useIdentitatDeLaBarra.js):
  * en valencià deixa els textos fixos en undefined i s'apliquen estos per defecte.
  */
+import { useRef } from 'react';
+import { useFullDiferit } from '../../../config/fullDiferit.js';
+import css from '../../../css/diferit-calaix-identitats.css?inline';
 import { Globe, LogOut } from 'lucide-react';
 import { Boto, Dialeg, Insignia } from '../../PedraSeca/index.js';
 import { AvatarResolt } from './AvatarResolt.jsx';
 import { etiquetaDeRol } from './rols.js';
 
-export const ETIQUETA_IDIOMA_CALAIX = 'Idioma del sistema';
-export const ETIQUETA_EIXIR_CALAIX = 'Eixir de Sóc de Poble';
+import { ETIQUETA_IDIOMA_CALAIX, ETIQUETA_EIXIR_CALAIX } from './etiquetesCalaixIdentitats.js';
+export { ETIQUETA_IDIOMA_CALAIX, ETIQUETA_EIXIR_CALAIX } from './etiquetesCalaixIdentitats.js';
 
 export function CalaixIdentitats({
   obert = false,
@@ -49,6 +52,8 @@ export function CalaixIdentitats({
   etiquetaActiva = 'Activa',
   etiquetaRol = null,
 }) {
+  const llistaRef = useRef(null);
+  useFullDiferit(llistaRef, 'calaix-identitats', css);
   return (
     <Dialeg
       obert={obert}
@@ -63,7 +68,7 @@ export function CalaixIdentitats({
         </>
       )}
     >
-      <ul className="sdp-calaix-identitats" aria-label={etiquetaLlista}>
+      <ul ref={llistaRef} className="sdp-calaix-identitats" aria-label={etiquetaLlista}>
         {identitats.map((identitat) => {
           const entitat = identitat.tipus === 'entitat';
           const rol = etiquetaRol ? etiquetaRol(identitat) : entitat ? etiquetaDeRol(identitat.rol) || 'Organització' : 'Persona';

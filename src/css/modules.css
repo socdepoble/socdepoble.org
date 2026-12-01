@@ -9307,43 +9307,7 @@ details[open] summary.accordion-header svg:last-child {
     outline-offset: 2px;
   }
 
-  /* Calaix «Amb qui actues?» (CalaixIdentitats): fora de la closca, un
-     <dialog> amb el tema. L'activa es pinta des d'aria-current.
-     P1-67 (Mestre, 261028) · Llista de menú, no prosa: la mida de la barra
-     principal (16px), no la fluida de ul (base.css, fins a 20px). */
-  .sdp-calaix-identitats {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sdp-space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--sdp-text-small);
-  }
-  .sdp-calaix-identitats__item {
-    display: flex;
-    align-items: center;
-    gap: var(--sdp-space-3);
-    width: 100%;
-    min-height: var(--sdp-touch);
-    padding: var(--sdp-space-2) var(--sdp-space-3);
-    border: 1px solid transparent;
-    border-radius: var(--sdp-radi-m);
-    background: transparent;
-    color: var(--sdp-text-cos);
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-    transition: background-color var(--sdp-t), border-color var(--sdp-t);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .sdp-calaix-identitats__item:hover { background: var(--sdp-fons-hover-subtil); }
-  }
-  .sdp-calaix-identitats__item:focus-visible { outline: 3px solid var(--sdp-focus); outline-offset: 2px; }
-  .sdp-calaix-identitats__item[aria-current="true"] { background: var(--sdp-accio-subtil); border-color: var(--sdp-accio); }
-  .sdp-calaix-identitats__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-  .sdp-calaix-identitats__nom { color: var(--sdp-text-titol); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-  .sdp-calaix-identitats__rol { color: var(--sdp-text-suau); font-size: var(--sdp-text-meta); }
+  /* Onada IDEA-474 · CalaixIdentitats adopta diferit-calaix-identitats.css abans del primer pintat. */
 }
 
 /* SDP:amfitrio · Enxufe universal, T2 (260929) · marca de l'amfitrió */

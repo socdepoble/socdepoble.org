@@ -69,7 +69,7 @@ function fullsCss(dir) {
   });
 }
 
-const MODULES = llig('src/css/modules.css');
+const MODULES = llig('src/css/modules.css') + '\n' + llig('src/css/diferit-calaix-identitats.css');
 const BASE = llig('src/css/base.css');
 const INDEX = senseComentaris(llig('src/css/index.css'));
 const TOKENS = senseComentaris(llig('src/css/tokens.css'));

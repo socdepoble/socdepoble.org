@@ -38,7 +38,7 @@
  */
 import { createElement, useCallback, useEffect, useRef, useState } from 'react';
 import { tradueix, useTraductorOpcional } from '../../PedraSeca/hooks/useTraductorOpcional.js';
-import { ETIQUETA_EIXIR_CALAIX, ETIQUETA_IDIOMA_CALAIX } from './CalaixIdentitats.jsx';
+import { ETIQUETA_EIXIR_CALAIX, ETIQUETA_IDIOMA_CALAIX } from './etiquetesCalaixIdentitats.js';
 import { useSessioOpcional } from '../../../app/contexts/SessionContext';
 import { useIdentitatOpcional } from '../../../app/contexts/IdentitatContext.jsx';
 /* Onada R24 · wp_trinquet · Del seu mòdul, no de useAccions.js: la barra és de l'arrencada. */

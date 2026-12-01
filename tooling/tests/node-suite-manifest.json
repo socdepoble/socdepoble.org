@@ -383,7 +383,8 @@
     "tests/supabase-config-verify-jwt.r31.test.mjs",
     "tests/m5b-preflight.test.mjs",
     "tests/m5b-preflight.native.test.mjs",
-    "tests/cx2-mobile.node.test.mjs"
+    "tests/cx2-mobile.node.test.mjs",
+    "tests/pending-drawer-back.node.test.mjs"
   ],
   "files": [
     {
@@ -3224,6 +3225,11 @@
       "path": "tests/cx2-mobile.node.test.mjs",
       "suite": "primary",
       "reason": "Kit CX-2 P2 de Codex (nocturna 261201, segellat e7dd7bab): contracte de la presentació i la memòria cau dels modes del menú CONTROL (configuració capturada abans del microtask, capacitat revisada abans de publicar) i les quatre primeres seccions a la barra mòbil."
+    },
+    {
+      "path": "tests/pending-drawer-back.node.test.mjs",
+      "suite": "primary",
+      "reason": "Delta Back/v2 de Codex sobre la dieta v2 (segellat d0ef4290): amb el tros del calaix d'identitats encara pendent, tornar arrere no l'obri tard a la pàgina següent. Sense xarxa."
     }
   ]
 }

@@ -1,0 +1,23 @@
+import React from 'react';
+import {render,screen,waitFor,cleanup} from '@testing-library/react';
+import {test,expect,vi,afterEach} from 'vitest';
+const pending=vi.hoisted(()=>{let reject;const promise=new Promise((_,r)=>{reject=r;});return {promise,reject,started:false,incidentCount:0};});
+vi.mock('../components/universal/identitat/CalaixIdentitats.jsx',async()=>{pending.started=true;await pending.promise;return {};});
+vi.mock('../utils/autocuracio.js',()=>({registraIncident:()=>{pending.incidentCount++;}}));
+import Calaix from './CalaixIdentitatsAjornat.jsx';
+afterEach(()=>cleanup());
+test('una importació cancel·lada no mostra alerta ni roba el focus després de tancar',async()=>{
+ const {rerender}=render(<><button>Disparador</button><Calaix obert identitats={[]} onTria={()=>{}} onTanca={()=>{}}/></>);
+ await waitFor(()=>expect(pending.started).toBe(true));
+ rerender(<><button>Disparador</button><Calaix obert={false} identitats={[]} onTria={()=>{}} onTanca={()=>{}}/></>);
+ const button=screen.getByRole('button',{name:'Disparador'});button.focus();
+ pending.reject(new TypeError('Failed to fetch dynamically imported module: synthetic-review'));
+ await waitFor(()=>expect(pending.incidentCount).toBeGreaterThan(0));
+ expect(screen.queryByRole('alert')).toBeNull();
+ expect(document.activeElement).toBe(button);
+ rerender(<><button>Disparador</button><Calaix obert identitats={[]} onTria={()=>{}} onTanca={()=>{}}/></>);
+ const alert=await screen.findByRole('alert');
+ expect(alert.contains(document.activeElement)).toBe(true);
+ rerender(<><button>Disparador</button><Calaix obert={false} identitats={[]} onTria={()=>{}} onTanca={()=>{}}/></>);
+ expect(screen.queryByRole('alert')).toBeNull();
+});
