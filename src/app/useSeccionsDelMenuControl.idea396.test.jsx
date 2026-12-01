@@ -229,7 +229,7 @@ describe('IDEA-396 · frontera diferida (fulla estàtica ↔ tros)', () => {
     m.capacitat = true;
     const cfg = { backendUrl: 'https://a.socdepoble.test', tenantId: '11111111-1111-4111-8111-111111111111', dataMode: 'remote' };
     const vistos = [];
-    m.dtoPerTenant = (rebut) => { vistos.push(rebut); return dto(rebut === cfg ? 'p-empresa' : null); };
+    m.dtoPerTenant = (rebut) => { vistos.push(rebut); return dto(rebut?.tenantId === cfg.tenantId && rebut?.backendUrl === cfg.backendUrl ? 'p-empresa' : null); };
     const { vist } = munta(null);
     await esperaTrossos();
     expect(ids(vist.valor.principals)).toEqual(['xat', 'mur', 'mercat', 'pobles']);
@@ -237,7 +237,9 @@ describe('IDEA-396 · frontera diferida (fulla estàtica ↔ tros)', () => {
     await act(async () => { sincronitzaMenuControl('U', cfg); });
     await esperaTrossos();
     expect(m.crides).toBe(1);
-    expect(vistos.at(-1)).toBe(cfg);
+    expect(vistos.at(-1)).not.toBe(cfg);
+    expect(vistos.at(-1)).toMatchObject(cfg);
+    expect(Object.isFrozen(vistos.at(-1))).toBe(true);
     expect(menuControlActiu()).toEqual({
       principals: ['notes', 'xat', 'mercat', 'mur'],
       sistema: ['pobles', 'calendari', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'projecte', 'constitucio', 'ia', 'roadmap']

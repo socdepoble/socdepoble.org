@@ -1,0 +1,54 @@
+{
+  "schema": "sdp.cx2-mobile-guards.contract.v1",
+  "base_commit": "40a27582201d9f6e7ed07c167036936812fc6759",
+  "scope": "Deferred CONTROL-menu scope capture and optional-capability invalidation; focused Node/Vitest/actual shell coverage. Exterior CAS proposal only.",
+  "production_change": "src/app/menuDelMode.js only. Static startup leaf menuControlActiu.js, App.jsx, SessionContext, backend port/adapter/DTO and Back layers remain byte-identical.",
+  "invariants": [
+    {
+      "id": "CX2-SCOPE",
+      "requirement": "Cache scope and deferred port read use the same immutable normalized configuration captured at invocation. Actor and full backend endpoint/tenant/mode qualify the private cache; invalid scope supersedes pending work and fails closed before transport.",
+      "base_counterexample": "Call sincronitza(actor, configA), mutate the same config object to backend/tenantB before its Promise microtask. Base40a readsB despite computing keyA; an ensuing A lookup can reuse B's menu under A's cache key.",
+      "fix": "Advance generation/abort predecessor first, clear retained last arguments, normalize+freeze configuration and retain that captured value for scope, capability, shared read and notices. Reject invalid backendScope rather than aliasing every invalid configuration to backend:invalid.",
+      "observed_impact": "Wrong backend/tenant menu presentation and qualified-cache poisoning. No unauthorized remote data access, permission escalation or actor-authentication bypass demonstrated.",
+      "severity": "P2"
+    },
+    {
+      "id": "CX2-CAP",
+      "requirement": "An absent optional modesMenuControl capability means default reservation, even when the actor/scope already has cached personal data or a valid DTO arrives late. Reenable requires a fresh read rather than reviving the withdrawn shared promise.",
+      "base_counterexample": "Base40a returns cached personal menu before consulting teCapacitat; withdrawing capability in the same actor/scope leaves that menu visible. An in-flight valid DTO also publishes after capability removal.",
+      "fix": "Check capability before cache reuse and after awaited DTO. Withdrawal deletes the affected cache/shared promise and publishes null reservation. Existing generation/AbortController prevents superseded completion from publishing.",
+      "observed_impact": "Stale/inapplicable menu presentation after optional-feature withdrawal; not a new authorization grant.",
+      "severity": "P2"
+    }
+  ],
+  "coverage": {
+    "node": "node --experimental-vm-modules --test tests/cx2-mobile.node.test.mjs. Seven operational controller scenarios load actual menuDelMode/backendConfig/DTO-selection source in isolated VM modules. Host/backend/React-leaf and Vite/storage data-mode policy are explicit stubs; only explicit remote configurations are exercised in this Node harness.",
+    "vitest": "npx vitest run src/app/menuDelMode.cx2.mobile.test.jsx (configuració principal; integració r31: la configuració pròpia importava un paquet extern dins de tooling i la porta de cadena C5 la refusava). Focused controller DOM consumers plus existing deferred-leaf, real App/Sidebar/MobileNav and actual SessionContext logout suites.",
+    "actual_shell": "New real App case uses six principal entries and checks Sidebar preserves all six while MobileNav shows exactly the first four around the unchanged Control button. It is separate from the lightweight two-consumer probe.",
+    "owner_test_update": "Existing deferred-boundary fixture used reference identity (rebut===cfg) to select its DTO and asserted the mutable caller object was forwarded. Updated to match captured endpoint/tenant values and assert a distinct frozen snapshot; no expected menu behavior relaxed.",
+    "mutants": "Five targeted Node VM ablations: omit configuration snapshot; cache bypass of capability withdrawal; omit late capability check; alias invalid backend scopes; omit actor from cache key. Baseline40a is also replayed with bounded pending promises. Mutants are local scratch only and never included in production payload.",
+    "structural_content": "Real Frontissa required30/correct30, no approval or structural content edit. CAS replay repeats its own mandatory check.",
+    "wp_weight": "Measured with unchanged compila-fn009-wp producer on complete own git-archive40a baseline and candidate copies. Core1589363B/loader3427B remain +0B; total823JS files18711661→18711763B (+102B only in deferred menuDelMode). Both results remain INCOMPLET, no global production certificate. Full receipt/output pins are in delivery evidence/fn009_comparison.json.",
+    "measurement_annotation": "This JSON result annotation was written after the builds. The captured build-source tree is kept untouched; all other6CAS payload files, including production controller and all tests/configtest, match those measured source bytes exactly. JSON contract metadata is not imported by the application."
+  },
+  "master_rows_consulted": {
+    "source": "../mobile_master_scope.json and exact base40a master book rows; neither edited",
+    "P0-03": "OAuth native credentials/portal evidence remains pending; no operational OAuth/device proof here.",
+    "P0-23": "Store binaries/IPA/preflight/Play gates remain historical/partial; no binary upload or store validation here.",
+    "P0-24b": "Back-stack/dialog source reviewed for relevance. This kit does not change Back layers or certify a device gesture/focus behavior; historical debts/device decisions remain open as recorded.",
+    "P1-15": "Late actor/scope presentation is a related invariant, not proof closing titular/consent accessibility or real VoiceOver/TalkBack work.",
+    "P1-31": "Actor/backend cache isolation is tested for CONTROL only; native sharing-batch isolation is not re-certified.",
+    "P1-74": "No native connector/APNs/FCM delivery or live push verification; no update to historical EN VIU/remaining gates."
+  },
+  "boundaries": [
+    "No npm install, SQL, external network, port3340, live repository, Claude worktree, remote publication or deploy writes.",
+    "Host configuration and capability policy are local trusted inputs; captured configuration is a shallow normalized snapshot. This does not authenticate a remote host or deep arbitrary metadata objects.",
+    "BackendPort still owns DTO validation and authorization. Tests supply valid port DTOs or explicit source-model stubs; no claim that menu filtering is an authorization boundary.",
+    "Node VM tests do not execute React, Vite storage policy or a browser. Vitest jsdom shell tests exercise actual components/provider paths with a synthetic backend; no real phone, screen reader or native bridge was run.",
+    "No master-book status is promoted to FET by this delivery. Root owns formal documentation/Guió; this technical contract and evidence are exterior only."
+  ],
+  "new_dependencies": 0,
+  "live_writes": false,
+  "device_execution": false,
+  "authorizes_publish": false
+}

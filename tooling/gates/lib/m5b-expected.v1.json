@@ -1,0 +1,237 @@
+{
+  "format": "sdp.m5b.expected.v1",
+  "base_commit": "55bd1996d075f76b833367f708af828f6a453ffc",
+  "source_migration": "20261130040000_m5b_fk_i_xat_mur_indexos.sql",
+  "source_migration_sha256": "e6f51cc88c071336e6eff262107c647616af4ebb3bb5a3173f2a0a6ff85f1034",
+  "query_sha256": "30c6535efc5158e9667d00a2e21e6e4016193d179b0412cb9726a66ae336243f",
+  "postgres_major_profile": 18,
+  "tables": [
+    {
+      "kind": "r",
+      "name": "page_taxonomy_audit",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "not_null": false,
+          "collation": null
+        }
+      ],
+      "present": true
+    },
+    {
+      "kind": "r",
+      "name": "section_submissions",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "collation": null
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "collation": null
+        },
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true,
+          "collation": null
+        },
+        {
+          "name": "moderation_state",
+          "type": "text",
+          "not_null": true,
+          "collation": "pg_catalog.default"
+        },
+        {
+          "name": "section_id",
+          "type": "text",
+          "not_null": true,
+          "collation": "pg_catalog.default"
+        },
+        {
+          "name": "tenant_id",
+          "type": "uuid",
+          "not_null": true,
+          "collation": null
+        },
+        {
+          "name": "visibility",
+          "type": "text",
+          "not_null": true,
+          "collation": "pg_catalog.default"
+        }
+      ],
+      "present": true
+    }
+  ],
+  "indexes": [
+    {
+      "name": "idx_m5b_fk_page_taxonomy_audit_actor",
+      "schema": "private",
+      "present": true,
+      "definition": {
+        "keys": [
+          {
+            "key": true,
+            "column": "actor_id",
+            "opclass": "pg_catalog.uuid_ops",
+            "options": 0,
+            "position": 1,
+            "collation": null,
+            "key_definition": "actor_id"
+          }
+        ],
+        "live": true,
+        "ready": true,
+        "valid": true,
+        "unique": false,
+        "primary": false,
+        "exclusion": false,
+        "immediate": true,
+        "key_count": 1,
+        "partition": false,
+        "predicate": null,
+        "table_name": "page_taxonomy_audit",
+        "expressions": null,
+        "table_schema": "private",
+        "access_method": "btree",
+        "relation_kind": "i",
+        "attribute_count": 1,
+        "replica_identity": false,
+        "nulls_not_distinct": false
+      }
+    },
+    {
+      "name": "idx_m5b_mur_public_tenant_created_id",
+      "schema": "public",
+      "present": true,
+      "definition": {
+        "keys": [
+          {
+            "key": true,
+            "column": "tenant_id",
+            "opclass": "pg_catalog.uuid_ops",
+            "options": 0,
+            "position": 1,
+            "collation": null,
+            "key_definition": "tenant_id"
+          },
+          {
+            "key": true,
+            "column": "created_at",
+            "opclass": "pg_catalog.timestamptz_ops",
+            "options": 3,
+            "position": 2,
+            "collation": null,
+            "key_definition": "created_at"
+          },
+          {
+            "key": true,
+            "column": "id",
+            "opclass": "pg_catalog.uuid_ops",
+            "options": 3,
+            "position": 3,
+            "collation": null,
+            "key_definition": "id"
+          }
+        ],
+        "live": true,
+        "ready": true,
+        "valid": true,
+        "unique": false,
+        "primary": false,
+        "exclusion": false,
+        "immediate": true,
+        "key_count": 3,
+        "partition": false,
+        "predicate": "((section_id = ANY (ARRAY['mur'::text, 'mercat'::text, 'events'::text, 'multimedia'::text])) AND (visibility = 'public'::text) AND (moderation_state = 'visible'::text) AND (deleted_at IS NULL))",
+        "table_name": "section_submissions",
+        "expressions": null,
+        "table_schema": "public",
+        "access_method": "btree",
+        "relation_kind": "i",
+        "attribute_count": 3,
+        "replica_identity": false,
+        "nulls_not_distinct": false
+      }
+    },
+    {
+      "name": "idx_m5b_mur_public_tenant_sec_created_id",
+      "schema": "public",
+      "present": true,
+      "definition": {
+        "keys": [
+          {
+            "key": true,
+            "column": "tenant_id",
+            "opclass": "pg_catalog.uuid_ops",
+            "options": 0,
+            "position": 1,
+            "collation": null,
+            "key_definition": "tenant_id"
+          },
+          {
+            "key": true,
+            "column": "section_id",
+            "opclass": "pg_catalog.text_ops",
+            "options": 0,
+            "position": 2,
+            "collation": "pg_catalog.default",
+            "key_definition": "section_id"
+          },
+          {
+            "key": true,
+            "column": "created_at",
+            "opclass": "pg_catalog.timestamptz_ops",
+            "options": 3,
+            "position": 3,
+            "collation": null,
+            "key_definition": "created_at"
+          },
+          {
+            "key": true,
+            "column": "id",
+            "opclass": "pg_catalog.uuid_ops",
+            "options": 3,
+            "position": 4,
+            "collation": null,
+            "key_definition": "id"
+          }
+        ],
+        "live": true,
+        "ready": true,
+        "valid": true,
+        "unique": false,
+        "primary": false,
+        "exclusion": false,
+        "immediate": true,
+        "key_count": 4,
+        "partition": false,
+        "predicate": "((section_id = ANY (ARRAY['mur'::text, 'mercat'::text, 'events'::text, 'multimedia'::text])) AND (visibility = 'public'::text) AND (moderation_state = 'visible'::text) AND (deleted_at IS NULL))",
+        "table_name": "section_submissions",
+        "expressions": null,
+        "table_schema": "public",
+        "access_method": "btree",
+        "relation_kind": "i",
+        "attribute_count": 4,
+        "replica_identity": false,
+        "nulls_not_distinct": false
+      }
+    }
+  ],
+  "source_order_sha256": "88e06375dab33d1723fcb0dd5cc823b325d64ea2ba2e4919f238b9b338d9ffe8",
+  "source_ordinal": 146,
+  "source_catalog_count": 149,
+  "accepted_postgres_majors": [
+    17,
+    18
+  ],
+  "locally_tested_postgres_major": 18
+}

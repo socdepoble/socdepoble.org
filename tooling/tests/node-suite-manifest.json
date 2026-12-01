@@ -380,7 +380,10 @@
     "tests/guio-pla-v2-1.test.mjs",
     "tests/zero-tests-execution.test.mjs",
     "tests/porta-interseccio-viu.test.mjs",
-    "tests/supabase-config-verify-jwt.r31.test.mjs"
+    "tests/supabase-config-verify-jwt.r31.test.mjs",
+    "tests/m5b-preflight.test.mjs",
+    "tests/m5b-preflight.native.test.mjs",
+    "tests/cx2-mobile.node.test.mjs"
   ],
   "files": [
     {
@@ -3206,6 +3209,21 @@
       "path": "tests/supabase-config-verify-jwt.r31.test.mjs",
       "suite": "primary",
       "reason": "Onada IDEA-474 (r31, T3 Push real): paritat en els dos sentits entre supabase/config.toml i les ordres --no-verify-jwt del README; un desplegament sense la bandera no pot tancar el cron de notifica-xat al gateway ni obrir-hi cap funció nova. Lectura de l'arbre, cap xarxa."
+    },
+    {
+      "path": "tests/m5b-preflight.test.mjs",
+      "suite": "primary",
+      "reason": "Kit M5-B de Codex (nocturna 261201, segellat 1594f894): comparador de definicions estructurals dels tres índexs de la migració 146 contra una captura de lectura amb frescor; rebutja l'índex homònim només per id que IF NOT EXISTS hauria acceptat. Cap SQL remot."
+    },
+    {
+      "path": "tests/m5b-preflight.native.test.mjs",
+      "suite": "primary",
+      "reason": "Kit M5-B de Codex (segellat 1594f894): els mateixos casos sobre PostgreSQL natiu local (embedded-postgres, com r3254); cap servidor extern."
+    },
+    {
+      "path": "tests/cx2-mobile.node.test.mjs",
+      "suite": "primary",
+      "reason": "Kit CX-2 P2 de Codex (nocturna 261201, segellat e7dd7bab): contracte de la presentació i la memòria cau dels modes del menú CONTROL (configuració capturada abans del microtask, capacitat revisada abans de publicar) i les quatre primeres seccions a la barra mòbil."
     }
   ]
 }

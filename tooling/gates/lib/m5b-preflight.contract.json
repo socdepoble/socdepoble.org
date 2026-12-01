@@ -1,0 +1,62 @@
+{
+  "format": "sdp.m5b.preflight.contract.v1",
+  "base_commit": "55bd1996d075f76b833367f708af828f6a453ffc",
+  "migration_ordinal": 146,
+  "source_migration": "20261130040000_m5b_fk_i_xat_mur_indexos.sql",
+  "purpose": "Refusar la deriva dels tres índexs M5-B, inclosa una col·lisió de nom que CREATE INDEX IF NOT EXISTS conserva. El CLI no es connecta a cap base.",
+  "entrypoint": "tooling/gates/verifica-m5b-preflight.mjs",
+  "new_npm_dependencies": 0,
+  "production_imports": [],
+  "wp_initial_core_delta_bytes": 0,
+  "phases": {
+    "before": "Les dues taules font i les huit columnes rellevants han de ser exactes. Cada índex és una absència explícita o una definició canònica exacta. La guarda no repara cap objecte.",
+    "after": "Les tres definicions han de ser presents i canòniques.",
+    "clock": "Política local fixa: màxim 300000 ms d’antiguitat i 30000 ms de futur. nowMs només és injectable en l’API de proves; no es llig del JSON ni d’una bandera del CLI."
+  },
+  "capture": {
+    "schema": "sdp.m5b.catalog.v1",
+    "query": "tooling/gates/lib/m5b-preflight-catalog.sql",
+    "expected": "tooling/gates/lib/m5b-expected.v1.json",
+    "comparison": "Esquema i nom, taula font, relkind/partition, mètode d’accés, columnes i expressions, ordre i NULLS, opclasses i collations qualificades, nombre de claus i atributs/INCLUDE, predicat i flags unique/primary/exclusion/immediate/valid/ready/live/replica_identity/nulls_not_distinct. Cap OID fix.",
+    "postgres_accepted_major_profiles": [
+      17,
+      18
+    ],
+    "postgres_runtime_executed": "Només PostgreSQL 18.6. S’accepta la disposició de catàleg de PG17 únicament si coincideix cada valor projectat. No s’ha observat la versió remota."
+  },
+  "trusted_local_artifacts": [
+    "SHA-256 del manifest esperat fixat al codi.",
+    "Hash de la consulta de lectura fixat al manifest.",
+    "Hash de la font SQL146 fixat al manifest.",
+    "Hash del pla d’ordre de desplegament fixat al manifest.",
+    "Parser JSON estricte existent, pinat com a precondició CAS."
+  ],
+  "input_defense": [
+    "Lectura UTF-8 estricta limitada a 1 MiB; només fitxers regulars absoluts, sense pares simbòlics, FIFO ni hardlinks.",
+    "Refús de claus duplicades, duplicats escapats, claus de prototip i nombres insegurs; límits de profunditat i files.",
+    "Camps d’arrel tancats i cobertura exacta de dues taules i tres identitats d’índex; refús de registres absents, duplicats o desconeguts.",
+    "Cap cadena del catàleg es convertix en SQL, JavaScript, imports o ordres. Els resultats no copien valors arbitraris de l’entrada."
+  ],
+  "operator_workflow_future_only": [
+    "Només amb una ordre humana futura vigent per a SQL: genera la consulta fixada amb node tooling/gates/verifica-m5b-preflight.mjs --sql.",
+    "L’operador obté el JSON del SELECT amb un compte fiable i rellotges UTC correctes. Este agent no executa cap consulta remota.",
+    "En menys de cinc minuts: node tooling/gates/verifica-m5b-preflight.mjs --catalog /absolute/capture.json --phase before. Qualsevol codi diferent de zero bloqueja.",
+    "Mantín el pla global i l’ordre 144 → 145 → 146 → 147 → 148 → 149. Esta guarda no substituïx el verificador global ni acredita els antecessors remots.",
+    "Si s’autoritza SQL146, s’utilitza només la font pinada. Després s’obté una captura nova i es valida amb --phase after.",
+    "Davant de deriva: aturar i contrastar els objectes amb la font. El verificador mai fa DROP, REINDEX, UPDATE ni cap reparació."
+  ],
+  "tests": {
+    "unit": "node --test tests/m5b-preflight.test.mjs",
+    "native": "SDP_M5B_REFERENCE_ROOT=/exact/source55bd node --test tests/m5b-preflight.native.test.mjs",
+    "native_semantics": "Cluster descartable amb socket Unix i inet_server_addr NULL. Catàleg real de 149 migracions, doble aplicació canònica, deu mutants DDL, mutants de mètode d’accés, taula i nom no índex, i nou flags de catàleg desfets amb ROLLBACK. Les mutacions són fixtures adversarials; no són comportament de la guarda.",
+    "fixture": "canonical-pg18.json és una fixture històrica positiva; està deliberadament caducada per a un preflight real. Les proves unitàries injecten el seu rellotge de captura."
+  },
+  "limits": [
+    "La captura JSON no està autenticada; es pot falsificar el timestamp. La frescor detecta captures caducades o futures per error, sense autenticar-ne l’origen.",
+    "No hi ha un lock atòmic entre captura i aplicació: un altre actor pot canviar el DDL després. L’operador ha de coordinar l’aplicació.",
+    "No acredita SQL144/145 ni l’estat remot del ledger; només pina el pla local de 55bd.",
+    "No certifica tota la base, RLS, cardinalitat ni rendiment. Es contrasten els noms qualificats d’opclasses i collations, no una alteració arbitrària de les seues implementacions per una superusuària.",
+    "No s’integra automàticament amb l’execució de migracions: és un preflight explícit per al SQL controlat per l’humà.",
+    "Cap SQL remot, push, deploy, npm install ni canvi a src viu, worktree de Claude o port 3340."
+  ]
+}

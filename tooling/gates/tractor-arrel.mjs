@@ -314,6 +314,8 @@ const BIBLIOTEQUES_A4 = new Map([
   ['tooling/gates/lib/r3254-migracio132.mjs', {consumer: 'tooling/gates/prepara-migracio132-r3254.mjs', exports: ['preparaMigracio132']}],
   ['tooling/gates/lib/radiografia-local.mjs', {consumer: 'tooling/gates/verifica-radiografia-supabase-viu.mjs', exports: ['auditLocal']}],
   ['tooling/gates/lib/radiografia-snapshot.mjs', {consumer: 'tooling/gates/verifica-radiografia-supabase-viu.mjs', exports: ['readSnapshot', 'compareSnapshots', 'projectSnapshot', 'sha256']}],
+  /* v1.2.29 · tall build 32 (kit M5-B de Codex, 1594f894) · biblioteca del comparador d'índexs de la 146. */
+  ['tooling/gates/lib/m5b-preflight.mjs', {consumer: 'tooling/gates/verifica-m5b-preflight.mjs', exports: ['catalogueQuery', 'expectedIdentity', 'readCatalogueText', 'verifyCatalogueText', 'rejectedResult']}],
   ['tooling/gates/fixtures/zero-ia.vitest.config.mjs', {consumer: 'tooling/gates/tractor-zero-dependencia-ia.test.mjs', role: 'config'}],
   ['tooling/gates/fixtures/zero-ia-outage.mjs', {consumer: 'tooling/gates/tractor-zero-dependencia-ia.test.mjs', role: 'preload'}],
   // v1.2.25 · K-ARREL-PROMESA · C4/C14: la reconciliació 132/135 no té CLI; la consumix la prova PGlite que la valida.

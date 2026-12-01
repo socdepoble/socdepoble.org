@@ -82,6 +82,7 @@ test('A4 els set nous rols no-CLI requerixen consumidor exacte i mai són ordres
   ['tooling/gates/lib/r3254-migracio132.mjs','tooling/gates/prepara-migracio132-r3254.mjs'],
   ['tooling/gates/lib/radiografia-local.mjs','tooling/gates/verifica-radiografia-supabase-viu.mjs'],
   ['tooling/gates/lib/radiografia-snapshot.mjs','tooling/gates/verifica-radiografia-supabase-viu.mjs'],
+  ['tooling/gates/lib/m5b-preflight.mjs','tooling/gates/verifica-m5b-preflight.mjs'],
   ['tooling/gates/fixtures/zero-ia.vitest.config.mjs','tooling/gates/tractor-zero-dependencia-ia.test.mjs'],
   ['tooling/gates/fixtures/zero-ia-outage.mjs','tooling/gates/tractor-zero-dependencia-ia.test.mjs'],
  ];

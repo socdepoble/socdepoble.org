@@ -202,6 +202,19 @@ describe('IDEA-396 · frontera diferida del menú de CONTROL a la closca real', 
     expect(m.sincronitzacions.at(-1)).toEqual(['U', expect.any(Object)]);
   });
 
+  test('CX2-ORDER · sis principals reals a Sidebar, les quatre primeres en MobileNav sense llista independent', async () => {
+    const personal = structuredClone(MODE_EMPRESA);
+    personal.principals = ['notes', 'xat', 'calendari', 'mur', 'mercat', 'pobles'];
+    personal.grups[0].entrades = personal.grups[0].entrades.filter(id => !personal.principals.includes(id));
+    const modes = { dto: { ...dto('p-empresa'), personal: { versio: 1, estat: { modes: [personal], actiuId: personal.id } } } };
+    backend({ usuari: { id: 'U' }, modes });
+    await munta();
+    await waitFor(() => expect(m.llegixBarres()?.principals).toEqual(['/notes', '/xat', '/calendari', '/mur', '/mercat', '/pobles']));
+    const barres = m.llegixBarres();
+    expect(barres.mobil).toEqual(['/notes', '/xat', 'Panell de Control', '/calendari', '/mur']);
+    expect(barres.mobil.filter(casella => casella.startsWith('/'))).toEqual(barres.principals.slice(0, 4));
+  });
+
   test('(3) en eixir, qui tenia un mode personal torna a la reserva de sèrie a l’instant', async () => {
     const modes = { dto: dto('p-empresa') };
     backend({ usuari: { id: 'U' }, modes });

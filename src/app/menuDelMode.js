@@ -32,7 +32,7 @@
  *     Només desen les sincronitzacions que venen de la closca, que sempre porten la persona vigent.
  *   · Una fallada de lectura deixa la reserva de sèrie, sense soroll. Només mana l'última sincronització (`torn`).
  */
-import { backendScope } from '../config/backendConfig.js';
+import { backendScope, normalizeBackendConfig } from '../config/backendConfig.js';
 import { lligModesMenuControl, teCapacitat } from '../data/backendPort.js';
 import {
   ENTRADES_MENU_CONTROL,
@@ -67,6 +67,11 @@ function oblidaLectures() {
   lecturaCompartida = { clau: null, promesa: null };
 }
 
+function descartaClau(clau) {
+  cau.delete(clau);
+  if (lecturaCompartida.clau === clau) lecturaCompartida = { clau: null, promesa: null };
+}
+
 subscriuCanviModesMenuControl(() => {
   oblidaLectures();
   publica(null, null);
@@ -79,14 +84,6 @@ function esperaHostLlest(signal) {
     throw err;
   });
   return hostPromise.then((host) => (typeof host.quanLlest === 'function' ? host.quanLlest({ signal }) : undefined));
-}
-
-function clauAmbit(externalConfig) {
-  try {
-    return backendScope(externalConfig || {});
-  } catch {
-    return 'backend:invalid';
-  }
 }
 
 /** Les seccions d'un mode a partir de la llista ordenada de seccions navegables (sense les del peu). */
@@ -159,21 +156,29 @@ export function sincronitza(usuariId, externalConfig, perAvis = false) {
 }
 
 function sincronitzaAra(usuariId = null, externalConfig = null, perAvis = false) {
-  darrers = [usuariId, externalConfig];
   const meu = ++torn;
   controlador?.abort();
   const ctrl = new AbortController();
   controlador = ctrl;
+  /* La clau i la lectura diferida han de veure la mateixa captura, també si l'amfitrió muta el seu objecte. */
+  darrers = null;
+  externalConfig = Object.freeze(normalizeBackendConfig(externalConfig ?? {}));
+  darrers = [usuariId, externalConfig];
   const vigent = () => meu === torn && !ctrl.signal.aborted;
-  const clau = JSON.stringify([clauAmbit(externalConfig), usuariId]);
-  if (cau.has(clau)) {
+  const clau = JSON.stringify([backendScope(externalConfig), usuariId]);
+  const disponibleAra = teLaCapacitat(externalConfig);
+  if (!disponibleAra) {
+    descartaClau(clau);
+    publica(clau, null);
+  }
+  if (disponibleAra && cau.has(clau)) {
     publica(clau, cau.get(clau));
     return Promise.resolve();
   }
   /* Una persona o un àmbit nous no hereten el menú de l'anterior: la reserva fins que arribe el seu. */
   if (clauPublicada !== clau) publica(clau, null);
   return (async () => {
-    let disponible = teLaCapacitat(externalConfig);
+    let disponible = disponibleAra;
     if (!disponible && estatArrencada.fase !== FASE.SEGELLAT) {
       await esperaHostLlest(ctrl.signal);
       if (!vigent()) return;
@@ -182,6 +187,12 @@ function sincronitzaAra(usuariId = null, externalConfig = null, perAvis = false)
     if (!disponible) return;
     const actiu = await (perAvis ? llegix(externalConfig) : llegixCompartit(clau, externalConfig));
     if (!vigent()) return;
+    /* Una capacitat retirada mentre arribava el DTO no pot reactivar el menú ni deixar una resposta compartida. */
+    if (!teLaCapacitat(externalConfig)) {
+      descartaClau(clau);
+      publica(clau, null);
+      return;
+    }
     const ids = idsDelMode(actiu);
     if (!perAvis) cau.set(clau, ids);
     publica(clau, ids);
