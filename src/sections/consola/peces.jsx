@@ -12,6 +12,12 @@ import { AUTORIA_SOCDEPOBLE } from '../control/destinsControl.js';
 import { resumDeProblemes } from './resumProblemes.js';
 import { semaforDEtiquetes } from './semafor.js';
 import { tca, useIdiomaConsola } from './i18nConsolaA11y.js';
+/* fn009 (onada v1.2.30) · La família .sdp-consola viu al full diferit src/css/diferit-consola.css, fora
+   de l'arrencada del paquet de WordPress. Cada peça que en pinta una classe l'adopta en muntar-se
+   (src/config/fullDiferit.js, clau «consola»), abans del primer pintat: cap píxel no canvia. */
+import { adoptaFullDiferit } from '../../config/fullDiferit.js';
+import cssDiferitConsola from '../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 /* Mode privacitat (l'interruptor d'Emowe): amaga rutes, ordres i empremtes
    per a gravar o compartir pantalla sense repassar-la abans. Tot el que la
@@ -31,7 +37,7 @@ export function Privat({ children }) {
 }
 
 export function Mono({ children }) {
-  return <code className="sdp-consola__mono"><Privat>{children}</Privat></code>;
+  return <code ref={adoptaEstilsConsola} className="sdp-consola__mono"><Privat>{children}</Privat></code>;
 }
 
 /* IDEA-50 · Gauntlet 261029 (cicle 1; WCAG 2.4.9, Propòsit de l'enllaç només
@@ -159,7 +165,7 @@ export { nomCurt, resumDeProblemes } from './resumProblemes.js';
    IDEA-40 (decisió del Mestre, 261028, Bloc H) · La insígnia lateral porta el
    semàfor de les `etiquetes` (semafor.js · semaforDEtiquetes): la més greu
    d'entre verd, taronja i roig va al quadrat com a data-semafor (UniversalCard
-   · semafor; modules.css § CONSOLA, sense :has()) i el nom del quadrat diu el seu text
+   · semafor; diferit-consola.css, sense :has()) i el nom del quadrat diu el seu text
    («Inventari de skills · Important»): el color mai no va sol. «Canvis nous»
    i el que només informa no hi compten; sense cap color, el DOM de sempre.
    Les targetes amb imatge no porten insígnia (front F, 13-10-2026).
@@ -208,19 +214,19 @@ export function TargetaConsola({
       subtitle={subtitol}
       body={(
         <>
-          {entradilla && <p>{entradilla}</p>}
+          {entradilla && <p ref={adoptaEstilsConsola}>{entradilla}</p>}
           {ambMetriques ? (
-            <div className="sdp-consola__metriques">
+            <div ref={adoptaEstilsConsola} className="sdp-consola__metriques">
               {metriques.map((m, i) => <h5 key={i} className="sdp-consola__metrica">{m}</h5>)}
             </div>
-          ) : dada && <p className="sdp-consola__dada">{dada}</p>}
+          ) : dada && <p ref={adoptaEstilsConsola} className="sdp-consola__dada">{dada}</p>}
           {ambEstats && (
-            <ul className="sdp-consola__estats" aria-label={tca(idioma, 'estatPerDins')}>
+            <ul ref={adoptaEstilsConsola} className="sdp-consola__estats" aria-label={tca(idioma, 'estatPerDins')}>
               {estats.map((e) => <li key={e.clau}><Insignia to={e.to}>{e.text}</Insignia></li>)}
             </ul>
           )}
           {visibles.length > 0 && (
-            <ul className="sdp-consola__evidencies sdp-consola__problemes" aria-label={tca(idioma, 'quinsProblemesHiHa')}>
+            <ul ref={adoptaEstilsConsola} className="sdp-consola__evidencies sdp-consola__problemes" aria-label={tca(idioma, 'quinsProblemesHiHa')}>
               {visibles.map((g) => (
                 <li key={g.clau}>
                   {g.marca ? <><Insignia to={g.to}>{g.marca}</Insignia>{' '}</> : null}
@@ -251,11 +257,12 @@ export { etiquetaPendent } from './xifresComu.js';
 /* ── Desplegables «Veure detall de…» ─────────────────────────────────────
    <details> natiu: s'obri i es tanca sense JavaScript i el lector de
    pantalla ja n'anuncia l'estat. El disseny (fila sencera, xebró que gira,
-   marge sota la barra blava) viu a src/css/modules.css (§ CONSOLA). */
+   marge sota la barra blava) viu a src/css/diferit-consola.css (fn009, abans a
+   modules.css § CONSOLA). */
 export const Desplegable = forwardRef(function Desplegable({ id, titol, onToggle, children }, ref) {
   return (
     <details id={id} ref={ref} className="sdp-consola__detall" onToggle={onToggle}>
-      <summary className="sdp-consola__detall-cap">
+      <summary ref={adoptaEstilsConsola} className="sdp-consola__detall-cap">
         <span>{titol}</span>
         <ChevronDown className="sdp-consola__detall-xebro" size={24} aria-hidden="true" focusable="false" />
       </summary>

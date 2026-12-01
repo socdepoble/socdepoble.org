@@ -47,9 +47,12 @@ const declaracions = (r) => r.cos.split(';').map((d) => d.trim()).filter((d) => 
 });
 const de = (r, propietat) => declaracions(r).filter(([p]) => p === propietat).map(([, v]) => v).at(-1);
 
+/* fn009 (onada v1.2.30) · La família .sdp-consola viu al seu full diferit (diferit-consola.css), a la mateixa
+   capa i en el mateix ordre que tenia a components.css i a modules.css: un full més de la superfície. */
 const FULLS = {
   'modules.css': [...regles(llig('src/css/modules.css')), ...regles(llig('src/css/diferit-connectar.css'))],
-  'components.css': regles(llig('src/css/components.css'))
+  'components.css': regles(llig('src/css/components.css')),
+  'diferit-consola.css': regles(llig('src/css/diferit-consola.css'))
 };
 const TOTES = Object.entries(FULLS).flatMap(([full, rs]) => rs.map((r) => ({ ...r, full })));
 /** Prelud exacte, en un full: totes les regles, en ordre de font. */
@@ -198,16 +201,16 @@ describe('premut · tot el que es pot prémer respon, amb la transició en repò
 
   test('el desplegable de la Consola: premut de color (el del hover), sense escala, amb la transició del fons en repòs', () => {
     const CAP = '.sdp-consola__detall-cap';
-    const hover = amb('modules.css', `${CAP}:hover`);
-    const premut = amb('modules.css', `${CAP}:active`);
+    const hover = amb('diferit-consola.css', `${CAP}:hover`);
+    const premut = amb('diferit-consola.css', `${CAP}:active`);
     expect(hover).toHaveLength(1);
     expect(premut).toHaveLength(1);
     expect(ambGuarda(hover[0])).toBe(true);
     expect(ambGuarda(premut[0]), 'el premut val també al tàctil').toBe(false);
     expect(premut[0].cos).toBe('background: var(--sdp-fons-subtil);');
     expect(de(premut[0], 'background')).toBe(de(hover[0], 'background'));
-    expect(valor('modules.css', CAP, 'transition')).toBe('background var(--sdp-t)');
-    expect(valor('modules.css', CAP, 'min-height'), 'sòl tàctil').toBe('var(--sdp-touch)');
+    expect(valor('diferit-consola.css', CAP, 'transition')).toBe('background var(--sdp-t)');
+    expect(valor('diferit-consola.css', CAP, 'min-height'), 'sòl tàctil').toBe('var(--sdp-touch)');
   });
 
   /* Ordre del Mestre, 30-10-2026 (/consola, punt 2.2: «H3 en blau marí
@@ -218,7 +221,7 @@ describe('premut · tot el que es pot prémer respon, amb la transició en repò
      el premut és el de la prosa de tot el sistema: l'Índex porta .sdp-prose. */
   test('els títols enllaçats de l’Índex: el color del seu títol en repòs, en passar-hi i en prémer; el premut, el de la prosa', () => {
     const ENLLAC = '.sdp-consola__index :is(h4, h5) > a';
-    const regla = amb('modules.css', ENLLAC);
+    const regla = amb('diferit-consola.css', ENLLAC);
     expect(regla).toHaveLength(1);
     expect(regla[0].cos).toBe('color: inherit;');
     expect(regla[0].pares).toEqual(['@layer components']);
@@ -231,8 +234,8 @@ describe('premut · tot el que es pot prémer respon, amb la transició en repò
     expect([de(prosa, 'transform'), de(prosa, 'opacity')]).toEqual(['none', '0.7']);
   });
 
-  test('cap premut de la superfície baixa l’opacitat a modules.css (AAA: cap text translúcid)', () => {
-    const translucids = SUPERFICIE.filter((r) => r.full === 'modules.css' && r.prelud.includes(':active') && de(r, 'opacity') !== undefined);
+  test('cap premut de la superfície baixa l’opacitat a modules.css ni al full de la Consola (AAA: cap text translúcid)', () => {
+    const translucids = SUPERFICIE.filter((r) => ['modules.css', 'diferit-consola.css'].includes(r.full) && r.prelud.includes(':active') && de(r, 'opacity') !== undefined);
     expect(translucids.map(on)).toEqual([]);
   });
 });
@@ -325,7 +328,7 @@ describe('Kowalski §7 · el menú de Comentar de la targeta naix del seu botó'
 
 describe('anell de focus · geometria de tokens, i no s’anima', () => {
   test.each([
-    ['modules.css', '.sdp-consola__detall-cap:focus-visible'],
+    ['diferit-consola.css', '.sdp-consola__detall-cap:focus-visible'],
     ['components.css', '.sp-card-copyright__enllac:focus-visible']
   ])('%s · %s: gruix i separació dels tokens', (full, prelud) => {
     expect(valor(full, prelud, 'outline')).toBe('var(--sdp-focus-gruix) solid var(--sdp-focus)');
@@ -344,9 +347,9 @@ describe('anell de focus · geometria de tokens, i no s’anima', () => {
 
 describe('xifres tabulars on els nombres canvien o s’alineen', () => {
   test.each([
-    ['modules.css', '.sdp-consola__metrica'],
-    ['modules.css', '.sdp-consola__dada'],
-    ['components.css', '.sdp-consola__instantania']
+    ['diferit-consola.css', '.sdp-consola__metrica'],
+    ['diferit-consola.css', '.sdp-consola__dada'],
+    ['diferit-consola.css', '.sdp-consola__instantania']
   ])('%s · %s', (full, prelud) => {
     expect(valor(full, prelud, 'font-variant-numeric')).toBe('tabular-nums');
   });
@@ -377,8 +380,8 @@ describe('cap salt de maquetació · la imatge reserva el seu lloc', () => {
     expect(tokens).toMatch(/--sdp-accio-text[:]\s*var\(--sdp-secondary-700\);/);
     expect(tokens).toMatch(/--sdp-accent-titol[:]\s*var\(--sdp-primary-800\);/);
     // L'Índex dins UniversalPage promociona H3->H4 (pàgina, blau marí) i H4->H5 (subtítol, terracota) i no pinta cap altre títol.
-    expect(valor('modules.css', '.sdp-consola__index-pagina > h4', 'color')).toBe('var(--sdp-accio-text)');
-    expect(valor('modules.css', '.sdp-consola__index-pagina > h5', 'color')).toBe('var(--sdp-accent-titol)');
+    expect(valor('diferit-consola.css', '.sdp-consola__index-pagina > h4', 'color')).toBe('var(--sdp-accio-text)');
+    expect(valor('diferit-consola.css', '.sdp-consola__index-pagina > h5', 'color')).toBe('var(--sdp-accent-titol)');
     expect(SUPERFICIE.filter((r) => r.prelud.startsWith('.sdp-consola__index') && /\bh[2345]\b/.test(r.prelud) && de(r, 'color') && de(r, 'color') !== 'inherit' && !['.sdp-consola__index-pagina > h4', '.sdp-consola__index-pagina > h5'].includes(r.prelud)).map(on)).toEqual([]);
   });
 });

@@ -7,7 +7,7 @@ import { gestionaTeclaGraella } from '../../components/universal/workspace/naveg
    plataformes al pas és una TargetaConsola amb boina i pàgina pròpia.
    Cap botó publica: la pàgina diu l'ordre exacta de cada plataforma per a
    copiar-la al terminal, on la pujada continua demanant --confirma. Cap
-   classe nova: les peces són les de la Consola (peces.jsx i modules.css).
+   classe nova: les peces són les de la Consola (peces.jsx i diferit-consola.css).
    Derogat EN PART per l'ordre del Mestre del 2026-11-02 14:46 (Llibre Mestre,
    IDEA-60; prompt 261102_1532, T1): «cap botó publica». El Mode Jarvis
    Omnicanal d'1 Clic (SeccioJarvis, jarvis.js) porta un sol botó que, en
@@ -35,6 +35,10 @@ import { VERSIO_SISTEMA, versioCanonica } from '../../config/versio.js';
 import { esAppNativa } from '../../config/origenPublic.js';
 import { Link } from '../../app/contexts/RouterContext';
 import { resolvePageSlugPath } from '../../config/navigation.js';
+/* fn009 (onada v1.2.30) · El full diferit de la Consola (src/css/diferit-consola.css), adoptat on es pinta. */
+import { adoptaFullDiferit } from '../../config/fullDiferit.js';
+import cssDiferitConsola from '../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 /**
  * La secció del tauler: el seu H2, una línia que l'explica i una sola
@@ -58,7 +62,7 @@ export function SeccioEmpaquetats({ font }) {
     <section aria-labelledby={id}>
       <h3 id={id}>{TITOL_EMPAQUETATS}</h3>
       <p>{ENTRADETA_EMPAQUETATS}</p>
-      <nav className="sdp-card-grid sdp-consola__graella" onKeyDown={gestionaTeclaGraella}
+      <nav ref={adoptaEstilsConsola} className="sdp-card-grid sdp-consola__graella" onKeyDown={gestionaTeclaGraella}
         aria-label={idioma === 'ca' ? ETIQUETA_NAV_EMPAQUETATS : tca(idioma, 'paginaEmpaquetatsNav')}>
         <TargetaEmpaquetats font={font} headingLevel="h4" />
       </nav>
@@ -89,7 +93,7 @@ function Plataforma({ p }) {
               ? (p.alDia ? 'A la carpeta de builds, l’últim artefacte és el de la versió declarada.' : `A la carpeta de builds, l’últim artefacte és de la ${p.ultim.versio}${p.ultim.build ? `+${p.ultim.build}` : ''}, no de la versió declarada.`)
               : 'A la carpeta de builds, cap artefacte porta la versió al nom.'}
           </p>
-          <ul className="sdp-consola__evidencies" aria-label={tca(idioma, 'artefactesDe', p.nom)}>
+          <ul ref={adoptaEstilsConsola} className="sdp-consola__evidencies" aria-label={tca(idioma, 'artefactesDe', p.nom)}>
             {p.artefactes.map((a) => <li key={a.nom}><Mono>{a.nom}</Mono></li>)}
           </ul>
         </>
@@ -97,7 +101,7 @@ function Plataforma({ p }) {
       {p.ordre ? (
         <>
           <p>L’ordre per a publicar-la, per a copiar-la al terminal:</p>
-          <pre className="sdp-consola__diagnosi-text"><Privat>{p.ordre}</Privat></pre>
+          <pre ref={adoptaEstilsConsola} className="sdp-consola__diagnosi-text"><Privat>{p.ordre}</Privat></pre>
           {p.fitxer ? <p>Puja <Mono>{p.fitxer}</Mono>, no cap artefacte de la carpeta de builds.</p> : null}
         </>
       ) : null}
@@ -230,7 +234,7 @@ export function SeccioJarvis({
     <section aria-labelledby={idTitol}>
       <h3 id={idTitol}>{TITOL_JARVIS}</h3>
       <p>{entradetaJarvis({ nativa })}</p>
-      <ul className="sdp-consola__estats" aria-label={idioma === 'ca' ? ETIQUETA_CANALS : tca(idioma, 'estatCadaCanal')}>
+      <ul ref={adoptaEstilsConsola} className="sdp-consola__estats" aria-label={idioma === 'ca' ? ETIQUETA_CANALS : tca(idioma, 'estatCadaCanal')}>
         {canals.map((c) => (
           <li key={c.id}>
             <span>
@@ -254,7 +258,7 @@ export function SeccioJarvis({
       {resposta?.estat === 'sense-corredor' && (
         <Alerta to="avis">
           {resposta.missatge}
-          <pre className="sdp-consola__diagnosi-text"><Privat>{ordreTerminal({ notes })}</Privat></pre>
+          <pre ref={adoptaEstilsConsola} className="sdp-consola__diagnosi-text"><Privat>{ordreTerminal({ notes })}</Privat></pre>
         </Alerta>
       )}
       {(resposta?.estat === 'no-local' || resposta?.estat === 'error') && <Alerta to="error">{resposta.missatge}</Alerta>}
@@ -263,7 +267,7 @@ export function SeccioJarvis({
           <Alerta to={delProgres.to}>{delProgres.text}</Alerta>
           {/* Àrbitre T1a-ARB-03 · Els títols ja porten «1/4»: la parella de
               classes de TargetaConsola (list-style: none), cap numeració doble. */}
-          <ol className="sdp-consola__evidencies sdp-consola__problemes" aria-label={idioma === 'ca' ? ETIQUETA_PASSOS : tca(idioma, 'passosPublicacio')}>
+          <ol ref={adoptaEstilsConsola} className="sdp-consola__evidencies sdp-consola__problemes" aria-label={idioma === 'ca' ? ETIQUETA_PASSOS : tca(idioma, 'passosPublicacio')}>
             {passos.map((p) => (
               <li key={p.id}>
                 <Insignia to={INSIGNIA_PAS[p.estat].to}>{INSIGNIA_PAS[p.estat].text}</Insignia> {p.titol}

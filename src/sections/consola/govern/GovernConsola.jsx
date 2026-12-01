@@ -50,6 +50,11 @@ import {
 } from './certificacions.js';
 import { LLEGENDA, resumsExecutius } from './comunicacioGovern.js';
 
+/* fn009 (onada v1.2.30) · El full diferit de la Consola (src/css/diferit-consola.css), adoptat on es pinta. */
+import { adoptaFullDiferit } from '../../../config/fullDiferit.js';
+import cssDiferitConsola from '../../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
+
 const ICONES = Object.freeze({
   requeriments: ListChecks, balanc: Scale, certificacio: BadgeCheck, comunicacio: MessagesSquare
 });
@@ -156,7 +161,7 @@ export function SeccioGovern({ govern, ara = Date.now(), ambImatges = false }) {
     <section aria-labelledby={id}>
       <h3 id={id}>{TITOL_GOVERN}</h3>
       <p>{ENTRADETA_GOVERN}</p>
-      <nav className="sdp-card-grid sdp-consola__graella"
+      <nav ref={adoptaEstilsConsola} className="sdp-card-grid sdp-consola__graella"
         aria-label={idioma === 'ca' ? ETIQUETA_NAV_GOVERN : tca(idioma, 'paginesGovern')}>
         {paginesGovern().map((p) => {
           const coberta = cobertaDe(p.id, govern, derivat);
@@ -188,7 +193,7 @@ function Bloc({ titol, children }) {
 
 /* L'estat d'una fila: la pastilla d'una sola línia i, si és obsoleta, què deia la matriu. */
 const EstatDeFila = ({ fila }) => (
-  <span className="sdp-consola__estat-fila">
+  <span ref={adoptaEstilsConsola} className="sdp-consola__estat-fila">
     <Insignia to={toDeLEstat(fila.estatVist)}>{ETIQUETA_ESTAT[fila.estatVist]}</Insignia>
     {fila.desconegut ? <> La matriu diu «{fila.status ?? 'res'}», que no s’entén.</>
       : fila.obsolet ? <> Deia {ETIQUETA_ESTAT[fila.estat]}.</> : null}
@@ -737,6 +742,7 @@ export function PeuGovern({ govern, privat, onPrivat, locale, cimRef, ambTraslla
   const arrel = useRef(null);
   const posaArrel = useCallback((el) => {
     arrel.current = el;
+    adoptaEstilsConsola(el);   // fn009 · el peu adopta el full de la Consola
     if (typeof cimRef === 'function') cimRef(el);
     else if (cimRef) cimRef.current = el;
   }, [cimRef]);

@@ -41,6 +41,10 @@ import { Mono, Privat, PrivacitatConsola, TargetaConsola } from './peces.jsx';
 import { RUTA_POLS, cobertesPols, panellPols, panellsPols } from './polsConsola.js';
 import { Entradeta, GraellaXifres } from './XifresMas.jsx';
 import { xifresDeVista } from './xifresMas.js';
+/* fn009 (onada v1.2.30) · El full diferit de la Consola (src/css/diferit-consola.css), adoptat on es pinta. */
+import { adoptaFullDiferit } from '../../config/fullDiferit.js';
+import cssDiferitConsola from '../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 const ICONES_PANELLS = Object.freeze({ gauge: Gauge, receipt: Receipt, puzzle: Puzzle });
 
@@ -223,7 +227,7 @@ export function PaginaPols({ consola, locale = 'ca-ES' }) {
         {error?.message || 'Torna a provar-ho amb Refrescar.'}
       </Alerta>}
       <AvisSaturacio dades={dades} locale={locale} />
-      <div className="sdp-card-grid sdp-consola__graella" onKeyDown={gestionaTeclaGraella}>
+      <div ref={adoptaEstilsConsola} className="sdp-card-grid sdp-consola__graella" onKeyDown={gestionaTeclaGraella}>
         {panellsPols().map((p) => (
           <TargetaConsola key={p.id} icona={ICONES_PANELLS[p.icona]} titol={p.titol} subtitol={p.subtitol}
             entradilla={<Entradeta marcada={p.entradilla} />}

@@ -13,7 +13,7 @@
  * centrada davall del títol) i el <pre> amb el diagnòstic. Les dues dades
  * viuen a diagnosiConsola.js, sense React. Cap classe fora de sdp-consola__*:
  * la llista i els enllaços són els de base.css, i la fila i el bloc
- * monoespaiat, de modules.css (§ CONSOLA).
+ * monoespaiat, de diferit-consola.css (fn009, abans a modules.css § CONSOLA).
  * El <pre> porta UN SOL node de text: cap span per línia, cap capçalera a
  * dins (l'Índex de secció de la barra blava només en recull l'H2), i cap
  * consulta exacta de text del tauler hi col·lidix. Sense botó de copiar: el
@@ -33,6 +33,10 @@ import { useContext, useId } from 'react';
 import { Link } from '../../app/contexts/RouterContext';
 import { PrivacitatConsola } from './peces.jsx';
 import { ETIQUETA_ACCES, TITOL_DIAGNOSI, accesRapid, diagnosiTextual } from './diagnosiConsola.js';
+/* fn009 (onada v1.2.30) · El full diferit de la Consola (src/css/diferit-consola.css), adoptat on es pinta. */
+import { adoptaFullDiferit } from '../../config/fullDiferit.js';
+import cssDiferitConsola from '../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 /**
  * `fonts` té la forma de fontsDe (ConsolaSection.jsx); `ara`, el rellotge del
@@ -43,7 +47,7 @@ export function DiagnosiConsola({ fonts = {}, locale = 'ca-ES', ara }) {
   const privat = useContext(PrivacitatConsola);
   const text = diagnosiTextual(fonts, { ara, locale, privat });
   return (
-    <section className="sdp-consola__diagnosi" aria-labelledby={id}>
+    <section ref={adoptaEstilsConsola} className="sdp-consola__diagnosi" aria-labelledby={id}>
       <h3 id={id}>{TITOL_DIAGNOSI}</h3>
       <nav className="sdp-consola__acces" aria-label={ETIQUETA_ACCES}>
         <ul>

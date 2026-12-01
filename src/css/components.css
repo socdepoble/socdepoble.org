@@ -718,32 +718,8 @@
     .sdp-interruptor__botonet, .sdp-interruptor__carril { transition: none; }
   }
 
-  /* ── CONSOLA TERMODINÀMICA ────────────────────────────────────────── */
-  /* Barra de controls dins d'una vista (navegació de mesos del Calendari:
-     CalendariMapa.jsx). */
-  .sdp-consola__capcal {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sdp-space-4);
-    margin-bottom: var(--sdp-space-6); padding-bottom: var(--sdp-space-4);
-    border-bottom: 2px solid var(--sdp-vora);
-  }
-  /* Peu de dades de cada pàgina: instantània, Refrescar i Privacitat, en un
-     panell propi al final (ControlsConsola). Els selectors __resum, __xifra i
-     __tauler s'han retirat el 260926: cap JSX no els pintava des que les
-     targetes són UniversalCard (les proves ho vigilaven). */
-  .sdp-consola__peu {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sdp-space-4);
-    margin-top: var(--sdp-space-8); padding: var(--sdp-space-4);
-    border: 1px solid var(--sdp-vora); border-radius: var(--sdp-radi-m); background: var(--sdp-fons-targeta);
-  }
-  /* Onada 12 (261011; ordres 261011_0130, punt 5) · Kowalski: xifres
-     tabulars on els nombres canvien. La data i l'hora de la instantània es
-     tornen a pintar amb cada «Refrescar»: amb xifres de la mateixa amplària,
-     la línia i el botó del costat no ballen. Com .sdp-consola__metrica i
-     .sdp-consola__dada (modules.css). */
-  .sdp-consola__instantania { margin: 0; color: var(--sdp-text-suau); font-weight: 700; font-variant-numeric: tabular-nums; }
-  /* D-C (ordre del Mestre, 261004) · dins de prosa fa el 90 % del pare; mai
-     per davall del sòl de 14px si el pare és text meta. */
-  .sdp-consola__mono { font-family: var(--sdp-font-mono); font-size: max(0.9em, var(--sdp-text-meta)); overflow-wrap: anywhere; }
+  /* ── CONSOLA TERMODINÀMICA ── fn009 (onada v1.2.30) · .sdp-consola__capcal, __peu, __instantania i
+     __mono viuen ara a src/css/diferit-consola.css: les adopten les peces de la Consola en muntar-se. */
 
 /* Migrat des de legat.css */
 .btn {

@@ -104,8 +104,9 @@ describe('QA-H03 · el verd de marca (--sdp-verd) sobre blanc, mesurat del full'
     }
     // El hex només viu a tokens.css, una vegada, i el vell ja no és en cap full.
     expect(ambHex).toEqual([`src/css/tokens.css:${verd}`]);
-    // Qui el cita (hui: tokens.css pel token del crom i modules.css pel semàfor).
-    expect(citen).toEqual(expect.arrayContaining(['src/css/tokens.css', 'src/css/modules.css']));
+    // Qui el cita (hui: tokens.css pel token del crom i el full diferit de la Consola pel semàfor;
+    // fn009, onada v1.2.30: abans, modules.css).
+    expect(citen).toEqual(expect.arrayContaining(['src/css/tokens.css', 'src/css/diferit-consola.css']));
     // Cada token de tokens.css que hi apunta resol al mateix píxel i fa el mateix contrast.
     const apunten = [...NET.matchAll(/(--sdp-[\w-]+)\s*:\s*var\(--sdp-verd\);/g)].map((m) => m[1]);
     expect(apunten).toEqual(['--sdp-crom-barra-lector']);

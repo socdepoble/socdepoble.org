@@ -8097,7 +8097,8 @@ describe('v1.2.26 · Opció A · Crònica d’obertura en les cinc llengües: p�
     //    el patró que lleva els <hr> de la lectura legal i la regla .sdp-consola__index sense cap media query de dues columnes.
     expect(llegix('src/sections/text/projeccioLecturaLegal.js')).toContain('const PATRO_HR_DECORATIU = /<hr\\s*\\/?>\\s*/gi;');
     expect(existsSync(resolve(process.cwd(), 'src/sections/text/legalLayoutIdea373.test.jsx'))).toBe(true);
-    const css = llegix('src/css/modules.css');
+    // fn009 (onada v1.2.30) · La regla de l'Índex viu al full diferit de la Consola (diferit-consola.css).
+    const css = llegix('src/css/diferit-consola.css');
     const indexConsola = css.slice(css.indexOf('  .sdp-consola__index {'), css.indexOf('}', css.indexOf('  .sdp-consola__index {')));
     expect(indexConsola).toContain('grid-template-columns: minmax(0, 1fr);');
     expect(llegix('src/sections/consola/IndexConsola.jsx')).toContain('IDEA-362');

@@ -8,6 +8,11 @@ import { clauDia, creaEsdeveniment } from '../../../../utils/esdeveniment.js';
 import { clauDeData, dillunsDe, mouSetmana, sumaDies } from '../../../../utils/periodes.js';
 import { BarraTaronja } from '../../../../components/universal/barres/BarraTaronja.jsx';
 import { Llinatge } from '../Llinatge.jsx';
+/* fn009 (onada v1.2.30) · L'espècimen pinta classes de la Consola: adopta el seu full diferit
+   (src/css/diferit-consola.css), com les peces de la Consola. */
+import { adoptaFullDiferit } from '../../../../config/fullDiferit.js';
+import cssDiferitConsola from '../../../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 /* T40 (ordre del Mestre, 260928) · Un sol mes per a la Consola i per a
    l'editor. T6-T8 (260930) · CalendariEsdeveniments hi posa esdeveniments
@@ -339,11 +344,11 @@ export default function EspecimenCalendari() {
         navegacioClassName="sdp-calendari__barra" recompte={recompteActes}
         diaTriat={diaTriat} onTriaDia={(clau) => setDiaTriat((ara) => (ara === clau ? null : clau))} />
 
-      <h4>Consola (la píndola d’estat de cada tasca)</h4>
+      <h4 ref={adoptaEstilsConsola}>Consola (la píndola d’estat de cada tasca)</h4>
       <CalendariEsdeveniments esdeveniments={mostres.tasques} locale="ca-ES"
         navegacioClassName="sdp-consola__capcal" renderEsdeveniment={xipDeTasca} />
 
-      <h4>La peça de base (NavegacioMes i GraellaMes, sense variant)</h4>
+      <h4 ref={adoptaEstilsConsola}>La peça de base (NavegacioMes i GraellaMes, sense variant)</h4>
       <NavegacioMes className="sdp-consola__capcal" cursor={cursor} onCanvia={setCursor} />
       <GraellaMes any={cursor.any} mes={cursor.mes} locale="ca-ES"
         renderDia={(dia, { numero }) => (

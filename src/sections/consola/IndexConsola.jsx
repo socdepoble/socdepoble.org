@@ -47,7 +47,7 @@
  *    sdp-centre i --sdp-measure: l'article no porta sdp-centre, i des de
  *    R32.47 .sdp-centre ja no aplica la mesura.] L'H2 i la seua entradeta
  *    (p.lead) van centrats; els H3, en el blau marí dels H3 i els H4, en el
- *    terracota dels H4, també quan porten enllaç (modules.css § CONSOLA).
+ *    terracota dels H4, també quan porten enllaç (diferit-consola.css).
  *  · Redacció didàctica: cada H3 i cada H4 pinta els tres moviments de la
  *    dada (indexConsola.js): què és (`text` i, als H3, `explica`), què diuen
  *    ara les dades (`diu`) i què està en ordre i què queda (`queda`), amb
@@ -68,6 +68,10 @@ import { Fragment, useContext, useId } from 'react';
 import { Link } from '../../app/contexts/RouterContext';
 import { Mono, PrivacitatConsola } from './peces.jsx';
 import { indexConsola, trossosMarcats } from './indexConsola.js';
+/* fn009 (onada v1.2.30) · El full diferit de la Consola (src/css/diferit-consola.css), adoptat on es pinta. */
+import { adoptaFullDiferit } from '../../config/fullDiferit.js';
+import cssDiferitConsola from '../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 /* El títol d'un node: enllaçat a la seua ruta si en té; amb el mode
    privacitat, la versió sense ruta si la peça en porta. */
@@ -128,7 +132,7 @@ function Membres({ membres, privat }) {
 /* Un bloc de l'índex (H4) amb les seues targetes (H5). */
 function Pagina({ node, privat }) {
   return (
-    <section className="sdp-consola__index-pagina">
+    <section ref={adoptaEstilsConsola} className="sdp-consola__index-pagina">
       <h4><Titol node={node} privat={privat} /></h4>
       {node.subtitol && <p className="sdp-consola__index-peraque">{node.subtitol}</p>}
       <Moviments node={node} privat={privat} />
@@ -173,7 +177,7 @@ export function IndexConsola({ fonts = {}, govern = null, empaquetats = null, ed
     })
     : arrel.fills;
   return (
-    <section className="sdp-consola__index sdp-prose" aria-labelledby={id}>
+    <section ref={adoptaEstilsConsola} className="sdp-consola__index sdp-prose" aria-labelledby={id}>
       <h3 id={id}>{titolIndex}</h3>
       <p className="lead">{textIndex}</p>
       {fills.map((pagina) => <Pagina key={pagina.id} node={pagina} privat={privat} />)}

@@ -8,7 +8,11 @@ import { AL_MES, GRUPS_CADENCIA, classificaTasca, quanDe, resumCalendari, tascaA
 import { TEXT_ESTAT, TO_ESTAT } from './grafMapa.js';
 import { adoptaFullDiferit } from '../../../config/fullDiferit.js';
 import cssDiferitCalendari from '../../../css/diferit-calendari.css?inline';
+import cssDiferitConsola from '../../../css/diferit-consola.css?inline';
 const adoptaEstilsDiferits = (el) => { adoptaFullDiferit(el, 'calendari', cssDiferitCalendari); };
+/* fn009 (onada v1.2.30) · La barra del mes porta sdp-consola__capcal (src/css/diferit-consola.css): la
+   pinta CalendariEsdeveniments, i el paràgraf que la precedix en el mateix pintat adopta els dos fulls. */
+const adoptaEstilsDelMes = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); adoptaEstilsDiferits(el); };
 
 /* Calendari de processos (02_calendari.md): què corre sol, quan, qui ho
    llança i si continua viu. És el calendari d'Emowe en valencià: les caixes
@@ -57,7 +61,7 @@ export function CalendariMapa({ mapa, locale }) {
 
   return (
     <>
-      <p ref={adoptaEstilsDiferits}>
+      <p ref={adoptaEstilsDelMes}>
         Ací només ixen les tasques que tenen alguna programació. Cada tasca porta
         el seu estat: <strong>viu</strong> si el llançador existix i ha treballat dins
         de dos cicles, <strong>programat</strong> si el job està carregat i espera

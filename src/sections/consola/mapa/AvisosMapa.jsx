@@ -9,6 +9,10 @@ import { tca, useIdiomaConsola } from '../i18nConsolaA11y.js';
 import { Mono } from '../peces.jsx';
 import { TEXTOS_AVIS, TO_SEVERITAT } from './grafMapa.js';
 import { evidenciesDe } from './mapaContent.js';
+/* fn009 (onada v1.2.30) · El full diferit de la Consola (src/css/diferit-consola.css), adoptat on es pinta. */
+import { adoptaFullDiferit } from '../../../config/fullDiferit.js';
+import cssDiferitConsola from '../../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 /* Neteja 261007 (prompt 261007_1628, peça D) · El to de la severitat és el de
    grafMapa.js (TO_SEVERITAT), la seua única font: este mòdul en tenia una
@@ -28,7 +32,7 @@ export function EvidenciesAvis({ avis }) {
   if (!llista.length) return '—';
   if (llista.length === 1) return <Mono>{llista[0]}</Mono>;
   return (
-    <ul className="sdp-consola__evidencies" aria-label={tca(idioma, 'evidenciesRecompta', llista.length)}>
+    <ul ref={adoptaEstilsConsola} className="sdp-consola__evidencies" aria-label={tca(idioma, 'evidenciesRecompta', llista.length)}>
       {llista.map((e, i) => <li key={`${i}-${e}`}><Mono>{e}</Mono></li>)}
     </ul>
   );
@@ -37,7 +41,7 @@ export function EvidenciesAvis({ avis }) {
 /** Un avís d'una skill a l'Inventari: el codi amb el color de la severitat, la frase i les evidències. */
 export function AvisDeSkill({ avis }) {
   return (
-    <div className="sdp-consola__avis">
+    <div ref={adoptaEstilsConsola} className="sdp-consola__avis">
       <Insignia to={TO_SEVERITAT[avis.severitat]}>{avis.codi}</Insignia>
       <p>{fraseAvis(avis.codi)}</p>
       <EvidenciesAvis avis={avis} />

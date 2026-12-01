@@ -19,6 +19,11 @@ import { propsDePaginaDeText } from '../../../text/paginaDeText.js';
 import { MARKET_ITEMS } from '../../../mercat/marketContent.js';
 import { propsDeTargetaDeProducte } from '../../../mercat/targetaDeProducte.js';
 import { TOWNS } from '../../../pobles/townsContent.js';
+/* fn009 (onada v1.2.30) · L'espècimen pinta classes de la Consola: adopta el seu full diferit
+   (src/css/diferit-consola.css), com les peces de la Consola. */
+import { adoptaFullDiferit } from '../../../../config/fullDiferit.js';
+import cssDiferitConsola from '../../../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 /* Revisió del 261007 (M3-12) · La Samarreta de la llavor, no una còpia. */
 const SAMARRETA = MARKET_ITEMS.find((item) => item.id === 'samarreta-socdepoble') || null;
@@ -288,7 +293,7 @@ export default function EspecimenUniversalCard() {
           body={(
             <>
               <p>Què corre sol al Mas, quan, qui ho llança i si continua viu.</p>
-              <div className="sdp-consola__metriques">
+              <div ref={adoptaEstilsConsola} className="sdp-consola__metriques">
                 <h5 className="sdp-consola__metrica">10 tasques</h5>
                 <h5 className="sdp-consola__metrica">2 vives</h5>
                 <h5 className="sdp-consola__metrica">1 morta</h5>

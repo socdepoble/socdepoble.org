@@ -48,6 +48,10 @@ import {
 import { trossosEntradeta } from './xifresComu.js';
 import { rutaDelNode } from './problemesConsola.js';
 import { GENERADOR_CONSOLA, GENERADOR_MAPA, detallXifra, xifraDelMas, xifresDeLaGraella } from './xifresMas.js';
+/* fn009 (onada v1.2.30) · El full diferit de la Consola (src/css/diferit-consola.css), adoptat on es pinta. */
+import { adoptaFullDiferit } from '../../config/fullDiferit.js';
+import cssDiferitConsola from '../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 /** La icona de cada xifra i de cada peça: la de la seua insígnia lateral (no en porten imatge). */
 export const ICONES_XIFRES = Object.freeze({
@@ -106,7 +110,7 @@ export function TargetaXifra({ xifra, generat = null, creat = copyConsola().date
 export function GraellaXifres({ xifres, generat = null, headingLevel = 'h3' }) {
   if (!xifres.length) return null;
   return (
-    <div className="sdp-card-grid sdp-consola__graella" onKeyDown={gestionaTeclaGraella}>
+    <div ref={adoptaEstilsConsola} className="sdp-card-grid sdp-consola__graella" onKeyDown={gestionaTeclaGraella}>
       {xifres.map((x) => <TargetaXifra key={x.slug} xifra={x} generat={generat} headingLevel={headingLevel} />)}
     </div>
   );
@@ -214,7 +218,7 @@ function DadaViva({ detall, font, textos: t, icona }) {
   }
   return (
     <>
-      {detall.mesura && <p className="sdp-consola__dada">{detall.mesura}</p>}
+      {detall.mesura && <p ref={adoptaEstilsConsola} className="sdp-consola__dada">{detall.mesura}</p>}
       {detall.taules.map((taula) => <TaulaDetall key={taula.titol} taula={taula} />)}
       {detall.nota && <p>{detall.nota}</p>}
     </>

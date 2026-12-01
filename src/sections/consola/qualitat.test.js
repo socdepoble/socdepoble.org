@@ -108,7 +108,8 @@ const PROVES = [
 const JSX = CODI.filter((f) => f.endsWith('.jsx'));
 const ESTIL_EN_LINIA = new RegExp(['\\ss', 'tyle=[{"]'].join(''));
 const senseComentaris = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '');
-const CSS = ['components.css', 'modules.css'].map((f) => senseComentaris(llig(`src/css/${f}`))).join('\n');
+// fn009 (onada v1.2.30) · La família .sdp-consola viu al seu full diferit (diferit-consola.css).
+const CSS = ['components.css', 'modules.css', 'diferit-consola.css'].map((f) => senseComentaris(llig(`src/css/${f}`))).join('\n');
 
 describe('ESLint', () => {
   test('zero missatges, avisos inclosos, als fitxers tocats', async () => {

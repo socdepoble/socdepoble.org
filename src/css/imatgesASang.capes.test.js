@@ -45,7 +45,9 @@ const declaracions = (r) => Object.fromEntries(r.cos.split(';').map((d) => d.tri
 const deSelector = (full, selector) => full.filter((r) => selectors(r).includes(selector));
 const valor = (full, selector, propietat) => deSelector(full, selector).map((r) => declaracions(r)[propietat]).filter((v) => v !== undefined).at(-1);
 
-const MODULS = regles(llig('src/css/modules.css'));
+/* fn009 (onada v1.2.30) · Les regles de la Consola viuen al seu full diferit (diferit-consola.css), a la
+   mateixa capa i en el mateix ordre: per a esta prova són part del mateix full de mòduls. */
+const MODULS = [...regles(llig('src/css/modules.css')), ...regles(llig('src/css/diferit-consola.css'))];
 const COMPONENTS = regles(llig('src/css/components.css'));
 
 /* El que fa un marc al voltant o darrere d'una imatge. */

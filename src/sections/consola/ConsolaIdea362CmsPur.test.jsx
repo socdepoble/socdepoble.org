@@ -2,7 +2,8 @@
  * ConsolaIdea362CmsPur.test.jsx — G26-3 · IDEA-362 (v1.2.26).
  *
  * Verifica:
- *  1. `.sdp-consola__index` a `src/css/modules.css` manté una columna única
+ *  1. `.sdp-consola__index` a `src/css/diferit-consola.css` (fn009, onada v1.2.30: abans a
+ *     `src/css/modules.css`) manté una columna única
  *     editorial fluida de part a part (sense `@media (min-width: 900px)` a 2 columnes).
  *  2. Separació CMS Pur 100 Anys: `ConsolaSection` i `IndexConsola` consumixen el
  *     copy editable de `CoreContentContext.pageCopy.consola` amb caiguda segura
@@ -45,8 +46,8 @@ afterEach(() => {
 });
 
 describe('IDEA-362 · /consola columna única editorial fluida + CMS Pur', () => {
-  test('modules.css no partix .sdp-consola__index en 2 columnes paral·leles', () => {
-    const css = readFileSync(path.join(process.cwd(), 'src/css/modules.css'), 'utf8');
+  test('el full de la Consola no partix .sdp-consola__index en 2 columnes paral·leles', () => {
+    const css = readFileSync(path.join(process.cwd(), 'src/css/diferit-consola.css'), 'utf8');
     const inici = css.indexOf('.sdp-consola__index {');
     expect(inici).toBeGreaterThan(-1);
     const fragment = css.slice(inici, inici + 1400);

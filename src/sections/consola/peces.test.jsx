@@ -283,7 +283,8 @@ const blocDe = (text, obertura, regla) => {
 };
 
 test('T3 · la llista d’estats i cada element es reinicien a @layer components, amb tokens', () => {
-  const moduls = cssNet('src/css/modules.css');
+  // fn009 (onada v1.2.30) · Les regles de la Consola viuen al seu full diferit (diferit-consola.css).
+  const moduls = cssNet('src/css/diferit-consola.css');
   const LLISTA = '.sdp-consola__estats { clear: both; display: flex; flex-wrap: wrap; justify-content: center; '
     + 'gap: var(--sdp-space-2); margin: var(--sdp-space-2) 0 0; padding: 0; list-style: none; }';
   const ELEMENT = '.sdp-consola__estats > li { display: flex; margin: 0; padding: 0; }';
@@ -302,6 +303,7 @@ test('T3 · la llista d’estats i cada element es reinicien a @layer components
 test('261004 · sense línia de data al cos, el full ja no en porta cap regla', () => {
   const moduls = cssNet('src/css/modules.css');
   expect(moduls).not.toMatch(/\.sdp-consola__data(?![\w-])/);
+  expect(cssNet('src/css/diferit-consola.css')).not.toMatch(/\.sdp-consola__data(?![\w-])/);
 });
 
 /* Derogat per l'ordre del Mestre del 261004 (prompt 261004_0515): el peu
@@ -600,7 +602,9 @@ test('IDEA-40 · el full: tres colors, el verd de marca únic, icona blanca i ca
   expect(declaracio(tokens, '--sdp-crom-barra-lector')).toBe(`var(${verd})`);
   // L'èxit no canvia (Mestre 261028: cap canvi a --sdp-exit-500 ni a --sdp-exit-700).
   expect(['500', '700'].map((pas) => declaracio(tokens, `--sdp-exit-${pas}`))).toEqual([/* ALLOW_RAW_COLOR */ '#027e38', /* ALLOW_RAW_COLOR */ '#005c27']);
-  const moduls = net('src/css/modules.css');
+  // fn009 (onada v1.2.30) · El semàfor viu al full diferit de la Consola (diferit-consola.css); modules.css, cap.
+  const moduls = net('src/css/diferit-consola.css');
+  expect(net('src/css/modules.css')).not.toMatch(/data-semafor/);
   const regles = [...moduls.matchAll(/\.sdp-consola__targeta \.sp-card-calendar-badge\[data-semafor(?:="([a-z]+)")?\] \{([^}]*)\}/g)]
     .map(([, to, cos]) => [to ?? '*', cos.trim()]);
   expect(regles).toEqual([

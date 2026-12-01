@@ -341,7 +341,8 @@ test.each([
    d'alçada --sdp-alt-accio; el que es porta a la vista sense marge queda
    davall de la taronja. El token és un valor fix en píxels, declarat una sola
    vegada i fora de qualsevol @media: el marge val igual a 375, 820 i 1280 px.
-   La recepta és la de .sdp-consola__detall (modules.css). Cap :has()
+   La recepta és la de .sdp-consola__detall (diferit-consola.css; fn009, abans
+   a modules.css). Cap :has()
    (tests/lint_xat). */
 describe('GM2-03 · scroll-margin-block-start del cos del desplegable', () => {
   const llig = (ruta) => readFileSync(resolve(process.cwd(), ruta), 'utf8');
@@ -378,8 +379,8 @@ describe('GM2-03 · scroll-margin-block-start del cos del desplegable', () => {
     const utilitats = senseComentaris(llig('src/css/utilities.css'));
     const propies = [...utilitats.matchAll(/\n\s*\.sdp-universal-page-container--contained > \.bar-orange \{([^}]*)\}/g)].map((m) => m[1]);
     expect(propies.some((cos) => /\btop: var\(--sdp-alt-accio\);/.test(cos))).toBe(true);
-    // La mateixa recepta que la Consola: un sol càlcul per a tot el Mas.
-    expect(senseComentaris(llig('src/css/modules.css'))).toContain(`${MARGE.replace('scroll-margin-block-start', 'scroll-margin-top')};`);
+    // La mateixa recepta que la Consola: un sol càlcul per a tot el Mas (fn009 · la Consola, al seu full diferit).
+    expect(senseComentaris(llig('src/css/diferit-consola.css'))).toContain(`${MARGE.replace('scroll-margin-block-start', 'scroll-margin-top')};`);
   });
 });
 

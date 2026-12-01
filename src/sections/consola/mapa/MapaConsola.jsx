@@ -7,6 +7,10 @@ import { curt, dataLocal } from '../consolaContent.js';
 import { avisosPerCausa, resumMapa, valorMetrica, textCadencia, textLlancador } from './mapaContent.js';
 import { EvidenciesAvis, codiIFrase } from './AvisosMapa.jsx';
 import { TEXT_ESTAT, TO_CONFIANCA, TO_ESTAT, TO_SEVERITAT } from './grafMapa.js';
+/* fn009 (onada v1.2.30) · El full diferit de la Consola (src/css/diferit-consola.css), adoptat on es pinta. */
+import { adoptaFullDiferit } from '../../../config/fullDiferit.js';
+import cssDiferitConsola from '../../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 /* El Mapa de la Consola: qui crida qui, què corre sol i amb quina confiança.
    Contracte: _wiki_de_poble/02_saber/03_consola_termodinamica/04_contracte_de_dades.md
@@ -59,7 +63,7 @@ function TaulaCauses({ causes }) {
             <td><Insignia to={TO_SEVERITAT[c.severitat] ?? 'neutre'}>{c.severitat}</Insignia></td>
             <td>{c.avisos.length}</td>
             <td>
-              <ul className="sdp-consola__evidencies">
+              <ul ref={adoptaEstilsConsola} className="sdp-consola__evidencies">
                 {c.peces.slice(0, MAX_PECES_CAUSA).map((p) => <li key={p}><Mono>{p}</Mono></li>)}
                 {c.peces.length > MAX_PECES_CAUSA && <li>{`i ${c.peces.length - MAX_PECES_CAUSA} més`}</li>}
               </ul>
@@ -193,7 +197,7 @@ export function MapaConsola({ locale, font }) {
         </Alerta>
       )}
       {mapa && resum && <>
-        <p className="sdp-consola__instantania" role="status">
+        <p ref={adoptaEstilsConsola} className="sdp-consola__instantania" role="status">
           {tall
             ? `Tall: ${tall.branca ?? '—'} · ${tall.commit ? curt(tall.commit) : '—'} · ${tall.arbre_net === null ? 'arbre desconegut' : tall.arbre_net ? 'arbre net' : 'arbre brut'}`
             : 'Tall desconegut: sense branca ni commit, dos mapes no es poden comparar.'}

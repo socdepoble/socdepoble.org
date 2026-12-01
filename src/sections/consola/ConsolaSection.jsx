@@ -57,6 +57,11 @@ import { PaginaDeGovern, SeccioGovern } from './govern/GovernConsola.jsx';
 import { TITOL_SALA_MAQUINES, paginaGovern, segmentGovern } from './govern/governConsola.js';
 import { IdiomaConsolaContext, codiIdiomaConsola, tca, useIdiomaConsola } from './i18nConsolaA11y.js';
 import { PAGINA_BRAIN_TAXONOMIA, esRutaBrainTaxonomia } from '../../data/taxonomia/paginaBrainTaxonomia.js';
+/* fn009 (onada v1.2.30) · El full diferit de la Consola (src/css/diferit-consola.css): cada graella i
+   cada peu que pinta una classe .sdp-consola l'adopta en muntar-se, abans del primer pintat. */
+import { adoptaFullDiferit } from '../../config/fullDiferit.js';
+import cssDiferitConsola from '../../css/diferit-consola.css?inline';
+const adoptaEstilsConsola = (el) => { adoptaFullDiferit(el, 'consola', cssDiferitConsola); };
 
 /* P0-61 / IDEA-192 · El Brain de categories i etiquetes, diferit: ni el tros
    d'entrada ni el de la Consola porten el model, el tesaurus ni les targetes. */
@@ -78,6 +83,7 @@ function SeccioCanalsEmpaquetatsTaxonomia({ empaquetats }) {
       <h3 id={id}>{TITOL_CANALS_EMPAQUETATS_TAXONOMIA}</h3>
       <p>{ENTRADETA_EMPAQUETATS}</p>
       <nav
+        ref={adoptaEstilsConsola}
         className="sdp-card-grid sdp-consola__graella sdp-consola__graella--canals"
         onKeyDown={gestionaTeclaGraella}
         aria-label={idioma === 'ca' ? ETIQUETA_NAV_CANALS_EMPAQUETATS_TAXONOMIA : tca(idioma, 'canalsEmpaquetatsTaxonomia')}
@@ -295,10 +301,16 @@ export function ConsolaTauler({ consola, mapa, cimRef, ambImatges = false, alert
   const [vistes] = useState(llegixVistes);
   const pagines = resolPaginesConsolaEditorial(pageCopy);
   const dataCopy = resolCopyConsolaEditorial(pageCopy).date;
+  /* fn009 (onada v1.2.30) · La graella adopta el full de la Consola i continua fent de cim (cimRef). */
+  const refGraella = useCallback((el) => {
+    adoptaEstilsConsola(el);
+    if (typeof cimRef === 'function') cimRef(el);
+    else if (cimRef) cimRef.current = el;
+  }, [cimRef]);
   return (
     <>
       {alertaFora ? null : <AlertaVigilancia mapa={mapa.mapa} />}
-      <nav className="sdp-card-grid sdp-consola__graella" onKeyDown={gestionaTeclaGraella} aria-label={tca(idioma, 'paginesConsola')} ref={cimRef}>
+      <nav className="sdp-card-grid sdp-consola__graella" onKeyDown={gestionaTeclaGraella} aria-label={tca(idioma, 'paginesConsola')} ref={refGraella}>
         {pagines.map((p) => {
           const delMapa = p.id !== 'pols';
           return (
@@ -418,7 +430,7 @@ function ControlsConsola({ pagina, consola, mapa, empaquetats, privat, onPrivat,
       : (mapa.mapa?.generat && `${nom} del Mapa: ${dataLocal(mapa.mapa.generat, locale)}`);
   return (
     <div className="sdp-consola__peu" ref={cimRef}>
-      <p className="sdp-consola__instantania" role="status">
+      <p ref={adoptaEstilsConsola} className="sdp-consola__instantania" role="status">
         {instantania || 'Instantània encara no disponible.'}
       </p>
       {/* P1-35 (pla 261028_1526 §3.5.2) · La Versió Canònica del Sistema, la
@@ -427,7 +439,7 @@ function ControlsConsola({ pagina, consola, mapa, empaquetats, privat, onPrivat,
           IDEA-50 (pàgina de versions; pla 261029_1605, Bloc G) · El número
           porta a /versions amb un enllaç de prosa: cap modal, cap classe nova.
           Gauntlet 261029 · El lector hi sent també on porta (DestiVersions). */}
-      <p className="sdp-consola__instantania">{`${ETIQUETA_VERSIO}: `}<Link to={RUTA_VERSIONS}>{versioCanonica()}<DestiVersions /></Link></p>
+      <p ref={adoptaEstilsConsola} className="sdp-consola__instantania">{`${ETIQUETA_VERSIO}: `}<Link to={RUTA_VERSIONS}>{versioCanonica()}<DestiVersions /></Link></p>
       <Boto varietat="secundari" icona={RefreshCw}
         carregant={consola.estat === 'loading' || mapa.estat === 'loading' || empaquetats?.estat === 'loading'}
         onClick={() => { consola.carrega(); mapa.carrega(); empaquetats?.carrega(); }}>Refrescar</Boto>

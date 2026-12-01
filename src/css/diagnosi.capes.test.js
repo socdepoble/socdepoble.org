@@ -4,8 +4,9 @@
    text continu (estil terminal / <pre> amb tipografia monoespaiada i format
    net)». jsdom no calcula capes ni tipografies (mateix patró que la resta de
    proves *.capes de src/css). Diu què declara el full i on:
-     · les tres regles viuen al bloc § CONSOLA de modules.css, a
-       @layer components;
+     · les tres regles viuen al full diferit de la Consola
+       (src/css/diferit-consola.css; fn009, onada v1.2.30: abans, al bloc
+       § CONSOLA de modules.css), a @layer components;
      · el <pre> és el bloc monoespaiat de la casa (fons subtil, radi s,
        --sdp-font-mono, --sdp-text-small) però es plega: pre-wrap i tall a
        qualsevol punt, perquè en mòbil cap línia llarga obriga scroll
@@ -16,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-const FULL = readFileSync(path.join(process.cwd(), 'src/css/modules.css'), 'utf8');
+const FULL = readFileSync(path.join(process.cwd(), 'src/css/diferit-consola.css'), 'utf8');
 const senseComentaris = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** Les regles fulla d'un full: { prelud, cos, pares } (els pares són els @layer, @media… que l'embolcallen). */
@@ -64,17 +65,16 @@ describe('on viu', () => {
     }
   });
 
-  test('dins del bloc § CONSOLA de modules.css, darrere de l’Índex de la Consola', () => {
+  /* fn009 (onada v1.2.30) · Derogat: «dins del bloc § CONSOLA de modules.css». El bloc viu al full
+     diferit de la Consola, en el mateix ordre: darrere de l'Índex, i cap regla torna a l'arrencada. */
+  test('dins del full diferit de la Consola, darrere de l’Índex de la Consola, i fora de modules.css', () => {
     const net = senseComentaris(FULL);
-    const consola = FULL.indexOf('/* ── CONSOLA');
-    const explorador = FULL.indexOf('/* ── EXPLORADOR');
-    expect(consola).toBeGreaterThan(-1);
-    expect(explorador).toBeGreaterThan(consola);
+    const moduls = senseComentaris(readFileSync(path.join(process.cwd(), 'src/css/modules.css'), 'utf8'));
     for (const s of SELECTORS) {
       const on = FULL.indexOf(`${s} {`);
       expect(on, s).toBeGreaterThan(FULL.indexOf('.sdp-consola__index {'));
-      expect(on, s).toBeLessThan(explorador);
       expect(net.split(`${s} {`).length - 1, s).toBe(1);
+      expect(moduls.includes(`${s} {`), s).toBe(false);
     }
   });
 });
