@@ -9,7 +9,7 @@
   "ios": {
     "bundle_id": "org.socdepoble.app",
     "origens": ["https://socdepoble.org"],
-    "team_ids": [],
+    "team_ids": ["9KNUA4JR8P"],
     "camins": ["/auth/*", "/mur/*", "/notes/*", "/pobles/*", "/mercat/*"]
   }
 }

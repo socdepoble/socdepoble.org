@@ -735,7 +735,8 @@ test('botigues: Onada R26 · seguretatBotigues i liniesSeguretatBotigues certifi
 
   const prod = p.liniesSeguretatBotigues(real, { plataformes: ['ios', 'android'], produccio: true });
   assert.deepEqual(prod.mal, []);
-  assert.ok(prod.linies.some((l) => l.includes('ios.team_ids buit')));
+  /* Onada IDEA-474 (r31) · El Team ID real ja hi és (Guió e_0f9ece1c): cap avís de team_ids buit. */
+  assert.ok(!prod.linies.some((l) => l.includes('ios.team_ids buit')));
   assert.ok(prod.linies.some((l) => l.includes('android.sha256_cert_fingerprints buit')));
 
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-r26-seguretat-'));

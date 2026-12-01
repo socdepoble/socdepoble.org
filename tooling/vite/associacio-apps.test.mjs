@@ -136,8 +136,19 @@ test('l’origen per defecte del build és el de src/config/origenPublic.js', as
 test('Onada R26 · Apple App Site Association: emet applinks + webcredentials només amb Team ID real i origen canònic', (t) => {
   const real = llegixConfiguracio(ARREL);
   assert.equal(real.ios?.bundle_id, PAQUET_IOS);
-  assert.deepEqual([...(real.ios?.team_ids ?? [])], []);
-  assert.equal(construeixAppleAppSiteAssociation(real, ORIGEN), null);
+  /* Onada IDEA-474 (r31) · El Team ID d'Apple confirmat pel Mestre (Apple Developer › Membership, 01-12-2026
+     00:19, Guió e_0f9ece1c): el mateix DEVELOPMENT_TEAM del projecte Xcode. */
+  assert.deepEqual([...(real.ios?.team_ids ?? [])], ['9KNUA4JR8P']);
+  assert.deepEqual(construeixAppleAppSiteAssociation(real, ORIGEN), {
+    applinks: {
+      details: [{
+        appIDs: ['9KNUA4JR8P.org.socdepoble.app'],
+        components: real.ios.camins.map((cami) => ({ '/': cami }))
+      }]
+    },
+    webcredentials: { apps: ['9KNUA4JR8P.org.socdepoble.app'] }
+  });
+  assert.equal(construeixAppleAppSiteAssociation(real, 'https://gentdelatorre.net'), null);
 
   for (const dolent of ['TEAM_ID_PENDENT', '0000000000', 'AAAAAAAAAA', 'abc1234567', 'A1B2C3D4E', 'A1B2C3D4E5F', '', null]) {
     assert.throws(() => validaTeamId(dolent), TypeError, String(dolent));
@@ -170,12 +181,15 @@ test('Onada R26 · Apple App Site Association: emet applinks + webcredentials no
   assert.deepEqual(fitxersAssociacio({ arrel, origen: ORIGEN }).map(([nom]) => nom), [FITXER_ASSETLINKS, FITXER_AASA]);
 });
 
-test('Onada R26 · el connector, cridat directament sobre la configuració real del repositori (sense vite), no emet cap fitxer d’associació: ni assetlinks.json ni apple-app-site-association', async () => {
+/* Onada IDEA-474 (r31) · Amb el Team ID real i sense empremtes de Play: a l'origen canònic, només
+   apple-app-site-association (cap assetlinks.json); a un altre origen, res. */
+test('Onada R26 · el connector, cridat directament sobre la configuració real del repositori (sense vite), només emet apple-app-site-association a l’origen canònic', async () => {
   const real = llegixConfiguracio(ARREL);
   assert.deepEqual([...real.android.sha256_cert_fingerprints], []);
-  assert.deepEqual([...(real.ios?.team_ids ?? [])], []);
-  for (const env of [{}, { VITE_CANONICAL_URL: ORIGEN }, { VITE_CANONICAL_URL: `${ORIGEN}/` }, { VITE_CANONICAL_URL: 'https://gentdelatorre.net' }]) {
-    assert.deepEqual(await emissions(ARREL, env), [], JSON.stringify(env));
+  assert.deepEqual([...(real.ios?.team_ids ?? [])], ['9KNUA4JR8P']);
+  for (const env of [{}, { VITE_CANONICAL_URL: ORIGEN }, { VITE_CANONICAL_URL: `${ORIGEN}/` }]) {
+    assert.deepEqual((await emissions(ARREL, env)).map((f) => f.fileName), [FITXER_AASA], JSON.stringify(env));
   }
-  assert.deepEqual(fitxersAssociacio({ arrel: ARREL, origen: ORIGEN }), []);
+  assert.deepEqual(await emissions(ARREL, { VITE_CANONICAL_URL: 'https://gentdelatorre.net' }), []);
+  assert.deepEqual(fitxersAssociacio({ arrel: ARREL, origen: ORIGEN }).map(([nom]) => nom), [FITXER_AASA]);
 });
