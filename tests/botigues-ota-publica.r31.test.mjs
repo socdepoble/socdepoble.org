@@ -562,3 +562,58 @@ test('r31 OTA · el registre ve del checkout principal (també des d\'un worktre
     fs.rmSync(pare, { recursive: true, force: true });
   }
 });
+
+
+/* KIT_S9 packaging: inventari complet de dist/ota i absència d'efectes fora del destí. */
+function s9Zip(m, relative, bytes) {
+ const file=path.join(m.arrel,'dist','ota',relative,'bundle.zip');fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);
+ fs.writeFileSync(path.join(path.dirname(file),'SHA512SUMS'),`${crypto.createHash('sha512').update(bytes).digest('hex')}  bundle.zip\n`);
+}
+test('S9 · registre buit no autoritza paquets OTA orfes encara que el SHA512SUMS case', async t=>{
+ const m=mostra(t);s9Zip(m,`v2/g1/prod/${SEQ}`,Buffer.alloc(64,7));
+ fs.mkdirSync(path.join(m.arrel,'public'),{recursive:true});fs.writeFileSync(path.join(m.arrel,'firebase.json'),JSON.stringify({hosting:{public:'dist',headers:[{source:'/assets/**',headers:[{key:'Cache-Control',value:'public, max-age=31536000, immutable'}]}]}}));
+ const r=await publica(m,['--ota','comprova']);const e=inspeccionaEgress(m.arrel,{requireBuild:true});t.diagnostic(JSON.stringify({comprova:r.codi,egress:e.valid}));
+ assert.equal(r.codi,EIXIDA.VERIFICACIO,'Cap registre no significa permís per publicar OTA orfes.');
+});
+test('S9 · N conegut no autoritza paquets d’una generació aliena',async t=>{
+ const m=mostra(t);const {c}=await instalAmbOta(m,SEQ);s9Zip(m,`v2/g2/prod/${SEQ+1}`,c.zip);
+ const r=await publica(m,['--ota','comprova'],{ara:T0+DIA});assert.equal(r.codi,EIXIDA.VERIFICACIO,'La porta ha de mirar tot dist/ota, incloent generacions sense registre.');
+});
+test('S9 · restaura refusa ancestre symlink abans de crear cap carpeta externa',async t=>{
+ const m=mostra(t);await instalAmbOta(m,SEQ);m.compila();const external=path.join(m.tmp,'external');fs.mkdirSync(external);fs.symlinkSync(external,path.join(m.arrel,'dist','ota'),'dir');
+ const r=await publica(m,['--ota','restaura'],{ara:T0+DIA});assert.equal(r.codi,EIXIDA.ARBRE);assert.deepEqual(fs.readdirSync(external),[],'No s’ha de crear ni v2 fora de dist.');
+});
+test('S9 · comprova no valida un arbre extern amb symlink encara que els bytes siguen correctes',async t=>{
+ const m=mostra(t);await instalAmbOta(m,SEQ);const external=path.join(m.tmp,'external');fs.renameSync(path.join(m.arrel,'dist','ota'),external);fs.symlinkSync(external,path.join(m.arrel,'dist','ota'),'dir');
+ const r=await publica(m,['--ota','comprova'],{ara:T0+DIA});assert.notEqual(r.codi,EIXIDA.BE);
+});
+
+test('S9 · restauració multicanal de N/N-1 i recuperació després d’un build net',async t=>{
+ const m=mostra(t);const zips=new Map();
+ for(const ordinal of [1,2]){
+  if(ordinal===2){m.escriu('src/natiu/otaPolitica.js',politicaDeMostra({ordinal}));m.git('commit','-q','--no-verify','-am','ordinal two for both channels');m.compila();}
+  for(const canal of ['alpha','prod']){
+   const seq=33000+ordinal;const prepared=await publica(m,argsPrepara({seq,canal}),{ara:T0+(ordinal-1)*DIA});assert.equal(prepared.codi,EIXIDA.BE,prepared.errors);
+   const lot=path.join(m.builds,canal,`${VERSIO}-${seq}`);const c=await signa(lot,{ara:T0+(ordinal-1)*DIA+60000});zips.set(`${canal}/${seq}`,c.zip);
+   const result=await publica(m,['--ota','instal·la','--lot',lot,`--confirma=${ota.confirmacioOta({canal,versio:VERSIO,seq,bundle_sha256:c.sha256})}`],{ara:T0+(ordinal-1)*DIA+120000});assert.equal(result.codi,EIXIDA.BE,result.errors);
+  }
+ }
+ const registry=fs.readFileSync(path.join(m.builds,'registre.jsonl'));m.compila();
+ const restored=await publica(m,['--ota','restaura'],{ara:T0+2*DIA});assert.equal(restored.codi,EIXIDA.BE,restored.errors);
+ for(const canal of ['alpha','prod'])for(const seq of [33001,33002])assert.deepEqual(fs.readFileSync(path.join(m.arrel,'dist','ota','v2','g1',canal,String(seq),'bundle.zip')),zips.get(`${canal}/${seq}`));
+ assert.equal(fitxersArbre(path.join(m.arrel,'dist','ota')).length,12);assert.deepEqual(fs.readFileSync(path.join(m.builds,'registre.jsonl')),registry);
+ assert.equal((await publica(m,['--ota','comprova'],{ara:T0+2*DIA})).codi,EIXIDA.BE);
+ // Una còpia parcial no s'anuncia com a bona ni se sobreescriu; el build net és la recuperació documentada.
+ const one=path.join(m.arrel,'dist','ota','v2','g1','alpha','33002','bundle.zip');fs.unlinkSync(one);assert.equal((await publica(m,['--ota','comprova'],{ara:T0+2*DIA})).codi,EIXIDA.VERIFICACIO);
+ assert.equal((await publica(m,['--ota','restaura'],{ara:T0+2*DIA})).codi,EIXIDA.ARBRE);m.compila();assert.equal((await publica(m,['--ota','restaura'],{ara:T0+2*DIA})).codi,EIXIDA.BE);
+});
+
+test('S9 · inventari refusa orfe gran i mida divergent abans d’obrir-ne els bytes',async t=>{
+ const m=mostra(t);m.escriu('dist/ota/orfe.bin','');const orphan=path.join(m.arrel,'dist','ota','orfe.bin');fs.truncateSync(orphan,512*1024*1024);
+ const original=fs.openSync;let opens=0;let watched=orphan;fs.openSync=function(p,...args){if(typeof p==='string'&&path.resolve(p)===watched)opens++;return original.call(this,p,...args);};
+ try{
+  assert.equal((await publica(m,['--ota','comprova'])).codi,EIXIDA.VERIFICACIO);assert.equal(opens,0);
+  m.compila();await instalAmbOta(m,SEQ);watched=path.join(m.arrel,'dist','ota','v2','g1','prod',String(SEQ),'bundle.zip');fs.truncateSync(watched,32*1024*1024);opens=0;
+  assert.equal((await publica(m,['--ota','comprova'],{ara:T0+DIA})).codi,EIXIDA.VERIFICACIO);assert.equal(opens,0,'La mida no coincideix amb el registre: cap lectura del payload.');
+ }finally{fs.openSync=original;}
+});

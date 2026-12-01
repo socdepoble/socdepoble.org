@@ -1131,3 +1131,23 @@ describe('T2.3 · magatzem natiu protegit de l’estat OTA', () => {
     }
   });
 });
+
+describe('S9 persistència del comptador de baixada',()=>{
+ test('comprova no resol fins que el comptador està confirmat',async()=>{
+  const natiu=natiuFals();natiu.connector.downloadBundle.mockImplementation(async()=>{throw new Error('disc temporalment ple');});
+  const m=magatzemFals();let pendent=null;let confirmacions=0;let allibera;
+  m.lloc.confirma=async()=>{confirmacions++;if(pendent)await pendent;};
+  const {ota}=llança({natiu,magatzem:m,fetchImpl:xarxa({manifest:manifest()})});await ota.arrencada;
+  const original=m.lloc.setItem;m.lloc.setItem=(k,v)=>{original(k,v);if(k===CLAU_FALLADES_BAIXADA_OTA)pendent=new Promise(r=>{allibera=r;});};
+  let acabada=false;const p=ota.comprova().then(v=>{acabada=true;return v;});
+  for(let n=0;n<100&&!pendent;n++)await new Promise(r=>setTimeout(r,1));
+  const observat=acabada,abans=confirmacions;allibera?.();await p;ota.atura();expect(pendent).not.toBeNull();expect(observat).toBe(false);expect(abans).toBeGreaterThan(1);
+ });
+ test('un comptador que no es confirma deixa la sessió sense reintents',async()=>{
+  const natiu=natiuFals();natiu.connector.downloadBundle.mockImplementation(async()=>{throw new Error('disc temporalment ple');});
+  const m=magatzemFals();m.lloc.confirma=async()=>{if(m.mapa.has(CLAU_FALLADES_BAIXADA_OTA))throw new Error('escriptura');};
+  const {ota}=llança({natiu,magatzem:m,fetchImpl:xarxa({manifest:manifest()})});await ota.arrencada;
+  expect(await ota.comprova()).toMatchObject({estat:ESTATS_OTA.ERROR,motiu:MOTIUS_OTA.PERSISTENCIA});
+  expect(await ota.comprova()).toMatchObject({motiu:MOTIUS_OTA.PERSISTENCIA});expect(crides(natiu,'downloadBundle')).toBe(1);ota.atura();
+ });
+});

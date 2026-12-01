@@ -1,0 +1,9 @@
+// @vitest-environment node
+import {test,expect} from 'vitest';
+import {creaMagatzemOtaProtegit,CLAUS_PROTEGIDES} from './magatzemOtaProtegit.js';
+function fixture(){const calls=[];return {calls,Capacitor:{nativePromise:async(_p,m,o)=>{calls.push([m,o]);if(m==='llig')return {valors:Object.fromEntries(CLAUS_PROTEGIDES.map(k=>[k,null]))};return {desat:false};}}};}
+test('S9 UTF8: rebutja més de16KiB abans de mutar el mirall o cridar el pont',async()=>{const f=fixture(),m=creaMagatzemOtaProtegit({finestra:f});await m.prepara();expect(()=>m.setItem(CLAUS_PROTEGIDES[0],'à'.repeat(8193))).toThrow('magatzem-mida');expect(m.getItem(CLAUS_PROTEGIDES[0])).toBeNull();expect(f.calls).toHaveLength(1);});
+test('S9 confirmació: dos observadors no poden consumir una fallada entre ells',async()=>{const m=creaMagatzemOtaProtegit({finestra:fixture()});await m.prepara();m.setItem(CLAUS_PROTEGIDES[0],'x');const r=await Promise.allSettled([m.confirma(),m.confirma()]);expect(r.map(x=>x.status)).toEqual(['rejected','rejected']);});
+
+test('S9 reconstrucció: la fallada no es cura amb un nou confirma sense escriptura durable',async()=>{const f=fixture(),m=creaMagatzemOtaProtegit({finestra:f});await m.prepara();m.setItem(CLAUS_PROTEGIDES[0],'x');await expect(m.confirma()).rejects.toThrow('magatzem-desa');await expect(m.confirma()).rejects.toThrow('magatzem-desa');const nou=creaMagatzemOtaProtegit({finestra:f});await nou.prepara();expect(nou.getItem(CLAUS_PROTEGIDES[0])).toBeNull();await expect(nou.confirma()).resolves.toBeUndefined();});
+test('S9 lectura: un valor UTF8 fora del sostre natiu refusa prepara sense importar-lo',async()=>{const f={Capacitor:{nativePromise:async()=>({valors:{[CLAUS_PROTEGIDES[0]]:'à'.repeat(8193)}})}};const m=creaMagatzemOtaProtegit({finestra:f});await expect(m.prepara()).rejects.toThrow('magatzem-resposta');expect(m.getItem(CLAUS_PROTEGIDES[0])).toBeNull();});

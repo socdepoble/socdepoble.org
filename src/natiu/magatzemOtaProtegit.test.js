@@ -84,13 +84,13 @@ describe('magatzem natiu protegit de l’estat OTA', () => {
     expect(p.localStorage.setItem).not.toHaveBeenCalled();
   });
 
-  test('confirma rebutja una vegada si el natiu no confirma un desat, i refusa claus i valors fora del contracte', async () => {
+  test('confirma rebutja sempre si el natiu no confirma un desat, i refusa claus i valors fora del contracte', async () => {
     const p = pont({ desat: false });
     const m = creaMagatzemOtaProtegit({ finestra: p.finestra });
     await m.prepara();
     m.setItem(CLAUS_MAGATZEM_OTA.estat, 'x');
     await expect(m.confirma()).rejects.toThrow('magatzem-desa');
-    await expect(m.confirma()).resolves.toBeUndefined();
+    await expect(m.confirma()).rejects.toThrow('magatzem-desa');
     expect(() => m.setItem('sdp.altra', 'x')).toThrow('magatzem-clau');
     expect(() => m.setItem(CLAUS_MAGATZEM_OTA.estat, 'x'.repeat(MIDA_MAXIMA_VALOR_PROTEGIT + 1))).toThrow('magatzem-mida');
   });

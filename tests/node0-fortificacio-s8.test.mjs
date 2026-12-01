@@ -68,8 +68,7 @@ test('pin local runtime refusa deriva de versió, camí i bytes; és compartit p
  const hook=fs.readFileSync(path.join(root,'.husky/pre-commit'),'utf8');
  // Costura v1.2.30 · La guarda va primer i el hook continua citant les seues portes (Mapa de la Consola, zero dependència d'IA).
  const ordres=hook.split('\n').filter((l)=>l.trim()&&!l.trimStart().startsWith('#'));
- assert.equal(ordres[0],'node tooling/hooks/node-runtime.mjs comprova || exit 1');
- assert.deepEqual(ordres.slice(1),['node tooling/gates/frontissa-contingut.mjs || exit 1','node tooling/gates/porta-taxonomia.mjs --staged || exit 1','node tooling/gates/porta-plantilla-viva.mjs --staged || exit 1','exec node tooling/gates/git-staged.mjs']);
+ assert.deepEqual(ordres,['exec node tooling/hooks/node-runtime.mjs executa --porta tooling/gates/frontissa-contingut.mjs --porta tooling/gates/porta-taxonomia.mjs --staged --porta tooling/gates/porta-plantilla-viva.mjs --staged --porta tooling/gates/git-staged.mjs']);
  const comprova=spawnSync(process.execPath,[path.join(root,'tooling/hooks/node-runtime.mjs'),'comprova'],{cwd:dir,encoding:'utf8'});assert.equal(comprova.status,0,comprova.stderr);
 });
 const mutants=[

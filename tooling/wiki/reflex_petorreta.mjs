@@ -80,8 +80,11 @@ const SNAPSHOT_SKIP_DIRS = new Set(['.git', '.sdp-reflex', '.sdp-paperera', '.wi
 const REFLEX_STATE_RELATIVE = '.sdp-reflex';
 const ALLOWED_INDEX_MODES = new Set(['100644', '100755']);
 const REQUIRED_HOOKS = new Map([
+  /* v1.2.30 (revisió t3_t4 de Codex, criteri de MarIA q_a3c84fe3) · El pre-commit fa una sola crida al runner
+     de Node, que valida la llista exacta de les quatre portes i les executa amb el camí absolut del Node comprovat.
+     El marcador exigix eixa línia sencera: git-staged continua sent l'última porta, i cap porta no torna al PATH. */
   ['pre-commit', [
-    /^exec node tooling\/gates\/git-staged\.mjs$/m,
+    /^exec node tooling\/hooks\/node-runtime\.mjs executa --porta tooling\/gates\/frontissa-contingut\.mjs --porta tooling\/gates\/porta-taxonomia\.mjs --staged --porta tooling\/gates\/porta-plantilla-viva\.mjs --staged --porta tooling\/gates\/git-staged\.mjs$/m,
   ]],
   ['commit-msg', [/^exec node tooling\/wiki\/reflex_petorreta\.mjs pending-tree >\/dev\/null$/m]],
   ['post-commit', [/^exec node tooling\/wiki\/reflex_petorreta\.mjs consume-commit$/m]],

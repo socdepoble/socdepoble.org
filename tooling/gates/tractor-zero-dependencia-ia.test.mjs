@@ -90,7 +90,7 @@ test('actual hook shell dispatch is deterministic with every command stubbed',t=
   fs.writeFileSync(path.join(bin,'node'),'#!/bin/sh\nprintf "%s\\n" "$*" >> "$SDP_FIXTURE_LOG"\nexit 0\n',{mode:0o700});
   const result=spawnSync('/bin/sh',[path.join(ROOT,'.husky/pre-commit')],{cwd:root,env:{PATH:bin,SDP_FIXTURE_LOG:log},encoding:'utf8',timeout:5000});
   assert.equal(result.status,0,result.stderr);
-  assert.deepEqual(fs.readFileSync(log,'utf8').trim().split('\n'),['tooling/hooks/node-runtime.mjs comprova','tooling/gates/frontissa-contingut.mjs','tooling/gates/porta-taxonomia.mjs --staged','tooling/gates/porta-plantilla-viva.mjs --staged','tooling/gates/git-staged.mjs']);
+  assert.deepEqual(fs.readFileSync(log,'utf8').trim().split('\n'),['tooling/hooks/node-runtime.mjs executa --porta tooling/gates/frontissa-contingut.mjs --porta tooling/gates/porta-taxonomia.mjs --staged --porta tooling/gates/porta-plantilla-viva.mjs --staged --porta tooling/gates/git-staged.mjs']);
 });
 test('narrow reusable outage preload refuses AI and preserves ordinary transports',()=>{
   const source=`globalThis.fetch=async()=>({fixture:true});await import('./tooling/gates/fixtures/zero-ia-outage.mjs');await import('node:assert/strict').then(async({default:a})=>{await a.rejects(fetch('http://192.168.0.20:11434/api/generate'));a.equal((await fetch('http://192.168.0.20')).fixture,true);a.equal((await fetch('https://socdepoble.cat/api/v1/node0/auth/login')).fixture,true);a.equal((await fetch('https://socdepoble.cat/__iaia/botigues/publica-tot')).fixture,true);a.equal(globalThis[Symbol.for('sdp.zero-ia.outage')].blocked,1);});`;

@@ -290,3 +290,11 @@ test('C1-PUB-02 · la font pública mai no pot portar un paquet OTA, ni amb cust
   const f = fixture(t); const bytes = Buffer.from('zip'); f.put('public/ota/v2/g1/prod/33001/bundle.zip', bytes); f.put('public/ota/v2/g1/prod/33001/SHA512SUMS', sumsDe(bytes));
   assert.equal(inspeccionaEgress(f.root).valid, false);
 });
+
+test('S9 · el màxim N/N-1 per canal també compta generacions distintes',t=>{
+ const f=fixture(t);const bytes=Buffer.from('zip de mostra');
+ for(const [generation,seq] of [[1,33001],[2,33002],[3,33003]]){
+  const dir=`dist/ota/v2/g${generation}/prod/${seq}`;f.put(`${dir}/bundle.zip`,bytes);f.put(`${dir}/SHA512SUMS`,sumsDe(bytes));
+ }
+ assert.equal(inspeccionaEgress(f.root,{requireBuild:true}).valid,false,'Canviar g1→g2 no ha de reiniciar el pressupost de paquets del mateix canal.');
+});

@@ -406,7 +406,8 @@
     "tests/node0-fortificacio-s8.test.mjs",
     "tests/botigues-manifest-fusionat-s6.test.mjs",
     "tests/enxufe-a11y-s6.test.mjs",
-    "tests/natiu-csp-s6.test.mjs"
+    "tests/natiu-csp-s6.test.mjs",
+    "tests/node-runtime-seam-s11.test.mjs"
   ],
   "files": [
     {
@@ -3364,6 +3365,11 @@
       "path": "tests/natiu-csp-s6.test.mjs",
       "suite": "primary",
       "reason": "KIT_S6: CSP nativa amb els dos orígens d’iframe explícits; fora https genèric i comodins, resta de directives conservada."
+    },
+    {
+      "path": "tests/node-runtime-seam-s11.test.mjs",
+      "suite": "primary",
+      "reason": "S11: hook executa totes les portes amb Node absolut validat, evita segon shim PATH i propaga fallades."
     }
   ]
 }

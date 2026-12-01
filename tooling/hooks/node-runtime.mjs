@@ -38,22 +38,34 @@ export function comprovaRuntimeNode(root = process.cwd()) {
   validaRuntimeNode(fs.readFileSync(versionFile, 'utf8').trim(), pin, observed);
   return observed.executable;
 }
+const HOOK_COMMANDS = Object.freeze([
+  ['tooling/gates/frontissa-contingut.mjs'], ['tooling/gates/porta-taxonomia.mjs', '--staged'],
+  ['tooling/gates/porta-plantilla-viva.mjs', '--staged'], ['tooling/gates/git-staged.mjs']
+]);
+function hookCommands(tokens) {
+  const commands = [];
+  for (const token of tokens) {
+    if (token === '--porta') commands.push([]);
+    else if (commands.length) commands.at(-1).push(token);
+    else throw new Error('Llista de portes invàlida');
+  }
+  if (JSON.stringify(commands) !== JSON.stringify(HOOK_COMMANDS)) throw new Error('Llista de portes divergent');
+  return commands;
+}
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     if (process.argv.length === 3 && process.argv[2] === 'pin') {
       const pin = fixaRuntimeNode(); console.log(`Node fixat localment: ${pin.version} ${pin.executable} sha256 ${pin.sha256}`);
     } else if (process.argv.length === 3 && process.argv[2] === 'comprova') {
-      /* Costura v1.2.30 · Només la guarda: .husky/pre-commit cita les seues portes (el Mapa de la Consola i la porta de
-         zero dependència d'IA les lligen del hook) i les crida amb el mateix «node» del PATH que acaba de validar. */
+      /* Comprovació de diagnòstic. El pre-commit usa executa per evitar tornar a resoldre Node al PATH. */
       comprovaRuntimeNode();
-    } else {
-      if (process.argv.length !== 2) throw new Error('Arguments invàlids: usa pin, comprova o el hook sense arguments.');
+    } else if (process.argv.length === 2 || process.argv[2] === 'executa') {
+      const commands = process.argv.length === 2 ? HOOK_COMMANDS : hookCommands(process.argv.slice(3));
       const executable = comprovaRuntimeNode();
-      for (const args of [['tooling/gates/frontissa-contingut.mjs'], ['tooling/gates/porta-taxonomia.mjs', '--staged'],
-        ['tooling/gates/porta-plantilla-viva.mjs', '--staged'], ['tooling/gates/git-staged.mjs']]) {
+      for (const args of commands) {
         const result = spawnSync(executable, args, { stdio: 'inherit' });
         if (result.error || result.status !== 0) { process.exitCode = result.status || 1; break; }
       }
-    }
+    } else { throw new Error('Arguments invàlids: usa pin, comprova o executa amb la llista exacta de portes.'); }
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

@@ -735,8 +735,8 @@ export function iniciaOta({
   };
 
   /* OTA-C1-05 · Les baixades fallides: per sessió (per bundle_id) i persistents ({ bundle_id, build_seq,
-     fallades }, una sola entrada: la del darrer paquet que ha fallat). Mai llança; sense magatzem, només
-     queda el sostre de la sessió. */
+     fallades }, una sola entrada: la del darrer paquet que ha fallat). La confirmació del comptador es completa abans de resoldre la comprovació;
+     una fallada de persistència atura els reintents de la sessió. */
   const falladesDeSessio = new Map();
   const llegeixFalladesBaixada = () => {
     try {
@@ -755,11 +755,14 @@ export function iniciaOta({
     const anotades = llegeixFalladesBaixada();
     return anotades && anotades.bundle_id === m.bundle_id && anotades.build_seq === m.build_seq ? anotades.fallades : 0;
   };
-  const anotaFalladaBaixada = (m) => {
+  const anotaFalladaBaixada = async (m) => {
     const persistides = falladesPersistides(m) + 1;
     try {
-      magatzemViu()?.setItem?.(CLAU_FALLADES_BAIXADA_OTA, JSON.stringify({ bundle_id: m.bundle_id, build_seq: m.build_seq, fallades: persistides }));
-    } catch { /* sense magatzem: el sostre de la sessió continua valent */ }
+      const lloc = magatzemViu();
+      if (typeof lloc?.setItem !== 'function') throw ambMotiu(MOTIUS_OTA.PERSISTENCIA);
+      lloc.setItem(CLAU_FALLADES_BAIXADA_OTA, JSON.stringify({ bundle_id: m.bundle_id, build_seq: m.build_seq, fallades: persistides }));
+      await confirmaMagatzem();
+    } catch { throw ambMotiu(MOTIUS_OTA.PERSISTENCIA); }
     const deSessio = (falladesDeSessio.get(m.bundle_id) ?? 0) + 1;
     falladesDeSessio.set(m.bundle_id, deSessio);
     return { persistides, deSessio };
@@ -878,7 +881,9 @@ export function iniciaOta({
     try {
       await descarrega(pla.downloadBundle);
     } catch (error) {
-      const { persistides, deSessio } = anotaFalladaBaixada(manifest);
+      let anotades;
+      try { anotades = await anotaFalladaBaixada(manifest); } catch { return deixaDeReintentar(MOTIUS_OTA.PERSISTENCIA); }
+      const { persistides, deSessio } = anotades;
       const extra = { bundleId: manifest.bundle_id, seq: manifest.build_seq, falladesPaquet: persistides };
       // La signatura RSA del zip la verifica el natiu: un refús no es reintenta en esta sessió.
       if (/signature/i.test(String(error?.message ?? ''))) return deixaDeReintentar(MOTIUS_OTA.SIGNATURA, extra);

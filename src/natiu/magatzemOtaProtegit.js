@@ -31,7 +31,8 @@ export const MIDA_MAXIMA_VALOR_PROTEGIT = 16_384;
 export const TEMPS_MAXIM_MAGATZEM_MS = 4000;
 
 const esClau = (clau) => CLAUS_PROTEGIDES.includes(clau);
-const valorAdmes = (valor) => typeof valor === 'string' && valor.length <= MIDA_MAXIMA_VALOR_PROTEGIT;
+const valorAdmes = (valor) => typeof valor === 'string' && valor.length <= MIDA_MAXIMA_VALOR_PROTEGIT
+  && new TextEncoder().encode(valor).byteLength <= MIDA_MAXIMA_VALOR_PROTEGIT;
 
 /**
  * Crea el magatzem protegit d'un procés. `finestra` i `rellotge` només els canvien les proves.
@@ -108,11 +109,10 @@ export function creaMagatzemOtaProtegit({ finestra = globalThis, rellotge = glob
       mirall.delete(clau);
       escriu(clau, null);
     },
-    /** Espera que tot el que s'ha escrit siga al disc del telèfon; rebutja (una vegada) si alguna escriptura ha fallat. */
+    /** Espera totes les escriptures; una fallada rebutja qualsevol confirmació fins a reconstruir el magatzem. */
     async confirma() {
       await cua;
       if (escripturaFallida) {
-        escripturaFallida = false;
         throw new Error('magatzem-desa');
       }
     }

@@ -313,7 +313,8 @@ export function inspeccionaEgress(arrel, { requireBuild = false } = {}) {
         const estatOta = candidatOta ? fs.lstatSync(path.join(base, entrada.name)) : null;
         const zipOta = Boolean(estatOta) && estatOta.nlink === 1 && estatOta.size <= MAX_ZIP_OTA_BYTES && zipOtaCustodiat(base, estatOta);
         if (zipOta) {
-          const canal = nom.split('/').slice(0, 4).join('/');
+          // KIT_S9: la generació no reinicia el màxim N/N-1 del mateix canal.
+          const canal = `ota/${nom.split('/')[3]}`;
           paquetsOta.set(`${carpeta}/${canal}`, (paquetsOta.get(`${carpeta}/${canal}`) ?? 0) + 1);
         }
         if (BINARI.test(nom) && !zipOpendata && !zipOta && (font || !ignorat(nom, ignore))) {

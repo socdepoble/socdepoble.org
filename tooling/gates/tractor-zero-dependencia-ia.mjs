@@ -154,7 +154,11 @@ export function inspectaContracte({root = path.resolve(HERE,'../..'),contract = 
   const hookPath=inside(root,'.husky/pre-commit');
   const hook=hookPath&&fs.existsSync(hookPath)?fs.readFileSync(hookPath,'utf8'):'';
   if(!hook)issues.push({code:'HOOK_MISSING',file:'.husky/pre-commit'});
-  for(const m of hook.matchAll(/\bnode\s+([\w./-]+\.mjs)/g))files.add(m[1]);
+  const executableHook=hook.split('\n').filter(line=>!line.trimStart().startsWith('#')).join('\n');
+  for(const m of executableHook.matchAll(/\bnode\s+([\w./-]+\.mjs)/g))files.add(m[1]);
+  if(/\bnode\s+tooling\/hooks\/node-runtime\.mjs\s+executa\b/.test(executableHook)) {
+    for(const m of executableHook.matchAll(/--porta\s+([\w./-]+\.mjs)/g))files.add(m[1]);
+  }
   if(/11434|api\.openai\.com|api\.anthropic\.com/.test(hook))issues.push({code:'AI_REQUIRED_COMMAND',file:'.husky/pre-commit'});
   const budget={nodes:0,maxNodes:contract.bounds.astNodes};let bytes=0;
   const queue=[...files].sort();

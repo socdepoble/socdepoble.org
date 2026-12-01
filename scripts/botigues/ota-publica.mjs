@@ -912,10 +912,63 @@ function distDeLArrel(arrel) {
   return dist;
 }
 
+/* KIT_S9 · Inventari global de dist/ota: un registre buit no autoritza orfes, ni una
+   generació desconeguda pot quedar fora de la comprovació. No se seguix cap ancestre symlink. */
+function arrelOtaDistSegura(arrel) {
+  let carpeta = fs.realpathSync(arrel);
+  for (const tros of ['dist', 'ota']) {
+    carpeta = path.join(carpeta, tros);
+    let estat;
+    try { estat = fs.lstatSync(carpeta); }
+    catch (error) { if (error?.code === 'ENOENT') return null; throw error; }
+    if (!estat.isDirectory() || estat.isSymbolicLink()) atura(EIXIDA.ARBRE, 'dist/ota ha de penjar de directoris reals, sense enllaços');
+  }
+  return carpeta;
+}
+function inventariOtaEsperat(canals) {
+  const esperats = new Map();
+  for (const { carpeta, fitxers } of canals) {
+    if (carpeta[0] !== 'ota') atura(EIXIDA.ARBRE, 'la política OTA no penja de dist/ota');
+    const prefix = carpeta.slice(1).join('/');
+    for (const [rel, bytes] of fitxers) esperats.set(`${prefix}/${rel}`, bytes);
+  }
+  return esperats;
+}
+function inventariOtaPresent(arrel, esperats, codi) {
+  const carpeta = arrelOtaDistSegura(arrel);
+  const presents = new Map();
+  if (!carpeta) return presents;
+  const directoris = new Set();
+  for (const nom of esperats.keys()) {
+    const trossos = nom.split('/');
+    for (let n = 1; n < trossos.length; n++) directoris.add(trossos.slice(0, n).join('/'));
+  }
+  const pendents = [''];
+  while (pendents.length) {
+    const prefix = pendents.pop();
+    for (const entrada of fs.readdirSync(path.join(carpeta, prefix), { withFileTypes: true })) {
+      const nom = prefix ? `${prefix}/${entrada.name}` : entrada.name;
+      if (entrada.isDirectory() && directoris.has(nom)) { pendents.push(nom); continue; }
+      if (!entrada.isFile() || !esperats.has(nom)) atura(codi, `dist/ota porta una entrada aliena al registre: ${JSON.stringify(nom)}`);
+      // Refusa noms i mides abans d'obrir ni carregar el payload: l'orfe no pot consumir 64 MiB per fitxer.
+      const cami = path.join(carpeta, nom);
+      const mida = esperats.get(nom).length;
+      const estat = fs.lstatSync(cami);
+      if (!estat.isFile() || estat.isSymbolicLink() || estat.size !== mida) atura(codi, `dist/ota porta una mida o tipus divergent: ${JSON.stringify(nom)}`);
+      presents.set(nom, llegixFitxer(cami, mida, nom));
+    }
+  }
+  return presents;
+}
+
 export async function restaura(entorn) {
   const { arrel, eixida } = entorn;
   exigixForaDeGit(entorn.carpetaOta, 'la carpeta del registre OTA');
   const canals = await fitxersOtaEsperats(entorn);
+  const esperats = inventariOtaEsperat(canals);
+  for (const [rel, bytes] of inventariOtaPresent(arrel, esperats, EIXIDA.ARBRE)) {
+    if (!esperats.has(rel) || !bytes.equals(esperats.get(rel))) atura(EIXIDA.ARBRE, `dist/ota porta un fitxer alié a N/N-1 del registre: ${rel}; torna a fer «npm run build»`);
+  }
   if (!canals.length) { eixida.write('  Cap OTA al registre: res a restaurar.\n'); return EIXIDA.BE; }
   const fresc = avaluaBuildFresc(arrel, 'dist');
   if (!fresc.ok) atura(EIXIDA.ARBRE, `dist/ no és un build d'esta versió (${fresc.motiu}): primer «npm run build»`);
@@ -944,15 +997,10 @@ export async function restaura(entorn) {
 export async function comprova(entorn) {
   const { arrel, eixida } = entorn;
   const canals = await fitxersOtaEsperats(entorn);
-  if (!canals.length) { eixida.write('  Cap OTA al registre: dist/ota no ha de portar res.\n'); return EIXIDA.BE; }
-  const dist = distDeLArrel(arrel);
-  const problemes = [];
-  for (const { canal, carpeta, n, anterior, fitxers } of canals) {
-    const desti = path.join(dist, ...carpeta);
-    if (!fs.existsSync(desti)) { problemes.push(`${canal}: falta dist/${carpeta.join('/')} (${n}${anterior ? `, ${anterior}` : ''})`); continue; }
-    if (!coincidix(fitxersDe(desti), fitxers)) problemes.push(`${canal}: dist/${carpeta.join('/')} no és N i N-1 del registre`);
-  }
-  if (problemes.length) atura(EIXIDA.VERIFICACIO, `dist/ota no porta les OTA publicades: el desplegament les retiraria (executa «${ORDRE_RESTAURA_OTA}»)`, problemes);
+  const esperats = inventariOtaEsperat(canals);
+  const presents = inventariOtaPresent(arrel, esperats, EIXIDA.VERIFICACIO);
+  if (!coincidix(presents, esperats)) atura(EIXIDA.VERIFICACIO, `dist/ota no porta exactament N i N-1 del registre: falten fitxers o hi ha orfes/generacions alienes (executa «${ORDRE_RESTAURA_OTA}» després d'un build nou)`);
+  if (!canals.length) { eixida.write('  Cap OTA al registre: dist/ota no porta res.\n'); return EIXIDA.BE; }
   eixida.write(`✓ dist/ota porta N i N-1 de ${canals.map(({ canal }) => canal).join(' i ')}\n`);
   return EIXIDA.BE;
 }
