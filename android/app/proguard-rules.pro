@@ -1,21 +1,28 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# S10 · Rules prepared for an audited R8 trial. Release minifyEnabled remains false.
+# Library consumer rules remain additive; do not replace them with this file.
+# Capacitor reads annotations and JS bridge method names through reflection.
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# App plugins are explicitly registered before BridgeActivity.onCreate.
+# Preserve both constructors and bridge names, including the two build-33 plugins.
+-keep class org.socdepoble.app.CompartirNatiuPlugin { *; }
+-keep class org.socdepoble.app.EnrereNatiuPlugin { *; }
+-keep class org.socdepoble.app.CiclePushNatiuPlugin { *; }
+-keep class org.socdepoble.app.OrigenInstallacioPlugin { *; }
+-keep class org.socdepoble.app.EnllacEntrantPlugin { *; }
+-keep class org.socdepoble.app.MagatzemProtegitPlugin { *; }
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Plugin names loaded from capacitor.plugins.json and optional reflective factory.
+-keep class io.capawesome.capacitorjs.plugins.liveupdate.LiveUpdatePlugin { *; }
+-keep class ee.forgr.capacitor.social.login.SocialLoginPlugin { *; }
+-keep class com.capacitorjs.plugins.pushnotifications.PushNotificationsPlugin { *; }
+-keep class com.capacitorjs.plugins.pushnotifications.MessagingService { *; }
+# Firebase component discovery stores this registrar by name in manifest metadata.
+-keep class com.google.firebase.messaging.FirebaseMessagingRegistrar { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Capacitor and SocialLogin/Google Sign-In also contribute consumer rules.
+# Their pinned inputs are inventoried in KIT_S10; the release trial is pending.
+# No blanket -dontwarn/-ignorewarnings: unresolved classes must remain visible.

@@ -1,8 +1,11 @@
 package org.socdepoble.app;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 
 public class MainActivity extends BridgeActivity {
 
@@ -44,6 +47,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // S10 · Activity 1.11: abans que BridgeActivity infle el WebView.
+        // SystemBars continua sent l'únic amo dels insets CSS i dels canvis d'estil.
+        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.BLACK));
         // Menú «Compartir» del sistema (ordre del Mestre, 261026). El connector
         // es registra abans del pont: BridgeActivity li passa l'intent de
         // l'arrencada (onNewIntent(getIntent()) al final del seu onCreate) i

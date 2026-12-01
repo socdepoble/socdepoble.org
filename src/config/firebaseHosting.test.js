@@ -46,7 +46,11 @@ import { urlDeCanal } from './canalsDeBotiga.js';
 
 const hosting = JSON.parse(readFileSync(path.join(process.cwd(), 'firebase.json'), 'utf8')).hosting;
 /* v1.2.29 · IDEA-466 (Mestre, 30-11-2026) · Inventari exacte de les redireccions de Firebase. */
-const REDIRECCIONS = [{ source: '/el-projecte', destination: '/projecte', type: 301 }];
+/* v1.2.30 · I el 301 de /media (l'adreça del lloc anterior que Google encara indexa) a /multimedia. */
+const REDIRECCIONS = [
+  { source: '/el-projecte', destination: '/projecte', type: 301 },
+  { source: '/media', destination: '/multimedia', type: 301 }
+];
 
 test('dist, sense barra final i sense URL netes', () => {
   expect(hosting.public).toBe('dist');
@@ -676,7 +680,7 @@ test('Onada v1.2.16 · ZERO APK: cap redirecció de l’APK (ni a socdepoble.cat
    ni /projecte, ni /page/el-projecte (que continua resolent-se al client, PAGE_ROUTE_MAP). Firebase normalitza la
    barra final abans (trailingSlash: false), de manera que /el-projecte/ acaba també a /projecte. */
 test('IDEA-466 · 301 de /el-projecte a /projecte: exacte, relatiu, davant de l’SPA i sense capturar cap altra ruta', () => {
-  const [redireccio] = hosting.redirects;
+  const redireccio = hosting.redirects.find((r) => r.source === '/el-projecte');
   expect(redireccio).toEqual({ source: '/el-projecte', destination: '/projecte', type: 301 });
   expect(Object.keys(redireccio)).toEqual(['source', 'destination', 'type']);
   expect(redireccio.destination.startsWith('/') && !redireccio.destination.startsWith('//')).toBe(true);
@@ -690,6 +694,26 @@ test('IDEA-466 · 301 de /el-projecte a /projecte: exacte, relatiu, davant de l�
   const systemPages = readFileSync(path.join(process.cwd(), 'src/config/systemPages.js'), 'utf8');
   expect(systemPages).toMatch(/\{ key: 'projecte', isAvis: false, href: '\/projecte' \}/);
   expect(readFileSync(path.join(process.cwd(), 'src/config/navigation.js'), 'utf8')).toMatch(/'el-projecte': '\/projecte'/);
+});
+
+/* v1.2.30 · P0 de la captura del Mestre (02-12-2026, 00:09) · Google indexa https://socdepoble.org/media (l'adreça
+   de la galeria al lloc anterior) i Hosting hi servia l'SPA, que pintava «Ací no hi ha res». Mateix format i
+   mateixes garanties que IDEA-466: exacte, relatiu, abans de cap fitxer o reescriptura, sense capturar cap subcamí
+   ni cap altra ruta, i cap fitxer de dist/ que el 301 amague. La ruta del client fa el mateix dins de l'app. */
+test('v1.2.30 · 301 de /media a /multimedia: exacte, relatiu, davant de l’SPA i sense capturar cap altra ruta', () => {
+  const redireccio = hosting.redirects.find((r) => r.source === '/media');
+  expect(redireccio).toEqual({ source: '/media', destination: '/multimedia', type: 301 });
+  expect(Object.keys(redireccio)).toEqual(['source', 'destination', 'type']);
+  expect(casaGlob(redireccio.source, '/media')).toBe(true);
+  for (const cami of ['/multimedia', '/media/x', '/medias', '/multimedia/media', '/page/media', '/assets/media.png', '/']) {
+    expect([cami, (hosting.redirects ?? []).filter((r) => casaGlob(r.source, cami))]).toEqual([cami, []]);
+  }
+  expect(reescritA('/media')).toBe('/index.html');
+  // Cap carpeta ni fitxer public/media: el 301 no amaga res que s'haja de servir.
+  expect(existsSync(path.join(process.cwd(), 'public', 'media'))).toBe(false);
+  const app = readFileSync(path.join(process.cwd(), 'src/app/App.jsx'), 'utf8');
+  expect(app).toMatch(/<Route path="media" element=\{<Navigate to="\/multimedia" replace \/>\} \/>/);
+  expect(app).toMatch(/<Route path="multimedia" element=\{<MultimediaSection \/>\} \/>/);
 });
 
 test('Onada v1.2.6 · cap APK entra al paquet de Firebase (les dues lectures de l’ignore); v1.2.16 · i cap APK a dist/', () => {

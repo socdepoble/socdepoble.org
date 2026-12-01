@@ -1548,6 +1548,10 @@ function ActorRoutes({ agents }) {
           (PageDetailSection), com /descarregues. Cada recepta, /receptes/:slug, va pel comodí de davall
           (ItemDetailSection, tros diferit). Cap component nou. */}
       <Route path="receptes" element={<Navigate to="/page/receptes" replace />} />
+      {/* v1.2.30 · P0 de la captura del Mestre (02-12-2026, 00:09): Google indexa /media, l'adreça del lloc
+          anterior, i donava «Ací no hi ha res». Firebase hi respon amb un 301 a /multimedia (firebase.json); esta
+          ruta fa el mateix dins de l'app (natiu, connector WordPress, navegació interna). Cap component nou. */}
+      <Route path="media" element={<Navigate to="/multimedia" replace />} />
 
       <Route path=":sectionId/:itemId" element={<ItemDetailSection />} />
       <Route path="*" element={<NotFoundPage />} />

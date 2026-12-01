@@ -24,6 +24,11 @@
         "source": "/el-projecte",
         "destination": "/projecte",
         "type": 301
+      },
+      {
+        "source": "/media",
+        "destination": "/multimedia",
+        "type": 301
       }
     ],
     "rewrites": [
