@@ -150,7 +150,7 @@ test('CLI only emits local fixed SQL/identity and has distinct closed exit codes
 });
 test('local expected manifest, query, migration and deployment order are byte-pinned',t=>{
   const copy=tmp(t),paths=['tooling/gates/lib/m5b-preflight.mjs','tooling/gates/lib/radiografia-snapshot.mjs',
-    'tooling/gates/lib/m5b-expected.v1.json','tooling/gates/lib/m5b-preflight-catalog.sql',
+    'tooling/gates/lib/m5b-expected.v1.json','scripts/supabase/m5b-preflight-catalog.sql',
     'tooling/gates/verifica-m5b-preflight.mjs','supabase/migrations/20261130040000_m5b_fk_i_xat_mur_indexos.sql','supabase/ordre_desplegament.json'];
   for(const rel of paths){fs.mkdirSync(path.dirname(path.join(copy,rel)),{recursive:true});fs.copyFileSync(path.join(root,rel),path.join(copy,rel));}
   const cli=path.join(copy,'tooling/gates/verifica-m5b-preflight.mjs');

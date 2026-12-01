@@ -15,7 +15,7 @@
   },
   "capture": {
     "schema": "sdp.m5b.catalog.v1",
-    "query": "tooling/gates/lib/m5b-preflight-catalog.sql",
+    "query": "scripts/supabase/m5b-preflight-catalog.sql",
     "expected": "tooling/gates/lib/m5b-expected.v1.json",
     "comparison": "Esquema i nom, taula font, relkind/partition, mètode d’accés, columnes i expressions, ordre i NULLS, opclasses i collations qualificades, nombre de claus i atributs/INCLUDE, predicat i flags unique/primary/exclusion/immediate/valid/ready/live/replica_identity/nulls_not_distinct. Cap OID fix.",
     "postgres_accepted_major_profiles": [
