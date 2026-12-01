@@ -10585,7 +10585,7 @@ Registre viu d'actualitzacions de Sóc de Poble. Ací pots consultar de forma cl
 
       La web passa a la versió 1.2.29 i el connector de WordPress passa a la 1.1.36, publicat a WordPress.org; les aplicacions de les botigues passen en este lliurament a la versió 1.2.29 (build 32).
 
-      La versió diu clarament els seus límits: els modes del menú de CONTROL i la pestanya «Missatges i perfils» de la Safata de denúncies depenen d’actualitzacions del servidor que esta crònica no dona per fetes, la declaració d’accessibilitat continua reconeixent un compliment parcial i el traductor continua avisant honestament de les limitacions del basc i de l’alemany.
+      La versió diu clarament els seus límits: els modes del menú de CONTROL necessiten una actualització del servidor i una versió posterior de l’aplicació, la pestanya «Missatges i perfils» de la Safata de denúncies depén d’actualitzacions del servidor que esta crònica no dona per fetes, la declaració d’accessibilitat continua reconeixent un compliment parcial i el traductor continua avisant honestament de les limitacions del basc i de l’alemany.
 
       Novetat · La portada del Xat es pot trobar i diu qui som
 
@@ -10597,7 +10597,7 @@ Registre viu d'actualitzacions de Sóc de Poble. Ací pots consultar de forma cl
 
       Millora · CONTROL: la barra del mòbil, un peu sempre a la vista i els modes del menú
 
-      La barra inferior del mòbil i de la tauleta ja no porta una llista pròpia: són les quatre primeres seccions del menú lateral, i si eixe ordre canvia, la barra el seguix sola; el peu de CONTROL, amb la versió i «Legal i privacitat», queda fix i sempre visible encara que la llista de dalt llisque, i el menú de CONTROL estrena els modes del menú.
+      La barra inferior del mòbil i de la tauleta ja no porta una llista pròpia: són les quatre primeres seccions del menú lateral, i si eixe ordre canvia, la barra el seguix sola; el peu de CONTROL, amb la versió i «Legal i privacitat», queda fix i sempre visible encara que la llista de dalt llisque, i el menú de CONTROL porta preparats els modes del menú, que encara no es poden triar.
 
       Millora · Connector de WordPress 1.1.36: un traductor més just
 

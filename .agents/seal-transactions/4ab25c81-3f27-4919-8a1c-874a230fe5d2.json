@@ -1,0 +1,23 @@
+{
+  "session": "b06510d2-1cdd-4ba5-85da-a6b36831d9bc",
+  "operationId": "frontissa-aprova",
+  "planHash": "ead56be13ca8c4c842453ca0bfc8e02e97eef1ba3eac08592148b8fa72d81814",
+  "beforeSeal": "9456e4198ec09352d1bbbc08b5b9191eab8a15a57396e132b0ef7d95ca2c8aad",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "versions",
+  "actor": "Javi Llinares (xat 261201: Sí, canvia-ho)",
+  "reason": "v1.2.29 · build 32: FITA_V1229 diu que els modes del menú de CONTROL vénen preparats però encara no es poden triar, i que necessiten el servidor (migració 144) i una versió posterior de l’aplicació (troballa F1 de la revisió wf_05655224-13e). Aprovació del Mestre donada al xat de Claude; escrita per Claude amb lease Reflex.",
+  "acceptaRetall": false,
+  "id": "4ab25c81-3f27-4919-8a1c-874a230fe5d2",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "5bb60880f20bb942dd7f2c7c4e8f567c6c80bfb598a2f67c59cd652425790af6",
+      "after": "531a64176487c66c9938e8c5889c0410af8bbfd2d1859a619ff29e7a8a4fa1f5"
+    }
+  ],
+  "claim": "b06510d2-1cdd-4ba5-85da-a6b36831d9bc:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}
