@@ -1263,15 +1263,21 @@ function governedFileWriter(command, root, cwd) {
     const literal = shellLiteral(raw);
     return literal === null ? mencioGovern(raw) : protectedLiteralTarget(literal);
   };
-  for (const segment of tramsDe(command)) {
+  /* Revisió T24b (r2): «2>&1», «>&2», «&>», «>|» no han de partir el tram (tramsDe talla per & i |), i
+     «\⏎» uneix les paraules com fa la shell. Es normalitza només per a esta capa. */
+  const normalitzada = command.replace(/\\\n/g, '')
+    .replace(/\d*[<>]&(?:\d+|-)/g, ' ')
+    .replace(/&(>>?)/g, '$1')
+    .replace(/>\|/g, '>');
+  for (const segment of tramsDe(normalitzada)) {
     const invocation = literalInvocation(segment, 0, FILE_WRITERS);
     if (!invocation) continue;
-    // Gauntlet T24 T24-02: les redireccions (2>/dev/null, >&2, </dev/null, el «2>» que deixa un «2>&1»)
-    // no són operands; si l'operador va solt, la paraula següent n'és el destí.
-    const paraules = segment.slice(invocation.next).replace(/\\\n/g, ' ').match(PARAULA_SHELL) ?? [];
+    // Gauntlet T24 T24-02: les redireccions (2>/dev/null, </dev/null, << EOF, <<< x, >! f) no són operands;
+    // si l'operador va solt, la paraula següent n'és el destí o les dades.
+    const paraules = segment.slice(invocation.next).match(PARAULA_SHELL) ?? [];
     const raw = [];
     for (let i = 0; i < paraules.length; i++) {
-      const redir = /^\d*(?:&>>?|>>?|>\||<>|<&?|>&)(.*)$/.exec(paraules[i]);
+      const redir = /^\d*(?:>>?!?|<<<|<<-?|<>|<)(.*)$/.exec(paraules[i]);
       if (redir) { if (!redir[1]) i++; continue; }
       raw.push(paraules[i]);
     }
@@ -1320,52 +1326,25 @@ function governedFileWriter(command, root, cwd) {
   return false;
 }
 
-/** Shells que, sense script, lligen codi de l'entrada estàndard (heretoc o tub). */
-const SHELLS_STDIN = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'mksh']);
-
-/** Un tram que llig CODI de l'entrada: un intèrpret o una shell sense script (o amb «-», «-s», node --input-type).
- * Amb un script literal, l'entrada és dades del script (node /tmp/sdp_runner/tasca.mjs <<EOF … és dades). */
-function lligCodiDeStdin(segment) {
-  const invocation = literalInvocation(segment, 0, new Set([...HEREDOC_INTERPRETERS, ...SHELLS_STDIN]));
-  if (!invocation) return false;
-  const words = (segment.slice(invocation.next).replace(/\\\n/g, ' ').match(PARAULA_SHELL) ?? [])
-    .filter(word => !/^\d*(?:&>>?|>>?|>\||<>|<<?-?|<&?|>&)/.test(word));
-  for (const word of words) {
-    const arg = shellLiteral(word);
-    if (arg === null) return true; // un argument no literal: no se sap si és un script
-    if (arg === '-' || arg === '-s' || /^--input-type(?:=|$)/.test(arg)) return true;
-    if (arg.startsWith('-')) continue;
-    return false; // primer operand literal: és el script, i l'entrada en són les dades
-  }
-  return true;
-}
-
-/** El motiu del force_ask de la capa d'escriptors, o null. Jutja l'ORDRE CRUA, com el T24: la revisió hostil del
- * T24b va mostrar que emmascarar comentaris i cossos d'heretoc amb un segon lector deixava passar escriptures
- * reals (comentaris escapats, «<<» aritmètic, cossos llegits per una shell). Cap refinament d'esta capa amaga text:
- * només tria entre lectures possibles la més estricta. */
+/** El motiu del force_ask de la capa d'escriptors, o null. Jutja l'ORDRE CRUA, com el T24, i no refina cap regla
+ * del T24 cap a menys preguntes: les dues revisions hostils del T24b van mostrar que tant emmascarar comentaris i
+ * cossos d'heretoc com endevinar l'script d'un intèrpret o el fitxer d'un source deixaven passar escriptures reals. */
 function escriptorDeGovern(ordre, root, cwd) {
+  // Revisió T24b (r2): bash i zsh lligen «$$'» de manera diferent (zsh: PID i $'..'); amb qualsevol destí, pregunta.
+  if (/\${2,}'/.test(ordre)) {
+    return 'Seqüència «$$\'» ambigua entre bash i zsh: la frontera de les ordres no està acreditada; necessita autoritat explícita.';
+  }
   if (governedFileWriter(ordre, root, cwd)) {
     return 'Escriptor (cp, dd, install o sed -i) amb destí de govern: necessita autoritat explícita; usa la via amb lease (executor-mutacio) o pregunta al Mestre.';
   }
   if (!referencesGovernance(ordre, root, cwd)) return null;
-  // Gauntlet T24 T24-07 (revisió T24b): bash i zsh lligen «$$'» de manera diferent; amb govern a la vista, pregunta.
-  if (/\${2,}'/.test(ordre)) {
-    return 'Seqüència «$$\'» ambigua entre bash i zsh amb govern a la vista: necessita autoritat explícita.';
-  }
   const trams = tramsDe(ordre);
-  // source/. només quan el fitxer que s'executa és de govern (no qualsevol source amb govern en un altre tram).
-  for (const segment of trams) {
-    const invocation = literalInvocation(segment, 0, SOURCE_EVALUATORS);
-    if (!invocation) continue;
-    const fitxer = (segment.slice(invocation.next).match(PARAULA_SHELL) ?? [])[0] ?? '';
-    if (!fitxer || governedFileWriter(`cp x ${fitxer}`, root, cwd)) {
-      return 'source/. d\'un fitxer de govern: executa codi no verificable; necessita autoritat explícita.';
-    }
+  // Regles del T24: qualsevol source/. amb govern a la vista, i qualsevol heretoc amb un tram d'intèrpret.
+  if (trams.some(segment => literalInvocation(segment, 0, SOURCE_EVALUATORS))) {
+    return 'source/. amb govern a la vista: executa codi no verificable; necessita autoritat explícita.';
   }
-  // Un heretoc (on siga de l'ordre) i un tram que llig codi de stdin (intèrpret o shell sense script, també per un tub).
-  if (/<<(?!<)/.test(ordre) && trams.some(lligCodiDeStdin)) {
-    return 'Heretoc o tub cap a un intèrpret o una shell que llig codi de l\'entrada, amb govern a la vista: el cos és codi opac; necessita autoritat explícita.';
+  if (/<</.test(ordre) && trams.some(segment => literalInvocation(segment, 0, HEREDOC_INTERPRETERS))) {
+    return 'Heretoc amb un intèrpret i govern a la vista: el cos pot ser codi opac; necessita autoritat explícita.';
   }
   return null;
 }

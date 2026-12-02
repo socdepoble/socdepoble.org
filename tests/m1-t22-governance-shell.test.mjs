@@ -82,6 +82,18 @@ const blocks = [
  ['T24b heredoc to a grouped interpreter', "( node ) <<'EOF'\nrequire('fs').writeFileSync('.agents/hooks.json','x')\nEOF"],
  ['T24b target directory with expansion', 'cp -t "$R/.agents" ordinary.json'],
  ['T24b long target directory with expansion', 'cp --target-directory="$R/.agents" ordinary.json'],
+ // Segona revisió hostil del T24b (T24c): cap refinament del T24 cap a menys preguntes.
+ ['T24c interpreter reading stdin device', "node /dev/stdin <<'EOF'\nrequire('fs').writeFileSync('.agents/hooks.json','x')\nEOF"],
+ ['T24c interpreter option with separate value', "node -r x <<'EOF'\nrequire('fs').writeFileSync('.agents/hooks.json','x')\nEOF"],
+ ['T24c source with double dash', '. -- .agents/setup.sh'],
+ ['T24c source with redirect before file', 'source 2>/dev/null .agents/setup.sh'],
+ ['T24c zsh pid quote through an alias', "echo $$'\\''; cp ordinary.json ordinary-alias/hooks.json; echo \\'"],
+ ['T24c descriptor duplication before target', 'cp ordinary.json 2>&1 .agents/hooks.json'],
+ ['T24c stdout and stderr redirect before target', 'cp ordinary.json &>/dev/null .agents/hooks.json'],
+ ['T24c here-string after target', 'cp ordinary.json .agents/hooks.json <<< x'],
+ ['T24c heredoc after target', "cp ordinary.json .agents/hooks.json << EOF\nx\nEOF"],
+ ['T24c zsh clobber redirect after target', 'cp ordinary.json .agents/hooks.json >! out.txt'],
+ ['T24c line continuation inside target', 'cp ordinary.json .agen\\\nts/hooks.json'],
 ];
 const allows = [
  ['elementary governance read', 'cat .agents/hooks.json'],
@@ -133,7 +145,11 @@ const COST_PIS_T23 = new Set(['single quoted literal', 'double quoted literal', 
   'outside named governance directory is ordinary', 'outside named governance file is ordinary',
   // T24b: la capa d'escriptors jutja l'ordre crua; un missatge de commit per heretoc amb una línia que
   // comença per «cp … tooling/…» pregunta (cost declarat; emmascarar els cossos deixava passar escriptures).
-  'T24-08 commit heredoc mentions a writer']);
+  'T24-08 commit heredoc mentions a writer',
+  // T24c: tornen les regles del T24 per a l'heretoc d'intèrpret i per a source/. (endevinar l'script o el fitxer
+  // obria escriptures reals): estes ordres legítimes pregunten. És el mateix cost que el T24.
+  'T24-08 runner script written by heredoc then node', 'T24b source outside governance',
+  'T24b interpreter script reads heredoc as data']);
 
 for (const field of ['CommandLine', 'Command']) for (const [mustBlock, cases] of [[true, blocks], [false, allows]]) {
  for (const [label, command] of cases) test(`T22 ${field}: ${label}`, () => {
