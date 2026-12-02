@@ -685,7 +685,8 @@ function AssistentBotigues({ txPerfil }) {
           <ul className="sdp-admin-botiga-detall__passos">
             <li>Eliminació del compte (App Store 5.1.1(v) i Google Play): dins de l’app, a Privacitat, i a <code>https://socdepoble.org/legal#esborra-compte</code>.</li>
             <li>Zero rastreig: <code>PrivacyInfo.xcprivacy</code> declara <code>NSPrivacyTracking = false</code>, i cap SDK de Facebook (sentinella del preflight i de <code>src/natiu/projecteIos.test.js</code>).</li>
-            <li>Universal Links i App Links: cap domini associat ni <code>assetlinks.json</code> publicat (falten les empremtes de Play Console).</li>
+            {/* Gauntlet T22 ENL-02 · L'estat vigent dels fitxers (T19); assistentBotigues.test.jsx el contrasta. */}
+            <li>Universal Links i App Links: <code>applinks:socdepoble.org</code> a <code>App.entitlements</code> i l’empremta de Play App Signing a <code>associacio-apps.json</code>; el build web emet <code>.well-known/assetlinks.json</code> i l’AASA, que han d’estar servits abans que les builds arriben als telèfons.</li>
             <li>L’estat sencer, fora de línia: <code>node scripts/botigues/preflight.mjs --estat</code>.</li>
           </ul>
         </div>

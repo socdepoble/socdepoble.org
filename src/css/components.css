@@ -5587,8 +5587,21 @@ section.bar-orange[data-copublicacio="composta"] {
 
 /* KIT_G10 · Respir superior en capçaleres de pàgina sense portada (.hero-image) */
 @layer components {
-  .sdp-universal-page-container:not(.sdp-universal-page-container--feed) > header.bar-blue + section.bar-orange + header.page-title,
-  .sdp-universal-page-container--sense-blava:not(.sdp-universal-page-container--feed) > section.bar-orange:first-child + header.page-title {
+  /* Gauntlet T22 VOC-G10 · El nucli no nomena la classe del mode de taulell
+     (chrome 'feed'): només la declara el seu full diferit (tractor-vocabulari,
+     V4). L'excepció dels feeds viatja amb diferit-taulell-feed.css. */
+  .sdp-universal-page-container > header.bar-blue + section.bar-orange + header.page-title,
+  .sdp-universal-page-container--sense-blava > section.bar-orange:first-child + header.page-title {
     padding-top: var(--sdp-space-10);
+  }
+  /* Gauntlet T22 F1 · Al mòbil, l'alta (/registre) conserva la capçalera
+     compacta de P0-125c (modules.css, ordre del Mestre R32.8: el botó de
+     Google al primer pantallàs). Especificitat no menor que la del respir de
+     dalt, ordre posterior i la mateixa capa. A l'escriptori, el respir del G10. */
+  @media (max-width: 640px) {
+    .sdp-universal-page-container.sdp-universal-page-container--onboarding > header.bar-blue + section.bar-orange + header.page-title,
+    .sdp-universal-page-container--onboarding.sdp-universal-page-container--sense-blava > section.bar-orange:first-child + header.page-title {
+      padding-top: var(--sdp-space-2);
+    }
   }
 }

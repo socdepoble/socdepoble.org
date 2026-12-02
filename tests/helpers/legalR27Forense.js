@@ -15,6 +15,10 @@
  *   node tests/helpers/legalR27Forense.js --data AAAA-MM-DD --escriu   (reescriu la migració)
  * T19 (v1.2.30, ordre del Mestre del 2-12-2026): la migració 20261202090000 (la 152, append-only darrere
  * d'S5 i d'S6) ja porta la data 2026-12-02; plantillaPolitica27 en reconstruïx la plantilla.
+ * Gauntlet T22 L27-01 · Per a tornar a datar-la, dos passos (i després, pins nous):
+ *   node tests/helpers/legalR27Forense.js --plantilla                  (torna la migració a la plantilla, validada en sec)
+ *   node tests/helpers/legalR27Forense.js --data AAAA-MM-DD --escriu   (la fixa amb la data nova)
+ * Totes dues reescriuen també la capçalera que diu la data (DATA DEL MESTRE i l'ordre --data).
  */
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -203,10 +207,35 @@ export function legal27A26(html27) {
 /** 2.7 → 2.5 servida: la cadena forense R27 i després la R54 (legal26A25). */
 export const legal27A25 = (html27) => legal26A25(legal27A26(html27));
 
+/* Gauntlet T22 L27-01 · El paràgraf de la capçalera de la migració que diu la data: la línia DATA DEL MESTRE,
+   l'ordre --data … --escriu i l'empremta. fixaDataPolitica27 i plantillaPolitica27 el reescriuen de forma
+   simètrica, perquè la capçalera diga sempre la data de la fila (o «sense fixar» a la plantilla). Línies
+   senceres (del salt de línia anterior al final de l'última); cap marcador ni empremta sencera a dins. */
+function capcaleraData27(iso, empremtaPlantilla) {
+  const curta = `${empremtaPlantilla.slice(0, 8)}…`;
+  const linies = iso === null
+    ? [
+        '-- DATA DEL MESTRE: sense fixar (plantilla). Es fixa, mai amb un dia ja passat, amb',
+        '--   node tests/helpers/legalR27Forense.js --data AAAA-MM-DD --escriu',
+        '-- Fins aleshores porta el marcador DATA_DEL_MESTRE (entre dobles claus) al rètol i a la',
+        "-- vigència, i amb ell la primera guarda avorta (SDP-RGPD-027) abans d'inserir res. L'empremta",
+        `-- d'ací és la de la plantilla, ${curta}; en fixar la data, l'eina posa la definitiva.`
+      ]
+    : [
+        `-- DATA DEL MESTRE: ${iso} (vigència ${vigenciaSql(iso)}), fixada sobre la plantilla amb`,
+        `--   node tests/helpers/legalR27Forense.js --data ${iso} --escriu`,
+        '-- La plantilla portava el marcador DATA_DEL_MESTRE (entre dobles claus) al rètol i a la',
+        "-- vigència, i amb ell la primera guarda avortava (SDP-RGPD-027) abans d'inserir res. L'empremta",
+        `-- d'ací ja és la definitiva, la del text amb la data; la de la plantilla era ${curta}.`
+      ];
+  return `\n${linies.join('\n')}\n`;
+}
+
 /**
  * Fixa la data del Mestre a la migració de la 2.7: el rètol del text, la vigència de la fila i de
- * les dues guardes, i l'empremta (fila, guarda d'identitat i consulta «Després»). Mai una data
- * anterior a PRIMER_DIA_27. Torna l'SQL nou, el text, l'empremta i la longitud.
+ * les dues guardes, l'empremta (fila, guarda d'identitat i consulta «Després») i el paràgraf de la
+ * capçalera que diu la data. Mai una data anterior a PRIMER_DIA_27. Torna l'SQL nou, el text,
+ * l'empremta i la longitud.
  */
 export function fixaDataPolitica27(sql, iso) {
   partsDeData(iso);
@@ -216,21 +245,26 @@ export function fixaDataPolitica27(sql, iso) {
   const [cap, html, cua] = parts;
   unaVegada(html, ROTUL_27, 'R27: rètol amb el marcador');
   const empremtaVella = sha(html);
+  /* Gauntlet T22 L27-01 · La capçalera de la plantilla passa a dir la data nova (mai la d'una fixació anterior). */
+  const capcaleraPlantilla = capcaleraData27(null, empremtaVella);
+  unaVegada(cap, capcaleraPlantilla, 'R27: capçalera de la plantilla');
   const htmlNou = html.replace(ROTUL_27, rotulAmbData(iso));
   const empremtaNova = sha(htmlNou);
   const literal = `'${MARCADOR_DATA}'`, vigencia = `'${vigenciaSql(iso)}'`;
   if (cap.split(literal).length !== 3 || cua.split(literal).length !== 2) throw new Error('R27: el marcador de data no és a la guarda, a la fila i a la guarda d\'identitat');
   if ((cap + cua).split(empremtaVella).length !== 4) throw new Error('R27: l\'empremta de la plantilla no és a la fila, a la guarda i a la consulta «Després»');
-  const nou = [cap, htmlNou, cua].join(DELIM_27).split(literal).join(vigencia).split(empremtaVella).join(empremtaNova);
+  const capNou = cap.split(capcaleraPlantilla).join(capcaleraData27(iso, empremtaVella));
+  const nou = [capNou, htmlNou, cua].join(DELIM_27).split(literal).join(vigencia).split(empremtaVella).join(empremtaNova);
   if (nou.includes(MARCADOR_DATA)) throw new Error('R27: hi queda el marcador de data');
   return { sql: nou, html: htmlNou, sha256: empremtaNova, length: htmlNou.length, vigentDesDe: vigenciaSql(iso) };
 }
 
 /**
  * La inversa exacta de fixaDataPolitica27: d'una migració amb la data fixada torna la plantilla (el
- * marcador al rètol, a la fila i a les dues guardes, i l'empremta de la plantilla als tres llocs); una
- * plantilla es torna tal qual. Llança si la data no és a tots els llocs o l'empremta no és la del text,
- * de manera que fixaDataPolitica27(plantillaPolitica27(sql), data).sql === sql només val per a la decidida.
+ * marcador al rètol, a la fila i a les dues guardes, l'empremta de la plantilla als tres llocs i la
+ * capçalera «sense fixar»); una plantilla es torna tal qual. Llança si la data no és a tots els llocs
+ * (capçalera inclosa) o l'empremta no és la del text, de manera que
+ * fixaDataPolitica27(plantillaPolitica27(sql), data).sql === sql només val per a la decidida.
  */
 export function plantillaPolitica27(sql) {
   const parts = String(sql).split(DELIM_27);
@@ -244,19 +278,39 @@ export function plantillaPolitica27(sql) {
   if (html.includes(vigencia) || html.includes(empremtaFixada)) throw new Error('R27: la data o l\'empremta apareixen dins del text');
   if (cap.split(vigencia).length !== 3 || cua.split(vigencia).length !== 2) throw new Error('R27: la data no és a la guarda, a la fila i a la guarda d\'identitat');
   if ((cap + cua).split(empremtaFixada).length !== 4) throw new Error('R27: l\'empremta del text no és a la fila, a la guarda i a la consulta «Després»');
-  return [cap, htmlPlantilla, cua].join(DELIM_27).split(vigencia).join(literal).split(empremtaFixada).join(empremtaPlantilla);
+  /* Gauntlet T22 L27-01 · La capçalera ha de dir la data de la fila, i la plantilla en diu «sense fixar». */
+  const capcaleraFixada = capcaleraData27(iso, empremtaPlantilla);
+  unaVegada(cap, capcaleraFixada, 'R27: capçalera amb la data de la fila');
+  const capPlantilla = cap.split(capcaleraFixada).join(capcaleraData27(null, empremtaPlantilla));
+  return [capPlantilla, htmlPlantilla, cua].join(DELIM_27).split(vigencia).join(literal).split(empremtaFixada).join(empremtaPlantilla);
 }
 
 /* Línia d'ordres per al Mestre en publicar /legal 2.7 (cap xarxa, cap SQL). */
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const args = process.argv.slice(2);
-    const i = args.indexOf('--data');
-    if (i < 0 || !args[i + 1] || args.some((a, k) => !['--data', '--escriu'].includes(a) && k !== i + 1)) throw new Error('Ús: node tests/helpers/legalR27Forense.js --data AAAA-MM-DD [--escriu]');
     const ruta = fileURLToPath(new URL(`../../supabase/migrations/${MIGRACIO_27}`, import.meta.url));
-    const resultat = fixaDataPolitica27(readFileSync(ruta, 'utf8'), comprovaNoRetroactiva(args[i + 1]));
-    if (args.includes('--escriu')) writeFileSync(ruta, resultat.sql);
-    process.stdout.write(`${JSON.stringify({ migracio: MIGRACIO_27, vigent_des_de: resultat.vigentDesDe, text_sha256: resultat.sha256, longitud: resultat.length, escrita: args.includes('--escriu') }, null, 2)}\n`);
+    /* Gauntlet T22 L27-01 · --plantilla (tot sol, exclusiu amb --data) torna la migració a la plantilla, capçalera
+       inclosa, i abans d'escriure-la la fixa en sec: amb la data de la migració n'ha de tornar els bytes exactes (un
+       text que cite el marcador entre cometes no hi tornaria: fixaDataPolitica27 el canviaria per la vigència), i
+       una plantilla es fixa amb PRIMER_DIA_27 perquè llance si la capçalera, el marcador o l'empremta no són els
+       canònics (revisió T22 de L27-01, esmenes 2 i 4). */
+    if (args.length === 1 && args[0] === '--plantilla') {
+      const sql = readFileSync(ruta, 'utf8');
+      const plantilla = plantillaPolitica27(sql);
+      const iso = dataDelRotul27(sql.split(DELIM_27)[1]);
+      const enSec = fixaDataPolitica27(plantilla, iso ?? PRIMER_DIA_27);
+      if (iso !== null && enSec.sql !== sql) throw new Error('R27: la plantilla no torna exactament la migració amb la seua data; no s\'escriu res');
+      const html = plantilla.split(DELIM_27)[1];
+      writeFileSync(ruta, plantilla);
+      process.stdout.write(`${JSON.stringify({ migracio: MIGRACIO_27, plantilla: true, vigent_des_de: null, text_sha256: sha(html), longitud: html.length, escrita: true }, null, 2)}\n`);
+    } else {
+      const i = args.indexOf('--data');
+      if (i < 0 || !args[i + 1] || args.some((a, k) => !['--data', '--escriu'].includes(a) && k !== i + 1)) throw new Error('Ús: node tests/helpers/legalR27Forense.js --data AAAA-MM-DD [--escriu] | --plantilla');
+      const resultat = fixaDataPolitica27(readFileSync(ruta, 'utf8'), comprovaNoRetroactiva(args[i + 1]));
+      if (args.includes('--escriu')) writeFileSync(ruta, resultat.sql);
+      process.stdout.write(`${JSON.stringify({ migracio: MIGRACIO_27, vigent_des_de: resultat.vigentDesDe, text_sha256: resultat.sha256, longitud: resultat.length, escrita: args.includes('--escriu') }, null, 2)}\n`);
+    }
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
     process.exitCode = 1;

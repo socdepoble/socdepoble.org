@@ -42,4 +42,12 @@
   }
   /* v1.2.28 · IDEA-402 · Cap regla per a l'H2 de la .page-intro: un H2 és sempre un H2 (el de la
      UniversalPage, com a /pobles). La rebaixa a --sdp-text-h5 (i el seu margin-block: 0) s'ha extirpat. */
+  /* Gauntlet T22 VOC-G10 · El respir del KIT_G10 (components.css) no és per al taulell: sense portada,
+     la capçalera torna al coixí superior de header.page-title (layout.css, capa legacy), com abans del
+     G10 (IDEA-352: cap coixí propi). Amb portada, ni esta regla ni la del KIT hi casen. El taulell sempre
+     porta la barra blava, així que la branca --sense-blava del KIT no hi arriba. Especificitat (0,5,3),
+     per damunt del KIT (0,4,3), i el full s'adopta darrere de la cascada principal. */
+  .sdp-universal-page-container.sdp-universal-page-container--feed > header.bar-blue + section.bar-orange + header.page-title {
+    padding-top: revert-layer;
+  }
 }

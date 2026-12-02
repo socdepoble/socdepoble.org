@@ -19,6 +19,7 @@ import { PAGE_COPY } from '../../text/pageContent.js';
 import { codificaQR, camiSvgQR } from '../../gestoria/facturacio/qrDibuix.js';
 import { MOTIU_PUSH } from '../../../pwa/avisosPush.js';
 import { estatDeLesBotigues } from '../../../../scripts/botigues/estat.mjs';
+import { FITXER_AASA, FITXER_ASSETLINKS, fitxersAssociacio } from '../../../../tooling/vite/associacio-apps.mjs';
 import { moduleDelQr } from '../../../../scripts/botigues/genera-qr-botigues.mjs';
 import { lligQrIndependent } from '../../../../tests/helpers/lectorQrIndependent.js';
 
@@ -248,4 +249,38 @@ test('R16a · la taula d’Artefactes va dins del table-wrap sense marc i cap re
   expect(base).toBeGreaterThan(capa);
   expect(base).toBeLessThan(inici);
   expect(diferit.slice(base, diferit.indexOf('}', base))).toContain('overflow-x: auto;');
+});
+
+/* Gauntlet T22 ENL-02 · La línia d'enllaços universals del checklist «Conformitat que es veu als fitxers» diu
+   l'estat dels fitxers, no el d'abans del T19: amb empremta a associacio-apps.json no pot dir «falten les
+   empremtes» (i sense, ho ha de dir); nomena els dominis applinks d'App.entitlements i els fitxers que emet el
+   build (fitxersAssociacio, el mateix connector de Vite). */
+test('ENL-02 · el checklist d’enllaços universals diu l’estat real dels fitxers', () => {
+  const arrel = path.resolve(process.cwd());
+  const e = estatDeLesBotigues(arrel, { env: {} });
+  const drets = readFileSync(path.join(arrel, 'ios/App/App/App.entitlements'), 'utf8');
+  const dominis = [...drets.matchAll(/<string>(applinks:[^<]+)<\/string>/g)].map((m) => m[1]);
+  const emesos = fitxersAssociacio({ arrel, origen: 'https://socdepoble.org' }).map(([cami]) => cami);
+  munta();
+  const linia = [...screen.getByTestId('checklist-conformitat-botigues').querySelectorAll('li')]
+    .find((li) => li.textContent.startsWith('Universal Links i App Links'));
+  expect(linia).toBeTruthy();
+  const text = linia.textContent;
+  if (e.android.assetlinks > 0) {
+    expect(emesos).toContain(FITXER_ASSETLINKS);
+    expect(text).toContain('empremta de Play App Signing');
+    expect(text).not.toMatch(/falten les empremtes|cap domini associat|no es publica/);
+  } else {
+    expect(text).toMatch(/falten les empremtes/);
+  }
+  if (dominis.length) for (const domini of dominis) expect(text).toContain(domini);
+  else expect(text).toMatch(/cap domini associat/);
+  /* Revisió T22 (1) · També en els dos sentits per als fitxers: el que el text diu que «emet» el build és el
+     que emet fitxersAssociacio, ni més ni menys (sense ios.team_ids no hi ha AASA; sense empremtes, cap
+     assetlinks.json). */
+  const emet = text.match(/\bemet ([^,;]*)/)?.[1] ?? '';
+  for (const cami of emesos) expect([FITXER_ASSETLINKS, FITXER_AASA]).toContain(cami);
+  for (const [cami, nom] of [[FITXER_ASSETLINKS, FITXER_ASSETLINKS], [FITXER_AASA, 'AASA']]) {
+    expect(emet.includes(nom), `${cami} a «emet ${emet}»`).toBe(emesos.includes(cami));
+  }
 });

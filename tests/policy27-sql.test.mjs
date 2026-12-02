@@ -44,6 +44,9 @@ test('policy2.7: the file is the template fixed with the Master date, and it is 
   assert.ok(!sql.includes(MARCADOR_DATA));
   assert.ok(plantilla.includes(MARCADOR_DATA));
   assert.equal(fixaDataPolitica27(plantilla, DATA_DEL_MESTRE).sql, sql);
+  // Gauntlet T22 L27-01 · La plantilla que s'executa no diu la data del Mestre enlloc, ni tan sols a la capçalera.
+  assert.ok(!plantilla.includes(DATA_DEL_MESTRE));
+  assert.ok(plantilla.includes('\n--   node tests/helpers/legalR27Forense.js --data AAAA-MM-DD --escriu\n'));
   assert.equal(sha(fixat.html), HASH_FIXAT);
   const report = verifica({ arrel: root }); assert.deepEqual(report.errors, []);
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.sql'));

@@ -128,6 +128,19 @@ function problemes27(sql) {
   }
   if (sql.split(MARCADOR_DATA).length !== (iso === null ? 5 : 1)) errors.push('marcador');
   if (cua.length > 4000) errors.push('cua');
+  /* Gauntlet T22 L27-01 · La capçalera diu la data de la fila: la línia DATA DEL MESTRE i, just davall, l'ordre
+     --data … --escriu (a la plantilla, «sense fixar» i AAAA-MM-DD); cap altra data que la de la fila o el primer
+     dia, i «ja és la definitiva» només amb la data fixada. */
+  const capcalera = cap.slice(0, cap.indexOf('\nbegin;\n') + 1);
+  const linies = capcalera.split('\n');
+  const k = linies.findIndex((l) => l.startsWith('-- DATA DEL MESTRE:'));
+  const [diuData, diuOrdre] = iso === null
+    ? ['-- DATA DEL MESTRE: sense fixar (plantilla).', '--   node tests/helpers/legalR27Forense.js --data AAAA-MM-DD --escriu']
+    : [`-- DATA DEL MESTRE: ${iso} (vigència ${vigenciaSql(iso)}), fixada sobre la plantilla amb`, `--   node tests/helpers/legalR27Forense.js --data ${iso} --escriu`];
+  if (k < 0 || linies.filter((l) => l.startsWith('-- DATA DEL MESTRE:')).length !== 1 || !linies[k].startsWith(diuData) || (iso !== null && linies[k] !== diuData)
+    || linies[k + 1] !== diuOrdre || linies.filter((l) => l.includes('legalR27Forense.js --data')).length !== 1
+    || (capcalera.match(/\b\d{4}-\d{2}-\d{2}\b/g) ?? []).some((d) => d !== iso && d !== PRIMER_DIA_27)
+    || capcalera.includes("L'empremta\n-- d'ací ja és la definitiva") !== (iso !== null)) errors.push('capçalera');
   return errors;
 }
 
@@ -145,6 +158,10 @@ describe('/legal 2.7 (20261202090000, NO aplicada): plantilla segellada, append-
     expect(problemes27(SQL_PLANTILLA)).toEqual([]);
     expect(problemes27(SQL)).toEqual([]);
     expect(pla(HTML_PLANTILLA)).toContain(`Versió 2.7 · En vigor des del ${MARCADOR_DATA}.`);
+    /* Gauntlet T22 L27-01 · La plantilla reconstruïda també té la capçalera de plantilla: cap rastre de la data del Mestre. */
+    expect(SQL_PLANTILLA).not.toContain(DATA_DEL_MESTRE);
+    expect(SQL_PLANTILLA).toContain('\n-- DATA DEL MESTRE: sense fixar (plantilla). Es fixa, mai amb un dia ja passat, amb\n--   node tests/helpers/legalR27Forense.js --data AAAA-MM-DD --escriu\n');
+    expect(SQL_PLANTILLA).not.toContain('ja és la definitiva');
   });
 
   /* T19 · La migració és la plantilla fixada amb la data del Mestre i res més: el mateix text llevat del rètol, la
@@ -219,6 +236,9 @@ describe('la data del Mestre: marcador guardat, mai retroactiva, empremta recalc
     expect(fixat.sql).not.toContain(HASH_PLANTILLA);
     expect(fixat.vigentDesDe).toBe('2026-12-03 00:00:00+01');
     expect(fixat.sql.split("'2026-12-03 00:00:00+01'")).toHaveLength(4);
+    /* Gauntlet T22 L27-01 · La capçalera diu la data nova, i cap rastre de la del Mestre. */
+    expect(fixat.sql).not.toContain(DATA_DEL_MESTRE);
+    expect(fixat.sql).toContain('\n-- DATA DEL MESTRE: 2026-12-03 (vigència 2026-12-03 00:00:00+01), fixada sobre la plantilla amb\n--   node tests/helpers/legalR27Forense.js --data 2026-12-03 --escriu\n');
     expect(problemes27(fixat.sql)).toEqual([]);
     expect(ambMarcador(fixat.html)).toBe(HTML_PLANTILLA);
     expect(plantillaPolitica27(fixat.sql)).toBe(SQL_PLANTILLA);
@@ -293,6 +313,80 @@ describe('la data del Mestre: marcador guardat, mai retroactiva, empremta recalc
     expect(llig(`supabase/migrations/${MIGRACIO_27}`)).toBe(SQL);
   });
 
+  /* Gauntlet T22 L27-01 · Si el dia de la vigència passa sense publicar-la: dos passos sobre una còpia de la migració
+     REAL (la datada), --plantilla i després --data AAAA-MM-DD --escriu amb una data futura. Fila, rètol, empremta i
+     capçalera queden coherents; --plantilla és exclusiu amb --data i la doble fixació continua refusada tancada. */
+  test('la línia d’ordres torna a datar-la en dos passos: --plantilla i després --data … --escriu', () => {
+    const avui = avuiAMadrid();
+    const futura = new Date(Date.parse(`${avui}T12:00:00Z`) + 30 * 86400000).toISOString().slice(0, 10);
+    const esperat = fixaDataPolitica27(SQL_PLANTILLA, futura);
+    const copia = mkdtempSync(join(realpathSync(tmpdir()), 'legal27-cli-'));
+    const executa = (...args) => spawnSync(process.execPath, [join(copia, 'tests/helpers/legalR27Forense.js'), ...args], { encoding: 'utf8' });
+    try {
+      mkdirSync(join(copia, 'tests/helpers'), { recursive: true });
+      mkdirSync(join(copia, 'supabase/migrations'), { recursive: true });
+      for (const f of ['legalR27Forense.js', 'legalR54Forense.js', 'legalR54IAIA.js']) copyFileSync(fileURLToPath(new URL(`tests/helpers/${f}`, ARREL)), join(copia, 'tests/helpers', f));
+      const migracioCopia = join(copia, 'supabase/migrations', MIGRACIO_27);
+      /* --plantilla la fixa en sec abans d'escriure; si no torna o no és canònica, ix amb 1 i no escriu res. (a) Una
+         migració datada amb un marcador de més a la capçalera. (b) Revisió T22 de L27-01, esmena 2: una datada i
+         coherent (empremta i capçalera recalculades) amb un text que cita el marcador entre cometes;
+         plantillaPolitica27 la invertix, però fixar-la de nou canviaria el text, i només la comparació de bytes ho
+         veu. (c) Esmena 4: plantilles amb una capçalera que no és la canònica, que abans només fallaven amb --data. */
+      const ambMarcadorDeMes = SQL.replace('-- ABANS (lectura):', `-- '${MARCADOR_DATA}'\n-- ABANS (lectura):`);
+      const htmlCita = HTML.replace('NIF 21476359V', `NIF 21476359V '${MARCADOR_DATA}'`);
+      const ambCita = [SQL.split(DELIM_27)[0], htmlCita, SQL.split(DELIM_27)[2]].join(DELIM_27).split(HASH_FIXAT).join(sha(htmlCita))
+        .replace(`la de la plantilla era ${HASH_PLANTILLA.slice(0, 8)}…`, `la de la plantilla era ${sha(ambMarcador(htmlCita)).slice(0, 8)}…`);
+      expect(fixaDataPolitica27(plantillaPolitica27(ambCita), DATA_DEL_MESTRE).sql).not.toBe(ambCita);
+      /* La plantilla que feia el codi d'abans de L27-01: el marcador al rètol i a la fila, però la capçalera datada. */
+      const capcaleraData = (s) => s.slice(s.indexOf('\n-- DATA DEL MESTRE:'), s.indexOf('\n-- Mai una data retroactiva'));
+      const plantillaAmbCapcaleraVella = SQL_PLANTILLA.split(capcaleraData(SQL_PLANTILLA)).join(capcaleraData(SQL));
+      const plantillaAmbCapcaleraEstranya = SQL_PLANTILLA.replace('sense fixar (plantilla).', 'sense fixar.');
+      /* plantillaPolitica27 torna una plantilla tal qual, sense validar-la: per això la fixació en sec. */
+      for (const t of [plantillaAmbCapcaleraVella, plantillaAmbCapcaleraEstranya]) expect(plantillaPolitica27(t)).toBe(t);
+      for (const [nom, sql, error] of [['marcador de més', ambMarcadorDeMes, /marcador de data/], ['text que cita el marcador', ambCita, /no torna exactament/],
+        ['plantilla amb la capçalera d’una data', plantillaAmbCapcaleraVella, /capçalera de la plantilla/], ['plantilla amb una capçalera estranya', plantillaAmbCapcaleraEstranya, /capçalera de la plantilla/]]) {
+        expect(sql, nom).not.toBe(nom.startsWith('plantilla') ? SQL_PLANTILLA : SQL);
+        writeFileSync(migracioCopia, sql);
+        const refusada = executa('--plantilla');
+        expect([refusada.status, refusada.stdout], nom).toEqual([1, '']);
+        expect(refusada.stderr, nom).toMatch(error);
+        expect(readFileSync(migracioCopia, 'utf8'), nom).toBe(sql);
+      }
+      writeFileSync(migracioCopia, SQL);
+      for (const args of [['--data', futura], ['--data', futura, '--escriu'], ['--plantilla', '--data', futura], ['--data', futura, '--plantilla'], ['--plantilla', '--escriu'], ['--plantilla', '--plantilla']]) {
+        const dolent = executa(...args);
+        expect(dolent.status, args.join(' ')).toBe(1);
+        expect(readFileSync(migracioCopia, 'utf8'), args.join(' ')).toBe(SQL);
+      }
+      const plantilla = executa('--plantilla');
+      expect(plantilla.status, plantilla.stderr).toBe(0);
+      expect(JSON.parse(plantilla.stdout)).toEqual({ migracio: MIGRACIO_27, plantilla: true, vigent_des_de: null, text_sha256: HASH_PLANTILLA, longitud: LONGITUD_PLANTILLA, escrita: true });
+      expect(readFileSync(migracioCopia, 'utf8')).toBe(SQL_PLANTILLA);
+      expect(executa('--plantilla').status).toBe(0);
+      expect(readFileSync(migracioCopia, 'utf8')).toBe(SQL_PLANTILLA);
+      const escriu = executa('--data', futura, '--escriu');
+      expect(escriu.status, escriu.stderr).toBe(0);
+      expect(JSON.parse(escriu.stdout)).toEqual({ migracio: MIGRACIO_27, vigent_des_de: esperat.vigentDesDe, text_sha256: esperat.sha256, longitud: esperat.length, escrita: true });
+      const nova = readFileSync(migracioCopia, 'utf8');
+      expect(nova).toBe(esperat.sql);
+      expect(problemes27(nova)).toEqual([]);
+      expect(nova).not.toContain(DATA_DEL_MESTRE);
+      const htmlNou = nova.split(DELIM_27)[1];
+      expect([dataDelRotul27(htmlNou), sha(htmlNou)]).toEqual([futura, esperat.sha256]);
+      expect(nova.split(esperat.sha256)).toHaveLength(4);
+      expect(nova.split(`'${vigenciaSql(futura)}'`)).toHaveLength(4);
+      expect(vigenciaDeSql(nova, '2.7')).toBe(`${vigenciaSql(futura).replace(' ', 'T')}:00`);
+      expect(nova).toContain(`\n-- DATA DEL MESTRE: ${futura} (vigència ${vigenciaSql(futura)}), fixada sobre la plantilla amb\n--   node tests/helpers/legalR27Forense.js --data ${futura} --escriu\n`);
+      expect(plantillaPolitica27(nova)).toBe(SQL_PLANTILLA);
+      for (const data of [futura, avui]) {
+        const segona = executa('--data', data, '--escriu');
+        expect(segona.status, data).toBe(1);
+      }
+      expect(readFileSync(migracioCopia, 'utf8')).toBe(esperat.sql);
+    } finally { rmSync(copia, { recursive: true, force: true }); }
+    expect(sha(llig(`supabase/migrations/${MIGRACIO_27}`))).toBe(SHA_FITXER_27);
+  });
+
   const mutacions = [
     ['text', (s) => s.replace('NIF 21476359V', 'NIF 00000000X')],
     ['nlnet', (s) => s.replace("i no s'ha concedit cap subvenció", 'i hi ha subvenció')],
@@ -310,7 +404,11 @@ describe('la data del Mestre: marcador guardat, mai retroactiva, empremta recalc
     ['guarda hash', (s) => s.replace(`and text_sha256 = '${HASH_PLANTILLA}'`, 'and true')],
     ['guarda url', (s) => s.replace("and url = '/legal'", 'and true')],
     ['postcheck', (s) => s.replace(`select text_sha256 = '${HASH_PLANTILLA}'`, 'select true')],
-    ['capçalera', (s) => s.replace("NO aplicada: l'aplica el Mestre, mai", 'Aplicada')]
+    ['capçalera', (s) => s.replace("NO aplicada: l'aplica el Mestre, mai", 'Aplicada')],
+    /* Gauntlet T22 L27-01 · Una plantilla amb la capçalera d'una data. */
+    ['capçalera de la plantilla amb una data', (s) => s.replace('--data AAAA-MM-DD --escriu\n', '--data 2026-12-02 --escriu\n')],
+    /* Revisió T22 (segona passada), esmena 1 · regla N: la línia de la plantilla comença exactament així. */
+    ['plantilla amb una línia DATA DEL MESTRE estranya', (s) => s.replace('sense fixar (plantilla).', 'sense fixar.')]
   ];
   test.each(mutacions)('mutació rebutjada: %s', (_nom, muta) => {
     const mutat = muta(SQL_PLANTILLA);
@@ -324,18 +422,31 @@ describe('la data del Mestre: marcador guardat, mai retroactiva, empremta recalc
   });
   /* T19 · Les mateixes mutacions de les dades de la fila, adreçades als valors reals de la migració fixada. */
   const mutacionsReals = [
+    /* Revisió T22 (segona passada), esmena 1 · regla K: l'ordre va just davall de DATA DEL MESTRE i porta --escriu. */
+    ['capçalera amb l’ordre sense --escriu', (s) => s.replace('--data 2026-12-02 --escriu\n', '--data 2026-12-02\n')],
     ['hash definitiu', (s) => s.replace(`  '${HASH_FIXAT}',`, `  '${'0'.repeat(64)}',`)],
     ['data de la fila retroactiva', (s) => s.replace("  timestamptz '2026-12-02 00:00:00+01',", "  timestamptz '2026-11-08 00:00:00+01',")],
     ['data de la fila sense la guarda', (s) => s.replace("  timestamptz '2026-12-02 00:00:00+01',", "  timestamptz '2026-12-03 00:00:00+01',")],
     ['guarda d’identitat sense la data', (s) => s.replace("and vigent_des_de = timestamptz '2026-12-02 00:00:00+01'", 'and true')],
     ['guarda d’identitat sense el hash', (s) => s.replace(`and text_sha256 = '${HASH_FIXAT}'`, 'and true')],
     ['consulta «Després» sense el hash', (s) => s.replace(`select text_sha256 = '${HASH_FIXAT}'`, 'select true')],
-    ['rètol d’un altre dia sense recalcular', (s) => s.replace('des del <strong>2 de desembre de 2026</strong>', 'des del <strong>3 de desembre de 2026</strong>')]
+    ['rètol d’un altre dia sense recalcular', (s) => s.replace('des del <strong>2 de desembre de 2026</strong>', 'des del <strong>3 de desembre de 2026</strong>')],
+    /* Gauntlet T22 L27-01 · La capçalera ha de dir la data de la fila. */
+    ['capçalera amb l’ordre d’un altre dia', (s) => s.replace('--data 2026-12-02 --escriu\n', '--data 2026-12-03 --escriu\n')],
+    ['capçalera amb la DATA DEL MESTRE d’un altre dia', (s) => s.replace('-- DATA DEL MESTRE: 2026-12-02 (vigència 2026-12-02 00:00:00+01)', '-- DATA DEL MESTRE: 2026-12-03 (vigència 2026-12-03 00:00:00+01)')],
+    ['capçalera que diu que l’empremta és la de la plantilla', (s) => s.replace("-- d'ací ja és la definitiva", "-- d'ací és la de la plantilla")],
+    /* Revisió T22 de L27-01, esmena 1 · Una per regla de la capçalera, cadascuna només visible per a eixa regla. */
+    ['capçalera amb una altra data', (s) => s.replace('-- ABANS (lectura):', '-- (abans 2026-12-03)\n-- ABANS (lectura):')],
+    ['capçalera amb l’ordre --data repetida', (s) => s.replace('-- ABANS (lectura):', '--   node tests/helpers/legalR27Forense.js --data 2026-12-02 --escriu\n-- ABANS (lectura):')],
+    ['capçalera amb text afegit a la línia DATA DEL MESTRE', (s) => s.replace('), fixada sobre la plantilla amb\n', '), fixada sobre la plantilla amb (provisional)\n')],
+    ['capçalera amb la línia DATA DEL MESTRE repetida', (s) => s.replace('-- ABANS (lectura):', '-- DATA DEL MESTRE: 2026-12-02 (vigència 2026-12-02 00:00:00+01), fixada sobre la plantilla amb\n-- ABANS (lectura):')]
   ];
-  test.each(mutacionsReals)('mutació rebutjada a la migració real: %s', (_nom, muta) => {
+  test.each(mutacionsReals)('mutació rebutjada a la migració real: %s', (nom, muta) => {
     const mutat = muta(SQL);
     expect(mutat).not.toBe(SQL);
     expect(problemes27(mutat).length).toBeGreaterThan(0);
+    /* Les de la capçalera només les veu la regla de la capçalera. */
+    if (nom.startsWith('capçalera')) expect(problemes27(mutat)).toEqual(['capçalera']);
     expect(sha(mutat)).not.toBe(SHA_FITXER_27);
   });
   test('una data fixada a mà, sense recalcular l’empremta, o en un sol lloc, també es rebutja', () => {
@@ -343,6 +454,15 @@ describe('la data del Mestre: marcador guardat, mai retroactiva, empremta recalc
     expect(problemes27(SQL_PLANTILLA.split(`'${MARCADOR_DATA}'`).join("'2026-12-03 00:00:00+01'")).length).toBeGreaterThan(0);
     expect(problemes27(fixat.sql.replace("v_vigent constant text := '2026-12-03 00:00:00+01'", "v_vigent constant text := '2026-12-02 00:00:00+01'"))).toContain('guarda de data');
     expect(problemes27(SQL.replace("v_vigent constant text := '2026-12-02 00:00:00+01'", "v_vigent constant text := '2026-12-03 00:00:00+01'"))).toContain('guarda de data');
+    /* Gauntlet T22 L27-01 · La reconstrucció a mà de la troballa: fila, rètol i empremta del 3-12 amb la capçalera del
+       2-12. problemes27 la rebutja i plantillaPolitica27 no la torna a la plantilla. */
+    const capcaleraVella = fixat.sql
+      .replace('-- DATA DEL MESTRE: 2026-12-03 (vigència 2026-12-03 00:00:00+01)', '-- DATA DEL MESTRE: 2026-12-02 (vigència 2026-12-02 00:00:00+01)')
+      .replace('--data 2026-12-03 --escriu\n', '--data 2026-12-02 --escriu\n');
+    expect(capcaleraVella).not.toBe(fixat.sql);
+    expect(vigenciaDeSql(capcaleraVella, '2.7')).toBe('2026-12-03T00:00:00+01:00');
+    expect(problemes27(capcaleraVella)).toEqual(['capçalera']);
+    expect(() => plantillaPolitica27(capcaleraVella)).toThrow(/capçalera/);
   });
 });
 
