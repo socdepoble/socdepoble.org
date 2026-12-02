@@ -1,6 +1,7 @@
 // @vitest-environment node
 /* Carril F-botigues (marató 261101, T6; Llibre Mestre P0-23) · El contracte
-   entre el domini i les apps natives, mentre no hi ha cap empremta real de Play:
+   entre el domini i les apps natives (des de T19, 02-12-2026, amb l'empremta
+   vigent de Play App Signing a scripts/botigues/associacio-apps.json):
      · firebase.json porta "appAssociation": "NONE". Amb AUTO (el valor per
        defecte), Firebase Hosting genera ell mateix /.well-known/assetlinks.json i
        /.well-known/apple-app-site-association a partir de les apps del projecte
@@ -15,16 +16,19 @@
        sense associar el domini a cap app; cap altre fitxer estàtic hi entra;
      · Carril 1 (r31, 261201) · Les dues apps reclamen els mateixos quatre eixos de
        socdepoble.org (/mur, /notes, /pobles i /mercat), mai /auth ni /registre:
-       iOS preparat per a applinks:socdepoble.org (l'entitlement s'encén només amb la
-       conformitat del Mestre; webcredentials és decisió pendent) i el connector
-       EnllacEntrantPlugin registrat a ControladorSdp.swift; Android amb l'àlies .EnllacWeb, l'únic lloc amb
+       iOS amb applinks:socdepoble.org a App.entitlements (i res més: webcredentials
+       és decisió pendent del Mestre) i el connector EnllacEntrantPlugin registrat a
+       ControladorSdp.swift; Android amb l'àlies .EnllacWeb, l'únic lloc amb
        autoVerify, https i host, apagat (${sdpAppLinks}) fins que
        scripts/botigues/associacio-apps.json porta l'empremta de Play
        (android/app/associacio-apps.gradle). Els eixos de l'AASA, de l'àlies, dels
        dos connectors natius i de l'adaptador de JS (src/natiu/enllacEntrant.js)
        són els mateixos. L'únic pas del Mestre a Android és
        scripts/botigues/empremta-play.mjs (guia de publicació a les botigues,
-       _wiki_de_poble/02_saber/architecture/guia_publicacio_app_store_i_google_play.md). */
+       _wiki_de_poble/02_saber/architecture/guia_publicacio_app_store_i_google_play.md).
+     · Carril 1 (r31, T19, 02-12-2026) · Amb la conformitat del Mestre (pegat humà
+       activa_app_links_play_empremta), l'empremta vigent hi és: el criteri
+       d'associacio-apps.gradle encén l'àlies i el build web n'emet l'assetlinks.json. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -157,6 +161,34 @@ test('Android: associacio-apps.gradle llig scripts/botigues/associacio-apps.json
   expect(build.indexOf("apply from: 'associacio-apps.gradle'")).toBeGreaterThan(build.indexOf('android {'));
 });
 
+/* Carril 1 (r31, T19, 02-12-2026) · L'empremta vigent de Play App Signing (Play Console › Integritat de l'app ›
+   Signatura de l'app; pública, és la que va a assetlinks.json), enganxada amb la conformitat del Mestre. Si Google
+   la rota, este pin cau i s'escriu la nova. */
+const EMPREMTA_VIGENT = '40:2C:1A:7F:CC:69:F1:60:BF:45:F6:DA:A8:5A:3F:42:5B:F1:A3:AB:0A:15:46:87:2B:88:E1:9C:30:61:F6:1D';
+
+test('Android: l’empremta vigent de Play encén l’àlies (el criteri d’associacio-apps.gradle sobre el JSON real) i és l’única de l’assetlinks.json del build web', async () => {
+  const empremtes = JSON.parse(llig('scripts/botigues/associacio-apps.json')).android.sha256_cert_fingerprints;
+  expect(empremtes).toEqual([EMPREMTA_VIGENT]);
+  /* El mateix criteri que android/app/associacio-apps.gradle (la prova de dalt en fixa el codi): una llista de
+     4 com a molt, cada una amb el patró de Play Console i sense farciment; amb alguna, sdpAppLinks = 'true'. */
+  const gradle = llig('android/app/associacio-apps.gradle');
+  const patro = new RegExp(/def patro = ~'([^']+)'/.exec(gradle)[1]);
+  expect(Array.isArray(empremtes) && empremtes.length <= 4).toBe(true);
+  for (const empremta of empremtes) {
+    expect(empremta).toMatch(patro);
+    expect(empremta).toHaveLength(95);
+    expect(new Set(empremta.split(':')).size).toBeGreaterThan(1);
+  }
+  const sdpAppLinks = empremtes.length > 0 ? 'true' : 'false';
+  expect(sdpAppLinks).toBe('true');
+  /* I el build web publica exactament eixa a https://socdepoble.org/.well-known/assetlinks.json. */
+  const { construeixAssetLinks, llegixConfiguracio } = await import('../../tooling/vite/associacio-apps.mjs');
+  expect(construeixAssetLinks(llegixConfiguracio(ARREL), 'https://socdepoble.org')).toEqual([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: 'org.socdepoble.app', sha256_cert_fingerprints: [EMPREMTA_VIGENT] }
+  }]);
+});
+
 test('paritat dels eixos: AASA (associacio-apps.json), àlies d’Android, EnllacEntrantPlugin.java, ControladorSdp.swift i enllacEntrant.js', () => {
   expect(eixosDeLaConfiguracio()).toEqual([...ARRELS_ENLLACOS]);
   const java = llig('android/app/src/main/java/org/socdepoble/app/EnllacEntrantPlugin.java');
@@ -174,18 +206,20 @@ test('paritat dels eixos: AASA (associacio-apps.json), àlies d’Android, Enlla
    (un clon sense ios/), la prova s'omet i ho diu. */
 const HI_HA_PROJECTE_IOS = fs.existsSync(path.join(ARREL, 'ios', 'App', 'App.xcodeproj'));
 
-/* Carril 1 (r31, 261201) · Universal Links a iOS PREPARATS i adormits: l'origen de l'AASA és
-   socdepoble.org, el Team ID que la signa és el del projecte, cap camí d'autenticació i l'App sap obrir
-   l'enllaç (EnllacEntrantPlugin registrat); l'entitlement associated-domains NO hi és fins a la
-   conformitat del Mestre (arbitratge de MarIA q_a8c478ed). El pegat d'activació
-   (claude/natiu/activa_associated_domains.patch) l'afig i canvia esta prova a la coherència exacta.
-   Sense webcredentials: l'Emplenament de contrasenyes és una decisió pendent del Mestre. */
-test.skipIf(!HI_HA_PROJECTE_IOS)('App.entitlements: sense associated-domains fins a la conformitat del Mestre, amb l’AASA, el Team ID i el connector que obri l’enllaç ja coherents', () => {
+/* Carril 1 (r31, 261201) · Universal Links encesos a iOS amb coherència: el domini de
+   l'entitlement és l'origen de l'AASA, el Team ID que la signa és el del projecte, cap camí
+   d'autenticació, i l'App sap obrir l'enllaç (EnllacEntrantPlugin registrat). Sense webcredentials:
+   l'Emplenament de contrasenyes és una decisió pendent del Mestre. */
+test.skipIf(!HI_HA_PROJECTE_IOS)('App.entitlements: applinks:socdepoble.org, coherent amb associacio-apps.json, el Team ID del projecte i el connector que obri l’enllaç', () => {
   const entitlements = path.join(ARREL, 'ios', 'App', 'App', 'App.entitlements');
   expect(fs.existsSync(entitlements)).toBe(true);
   const text = fs.readFileSync(entitlements, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
-  expect(text, 'associated-domains només amb la conformitat del Mestre (q_a8c478ed)').not.toMatch(/com\.apple\.developer\.associated-domains/);
-  const dominis = ['applinks:socdepoble.org'];
+  const bloc = /<key>com\.apple\.developer\.associated-domains<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(text);
+  expect(bloc, 'falta com.apple.developer.associated-domains').toBeTruthy();
+  expect(text.match(/com\.apple\.developer\.associated-domains/g)).toHaveLength(1);
+  const dominis = [...bloc[1].matchAll(/<string>([^<]*)<\/string>/g)].map(([, valor]) => valor);
+  expect(dominis).toEqual(['applinks:socdepoble.org']);
+  expect(dominis.some((d) => d.startsWith('webcredentials:'))).toBe(false);
 
   const { ios } = JSON.parse(llig('scripts/botigues/associacio-apps.json'));
   const hosts = dominis.map((d) => d.replace(/^applinks:/, ''));

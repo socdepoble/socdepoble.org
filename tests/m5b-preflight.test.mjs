@@ -24,7 +24,8 @@ test('canonical three indexes match source-derived manifest, scoped observation 
   // v1.2.30 · El recompte i l'ordinal del manifest es contrasten amb el catàleg real (151 amb les candidates S5 i S6), no
   // només amb el hash del pla d'ordre: un manifest que fixe un pla d'ordre amb un recompte vell no passa.
   const pla=creaPlaMigracions().migrations,identity=expectedIdentity();
-  assert.equal(identity.catalog_count,pla.length);assert.equal(identity.catalog_count,151);
+  // T19 · La /legal 2.7 (20261202090000, append-only darrere d'S5 i d'S6) porta el catàleg real a 152.
+  assert.equal(identity.catalog_count,pla.length);assert.equal(identity.catalog_count,152);
   assert.equal(pla[identity.ordinal-1].version,'20261130040000');
 });
 test('before admits explicit absence with exact source tables; after requires all three',()=>{

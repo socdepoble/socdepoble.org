@@ -6,10 +6,14 @@
    push natiu. Arbres sintètics a mkdtemp amb els fitxers reals del repositori; cap eina, cap xarxa, cap git.
    PORTES-01 (Gauntlet C1) · L'arbre integrat ja porta l'àlies .EnllacWeb adormit (amb
    android/app/associacio-apps.gradle aplicat), un associacio-apps.json sense /auth ni /registre i un
-   ControladorSdp.swift que registra EnllacEntrantPlugin; App.entitlements encara no declara dominis
-   associats (adormit fins a la conformitat del Mestre, q_a8c478ed). Els casos «sense» parteixen del fitxer
-   real menys la peça (MANIFEST_SENSE_ALIES, CONTROLADOR_SENSE_REGISTRE), i una prova de fixtures comprova
-   que cada derivació lleva exactament eixa peça. */
+   ControladorSdp.swift que registra EnllacEntrantPlugin. Els casos «sense» parteixen del fitxer
+   real menys la peça (MANIFEST_SENSE_ALIES, CONTROLADOR_SENSE_REGISTRE, DRETS_REALS_SENSE_DOMINIS), i una
+   prova de fixtures comprova que cada derivació lleva exactament eixa peça.
+   Carril 1 (r31, T19, 02-12-2026) · Amb la conformitat del Mestre (pegats humans
+   activa_app_links_play_empremta i activa_associated_domains; Associated Domains actiu a Apple Developer
+   per a org.socdepoble.app), l'arbre real porta l'empremta vigent de Play App Signing (App Links
+   «encesos») i App.entitlements declara applinks:socdepoble.org (Universal Links mirats i coherents).
+   Les proves de l'arbre real ho exigixen; l'estat d'abans es prova amb derivacions explícites. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -26,6 +30,12 @@ const ASSOCIACIO_REAL = fs.readFileSync(path.join(ARREL, 'scripts', 'botigues', 
 const CONTROLADOR_REAL = fs.readFileSync(path.join(ARREL, 'ios', 'App', 'App', 'ControladorSdp.swift'), 'utf8');
 const BUILD32 = fs.readFileSync(path.join(ARREL, 'tests', 'fixtures', 'android', 'manifest-fusionat-build32.xml'), 'utf8');
 const GRADLE_APP_LINKS_REAL = fs.readFileSync(path.join(ARREL, 'android', 'app', 'associacio-apps.gradle'), 'utf8');
+const DRETS_REALS = fs.readFileSync(path.join(ARREL, 'ios', 'App', 'App', 'App.entitlements'), 'utf8');
+/* T19 · L'App.entitlements real sense el bloc dels dominis associats: l'estat d'abans de l'activació. */
+const BLOC_DELS_DOMINIS = '\t<key>com.apple.developer.associated-domains</key>\n\t<array>\n\t\t<string>applinks:socdepoble.org</string>\n\t</array>\n';
+const DRETS_REALS_SENSE_DOMINIS = DRETS_REALS.replace(BLOC_DELS_DOMINIS, '');
+/* Play App Signing (Play Console › Integritat de l'app › Signatura de l'app): pública, va a assetlinks.json. */
+const EMPREMTA_VIGENT = '40:2C:1A:7F:CC:69:F1:60:BF:45:F6:DA:A8:5A:3F:42:5B:F1:A3:AB:0A:15:46:87:2B:88:E1:9C:30:61:F6:1D';
 const PH = '${sdpAppLinks}';
 /* El manifest real sense el bloc de l'àlies .EnllacWeb: el comentari que el precedix (hui «Carril 1 … App Links
    adormits»), l'<activity-alias> i el seu final. */
@@ -68,6 +78,12 @@ test('PORTES-01 · fixtures: cada derivació «sense» és el fitxer real menys 
   assert.match(CONTROLADOR_SENSE_REGISTRE, /public class EnllacEntrantPlugin: CAPPlugin/);
   assert.deepEqual(JSON.parse(ASSOCIACIO_REAL).ios.camins.filter((cami) => p.CAMI_D_AUTENTICACIO.test(cami)), [], 'el JSON real no reclama /auth ni /registre');
   assert.match(GRADLE_APP_LINKS_REAL, /manifestPlaceholders\.put\('sdpAppLinks'/);
+  /* T19 · L'empremta vigent i els dominis associats reals; la derivació «sense dominis» lleva exactament el bloc. */
+  assert.deepEqual(JSON.parse(ASSOCIACIO_REAL).android.sha256_cert_fingerprints, [EMPREMTA_VIGENT]);
+  assert.equal(DRETS_REALS.split(BLOC_DELS_DOMINIS).length, 2, 'l\'App.entitlements real declara applinks:socdepoble.org una volta');
+  assert.equal(DRETS_REALS_SENSE_DOMINIS.length, DRETS_REALS.length - BLOC_DELS_DOMINIS.length);
+  assert.doesNotMatch(DRETS_REALS_SENSE_DOMINIS, /associated-domains|applinks:/);
+  assert.match(DRETS_REALS_SENSE_DOMINIS, /<key>com\.apple\.developer\.applesignin<\/key>[\s\S]*<key>com\.apple\.security\.application-groups<\/key>/, 'la resta dels drets queda intacta');
 });
 
 /* ─────────────── FCM i Analytics (R54), amb el lector d'atributs ─────────────── */
@@ -163,7 +179,7 @@ const appLinks = (t, { manifest = ambAlies(ALIES()), gradle = GRADLE_AMB, gradle
   return p.seguretatBotigues(carpeta).android;
 };
 
-test('T4 · App Links: sense àlies ni empremtes, «apagats»; amb l\'àlies exacte, «apagats» sense empremta i «encesos» amb', (t) => {
+test('T4 · App Links: sense àlies ni empremtes, «apagats»; amb l\'àlies exacte, «apagats» sense empremta i «encesos» amb; l\'arbre real, «encesos» amb l\'empremta vigent', (t) => {
   const sense = appLinks(t, { manifest: MANIFEST_SENSE_ALIES, gradle: "apply plugin: 'com.android.application'\n", gradleApp: null });
   assert.equal(sense.appLinks.alies, null);
   assert.deepEqual(p.problemesAppLinks(sense.appLinks), { estat: 'apagats', problemes: [] });
@@ -174,7 +190,13 @@ test('T4 · App Links: sense àlies ni empremtes, «apagats»; amb l\'àlies exa
   assert.deepEqual(p.problemesAppLinks(real.appLinks), { estat: 'apagats', problemes: [] });
   assert.ok(p.liniesAndroidT4(real).linies.includes(`  ✓ Android App Links apagats (cap empremta de Play): l'àlies .EnllacWeb queda desactivat amb ${PH}`));
   assert.deepEqual(real.appLinks, appLinks(t).appLinks);
-  assert.deepEqual(p.problemesAppLinks(p.seguretatBotigues(ARREL).android.appLinks), { estat: 'apagats', problemes: [] }, 'l\'arbre real');
+  /* T19 · L'arbre real, sencer: l'empremta vigent de Play encén l'àlies .EnllacWeb (una empremta, els quatre eixos). */
+  const arbreReal = p.seguretatBotigues(ARREL).android;
+  assert.deepEqual(p.problemesAppLinks(arbreReal.appLinks), { estat: 'encesos', problemes: [] }, 'l\'arbre real');
+  assert.equal(arbreReal.appLinks.empremtes, 1);
+  assert.ok(p.liniesAndroidT4(arbreReal).linies.includes(`  ✓ Android App Links encesos: 1 empremta(es) de Play i l'àlies .EnllacWeb (https://socdepoble.org a /mur, /notes, /pobles, /mercat) amb ${PH}`));
+  assert.deepEqual(appLinks(t, { manifest: MANIFEST_REAL, gradle: GRADLE_AMB, gradleApp: GRADLE_APP_LINKS_REAL, json: ASSOCIACIO_REAL }).appLinks, arbreReal.appLinks,
+    'els fitxers reals en un arbre sintètic donen el mateix estat');
 
   const adormit = appLinks(t);
   assert.equal(adormit.appLinks.alies.camins.length, 8);
@@ -365,7 +387,10 @@ test('T4 · verificaManifestFusionat: un text que no és un manifest, o massa gr
 });
 
 test('T4 · appLinksActiusAndroid: només amb empremtes vàlides a associacio-apps.json', (t) => {
-  assert.equal(p.appLinksActiusAndroid(ARREL), false, 'l\'arbre real no porta empremtes de Play');
+  /* T19 · L'arbre real porta l'empremta vigent de Play App Signing; el mateix fitxer sense empremtes, no. */
+  assert.equal(p.appLinksActiusAndroid(ARREL), true, 'l\'arbre real porta l\'empremta vigent de Play');
+  assert.equal(p.appLinksActiusAndroid(arbre(t, { 'scripts/botigues/associacio-apps.json': ASSOCIACIO_REAL })), true);
+  assert.equal(p.appLinksActiusAndroid(arbre(t, { 'scripts/botigues/associacio-apps.json': senseEmpremta })), false);
   assert.equal(p.appLinksActiusAndroid(arbre(t, { 'scripts/botigues/associacio-apps.json': ambEmpremta })), true);
   assert.equal(p.appLinksActiusAndroid(arbre(t, { 'scripts/botigues/associacio-apps.json': '{ trencat' })), false);
   assert.equal(p.appLinksActiusAndroid(arbre(t, {})), false);
@@ -384,8 +409,16 @@ const universal = (t, { drets = DRETS(true), json = ASSOCIACIO_REAL, controlador
   'ios/App/App/App.entitlements': drets, 'scripts/botigues/associacio-apps.json': json, 'ios/App/App/ControladorSdp.swift': controlador, 'firebase.json': firebase
 }));
 
-test('T3 · Universal Links: sense el dret no es miren; amb el dret i tot coherent, ✓', (t) => {
-  assert.equal(p.seguretatBotigues(ARREL).ios.universalLinks, null, 'l\'App.entitlements real no declara dominis associats (adormit fins a la conformitat del Mestre)');
+test('T3 · Universal Links: sense el dret no es miren; amb el dret i tot coherent, ✓; l\'arbre real ja els declara i són coherents', (t) => {
+  /* T19 · L'App.entitlements real declara applinks:socdepoble.org (conformitat del Mestre, Associated
+     Domains actiu a Apple Developer): la porta els mira i els troba coherents. Sense el bloc, no es miren. */
+  const arbreReal = p.seguretatBotigues(ARREL);
+  assert.deepEqual(arbreReal.ios.universalLinks, { teamIds: 1, caminsAutenticacio: [], connector: true, aasaJson: true }, 'l\'arbre real');
+  const liniesReals = p.liniesSeguretatBotigues(arbreReal, { plataformes: ['ios'], produccio: false });
+  assert.deepEqual(liniesReals.mal, []);
+  assert.ok(liniesReals.linies.includes('  ✓ iOS: Universal Links coherents (Team ID, camins sense /auth ni /registre, EnllacEntrantPlugin registrat i AASA amb Content-Type application/json)'));
+  assert.deepEqual(universal(t, { drets: DRETS_REALS }).ios.universalLinks, arbreReal.ios.universalLinks);
+  assert.equal(universal(t, { drets: DRETS_REALS_SENSE_DOMINIS }).ios.universalLinks, null);
   assert.equal(universal(t, { drets: DRETS(false), json: ASSOCIACIO_REAL, controlador: CONTROLADOR_REAL }).ios.universalLinks, null);
   const bo = universal(t);
   assert.deepEqual(bo.ios.universalLinks, { teamIds: 1, caminsAutenticacio: [], connector: true, aasaJson: true });

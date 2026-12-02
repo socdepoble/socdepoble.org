@@ -727,28 +727,36 @@ test('botigues: Onada R26 · seguretatBotigues i liniesSeguretatBotigues certifi
   assert.deepEqual(real.android.identitat.permisos.map(({ nom, llevat, queden }) => [nom, llevat, queden]),
     p.PERMISOS_D_IDENTITAT.map((nom) => [nom, true, []]));
 
-  /* Onada 261201 (T4) · L'arbre real: FCM i Analytics apagats, Capacitor de publicació, App Links apagats amb
-     l'àlies .EnllacWeb adormit (${sdpAppLinks}, android/app/associacio-apps.gradle aplicat) i sense dominis
-     associats a iOS fins a la conformitat del Mestre (cap línia d'Universal Links). PORTES-02 (Gauntlet C1). */
+  /* Onada 261201 (T4) · L'arbre real: FCM i Analytics apagats, Capacitor de publicació i l'àlies .EnllacWeb
+     amb els marcadors (${sdpAppLinks}, android/app/associacio-apps.gradle aplicat). PORTES-02 (Gauntlet C1).
+     Carril 1 (r31, T19, 02-12-2026) · Amb la conformitat del Mestre (pegats humans activa_app_links_play_empremta
+     i activa_associated_domains): l'empremta vigent de Play App Signing encén els App Links, i App.entitlements
+     declara applinks:socdepoble.org, de manera que la porta d'Universal Links els mira i els troba coherents. */
   assert.deepEqual(real.android.fcm, { firebase_messaging_auto_init_enabled: true, firebase_analytics_collection_enabled: true });
   assert.deepEqual(real.android.capacitor, { llegible: true, configsDavant: [], claus: [] });
-  assert.deepEqual(p.problemesAppLinks(real.android.appLinks), { estat: 'apagats', problemes: [] });
-  assert.ok(real.android.appLinks.alies, 'l\'àlies .EnllacWeb adormit és al manifest real');
-  assert.equal(real.ios.universalLinks, null);
+  assert.deepEqual(p.problemesAppLinks(real.android.appLinks), { estat: 'encesos', problemes: [] });
+  assert.equal(real.android.appLinks.empremtes, 1, 'una sola empremta: la de Play App Signing');
+  assert.ok(real.android.appLinks.alies, 'l\'àlies .EnllacWeb és al manifest real');
+  assert.equal(real.android.associacioPendent, false);
+  assert.deepEqual(real.ios.universalLinks, { teamIds: 1, caminsAutenticacio: [], connector: true, aasaJson: true });
 
   const intern = p.liniesSeguretatBotigues(real, { plataformes: ['ios', 'android'], produccio: false });
   assert.deepEqual(intern.mal, []);
-  /* iOS, Android (R26), Android (R30 · NAT-04) i, des d'Onada 261201 (T4), FCM, Capacitor i App Links. */
-  assert.equal(intern.linies.filter((l) => l.startsWith('  ✓ ')).length, 6);
-  assert.ok(intern.linies.includes(`  ✓ Android App Links apagats (cap empremta de Play): l'àlies .EnllacWeb queda desactivat amb ${p.PLACEHOLDER_APP_LINKS}`));
+  /* iOS, Android (R26), Android (R30 · NAT-04) i, des d'Onada 261201 (T4), FCM, Capacitor i App Links;
+     des de T19, també els Universal Links d'iOS (T3). */
+  assert.equal(intern.linies.filter((l) => l.startsWith('  ✓ ')).length, 7);
+  assert.ok(intern.linies.includes(`  ✓ Android App Links encesos: 1 empremta(es) de Play i l'àlies .EnllacWeb (https://socdepoble.org a /mur, /notes, /pobles, /mercat) amb ${p.PLACEHOLDER_APP_LINKS}`));
+  assert.ok(intern.linies.includes('  ✓ iOS: Universal Links coherents (Team ID, camins sense /auth ni /registre, EnllacEntrantPlugin registrat i AASA amb Content-Type application/json)'));
   assert.equal(p.PLACEHOLDER_APP_LINKS, '${sdpAppLinks}');
   assert.ok(intern.linies.some((l) => l.startsWith('  ✓ Android: android/app/src/main/AndroidManifest.xml lleva USE_BIOMETRIC, USE_FINGERPRINT, USE_CREDENTIALS i GET_ACCOUNTS amb tools:node="remove"')));
 
   const prod = p.liniesSeguretatBotigues(real, { plataformes: ['ios', 'android'], produccio: true });
   assert.deepEqual(prod.mal, []);
-  /* Onada IDEA-474 (r31) · El Team ID real ja hi és (Guió e_0f9ece1c): cap avís de team_ids buit. */
+  /* Onada IDEA-474 (r31) · El Team ID real ja hi és (Guió e_0f9ece1c): cap avís de team_ids buit.
+     T19 · I l'empremta vigent de Play també: cap avís de sha256_cert_fingerprints buit. */
   assert.ok(!prod.linies.some((l) => l.includes('ios.team_ids buit')));
-  assert.ok(prod.linies.some((l) => l.includes('android.sha256_cert_fingerprints buit')));
+  assert.ok(!prod.linies.some((l) => l.includes('android.sha256_cert_fingerprints buit')));
+  assert.deepEqual(prod.linies.filter((l) => !l.startsWith('  ✓ ')), [], 'cap avís de producció a l\'arbre real');
 
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-r26-seguretat-'));
   try {
@@ -830,8 +838,22 @@ test('botigues: Onada R26 · seguretatBotigues rebutja excepcions d’ATS, ànco
     assert.equal(net.android.networkConfigSegura, true);
     assert.equal(net.ios.associacioValida, true);
     assert.equal(net.android.associacioValida, true);
-    assert.deepEqual(p.problemesAppLinks(net.android.appLinks), { estat: 'apagats', problemes: [] });
+    /* T19 · Els fitxers reals porten l'empremta vigent de Play App Signing: App Links encesos. */
+    assert.deepEqual(p.problemesAppLinks(net.android.appLinks), { estat: 'encesos', problemes: [] });
     assert.deepEqual(p.liniesSeguretatBotigues(net, { plataformes: ['ios', 'android'], produccio: false }).mal, []);
+    /* I el mateix arbre amb l'associacio-apps.json real sense empremtes (l'estat d'abans): apagats, sense cap ✗,
+       i a producció l'avís de sha256_cert_fingerprints buit. */
+    const senseEmpremta = arbre(ASSOCIACIO, json((cfg) => {
+      assert.equal(cfg.android.sha256_cert_fingerprints.length, 1);
+      cfg.android.sha256_cert_fingerprints = [];
+    }));
+    assert.equal(senseEmpremta.android.associacioValida, true);
+    assert.equal(senseEmpremta.android.associacioPendent, true);
+    assert.deepEqual(p.problemesAppLinks(senseEmpremta.android.appLinks), { estat: 'apagats', problemes: [] });
+    const prodSenseEmpremta = p.liniesSeguretatBotigues(senseEmpremta, { plataformes: ['android'], produccio: true });
+    assert.deepEqual(prodSenseEmpremta.mal, []);
+    assert.ok(prodSenseEmpremta.linies.includes(`  ✓ Android App Links apagats (cap empremta de Play): l'àlies .EnllacWeb queda desactivat amb ${p.PLACEHOLDER_APP_LINKS}`));
+    assert.ok(prodSenseEmpremta.linies.some((l) => l.startsWith('  ! ') && l.includes('android.sha256_cert_fingerprints buit')));
 
     const ats = {
       'NSExceptionDomains amb HTTP en clar': ambAts('<key>NSExceptionDomains</key>\n\t\t<dict>\n\t\t\t<key>exemple.invalid</key>\n\t\t\t<dict>\n\t\t\t\t<key>NSExceptionAllowsInsecureHTTPLoads</key>\n\t\t\t\t<true/>\n\t\t\t</dict>\n\t\t</dict>'),

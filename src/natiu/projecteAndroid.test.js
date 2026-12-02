@@ -1101,6 +1101,9 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’Android (android/)', () => {
     for (const empremta of associacio.android.sha256_cert_fingerprints) {
       expect(empremta).toMatch(/^[0-9A-F]{2}(?::[0-9A-F]{2}){31}$/);
     }
+    /* Carril 1 (r31, T19, 02-12-2026) · Amb la conformitat del Mestre, l'empremta vigent de Play App Signing
+       (la de signatura de l'app, no la de pujada; pública). Si Google la rota, este pin cau. */
+    expect(associacio.android.sha256_cert_fingerprints).toEqual(['40:2C:1A:7F:CC:69:F1:60:BF:45:F6:DA:A8:5A:3F:42:5B:F1:A3:AB:0A:15:46:87:2B:88:E1:9C:30:61:F6:1D']);
   });
 });
 

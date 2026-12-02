@@ -159,8 +159,9 @@ const NOVES_V1229 = new Set([
   '20261130070000_q3_isoglosses_resum_moderat.sql'
 ]);
 /* v1.2.30 (build 33, onada 261201_2117) · KIT_S5 de Codex (S5-2, B7-D09) · La 150 (privadesa de les lectures
-   públiques) i KIT_S6 SQL · la 151 (quota del menú i Q3 indexat), candidates i NO aplicades, és posterior a totes les cròniques d'abans i no entra en els seus recomptes. */
+   públiques), KIT_S6 SQL (quota del menú i Q3 indexat) i la /legal 2.7 del pegat humà, candidates i NO aplicades, és posterior a totes les cròniques d'abans i no entra en els seus recomptes. */
 const NOVES_V1230 = new Set([
+  '20261202090000_politica_privacitat_2_7.sql',
   '20261201164000_s5_privadesa_lectures_publiques.sql',
   '20261201213000_s6_menu_quota_i_q3_indexat.sql'
 ]);
@@ -8643,11 +8644,11 @@ describe('v1.2.29 · CX-2 i costura final · NOVES_V1229 nomena exactament les m
 /* v1.2.30 · KIT_S5 (onada 261201_2117) · La 150 és l'única posterior a la 149: la nomena NOVES_V1230, i cap no és de
    cap llista d'abans. Una migració nova que no hi és mouria en silenci els recomptes de les cròniques d'abans. */
 describe('v1.2.30 · KIT_S5 i KIT_S6 · NOVES_V1230 nomena exactament les migracions posteriors a la 149', () => {
-  test('les posteriors a 20261130070000 són les de NOVES_V1230, sense cap de les llistes d’abans, i el catàleg en suma 151', () => {
+  test('les posteriors a 20261130070000 són les de NOVES_V1230, sense cap de les llistes d’abans, i el catàleg en suma 152', () => {
     const migracions = migracionsSql();
     expect(migracions.filter((nom) => versioDeMigracio(nom) > '20261130070000').sort()).toEqual([...NOVES_V1230].sort());
     expect([...NOVES_V1230].filter((nom) => NOVES_V1224.has(nom) || NOVES_V1225.has(nom) || NOVES_V1226.has(nom) || NOVES_V1227.has(nom) || NOVES_C276.has(nom) || NOVES_V1228.has(nom) || NOVES_V1229.has(nom))).toEqual([]);
-    expect(new Set(migracions).size).toBe(151);
+    expect(new Set(migracions).size).toBe(152);
     expect(migracions.filter((nom) => !posteriorsALaV1224(nom))).toHaveLength(131);
   });
 });

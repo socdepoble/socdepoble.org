@@ -95,5 +95,6 @@ describe('codi mort', () => {
       .filter((m) => m.fatal || m.ruleId === 'no-unused-vars')
       .map((m) => `${rel(r.filePath)}:${m.line} [${m.ruleId || 'fatal'}] ${m.message}`));
     expect(missatges).toEqual([]);
-  }, 120000);
+    // CI neta T18 (261202): ESLint sobre tot src va tardar 120,9 s amb càrrega alta; el sostre puja a 300 s.
+  }, 300000);
 });

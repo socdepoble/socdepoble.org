@@ -6,7 +6,9 @@
     "origens": [
       "https://socdepoble.org"
     ],
-    "sha256_cert_fingerprints": []
+    "sha256_cert_fingerprints": [
+      "40:2C:1A:7F:CC:69:F1:60:BF:45:F6:DA:A8:5A:3F:42:5B:F1:A3:AB:0A:15:46:87:2B:88:E1:9C:30:61:F6:1D"
+    ]
   },
   "ios": {
     "bundle_id": "org.socdepoble.app",

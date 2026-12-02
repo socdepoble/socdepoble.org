@@ -442,16 +442,14 @@ describe.skipIf(!HI_HA_PROJECTE)('el projecte d’iOS (ios/)', () => {
 
   /* 261026 (ordre del Mestre, prompt 261026_1615, tasca 1) · I l'App Group que
      compartix amb l'extensió «Compartir»: és per on li arriben les captures. */
-  /* Carril 1 (r31, 261201) · Els Universal Links de socdepoble.org queden PREPARATS però l'entitlement
-     com.apple.developer.associated-domains no s'encén fins a la conformitat del Mestre (arbitratge de MarIA
-     q_a8c478ed): cal la capacitat Associated Domains a l'App ID i el web desplegat amb l'AASA sense /auth/*
-     abans de la build. L'activació és un pegat preparat (claude/natiu/activa_associated_domains.patch).
-     aps-environment es queda en development: l'exportació per a App Store Connect el reescriu a production
-     (verificat sobre l'IPA de la build 32; puja-ios.mjs ho exigix). */
-  test('App.entitlements: Sign in with Apple, App Group i capacitat APNs de desenvolupament; sense associated-domains fins a la conformitat del Mestre', () => {
+  /* Carril 1 (r31, 261201) · I els Universal Links de socdepoble.org (applinks, sense webcredentials:
+     decisió pendent del Mestre). aps-environment es queda en development: l'exportació per a App Store
+     Connect el reescriu a production (verificat sobre l'IPA de la build 32; puja-ios.mjs ho exigix). */
+  test('App.entitlements: Sign in with Apple, applinks:socdepoble.org, App Group i capacitat APNs de desenvolupament', () => {
     expect(llegixPlist(llig(APP, 'App.entitlements'))).toEqual({
       'aps-environment': 'development',
       'com.apple.developer.applesignin': ['Default'],
+      'com.apple.developer.associated-domains': ['applinks:socdepoble.org'],
       'com.apple.security.application-groups': ['group.org.socdepoble.app']
     });
   });

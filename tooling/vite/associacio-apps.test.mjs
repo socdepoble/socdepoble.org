@@ -200,15 +200,28 @@ test('Carril 1 · ios.camins: cap camí d’autenticació, tampoc darrere d’un
   assert.equal(components.some((cami) => /^\/(?:auth|registre)\b/i.test(cami)), false);
 });
 
-/* Onada IDEA-474 (r31) · Amb el Team ID real i sense empremtes de Play: a l'origen canònic, només
-   apple-app-site-association (cap assetlinks.json); a un altre origen, res. */
-test('Onada R26 · el connector, cridat directament sobre la configuració real del repositori (sense vite), només emet apple-app-site-association a l’origen canònic', async () => {
+/* Onada IDEA-474 (r31) · Amb el Team ID real: a l'origen canònic, apple-app-site-association; a un altre
+   origen, res.
+   Carril 1 (r31, T19, 02-12-2026) · Amb la conformitat del Mestre (pegat humà activa_app_links_play_empremta),
+   la configuració real porta també l'empremta vigent de Play App Signing (Play Console › Integritat de l'app ›
+   Signatura de l'app; pública, és la que va a assetlinks.json): a l'origen canònic, el build web emet els dos
+   fitxers, i l'assetlinks.json porta exactament eixa empremta. Si Google la rota, este pin cau. */
+const EMPREMTA_VIGENT = '40:2C:1A:7F:CC:69:F1:60:BF:45:F6:DA:A8:5A:3F:42:5B:F1:A3:AB:0A:15:46:87:2B:88:E1:9C:30:61:F6:1D';
+test('Onada R26 · el connector, cridat directament sobre la configuració real del repositori (sense vite), emet assetlinks.json amb l’empremta vigent i apple-app-site-association només a l’origen canònic', async () => {
   const real = llegixConfiguracio(ARREL);
-  assert.deepEqual([...real.android.sha256_cert_fingerprints], []);
+  assert.deepEqual([...real.android.sha256_cert_fingerprints], [EMPREMTA_VIGENT]);
+  assert.equal(validaEmpremta(EMPREMTA_VIGENT), EMPREMTA_VIGENT);
+  assert.equal(EMPREMTA_VIGENT.split(':').length, 32);
   assert.deepEqual([...(real.ios?.team_ids ?? [])], ['9KNUA4JR8P']);
+  const assetLinks = [{
+    relation: [RELACIO],
+    target: { namespace: 'android_app', package_name: PAQUET_ANDROID, sha256_cert_fingerprints: [EMPREMTA_VIGENT] }
+  }];
   for (const env of [{}, { VITE_CANONICAL_URL: ORIGEN }, { VITE_CANONICAL_URL: `${ORIGEN}/` }]) {
-    assert.deepEqual((await emissions(ARREL, env)).map((f) => f.fileName), [FITXER_AASA], JSON.stringify(env));
+    const emesos = await emissions(ARREL, env);
+    assert.deepEqual(emesos.map((f) => f.fileName), [FITXER_ASSETLINKS, FITXER_AASA], JSON.stringify(env));
+    assert.equal(emesos[0].source, serialitza(assetLinks), JSON.stringify(env));
   }
   assert.deepEqual(await emissions(ARREL, { VITE_CANONICAL_URL: 'https://gentdelatorre.net' }), []);
-  assert.deepEqual(fitxersAssociacio({ arrel: ARREL, origen: ORIGEN }).map(([nom]) => nom), [FITXER_AASA]);
+  assert.deepEqual(fitxersAssociacio({ arrel: ARREL, origen: ORIGEN }).map(([nom]) => nom), [FITXER_ASSETLINKS, FITXER_AASA]);
 });

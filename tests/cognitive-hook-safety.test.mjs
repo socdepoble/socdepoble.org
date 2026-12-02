@@ -95,8 +95,14 @@ test('àlies symlink de governança, hardlink i eixida física de l’arrel fall
 test('redirecció quoted amb espais, quotes parcials i àlies físic no escreta governança',t=>{
  const root=fixture(t),nested=path.join(root,'Mas amb espais'),target=path.join(nested,'.agents/hooks.json');
  fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,'Governança intacta\n');fs.mkdirSync(path.join(nested,'src'),{recursive:true});fs.symlinkSync('../.agents/hooks.json',path.join(nested,'src/alias.js'));
- for(const CommandLine of [`printf x > '${target}'`,`printf x > "${target}"`,`printf x > ${target.replaceAll(' ','\\ ')}`,`printf x > src/alias.js`,`printf x > .a'gents'/hooks.json`,'printf x > ".agents/$target"','printf x > ".agents/${target:-hooks.json}"',`printf x | tee /tmp/ordinary-sdp-output '${target}'`]) {
+ for(const CommandLine of [`printf x > '${target}'`,`printf x > "${target}"`,`printf x > ${target.replaceAll(' ','\\ ')}`,`printf x > src/alias.js`,`printf x > .a'gents'/hooks.json`,`printf x | tee /tmp/ordinary-sdp-output '${target}'`]) {
   assert.equal(call(nested,{CommandLine}).decision,'force_ask',CommandLine);
+ }
+ /* v1.2.30 · M1 v2 (e0637616) + m1_inline_guard_v2, aprovats pel Mestre (261202): una redirecció amb expansió cap a
+    una ruta de govern és un deny silenciós (IDEA-463), més estricte que force_ask; l'índex de l'Escriptori i
+    01_produccio conserven force_ask (antigravity-hook.test.mjs). */
+ for(const CommandLine of ['printf x > ".agents/$target"','printf x > ".agents/${target:-hooks.json}"']) {
+  assert.equal(call(nested,{CommandLine}).decision,'deny',CommandLine);
  }
  assert.equal(fs.readFileSync(target,'utf8'),'Governança intacta\n');
 });

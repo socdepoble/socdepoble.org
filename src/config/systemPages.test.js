@@ -407,12 +407,16 @@ describe('261026_2126 · Descàrregues i Aplicacions', () => {
      03-11-2026 (ordre 261103_0522; Gauntlet O7-9, ronda 2, PC-04) · SVN oficial
      comprovat en lectura: tags/1.1.12 r3781091, Stable tag 1.1.12 a
      trunk/readme.txt (r3781090), assets r3781093. Una sola veritat amb
-     /versions i /fediversity: la versió publicada és la 1.1.12. */
+     /versions i /fediversity: la versió publicada és la 1.1.12.
+     02-12-2026 (T19, pegat humà p2_versions_wordpress, conformitat del Mestre) · DEROGA
+     la 1.1.12 com a versió vigent: el cos diu la 1.1.36, la Stable tag de
+     wordpress-plugin/readme.txt, publicada a l'SVN oficial amb la v1.2.29 (r3837722,
+     01-12-2026). p2VersioWordpress.cxS4.test.js ho fixa en les cinc llengües. */
   test('honestedat: de WordPress.org, la fitxa pública i com s’activa, ancorats al connector', () => {
     const { html } = PAGE_COPY.descarregues;
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const text = doc.body.textContent.replace(/\s+/g, ' ');
-    expect(text).toContain('El connector oficial de Sóc de Poble, amb el nom «socdepoble», ja és públic al directori oficial de WordPress.org, en la versió 1.1.12: wordpress.org/plugins/socdepoble.');
+    expect(text).toContain('El connector oficial de Sóc de Poble, amb el nom «socdepoble», ja és públic al directori oficial de WordPress.org, en la versió 1.1.36: wordpress.org/plugins/socdepoble.');
     expect(text).toContain('el pot buscar, instal·lar i activar des del tauler del seu WordPress');
     const fitxa = doc.querySelector('a[href="https://wordpress.org/plugins/socdepoble/"]');
     expect(fitxa?.textContent).toBe('wordpress.org/plugins/socdepoble');

@@ -870,3 +870,33 @@ test('[261129 IDEA-463] intèrpret inline de lectura sobre ruta protegida → de
   }), { root: ROOT });
   assert.equal(jarvisScript.decision, 'allow');
 });
+
+test('[261201 IDEA-463] redirecció amb expansió ($VAR) i ruta protegida → deny auto-correctiu (zero popups); índex i zona humana → force_ask; runner /tmp/sdp_runner → allow', () => {
+  const redirExpansio = preTool(crida('run_command', {
+    CommandLine: 'KIT_G5="/tmp/kit_g5"\nnode tooling/gates/frontissa-contingut.mjs --json > "$KIT_G5/evidence/frontissa_30_30.json"',
+  }), { root: ROOT });
+  assert.equal(redirExpansio.decision, 'deny');
+  assert.match(redirExpansio.reason, /IDEA-463 Mode Jarvis Zero-Popups/);
+  assert.match(redirExpansio.reason, /\/tmp\/sdp_runner\/tasca\.mjs/);
+
+  const redirIndex = preTool(crida('run_command', {
+    CommandLine: `echo x > "$OUT/${DESK}/00_index_escriptori.md"`,
+  }), { root: ROOT });
+  assert.equal(redirIndex.decision, 'force_ask');
+
+  const redirZonaHumana = preTool(crida('run_command', {
+    CommandLine: `cat ${DESK}/01_produccio/a.html > "$OUT/copia.html"`,
+  }), { root: ROOT });
+  assert.equal(redirZonaHumana.decision, 'force_ask');
+
+  const runnerNet = preTool(crida('run_command', {
+    CommandLine: 'node /tmp/sdp_runner/segella_kit_g5.mjs',
+  }), { root: ROOT });
+  assert.equal(runnerNet.decision, 'allow');
+
+  // Lliçó 261201_2339: un `>` dins de cometes (p. ex. "<poble>" en git grep) NO és redirecció shell.
+  const grepAmbAngleDinsCometes = preTool(crida('run_command', {
+    CommandLine: 'git grep -n "xipsMercatReserva\\|Feta al <poble>\\|PolimentEgmCdp" fc38e46d6 -- src/ && ls -1 .claude/skills/ 2>/dev/null | wc -l',
+  }), { root: ROOT });
+  assert.equal(grepAmbAngleDinsCometes.decision, 'allow');
+});

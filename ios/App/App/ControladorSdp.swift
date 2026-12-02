@@ -37,6 +37,8 @@ public class OrigenInstallacioPlugin: CAPPlugin, CAPBridgedPlugin {
 /// Carril 1 (r31, 261201) · Universal Links: preparat per a applinks:socdepoble.org; l'entitlement
 /// com.apple.developer.associated-domains l'afig activa_associated_domains.patch només amb la conformitat
 /// del Mestre (arbitratge de MarIA q_a8c478ed). Fins aleshores el sistema no lliura cap enllaç i este connector calla.
+/// Carril 1 (r31, T19, 261202) · DEROGA l'adormit: amb la conformitat del Mestre (Guió e_d1e50bc8), App.entitlements
+/// ja porta applinks:socdepoble.org i el sistema lliura els enllaços a este connector.
 /// El mateix contracte que EnllacEntrantPlugin.java a Android: el connector «EnllacEntrant»
 /// avisa amb «enllac» i { url }, una URL https://socdepoble.org ja validada, i el web
 /// (src/natiu/enllacEntrant.js) la torna a validar i hi navega amb el router de l'SPA.

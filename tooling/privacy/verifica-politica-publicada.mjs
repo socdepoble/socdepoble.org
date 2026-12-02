@@ -6,7 +6,23 @@ import { pathToFileURL } from 'node:url';
 import { PAGE_COPY } from '../../src/sections/text/pageContent.js';
 import { VERSIO_POLITICA_PRIVACITAT } from '../../src/config/politicaPrivacitat.js';
 const sha = text => createHash('sha256').update(text).digest('hex');
-export function verificaPoliticaPublicada({ html, evidence, now = Date.now() } = {}) {
+/* F08 (onada 261201_1533) · La vigència esperada és per versió, mai una sola data escrita al codi. La 2.6
+   conserva la de 2611080440; la de la 2.7 es llig de la seua migració i, mentre porta el marcador de data
+   del Mestre (o la migració no hi és), és null: el gate falla tancat amb server_policy_not_effective. */
+const MIGRACIO_27 = new URL('../../supabase/migrations/20261202090000_politica_privacitat_2_7.sql', import.meta.url);
+/** La vigència («AAAA-MM-DDT00:00:00±hh:00») que segella la fila d'una migració de política, o null. */
+export function vigenciaDeSql(sql, versio) {
+  if (typeof sql !== 'string' || !/^\d+\.\d+$/.test(String(versio))) return null;
+  const fila = new RegExp(`\\ninsert into public\\.politiques_privacitat \\([^)]*\\)\\nvalues \\(\\n  '${versio.replace('.', '\\.')}',\\n  timestamptz '(\\d{4}-\\d{2}-\\d{2}) 00:00:00([+-]\\d{2})',\\n  '/legal',\\n`).exec(sql);
+  return fila ? `${fila[1]}T00:00:00${fila[2]}:00` : null;
+}
+const llegeix = url => { try { return readFileSync(url, 'utf8'); } catch { return null; } };
+export const VIGENCIA = Object.freeze({
+  '2.6': '2026-11-08T00:00:00+01:00',
+  '2.7': vigenciaDeSql(llegeix(MIGRACIO_27), '2.7')
+});
+/* `vigencia` només la canvien les proves (un build futur simulat); la CLI usa sempre VIGENCIA. */
+export function verificaPoliticaPublicada({ html, evidence, now = Date.now(), vigencia = VIGENCIA } = {}) {
   const errors = [], version = VERSIO_POLITICA_PRIVACITAT;
   const expected = PAGE_COPY.legal.html, digest = sha(expected);
   if (typeof html !== 'string' || html !== expected) errors.push('served_html_mismatch');
@@ -20,7 +36,8 @@ export function verificaPoliticaPublicada({ html, evidence, now = Date.now() } =
   const row = evidence?.policy;
   if (row?.versio !== version || row?.url !== '/legal' || row?.text_sha256 !== digest || row?.text_complet !== expected) errors.push('server_policy_identity_mismatch');
   const effective = Date.parse(row?.vigent_des_de);
-  if (!Number.isFinite(effective) || effective > now || effective !== Date.parse('2026-11-08T00:00:00+01:00')) errors.push('server_policy_not_effective');
+  const esperada = vigencia && Object.hasOwn(vigencia, version) ? vigencia[version] : null;
+  if (typeof esperada !== 'string' || !Number.isFinite(effective) || effective > now || effective !== Date.parse(esperada)) errors.push('server_policy_not_effective');
   if (evidence?.backend === 'node0') {
     const privacy = evidence?.node0Policy?.privacy;
     if (privacy?.version !== version || privacy?.url !== '/legal' || privacy?.sha256 !== digest) errors.push('node0_auth_policy_mismatch');

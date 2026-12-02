@@ -11,7 +11,7 @@ import {creaPostgres} from '../postgres-node0.mjs';
 const schema=fs.readFileSync(new URL('./posse-ledger.sql',import.meta.url),'utf8');
 // Single pin source shared with direct SQL installation; never accept just a count.
 const migrationPins=schema.match(/-- POSSE_MIGRATION_PINS_BEGIN\n([\s\S]*?)\n-- POSSE_MIGRATION_PINS_END/)?.[1];
-const migrationPairs=[...(migrationPins??'').matchAll(/\((76|77|78|79|80|81|85|86|114|116|119|120|121|123|124|125|126|129|131|135|136|139|140|141|142|143|144|145|146|147|148|149|150|151),'([a-f0-9]{64})'\)/g)].map(([,count,hash])=>[count,hash]);
+const migrationPairs=[...(migrationPins??'').matchAll(/\((76|77|78|79|80|81|85|86|114|116|119|120|121|123|124|125|126|129|131|135|136|139|140|141|142|143|144|145|146|147|148|149|150|151|152),'([a-f0-9]{64})'\)/g)].map(([,count,hash])=>[count,hash]);
 // Two reviewed85 compositions exist (R54 and R15-A3). Preserve exact pair
 // identity instead of silently overwriting one hash in a count-keyed object.
 const expectedMigrationLedgers=new Set(migrationPairs.map(([count,hash])=>`${count}:${hash}`));
@@ -53,7 +53,9 @@ const expectedMigrationLedgers=new Set(migrationPairs.map(([count,hash])=>`${cou
 // i 149 (Q3), totes NO aplicades: trenta-quatre parells i trenta-dos recomptes.
 // v1.2.30 · CONTROL11 (T13) recalcula els complets 144 a 149 (nous bytes de 20261129165500, mateix recompte) i KIT_S5 i
 // KIT_S6 afigen els complets 150 (20261201164000) i 151 (20261201213000), NO aplicades: trenta-sis parells i trenta-quatre recomptes.
-if(migrationPairs.length!==36||expectedMigrationLedgers.size!==36||new Set(migrationPairs.map(([count])=>count)).size!==34)throw Error('posse_migration_pins_missing');
+// v1.2.30 · T19 · conserva el 151 i afig el complet 152 amb la /legal 2.7 (20261202090000, data del Mestre 2026-12-02, NO
+// aplicada), append-only darrere d'S5 i d'S6: trenta-set parells i trenta-cinc recomptes.
+if(migrationPairs.length!==37||expectedMigrationLedgers.size!==37||new Set(migrationPairs.map(([count])=>count)).size!==35)throw Error('posse_migration_pins_missing');
 const FUNCTION_NAMES=['source_current','source_for_bridge','remote_current','assert_current','assert_history','rpc','credential_proof'];
 const expectedFunctionHashes=Object.fromEntries(FUNCTION_NAMES.map(name=>{
   const start=schema.indexOf(`CREATE OR REPLACE FUNCTION node0_posse.${name}(`),body=schema.indexOf('AS $f$',start),end=schema.indexOf('$f$;',body+6);

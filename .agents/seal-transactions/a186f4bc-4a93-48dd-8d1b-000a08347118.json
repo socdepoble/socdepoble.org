@@ -1,0 +1,23 @@
+{
+  "session": "58efabdd-ee1f-4227-837f-813671dec179",
+  "operationId": "frontissa-aprova",
+  "planHash": "895b719ed179e261be7db8fae4399dd0ec80d2d4fbbaab2b81fb2cb5675378a4",
+  "beforeSeal": "b14b1861b919dbf6e50eab1fdb7d0a724990dcac2a69a3aef5446c322d2e2733",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "descarregues",
+  "actor": "Javi Llinares (Guió Viu e_6a577b84 i e_d1e50bc8, 261202 09:07 i 09:14 CET: SÍ a aplicar p2_versions_wordpress.patch)",
+  "reason": "v1.2.30 · build 33 (T19, onada 261201_2117): pegat humà p2_versions_wordpress.patch, connector WordPress 1.1.36 a la clau descarregues (HTML 10.055 → 10.055 B, empremta 7f1b899e… → 6d0f46f6…). Aprovació del Mestre al Guió Viu; escrita per Claude amb lease Reflex.",
+  "acceptaRetall": false,
+  "id": "a186f4bc-4a93-48dd-8d1b-000a08347118",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "531a64176487c66c9938e8c5889c0410af8bbfd2d1859a619ff29e7a8a4fa1f5",
+      "after": "0de4853dbf45698ac7dedfb55a4d1763da58b7c9eb59e8753d2bfd1f96a58101"
+    }
+  ],
+  "claim": "58efabdd-ee1f-4227-837f-813671dec179:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}

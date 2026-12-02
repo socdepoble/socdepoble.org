@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { verifica } from '../scripts/supabase/verifica-migracions.mjs';
+import { MIGRACIO_27 } from './helpers/legalR27Forense.js';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const modulePath = process.env.SDP_PGLITE_MODULE;
 if (!modulePath || !path.isAbsolute(modulePath)) throw new Error('Explicit local SDP_PGLITE_MODULE required; no installation or remote SQL');
@@ -38,7 +39,13 @@ test('policy2.6 executes in the full migration catalogue; silent fallback window
       assert.equal(await scalar(db,"select versio_politica from public.consentiments where user_id='26000000-0000-4000-8000-000000000002' and tipus='rgpd_acepta'"), '2.5');
     });
     await db.exec(sql);
-    for (const file of ordered.slice(policyIndex + 1)) await db.exec(load(file));
+    // Onada 261201_1533 · La 2.7 substituïx esta 2.6 i la deixa sense vigència. T19 · Amb la data del Mestre (2026-12-02) ja
+    // és aplicable, i és l'última del catàleg (20261202090000, append-only): esta prova certifica la 2.6 sobre el catàleg
+    // sense la seua successora, l'única posterior que s'hi exclou, pel nom; tests/policy27-sql.test.mjs prova la 2.7.
+    assert.equal(ordered.at(-1), MIGRACIO_27);
+    const posteriors = ordered.slice(policyIndex + 1).filter(file => file !== MIGRACIO_27);
+    assert.equal(posteriors.length, ordered.length - policyIndex - 2);
+    for (const file of posteriors) await db.exec(load(file));
     await t.test('migration84 stores exactly served2.6, is repeatable and preserves every historical policy row', async () => {
       const row = (await db.query("select versio,url,text_sha256,text_complet from public.politiques_privacitat where versio='2.6'")).rows[0];
       assert.deepEqual(row, { versio: '2.6', url: '/legal', text_sha256: sha(html), text_complet: html });

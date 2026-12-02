@@ -34,6 +34,12 @@
  * q_a8c478ed; l'afig el pegat claude/natiu/activa_associated_domains.patch). Android porta
  * l'àlies .EnllacWeb, apagat fins que hi ha una empremta de Play (android/app/associacio-apps.gradle).
  * Publicar l'AASA amb el Team ID no encén res mentre l'entitlement no hi siga.
+ * Carril 1 (r31, T19, 02-12-2026) · DEROGA l'«adormit» del paràgraf anterior, amb la
+ * conformitat del Mestre: App.entitlements ja porta applinks:socdepoble.org (Associated
+ * Domains actiu a Apple Developer per a org.socdepoble.app) i associacio-apps.json
+ * l'empremta vigent de Play App Signing, de manera que el build web emet assetlinks.json i
+ * l'AASA a l'origen canònic i el build d'Android encén l'àlies .EnllacWeb. Els dos fitxers
+ * han d'estar servits en directe ABANS que les builds que els reclamen arriben als telèfons.
  * Els ios.camins són una política del Mestre: /mur, /notes, /pobles i /mercat (també
  * sols, sense «/*»). Mai cap camí d'autenticació: les tornades d'OAuth
  * (/auth/callback.html, /auth/calendari-google.html) i la de recuperació

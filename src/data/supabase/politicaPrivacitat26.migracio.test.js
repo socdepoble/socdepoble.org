@@ -114,8 +114,9 @@ describe('R54 proposed policy2.6 (0440 NOT applied), append-only; /legal keeps s
   test('deployment declares 84, paused signups and both publication/enable gates', () => {
     const docs = read('supabase/README.md'), order = JSON.parse(read('supabase/ordre_desplegament.json'));
     expect(docs).toContain('| 84 | `2611080440`'); expect(docs).toContain(HASH); expect(docs).toContain('**aturar les altes**');
-    expect(docs).toContain("| 84 | `2611080440` | `2611080440_politica_privacitat_2_6.sql` | **NO aplicada: l’aplica el Mestre** |");
-    expect(docs).toContain("- `migrations/2611080440_politica_privacitat_2_6.sql`\n  **NO aplicada: l'aplica el Mestre.**");
+    // Onada 261201_1533 (F07): la 2.6 queda substituïda per la 2.7 de 20261202090000 i no s'aplica mai; el fitxer es conserva.
+    expect(docs).toContain("| 84 | `2611080440` | `2611080440_politica_privacitat_2_6.sql` | **NO aplicada: substituïda per la 2.7 (`20261202090000`); no s’aplica mai** |");
+    expect(docs).toContain("- `migrations/2611080440_politica_privacitat_2_6.sql`\n  **NO aplicada: substituïda per la 2.7 (`20261202090000`); no s'aplica mai.**");
     expect(docs).toContain('**Sanejament R15 (B1):** el client continua mostrant, servint i enviant la 2.5');
     expect(order.portes.find(p => p.id === 'web-legal-politica-2-6')).toMatchObject({ abans: ['2611080440'] });
     expect(order.portes.find(p => p.id === 'altes-politica-2-6')).toMatchObject({ despres: ['2611080440'] });

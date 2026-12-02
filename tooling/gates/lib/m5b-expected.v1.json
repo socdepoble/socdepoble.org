@@ -228,7 +228,7 @@
   ],
   "source_order_sha256": "ee7857b82c313d15b71088dfec485f2f021ce2e8f468a6b41c414ad5596f45ca",
   "source_ordinal": 146,
-  "source_catalog_count": 151,
+  "source_catalog_count": 152,
   "accepted_postgres_majors": [
     17,
     18

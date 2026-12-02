@@ -21,11 +21,15 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { legalContent } from '../../sections/text/legalContent.js';
+import { MARCADOR_DATA, fixaDataPolitica27 } from '../../../tests/helpers/legalR27Forense.js';
 
 const ARREL = process.cwd();
 const NOM = '2611012257_politica_privacitat_2_3.sql';
 const MIGRACIONS = path.join(ARREL, 'supabase/migrations');
-const ORDRE = readdirSync(MIGRACIONS).filter((f) => f.endsWith('.sql')).sort();
+/* Onada 261201_1533 · L'ordre del catàleg mixt (R21.9b, com clauOrdreVersio de verifica-migracions.mjs): els noms de
+   deu dígits com 20AAMMDDhhmm00 i els de catorze tal qual, mai l'alfabètic cru, perquè la 2.7 ja porta catorze dígits. */
+const clauOrdre = (f) => { const v = f.split('_')[0]; return v.length === 10 ? `20${v}00` : v; };
+const ORDRE = readdirSync(MIGRACIONS).filter((f) => f.endsWith('.sql')).sort((a, b) => clauOrdre(a).localeCompare(clauOrdre(b)) || a.localeCompare(b));
 const llig = (fitxer) => readFileSync(path.join(MIGRACIONS, fitxer), 'utf8');
 const SQL = llig(NOM);
 const README = readFileSync(path.join(ARREL, 'supabase/README.md'), 'utf8');
@@ -193,18 +197,35 @@ describe('2611012257 · la política de privacitat 2.3 segellada (T11-05)', () =
   const PROPOSTES_PENDENTS = ORDRE.filter((f) => INSERCIO_SEGELLADA.test(llig(f))
     && README.includes(`- \`migrations/${f}\`\n  **NO aplicada: l'aplica el Mestre.**`)
     && versioNum(filaDe(llig(f))?.versio) > versioNum(rotulDe(HTML)?.versio));
-  const ORDRE_PUBLICABLE = ORDRE.filter((f) => !PROPOSTES_PENDENTS.includes(f));
+  /* Onada 261201_1533 · Una proposta substituïda (la 2.6 de 2611080440, per la 2.7) no s'aplica mai: es
+     conserva append-only, però no compta ni com a publicable ni a la cadena de la proposta vigent. */
+  const SUBSTITUIDES = ORDRE.filter((f) => INSERCIO_SEGELLADA.test(llig(f))
+    && README.includes(`- \`migrations/${f}\`\n  **NO aplicada: substituïda per la `));
+  const ORDRE_PUBLICABLE = ORDRE.filter((f) => !PROPOSTES_PENDENTS.includes(f) && !SUBSTITUIDES.includes(f));
+  const ORDRE_SENSE_SUBSTITUIDES = ORDRE.filter((f) => !SUBSTITUIDES.includes(f));
+  /* Una plantilla amb el marcador de data del Mestre es comprova com si ja l'haguera fixada. T19: la 2.7 ja porta la
+     data (2026-12-02) i es comprova tal com és al fitxer. */
+  const comPublicada = (sql) => (sql.includes(MARCADOR_DATA) ? fixaDataPolitica27(sql, '2026-12-03').sql : sql);
 
-  test('R15 · l’única proposta segellada posterior a /legal és la 2.6 de 2611080440, declarada NO aplicada, i amb ella la §18 també quadra', () => {
-    expect(PROPOSTES_PENDENTS.every((f) => f === '2611080440_politica_privacitat_2_6.sql')).toBe(true);
-    // Hui (R15): la migració hi és i /legal servix la 2.5, així que l'excepció no és buida.
-    if (ORDRE.includes('2611080440_politica_privacitat_2_6.sql') && rotulDe(HTML)?.versio === '2.5') expect(PROPOSTES_PENDENTS).toEqual(['2611080440_politica_privacitat_2_6.sql']);
+  test('R15 · l’única proposta segellada posterior a /legal és la 2.7 de 20261202090000 (la 2.6 de 2611080440, substituïda), declarada NO aplicada, i amb ella la §18 també quadra', () => {
+    expect(SUBSTITUIDES.every((f) => f === '2611080440_politica_privacitat_2_6.sql')).toBe(true);
+    expect(PROPOSTES_PENDENTS.every((f) => f === '20261202090000_politica_privacitat_2_7.sql')).toBe(true);
+    // Hui (onada 261201_1533): la 2.7 hi és, la 2.6 hi queda substituïda i /legal servix la 2.5, així que l'excepció no és buida.
+    if (ORDRE.includes('20261202090000_politica_privacitat_2_7.sql') && rotulDe(HTML)?.versio === '2.5') {
+      expect(PROPOSTES_PENDENTS).toEqual(['20261202090000_politica_privacitat_2_7.sql']);
+      expect(SUBSTITUIDES).toEqual(['2611080440_politica_privacitat_2_6.sql']);
+    }
+    for (const f of SUBSTITUIDES) expect(README).toContain(`| \`${f.split('_')[0]}\` | \`${f}\` | **NO aplicada: substituïda per la 2.7 (\`20261202090000\`); no s’aplica mai** |`);
     for (const f of PROPOSTES_PENDENTS) {
-      expect(README).toContain(`| \`${f.slice(0, 10)}\` | \`${f}\` | **NO aplicada: l’aplica el Mestre** |`);
-      expect(problemesParagraf18(ORDRE, llig, filaDe(llig(f)).text)).toEqual([]);
+      expect(README).toContain(`| \`${f.split('_')[0]}\` | \`${f}\` | **NO aplicada: l’aplica el Mestre`);
+      const publicada = comPublicada(llig(f));
+      const lligPublicada = (g) => (g === f ? publicada : llig(g));
+      expect(problemesParagraf18(ORDRE_SENSE_SUBSTITUIDES, lligPublicada, filaDe(publicada).text)).toEqual([]);
     }
     // Sense la declaració «NO aplicada», la proposta torna a comptar com la darrera i /legal (2.5) no quadra.
-    if (PROPOSTES_PENDENTS.length) expect(problemesParagraf18(ORDRE, llig, HTML).length).toBeGreaterThan(0);
+    if (PROPOSTES_PENDENTS.length) expect(problemesParagraf18(ORDRE_SENSE_SUBSTITUIDES, llig, HTML).length).toBeGreaterThan(0);
+    // I sense la declaració «substituïda», la 2.6 tornaria a comptar com la darrera publicable.
+    if (SUBSTITUIDES.length) expect(problemesParagraf18(ORDRE.filter((f) => !PROPOSTES_PENDENTS.includes(f)), llig, HTML).length).toBeGreaterThan(0);
   });
 
   test('§18 de /legal: la darrera migració que segella porta el text que /legal servix hui', () => {
@@ -218,7 +239,7 @@ describe('2611012257 · la política de privacitat 2.3 segellada (T11-05)', () =
   });
 
   /* El món de la 2.3, fix: les migracions fins a esta i el text que segella. No depén del /legal d'avui. */
-  const MON_23 = ORDRE.filter((f) => f <= NOM);
+  const MON_23 = ORDRE.filter((f) => clauOrdre(f) <= clauOrdre(NOM));
   const TEXT_23 = filaDe(SQL).text;
 
   test('una versió nova legítima (la 2.4, en una migració nova) no fa caure ni la 2.3 ni la §18', () => {

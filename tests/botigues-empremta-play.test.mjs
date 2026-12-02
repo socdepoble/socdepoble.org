@@ -1,7 +1,13 @@
 /* Carril 1 (r31, 261201) · scripts/botigues/empremta-play.mjs, l'únic pas del Mestre per a encendre els App
    Links d'Android. Arbres sintètics a mkdtemp (os.tmpdir()) amb còpies dels fitxers reals del repositori;
-   cap xarxa (el fetch és injectat) i cap keytool real (el certificat és injectat). Les empremtes són
-   sintètiques i evidents (00:01:…:1F), mai d'una clau. */
+   cap xarxa (el fetch és injectat) i cap keytool real (el certificat és injectat). Les empremtes de les
+   mutacions són sintètiques i evidents (00:01:…:1F), mai d'una clau.
+   Carril 1 (r31, T19, 02-12-2026) · Amb la conformitat del Mestre (pegat humà
+   activa_app_links_play_empremta), l'arbre real ja porta l'empremta vigent de Play App Signing
+   (EMPREMTA_VIGENT, pública: és la que va a assetlinks.json). Les proves sobre l'arbre real n'exigixen
+   exactament eixa, amb la forma de Play Console, l'assetlinks.json que en trau el build web i l'àlies
+   .EnllacWeb encés al manifest fusionat; l'estat sense empremta (el d'abans) es prova escrivint-lo
+   explícitament amb ambEmpremtes(arrel, []). */
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -19,6 +25,9 @@ const ARREL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sintetica = (inici) => Array.from({ length: 32 }, (_, i) => ((inici + i) % 256).toString(16).toUpperCase().padStart(2, '0')).join(':');
 const E1 = sintetica(0);
 const E2 = sintetica(32);
+/* Play Console › Integritat de l'app › Signatura de l'app › «Certificat de la clau de signatura de l'app»
+   (Play App Signing, no la de PUJADA). Si Google la rota, este pin cau i s'escriu la nova amb el Mestre. */
+const EMPREMTA_VIGENT = '40:2C:1A:7F:CC:69:F1:60:BF:45:F6:DA:A8:5A:3F:42:5B:F1:A3:AB:0A:15:46:87:2B:88:E1:9C:30:61:F6:1D';
 const FITXERS_REALS = [CONFIGURACIO, 'firebase.json', MANIFEST.join('/'), 'android/app/build.gradle', 'android/app/associacio-apps.gradle'];
 
 /* Un arbre amb còpies dels fitxers reals: el que llig el script, i res més. */
@@ -161,16 +170,48 @@ test('avís (sense parar) si l’empremta és la de la clau de PUJADA de l’AAB
   assert.equal(diferent.errada, '');
 });
 
-test('--comprova sobre una còpia de l’arbre real: coherent (0)', async (t) => {
+test('--comprova sobre una còpia de l’arbre real: coherent (0), amb l’empremta vigent de Play App Signing i el seu assetlinks.json', async (t) => {
   const arrel = arbre(t);
+  /* T19 · L'arbre real porta exactament l'empremta vigent, en la forma de Play Console (32 octets en
+     majúscula amb «:», 95 caràcters) i en la forma que escriuria el script (JSON amb dos espais i salt final). */
+  const real = llegixConfiguracio(arrel);
+  assert.deepEqual([...real.android.sha256_cert_fingerprints], [EMPREMTA_VIGENT]);
+  assert.equal(EMPREMTA_VIGENT.length, 95);
+  assert.equal(empremtaCanonica(EMPREMTA_VIGENT), EMPREMTA_VIGENT);
+  assert.equal(empremtaCanonica(EMPREMTA_VIGENT.toLowerCase().replace(/:/g, '')), EMPREMTA_VIGENT);
+  const text = llegix(arrel);
+  assert.equal(text, `${JSON.stringify(JSON.parse(text), null, 2)}\n`);
   const resultat = await executa(arrel, ['--comprova']);
   assert.equal(resultat.codi, 0, resultat.errada);
+  assert.match(resultat.eixida, /és vàlid \(1 empremta\/es de Play\)/);
   assert.deepEqual(comprova(arrel).problemes, []);
+  /* L'assetlinks.json que n'emetria el build web: una sola declaració d'org.socdepoble.app amb la vigent. */
+  assert.deepEqual(JSON.parse(assetLinksEsperat(real)), [{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: 'org.socdepoble.app', sha256_cert_fingerprints: [EMPREMTA_VIGENT] }
+  }]);
+  /* Tornar a enganxar-la (en minúscula i sense dos punts) no escriu res. */
+  const enganxa = await executa(arrel, [EMPREMTA_VIGENT.toLowerCase().replace(/:/g, '')]);
+  assert.equal(enganxa.codi, 0, enganxa.errada);
+  assert.match(enganxa.eixida, /ja la porta; res a escriure/);
+  assert.equal(llegix(arrel), text);
 });
 
 test('--comprova detecta un dist/.well-known/assetlinks.json divergent o sobrant', async (t) => {
   const arrel = arbre(t);
+  /* T19 · Amb l'empremta vigent de l'arbre real: el dist que n'emet el build web és coherent; un altre, no. */
+  const vigent = assetLinksEsperat(llegixConfiguracio(arrel));
+  assert.ok(vigent.includes(EMPREMTA_VIGENT));
+  escriu(arrel, DIST_ASSETLINKS, vigent);
+  assert.equal((await executa(arrel, ['--comprova'])).codi, 0);
+  escriu(arrel, DIST_ASSETLINKS, vigent.replace(EMPREMTA_VIGENT, E2));
+  const altra = await executa(arrel, ['--comprova']);
+  assert.equal(altra.codi, 7);
+  assert.match(altra.errada, /no és l'esperat/);
   escriu(arrel, DIST_ASSETLINKS, '[]\n');
+  assert.equal((await executa(arrel, ['--comprova'])).codi, 7);
+  /* Sense cap empremta (l'estat d'abans, escrit explícitament), qualsevol assetlinks.json del dist sobra. */
+  ambEmpremtes(arrel, []);
   const sobrant = await executa(arrel, ['--comprova']);
   assert.equal(sobrant.codi, 7);
   assert.match(sobrant.errada, /existix sense cap empremta/);
@@ -206,13 +247,25 @@ test('--comprova detecta un enabled o un autoVerify literal, un App Link fora de
   }
 });
 
-test('--comprova mira el manifest fusionat del bundle: l’àlies apagat sense empremta, encés amb empremta', async (t) => {
+test('--comprova mira el manifest fusionat del bundle: l’àlies encés amb l’empremta vigent, apagat sense empremta, encés amb empremta', async (t) => {
   const fusionat = (enabled, autoVerify = enabled) => `<manifest><application>
     <activity android:name="org.socdepoble.app.MainActivity" android:exported="true"></activity>
     <activity-alias android:name="org.socdepoble.app.EnllacWeb" android:enabled="${enabled}" android:exported="true" android:targetActivity="org.socdepoble.app.MainActivity">
       <intent-filter android:autoVerify="${autoVerify}"><action android:name="android.intent.action.VIEW" /></intent-filter>
     </activity-alias></application></manifest>`;
   const arrel = arbre(t);
+  /* T19 · Amb l'empremta vigent de l'arbre real, l'AAB ha de portar l'àlies encés i amb autoVerify;
+     un bundle apagat (el del build d'abans de l'empremta) o a mitges cau. */
+  escriu(arrel, MANIFEST_DEL_BUNDLE, fusionat('true'));
+  assert.equal((await executa(arrel, ['--comprova'])).codi, 0);
+  escriu(arrel, MANIFEST_DEL_BUNDLE, fusionat('false'));
+  const apagatAmbEmpremta = await executa(arrel, ['--comprova']);
+  assert.equal(apagatAmbEmpremta.codi, 7);
+  assert.match(apagatAmbEmpremta.errada, /no està encés com diuen les empremtes/);
+  escriu(arrel, MANIFEST_DEL_BUNDLE, fusionat('true', 'false'));
+  assert.equal((await executa(arrel, ['--comprova'])).codi, 7);
+  /* Sense cap empremta (l'estat d'abans, escrit explícitament). */
+  ambEmpremtes(arrel, []);
   escriu(arrel, MANIFEST_DEL_BUNDLE, fusionat('false'));
   assert.equal((await executa(arrel, ['--comprova'])).codi, 0);
   escriu(arrel, MANIFEST_DEL_BUNDLE, fusionat('true'));
@@ -250,12 +303,24 @@ function fetchFals(respostes) {
 
 test('--remot (fetch injectat): bé; redirecció, tipus, JSON, Google sense l’empremta i xarxa caiguda, ✗', async (t) => {
   const arrel = arbre(t);
+  const declaracionsDeGoogle = (empremta) => ({ statements: [{ source: { web: { site: 'https://socdepoble.org.' } }, relation: 'delegate_permission/common.handle_all_urls',
+    target: { androidApp: { packageName: 'org.socdepoble.app', certificate: { sha256Fingerprint: empremta } } } }] });
+  /* T19 · L'arbre real porta l'empremta vigent: --remot exigix el seu assetlinks.json en directe i que Google la veja. */
+  const vigent = assetLinksEsperat(llegixConfiguracio(arrel));
+  const real = await executa(arrel, ['--remot'], { obte: fetchFals({ [URL_ASSETLINKS]: { cos: vigent }, [URL_DECLARACIONS]: { cos: declaracionsDeGoogle(EMPREMTA_VIGENT) } }).obte });
+  assert.equal(real.codi, 0, real.errada);
+  assert.match(real.eixida, /org\.socdepoble\.app amb 1 empremta\/es/);
+  const unaAltra = await executa(arrel, ['--remot'], { obte: fetchFals({ [URL_ASSETLINKS]: { cos: vigent }, [URL_DECLARACIONS]: { cos: declaracionsDeGoogle(E1) } }).obte });
+  assert.equal(unaAltra.codi, 9);
+  assert.match(unaAltra.errada, /Google encara no veu 1 empremta/);
+  /* Sense cap empremta (l'estat d'abans, escrit explícitament): ni es consulta la xarxa. */
+  ambEmpremtes(arrel, []);
   const senseEmpremta = await executa(arrel, ['--remot'], { obte: fetchFals({}).obte });
   assert.equal(senseEmpremta.codi, 7);
+  assert.match(senseEmpremta.errada, /no porta cap empremta/);
   ambEmpremtes(arrel, [E1]);
   const esperat = assetLinksEsperat(llegixConfiguracio(arrel));
-  const google = { statements: [{ source: { web: { site: 'https://socdepoble.org.' } }, relation: 'delegate_permission/common.handle_all_urls',
-    target: { androidApp: { packageName: 'org.socdepoble.app', certificate: { sha256Fingerprint: E1 } } } }] };
+  const google = declaracionsDeGoogle(E1);
   const bo = fetchFals({ [URL_ASSETLINKS]: { cos: esperat, tipus: 'application/json; charset=utf-8' }, [URL_DECLARACIONS]: { cos: google } });
   const resultat = await executa(arrel, ['--remot'], { obte: bo.obte });
   assert.equal(resultat.codi, 0, resultat.errada);

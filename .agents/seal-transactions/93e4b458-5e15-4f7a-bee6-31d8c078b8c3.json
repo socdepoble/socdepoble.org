@@ -1,0 +1,23 @@
+{
+  "session": "8de68a42-5e64-4a2f-8974-598f55e0e7e7",
+  "operationId": "frontissa-aprova",
+  "planHash": "3a3a4cf6a3e980b80768d53810cbbbb63674de6efbf25344a8e7f2929226e968",
+  "beforeSeal": "55625a4e80aa3d4c7f658493656773ecc10bf844acee6ace08c26b8b73897217",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "fediversity",
+  "actor": "Javi Llinares (Guió Viu e_6a577b84 i e_d1e50bc8, 261202 09:07 i 09:14 CET: SÍ a aplicar p2_versions_wordpress.patch)",
+  "reason": "v1.2.30 · build 33 (T19, onada 261201_2117): pegat humà p2_versions_wordpress.patch, connector WordPress 1.1.36 a la clau fediversity (HTML 67.092 → 67.092 B, empremta 8ca1dfd1… → 67ce234c…). Aprovació del Mestre al Guió Viu; escrita per Claude amb lease Reflex.",
+  "acceptaRetall": false,
+  "id": "93e4b458-5e15-4f7a-bee6-31d8c078b8c3",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "0de4853dbf45698ac7dedfb55a4d1763da58b7c9eb59e8753d2bfd1f96a58101",
+      "after": "62fe819d17c3a215901dab5bf180509d5429472c634a91714a9b451fd05880de"
+    }
+  ],
+  "claim": "8de68a42-5e64-4a2f-8974-598f55e0e7e7:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}

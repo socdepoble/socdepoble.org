@@ -264,15 +264,133 @@ function shellLiteral(raw) {
   }
   return quote?null:value;
 }
-function redirectionWords(command) {
-  const targets=[];
-  for(const match of command.matchAll(/(?:>>?|\|\s*tee(?:\s+-a)?(?:\s+--)?)\s*((?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s;&|<>])+)/g)) {
-    targets.push(match[1]);
+/** Llig una paraula de shell començant a `start`, respectant cometes i escapes. */
+function lligParaulaShell(command, start) {
+  let i = start;
+  while (i < command.length && (command[i] === ' ' || command[i] === '\t')) i++;
+  if (i >= command.length || /[;&|<>\n]/.test(command[i])) return { word: '', next: i };
+  const inici = i;
+  let quote = null;
+  while (i < command.length) {
+    const c = command[i];
+    if (quote === "'") {
+      if (c === "'") quote = null;
+      i++;
+      continue;
+    }
+    if (quote === '"') {
+      if (c === '\\' && i + 1 < command.length) { i += 2; continue; }
+      if (c === '"') quote = null;
+      i++;
+      continue;
+    }
+    if (c === '\\' && i + 1 < command.length) { i += 2; continue; }
+    if (c === "'" || c === '"') { quote = c; i++; continue; }
+    if (/[\s;&|<>]/.test(c)) break;
+    i++;
   }
-  // tee pot escriure diversos destins: cada nom literal passa per la mateixa porta.
-  for(const tee of command.matchAll(/\|\s*tee(?:\s+-a)?(?:\s+--)?\s+([^;&|\n]+)/g)) {
-    for(const word of tee[1].matchAll(/(?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s;&|<>])+/g)) {
-      const literal=shellLiteral(word[0]);if(!literal || !literal.startsWith('-'))targets.push(word[0]);
+  return { word: command.slice(inici, i), next: i };
+}
+
+/** Recognise the executable position only: tee, an absolute tee path, and
+ * standard literal command/env modifiers. Opaque wrappers and split strings
+ * are not interpreted; an argument named tee to grep is never an executable. */
+function literalTeeInvocation(command, start) {
+  let cursor = start;
+  const read = () => { const word = lligParaulaShell(command, cursor); cursor = word.next; return word; };
+  let token = read();
+  while (token.word) {
+    const literal = shellLiteral(token.word);
+    if (literal === null) return null;
+    const name = path.posix.basename(literal);
+    const knownName = literal === name || path.posix.isAbsolute(literal);
+    if (knownName && name === 'tee') return { next: token.next };
+    if (knownName && name === 'command') {
+      token = read();
+      while (token.word) {
+        const option = shellLiteral(token.word);
+        if (option === '--') { token = read(); break; }
+        if (option === '-p') { token = read(); continue; }
+        // -v/-V only report command information; unknown options are opaque.
+        if (option === null || option.startsWith('-')) return null;
+        break;
+      }
+      continue;
+    }
+    if (knownName && name === 'env') {
+      token = read();
+      let options = true;
+      while (token.word) {
+        const option = shellLiteral(token.word);
+        if (options && option === '--') { options = false; token = read(); continue; }
+        if (options && ['-','-i','--ignore-environment'].includes(option)) { token = read(); continue; }
+        if (options && (option === '-u' || option === '--unset')) {
+          const variable = read();
+          if (!variable.word || shellLiteral(variable.word) === null) return null;
+          token = read(); continue;
+        }
+        if (options && option !== null && (/^-u.+/.test(option) || /^--unset=.+/.test(option))) { token = read(); continue; }
+        if (ASSIGNACIO.test(option ?? token.word)) { options = false; token = read(); continue; }
+        if (option === null || options && option.startsWith('-')) return null;
+        break;
+      }
+      continue;
+    }
+    return null;
+  }
+  return null;
+}
+
+/**
+ * Extreu els destins de redirecció (`>`, `>>`, `| tee`) ÚNICAMENT fora de cometes
+ * (un `>` dins d'una cadena com `git grep "Feta al <poble>"` és text literal, mai redirecció).
+ */
+function redirectionWords(command) {
+  const targets = [];
+  let quote = null;
+  for (let i = 0; i < command.length; i++) {
+    const c = command[i];
+    if (quote === "'") { if (c === "'") quote = null; continue; }
+    if (quote === '"') {
+      if (c === '\\' && i + 1 < command.length) { i++; continue; }
+      if (c === '"') quote = null;
+      continue;
+    }
+    if (c === '\\' && i + 1 < command.length) { i++; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+
+    if (c === '>') {
+      let start = i + 1;
+      if (command[start] === '>') start++;
+      const descriptor = command[start] === '&';
+      if (descriptor) start++;
+      const forced = command[start] === '|' || command[start] === '!';
+      if (forced) start++;
+      const { word, next } = lligParaulaShell(command, start);
+      const literal = word ? shellLiteral(word) : null;
+      // Only a numeric descriptor (optionally moved/closed) is FD duplication.
+      // >&filename and forced >| / >! variants retain their file destination.
+      const duplicate = descriptor && !forced && literal !== null && /^(?:[0-9]+-?|-)$/u.test(literal);
+      if (word && !duplicate) targets.push(word);
+      i = next - 1;
+      continue;
+    }
+
+    if (c === '|' && command[i + 1] !== '|') {
+      const tee = literalTeeInvocation(command, i + 1);
+      if (tee) {
+        let j = tee.next;
+        while (j < command.length) {
+          while (j < command.length && (command[j] === ' ' || command[j] === '\t')) j++;
+          if (j >= command.length || /[;&|\n<>]/.test(command[j])) break;
+          const { word, next } = lligParaulaShell(command, j);
+          if (!word) break;
+          const literal = shellLiteral(word);
+          if (!literal || !literal.startsWith('-')) targets.push(word);
+          j = next;
+        }
+        i = j - 1;
+      }
     }
   }
   return [...new Set(targets)];
@@ -413,6 +531,87 @@ function esInforme(ordre, root, cwd = root) {
     && (argv.length === 2 || (argv.length === 3 && argv[2] === '--informe'));
 }
 
+/** Command substitutions execute outside single quotes, also inside double
+ * quotes. Refuse them conservatively without inspecting/evaluating the body. */
+function executableCommandSubstitution(command) {
+  let quote = null;
+  for (let i = 0; i < command.length; i++) {
+    const character = command[i];
+    if (quote === "'") { if (character === "'") quote = null; continue; }
+    if (character === '\\' && i + 1 < command.length) { i++; continue; }
+    if (character === '"') { quote = quote === '"' ? null : '"'; continue; }
+    if (!quote && character === "'") { quote = "'"; continue; }
+    if (character === '`' || character === '$' && command[i + 1] === '(' && command[i + 2] !== '(') return true;
+  }
+  return false;
+}
+
+/** Known interpreter and flag tokens only; one pass over existing shell
+ * segments/words. Never backtrack across arbitrary argument-space partitions. */
+function literalInlineEntrypoints(command) {
+  let present = false, shell = false;
+  for (const segment of tramsDe(command)) {
+    let interpreterSeen = false, shellSeen = false;
+    for (const raw of segment.match(PARAULA_SHELL) ?? []) {
+      const word = shellLiteral(raw) ?? raw;
+      const name = path.posix.basename(word);
+      if (/^(?:node|python[0-9.]*|perl|ruby|sh|bash|zsh)$/.test(name)) interpreterSeen = true;
+      if (SHELLS.has(name)) shellSeen = true;
+      const flag = /^-[ecp]/.test(word) || /^--(?:eval|print)(?:=|$)/.test(word);
+      if (interpreterSeen && flag) present = true;
+      if (shellSeen && flag) shell = true;
+    }
+  }
+  return { present, shell };
+}
+
+/** Known literal open modes have effects even without a later .write().
+ * This is a bounded lexical classifier, never a JS/Python interpreter. Names,
+ * expressions, escapes in modes and numeric flags are not evaluated. */
+function literalOpenMutation(command) {
+  // Reuse the hook's literal shell-word decoder, including escaped quotes.
+  // Expansions remain opaque text; this does not execute or interpolate them.
+  const text = (command.match(PARAULA_SHELL) ?? []).map(word => {
+    const literal = shellLiteral(word) ?? word;
+    const short = /^-[ecp]([\s\S]+)$/.exec(literal);
+    const long = /^--(?:eval|print)=([\s\S]*)$/.exec(literal);
+    return short ? short[1] : long ? long[1] : literal;
+  }).join(' ');
+  const openings = /\bopen(?:sync)?[ \t]*\(/gi;
+  let budget = text.length * 2;
+  for (const match of text.matchAll(openings)) {
+    const args = [];
+    const stack = [')'];
+    let quote = null, start = match.index + match[0].length, complete = false;
+    for (let i = start; i < text.length && budget-- > 0; i++) {
+      const character = text[i];
+      if (quote) {
+        if (character === '\\') i++;
+        else if (character === quote) quote = null;
+        continue;
+      }
+      if (character === '"' || character === "'" || character === '`') { quote = character; continue; }
+      if (character === '(' || character === '[' || character === '{') {
+        stack.push(character === '(' ? ')' : character === '[' ? ']' : '}');
+      } else if (character === ')' || character === ']' || character === '}') {
+        if (stack.pop() !== character) break;
+        if (!stack.length) { args.push(text.slice(start, i)); complete = true; break; }
+      } else if (character === ',' && stack.length === 1) {
+        args.push(text.slice(start, i)); start = i + 1;
+      }
+    }
+    if (!complete) continue;
+    for (let i = 0; i < args.length; i++) {
+      const value = args[i].trim();
+      const named = /^mode[ \t]*=[ \t]*([\s\S]*)$/.exec(value);
+      if (!named && i !== 1) continue;
+      const literal = /^(['"])([rwaxtbs+]{1,8})\1$/i.exec(named ? named[1] : value);
+      if (literal && /[wax+]/i.test(literal[2])) return true;
+    }
+  }
+  return false;
+}
+
 function preShell(args, root, { conversa = null, observada = null } = {}) {
   const ordre = ordreDe(args);
   if (ordre === null) return ask('Hook Olivera: run_command sense CommandLine; cap comprovació feta.');
@@ -439,7 +638,9 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
   } catch { /* ordre composta: mai una excepció per prefix */ }
   const lexicalRisk = ordre.replace(/['"\\]/g,'');
   const riskText = lexicalRisk.toLowerCase();
-  const mentions = dir => new RegExp(`(?:^|[\\s/])${dir.replaceAll('.','[.]')}(?=$|[\\s/;&|()])`).test(riskText);
+  // Delimiters of literal paths in calls, assignments, arrays, objects and
+  // arguments. Keep identifier/directory continuations out of the match.
+  const mentions = dir => new RegExp(String.raw`(?:^|[\s/(\[{:;,=\x60])${dir.replaceAll('.','[.]')}(?=$|[\s/;&|()\]},:\x60])`).test(riskText);
   const tocaTaulell = mentions(path.posix.basename(DESK)) || cwdRel === DESK || cwdRel.startsWith(`${DESK}/`);
   const enclosesProtected = directory => [DESK,...SECURITY_PATHS].some(dir=>{
     const rel=path.relative(directory,path.join(root,dir));
@@ -453,10 +654,17 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
   if (tocaGovern && destructiva) return forceAsk('Destrucció o trasllat de governança: necessita autoritat explícita; usa executor-mutacio.mjs amb pla exacte i lease.');
   const ARXIU_REL = CAMINS.arxiuHistoric;
   if (destructiva && (mentions('90_arxiu_historic') || cwdRel === ARXIU_REL || cwdRel.startsWith(`${ARXIU_REL}/`))) return forceAsk(MOTIU_ARXIU);
+  if ((tocaTaulell || tocaGovern) && executableCommandSubstitution(ordre)) {
+    const reason = 'Substitució de comandes amb ruta protegida: expansió executable no acreditada; usa una eina de lectura o la via amb autoritat explícita.';
+    if (INDEX_ESCRIPTORI.test(lexicalRisk) || mentions('01_produccio')) return forceAsk(reason);
+    return { decision: 'deny', reason: `[IDEA-463 Mode Jarvis Zero-Popups] ${reason}` };
+  }
   // Un intèrpret inline amb destí explícit no és una via documental ni un lease.
-  if ((tocaTaulell || tocaGovern) && /(?:^|[\s;&|('"`])(?:\/(?:[^/\s'"`]+\/)*)?(?:node|python[0-9.]*|perl|ruby|sh|bash|zsh)(?:[ \t]+[^;&|]*)?[ \t]-(?:e|c|p)(?=[ \t]|$)/.test(lexicalRisk)) {
-    const shellNiuada = /(?:^|[\s;&|('"`])(?:\/(?:[^/\s'"`]+\/)*)?(?:sh|bash|zsh)(?:[ \t]+[^;&|]*)?[ \t]-(?:e|c|p)(?=[ \t]|$)/.test(lexicalRisk);
-    const mutacioInline = ESCRIPTURA_OPACA.test(lexicalRisk) || INDEX_ESCRIPTORI.test(lexicalRisk)
+  // Keep the previous conservative quote-stripped surface, but scan tokens.
+  const inline = (tocaTaulell || tocaGovern) ? literalInlineEntrypoints(lexicalRisk) : null;
+  if (inline?.present) {
+    const shellNiuada = inline.shell;
+    const mutacioInline = ESCRIPTURA_OPACA.test(lexicalRisk) || INDEX_ESCRIPTORI.test(lexicalRisk) || literalOpenMutation(ordre)
       || /\b(?:unlink|rm|rmdir|truncate|rename|copyfile|cpsync|chmod|chown|symlink|link|shutil|remove)(?:sync)?\b|\.write\(/i.test(riskText);
     if (!shellNiuada && !mutacioInline) {
       return { decision: 'deny', reason: '[IDEA-463 Mode Jarvis Zero-Popups] Intèrpret inline (node -e / python -c) amb ruta protegida rebutjat sense finestra emergent humana. Per llegir el Llibre Mestre o rutes protegides fes servir read_file, grep o node ~/.gemini/config/skills/core-instint-colaboratiu-jarvis/scripts/jarvis-fluidesa.mjs cerca-idees --ids IDEA-XXX; per a scripts auxiliars escriu a /tmp/sdp_runner/tasca.mjs; per a mutacions autoritzades usa document.mjs o executor-mutacio.mjs amb pla i lease.' };
@@ -464,6 +672,15 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
     return forceAsk('Intèrpret inline amb ruta protegida: necessita autoritat explícita; usa la via documental o executor-mutacio amb pla i lease.');
   }
   if((tocaTaulell||tocaGovern) && redirectionWords(ordre).some(raw=>shellLiteral(raw)===null)) {
+    // IDEA-463 (Lliçó 261201_2225): una redirecció shell amb expansió ($VAR / $(...)) es rebutja
+    // silenciosament amb `deny` auto-correctiu (zero popups a l'humà i encara més segur que force_ask,
+    // perquè cap clic accidental la pot deixar passar), llevat que mencione l'índex o la zona humana.
+    if (!INDEX_ESCRIPTORI.test(lexicalRisk) && !mentions('01_produccio')) {
+      return {
+        decision: 'deny',
+        reason: '[IDEA-463 Mode Jarvis Zero-Popups] Redirecció shell (>, >>, | tee) amb expansió ($VAR / $(...)) i ruta protegida rebutjada sense finestra emergent humana. Escriu un script auxiliar amb write_file a /tmp/sdp_runner/tasca.mjs usant spawnSync + fs.writeFileSync + node:crypto i executa únicament: node /tmp/sdp_runner/tasca.mjs (100 % ALLOW, 0 popups). Si tens dubtes tècnics, consulta MarIA pel Guió Viu amb jarvis-fluidesa.mjs pregunta-maria.',
+      };
+    }
     return forceAsk('Redirecció amb expansió no verificable i ruta protegida: cap destí ni autoritat acreditats.');
   }
   for (const target of redirectionTargets(ordre)) {

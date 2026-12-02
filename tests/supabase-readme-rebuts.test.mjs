@@ -129,6 +129,12 @@ test('la taula canònica es llig sencera i cada estat és reconegut', () => {
     [150, '20261201164000', '20261201164000_s5_privadesa_lectures_publiques.sql'],
     [151, '20261201213000', '20261201213000_s6_menu_quota_i_q3_indexat.sql']
   ];
+  // Onada 261201_1533 · Carril 1 · La /legal 2.7, NO aplicada: fora del rebut històric i nomenada. Substituïx la 2.6 de la
+  // fila 84, que no s'aplica mai (troballa F07). T19 (v1.2.30) · És la 152, append-only darrere d'S5 i d'S6 (que conserven
+  // la 150 i la 151, les de Producció), amb la data del Mestre (2026-12-02) fixada.
+  const FILES_V27 = [[152, '20261202090000', '20261202090000_politica_privacitat_2_7.sql']];
+  const ESTAT_84_ABANS = '**NO aplicada: l’aplica el Mestre**';
+  const ESTAT_84 = '**NO aplicada: substituïda per la 2.7 (`20261202090000`); no s’aplica mai**';
   // v1.2.24 · F-03 · Rebut 261125_0039: la nit del 24 al 25-11-2026, amb els bytes de 840c31d33, s'apliquen a Producció
   // la 133, la 134 i la 136; les guardes de la 132 i la 135 les refusen sense canvis, i continuen NO aplicades.
   const APLICADES_V1224 = [PROPOSTES_C1_C12[1], FILA_V1224, FILA_R3287];
@@ -136,10 +142,25 @@ test('la taula canònica es llig sencera i cada estat és reconegut', () => {
     [...PROPOSTES_C1_C12[0], /ERROR 55000 `r3252_fk_constraint_drift`.{0,20}87 de 88 FK casen.{0,10} falta `public\.app_content_historial`, que crea `2610101900`, NO aplicada per decisió del Mestre/],
     [...PROPOSTES_C1_C12[2], /ERROR 55000 `r3272_hygiene_function_drift`.{0,20}3 de 4 funcions casen; `private\.trigger_rate_limit_xat\(\)` té el cos de 2609080200\/R22\.0 i la migració espera el de R22\.3, `20261114000200`, NO aplicada per decisió del Mestre/]
   ];
-  const historic = taula.filter(f => !['20261119143000', '20261121090000', FILA_V1224[1], FILA_R3287[1], FILA_C276[1], ...FILES_V1227.map(([, versio]) => versio), ...FILES_V1228.map(([, versio]) => versio), ...FILES_V1229.map(([, versio]) => versio), ...FILES_V1230.map(([, versio]) => versio), ...FILES_V1225.map(([, versio]) => versio), ...FILES_V1226.map(([, versio]) => versio), ...R3242.map(([, versio]) => versio), ...KITS_RECONCILIATS.map(([, versio]) => versio), ...PROPOSTES_C1_C12.map(([, versio]) => versio)].includes(f.versio));
+  const historic = taula.filter(f => !['20261119143000', '20261121090000', FILA_V1224[1], FILA_R3287[1], FILA_C276[1], ...FILES_V1227.map(([, versio]) => versio), ...FILES_V1228.map(([, versio]) => versio), ...FILES_V1229.map(([, versio]) => versio), ...FILES_V1230.map(([, versio]) => versio), ...FILES_V27.map(([, versio]) => versio), ...FILES_V1225.map(([, versio]) => versio), ...FILES_V1226.map(([, versio]) => versio), ...R3242.map(([, versio]) => versio), ...KITS_RECONCILIATS.map(([, versio]) => versio), ...PROPOSTES_C1_C12.map(([, versio]) => versio)].includes(f.versio));
   assert.equal(historic.length, 124);
-  assert.equal(createHash('sha256').update(JSON.stringify(historic.map(({ ordre, versio, fitxer, estat }) => ({ ordre, versio, fitxer, estat })))).digest('hex'),
+  const empremtaHistoric = (files) => createHash('sha256').update(JSON.stringify(files.map(({ ordre, versio, fitxer, estat }) => ({ ordre, versio, fitxer, estat })))).digest('hex');
+  // Onada 261201_1533 · L'única fila històrica que canvia és la 84: amb el seu estat d'abans, l'empremta és la de HEAD.
+  assert.equal(fila('2611080440').estat, ESTAT_84);
+  assert.equal(empremtaHistoric(historic.map((f) => (f.versio === '2611080440' ? { ...f, estat: ESTAT_84_ABANS } : f))),
     'bdda6ff119c42476c82de334a9788b18f2e8d87660d913f5a90bf876f209e096');
+  // T19 · Amb el segell append-only de la 2.7 (20261202090000), la fila 84 la nomena per eixe segell (abans 4bcb93b7…,
+  // del segell 20261201160000 de la proposta); la de dalt, amb l'estat d'abans, no es mou.
+  assert.equal(empremtaHistoric(historic), '779f6ae561e8eccfbe3892eb7ab57bd951fad0259b922cd7f9860072803873fe');
+  assert.equal(declarat.get('2611080440'), 'declarada_no_aplicada');
+  for (const [ordre, versio, fitxer] of FILES_V27) {
+    assert.equal(fila(versio).ordre, ordre, versio);
+    assert.equal(fila(versio).fitxer, fitxer, versio);
+    assert.equal(declarat.get(versio), 'declarada_no_aplicada', versio);
+    assert.match(fila(versio).estat, /^\*\*NO aplicada: l’aplica el Mestre en publicar \/legal 2\.7\*\* \(Onada 261201_1533; data del Mestre 2026-12-02 fixada a T19, /, versio);
+    assert.match(vinyeta(versio), /^- `migrations\/20261202090000_politica_privacitat_2_7\.sql` \*\*NO aplicada: l'aplica el Mestre\.\*\* /, versio);
+    for (const dep of vinyeta(versio).matchAll(/`(\d{10}|\d{14})`/g)) assert.ok(taula.some((f) => f.versio === dep[1]), `${versio} cita ${dep[1]}, sense fila`);
+  }
   assert.equal(fila(FILA_C276[1]).ordre, FILA_C276[0]);
   assert.equal(fila(FILA_C276[1]).fitxer, FILA_C276[2]);
   // v1.2.27 · d2 · La 141 és aplicada a Producció: la fila cita el cos de la migració i el rebut, i la vinyeta diu
@@ -171,7 +192,7 @@ test('la taula canònica es llig sencera i cada estat és reconegut', () => {
     assert.match(fila(versio).estat, /^Aplicada a producció la nit del 23 al 24-11-2026 .*12d34bc46.*REBUT_SUPABASE_PRODUCCIO_V1223_T2_SONDES_VERDES\.json/, versio);
   }
   assert.deepEqual(taula.filter(f => f.ordre >= 132).map(({ ordre, versio, fitxer }) => [ordre, versio, fitxer]),
-    [...PROPOSTES_C1_C12.slice(0, 2), FILA_V1224, PROPOSTES_C1_C12[2], FILA_R3287, ...FILES_V1225, ...FILES_V1226, FILA_C276, ...FILES_V1227, ...FILES_V1228, ...FILES_V1229, ...FILES_V1230], 'cap proposta nova es pot absorbir automàticament dins de l’històric');
+    [...PROPOSTES_C1_C12.slice(0, 2), FILA_V1224, PROPOSTES_C1_C12[2], FILA_R3287, ...FILES_V1225, ...FILES_V1226, FILA_C276, ...FILES_V1227, ...FILES_V1228, ...FILES_V1229, ...FILES_V1230, ...FILES_V27], 'cap proposta nova es pot absorbir automàticament dins de l’històric');
   // v1.2.25 · Costura 1 · Cada fila nova dona una lectura de verificació.
   // v1.2.26 · Opció A (T3) · Aplicades a Producció el 26-11-2026 amb el rebut 261126_1845: la fila i la vinyeta ho diuen.
   for (const [ordre, versio, fitxer] of FILES_V1225) {

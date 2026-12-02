@@ -411,7 +411,9 @@ describe('honestedat: cada afirmació ancorada al codi', () => {
     expect(text).toContain('Hui encara no tenen node propi');
     expect(doc.body.innerHTML.replaceAll('socdepoble.cat', '')).not.toMatch(/gentde(?!latorre)[a-z]+\.|\.(?:cat|es|eu|com)\b/i);
     const visio = textDe(seccio([...doc.querySelectorAll('h4')].find((h) => h.textContent === 'La visió: nodes germans «Gent de…»')));
-    expect(visio).toContain('el connector oficial de Sóc de Poble ja està publicat i actiu al directori de WordPress.org, amb el nom socdepoble i la versió 1.1.12');
+    /* 02-12-2026 (T19, pegat humà p2_versions_wordpress, conformitat del Mestre) · La versió vigent és la 1.1.36,
+       la Stable tag de wordpress-plugin/readme.txt, publicada a l'SVN oficial amb la v1.2.29 (r3837722). */
+    expect(visio).toContain('el connector oficial de Sóc de Poble ja està publicat i actiu al directori de WordPress.org, amb el nom socdepoble i la versió 1.1.36');
     expect(visio).toContain("la seua fitxa, wordpress.org/plugins/socdepoble, porta la guia d'instal·lació i 10 captures de pantalla");
     const readme = llegix('wordpress-plugin/readme.txt');
     const captures = (readme.split(/^== Screenshots ==$/m)[1] ?? '').split(/^== /m)[0].match(/^\d+\. /gm) ?? [];
@@ -754,7 +756,8 @@ describe('01-11-2026 · fet hui, verificable, i enllaçat en un clic', () => {
   test("partida 1: connector compartit, administració reforçada pendent de servidor i rural opt-in", () => {
 
     const fet1=apartat(0,'Fet hui (verificable)'),pendent=apartat(0,'Pendent');
-    expect(fet1).toContain('El connector oficial per a WordPress, publicat i actiu al directori de WordPress.org en la versió 1.1.12');
+    /* T19 (02-12-2026, p2_versions_wordpress) · 1.1.36: la versió vigent a WordPress.org (SVN r3837722). */
+    expect(fet1).toContain('El connector oficial per a WordPress, publicat i actiu al directori de WordPress.org en la versió 1.1.36');
     const li=elementAmb('El connector oficial per a WordPress');
     expect([...li.querySelectorAll('a')].map(a=>[a.getAttribute('href'),a.getAttribute('target'),a.getAttribute('rel')])).toEqual([[WORDPRESS,'_blank','noopener noreferrer'],['https://gentdelatorre.net','_blank','noopener noreferrer']]);
     expect(canalsOberts().map(c=>c.url)).toContain(WORDPRESS);

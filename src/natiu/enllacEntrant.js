@@ -3,6 +3,9 @@
    el Mestre done la conformitat per a encendre com.apple.developer.associated-domains a
    App.entitlements) i App Links a Android (l'àlies .EnllacWeb, adormit fins que hi ha
    l'empremta de Play).
+   T19 (261202) · DEROGA els dos «adormit»: amb la conformitat del Mestre (Guió e_6a577b84
+   i e_d1e50bc8), App.entitlements porta applinks:socdepoble.org i associacio-apps.json
+   l'empremta vigent de Play App Signing; tots dos camins són encesos.
    Un sol contracte per a les dues plataformes: el connector propi «EnllacEntrant»
    (EnllacEntrantPlugin a ControladorSdp.swift i EnllacEntrantPlugin.java) avisa
    amb l'esdeveniment «enllac» i { url }, una URL https absoluta que el natiu ja

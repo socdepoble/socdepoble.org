@@ -1,5 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+// CI neta T18 (261202): quatre proves d'esta suite (selecció i desat, desat antic, R2-F04-02 i canvi
+// de backend) tarden entre 8 i 12 s de CPU en jsdom ja des del T12; amb càrrega > 30 passen de 15 s.
+// El sostre del fitxer puja a 60 s: cap asserció ni cap espera interna no canvia.
+vi.setConfig({ testTimeout: 60_000 });
 const m = vi.hoisted(() => ({ caps: ['administracioMultipoble', 'personalitzacio'], sessio: null, config: null, llista: vi.fn(), llig: vi.fn(), desa: vi.fn(), historial: vi.fn(), globalRefresh: vi.fn() }));
 vi.mock('../../app/contexts/UIContext.jsx', () => ({ useUIStateOpcional: () => ({ externalConfig: m.config }), useUIActionsOpcional: () => null }));
 vi.mock('../../config/runtimePolicy.js', () => ({ getRuntimePolicy: () => null }));

@@ -10,7 +10,9 @@
  * no és cap catàleg publicat i no s'accepta.
  * Onada v1.2.30 · CONTROL11 (T13) canvia els bytes de 20261129165500 (local i NO aplicada enlloc): els complets 144 a 149
  * es recalculen i els d'abans deixen de valer. KIT_S5 i KIT_S6 afigen el 150 (20261201164000) i el 151 (20261201213000),
- * locals i NO aplicades, en ordre de segell. */
+ * locals i NO aplicades, en ordre de segell.
+ * Onada v1.2.30 · T19 · La /legal 2.7 (20261202090000, data del Mestre 2026-12-02, NO aplicada) afig el 152, append-only
+ * darrere d'S5 i d'S6: el 150 i el 151 es conserven exactes. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -57,7 +59,10 @@ const V1229=['20261129165500','20261130030000','20261130040000','20261130050000'
 // v1.2.30 · El 149 es fixa sense les dues candidates de KIT_S5 i KIT_S6; el complet 150 afig la S5 i el 151 la S6, en ordre
 // de segell (KIT_S6 va sobre 144..150), totes dues NO aplicades.
 const V1230=['20261201164000','20261201213000'];
-const rows151=creaPlaMigracions().migrations;
+// v1.2.30 · T19 · El 151 es fixa sense la /legal 2.7; el complet 152 l'afig (append-only, l'última en ordre de segell).
+const V1230_T19='20261202090000';
+const rows152=creaPlaMigracions().migrations;
+const rows151=rows152.filter(row=>row.version!==V1230_T19);
 const rows150=rows151.filter(row=>row.version!==V1230[1]);
 const rows149=rows150.filter(row=>row.version!==V1230[0]);
 const rows148=rows149.filter(row=>row.version!==V1229[5]);
@@ -155,6 +160,10 @@ const PIN149='149:f6c9868062584182ff32efb3465244e542c2b05408fa7edebb06220759a490
 // 20261201213000 (NO aplicades).
 const PIN150='150:b79855fc1d6c1463ab3e788aabbc9ab649958b00484cd2d7df7a723815b66010';
 const PIN151='151:b3b12d9595b43d2917aec92c84eac9f29e79a7c32d23493c6dc5db52ad486552';
+// v1.2.30 · T19 · 152 calculat amb el ledgerHash d'esta prova sobre els bytes finals de 20261202090000 (la 2.7 amb la data
+// del Mestre; NO aplicada). Una data nova canvia els bytes i obliga a recalcular-lo. El 152 s'afig al final: les posicions
+// relatives (pins.at) del 143 al 151 es desplacen una, sense canviar cap pin.
+const PIN152='152:ecfcfcbaf7746a8e219d5dd4e7e454967abc6e6d41968361ff698f8b2e32b7ea';
 const PINS_V1229_ABANS_CONTROL11=[
   '144:6a131a2caa55cbe4c45e9fd829ed782a30432e442e9fd8765f482cf63f0e54c9',
   '145:05c7f1482e6a82b4cb4d49987311245c87902ee3701f84d60eb6c1379e40f948',
@@ -331,7 +340,7 @@ test('C27-6 conserva24 pins historics i els dos141 exactes dins la composicio142
  assert.equal(new Set(rows141.map(row=>row.version)).size,141);
  assert.equal(`141:${ledgerHash(rows141)}`,PIN141);
  assert.equal(HISTORICAL_PINS.length,24);
- assert.deepEqual(pins,[...HISTORICAL_PINS,PIN141_CLAUDE,PIN141,PIN142,PIN143,PIN144,PIN145,PIN146,PIN147,PIN148,PIN149,PIN150,PIN151]);
+ assert.deepEqual(pins,[...HISTORICAL_PINS,PIN141_CLAUDE,PIN141,PIN142,PIN143,PIN144,PIN145,PIN146,PIN147,PIN148,PIN149,PIN150,PIN151,PIN152]);
 });
 
 test('INT2: conserva141Claude exacte i nomes la composicio142 coneguda',()=>{
@@ -339,7 +348,7 @@ test('INT2: conserva141Claude exacte i nomes la composicio142 coneguda',()=>{
  assert.deepEqual(rows141Claude.filter(row=>!rows140.some(old=>old.version===row.version)).map(({version,file,sha256})=>({version,file,sha256})),[source]);
  assert.equal(rows141Claude.length,141);assert.equal(`141:${ledgerHash(rows141Claude)}`,PIN141_CLAUDE);
  assert.equal(rows142.length,142);assert.equal(`142:${ledgerHash(rows142)}`,PIN142);
- assert.equal(pins.length,36);assert.equal(new Set(pins).size,36);
+ assert.equal(pins.length,37);assert.equal(new Set(pins).size,37);
 });
 
 test('v1.2.28 afig només la 143, conserva el 142 exacte i fixa el complet exacte 143',()=>{
@@ -349,7 +358,7 @@ test('v1.2.28 afig només la 143, conserva el 142 exacte i fixa el complet exact
  ]);
  assert.equal(rows143.length,143);assert.equal(`143:${ledgerHash(rows143)}`,PIN143);
  assert.equal(rows142.length,142);assert.equal(`142:${ledgerHash(rows142)}`,PIN142);
- assert.equal(pins.at(-9),PIN143,'el complet 143 es conserva just abans del 144');
+ assert.equal(pins.at(-10),PIN143,'el complet 143 es conserva just abans del 144');
 });
 
 test('v1.2.29 costura final afig només la 144 (CX-2 (IDEA-396, modes del menú CONTROL, amb M3b plegat)), conserva el 143 exacte i fixa el complet exacte 144',()=>{
@@ -360,7 +369,7 @@ test('v1.2.29 costura final afig només la 144 (CX-2 (IDEA-396, modes del menú 
  ]);
  assert.equal(rows144.length,144);assert.equal(`144:${ledgerHash(rows144)}`,PIN144);
  assert.equal(rows143.length,143);assert.equal(`143:${ledgerHash(rows143)}`,PIN143);
- assert.equal(pins.at(-8),PIN144,'el complet 144 va just abans del 145');
+ assert.equal(pins.at(-9),PIN144,'el complet 144 va just abans del 145');
  for(const pin of PINS_V1229_ABANS_CONTROL11)assert.equal(pins.includes(pin),false,`${pin.slice(0,12)}… d'abans de CONTROL11 no és cap pin`);
 });
 
@@ -371,7 +380,7 @@ test('v1.2.29 costura final afig només la 145 (M4-D (connexions_arestes_de)), c
  ]);
  assert.equal(rows145.length,145);assert.equal(`145:${ledgerHash(rows145)}`,PIN145);
  assert.equal(rows144.length,144);assert.equal(`144:${ledgerHash(rows144)}`,PIN144);
- assert.equal(pins.at(-7),PIN145,'el complet 145 va just abans del 146');
+ assert.equal(pins.at(-8),PIN145,'el complet 145 va just abans del 146');
 });
 
 test('v1.2.29 costura final afig només la 146 (M5-B (tres índexs)), conserva el 145 exacte i fixa el complet exacte 146',()=>{
@@ -381,7 +390,7 @@ test('v1.2.29 costura final afig només la 146 (M5-B (tres índexs)), conserva e
  ]);
  assert.equal(rows146.length,146);assert.equal(`146:${ledgerHash(rows146)}`,PIN146);
  assert.equal(rows145.length,145);assert.equal(`145:${ledgerHash(rows145)}`,PIN145);
- assert.equal(pins.at(-6),PIN146,'el complet 146 va just abans del 147');
+ assert.equal(pins.at(-7),PIN146,'el complet 146 va just abans del 147');
 });
 
 test('v1.2.29 costura final afig només la 147 (Q1 (denúncies anònimes, Cubell A per peces)), conserva el 146 exacte i fixa el complet exacte 147',()=>{
@@ -391,7 +400,7 @@ test('v1.2.29 costura final afig només la 147 (Q1 (denúncies anònimes, Cubell
  ]);
  assert.equal(rows147.length,147);assert.equal(`147:${ledgerHash(rows147)}`,PIN147);
  assert.equal(rows146.length,146);assert.equal(`146:${ledgerHash(rows146)}`,PIN146);
- assert.equal(pins.at(-5),PIN147,'el complet 147 va just abans del 148');
+ assert.equal(pins.at(-6),PIN147,'el complet 147 va just abans del 148');
 });
 
 test('v1.2.29 costura final afig només la 148 (Q2-A (SDP-ORGMEM-009)), conserva el 147 exacte i fixa el complet exacte 148',()=>{
@@ -401,7 +410,7 @@ test('v1.2.29 costura final afig només la 148 (Q2-A (SDP-ORGMEM-009)), conserva
  ]);
  assert.equal(rows148.length,148);assert.equal(`148:${ledgerHash(rows148)}`,PIN148);
  assert.equal(rows147.length,147);assert.equal(`147:${ledgerHash(rows147)}`,PIN147);
- assert.equal(pins.at(-4),PIN148,'el complet 148 va just abans del 149');
+ assert.equal(pins.at(-5),PIN148,'el complet 148 va just abans del 149');
 });
 
 test('v1.2.29 costura final afig només la 149 (Q3 (isoglosses, tres votants per variant)), conserva el 148 exacte i fixa el complet exacte 149',()=>{
@@ -411,7 +420,7 @@ test('v1.2.29 costura final afig només la 149 (Q3 (isoglosses, tres votants per
  ]);
  assert.equal(rows149.length,149);assert.equal(`149:${ledgerHash(rows149)}`,PIN149);
  assert.equal(rows148.length,148);assert.equal(`148:${ledgerHash(rows148)}`,PIN148);
- assert.equal(pins.at(-3),PIN149,'el complet 149 va just abans del 150');
+ assert.equal(pins.at(-4),PIN149,'el complet 149 va just abans del 150');
 });
 
 test('v1.2.30 afig només la 150 (S5-2 (privadesa de les lectures públiques)), conserva el 149 exacte i fixa el complet exacte 150',()=>{
@@ -421,7 +430,7 @@ test('v1.2.30 afig només la 150 (S5-2 (privadesa de les lectures públiques)), 
  ]);
  assert.equal(rows150.length,150);assert.equal(`150:${ledgerHash(rows150)}`,PIN150);
  assert.equal(rows149.length,149);assert.equal(`149:${ledgerHash(rows149)}`,PIN149);
- assert.equal(pins.at(-2),PIN150,'el complet 150 va just abans del 151');
+ assert.equal(pins.at(-3),PIN150,'el complet 150 va just abans del 151');
 });
 
 test('v1.2.30 afig només la 151 (S6 (sostre dels modes personals i Q3 indexat)), conserva el 150 exacte i fixa el complet exacte 151',()=>{
@@ -431,9 +440,23 @@ test('v1.2.30 afig només la 151 (S6 (sostre dels modes personals i Q3 indexat))
  ]);
  assert.equal(rows151.length,151);assert.equal(`151:${ledgerHash(rows151)}`,PIN151);
  assert.equal(rows150.length,150);assert.equal(`150:${ledgerHash(rows150)}`,PIN150);
- assert.equal(pins.at(-1),PIN151,'el complet 151 és l’últim pin');
+ assert.equal(pins.at(-2),PIN151,'el complet 151 va just abans del 152');
  // KIT_S6 va sobre 144..150: el complet 150 sense la S5 no és cap pin.
  assert.equal(pins.includes(`150:${ledgerHash(rows151.filter(row=>row.version!==V1230[0]))}`),false,'cap 150 sense la S5');
+});
+
+test('v1.2.30 · T19 afig només la 152 (/legal 2.7 amb la data del Mestre), conserva el 151 exacte i fixa el complet exacte 152',()=>{
+ const added=rows152.filter(row=>!rows151.some(previous=>previous.version===row.version));
+ assert.deepEqual(added.map(({version,file,sha256})=>[version,file,sha256]),[
+  ['20261202090000','20261202090000_politica_privacitat_2_7.sql','38cf33ab3eadf8204483a9f114e21c40f1ebfc0427454cd16826de054593cd97']
+ ]);
+ assert.equal(rows152.length,152);assert.equal(`152:${ledgerHash(rows152)}`,PIN152);
+ assert.equal(rows151.length,151);assert.equal(`151:${ledgerHash(rows151)}`,PIN151);
+ assert.equal(rows152.at(-1).version,V1230_T19,'la 2.7 és l’última del catàleg (append-only)');
+ assert.equal(pins.at(-1),PIN152,'el complet 152 és l’últim pin');
+ // Append-only: cap 151 amb la 2.7 i sense la S6, ni cap 150 amb la 2.7 i sense la S5 o la S6.
+ assert.equal(pins.includes(`151:${ledgerHash(rows152.filter(row=>row.version!==V1230[1]))}`),false,'cap 151 sense la S6');
+ assert.equal(pins.includes(`150:${ledgerHash(rows152.filter(row=>!V1230.includes(row.version)))}`),false,'cap 150 amb la 2.7');
 });
 
 function invalid141Ledgers(){
@@ -447,7 +470,7 @@ function invalid141Ledgers(){
 }
 
 test('the real installer accepts preserved ledgers through 140 and exact local 141, and rejects source/count drift, the R32.5 kit 120 and every 117 profile',async()=>{
- for(const entries of[historical,base116,rows,rows120,rows121,rows123,rows124,rows125,rows126,rows129,rows131,rows135,rows136,rows139,rows140,rows141Claude,rows141,rows142,rows143,rows144,rows145,rows146,rows147,rows148,rows149,rows150,rows151])assert.equal(await verificaEsquemaPosseNodeZero({db:{query:async()=>ready(entries)}}),true);
+ for(const entries of[historical,base116,rows,rows120,rows121,rows123,rows124,rows125,rows126,rows129,rows131,rows135,rows136,rows139,rows140,rows141Claude,rows141,rows142,rows143,rows144,rows145,rows146,rows147,rows148,rows149,rows150,rows151,rows152])assert.equal(await verificaEsquemaPosseNodeZero({db:{query:async()=>ready(entries)}}),true);
  // Ni mateix recompte amb una font canviada, ni142 desconegut, ni intercanvi de compte/hash140/141.
  for(const state of[...invalid141Ledgers().map(ready),{...ready(rows141),migrations:140},{...ready(rows140),migrations:141},{...ready(rows141),migrations:142}])await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>state}}),/posse_schema_drift/);
  // INT2: els dos141 i142 requerixen fonts exactes; cap142 o143 desconegut.
@@ -473,6 +496,11 @@ test('the real installer accepts preserved ledgers through 140 and exact local 1
   await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>ready(rowsK.map(row=>row.version===V1230[k-150]?{...row,sha256:'0'.repeat(64)}:row))}}),/posse_schema_drift/);
  }
  await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>ready(rows151.filter(row=>row.version!==V1230[0]))}}),/posse_schema_drift/);
+ // v1.2.30 · T19 · Cap complet 152 amb un recompte desplaçat ni amb els bytes de la 2.7 canviats (una data fixada a mà), ni
+ // cap 151 que porte la 2.7 en lloc de la S6.
+ await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>({...ready(rows152),migrations:151})}}),/posse_schema_drift/);
+ await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>ready(rows152.map(row=>row.version===V1230_T19?{...row,sha256:'0'.repeat(64)}:row))}}),/posse_schema_drift/);
+ await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>ready(rows152.filter(row=>row.version!==V1230[1]))}}),/posse_schema_drift/);
  for(const pin of PINS_V1229_ABANS_CONTROL11){
   const [count,hash]=pin.split(':'),rowsK=rows151.slice(0,Number(count));
   await assert.rejects(verificaEsquemaPosseNodeZero({db:{query:async()=>({...ready(rowsK),migrationLedgerSha256:hash})}}),/posse_schema_drift/);
@@ -519,7 +547,7 @@ test('PostgreSQL evaluates the actual install guard for both preserved and full 
     await db.exec('truncate node0.schema_migrations');
     for(const {version,file,sha256} of entries)await db.query('insert into node0.schema_migrations values($1,$2,$3)',[version,file,sha256]);
   };
-  for(const entries of[historical,base116,rows,rows120,rows121,rows123,rows124,rows125,rows126,rows129,rows131,rows135,rows136,rows139,rows140,rows141Claude,rows141,rows142,rows143,rows144,rows145,rows146,rows147,rows148,rows149,rows150,rows151]){
+  for(const entries of[historical,base116,rows,rows120,rows121,rows123,rows124,rows125,rows126,rows129,rows131,rows135,rows136,rows139,rows140,rows141Claude,rows141,rows142,rows143,rows144,rows145,rows146,rows147,rows148,rows149,rows150,rows151,rows152]){
     await carrega(entries);
     await db.exec(guard);
     assert.equal((await db.query('select count(*)::int n from node0.schema_migrations')).rows[0].n,entries.length);

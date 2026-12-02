@@ -115,7 +115,11 @@ DO $guard$ BEGIN
 -- privadesa de les lectures públiques) i el 151 amb 20261201213000 (S6, sostre dels modes personals i Q3 indexat), totes
 -- dues locals i NO aplicades: les aplica el Mestre. Cap altre intermedi.
 (150,'b79855fc1d6c1463ab3e788aabbc9ab649958b00484cd2d7df7a723815b66010'),
-(151,'b3b12d9595b43d2917aec92c84eac9f29e79a7c32d23493c6dc5db52ad486552')
+(151,'b3b12d9595b43d2917aec92c84eac9f29e79a7c32d23493c6dc5db52ad486552'),
+-- v1.2.30 · T19 · conserva el 151 i afig el complet exacte 152 amb 20261202090000 (/legal 2.7 amb la data del Mestre
+-- 2026-12-02, NO aplicada: l'aplica el Mestre en publicar-la), append-only darrere d'S5 i d'S6: el 150 i el 151 no es
+-- mouen. Un canvi de bytes de la 2.7 (una data nova) obliga a recalcular el 152.
+(152,'ecfcfcbaf7746a8e219d5dd4e7e454967abc6e6d41968361ff698f8b2e32b7ea')
 -- POSSE_MIGRATION_PINS_END
  ) expected(migrations,sha256)
  CROSS JOIN(SELECT count(*) migrations,encode(pg_catalog.sha256(convert_to(coalesce(string_agg(version||E'\t'||file||E'\t'||sha256,E'\n' ORDER BY version COLLATE "C"),''),'UTF8')),'hex') sha256 FROM node0.schema_migrations) actual

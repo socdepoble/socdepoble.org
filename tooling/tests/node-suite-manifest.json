@@ -158,6 +158,7 @@
     "tests/persistencia-local-rural.test.mjs",
     "tests/plantilla-viva-escriptori.test.mjs",
     "tests/policy26-sql.test.mjs",
+    "tests/policy27-sql.test.mjs",
     "tests/pont-emergencia-rural.test.mjs",
     "tests/pont-mastodon.test.mjs",
     "tests/porta-font-unica-taxonomia.test.mjs",
@@ -414,6 +415,7 @@
     "tests/node-runtime-seam-s11.test.mjs",
     "tests/bfcache-anti-unload.test.mjs",
     "tests/g6-gates.seguretat.test.mjs",
+    "tests/m1-inline-guard-s11.test.mjs",
     "tests/visibility-seo-author-details.test.mjs",
     "tests/visibility-html-scanner.test.mjs"
   ],
@@ -1664,6 +1666,12 @@
       "path": "tests/policy26-sql.test.mjs",
       "suite": "primary",
       "reason": "R54 amb R13-C7: política2.6 en catàleg85 real sobre PostgreSQL descartable; hash publicat, consentiment i immutabilitat. Requerix SDP_PGLITE_MODULE explícit."
+    },
+    {
+      "path": "tests/policy27-sql.test.mjs",
+      "suite": "primary",
+      "kind": "postgres",
+      "reason": "Onada 261201_1533 i T19 (v1.2.30): /legal 2.7 (20261202090000, la 152, append-only darrere d'S5 i d'S6) amb la data del Mestre 2026-12-02, executada amb els bytes del fitxer sobre el catàleg real anterior sense la 2.6 substituïda, en PGlite i en PostgreSQL 18.6 locals: SDP-RGPD-027 amb el marcador de la plantilla, SDP-RGPD-028 retroactiva, inserció repetible, alta posterior, immutabilitat i SDP-RGPD-021. Requerix SDP_PGLITE_MODULE explícit; zero SQL remot."
     },
     {
       "path": "tests/pont-emergencia-rural.test.mjs",
@@ -3409,6 +3417,11 @@
       "path": "tests/g6-gates.seguretat.test.mjs",
       "suite": "primary",
       "reason": "G6 compost: anti-unload AST amb targets ForOf/ForAwait, àmbits locals i exempció declarada (36 casos entre suites), més sis regressions DOM d’autoria amb scanner acotat sense jsdom; MarIA q_a3dfc7c8, política AST q_c3ff3478 pendent."
+    },
+    {
+      "path": "tests/m1-inline-guard-s11.test.mjs",
+      "suite": "primary",
+      "reason": "S11 M1v2: literals/argv, noms de fitxer i descriptors FD, tee i substitucions; decisions preTool en fixtures, cap payload executat."
     },
     {
       "path": "tests/visibility-seo-author-details.test.mjs",

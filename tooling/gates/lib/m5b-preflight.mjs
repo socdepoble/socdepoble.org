@@ -12,7 +12,9 @@ export const MAX_FUTURE_SKEW_MS = 30 * 1000;
 // 20261201213000 (cap regla de 20261130040000 no canvia; la font SQL146 i la consulta conserven els bytes): el manifest torna
 // a fixar el pla de l'arbre de T16 89b4c8442 (ee7857b8…, abans 88e06375… de 55bd) i el catàleg de 151 (abans 149). Era 562ccb69….
 // v1.2.30 · Gauntlet final M5B-BASE-COMMIT: base_commit apunta al commit real 89b4c8442 (mateix arbre que la còpia de prova 0fa7a4b88).
-export const EXPECTED_SHA256 = '706f85982b281752d4bf30cf93dcd03b2ee2b28cc0bc6a21df68e834e1e9085a';
+// v1.2.30 · T19 · La /legal 2.7 (20261202090000, append-only, posterior a totes) porta el catàleg a 152; la font SQL146, la
+// consulta, l'ordre i l'ordinal 146 conserven els bytes i base_commit (89b4c8442, que les conté) no es mou. Era 706f8598….
+export const EXPECTED_SHA256 = '3b2c72a18440202295d94734960939602fcaf7b884346d5c55d2d8494d1de940';
 const EXPECTED_FILE = fileURLToPath(new URL('./m5b-expected.v1.json', import.meta.url));
 const QUERY_FILE = fileURLToPath(new URL('../../../scripts/supabase/m5b-preflight-catalog.sql', import.meta.url));
 const SOURCE_FILE = fileURLToPath(new URL('../../../supabase/migrations/20261130040000_m5b_fk_i_xat_mur_indexos.sql', import.meta.url));

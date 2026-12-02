@@ -50,10 +50,10 @@
       "data": "2026-11-26"
     },
     "descarregues": {
-      "sha256": "7f1b899e2627b05c694c468e96adcaefca31633405243125ed60ee6008230fb6",
+      "sha256": "6d0f46f63672343b1dd51af0e0d675f18b5b289044bfe74447d918e05311d092",
       "html": 10055,
-      "aprovat_per": "Mestre Javi",
-      "data": "2026-11-26"
+      "aprovat_per": "Javi Llinares (Guió Viu e_6a577b84 i e_d1e50bc8, 261202 09:07 i 09:14 CET: SÍ a aplicar p2_versions_wordpress.patch)",
+      "data": "2026-12-02"
     },
     "dispositius": {
       "sha256": "411a021fc0ae529c4f7683642fda52fc8d10e9cfef29f1e64bffdfff6f8e937f",
@@ -80,10 +80,10 @@
       "data": "2026-11-30"
     },
     "fediversity": {
-      "sha256": "8ca1dfd1bc78b8e1ee88cb5a72536919ff06563ad3333c352c11ff2730840bcc",
+      "sha256": "67ce234cbf1f8f0625b793d0e73b5d1a97caced1dd411ccee6d21d791708a9a1",
       "html": 67092,
-      "aprovat_per": "Javi Llinares",
-      "data": "2026-11-30"
+      "aprovat_per": "Javi Llinares (Guió Viu e_6a577b84 i e_d1e50bc8, 261202 09:07 i 09:14 CET: SÍ a aplicar p2_versions_wordpress.patch)",
+      "data": "2026-12-02"
     },
     "habitatge": {
       "sha256": "e8e137761baa2ca489835db5685f33c614aec8c6ca755942f9c8c047dfa00392",
