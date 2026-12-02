@@ -650,7 +650,8 @@ export function hidrataCorpusCompletEnEstat(estatActual, corpus600) {
   };
 }
 
-/** Sincronitza el taulell del joc amb la Font Única reactiva (Bloc de Notes / Connectar) sense perdre partides. */
+/** Sincronitza el taulell del joc amb la Font Única reactiva (Bloc de Notes / Connectar) sense perdre partides.
+ *  El món d'una Etiqueta de Sistema ve de la Font Única fins que la persona el canvia a mà (troncTriat). */
 export function sincronitzaConceptesAmbFontUnica(conceptesActuals, fontUnica, idioma = 'ca') {
   if (!fontUnica || !Array.isArray(conceptesActuals)) return conceptesActuals;
   const perClauSistema = new Map((fontUnica.etiquetesSistema || []).map((e) => [e.clau, e]));
@@ -662,7 +663,10 @@ export function sincronitzaConceptesAmbFontUnica(conceptesActuals, fontUnica, id
       if (c.esEtiquetaSistema && c.nomCanonic) {
         const viva = perClauSistema.get(c.nomCanonic);
         const textNou = viva?.label || nomEtiquetaComuna(c.nomCanonic, idioma) || c.textBase || c.label;
-        const troncNou = viva ? (viva.mareId === 'tic' ? 'tic' : 'natura-i-patrimoni') : normalitzaTroncId(c.troncId);
+        /* Gauntlet v1.2.30 UTMR-02 · «Canvia de món» és una jugada de la partida: la sincronia no la desfà. */
+        const troncNou = viva && c.troncTriat !== true
+          ? (viva.mareId === 'tic' ? 'tic' : 'natura-i-patrimoni')
+          : normalitzaTroncId(c.troncId);
         return {
           ...c,
           textBase: textNou,
@@ -817,6 +821,8 @@ export function mutarRolConcepte(estat, concepteId, troncOverride = null) {
   if (!concepte) return estat;
 
   const troncDesti = normalitzaTroncId(troncOverride || concepte.troncId);
+  // Gauntlet v1.2.30 UTMR-02 · Un món demanat explícitament és tria de la persona (vegeu canviaTroncConcepte).
+  const marcaTria = troncOverride ? { troncTriat: true } : {};
 
   if (concepte.rol === 'etiqueta') {
     // Promou Etiqueta -> Categoria!
@@ -824,7 +830,7 @@ export function mutarRolConcepte(estat, concepteId, troncOverride = null) {
     const nomNet = plegaText(concepte.textBase || concepte.label);
     const nextConceptes = estat.conceptes.map((c) =>
       c.id === concepteId
-        ? { ...c, rol: 'categoria', troncId: troncDesti, parentCategoryId: null }
+        ? { ...c, rol: 'categoria', troncId: troncDesti, parentCategoryId: null, ...marcaTria }
         : c
     );
     const nextItems = estat.items.map((it) => {
@@ -843,7 +849,7 @@ export function mutarRolConcepte(estat, concepteId, troncOverride = null) {
     const nextUndo = empilaUndo(estat);
     const nextConceptes = estat.conceptes.map((c) =>
       c.id === concepteId
-        ? { ...c, rol: 'etiqueta', troncId: troncDesti, parentCategoryId: null }
+        ? { ...c, rol: 'etiqueta', troncId: troncDesti, parentCategoryId: null, ...marcaTria }
         : c
     );
     return { ...estat, conceptes: nextConceptes, undoStack: nextUndo };
@@ -893,8 +899,10 @@ export function mutarRolConcepte(estat, concepteId, troncOverride = null) {
 export function canviaTroncConcepte(estat, concepteId, nouTroncId) {
   const nextUndo = empilaUndo(estat);
   const netTronc = normalitzaTroncId(nouTroncId);
+  /* Gauntlet v1.2.30 UTMR-02 · La marca troncTriat fa que sincronitzaConceptesAmbFontUnica conserve
+     este món en recarregar o canviar de llengua; desfer-ho torna al món de la Font Única. */
   const nextConceptes = estat.conceptes.map((c) =>
-    c.id === concepteId ? { ...c, troncId: netTronc } : c
+    c.id === concepteId ? { ...c, troncId: netTronc, troncTriat: true } : c
   );
   return { ...estat, conceptes: nextConceptes, undoStack: nextUndo };
 }

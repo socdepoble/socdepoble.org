@@ -100,9 +100,16 @@ function clauLocalVigent(idPagina, externalConfig = null) {
   return cauLocals.has(plana) ? plana : clau;
 }
 
-function lligOverlayDeCau(clauPub) {
+/* Gauntlet v1.2.30 UTMR-05 · «El servidor ha respost que esta pàgina no té overlay»: una marca, no una fila.
+   La Pàgina no se'n refia (Kit M1 F1: una absència es torna a llegir en cada muntatge); només les targetes del
+   Mur (`recordaAbsencia`), que en munten una per pàgina de Sistema i les remunten en cada pestanya o filtre.
+   La invaliden els mateixos camins que la cau positiva: registraOverlayTaxonomiaLocal i l'oblit de sessió. */
+const SENSE_OVERLAY = Symbol('sense-overlay');
+
+function lligOverlayDeCau(clauPub, recordaAbsencia = false) {
   if (!clauPub || !cauOverlays.has(clauPub)) return { trobat: false, fila: null };
   const valor = cauOverlays.get(clauPub);
+  if (valor === SENSE_OVERLAY) return { trobat: recordaAbsencia, fila: null };
   if (!valor) return { trobat: false, fila: null };
   return { trobat: true, fila: valor };
 }
@@ -392,7 +399,7 @@ export function projectaOverlayATerritori(overlay, itemBase, towns = []) {
   return elementsTerritorialsDe(itemBase, towns, null);
 }
 
-export function useTaxonomiaPaginaOverlay(idPaginaCru, explicitConfig) {
+export function useTaxonomiaPaginaOverlay(idPaginaCru, explicitConfig, { recordaAbsencia = false } = {}) {
   const sessio = useSessioTaxonomia();
   const uiState = useEstatUITaxonomia();
   const externalConfig = explicitConfig !== undefined ? explicitConfig : (uiState?.externalConfig ?? null);
@@ -444,7 +451,7 @@ export function useTaxonomiaPaginaOverlay(idPaginaCru, explicitConfig) {
       fixaEstat(null, usuariKey, null);
       return undefined;
     }
-    const enCau = lligOverlayDeCau(clauPub);
+    const enCau = lligOverlayDeCau(clauPub, recordaAbsencia);
     if (enCau.trobat) {
       fixaEstat(clauPub, usuariKey, enCau.fila);
       return undefined;
@@ -489,7 +496,9 @@ export function useTaxonomiaPaginaOverlay(idPaginaCru, explicitConfig) {
           cauOverlays.set(clauPub, fila);
           fixaEstat(clauPub, usuariKey, fila);
         } else {
-          cauOverlays.delete(clauPub);
+          // UTMR-05 · Una resposta buida del servidor queda anotada per a les targetes; una de malmesa, no.
+          if (fila == null) cauOverlays.set(clauPub, SENSE_OVERLAY);
+          else cauOverlays.delete(clauPub);
           fixaEstat(clauPub, usuariKey, null);
         }
       } catch {
@@ -502,7 +511,7 @@ export function useTaxonomiaPaginaOverlay(idPaginaCru, explicitConfig) {
       viu = false;
       ctrl.abort();
     };
-  }, [clau, clauPub, idPagina, usuariKey, versioSub]);
+  }, [clau, clauPub, idPagina, usuariKey, versioSub, recordaAbsencia]);
 
   return triaOverlay(overlay, potVeureLocal && clau ? (cauLocals.get(clauLocalVigent(idPagina, externalConfig)) ?? null) : null);
 }

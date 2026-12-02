@@ -83,6 +83,8 @@ import { Alerta } from '../../components/PedraSeca/molecules/Alerta.jsx';
 import { ofereixTraduir, planTraduccioPublicacio, propia } from '../../components/universal/traduccio/planTraduccioPublicacio.js';
 import { textPlaSenseMarkdown } from '../../config/textPlaSenseMarkdown.js';
 
+const OPCIONS_OVERLAY_TARGETA = Object.freeze({ recordaAbsencia: true });
+
 /**
  * T6 (ordre del Mestre, 261004, prompt 261004_0515 §5) · On porta la boina
  * d'una publicació del Mur: la pàgina de qui signa (una persona o una
@@ -117,7 +119,9 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
   const clauSistemaV27 = original?.isSystem ? original.id : (original?.id === 'que-dinem' ? 'que-dinem' : null);
   const externalConfigTaxonomia = useEstatUITaxonomia()?.externalConfig ?? null;
   const idPaginaOverlay = original?.isSystem && original?.id ? idPaginaValidTaxonomia(`page/${original.id}`) : null;
-  const overlayTaxonomia = useTaxonomiaPaginaOverlay(idPaginaOverlay, externalConfigTaxonomia);
+  /* Gauntlet v1.2.30 UTMR-05 · Una targeta per pàgina de Sistema: l'absència d'overlay ja llegida no es torna
+     a demanar al servidor en cada remuntatge del Mur (la Pàgina sí que la torna a llegir). */
+  const overlayTaxonomia = useTaxonomiaPaginaOverlay(idPaginaOverlay, externalConfigTaxonomia, OPCIONS_OVERLAY_TARGETA);
   const etiquetesBase = localitzaPindolesDeSistema(localitzaCategoriesMares(original.labels, language), original.categoriesSistema, language);
   const etiquetesProjectades = projectaLabelsV27(etiquetesBase, { clauPagina: clauSistemaV27, idioma: language, item: original });
   const etiquetesDeLOverlay = overlayTaxonomia

@@ -5594,6 +5594,8 @@ details[open] summary.accordion-header svg:last-child {
     box-sizing: border-box;
     width: 100%;
     min-height: var(--sdp-touch);
+    /* Gauntlet final v1.2.30 UTMR-03: primer la línia en vh (Chrome 100-107, Firefox 100 i Safari < 15.4 no coneixen dvh). */
+    max-height: min(calc(1.5em * 6 + var(--sdp-space-2) * 2), 32vh);
     max-height: min(calc(1.5em * 6 + var(--sdp-space-2) * 2), 32dvh);
     padding: var(--sdp-space-2) var(--sdp-space-3);
     font: inherit;
@@ -5606,6 +5608,7 @@ details[open] summary.accordion-header svg:last-child {
   @media (max-height: 600px) {
     .sdp-xat-compositor__camp::after,
     .sdp-xat-compositor__textarea {
+      max-height: min(calc(1.5em * 4 + var(--sdp-space-2) * 2), 26vh);
       max-height: min(calc(1.5em * 4 + var(--sdp-space-2) * 2), 26dvh);
     }
   }

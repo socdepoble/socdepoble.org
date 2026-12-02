@@ -97,8 +97,10 @@ describe('IDEA-392 + IDEA-393 · 4 capes visuals, 💻 TIC, Dogfooding Identitat
       expect(proj.some((l) => l.className === 'sdp-badge-tag'), `${clau} no porta etiqueta d'usuari`).toBe(false);
       expect(proj.filter((l) => l.className === 'sdp-badge-tag-system').map((l) => l.text)).toEqual(etiqEsperades);
     }
+    // Gauntlet v1.2.30 UTMR-06 · La publicació oficial per la seua identitat (id i entitat que signa), no pel títol.
     const postMacMini = {
-      id: 'post-mac-mini-29',
+      id: 'node-zero-mac-mini-m4',
+      author_entity_id: 'socdepoble',
       title: "Node 0 · Mac mini M4: el servidor de l'habitació",
       isSystem: false,
       labels: [{ text: 'Maquinari', className: 'sdp-badge-category' }],
@@ -166,7 +168,7 @@ describe('IDEA-394 · Capa geogràfica al Mur en tinta principal + regla Xarxa d
     }
     expect(elementsTerritorialsDe(NOVES_TECNOLOGIES_CULTURA_RURAL_POST).map((e) => e.text)).toEqual(['La Torre de les Maçanes', 'Pou de neu']);
     expect(elementsTerritorialsDe({ id: 'node-zero', isSystem: true }).map((e) => e.text)).toEqual(['La Torre de les Maçanes']);
-    expect(elementsTerritorialsDe({ id: 'post-mac-mini', title: "Node 0 · Mac mini M4: el servidor de l'habitació" }).map((e) => e.text)).toEqual(['La Torre de les Maçanes']);
+    expect(elementsTerritorialsDe({ id: 'node-zero-mac-mini-m4', author_entity_id: 'socdepoble', title: "Node 0 · Mac mini M4: el servidor de l'habitació" }).map((e) => e.text)).toEqual(['La Torre de les Maçanes']);
   });
 });
 

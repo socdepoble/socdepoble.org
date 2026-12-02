@@ -964,9 +964,13 @@ export async function fitxersOtaEsperats({ arrel, ara, carpetaOta }) {
 /* Gauntlet v1.2.30 OTA-EGR-02 · La vigència no és custòdia: una N caducada o signada amb una clau revocada no l'accepta
    cap telèfon, i aturar el desplegament web deixaria servit eixe manifest. El canal es retira; la custòdia atura igual.
    not_after i key_id són camps del manifest: el motiu només val després d'autenticar-lo (autenticaPerARetirar). */
+/* q_b960756e: retired i notAfterMs retiren només després d’autenticació històrica; notBeforeMs continua refusant. */
 function motiuDeRetirada(m, confianca, ara0) {
   if (Date.parse(m.not_after) <= ara0) return `l'OTA ${m.build_seq} ha caducat (not_after ${m.not_after})`;
   if (confianca.revokedKeyIds.includes(m.key_id) || confianca.keys.some((k) => k?.key_id === m.key_id && k?.status === 'revoked')) return `la clau ${m.key_id} del manifest està revocada`;
+  const clau = confianca.keys.find((k) => k?.key_id === m.key_id);
+  if (clau?.status === 'retired') return `la clau ${m.key_id} del manifest està retirada`;
+  if (Number.isSafeInteger(clau?.notAfterMs) && clau.notAfterMs >= 0 && ara0 > clau.notAfterMs) return `la finestra de la clau ${m.key_id} del manifest ha acabat (notAfterMs ${clau.notAfterMs})`;
   return null;
 }
 

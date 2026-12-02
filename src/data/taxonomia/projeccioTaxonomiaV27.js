@@ -12,6 +12,7 @@
  */
 import { nomEtiquetaComuna, resolCategoriaSistema, resolEtiquetaComuna, slugTaxonomia } from './taxonomiaPublicacio.js';
 import { categoriesMarePerIdioma } from './fontUnicaTaxonomia.js';
+import { esPublicacioMacMiniNodeZero } from './identitatNodeZero.js';
 
 const IDIOMES = ['ca', 'es', 'en', 'eu', 'gl'];
 const idiomaNet = (idioma) => (IDIOMES.includes(idioma) ? idioma : 'ca');
@@ -105,12 +106,8 @@ export function esCategoriaTic(text) {
   return SLUGS_TIC.has(slugTaxonomia(text));
 }
 
-export function esPublicacioMacMiniNodeZero(item) {
-  if (!item || typeof item !== 'object') return false;
-  if (item.id === 'node-zero' || item.slug === 'node-zero' || item.slug === 'node-0-mac-mini-m4') return true;
-  const titol = slugTaxonomia(item.title || item.titol || '');
-  return titol.includes('node-0') && titol.includes('mac-mini-m4');
-}
+/* Gauntlet v1.2.30 UTMR-06 · Per identitat tancada (identitatNodeZero.js), mai per subcadena del títol. */
+export { esPublicacioMacMiniNodeZero };
 
 export function esEtiquetaDeSistemaV27(text) {
   const slug = slugTaxonomia(text);

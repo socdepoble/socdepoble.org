@@ -12,6 +12,7 @@
 import { DEMARCACIONS, comarcaDelPoble, provinciaDelPoble, rutaTerritorial } from '../../sections/pobles/territoriDelPoble.js';
 import { slugDelPoble } from '../../sections/pobles/nomsDelPoble.js';
 import { ENTITAT_PILOT_ID, ENTITAT_PILOT_SLUG, ENTITATS_SEED } from '../identitatsSeed.js';
+import { ID_PAGINA_NODE_ZERO, esPublicacioMacMiniNodeZero } from './identitatNodeZero.js';
 
 export const RUTA_XARXA_DE_POBLES = '/pobles';
 
@@ -157,9 +158,9 @@ function clauGeografiaDefecte(item) {
   if (typeof item.id === 'string' && Object.hasOwn(GEOGRAFIA_DEFECTE_PAGINES_SISTEMA, item.id)) {
     return item.id;
   }
-  const titol = slugDelPoble(item.title || item.titol || '');
-  if (titol && titol.includes('node-0') && titol.includes('mac-mini-m4')) return 'node-zero';
-  return null;
+  /* Gauntlet v1.2.30 UTMR-06 · La publicació oficial del Node 0, per identitat (la mateixa porta que la
+     projecció), mai per subcadena del títol: un veí que en parla no rep La Torre de les Maçanes. */
+  return esPublicacioMacMiniNodeZero(item) ? ID_PAGINA_NODE_ZERO : null;
 }
 
 /**

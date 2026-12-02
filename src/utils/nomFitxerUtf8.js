@@ -1,6 +1,9 @@
-/** Límit de component POSIX (255 octets UTF-8) per als noms que sí que són components d'una ruta real: esborranys
-    documentals (tooling/documental/draft-write.mjs) i kits CAS (tooling/gates/kit-carril.mjs). El Xat no l'aplica: el nom
-    original de l'adjunt no viatja (Gauntlet v1.2.30 S8-NOM-FITXER-DOCUMENT). No retalla ni normalitza noms. */
+/** Límit POSIX de 255 octets UTF-8 per als noms persistits/servits: components de nom que realment
+    s'emmagatzemen en disc/Storage o se servixen/descarreguen, inclòs Content-Disposition.
+    Este ajudant valida els components de ruta de Wiki i CAS. El File.name d'entrada d'un PDF del Xat
+    no es bloqueja si només viatja el cos cru, la reserva genera la ruta segura i el nom original
+    no es transmet ni s'emmagatzema. El caller ha de garantir que qualsevol nom derivat persistit/servit
+    complisca <=255 octets UTF-8, normalitzant/truncant quan calga. Este ajudant no retalla ni normalitza noms. */
 export function nomFitxerUtf8Valid(nom) {
   return typeof nom === 'string' && nom.length > 0 && !/[/\\\u0000-\u001f\u007f]/u.test(nom)
     && !/[\uD800-\uDFFF]/u.test(nom)
