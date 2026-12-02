@@ -978,6 +978,8 @@ function tramsDe(ordre) {
     }
     if (c === '\\' && quote !== "'" && i + 1 < ordre.length) { tram += c + ordre[++i]; continue; }
     if (quote) { if (c === quote) quote = null; tram += c; continue; }
+    // Gauntlet T24 T24-07: «$$» és el PID (bash); la cometa que el seguix és una cometa normal, no $'..'.
+    if (c === '$' && ordre[i + 1] === '$') { tram += '$$'; i++; continue; }
     if (c === '$' && ordre[i + 1] === "'") { quote = 'ansi'; tram += "$'"; i++; continue; }
     if (c === "'" || c === '"') { quote = c; tram += c; continue; }
     if (/[;&|\n()`]/.test(c)) { trams.push(tram); tram = ''; continue; }
@@ -1183,6 +1185,18 @@ function literalInvocation(command, start, executables) {
     const name = path.posix.basename(literal);
     const knownName = literal === name || path.posix.isAbsolute(literal);
     if (knownName && executables.has(name)) return { next: token.next, name };
+    // Gauntlet T24 T24-04: assignacions, paraules clau i embolcalls (els del lector del T23) són transparents.
+    if (ASSIGNACIO.test(literal) || PARAULES_CLAU_SHELL.has(literal)) { token = read(); continue; }
+    if (knownName && EMBOLCALLS_ORDRE.has(name) && name !== 'command' && name !== 'env') {
+      token = read();
+      while (token.word && /^(?:-|\d+(?:\.\d+)?[smhd]?$)/.test(shellLiteral(token.word) ?? '-')) {
+        const opcio = shellLiteral(token.word);
+        token = read();
+        // sudo -u USUARI, -g GRUP; nice -n N: el valor va en la paraula següent.
+        if (opcio !== null && /^-[ugnCDhprtUT]$/.test(opcio) && token.word) token = read();
+      }
+      continue;
+    }
     if (knownName && name === 'command') {
       token = read();
       while (token.word) {
@@ -1243,18 +1257,32 @@ function governedFileWriter(command, root, cwd) {
     try { return governat(mutationPath(root, target, cwd)); }
     catch { return true; }
   };
-  const protectedTarget = raw => protectedLiteralTarget(shellLiteral(raw));
+  // Gauntlet T24 T24-03: un destí amb expansió (shellLiteral null) que esmenta govern pregunta.
+  const mencioGovern = raw => SECURITY_PATHS.some(dir => new RegExp(`(?:^|[/"'\\s}])${dir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:/|$|["'\\s])`, 'i').test(raw));
+  const protectedTarget = raw => {
+    const literal = shellLiteral(raw);
+    return literal === null ? mencioGovern(raw) : protectedLiteralTarget(literal);
+  };
   for (const segment of tramsDe(command)) {
     const invocation = literalInvocation(segment, 0, FILE_WRITERS);
     if (!invocation) continue;
-    const raw = segment.slice(invocation.next).match(PARAULA_SHELL) ?? [];
+    // Gauntlet T24 T24-02: les redireccions (2>/dev/null, >&2, </dev/null, el «2>» que deixa un «2>&1»)
+    // no són operands; si l'operador va solt, la paraula següent n'és el destí.
+    const paraules = segment.slice(invocation.next).replace(/\\\n/g, ' ').match(PARAULA_SHELL) ?? [];
+    const raw = [];
+    for (let i = 0; i < paraules.length; i++) {
+      const redir = /^\d*(?:&>>?|>>?|>\||<>|<&?|>&)(.*)$/.exec(paraules[i]);
+      if (redir) { if (!redir[1]) i++; continue; }
+      raw.push(paraules[i]);
+    }
     const args = raw.map(word => shellLiteral(word));
     if (invocation.name === 'dd') {
-      if (args.some(arg => arg?.startsWith('of=') && protectedLiteralTarget(arg.slice(3)))) return true;
+      if (raw.some((word, i) => (args[i] ?? word).startsWith('of=') && (args[i] === null ? mencioGovern(word) : protectedLiteralTarget(args[i].slice(3))))) return true;
       continue;
     }
     if (invocation.name === 'sed') {
-      if (!args.some(arg => arg !== null && (/^-[a-zA-Z]*i/.test(arg) || /^--in-place(?:=|$)/.test(arg)))) continue;
+      // Gauntlet T24 T24-06: -I és el mode in-place del sed de macOS.
+      if (!args.some(arg => arg !== null && (/^-[a-zA-Z]*[iI]/.test(arg) || /^--in-place(?:=|$)/.test(arg)))) continue;
       const files = [];
       let script = false, explicit = false;
       for (let i = 0; i < args.length; i++) {
@@ -1262,39 +1290,82 @@ function governedFileWriter(command, root, cwd) {
         if (arg === '-e' || arg === '-f' || arg === '--expression' || arg === '--file') { explicit = true; i++; continue; }
         if (arg?.startsWith('--expression=') || arg?.startsWith('--file=') || /^-[ef].+/.test(arg ?? '')) { explicit = true; continue; }
         if (arg?.startsWith('-')) continue;
-        if (arg === '' && i > 0 && args[i - 1] === '-i') continue;
+        if (arg === '' && i > 0 && /^-[iI]$/.test(args[i - 1] ?? '')) continue;
         if (!script && !explicit) { script = true; continue; }
         files.push(raw[i]);
       }
       if (files.some(protectedTarget)) return true;
       continue;
     }
-    let destination = null;
-    for (let i = 0; i < args.length; i++) {
-      if (args[i] === '-t' || args[i] === '--target-directory') { destination = args[++i]; break; }
-      if (args[i]?.startsWith('--target-directory=')) { destination = args[i].slice(args[i].indexOf('=') + 1); break; }
-      if (args[i]?.startsWith('-t') && args[i].length > 2) { destination = args[i].slice(2); break; }
+    // -t DIR / --target-directory=DIR (també amb expansió: el text cru del valor es mira lèxicament).
+    let destinationRaw = null;
+    for (let i = 0; i < raw.length; i++) {
+      const arg = args[i];
+      if (arg === '-t' || arg === '--target-directory') { destinationRaw = raw[i + 1] ?? ''; break; }
+      if (arg === null ? /^["']?--target-directory=/.test(raw[i]) : arg.startsWith('--target-directory=')) { destinationRaw = raw[i].slice(raw[i].indexOf('=') + 1); break; }
+      if (arg === null ? /^-t./.test(raw[i]) : (arg.startsWith('-t') && arg.length > 2)) { destinationRaw = raw[i].slice(2); break; }
     }
     if (invocation.name === 'install' && args.some(arg => arg === '-d' || arg === '--directory')) {
       if (raw.some((word, i) => !args[i]?.startsWith('-') && protectedTarget(word))) return true;
-    } else if (destination !== null ? protectedLiteralTarget(destination) : protectedTarget(raw.at(-1) ?? '')) return true;
+      continue;
+    }
+    if (destinationRaw !== null) { if (protectedTarget(destinationRaw)) return true; continue; }
+    /* Gauntlet T24 (T24-01, T24-02; revisió T24b): el destí és l'últim operand. Sense emmascarar res, es
+       proven totes les lectures possibles i guanya la més estricta: l'últim mot sense redireccions, l'últim
+       abans d'un mot que comença per «#» (si fóra un comentari) i l'últim mot cru del tram. */
+    const comentari = raw.findIndex(word => word.startsWith('#'));
+    const candidats = [raw.at(-1), comentari > 0 ? raw[comentari - 1] : null, paraules.at(-1)].filter(Boolean);
+    if (candidats.some(protectedTarget)) return true;
   }
   return false;
 }
 
-/** El motiu del force_ask de la capa d'escriptors, o null. */
+/** Shells que, sense script, lligen codi de l'entrada estàndard (heretoc o tub). */
+const SHELLS_STDIN = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'mksh']);
+
+/** Un tram que llig CODI de l'entrada: un intèrpret o una shell sense script (o amb «-», «-s», node --input-type).
+ * Amb un script literal, l'entrada és dades del script (node /tmp/sdp_runner/tasca.mjs <<EOF … és dades). */
+function lligCodiDeStdin(segment) {
+  const invocation = literalInvocation(segment, 0, new Set([...HEREDOC_INTERPRETERS, ...SHELLS_STDIN]));
+  if (!invocation) return false;
+  const words = (segment.slice(invocation.next).replace(/\\\n/g, ' ').match(PARAULA_SHELL) ?? [])
+    .filter(word => !/^\d*(?:&>>?|>>?|>\||<>|<<?-?|<&?|>&)/.test(word));
+  for (const word of words) {
+    const arg = shellLiteral(word);
+    if (arg === null) return true; // un argument no literal: no se sap si és un script
+    if (arg === '-' || arg === '-s' || /^--input-type(?:=|$)/.test(arg)) return true;
+    if (arg.startsWith('-')) continue;
+    return false; // primer operand literal: és el script, i l'entrada en són les dades
+  }
+  return true;
+}
+
+/** El motiu del force_ask de la capa d'escriptors, o null. Jutja l'ORDRE CRUA, com el T24: la revisió hostil del
+ * T24b va mostrar que emmascarar comentaris i cossos d'heretoc amb un segon lector deixava passar escriptures
+ * reals (comentaris escapats, «<<» aritmètic, cossos llegits per una shell). Cap refinament d'esta capa amaga text:
+ * només tria entre lectures possibles la més estricta. */
 function escriptorDeGovern(ordre, root, cwd) {
   if (governedFileWriter(ordre, root, cwd)) {
     return 'Escriptor (cp, dd, install o sed -i) amb destí de govern: necessita autoritat explícita; usa la via amb lease (executor-mutacio) o pregunta al Mestre.';
   }
   if (!referencesGovernance(ordre, root, cwd)) return null;
-  for (const segment of tramsDe(ordre)) {
-    if (literalInvocation(segment, 0, SOURCE_EVALUATORS)) {
-      return 'source/. d\'un fitxer amb govern a la vista: executa codi no verificable; necessita autoritat explícita.';
+  // Gauntlet T24 T24-07 (revisió T24b): bash i zsh lligen «$$'» de manera diferent; amb govern a la vista, pregunta.
+  if (/\${2,}'/.test(ordre)) {
+    return 'Seqüència «$$\'» ambigua entre bash i zsh amb govern a la vista: necessita autoritat explícita.';
+  }
+  const trams = tramsDe(ordre);
+  // source/. només quan el fitxer que s'executa és de govern (no qualsevol source amb govern en un altre tram).
+  for (const segment of trams) {
+    const invocation = literalInvocation(segment, 0, SOURCE_EVALUATORS);
+    if (!invocation) continue;
+    const fitxer = (segment.slice(invocation.next).match(PARAULA_SHELL) ?? [])[0] ?? '';
+    if (!fitxer || governedFileWriter(`cp x ${fitxer}`, root, cwd)) {
+      return 'source/. d\'un fitxer de govern: executa codi no verificable; necessita autoritat explícita.';
     }
   }
-  if (/<</.test(ordre) && tramsDe(ordre).some(segment => literalInvocation(segment, 0, HEREDOC_INTERPRETERS))) {
-    return 'Heretoc cap a un intèrpret amb govern a la vista: el cos és codi opac; necessita autoritat explícita.';
+  // Un heretoc (on siga de l'ordre) i un tram que llig codi de stdin (intèrpret o shell sense script, també per un tub).
+  if (/<<(?!<)/.test(ordre) && trams.some(lligCodiDeStdin)) {
+    return 'Heretoc o tub cap a un intèrpret o una shell que llig codi de l\'entrada, amb govern a la vista: el cos és codi opac; necessita autoritat explícita.';
   }
   return null;
 }

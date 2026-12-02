@@ -3945,7 +3945,7 @@ export default {
   'universal.classificacio.valors.esborrarGrup': "Borrar «{valor}»",
   'universal.classificacio.valors.avisEsborrar': "Borrarase «{valor}» de todas as notas.",
   'universal.classificacio.valors.avisEsborrarUsos': "Borrarase «{valor}» de todas as notas ({n}).",
-  'universal.classificacio.valors.avisEsborrarMinim': " As que queden sen ningunha recibirán «Xeral».",
+  'universal.classificacio.valors.avisEsborrarMinim': " As que queden sen ningunha recibirán «General».",
   'universal.classificacio.valors.confirmaEsborrar': "Confirmar: borrar «{valor}»",
   'universal.classificacio.valors.esborrar': "Borrar",
   'universal.classificacio.valors.reanomenaValor': "Renomear «{valor}»",

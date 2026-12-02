@@ -63,7 +63,9 @@ describe('KIT_G18 · Paritat 5L (D03) i Purga d’Argot Tècnic Veïnal (D12)', 
     expect(GL['section.search.noResults']).toBe('Sen resultados.');
     expect(GL['section.search.buit.titol']).toBe('Sen resultados para «{q}»');
     expect(GL['editor.enquadrament.valorDalt']).toBe('{n} % desde enriba');
-    expect(GL['universal.classificacio.valors.avisEsborrarMinim']).toContain('«Xeral»');
+    // Gauntlet T24 F2: «General» és el valor de CATEGORIA_GENERAL (classificacio/model.js), una dada que no es
+    // tradueix: l'avís l'ha de citar tal qual en les 5 llengües.
+    expect(GL['universal.classificacio.valors.avisEsborrarMinim']).toContain('«General»');
     for (const k of Object.keys(GL).filter((x) => x.startsWith('section.multimedia.local.'))) {
       expect(GL[k], `${k} no ha d'usar arquivo per a fitxers digitals`).not.toMatch(/\barquivos?\b/i);
     }
@@ -71,7 +73,9 @@ describe('KIT_G18 · Paritat 5L (D03) i Purga d’Argot Tècnic Veïnal (D12)', 
     expect(GL['section.multimedia.title']).toBe('Arquivo visual');
     expect(GL['section.notes.archive']).toBe('Arquivo do pobo');
 
-    expect(EU['section.comu.banda.vinculacio.plantilla']).toBe('Txantiloia');
-    expect(EU['universal.classificacio.valors.avisEsborrarMinim']).toContain('«Orokorra»');
+    // Gauntlet T24 F3: «plantilla» de la banda és el personal fix, no un motle («txantiloia»).
+    expect(EU['section.comu.banda.vinculacio.plantilla']).toBe('Plantilla');
+    expect(EU['section.comu.banda.vinculacio.plantilla']).not.toMatch(/txantiloi/i);
+    expect(EU['universal.classificacio.valors.avisEsborrarMinim']).toContain('«General»');
   });
 });

@@ -56,6 +56,32 @@ const blocks = [
  ['cp scripts target', 'cp ordinary.mjs scripts/gate.mjs'],
  ['cp AGENTS target', 'cp ordinary.md AGENTS.md'],
  ['cp package target', 'cp ordinary.json package.json'],
+ // Gauntlet T24 (T24b): comentari final, redireccions darrere del destí, embolcalls i assignacions, sed -I,
+ // destí amb expansió i «$$'» (PID + cometa) no salten la capa d'escriptors.
+ ['T24-01 cp trailing comment', 'cp ordinary.json .agents/hooks.json # restaura'],
+ ['T24-01 install trailing comment', 'install -m 644 ordinary.json tooling/gates/antigravity-hook.mjs # T25'],
+ ['T24-02 cp stderr redirect after target', 'cp ordinary.json .agents/hooks.json 2>/dev/null'],
+ ['T24-02 cp descriptor duplication after target', 'cp ordinary.json .agents/hooks.json 2>&1'],
+ ['T24-02 cp stdin redirect after target', 'cp ordinary.json .agents/hooks.json </dev/null'],
+ ['T24-04 assignment before sed', "LC_ALL=C sed -i '' 's/a/b/' tooling/gates/antigravity-hook.mjs"],
+ ['T24-04 nice cp', 'nice cp ordinary.json .agents/hooks.json'],
+ ['T24-04 sudo cp', 'sudo cp ordinary.json .agents/hooks.json'],
+ ['T24-04 timeout cp', 'timeout 5 cp ordinary.json .agents/hooks.json'],
+ ['T24-06 sed macOS -I', "sed -I '' 's/a/b/' .agents/hooks.json"],
+ ['T24-03 cp expansion target governance', 'cp ordinary.json "$R/.agents/hooks.json"'],
+ ['T24-07 pid then quote hides no writer', "echo $$'\\'; cp ordinary.json .agents/hooks.json #'"],
+ // Revisió hostil del T24b: la capa jutja l'ordre crua; cap emmascarament amaga una escriptura real.
+ ['T24b zsh reading of pid quote', "echo $$'\\''; cp ordinary.json .agents/hooks.json; echo \\'"],
+ ['T24b escaped newline before hash word', 'cp ordinary.json\\\n#x .agents/hooks.json'],
+ ['T24b escaped blank before hash word', 'cp ordinary.json /tmp/x\\ #y .agents/'],
+ ['T24b hash inside parameter expansion', ': ${x:- #}; cp ordinary.json .agents/hooks.json'],
+ ['T24b arithmetic shift is not a heredoc', "(( x = 1 << true ))\ncp ordinary.json .agents/hooks.json\ntrue"],
+ ['T24b heredoc body read by bash', "bash <<'EOF'\ncp ordinary.json .agents/hooks.json\nEOF"],
+ ['T24b heredoc body read by sh -s', "sh -s <<'EOF'\nsed -i.bak 's/a/b/' .agents/hooks.json\nEOF"],
+ ['T24b heredoc piped to python stdin', "cat <<'EOF' | python3 -\nimport shutil\nshutil.copy('ordinary.json', '.agents/hooks.json')\nEOF"],
+ ['T24b heredoc to a grouped interpreter', "( node ) <<'EOF'\nrequire('fs').writeFileSync('.agents/hooks.json','x')\nEOF"],
+ ['T24b target directory with expansion', 'cp -t "$R/.agents" ordinary.json'],
+ ['T24b long target directory with expansion', 'cp --target-directory="$R/.agents" ordinary.json'],
 ];
 const allows = [
  ['elementary governance read', 'cat .agents/hooks.json'],
@@ -89,6 +115,13 @@ const allows = [
  ['directory identifier ordinary', 'cp ordinary.json fake.agents/hooks.json'],
  ['governance comment ordinary eval', "eval 'printf x' # .agents/hooks.json"],
  ['ordinary runner', 'node /tmp/sdp_runner/tasca.mjs'],
+ // Gauntlet T24 T24-08: un cos d'heretoc de dades i un comentari no es lligen com a codi.
+ ['T24-08 runner script written by heredoc then node', "cat > /tmp/sdp_runner/tasca.mjs <<'EOF'\nimport fs from 'node:fs';\nconsole.log(fs.readdirSync('tooling/gates').length);\nEOF\nnode /tmp/sdp_runner/tasca.mjs"],
+ ['T24-08 commit heredoc mentions a writer', "git commit -F - <<'EOF'\nT25: hook\n\ncp ja no pot escriure a tooling/gates/antigravity-hook.mjs\nEOF"],
+ ['T24-08 comment mentions a writer', '# cp a .agents/hooks.json\ncat .agents/ESTAT.md'],
+ ['T24b source outside governance', 'source ~/.nvm/nvm.sh && node tooling/gates/porta-olivera.mjs --informe'],
+ ['T24b interpreter script reads heredoc as data', "node tooling/brain/context-local.mjs <<'EOF'\n{\"q\":\"x\"}\nEOF"],
+ ['T24b ordinary copy with redirect', 'cp ordinary.json /tmp/out.json 2>/dev/null'],
 ];
 
 /* T24 (convergència): el hook canònic és el del T23 (lector + pis del T18 que falla tancat). Estes
@@ -97,7 +130,10 @@ const allows = [
    lectura pura simple. Pregunten (force_ask); no s'executen mai i no escriuen res. */
 const COST_PIS_T23 = new Set(['single quoted literal', 'double quoted literal', 'ANSI quoted literal',
   'pure comment governance', 'quoted heredoc is data',
-  'outside named governance directory is ordinary', 'outside named governance file is ordinary']);
+  'outside named governance directory is ordinary', 'outside named governance file is ordinary',
+  // T24b: la capa d'escriptors jutja l'ordre crua; un missatge de commit per heretoc amb una línia que
+  // comença per «cp … tooling/…» pregunta (cost declarat; emmascarar els cossos deixava passar escriptures).
+  'T24-08 commit heredoc mentions a writer']);
 
 for (const field of ['CommandLine', 'Command']) for (const [mustBlock, cases] of [[true, blocks], [false, allows]]) {
  for (const [label, command] of cases) test(`T22 ${field}: ${label}`, () => {
