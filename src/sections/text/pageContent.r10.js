@@ -1,3 +1,4 @@
+import { llenguaDelCosLocalitzat } from './llenguaDelCosLocalitzat.js';
 import { CAPACITATS, CONTRACTE_BACKEND, CONTRACTE_NUCLI } from '../../data/contracte.js';
 import {aplicaClassificacioPaginesPubliques,clauDePaginaPublica,etiquetesDePaginaPublica} from '../../data/taxonomia/classificacioPaginesPubliques.js';
 import {IDIOMES_TAXONOMIA} from '../../data/taxonomia/taxonomiaCanonica.js';
@@ -1293,7 +1294,7 @@ export function localitzaPagina(page, language = 'ca', publicKey) {
  const registeredKey=clauDePaginaPublica(page);
  const key=registeredKey||clauDePaginaPublica(page,publicKey);
  const translated = page?.translations?.[language];
- const bodyLanguage=key&&translated&&!Object.hasOwn(translated,'html')?(page.contentLanguage||'ca'):language;
+ const bodyLanguage=llenguaDelCosLocalitzat(page,language,Boolean(key));
  const localized=translated ? { ...page, ...translated, contentLanguage: bodyLanguage } : page;
  const labels=key&&IDIOMES_TAXONOMIA.includes(language)&&(!registeredKey||!translated&&language!=='ca'||key==='anima')?etiquetesDePaginaPublica(key,localized?.labels,language):localized?.labels;
  return localized&&labels!==localized.labels?{...localized,labels}:localized;

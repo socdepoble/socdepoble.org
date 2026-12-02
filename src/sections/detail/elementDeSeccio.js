@@ -1,6 +1,6 @@
 import { categoriesSistemaDe, labelsSistema } from '../../data/taxonomia/taxonomiaPublicacio.js';
 import { localitzaCategoriesMares } from '../../data/taxonomia/taxonomiaCanonica.js';
-import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
+import { esPublicacioMacMiniNodeZero, projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 import { propsDeTargetaDeProducte } from '../mercat/targetaDeProducte.js';
 import { localitzaPindolesDeSistema } from '../mur/pindolesDeSistema.js';
 /**
@@ -269,7 +269,10 @@ function etiquetesDelDetall(section, item, idioma, t) {
     // IDEA-365 + IDEA-392/393 · La mateixa seqüència pura que TargetaDelMur, sense mutar l'original.
     const base = localitzaPindolesDeSistema(localitzaCategoriesMares(item.labels, idioma), item.categoriesSistema, idioma);
     const clauPagina = item.isSystem ? item.id : (item.id === 'que-dinem' ? 'que-dinem' : null);
-    return projectaLabelsV27(base, { clauPagina, idioma });
+    return projectaLabelsV27(base, { clauPagina, idioma, item });
+  }
+  if (!item.isSystem && esPublicacioMacMiniNodeZero(item)) {
+    return projectaLabelsV27(Array.isArray(item.labels) ? item.labels : [], { clauPagina: null, idioma, item });
   }
   /* Integrador C1-3 (IDEA-365, línies 3804 i 3827) · Una publicació del Mur que declara les seues
      Categories de Sistema i no porta labels (tota publicació nova: categoriesSistemaPerPublicar sempre

@@ -80,14 +80,16 @@ function esProducteDelProjecte(item) {
   return false;
 }
 
-/* IDEA-394 (v1.2.27 · G27-7) · Regla «Xarxa de Pobles» per a pàgines de Sistema i
-   Biblioteques multipoble (Xarxa de Pobles + comarques reals contingudes). */
+/* IDEA-394 (v1.2.27 · G27-7) + correccions del Mestre (261201 · 17:45 CET) · Regla «Xarxa de Pobles» per a pàgines de
+   Sistema i Biblioteques multipoble (sense comarques on les ha llevat el Mestre). */
 export const GEOGRAFIA_DEFECTE_PAGINES_SISTEMA = Object.freeze({
   receptes: Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), comarques: Object.freeze(['El Comtat']) }),
-  herbari: Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), comarques: Object.freeze(["L'Alacantí"]) }),
-  'arbres-monumentals': Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), comarques: Object.freeze(["L'Alacantí"]) }),
-  'banc-de-llavors': Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), comarques: Object.freeze(["L'Alacantí"]) }),
-  'rutes-de-poble': Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), comarques: Object.freeze(["L'Alacantí"]) })
+  herbari: Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']) }),
+  'arbres-monumentals': Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']), pobles: Object.freeze(['La Torre de les Maçanes']) }),
+  'banc-de-llavors': Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']) }),
+  'rutes-de-poble': Object.freeze({ xarxa: Object.freeze(['Xarxa de Pobles']) }),
+  'node-zero': Object.freeze({ pobles: Object.freeze(['La Torre de les Maçanes']) }),
+  'anatomia-rural': Object.freeze({ pobles: Object.freeze(['La Torre de les Maçanes']), paratges: Object.freeze(['Pou de neu']) })
 });
 
 export function rutaDeComarca(nomOSlug) {
@@ -150,16 +152,24 @@ export function resolComarcaPerSlug(slugCru, towns = []) {
   return { slug, nom, demarcacio, pobles };
 }
 
+function clauGeografiaDefecte(item) {
+  if (!item || typeof item !== 'object') return null;
+  if (typeof item.id === 'string' && Object.hasOwn(GEOGRAFIA_DEFECTE_PAGINES_SISTEMA, item.id)) {
+    return item.id;
+  }
+  const titol = slugDelPoble(item.title || item.titol || '');
+  if (titol && titol.includes('node-0') && titol.includes('mac-mini-m4')) return 'node-zero';
+  return null;
+}
+
 /**
  * Llista tots els elements territorials clicables d'un element (publicació, acte,
  * producte, pàgina o overlay `C26-3`), sense duplicats i en ordre jeràrquic:
  * Xarxa → Demarcació → Comarques → Pobles → Paratges.
  */
 export function elementsTerritorialsDe(item, towns = [], overlayGeografia = null) {
-  const clauSistema = typeof item?.id === 'string' ? item.id : null;
-  const geoDefecte = clauSistema && Object.hasOwn(GEOGRAFIA_DEFECTE_PAGINES_SISTEMA, clauSistema)
-    ? GEOGRAFIA_DEFECTE_PAGINES_SISTEMA[clauSistema]
-    : null;
+  const clauSistema = clauGeografiaDefecte(item);
+  const geoDefecte = clauSistema ? GEOGRAFIA_DEFECTE_PAGINES_SISTEMA[clauSistema] : null;
   const geo = overlayGeografia && typeof overlayGeografia === 'object'
     ? overlayGeografia
     : (item?.geografia || geoDefecte || null);

@@ -35,7 +35,9 @@ vi.mock('../../app/contexts/UIContext', () => ({
 }));
 vi.mock('../../data/backendPort.js', () => ({
   teCapacitat: (capacitat) => estat.capacitats.has(capacitat),
-  loadPerfilPublic: (...args) => estat.loadPerfilPublic(...args)
+  loadPerfilPublic: (...args) => estat.loadPerfilPublic(...args),
+  // KIT_G4 v4 · La sincronia 1:1 Card↔Pàgina llig l'overlay de taxonomia del backend; ací no n'hi ha cap.
+  lligTaxonomiaPagina: async () => null
 }));
 
 import { TargetaDelMur } from './TargetaDelMur.jsx';

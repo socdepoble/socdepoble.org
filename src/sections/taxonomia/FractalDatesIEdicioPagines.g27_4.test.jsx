@@ -523,7 +523,9 @@ describe('IDEA-387 · edició directa de taxonomia a les pàgines de Sistema', (
     for (const [clau, base] of [
       ['projecte', ['Sistema', 'Mur', '💻 TIC', 'Documentació', 'Identitat']],
       ['legal', ['Sistema', 'Mur', '💻 TIC', 'Documentació', 'Identitat']],
-      ['anima', ['Sistema', '💻 TIC', 'Documentació', 'Identitat']]
+      /* v1.2.30 · KIT_G5 (ordre del Mestre): la targeta de l'ànima torna al Mur, i la capçalera de /anima porta
+         la píndola Mur com projecte i legal (TextSection.test.jsx). */
+      ['anima', ['Sistema', 'Mur', '💻 TIC', 'Documentació', 'Identitat']]
     ]) {
       const page = PAGE_COPY[clau];
       const { container, unmount } = render(embolcall(<TextSection page={page} pageKey={clau} />, AAL2, { ruta: `/${clau}` }));

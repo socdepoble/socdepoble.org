@@ -1108,7 +1108,7 @@ test('PS-11 · l’etiqueta passa pel traductor; amb títol a l’URL, la target
 const VALENCIA_DE_LA_VISTA = [
   'Privacitat de la connexió', 'Qui ho pot vore?', 'Persones concretes', 'Tot el poble', 'On arriba',
   'Per defecte, tota connexió', 'Opcional: la connexió', 'Categoria nova', 'Afegir categoria',
-  'Assistent de context', 'La IAIA et suggereix', 'Etiqueta lliure', 'Menjar i Beure',
+  'Assistent de context', 'La IAIA et suggereix', 'Etiqueta lliure', 'Llengua',
   'Es guarda en format lector a les teues notes', 'Es connecta a', 'Producte del Mercat', 'Triada',
   'Guardar per llegir a les teues notes', 'Marcador viu al teu Bloc', 'Conversa de la publicació', 'Connectar al xat d’esta publicació'
 ];

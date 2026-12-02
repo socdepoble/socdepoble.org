@@ -34,7 +34,7 @@ import {
   CATEGORIA_SISTEMA_CANONICA,
   pindolaCategoriaSistema
 } from '../../data/taxonomia/fontUnicaTaxonomia.js';
-import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
+import { esPublicacioMacMiniNodeZero, projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
 import { textosTaxonomiaV26 } from '../../data/taxonomia/i18nTaxonomiaV26.js';
 import { useFullDiferit } from '../../config/fullDiferit.js';
@@ -159,8 +159,8 @@ export default function PaginaEditorialEtiqueta({ tipusRuta = null }) {
      /categoria/catalegs llista les biblioteques i «Què dinem?». */
   const tots = useMemo(
     () => [
-      ...(feedPosts || []).map((item) => (Array.isArray(item?.labels)
-        ? { ...item, labels: projectaLabelsV27(item.labels, { clauPagina: item.isSystem ? item.id : null, idioma: language }) }
+      ...(feedPosts || []).map((item) => (Array.isArray(item?.labels) || esPublicacioMacMiniNodeZero(item)
+        ? { ...item, labels: projectaLabelsV27(Array.isArray(item?.labels) ? item.labels : [], { clauPagina: item.isSystem ? item.id : null, idioma: language, item }) }
         : item)),
       ...(events || []),
       ...(marketItems || []),

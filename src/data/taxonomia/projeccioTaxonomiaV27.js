@@ -47,7 +47,7 @@ export function localitzaUsuariV27(nomCanonic, idioma = 'ca') {
 }
 
 const SLUGS_TIC = new Set([
-  'tic', 'ict', 'ikt', 'tecnologia-lliure', 'tecnologia-i-disseny',
+  'tic', 'ict', 'ikt', 'maquinari', 'hardware', 'tecnologia-lliure', 'tecnologia-i-disseny',
   'tecnologia-y-diseno', 'technology-and-design', 'teknologia-eta-diseinua', 'tecnoloxia-e-deseno',
   'tecnologia-lliure-dades-obertes-i-disseny', 'tecnologia-libre-datos-abiertos-y-diseno',
   'free-technology-open-data-and-design', 'teknologia-librea-datu-irekiak-eta-diseinua',
@@ -81,7 +81,6 @@ export const ETIQUETA_USUARI_SISTEMA_V27 = Object.freeze({
   cervell: 'Màquina',
   sistema_nervios_skills_i_repositoris: 'Màquina',
   'wiki:sistema_nervios_skills_i_repositoris': 'Màquina',
-  'node-zero': 'Màquina',
   consola: 'Màquina',
   'copies-de-seguretat-soc-de-poble': 'Màquina',
   fedivers: 'Màquina',
@@ -92,18 +91,25 @@ export const ETIQUETA_USUARI_SISTEMA_V27 = Object.freeze({
   dispositius: 'Màquina'
 });
 
-/* IDEA-393 + IDEA-394 · Les 5 Biblioteques multipoble (sense etiqueta d'usuari grogueta). */
+/* IDEA-393 + IDEA-394 + correcció Botànica (261201 · 17:39 CET) · Les 5 Biblioteques multipoble (sense etiqueta d'usuari grogueta). */
 export const CLASSIFICACIO_BIBLIOTEQUES_V27 = Object.freeze({
-  receptes: Object.freeze(['Menjar i Beure', 'Receptes']),
-  'que-dinem': Object.freeze(['Menjar i Beure', 'Receptes']),
-  herbari: Object.freeze(['Herbari']),
-  'banc-de-llavors': Object.freeze(['Llavors']),
+  receptes: Object.freeze(['Gastronomia', 'Receptes']),
+  'que-dinem': Object.freeze(['Gastronomia', 'Receptes']),
+  herbari: Object.freeze(['Botànica', 'Herbari']),
+  'banc-de-llavors': Object.freeze(['Botànica', 'Llavors']),
   'rutes-de-poble': Object.freeze(['Rutes']),
-  'arbres-monumentals': Object.freeze(['Arbres'])
+  'arbres-monumentals': Object.freeze(['Botànica', 'Arbres'])
 });
 
 export function esCategoriaTic(text) {
   return SLUGS_TIC.has(slugTaxonomia(text));
+}
+
+export function esPublicacioMacMiniNodeZero(item) {
+  if (!item || typeof item !== 'object') return false;
+  if (item.id === 'node-zero' || item.slug === 'node-zero' || item.slug === 'node-0-mac-mini-m4') return true;
+  const titol = slugTaxonomia(item.title || item.titol || '');
+  return titol.includes('node-0') && titol.includes('mac-mini-m4');
 }
 
 export function esEtiquetaDeSistemaV27(text) {
@@ -128,8 +134,8 @@ function esPindolaNoTaxonomica(label) {
  * Projecta una llista de `labels` a l'escala visual de 4 capes d'IDEA-392 + IDEA-393.
  * Pur i determinista: mai muta l'array ni els objectes d'entrada.
  */
-export function projectaLabelsV27(labels, { clauPagina = null, idioma = 'ca' } = {}) {
-  if (!Array.isArray(labels) || labels.length === 0) return labels;
+export function projectaLabelsV27(labels, { clauPagina = null, idioma = 'ca', item = null } = {}) {
+  if (!Array.isArray(labels) || (labels.length === 0 && !esPublicacioMacMiniNodeZero(item))) return labels;
   const lang = idiomaNet(idioma);
   const langEntrada = labels.find((l) => l && typeof l === 'object' && l.lang)?.lang || null;
   const langEtiqueta = lang !== 'ca' ? lang : langEntrada;
@@ -143,6 +149,31 @@ export function projectaLabelsV27(labels, { clauPagina = null, idioma = 'ca' } =
       etiquetaObj(NOM_TIC_5L[lang], 'sdp-badge-category', '/categoria/tic', langEtiqueta),
       etiquetaObj(nomEtiquetaComuna('Documentació', lang) || 'Documentació', 'sdp-badge-tag-system', '/etiqueta/documentacio', langEtiqueta),
       etiquetaObj(NOM_USUARI_5L[etiquetaUsuari][lang], 'sdp-badge-tag', `/etiqueta/${slugTaxonomia(etiquetaUsuari)}`, langEtiqueta)
+    ];
+  }
+
+  /* Ordre del Mestre (261201 · 22:31 CET) · La pàgina /page/node-zero i la publicació del Mac mini M4
+     unifiquen categories i etiquetes en 💻 TIC · Documentació · Node 0 (retirant Maquinari i Màquina). */
+  if (clau === 'node-zero') {
+    const sistema = labels.filter((l) => l && typeof l === 'object' && String(l.className || '').includes('sdp-badge-system'));
+    return [
+      ...sistema,
+      etiquetaObj(NOM_TIC_5L[lang], 'sdp-badge-category', '/categoria/tic', langEtiqueta),
+      etiquetaObj(nomEtiquetaComuna('Documentació', lang) || 'Documentació', 'sdp-badge-tag-system', '/etiqueta/documentacio', langEtiqueta),
+      etiquetaObj(nomEtiquetaComuna('Node 0', lang) || 'Node 0', 'sdp-badge-tag-system', '/etiqueta/node-0', langEtiqueta)
+    ];
+  }
+
+  if (!clau && esPublicacioMacMiniNodeZero(item)) {
+    const sistemaExistents = labels.filter((l) => l && typeof l === 'object' && String(l.className || '').includes('sdp-badge-system'));
+    const sistemaMur = sistemaExistents.some((l) => resolCategoriaSistema(l.text)?.id === 'mur')
+      ? sistemaExistents
+      : [...sistemaExistents, etiquetaObj(resolCategoriaSistema('Mur')?.labels?.[lang] || 'Mur', 'sdp-badge-system', '/mur', langEtiqueta)];
+    return [
+      ...sistemaMur,
+      etiquetaObj(NOM_TIC_5L[lang], 'sdp-badge-category', '/categoria/tic', langEtiqueta),
+      etiquetaObj(nomEtiquetaComuna('Documentació', lang) || 'Documentació', 'sdp-badge-tag-system', '/etiqueta/documentacio', langEtiqueta),
+      etiquetaObj(nomEtiquetaComuna('Node 0', lang) || 'Node 0', 'sdp-badge-tag-system', '/etiqueta/node-0', langEtiqueta)
     ];
   }
 

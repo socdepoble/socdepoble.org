@@ -42,16 +42,16 @@ const pindoles = (arrel) => [...arrel.querySelectorAll('li.sp-card-label')].map(
 
 // IDEA-398 · Oracles literals independents del projector, en les cinc llengües de la interfície.
 const TEXTOS_ESPERATS = {
-  ca: ['Mur', 'Catàlegs', 'PDF', '🌿 Natura i Patrimoni', 'Menjar i Beure', 'Receptes'],
-  es: ['Muro', 'Catálogos', 'PDF', '🌿 Naturaleza y Patrimonio', 'Comida y Bebida', 'Recetas'],
-  en: ['Wall', 'Catalogues', 'PDF', '🌿 Nature and Heritage', 'Food and Drink', 'Recipes'],
-  eu: ['Horma', 'Katalogoak', 'PDF', '🌿 Natura eta Ondarea', 'Janaria eta Edaria', 'Errezetak'],
-  gl: ['Muro', 'Catálogos', 'PDF', '🌿 Natureza e Patrimonio', 'Comida e Bebida', 'Receitas']
+  ca: ['Mur', 'Catàlegs', 'PDF', '🌿 Natura i Patrimoni', 'Gastronomia', 'Receptes'],
+  es: ['Muro', 'Catálogos', 'PDF', '🌿 Naturaleza y Patrimonio', 'Gastronomía', 'Recetas'],
+  en: ['Wall', 'Catalogues', 'PDF', '🌿 Nature and Heritage', 'Gastronomy', 'Recipes'],
+  eu: ['Horma', 'Katalogoak', 'PDF', '🌿 Natura eta Ondarea', 'Gastronomia', 'Errezetak'],
+  gl: ['Muro', 'Catálogos', 'PDF', '🌿 Natureza e Patrimonio', 'Gastronomía', 'Receitas']
 };
 const CLASSES_ESPERADES = ['sdp-badge-system', 'sdp-badge-system', 'sdp-badge-system',
   'sdp-badge-category', 'sdp-badge-tag-system', 'sdp-badge-tag-system'];
 const RUTES_ESPERADES = ['/mur', '/categoria/catalegs', '/categoria/pdf',
-  '/categoria/natura-i-patrimoni', '/etiqueta/menjar-i-beure', '/etiqueta/receptes'];
+  '/categoria/natura-i-patrimoni', '/etiqueta/gastronomia', '/etiqueta/receptes'];
 
 describe('C26-2 #4 · «Què dinem?»: la card del /mur i la portada del llibre porten les mateixes píndoles', () => {
   test.each(IDIOMES_TAXONOMIA)('%s · Mur + Catàlegs + PDF a les dues, amb les mateixes rutes; la portada, darrere, el lloc i l’any sense enllaç', (idioma) => {
@@ -77,7 +77,7 @@ describe('C26-2 #4 · «Què dinem?»: la card del /mur i la portada del llibre 
       ['Catàlegs', 'sdp-badge-system', '/categoria/catalegs'],
       ['PDF', 'sdp-badge-system', '/categoria/pdf'],
       ['🌿 Natura i Patrimoni', 'sdp-badge-category', '/categoria/natura-i-patrimoni'],
-      ['Menjar i Beure', 'sdp-badge-tag-system', '/etiqueta/menjar-i-beure'],
+      ['Gastronomia', 'sdp-badge-tag-system', '/etiqueta/gastronomia'],
       ['Receptes', 'sdp-badge-tag-system', '/etiqueta/receptes'],
       [LLOC_I_ANY, 'sdp-badge-category', null]
     ]);

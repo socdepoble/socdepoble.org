@@ -1,8 +1,15 @@
 /* Motor determinista Zero-IA, estat unificat dels 4 modes, importador/exportador universal
  * i generador de propostes ciutadanes CC BY-SA 4.0 per a «Cada Cosa al Seu Lloc» (IDEA-348 · R32.86).
+ * Totes les categories mare i les 11 etiquetes del sistema beuen directament de fontUnicaTaxonomia.js (SSOT).
  */
 import { getVal, setVal, delVal } from '../../config/storage.js';
+import {
+  categoriesMarePerIdioma,
+  etiquetesSistemaNucli,
+} from '../../data/taxonomia/fontUnicaTaxonomia.js';
+import { nomEtiquetaComuna, slugTaxonomia } from '../../data/taxonomia/taxonomiaPublicacio.js';
 
+export const SCHEMA_JOC_V2 = 'sdp.cada-cosa-al-seu-lloc.v2';
 export const CLAU_STORAGE_JOC_BASE = 'joc_cada_cosa_v1';
 const MAX_INPUT_CHARS = 1_500_000;
 const MAX_IMPORTED_ITEMS = 1500;
@@ -10,175 +17,244 @@ const MAX_IMPORTED_ITEMS = 1500;
  * taulell es desa sencer i el que no hi cap es declara, mai es retalla en silenci en desar. */
 export const MAX_IMPORTATS_TOTALS = MAX_IMPORTED_ITEMS;
 
-export const TRONCS_MONS_2 = Object.freeze([
-  Object.freeze({
-    id: 'natura-i-patrimoni',
-    emoji: '🌿',
-    labels: Object.freeze({
-      ca: '🌿 Natura i Patrimoni',
-      es: '🌿 Naturaleza y Patrimonio',
-      en: '🌿 Nature and Heritage',
-      eu: '🌿 Natura eta Ondarea',
-      gl: '🌿 Natureza e Patrimonio',
-    }),
-  }),
-  Object.freeze({
-    id: 'tecnologia',
-    emoji: '💻',
-    labels: Object.freeze({
-      ca: '💻 Tecnologia',
-      es: '💻 Tecnología',
-      en: '💻 Technology',
-      eu: '💻 Teknologia',
-      gl: '💻 Tecnoloxía',
-    }),
-  }),
-]);
+const IDIOMES_JOC = ['ca', 'es', 'en', 'eu', 'gl'];
 
-export const CONCEPTES_INICIALS = Object.freeze([
-  // 7 Categories inicials (5 sota Natura i Patrimoni + 2 sota Tecnologia)
-  Object.freeze({
-    id: 'defensa-territori',
-    label: '⚖️ Defensa del Territori i Ecologia',
-    rol: 'categoria',
-    troncId: 'natura-i-patrimoni',
-    parentCategoryId: null,
+function construeixTroncsDesDeFontUnica() {
+  const mapaTroncs = {
+    'natura-i-patrimoni': { id: 'natura-i-patrimoni', emoji: '🌿', mareId: 'natura-patrimoni', labels: {} },
+    tic: { id: 'tic', emoji: '💻', mareId: 'tic', labels: {} },
+  };
+  for (const lang of IDIOMES_JOC) {
+    const mares = categoriesMarePerIdioma(lang);
+    for (const [idJoc, def] of Object.entries(mapaTroncs)) {
+      const trobada = mares.find((m) => m.id === def.mareId);
+      def.labels[lang] = trobada?.nom || (idJoc === 'tic' ? '💻 TIC' : '🌿 Natura i Patrimoni');
+    }
+  }
+  return Object.freeze([
+    Object.freeze({
+      id: 'natura-i-patrimoni',
+      emoji: mapaTroncs['natura-i-patrimoni'].emoji,
+      labels: Object.freeze(mapaTroncs['natura-i-patrimoni'].labels),
+    }),
+    Object.freeze({
+      id: 'tic',
+      emoji: mapaTroncs.tic.emoji,
+      labels: Object.freeze(mapaTroncs.tic.labels),
+    }),
+  ]);
+}
+
+export const TRONCS_MONS_2 = construeixTroncsDesDeFontUnica();
+
+export function normalitzaTroncId(troncId) {
+  return troncId === 'tecnologia' ? 'tic' : (troncId || 'natura-i-patrimoni');
+}
+
+/* Presentació visual del joc (emoji, coordenades 2D i vocabulari de puntuació) indexada pel slug canònic de la SSOT. */
+const PRESENTACIO_NUCLI_JOC_12 = Object.freeze({
+  reivindicant: Object.freeze({
+    emoji: '⚖️',
+    x: 12,
+    y: 18,
+    keywords: ['mosaic', 'incendi', 'eolic', 'fotovoltaic', 'biogas', 'radar', 'replantac', 'territori', 'ecolog', 'tala', 'especulac', 'sostenibl', 'abocador', 'defensa', 'macroplant', 'reivindica', 'manifest', 'concentracio', 'aliente', 'stop'],
+  }),
+  muntanya: Object.freeze({
+    emoji: '🥾',
+    x: 34,
+    y: 18,
+    keywords: ['excursi', 'ruta', 'cim', 'serra', 'pou', 'neu', 'pedra', 'castell', 'caset', 'muntanya', 'cami', 'sender', 'barranc', 'mariola', 'aitana', 'plans'],
+  }),
+  'mon-rural': Object.freeze({
+    emoji: '🌾',
     x: 14,
-    y: 22,
-    keywords: ['mosaic', 'incendi', 'eolic', 'fotovoltaic', 'biogas', 'radar', 'replantac', 'territori', 'ecolog', 'tala', 'especulac', 'sostenibl', 'abocador', 'defensa'],
+    y: 48,
+    keywords: ['oli', 'moli', 'blat', 'vinya', 'bancal', 'agric', 'agrari', 'hort', 'mercat', 'fireta', 'fira', 'pergola', 'bioconstruc', 'tomaca', 'terra', 'rural', 'poble', 'despobl', 'aplec', 'trobada', 'escola', 'vei', 'comunitat', 'ajuntament', 'assemblea', 'maser'],
   }),
-  Object.freeze({
-    id: 'natura-patrimoni',
-    label: '🥾 Natura, Muntanya i Patrimoni Viu',
-    rol: 'categoria',
-    troncId: 'natura-i-patrimoni',
-    parentCategoryId: null,
-    x: 38,
-    y: 20,
-    keywords: ['excursi', 'ruta', 'cim', 'serra', 'pou', 'neu', 'arbre', 'carrasca', 'font', 'pedra', 'herbari', 'castell', 'caset', 'muntanya', 'patrimoni', 'cami'],
+  cultura: Object.freeze({
+    emoji: '🎭',
+    x: 36,
+    y: 48,
+    keywords: ['cultura', 'musica', 'jazz', 'concert', 'festa', 'llibre', 'poesia', 'memoria', 'documental', 'cinema', 'teatre', 'patrimoni', 'historia', 'museu', 'exposicio', 'art', 'tradicio'],
   }),
-  Object.freeze({
-    id: 'terra-recursos',
-    label: '🌾 Terra, Agricultura i Recursos Locals',
-    rol: 'categoria',
-    troncId: 'natura-i-patrimoni',
-    parentCategoryId: null,
-    x: 16,
-    y: 54,
-    keywords: ['llavor', 'oli', 'oliver', 'moli', 'blat', 'vinya', 'bancal', 'agric', 'hort', 'mercat', 'fireta', 'fira', 'pergola', 'bioconstruc', 'tomaca', 'terra'],
+  llengua: Object.freeze({
+    emoji: '🗣️',
+    x: 12,
+    y: 78,
+    keywords: ['llengua', 'valencia', 'catala', 'parlar', 'paraul', 'diccionari', 'refrany', 'rondall', 'toponim', 'literatura', 'poema', 'cims per la llengua'],
   }),
-  Object.freeze({
-    id: 'comunitat-rural',
-    label: '🤝 Comunitat i Món Rural',
-    rol: 'categoria',
-    troncId: 'natura-i-patrimoni',
-    parentCategoryId: null,
-    x: 40,
-    y: 54,
-    keywords: ['aplec', 'trobada', 'reunio', 'associac', 'vein', 'escola', 'despobl', 'ajuntament', 'poble', 'convivenc', 'jove', 'assemblea', 'comunitat'],
-  }),
-  Object.freeze({
-    id: 'cultura-llengua',
-    label: '🎭 Cultura, Llengua i Gastronomia',
-    rol: 'categoria',
-    troncId: 'natura-i-patrimoni',
-    parentCategoryId: null,
+  gastronomia: Object.freeze({
+    emoji: '🍽️',
     x: 28,
-    y: 80,
-    keywords: ['llengua', 'jazz', 'musica', 'concert', 'festa', 'recept', 'cuina', 'llibre', 'poesia', 'memoria', 'cultura', 'documental', 'cinema'],
+    y: 78,
+    keywords: ['gastronom', 'recept', 'cuina', 'menjar', 'beure', 'olleta', 'pericana', 'borreta', 'paella', 'vi', 'pa', 'forn', 'dolc', 'ametla', 'mel', 'taula', 'dinar', 'sopar'],
   }),
-  Object.freeze({
-    id: 'tecnologia-xarxes',
-    label: '🌐 Eines Digitals i Xarxes Lliures',
-    rol: 'categoria',
-    troncId: 'tecnologia',
-    parentCategoryId: null,
-    x: 74,
-    y: 28,
-    keywords: ['fedivers', 'web', 'digital', 'internet', 'xarxa', 'programari', 'lliure', 'rss', 'wordpress', 'blogger', 'connectivitat', 'dades', 'mapa', 'portal', 'tic'],
+  botanica: Object.freeze({
+    emoji: '🌱',
+    x: 42,
+    y: 78,
+    keywords: ['botanic', 'planta', 'plantes', 'flora', 'herbari', 'herba', 'herbes', 'arbre', 'arbres', 'carrasca', 'pi', 'llavor', 'llavors', 'olivera', 'oliveres', 'garrofer', 'ametler', 'bosc', 'pinada', 'especie', 'flor', 'fulla', 'arrel', 'arbust', 'llentiscle', 'romer', 'timonet', 'espigol', 'pebrella', 'replantac', 'soca'],
   }),
-  Object.freeze({
-    id: 'tecnologia-ia-disseny',
-    label: '🧠 Node 0, Disseny i Autonomia Tecnològica',
-    rol: 'categoria',
-    troncId: 'tecnologia',
-    parentCategoryId: null,
-    x: 76,
-    y: 64,
-    keywords: ['node', 'iaia', 'accessibilitat', 'disseny', 'interficie', 'algoritm', 'servidor', 'autonomia', 'privacitat', 'wcag', 'taxonomia'],
+  'eines-digitals': Object.freeze({
+    emoji: '🛠️',
+    x: 68,
+    y: 20,
+    keywords: ['eina', 'digital', 'web', 'app', 'aplicacio', 'wordpress', 'blogger', 'programari', 'mapa', 'portal', 'tutorial', 'guia', 'fitxa', 'calendari', 'bloc', 'notes', 'tic'],
   }),
-  // Etiquetes vives que es poden promoure a Categoria amb 1 sol clic!
+  'xarxes-lliures': Object.freeze({
+    emoji: '🌐',
+    x: 86,
+    y: 20,
+    keywords: ['fedivers', 'xarxa', 'mastodon', 'rss', 'protocol', 'federat', 'internet', 'lliure', 'obert', 'connectivitat', 'activitypub', 'canal'],
+  }),
+  'node-0': Object.freeze({
+    emoji: '🧠',
+    x: 68,
+    y: 48,
+    keywords: ['node 0', 'iaia', 'servidor', 'local', 'mac mini', 'model', 'inferencia', 'xat local'],
+  }),
+  disseny: Object.freeze({
+    emoji: '🎨',
+    x: 86,
+    y: 48,
+    keywords: ['disseny', 'pedra seca', 'interficie', 'contrast', 'accessibilitat', 'wcag', 'tipografia', 'targeta', 'barra', 'color', 'ux', 'ui', 'css', 'llegibil'],
+  }),
+  'autonomia-tecnologica': Object.freeze({
+    emoji: '🛡️',
+    x: 77,
+    y: 76,
+    keywords: ['autonomia', 'sobirania', 'privacitat', 'algoritm', 'seguretat', 'dades', 'llicencia', 'codi obert', 'independent', 'descentralitz', 'rls', 'encript'],
+  }),
+});
+
+const PECES_INICIALS_TAULELL_JOC = Object.freeze([
   Object.freeze({
     id: 'tag-mosaic-mediterrani',
     label: 'Mosaic Mediterrani',
     rol: 'etiqueta',
+    esEtiquetaSistema: false,
     troncId: 'natura-i-patrimoni',
-    parentCategoryId: 'defensa-territori',
+    parentCategoryId: 'reivindicant',
     x: 8,
-    y: 38,
+    y: 33,
     keywords: ['mosaic', 'bancal', 'previndre', 'maser'],
   }),
   Object.freeze({
     id: 'tag-incendis',
     label: 'Incendis',
     rol: 'etiqueta',
+    esEtiquetaSistema: false,
     troncId: 'natura-i-patrimoni',
-    parentCategoryId: 'defensa-territori',
+    parentCategoryId: 'reivindicant',
     x: 24,
-    y: 38,
+    y: 33,
     keywords: ['incendi', 'foc', 'cremat', 'replantac'],
   }),
   Object.freeze({
     id: 'tag-rutes',
-    label: 'Rutes',
+    label: nomEtiquetaComuna('Rutes', 'ca') || 'Rutes',
     rol: 'etiqueta',
+    esEtiquetaSistema: false,
     troncId: 'natura-i-patrimoni',
-    parentCategoryId: 'natura-patrimoni',
-    x: 50,
-    y: 36,
+    parentCategoryId: 'muntanya',
+    x: 48,
+    y: 33,
     keywords: ['ruta', 'excursi', 'sender', 'cami'],
   }),
   Object.freeze({
     id: 'tag-arbres-monumentals',
     label: 'Arbres Monumentals',
     rol: 'etiqueta',
+    esEtiquetaSistema: false,
     troncId: 'natura-i-patrimoni',
-    parentCategoryId: 'natura-patrimoni',
-    x: 54,
-    y: 18,
+    parentCategoryId: 'botanica',
+    x: 48,
+    y: 16,
     keywords: ['arbre', 'carrasca', 'pi', 'xiprer', 'monumental', 'olivera'],
   }),
   Object.freeze({
     id: 'tag-llavors-i-oli',
     label: 'Llavors i Oli',
     rol: 'etiqueta',
+    esEtiquetaSistema: false,
     troncId: 'natura-i-patrimoni',
-    parentCategoryId: 'terra-recursos',
-    x: 10,
-    y: 72,
+    parentCategoryId: 'mon-rural',
+    x: 8,
+    y: 64,
     keywords: ['llavor', 'oli', 'oliver', 'moli', 'varietat'],
   }),
   Object.freeze({
     id: 'tag-fedivers',
     label: 'Fedivers i RSS',
     rol: 'etiqueta',
-    troncId: 'tecnologia',
-    parentCategoryId: 'tecnologia-xarxes',
-    x: 84,
-    y: 46,
+    esEtiquetaSistema: false,
+    troncId: 'tic',
+    parentCategoryId: 'xarxes-lliures',
+    x: 88,
+    y: 35,
     keywords: ['fedivers', 'rss', 'mastodon', 'protocol', 'federat'],
   }),
   Object.freeze({
     id: 'tag-pedra-seca',
-    label: 'Pedra Seca',
+    label: nomEtiquetaComuna('Pedra Seca', 'ca') || 'Pedra Seca',
     rol: 'etiqueta',
-    troncId: 'tecnologia',
-    parentCategoryId: 'tecnologia-ia-disseny',
-    x: 84,
-    y: 80,
+    esEtiquetaSistema: false,
+    troncId: 'tic',
+    parentCategoryId: 'disseny',
+    x: 88,
+    y: 64,
     keywords: ['pedra seca', 'marge', 'caset', 'accessibilitat', 'contrast'],
   }),
 ]);
+
+function construeixConceptesInicialsDesDeFontUnica() {
+  const nucli = etiquetesSistemaNucli('ca').map((et, idx) => {
+    const meta = PRESENTACIO_NUCLI_JOC_12[et.slug] || { emoji: '🏷️', x: 20 + ((idx * 13) % 60), y: 25 + ((idx * 17) % 55), keywords: [] };
+    return Object.freeze({
+      id: et.slug,
+      nomCanonic: et.clau,
+      slugSistema: et.slug,
+      emoji: meta.emoji,
+      textBase: et.label,
+      label: `${meta.emoji} ${et.label}`,
+      rol: 'etiqueta',
+      esEtiquetaSistema: true,
+      troncId: et.troncIdJoc,
+      parentCategoryId: null,
+      x: meta.x,
+      y: meta.y,
+      keywords: meta.keywords,
+    });
+  });
+  return Object.freeze([...nucli, ...PECES_INICIALS_TAULELL_JOC]);
+}
+
+export const CONCEPTES_INICIALS = construeixConceptesInicialsDesDeFontUnica();
+
+/** Les 11 Etiquetes de Sistema + qualsevol peça promoguda a Categoria actuen com a cistella de classificació. */
+export function esCistellaActiva(c) {
+  return Boolean(c && (c.rol === 'categoria' || c.esEtiquetaSistema === true));
+}
+
+/** Tradueix automàticament una etiqueta de sistema des de la Font Única sense duplicar textos. */
+export function etiquetaLocalitzadaConcepte(concepte, idioma = 'ca') {
+  if (!concepte) return '';
+  if (concepte.nomCanonic) {
+    const textViu = nomEtiquetaComuna(concepte.nomCanonic, idioma) || concepte.textBase || concepte.label;
+    return concepte.emoji ? `${concepte.emoji} ${textViu}` : textViu;
+  }
+  return concepte.label || '';
+}
+
+const MAPA_FALLBACK_V1_A_V2 = Object.freeze({
+  'defensa-territori': 'reivindicant',
+  'natura-patrimoni': 'muntanya',
+  'terra-recursos': 'mon-rural',
+  'comunitat-rural': 'mon-rural',
+  'cultura-llengua': 'cultura',
+  'tecnologia-xarxes': 'eines-digitals',
+  'tecnologia-ia-disseny': 'autonomia-tecnologica',
+});
 
 // Llavor instantània perquè el Píxel 0 tinga cartes reals amb foto des del mil·lisegon 0
 export const LLAVOR_RAPIDA_JOC = Object.freeze([
@@ -193,7 +269,7 @@ export const LLAVOR_RAPIDA_JOC = Object.freeze([
     isTwin: false,
     sources: [Object.freeze({ label: 'El Rentonar', url: 'https://rentonar.blogspot.com/2026/09/stop-biogas-lestat-espanyol.html' })],
     suggestedTroncId: 'natura-i-patrimoni',
-    suggestedCategoryId: 'defensa-territori',
+    suggestedCategoryId: 'reivindicant',
     initialTray: 'revisar',
     tags: ['Biogàs', 'Macroplantes Fotovoltaiques'],
   }),
@@ -211,7 +287,7 @@ export const LLAVOR_RAPIDA_JOC = Object.freeze([
       Object.freeze({ label: 'socdepoble.net', url: 'https://socdepoble.net/2024/08/07/el-mosaic-mediterrani/' }),
     ],
     suggestedTroncId: 'natura-i-patrimoni',
-    suggestedCategoryId: 'defensa-territori',
+    suggestedCategoryId: 'reivindicant',
     initialTray: 'revisar',
     tags: ['Mosaic Mediterrani', 'Incendis'],
   }),
@@ -226,7 +302,7 @@ export const LLAVOR_RAPIDA_JOC = Object.freeze([
     isTwin: false,
     sources: [Object.freeze({ label: 'El Rentonar', url: 'https://rentonar.blogspot.com/2020/04/el-pou-de-la-neu-del-rentonar.html' })],
     suggestedTroncId: 'natura-i-patrimoni',
-    suggestedCategoryId: 'natura-patrimoni',
+    suggestedCategoryId: 'muntanya',
     initialTray: 'revisar',
     tags: ['Patrimoni', 'Rutes', 'Pedra Seca'],
   }),
@@ -240,8 +316,8 @@ export const LLAVOR_RAPIDA_JOC = Object.freeze([
     sourceUrl: 'https://socdepoble.net/projecte-soc-de-poble/',
     isTwin: false,
     sources: [Object.freeze({ label: 'socdepoble.net', url: 'https://socdepoble.net/projecte-soc-de-poble/' })],
-    suggestedTroncId: 'tecnologia',
-    suggestedCategoryId: 'tecnologia-xarxes',
+    suggestedTroncId: 'tic',
+    suggestedCategoryId: 'xarxes-lliures',
     initialTray: 'revisar',
     tags: ['Projecte Sóc de Poble', 'Fedivers i RSS'],
   }),
@@ -318,14 +394,16 @@ export function detectaPobleDeterminista(text = '') {
 }
 
 /** Classificador local 100% determinista (BM25 lleuger + k-NN de les cartes ja classificades per l'usuari) */
-export function classificaTextDeterminista(item, conceptes = CONCEPTES_INICIALS, itemsClassificats = []) {
-  const categories = conceptes.filter((c) => c.rol === 'categoria');
-  if (categories.length === 0) {
-    return { troncId: 'natura-i-patrimoni', categoryId: 'revisar', tags: [] };
+export function classificaTextDeterminista(item, conceptes = CONCEPTES_INICIALS, itemsClassificats = [], opcions = {}) {
+  const cistelles = conceptes.filter(esCistellaActiva);
+  if (cistelles.length === 0) {
+    return { troncId: 'natura-i-patrimoni', categoryId: 'revisar', tags: [], millorPunts: 0 };
   }
 
-  const textComplet = `${item.title || ''} ${(item.tags || []).join(' ')} ${item.excerpt || ''} ${item.pathHint || ''}`;
+  const tagsText = (item.tags || []).join(' ');
+  const textComplet = `${item.title || ''} ${tagsText} ${item.excerpt || ''} ${item.pathHint || ''}`;
   const plegat = plegaText(textComplet);
+  const tagsPlegats = new Set((item.tags || []).map((tg) => plegaText(tg)));
   const tokens = tokenitza(textComplet);
 
   // Memòria de vocabulari k-NN de sessió (el que la persona ja ha classificat suma pes!)
@@ -342,12 +420,14 @@ export function classificaTextDeterminista(item, conceptes = CONCEPTES_INICIALS,
     }
   }
 
-  let millorCat = categories[0];
+  let millorCat = cistelles[0];
   let millorPunts = -1;
 
-  for (const cat of categories) {
+  for (const cat of cistelles) {
     let punts = 0;
-    const kwList = [...(cat.keywords || []), ...tokenitza(cat.label)];
+    const nomNet = plegaText(cat.textBase || cat.nomCanonic || cat.label);
+    if (nomNet && tagsPlegats.has(nomNet)) punts += 8;
+    const kwList = [...(cat.keywords || []), ...tokenitza(cat.textBase || cat.label)];
     for (const kw of kwList) {
       const kwPlegat = plegaText(kw);
       if (kwPlegat && plegat.includes(kwPlegat)) punts += 4;
@@ -365,17 +445,40 @@ export function classificaTextDeterminista(item, conceptes = CONCEPTES_INICIALS,
   }
 
   const etiquetesDetectades = [];
-  for (const et of conceptes.filter((c) => c.rol === 'etiqueta')) {
+  for (const et of conceptes.filter((c) => !c.esEtiquetaSistema && c.rol === 'etiqueta')) {
     const etKws = [...(et.keywords || []), plegaText(et.label)];
     if (etKws.some((k) => k && plegat.includes(plegaText(k)))) {
       etiquetesDetectades.push(et.label);
     }
   }
 
+  const fallbackId = opcions.fallbackCategoryId && cistelles.some((c) => c.id === opcions.fallbackCategoryId)
+    ? opcions.fallbackCategoryId
+    : cistelles[0].id;
+
   return {
-    troncId: millorCat.troncId,
-    categoryId: millorPunts > 0 ? millorCat.id : categories[0].id,
+    troncId: normalitzaTroncId(millorCat.troncId),
+    categoryId: millorPunts > 0 ? millorCat.id : fallbackId,
     tags: [...new Set([...(item.tags || []), ...etiquetesDetectades])].slice(0, 5),
+    millorPunts: Math.max(0, millorPunts),
+  };
+}
+
+function suggereixPerItemSSOT(item, conceptes, cistellesIds) {
+  if (item?.suggestedCategoryId && cistellesIds.has(item.suggestedCategoryId)) {
+    const c = conceptes.find((x) => x.id === item.suggestedCategoryId);
+    return {
+      troncId: normalitzaTroncId(c?.troncId || item.suggestedTroncId),
+      categoryId: item.suggestedCategoryId,
+    };
+  }
+  const fallbackV2 = MAPA_FALLBACK_V1_A_V2[item?.suggestedCategoryId] || null;
+  const pred = classificaTextDeterminista(item, conceptes, [], {
+    fallbackCategoryId: fallbackV2 || undefined,
+  });
+  return {
+    troncId: normalitzaTroncId(pred.troncId || item?.suggestedTroncId),
+    categoryId: pred.categoryId,
   };
 }
 
@@ -384,14 +487,64 @@ function clauStoragePerUsuari(userId) {
   return `${CLAU_STORAGE_JOC_BASE}${sufix}`;
 }
 
+function migraConceptesDesats(desat) {
+  const llistaDesada = Array.isArray(desat?.conceptes) ? desat.conceptes : null;
+  if (!llistaDesada || llistaDesada.length === 0) {
+    return CONCEPTES_INICIALS.map((c) => ({ ...c }));
+  }
+
+  const esV2 = desat?.schema === SCHEMA_JOC_V2
+    && llistaDesada.some((c) => c?.esEtiquetaSistema === true);
+
+  if (esV2) {
+    const existents = new Set(llistaDesada.map((c) => c?.id).filter(Boolean));
+    const normalitzats = llistaDesada
+      .filter((c) => c && typeof c === 'object' && typeof c.id === 'string' && c.id)
+      .map((c) => ({ ...c, troncId: normalitzaTroncId(c.troncId) }));
+    const absentsSistema = CONCEPTES_INICIALS
+      .filter((c) => c.esEtiquetaSistema === true && !existents.has(c.id))
+      .map((c) => ({ ...c }));
+    return [...normalitzats, ...absentsSistema];
+  }
+
+  /* Migració preservadora schemaV1 → schemaV2 (auditoria creuada Codex):
+     normalitza les 12 etiquetes del nucli SSOT i conserva 100 % dels conceptes i categories personals de V1. */
+  const base = CONCEPTES_INICIALS.map((c) => ({ ...c }));
+  const perIdBase = new Map(base.map((c) => [c.id, c]));
+  const personalsV1 = [];
+
+  for (const c of llistaDesada) {
+    if (!c || typeof c !== 'object' || typeof c.id !== 'string' || !c.id) continue;
+    if (Object.hasOwn(MAPA_FALLBACK_V1_A_V2, c.id)) continue;
+    const desti = perIdBase.get(c.id);
+    if (desti) {
+      if (!desti.esEtiquetaSistema) {
+        if (c.rol === 'categoria') desti.rol = 'categoria';
+        if (Number.isFinite(c.x)) desti.x = c.x;
+        if (Number.isFinite(c.y)) desti.y = c.y;
+      }
+      continue;
+    }
+    const parentMapejat = c.parentCategoryId && Object.hasOwn(MAPA_FALLBACK_V1_A_V2, c.parentCategoryId)
+      ? MAPA_FALLBACK_V1_A_V2[c.parentCategoryId]
+      : (c.parentCategoryId ?? null);
+    personalsV1.push({
+      ...c,
+      esEtiquetaSistema: false,
+      troncId: normalitzaTroncId(c.troncId),
+      parentCategoryId: parentMapejat,
+    });
+  }
+
+  return [...base, ...personalsV1];
+}
+
 export function creaEstatInicialJoc(corpus = LLAVOR_RAPIDA_JOC, userId = null) {
   const desat = getVal(clauStoragePerUsuari(userId), null);
   const modePropiBuit = Boolean(desat?.modePropiBuit);
-  const conceptes = Array.isArray(desat?.conceptes) && desat.conceptes.length > 0
-    ? desat.conceptes
-    : CONCEPTES_INICIALS.map((c) => ({ ...c }));
+  const conceptes = migraConceptesDesats(desat);
 
-  const categoriesIds = new Set(conceptes.filter((c) => c.rol === 'categoria').map((c) => c.id));
+  const cistellesIds = new Set(conceptes.filter(esCistellaActiva).map((c) => c.id));
   const assignacionsDesades = desat?.assignacions && typeof desat.assignacions === 'object' ? desat.assignacions : {};
   const posicionsCartes = desat?.posicionsCartes && typeof desat.posicionsCartes === 'object' ? desat.posicionsCartes : {};
   const tagsDesats = desat?.tagsCartes && typeof desat.tagsCartes === 'object' ? desat.tagsCartes : {};
@@ -400,16 +553,22 @@ export function creaEstatInicialJoc(corpus = LLAVOR_RAPIDA_JOC, userId = null) {
   const baseItems = modePropiBuit
     ? []
     : corpus.map((it, idx) => {
-        const assignada = assignacionsDesades[it.id];
-        const safata = assignada && (assignada === 'revisar' || categoriesIds.has(assignada))
+        const sugg = suggereixPerItemSSOT(it, conceptes, cistellesIds);
+        const assignadaBruta = assignacionsDesades[it.id];
+        const assignada = assignadaBruta && MAPA_FALLBACK_V1_A_V2[assignadaBruta]
+          ? MAPA_FALLBACK_V1_A_V2[assignadaBruta]
+          : assignadaBruta;
+        const safata = assignada && (assignada === 'revisar' || cistellesIds.has(assignada))
           ? assignada
-          : (it.initialTray && (it.initialTray === 'revisar' || categoriesIds.has(it.initialTray)) ? it.initialTray : 'revisar');
+          : (it.initialTray === 'revisar' ? 'revisar' : sugg.categoryId);
         const pos = posicionsCartes[it.id] || {
           x: 12 + ((idx * 17) % 76),
           y: 18 + ((idx * 23) % 66),
         };
         return {
           ...it,
+          suggestedTroncId: sugg.troncId,
+          suggestedCategoryId: sugg.categoryId,
           categoryId: safata,
           tags: Array.isArray(tagsDesats[it.id]) ? tagsDesats[it.id] : [...(it.tags || [])],
           x: pos.x,
@@ -421,11 +580,17 @@ export function creaEstatInicialJoc(corpus = LLAVOR_RAPIDA_JOC, userId = null) {
   const idsBase = new Set(baseItems.map((x) => x.id));
   const extraImportats = importatsDesats
     .filter((it) => it && it.id && !idsBase.has(it.id))
-    .map((it) => ({
-      ...it,
-      categoryId: it.categoryId === 'revisar' || categoriesIds.has(it.categoryId) ? it.categoryId : 'revisar',
-      isImported: true,
-    }));
+    .map((it) => {
+      const sugg = suggereixPerItemSSOT(it, conceptes, cistellesIds);
+      const catMapped = MAPA_FALLBACK_V1_A_V2[it.categoryId] || it.categoryId;
+      return {
+        ...it,
+        suggestedTroncId: sugg.troncId,
+        suggestedCategoryId: sugg.categoryId,
+        categoryId: catMapped === 'revisar' || cistellesIds.has(catMapped) ? catMapped : 'revisar',
+        isImported: true,
+      };
+    });
 
   return {
     conceptes,
@@ -442,29 +607,32 @@ export function hidrataCorpusCompletEnEstat(estatActual, corpus600) {
   if (estatActual.modePropiBuit) {
     return { ...estatActual, corpusCompletCarregat: true };
   }
-  const categoriesIds = new Set(estatActual.conceptes.filter((c) => c.rol === 'categoria').map((c) => c.id));
+  const cistellesIds = new Set(estatActual.conceptes.filter(esCistellaActiva).map((c) => c.id));
   const actualPerId = new Map(estatActual.items.map((it) => [it.id, it]));
   const importats = estatActual.items.filter((it) => it.isImported);
 
   const fusionats = corpus600.map((it, idx) => {
+    const sugg = suggereixPerItemSSOT(it, estatActual.conceptes, cistellesIds);
     const existent = actualPerId.get(it.id);
     if (existent) {
       return {
         ...it,
-        categoryId: existent.categoryId === 'revisar' || categoriesIds.has(existent.categoryId)
+        suggestedTroncId: sugg.troncId,
+        suggestedCategoryId: sugg.categoryId,
+        categoryId: existent.categoryId === 'revisar' || cistellesIds.has(existent.categoryId)
           ? existent.categoryId
-          : it.suggestedCategoryId,
+          : sugg.categoryId,
         tags: existent.tags || it.tags || [],
         x: existent.x,
         y: existent.y,
         isImported: false,
       };
     }
-    const safataInicial = it.initialTray === 'revisar'
-      ? 'revisar'
-      : (categoriesIds.has(it.suggestedCategoryId) ? it.suggestedCategoryId : 'revisar');
+    const safataInicial = it.initialTray === 'revisar' ? 'revisar' : sugg.categoryId;
     return {
       ...it,
+      suggestedTroncId: sugg.troncId,
+      suggestedCategoryId: sugg.categoryId,
       categoryId: safataInicial,
       tags: [...(it.tags || [])],
       x: 12 + ((idx * 17) % 76),
@@ -478,6 +646,78 @@ export function hidrataCorpusCompletEnEstat(estatActual, corpus600) {
     items: [...importats, ...fusionats],
     corpusCompletCarregat: true,
   };
+}
+
+/** Sincronitza el taulell del joc amb la Font Única reactiva (Bloc de Notes / Connectar) sense perdre partides. */
+export function sincronitzaConceptesAmbFontUnica(conceptesActuals, fontUnica, idioma = 'ca') {
+  if (!fontUnica || !Array.isArray(conceptesActuals)) return conceptesActuals;
+  const perClauSistema = new Map((fontUnica.etiquetesSistema || []).map((e) => [e.clau, e]));
+  const posYBase = 22;
+
+  const actualitzats = conceptesActuals
+    .filter((c) => !c.esUsuariFontUnica)
+    .map((c) => {
+      if (c.esEtiquetaSistema && c.nomCanonic) {
+        const viva = perClauSistema.get(c.nomCanonic);
+        const textNou = viva?.label || nomEtiquetaComuna(c.nomCanonic, idioma) || c.textBase || c.label;
+        const troncNou = viva ? (viva.mareId === 'tic' ? 'tic' : 'natura-i-patrimoni') : normalitzaTroncId(c.troncId);
+        return {
+          ...c,
+          textBase: textNou,
+          label: c.emoji ? `${c.emoji} ${textNou}` : textNou,
+          troncId: troncNou,
+        };
+      }
+      return { ...c, troncId: normalitzaTroncId(c.troncId) };
+    });
+
+  const idsJa = new Set(actualitzats.map((c) => c.id));
+  const etiquetesJa = new Set(actualitzats.map((c) => plegaText(c.textBase || c.label)));
+  const extras = [];
+
+  (fontUnica.categoriesUsuari || []).forEach((nom, idx) => {
+    const slug = slugTaxonomia(nom) || `usr-${idx}`;
+    const id = `fu-cat-${slug}`;
+    if (idsJa.has(id) || etiquetesJa.has(plegaText(nom))) return;
+    idsJa.add(id);
+    etiquetesJa.add(plegaText(nom));
+    extras.push({
+      id,
+      label: `🏷️ ${nom}`,
+      textBase: nom,
+      rol: 'categoria',
+      esEtiquetaSistema: false,
+      esUsuariFontUnica: true,
+      troncId: 'natura-i-patrimoni',
+      parentCategoryId: null,
+      x: 52 + ((idx * 9) % 36),
+      y: posYBase + ((idx * 14) % 58),
+      keywords: tokenitza(nom),
+    });
+  });
+
+  (fontUnica.etiquetesUsuari || []).forEach((nom, idx) => {
+    const slug = slugTaxonomia(nom) || `usr-tag-${idx}`;
+    const id = `fu-tag-${slug}`;
+    if (idsJa.has(id) || etiquetesJa.has(plegaText(nom))) return;
+    idsJa.add(id);
+    etiquetesJa.add(plegaText(nom));
+    extras.push({
+      id,
+      label: nom,
+      textBase: nom,
+      rol: 'etiqueta',
+      esEtiquetaSistema: false,
+      esUsuariFontUnica: true,
+      troncId: 'natura-i-patrimoni',
+      parentCategoryId: actualitzats[0]?.id || null,
+      x: 50 + ((idx * 11) % 38),
+      y: 30 + ((idx * 13) % 54),
+      keywords: tokenitza(nom),
+    });
+  });
+
+  return [...actualitzats, ...extras];
 }
 
 /** Buida l'exemple d'El Rentonar + Sóc de Poble perquè la persona enxufe només la seua web o els seus títols */
@@ -511,7 +751,7 @@ export function desaEstatJoc(estat, userId = null) {
 
   for (const it of estat.items) {
     if (!it.isImported) {
-      const safataDefecte = it.initialTray || it.suggestedCategoryId;
+      const safataDefecte = it.initialTray === 'revisar' ? 'revisar' : (it.suggestedCategoryId || 'revisar');
       if (it.categoryId !== safataDefecte) {
         assignacions[it.id] = it.categoryId;
       }
@@ -525,7 +765,7 @@ export function desaEstatJoc(estat, userId = null) {
   }
 
   const payload = {
-    schema: 'sdp.cada-cosa-al-seu-lloc.v1',
+    schema: SCHEMA_JOC_V2,
     darrerDesatIso: new Date().toISOString(),
     modePropiBuit: Boolean(estat.modePropiBuit),
     conceptes: estat.conceptes,
@@ -574,22 +814,21 @@ export function mutarRolConcepte(estat, concepteId, troncOverride = null) {
   const concepte = estat.conceptes.find((c) => c.id === concepteId);
   if (!concepte) return estat;
 
-  const troncDesti = troncOverride || concepte.troncId;
+  const troncDesti = normalitzaTroncId(troncOverride || concepte.troncId);
 
   if (concepte.rol === 'etiqueta') {
     // Promou Etiqueta -> Categoria!
     const nextUndo = empilaUndo(estat);
-    const nomNet = plegaText(concepte.label);
+    const nomNet = plegaText(concepte.textBase || concepte.label);
     const nextConceptes = estat.conceptes.map((c) =>
       c.id === concepteId
         ? { ...c, rol: 'categoria', troncId: troncDesti, parentCategoryId: null }
         : c
     );
-    // Les cartes que portaven aquesta etiqueta en 'revisar' (o amb l'etiqueta explícita) poden passar o mantindre's:
-    // Movem les cartes que porten exactament aquesta etiqueta cap a la nova categoria acabada de crear!
     const nextItems = estat.items.map((it) => {
+      if (it.categoryId === concepte.id) return it;
       const teEtiqueta = (it.tags || []).some((t) => plegaText(t) === nomNet);
-      if (teEtiqueta) {
+      if (teEtiqueta && (!concepte.esEtiquetaSistema || it.categoryId === 'revisar')) {
         return { ...it, categoryId: concepte.id };
       }
       return it;
@@ -597,22 +836,32 @@ export function mutarRolConcepte(estat, concepteId, troncOverride = null) {
     return { ...estat, conceptes: nextConceptes, items: nextItems, undoStack: nextUndo };
   }
 
-  // Degrada Categoria -> Etiqueta (sempre hi ha d'quedar almenys 1 categoria viva per no deixar orfes)
-  const altresCategories = estat.conceptes.filter((c) => c.rol === 'categoria' && c.id !== concepteId);
-  if (altresCategories.length === 0) return estat;
+  // Degrada Categoria -> Etiqueta
+  if (concepte.esEtiquetaSistema) {
+    const nextUndo = empilaUndo(estat);
+    const nextConceptes = estat.conceptes.map((c) =>
+      c.id === concepteId
+        ? { ...c, rol: 'etiqueta', troncId: troncDesti, parentCategoryId: null }
+        : c
+    );
+    return { ...estat, conceptes: nextConceptes, undoStack: nextUndo };
+  }
+
+  const altresCistelles = estat.conceptes.filter((c) => esCistellaActiva(c) && c.id !== concepteId);
+  if (altresCistelles.length === 0) return estat;
 
   const mareDesti =
-    altresCategories.find((c) => c.troncId === troncDesti) || altresCategories[0];
+    altresCistelles.find((c) => normalitzaTroncId(c.troncId) === troncDesti) || altresCistelles[0];
 
   const nextUndo = empilaUndo(estat);
-  const etiquetaNeta = concepte.label.replace(/^[^\p{L}\p{N}]+/u, '').trim() || concepte.label;
+  const etiquetaNeta = (concepte.textBase || concepte.label).replace(/^[^\p{L}\p{N}]+/u, '').trim() || concepte.label;
 
   const nextConceptes = estat.conceptes.map((c) => {
     if (c.id === concepteId) {
       return {
         ...c,
         rol: 'etiqueta',
-        troncId: mareDesti.troncId,
+        troncId: normalitzaTroncId(mareDesti.troncId),
         parentCategoryId: mareDesti.id,
       };
     }
@@ -641,8 +890,9 @@ export function mutarRolConcepte(estat, concepteId, troncOverride = null) {
 
 export function canviaTroncConcepte(estat, concepteId, nouTroncId) {
   const nextUndo = empilaUndo(estat);
+  const netTronc = normalitzaTroncId(nouTroncId);
   const nextConceptes = estat.conceptes.map((c) =>
-    c.id === concepteId ? { ...c, troncId: nouTroncId } : c
+    c.id === concepteId ? { ...c, troncId: netTronc } : c
   );
   return { ...estat, conceptes: nextConceptes, undoStack: nextUndo };
 }
@@ -650,6 +900,7 @@ export function canviaTroncConcepte(estat, concepteId, nouTroncId) {
 export function crearConcepteNou(estat, { label, troncId = 'natura-i-patrimoni', rol = 'categoria', parentCategoryId = null }) {
   const net = String(label || '').trim().slice(0, 64);
   if (!net) return estat;
+  const troncNorm = normalitzaTroncId(troncId);
   const slug = plegaText(net).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'concepte';
   const idBase = `usr-${slug}`;
   let id = idBase;
@@ -659,19 +910,21 @@ export function crearConcepteNou(estat, { label, troncId = 'natura-i-patrimoni',
     id = `${idBase}-${n}`;
     n += 1;
   }
-  const categoriesMateixTronc = estat.conceptes.filter((c) => c.rol === 'categoria' && c.troncId === troncId);
+  const cistellesMateixTronc = estat.conceptes.filter((c) => esCistellaActiva(c) && normalitzaTroncId(c.troncId) === troncNorm);
   const mare = rol === 'etiqueta'
-    ? (parentCategoryId || categoriesMateixTronc[0]?.id || null)
+    ? (parentCategoryId || cistellesMateixTronc[0]?.id || null)
     : null;
 
   const nextUndo = empilaUndo(estat);
   const nou = {
     id,
     label: net,
+    textBase: net,
     rol,
-    troncId,
+    esEtiquetaSistema: false,
+    troncId: troncNorm,
     parentCategoryId: mare,
-    x: troncId === 'tecnologia' ? 72 + ((estat.conceptes.length * 7) % 20) : 18 + ((estat.conceptes.length * 11) % 34),
+    x: troncNorm === 'tic' ? 72 + ((estat.conceptes.length * 7) % 20) : 18 + ((estat.conceptes.length * 11) % 34),
     y: 24 + ((estat.conceptes.length * 13) % 58),
     keywords: tokenitza(net),
   };
@@ -708,20 +961,23 @@ export function traureManetaPerJugar(estat, quantitat = 7) {
 }
 
 export function aplicarSuggerimentsPendents(estat) {
-  const categoriesIds = new Set(estat.conceptes.filter((c) => c.rol === 'categoria').map((c) => c.id));
-  const fallbackCat = estat.conceptes.find((c) => c.rol === 'categoria')?.id || 'defensa-territori';
+  const cistellesIds = new Set(estat.conceptes.filter(esCistellaActiva).map((c) => c.id));
+  const fallbackCat = estat.conceptes.find(esCistellaActiva)?.id || 'reivindicant';
   const classificats = estat.items.filter((it) => it.categoryId !== 'revisar');
   const nextUndo = empilaUndo(estat);
 
   const nextItems = estat.items.map((it) => {
     if (it.categoryId !== 'revisar') return it;
-    if (it.suggestedCategoryId && categoriesIds.has(it.suggestedCategoryId)) {
+    if (it.suggestedCategoryId && cistellesIds.has(it.suggestedCategoryId)) {
       return { ...it, categoryId: it.suggestedCategoryId };
     }
-    const pred = classificaTextDeterminista(it, estat.conceptes, classificats);
+    const sugg = suggereixPerItemSSOT(it, estat.conceptes, cistellesIds);
+    const pred = classificaTextDeterminista(it, estat.conceptes, classificats, {
+      fallbackCategoryId: sugg.categoryId || fallbackCat,
+    });
     return {
       ...it,
-      categoryId: categoriesIds.has(pred.categoryId) ? pred.categoryId : fallbackCat,
+      categoryId: cistellesIds.has(pred.categoryId) ? pred.categoryId : fallbackCat,
       tags: pred.tags,
     };
   });
@@ -828,7 +1084,7 @@ function parsejaXmlWpORss(xmlText) {
 
 function parsejaJsonUniversal(parsed) {
   // Cas A: Instantània completa pròpia de Cada Cosa al Seu Lloc
-  if (parsed && parsed.schema === 'sdp.cada-cosa-al-seu-lloc.v1') {
+  if (parsed && (parsed.schema === SCHEMA_JOC_V2 || parsed.schema === 'sdp.cada-cosa-al-seu-lloc.v1')) {
     return { tipus: 'instantania_propia', snapshot: parsed };
   }
 
@@ -951,20 +1207,37 @@ export function importaContingutUniversal(estat, rawInput, { autoClassifica = fa
       if (resJson.tipus === 'instantania_propia') {
         const snap = resJson.snapshot;
         const conceptes = Array.isArray(snap.conceptes) && snap.conceptes.length
-          ? snap.conceptes
+          ? migraConceptesDesats(snap)
           : estat.conceptes;
         const assignacions = snap.assignacions || {};
         const tagsCartes = snap.tagsCartes || {};
         const baseActualitzats = estat.items
           .filter((it) => !it.isImported)
-          .map((it) => ({
-            ...it,
-            categoryId: assignacions[it.id] || it.categoryId,
-            tags: tagsCartes[it.id] || it.tags,
-          }));
+          .map((it) => {
+            const catBruta = assignacions[it.id];
+            const catNorm = catBruta && Object.hasOwn(MAPA_FALLBACK_V1_A_V2, catBruta)
+              ? MAPA_FALLBACK_V1_A_V2[catBruta]
+              : catBruta;
+            return {
+              ...it,
+              categoryId: catNorm || it.categoryId,
+              tags: tagsCartes[it.id] || it.tags,
+            };
+          });
         const importatsSnapTots = Array.isArray(snap.itemsImportats) ? snap.itemsImportats : [];
         // K4-CL22-02 · La instantània substituïx les importades i també respecta el sostre únic.
-        const importatsSnap = importatsSnapTots.slice(0, MAX_IMPORTATS_TOTALS);
+        // Migració preservadora V1→V2 (auditoria Codex 23/24→24/24): remapeja ids legacy també als itemsImportats.
+        const cistellesSnap = new Set(conceptes.filter(esCistellaActiva).map((c) => c.id));
+        const importatsSnap = importatsSnapTots.slice(0, MAX_IMPORTATS_TOTALS).map((it) => {
+          if (!it || typeof it !== 'object') return it;
+          const catNorm = it.categoryId && Object.hasOwn(MAPA_FALLBACK_V1_A_V2, it.categoryId)
+            ? MAPA_FALLBACK_V1_A_V2[it.categoryId]
+            : it.categoryId;
+          return {
+            ...it,
+            categoryId: catNorm && (catNorm === 'revisar' || cistellesSnap.has(catNorm)) ? catNorm : 'revisar',
+          };
+        });
         return {
           estat: {
             ...estat,
@@ -1080,7 +1353,7 @@ export function exportaInstantaniaJson(estat) {
   }
   return JSON.stringify(
     {
-      schema: 'sdp.cada-cosa-al-seu-lloc.v1',
+      schema: SCHEMA_JOC_V2,
       generatEl: new Date().toISOString(),
       llicencia: 'CC BY-SA 4.0',
       conceptes: estat.conceptes,
@@ -1095,7 +1368,7 @@ export function exportaInstantaniaJson(estat) {
 
 /** Exporta OPML 2.0 per a lectors RSS */
 export function exportaOpmlRss(estat) {
-  const categories = estat.conceptes.filter((c) => c.rol === 'categoria');
+  const cistelles = estat.conceptes.filter(esCistellaActiva);
   const escapa = (s) =>
     String(s || '')
       .replace(/&/g, '&amp;')
@@ -1104,7 +1377,7 @@ export function exportaOpmlRss(estat) {
       .replace(/"/g, '&quot;');
 
   const outlines = TRONCS_MONS_2.map((tronc) => {
-    const cats = categories.filter((c) => c.troncId === tronc.id);
+    const cats = cistelles.filter((c) => normalitzaTroncId(c.troncId) === tronc.id);
     const fills = cats
       .map(
         (c) =>
@@ -1117,10 +1390,12 @@ export function exportaOpmlRss(estat) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n  <head>\n    <title>Cada Cosa al Seu Lloc · Sóc de Poble (OPML 2.0)</title>\n  </head>\n  <body>\n${outlines}\n  </body>\n</opml>\n`;
 }
 
-/** Genera la Proposta Ciutadana de Categories i Classificació sota CC BY-SA 4.0 llesta per al /xat o Markdown */
+/** Genera la Proposta Ciutadana d'Etiquetes de Sistema i Categories sota CC BY-SA 4.0 llesta per al /xat o Markdown */
 export function generaPropostaCiutadana(estat, notaUsuari = '', idioma = 'ca') {
   const categories = estat.conceptes.filter((c) => c.rol === 'categoria');
-  const etiquetes = estat.conceptes.filter((c) => c.rol === 'etiqueta');
+  const etiquetesSistema = estat.conceptes.filter((c) => c.esEtiquetaSistema);
+  const etiquetesSecundaries = estat.conceptes.filter((c) => !c.esEtiquetaSistema && c.rol === 'etiqueta');
+  const cistelles = estat.conceptes.filter(esCistellaActiva);
   const recomptePerCat = new Map();
   for (const it of estat.items) {
     recomptePerCat.set(it.categoryId, (recomptePerCat.get(it.categoryId) || 0) + 1);
@@ -1141,7 +1416,7 @@ export function generaPropostaCiutadana(estat, notaUsuari = '', idioma = 'ca') {
     `# ${capcaleraPerIdioma[idioma] || capcaleraPerIdioma.ca}`,
     '',
     `- Publicacions ordenades: **${classificades}** de **${estat.items.length}** (pendents a Revisar: **${pendents}**).`,
-    `- Estructura viva: **2 Grans Mons** · **${categories.length} Categories** · **${etiquetes.length} Etiquetes**.`,
+    `- Estructura viva: **2 Categories mare** · **${etiquetesSistema.length} Etiquetes de sistema** · **${categories.length} Promogudes a Categoria** · **${etiquetesSecundaries.length} Etiquetes auxiliars**.`,
   ];
 
   if (notaUsuari && notaUsuari.trim()) {
@@ -1153,14 +1428,16 @@ export function generaPropostaCiutadana(estat, notaUsuari = '', idioma = 'ca') {
   for (const tronc of TRONCS_MONS_2) {
     const titolTronc = tronc.labels[idioma] || tronc.labels.ca;
     linies.push(`## ${titolTronc}`);
-    const catsTronc = categories.filter((c) => c.troncId === tronc.id);
+    const catsTronc = cistelles.filter((c) => normalitzaTroncId(c.troncId) === tronc.id);
     for (const cat of catsTronc) {
       const n = recomptePerCat.get(cat.id) || 0;
-      const tagsFills = etiquetes
+      const rolMarca = cat.rol === 'categoria' ? 'Categoria' : 'Etiqueta de sistema';
+      const nomCat = etiquetaLocalitzadaConcepte(cat, idioma);
+      const tagsFills = etiquetesSecundaries
         .filter((e) => e.parentCategoryId === cat.id)
         .map((e) => `#${e.label}`);
-      const sufixTags = tagsFills.length > 0 ? ` — Etiquetes: ${tagsFills.join(', ')}` : '';
-      linies.push(`- **${cat.label}** (${n} publicacions)${sufixTags}`);
+      const sufixTags = tagsFills.length > 0 ? ` — Subetiquetes: ${tagsFills.join(', ')}` : '';
+      linies.push(`- **${nomCat}** [${rolMarca}] (${n} publicacions)${sufixTags}`);
     }
     linies.push('');
   }

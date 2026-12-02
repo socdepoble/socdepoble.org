@@ -148,7 +148,7 @@ describe('C26-2 #4 · la card de «Què dinem?»', () => {
   });
 
   test.each(IDIOMES_TAXONOMIA)('%s · Mur + Catàlegs + PDF i textos propis en la llengua', (language) => {
-    const capa = { ca: ['🌿 Natura i Patrimoni', 'Menjar i Beure', 'Receptes'], es: ['🌿 Naturaleza y Patrimonio', 'Comida y Bebida', 'Recetas'], en: ['🌿 Nature and Heritage', 'Food and Drink', 'Recipes'], eu: ['🌿 Natura eta Ondarea', 'Janaria eta Edaria', 'Errezetak'], gl: ['🌿 Natureza e Patrimonio', 'Comida e Bebida', 'Receitas'] };
+    const capa = { ca: ['🌿 Natura i Patrimoni', 'Gastronomia', 'Receptes'], es: ['🌿 Naturaleza y Patrimonio', 'Gastronomía', 'Recetas'], en: ['🌿 Nature and Heritage', 'Gastronomy', 'Recipes'], eu: ['🌿 Natura eta Ondarea', 'Gastronomia', 'Errezetak'], gl: ['🌿 Natureza e Patrimonio', 'Gastronomía', 'Receitas'] };
     expect(textos(card(language).labels)).toEqual([...['Mur', 'Catàlegs', 'PDF'].map((nom) => nomEstructural(nom, language)), ...capa[language]]);
     expect(card(language).labels.filter((l) => l.className === 'sdp-badge-tag')).toEqual([]);
     if (language !== 'ca') {

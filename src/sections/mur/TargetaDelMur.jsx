@@ -1,3 +1,5 @@
+import { llenguaDelCosLocalitzat } from '../text/llenguaDelCosLocalitzat.js';
+import { clauDePaginaPublica } from '../../data/taxonomia/classificacioPaginesPubliques.js';
 /**
  * TargetaDelMur.jsx — la targeta d'un element del Mur: un acte (EventCard) o
  * una publicació, un producte o una pàgina del sistema (UniversalCard).
@@ -74,6 +76,7 @@ import { localitzaCategoriesMares } from '../../data/taxonomia/taxonomiaCanonica
 import { labelsSistema } from '../../data/taxonomia/taxonomiaPublicacio.js';
 import { projectaLabelsV27 } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
 import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
+import { idPaginaValidTaxonomia, projectaOverlayAPaginaDeSistema, useEstatUITaxonomia, useTaxonomiaPaginaOverlay } from '../taxonomia/useTaxonomiaPaginaOverlay.js';
 import { localitzaPindolesDeSistema } from './pindolesDeSistema.js';
 import { Alerta } from '../../components/PedraSeca/molecules/Alerta.jsx';
 import { ofereixTraduir, planTraduccioPublicacio, propia } from '../../components/universal/traduccio/planTraduccioPublicacio.js';
@@ -111,8 +114,16 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
      que les declara (categoriesSistema), amb labelsSistema: el text de la interfície i la ruta canònica, les
      mateixes que la seua UniversalPage (elementDeSeccio.js). Ho hereta l'acte (EventCard). */
   const clauSistemaV27 = original?.isSystem ? original.id : (original?.id === 'que-dinem' ? 'que-dinem' : null);
+  const externalConfigTaxonomia = useEstatUITaxonomia()?.externalConfig ?? null;
+  const idPaginaOverlay = original?.isSystem && original?.id ? idPaginaValidTaxonomia(`page/${original.id}`) : null;
+  const overlayTaxonomia = useTaxonomiaPaginaOverlay(idPaginaOverlay, externalConfigTaxonomia);
   const etiquetesBase = localitzaPindolesDeSistema(localitzaCategoriesMares(original.labels, language), original.categoriesSistema, language);
-  const etiquetesLocals = projectaLabelsV27(etiquetesBase, { clauPagina: clauSistemaV27, idioma: language });
+  const etiquetesProjectades = projectaLabelsV27(etiquetesBase, { clauPagina: clauSistemaV27, idioma: language, item: original });
+  const etiquetesDeLOverlay = overlayTaxonomia
+    ? projectaOverlayAPaginaDeSistema(overlayTaxonomia, Array.isArray(etiquetesProjectades) ? etiquetesProjectades : [], language,
+      llenguaDelCosLocalitzat(original, language, Boolean(clauDePaginaPublica(original) || clauDePaginaPublica(original, clauSistemaV27))))
+    : null;
+  const etiquetesLocals = etiquetesDeLOverlay?.length ? etiquetesDeLOverlay : etiquetesProjectades;
   const ambEtiquetes = etiquetesLocals === original.labels ? original : { ...original, labels: etiquetesLocals };
   /* R51 (P0-46 / IDEA-177; R51V-03) · Una publicació que porta translation_mode
      es pinta segons el pla del contracte (planTraduccioPublicacio.js): la

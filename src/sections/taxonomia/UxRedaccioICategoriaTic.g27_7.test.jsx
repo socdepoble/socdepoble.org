@@ -8,7 +8,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { projectaLabelsV27, ETIQUETA_USUARI_SISTEMA_V27, CLASSIFICACIO_BIBLIOTEQUES_V27, NOM_TIC_5L } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
+import { projectaLabelsV27, ETIQUETA_USUARI_SISTEMA_V27, NOM_TIC_5L } from '../../data/taxonomia/projeccioTaxonomiaV27.js';
+import { etiquetesDePaginaPublica } from '../../data/taxonomia/classificacioPaginesPubliques.js';
+import { paginaDElement } from '../detail/elementDeSeccio.js';
+import { buildMurDetailSectionMeta } from '../detail/detailSectionMeta.jsx';
 import { resolPaginaEditorialTaxonomia } from '../../data/taxonomia/taxonomiaPublicacio.js';
 import { rutaDePindola } from '../../components/PedraSeca/organismes/rutaDePindola.js';
 import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
@@ -81,13 +84,51 @@ describe('IDEA-392 + IDEA-393 · 4 capes visuals, 💻 TIC, Dogfooding Identitat
       ['Mur', 'sdp-badge-system'],
       ['Catàlegs', 'sdp-badge-system'],
       ['🌿 Natura i Patrimoni', 'sdp-badge-category'],
-      ['Menjar i Beure', 'sdp-badge-tag-system'],
+      ['Gastronomia', 'sdp-badge-tag-system'],
       ['Receptes', 'sdp-badge-tag-system']
     ]);
-    for (const clau of Object.keys(CLASSIFICACIO_BIBLIOTEQUES_V27)) {
+    for (const [clau, etiqEsperades] of [
+      ['herbari', ['Botànica', 'Herbari']],
+      ['banc-de-llavors', ['Botànica', 'Llavors']],
+      ['arbres-monumentals', ['Botànica', 'Arbres']],
+      ['rutes-de-poble', ['Rutes']],
+    ]) {
       const proj = projectaLabelsV27(baseBib, { clauPagina: clau, idioma: 'ca' });
       expect(proj.some((l) => l.className === 'sdp-badge-tag'), `${clau} no porta etiqueta d'usuari`).toBe(false);
+      expect(proj.filter((l) => l.className === 'sdp-badge-tag-system').map((l) => l.text)).toEqual(etiqEsperades);
     }
+    const postMacMini = {
+      id: 'post-mac-mini-29',
+      title: "Node 0 · Mac mini M4: el servidor de l'habitació",
+      isSystem: false,
+      labels: [{ text: 'Maquinari', className: 'sdp-badge-category' }],
+    };
+    const esperatMacMini = [
+      ['Mur', 'sdp-badge-system'],
+      ['💻 TIC', 'sdp-badge-category'],
+      ['Documentació', 'sdp-badge-tag-system'],
+      ['Node 0', 'sdp-badge-tag-system'],
+    ];
+    expect(projectaLabelsV27(postMacMini.labels, { item: postMacMini, idioma: 'ca' }).map((l) => [l.text, l.className])).toEqual(esperatMacMini);
+    expect(projectaLabelsV27([], { item: postMacMini, idioma: 'ca' }).map((l) => [l.text, l.className])).toEqual(esperatMacMini);
+    const murSection = buildMurDetailSectionMeta({ t: (_k, f) => f });
+    const detallMacMini = paginaDElement(murSection, postMacMini, { idioma: 'ca', t: (_k, f) => f });
+    expect(detallMacMini.labels.map((l) => [l.text, l.className])).toEqual(esperatMacMini);
+    expect(projectaLabelsV27(etiquetesDePaginaPublica('node-zero', [], 'ca'), { clauPagina: 'node-zero', idioma: 'ca' }).map((l) => [l.text, l.className])).toEqual([
+      ['Sistema', 'sdp-badge-system'],
+      ['💻 TIC', 'sdp-badge-category'],
+      ['Documentació', 'sdp-badge-tag-system'],
+      ['Node 0', 'sdp-badge-tag-system'],
+    ]);
+    for (const clauSidebar of ['projecte', 'constitucio', 'anima', 'roadmap']) {
+      const basePagina = etiquetesDePaginaPublica(clauSidebar, [], 'ca');
+      const cardProj = projectaLabelsV27(basePagina, { clauPagina: clauSidebar, idioma: 'ca' });
+      const pagProj = projectaLabelsV27(basePagina, { clauPagina: clauSidebar, idioma: 'ca' });
+      expect(cardProj, `paritat Card↔Pàgina ${clauSidebar}`).toEqual(pagProj);
+    }
+    expect(projectaLabelsV27([{ text: 'Maquinari', className: 'sdp-badge-category' }], { idioma: 'ca' }).map((l) => [l.text, l.href])).toEqual([
+      ['💻 TIC', '/categoria/tic'],
+    ]);
   });
 
   test('sistema_nervios, Còpies de seguretat, La veu i Pou de Neu 3D complixen IDEA-392/393 (zero Patrimoni redundant)', () => {
@@ -116,12 +157,16 @@ describe('IDEA-394 · Capa geogràfica al Mur en tinta principal + regla Xarxa d
     expect(css).toContain('border-bottom: 1px solid var(--sdp-vora);');
   });
 
-  test('aplica Xarxa de Pobles a Sistema i comarques reals als catàlegs multipoble', () => {
+  test('aplica les 6 geoetiquetes netes del Mestre (sense L’Alacantí als catàlegs/Pou de Neu/Node 0)', () => {
     expect(elementsTerritorialsDe({ id: 'projecte', isSystem: true }).map((e) => e.text)).toEqual(['Xarxa de Pobles']);
     expect(elementsTerritorialsDe({ id: 'receptes', isSystem: true }).map((e) => e.text)).toEqual(['Xarxa de Pobles', 'El Comtat']);
-    for (const id of ['herbari', 'arbres-monumentals', 'banc-de-llavors', 'rutes-de-poble']) {
-      expect(elementsTerritorialsDe({ id, isSystem: true }).map((e) => e.text), id).toEqual(['Xarxa de Pobles', "L'Alacantí"]);
+    expect(elementsTerritorialsDe({ id: 'arbres-monumentals', isSystem: true }).map((e) => e.text)).toEqual(['Xarxa de Pobles', 'La Torre de les Maçanes']);
+    for (const id of ['herbari', 'banc-de-llavors', 'rutes-de-poble']) {
+      expect(elementsTerritorialsDe({ id, isSystem: true }).map((e) => e.text), id).toEqual(['Xarxa de Pobles']);
     }
+    expect(elementsTerritorialsDe(NOVES_TECNOLOGIES_CULTURA_RURAL_POST).map((e) => e.text)).toEqual(['La Torre de les Maçanes', 'Pou de neu']);
+    expect(elementsTerritorialsDe({ id: 'node-zero', isSystem: true }).map((e) => e.text)).toEqual(['La Torre de les Maçanes']);
+    expect(elementsTerritorialsDe({ id: 'post-mac-mini', title: "Node 0 · Mac mini M4: el servidor de l'habitació" }).map((e) => e.text)).toEqual(['La Torre de les Maçanes']);
   });
 });
 
@@ -131,7 +176,7 @@ test('Què dinem? conserva Mur/Catàlegs/PDF, Natura i precaució contra Sistema
   const resultat = projectaLabelsV27(originals, { clauPagina: 'que-dinem', idioma: 'ca' });
   expect(resultat.map((l) => [l.text, l.className])).toEqual([
     ['Mur', 'sdp-badge-system'], ['Catàlegs', 'sdp-badge-system'], ['PDF', 'sdp-badge-system'],
-    ['🌿 Natura i Patrimoni', 'sdp-badge-category'], ['Menjar i Beure', 'sdp-badge-tag-system'], ['Receptes', 'sdp-badge-tag-system']
+    ['🌿 Natura i Patrimoni', 'sdp-badge-category'], ['Gastronomia', 'sdp-badge-tag-system'], ['Receptes', 'sdp-badge-tag-system']
   ]);
   expect(originals[0].text).toBe('Sistema');
 });

@@ -307,6 +307,10 @@ export const NOVES_TECNOLOGIES_CULTURA_RURAL_POST = {
      i «Pou de neu» a la capa geogràfica (`paratges`), no com a etiqueta. */
   tags: ['Pedra Seca'],
   paratges: ['Pou de neu'],
+  geografia: Object.freeze({
+    pobles: Object.freeze(['La Torre de les Maçanes']),
+    paratges: Object.freeze(['Pou de neu'])
+  }),
   categoriesSistema: ["Mur"],
   labels: [
     { text: 'Mur', className: 'sdp-badge-system', href: '/mur' },

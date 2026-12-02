@@ -9,6 +9,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, useNavigate } from '../../app/contexts/RouterContext';
 import { useUIStateOpcional } from '../../app/contexts/UIContext.jsx';
 import { useSessioOpcional } from '../../app/contexts/SessionContext.jsx';
+import { useFontUnicaTaxonomia } from '../../data/taxonomia/fontUnicaTaxonomia.js';
 import { UniversalPage } from '../../components/universal/UniversalPage.jsx';
 import { desplacaASeccio } from '../../components/universal/PageFrame.jsx';
 import { COPYRIGHT_SDP, dataHoraDeBarra } from '../../components/universal/editorial.js';
@@ -56,6 +57,10 @@ import {
   exportaOpmlRss,
   generaPropostaCiutadana,
   urlSeguraExterna,
+  esCistellaActiva,
+  etiquetaLocalitzadaConcepte,
+  normalitzaTroncId,
+  sincronitzaConceptesAmbFontUnica,
 } from './jocCadaCosaModel.js';
 
 const MODES_IDS = Object.freeze(['carta', 'pissarra', 'rss', 'equilibri']);
@@ -102,6 +107,7 @@ function renderProsaControlada(htmlText) {
 /** Node espacial 2D sense atribut style en JSX (sincronitza left/top per ref i suporta punter + teclat) */
 function NodePissarra2D({
   concepte,
+  idioma = 'ca',
   recompte,
   seleccionat,
   tx,
@@ -170,7 +176,7 @@ function NodePissarra2D({
       ev.preventDefault();
       onMou2D(concepte.id, concepte.x, concepte.y + pas);
     } else if (ev.key === 'Enter' || ev.key === ' ') {
-      if (concepte.rol === 'categoria') {
+      if (esCistellaActiva(concepte)) {
         ev.preventDefault();
         onSelecciona(concepte.id);
       }
@@ -182,19 +188,20 @@ function NodePissarra2D({
       ? 'sdp-joc-lloc__node-2d sdp-joc-lloc__node-2d--categoria'
       : 'sdp-joc-lloc__node-2d sdp-joc-lloc__node-2d--etiqueta';
 
+  const nomVisible = etiquetaLocalitzadaConcepte(concepte, idioma);
   const altreTronc =
-    concepte.troncId === 'tecnologia' ? 'natura-i-patrimoni' : 'tecnologia';
+    normalitzaTroncId(concepte.troncId) === 'tic' ? 'natura-i-patrimoni' : 'tic';
 
   return (
     <article
       ref={nodeRef}
       tabIndex={0}
-      aria-label={`${concepte.label} (${recompte})`}
+      aria-label={`${nomVisible} (${recompte})`}
       data-concepte-id={concepte.id}
       data-concepte-rol={concepte.rol}
       className={classeNode}
       onClick={() => {
-        if (concepte.rol === 'categoria') onSelecciona(concepte.id);
+        if (esCistellaActiva(concepte)) onSelecciona(concepte.id);
       }}
       onPointerDown={iniciaArrossegament}
       onPointerMove={mouArrossegament}
@@ -203,8 +210,8 @@ function NodePissarra2D({
       onKeyDown={mouAmbTeclat}
     >
       <strong>
-        {concepte.rol === 'etiqueta' ? `#${concepte.label}` : concepte.label}{' '}
-        {concepte.rol === 'categoria' ? `(${recompte})` : ''}
+        {concepte.rol === 'etiqueta' && !concepte.esEtiquetaSistema ? `#${nomVisible}` : nomVisible}{' '}
+        {esCistellaActiva(concepte) ? `(${recompte})` : ''}
         {seleccionat ? ' ✓' : ''}
       </strong>
       <div className="sdp-joc-lloc__node-accions">
@@ -252,6 +259,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
   const idioma = ['ca', 'es', 'en', 'eu', 'gl'].includes(idiomaRaw) ? idiomaRaw : 'ca';
   const tx = obtinTextosJoc(idioma);
   const userId = sessio?.user?.id || null;
+  const fontUnica = useFontUnicaTaxonomia(userId || 'notes', { idioma });
 
   const { elementRef, isFullscreen, toggleFullscreen } = useElementFullscreen();
   useFullDiferit(elementRef, 'joc-taxonomia', cssJocTaxonomia);
@@ -287,9 +295,9 @@ export default function JocCadaCosaAlSeuLlocPage() {
   const [indexCarta, setIndexCarta] = useState(0);
   const [cercaText, setCercaText] = useState('');
   const [nomesRevisar, setNomesRevisar] = useState(true);
-  const [catSeleccionada2D, setCatSeleccionada2D] = useState('defensa-territori');
+  const [catSeleccionada2D, setCatSeleccionada2D] = useState('reivindicant');
   const [nouNomConcepte, setNouNomConcepte] = useState('');
-  const [nouRolConcepte, setNouRolConcepte] = useState('categoria');
+  const [nouRolConcepte, setNouRolConcepte] = useState('etiqueta');
   const [nouTroncConcepte, setNouTroncConcepte] = useState('natura-i-patrimoni');
   const [idCartaComparador, setIdCartaComparador] = useState('');
   const [textImportar, setTextImportar] = useState('');
@@ -316,6 +324,13 @@ export default function JocCadaCosaAlSeuLlocPage() {
     };
   }, []);
 
+  useEffect(() => {
+    setEstat((prev) => ({
+      ...prev,
+      conceptes: sincronitzaConceptesAmbFontUnica(prev.conceptes, fontUnica, idioma),
+    }));
+  }, [fontUnica, idioma]);
+
   const mutaIDesa = useCallback(
     (productor) => {
       setEstat((prev) => {
@@ -328,7 +343,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
   );
 
   const categoriesVives = useMemo(
-    () => estat.conceptes.filter((c) => c.rol === 'categoria'),
+    () => estat.conceptes.filter(esCistellaActiva),
     [estat.conceptes]
   );
 
@@ -510,7 +525,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
   }, [categoriesVives, cartaMostraComparador]);
 
   const troncMostraComparador = useMemo(() => {
-    const tronc = TRONCS_MONS_2.find((t) => t.id === categoriaMostraComparador?.troncId) || TRONCS_MONS_2[0];
+    const tronc = TRONCS_MONS_2.find((t) => t.id === normalitzaTroncId(categoriaMostraComparador?.troncId)) || TRONCS_MONS_2[0];
     return tronc.labels[idioma] || tronc.labels.ca;
   }, [categoriaMostraComparador, idioma]);
 
@@ -529,14 +544,15 @@ export default function JocCadaCosaAlSeuLlocPage() {
     return categoriesVives.map((cat) => {
       const n = recomptePerCat.get(cat.id) || 0;
       const pct = estat.items.length > 0 ? Math.round((n / estat.items.length) * 1000) / 10 : 0;
+      const labelVis = etiquetaLocalitzadaConcepte(cat, idioma);
       return {
         clau: cat.id,
-        nom: cat.label,
+        nom: cat.rol === 'categoria' ? `${labelVis} · ★ ${tx.rolCategoria}` : labelVis,
         valor: `${n} (${pct}%)`,
         proporcio: fraccioQuadre(n, maxim),
       };
     });
-  }, [categoriesVives, recomptePerCat, estat.items.length]);
+  }, [categoriesVives, recomptePerCat, estat.items.length, idioma, tx.rolCategoria]);
 
   const etiquetesModes = {
     carta: tx.mode1,
@@ -551,7 +567,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
     <UniversalPage
       title={paginaLocalitzada.title}
       subtitle={paginaLocalitzada.subtitle}
-      lead={paginaLocalitzada.lead}
+      lead={tx.leadCapcalera || paginaLocalitzada.lead}
       heroImage={resolveAsset(PAGINA_CADA_COSA_AL_SEU_LLOC.image)}
       heroAlt={paginaLocalitzada.imageAlt}
       heroWidth={PAGINA_CADA_COSA_AL_SEU_LLOC.imageWidth}
@@ -1017,7 +1033,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
                   <div className="sdp-joc-lloc__cistelles">
                     <p className="sdp-joc-lloc__instruccio">{tx.assignaACistella}</p>
                     {TRONCS_MONS_2.map((tronc) => {
-                      const catsMon = categoriesVives.filter((c) => c.troncId === tronc.id);
+                      const catsMon = categoriesVives.filter((c) => normalitzaTroncId(c.troncId) === tronc.id);
                       return (
                         <section key={tronc.id} className="sdp-joc-lloc__mon-caixa">
                           <h4 className="sdp-joc-lloc__mon-titol">
@@ -1030,6 +1046,8 @@ export default function JocCadaCosaAlSeuLlocPage() {
                               const classeBoto = esSuggerida
                                 ? 'sdp-joc-lloc__cistella-boto sdp-joc-lloc__cistella-suggerida'
                                 : 'sdp-joc-lloc__cistella-boto';
+                              const labelCistella = etiquetaLocalitzadaConcepte(cat, idioma);
+                              const sufixPromoguda = cat.rol === 'categoria' && cat.esEtiquetaSistema ? ` (${tx.rolCategoria})` : '';
                               return (
                                 <button
                                   key={cat.id}
@@ -1041,7 +1059,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
                                     )
                                   }
                                 >
-                                  <span>{`${numOrdre}. ${cat.label}`}</span>
+                                  <span>{`${numOrdre}. ${labelCistella}${sufixPromoguda}`}</span>
                                   <span className="sdp-joc-lloc__cistella-recompte">
                                     {recomptePerCat.get(cat.id) || 0}
                                   </span>
@@ -1138,6 +1156,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
                   <NodePissarra2D
                     key={concepte.id}
                     concepte={concepte}
+                    idioma={idioma}
                     recompte={recomptePerCat.get(concepte.id) || 0}
                     seleccionat={concepte.id === catSeleccionada2D}
                     tx={tx}
@@ -1178,7 +1197,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
                         <option value="revisar">{tx.safataRevisarColumna}</option>
                         {categoriesVives.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.label}
+                            {etiquetaLocalitzadaConcepte(c, idioma)}
                           </option>
                         ))}
                       </select>
@@ -1211,6 +1230,9 @@ export default function JocCadaCosaAlSeuLlocPage() {
                       .filter((it) => it.categoryId === columna.id)
                       .slice(0, 14);
                     const totalCol = recomptePerCat.get(columna.id) || 0;
+                    const titolColumna = columna.id === 'revisar'
+                      ? columna.label
+                      : etiquetaLocalitzadaConcepte(columna, idioma);
                     return (
                       <section
                         key={columna.id}
@@ -1228,7 +1250,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
                         }}
                       >
                         <header className="sdp-joc-lloc__riu-cap">
-                          <h4>{columna.label}</h4>
+                          <h4>{titolColumna}</h4>
                           <Insignia to="neutre">{String(totalCol)}</Insignia>
                         </header>
 
@@ -1277,7 +1299,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
                                   <option value="revisar">{tx.safataRevisarColumna}</option>
                                   {categoriesVives.map((c) => (
                                     <option key={c.id} value={c.id}>
-                                      {c.label}
+                                      {etiquetaLocalitzadaConcepte(c, idioma)}
                                     </option>
                                   ))}
                                 </select>
@@ -1337,8 +1359,8 @@ export default function JocCadaCosaAlSeuLlocPage() {
                       labels={[
                         { text: troncMostraComparador, className: 'sdp-badge-system' },
                         {
-                          text: categoriaMostraComparador?.label || 'Categoria',
-                          className: 'sdp-badge-category',
+                          text: etiquetaLocalitzadaConcepte(categoriaMostraComparador, idioma) || tx.rolEtiqueta,
+                          className: categoriaMostraComparador?.rol === 'categoria' ? 'sdp-badge-category' : 'sdp-badge-tag-system',
                         },
                         ...(cartaMostraComparador.tags || []).slice(0, 2).map((tg) => ({
                           text: tg,
@@ -1368,8 +1390,8 @@ export default function JocCadaCosaAlSeuLlocPage() {
                       image={urlSeguraExterna(cartaMostraComparador.image) || undefined}
                       labels={[
                         {
-                          text: categoriaMostraComparador?.label || 'Categoria',
-                          className: 'sdp-badge-category',
+                          text: etiquetaLocalitzadaConcepte(categoriaMostraComparador, idioma) || tx.rolEtiqueta,
+                          className: categoriaMostraComparador?.rol === 'categoria' ? 'sdp-badge-category' : 'sdp-badge-tag-system',
                         },
                         ...(cartaMostraComparador.tags || []).slice(0, 3).map((tg) => ({
                           text: tg,

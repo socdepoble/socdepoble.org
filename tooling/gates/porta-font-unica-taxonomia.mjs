@@ -144,7 +144,6 @@ export const DOMINIS_NO_EDITORIALS_AUDITATS = Object.freeze({
   "src/sections/profile/DetallEspai.jsx::labels#f68e18273d9740ee": Object.freeze({ domain: "domini-pindoles-estat-ui", count: 1 }),
   "src/sections/profile/PerfilPublicSection.jsx::etiquetes#0c017615ab2d1e80": Object.freeze({ domain: "domini-pindoles-estat-ui", count: 1 }),
   "src/sections/profile/PerfilPublicSection.jsx::labels#f8d29c3e1da1f44f": Object.freeze({ domain: "domini-pindoles-estat-ui", count: 1 }),
-  "src/sections/taxonomia/JocCadaCosaAlSeuLlocPage.jsx::labels#dc3f4b71344c09e8": Object.freeze({ domain: "domini-pindoles-estat-ui", count: 2 }),
   "src/sections/tractors/sentinelles/detectiuPoble.js::ETIQUETES_PERSONALS#1900b9c379d055a4": Object.freeze({ domain: "domini-arxiu-bagit-claus", count: 1 }),
   "src/sections/tractors/sentinelles/enllacTorn.js::ETIQUETES_INCIDENCIA#ce396abee1e008b0": Object.freeze({ domain: "domini-arxiu-bagit-claus", count: 1 }),
   "src/sections/translations/TranslationsSection.jsx::labels#e797d2ff9aaca462": Object.freeze({ domain: "domini-pindoles-estat-ui", count: 1 }),

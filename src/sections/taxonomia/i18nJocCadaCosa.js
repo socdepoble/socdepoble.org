@@ -5,13 +5,14 @@
 
 export const TEXTOS_JOC_CADA_COSA = Object.freeze({
   ca: Object.freeze({
+    leadCapcalera: 'Les cistelles grans són les dues Categories mare (🌿 Natura i Patrimoni i 💻 TIC) i les cistelles de classificació són Etiquetes de sistema promogudes quan cal a Categoria. Juga ací mateix amb les 600 obres reals d’El Rentonar i Sóc de Poble, o neteja l’exemple per enxufar la teua pròpia web.',
     portadaAmaga: 'Amaga la il·lustració de portada',
     portadaMostra: 'Mostra la il·lustració de portada',
     estatTaulellViu: 'Taulell interactiu en viu · 100% local al navegador',
     kpiAlSeuLloc: 'Al seu lloc',
     kpiRevisar: 'Safata Revisar',
     kpiBessons: 'Bessons casats',
-    kpiCategories: 'Categories vives',
+    kpiCategories: 'Etiquetes de sistema',
     pantallaCompletaEntra: '⛶ Pantalla completa',
     pantallaCompletaIx: '↙ Pantalla normal',
     botoImportar: '📥 Enxufa la meua web / WP / RSS',
@@ -30,7 +31,7 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
     insigniaBesso: '🔗 Bessó El Rentonar + socdepoble.net',
     senseFotoSegell: 'Publicació d’arxiu textual · Sense fotografia d’origen',
     obriFontOriginal: 'Llegir original ↗',
-    assignaACistella: 'Tria una cistella de Categoria (tecles 1..9 o un toc):',
+    assignaACistella: 'Tria una Etiqueta de sistema (un toc o tecles 1..9):',
     pistaSuggeridacurta: 'Suggerida',
     safataRevisarBuidaTitol: 'Safata «Revisar» completada!',
     safataRevisarBuidaCos: 'Pots traure una maneta nova de 7 cartes amb foto per continuar revisant, enxufar la teua pròpia web o enviar la teua proposta.',
@@ -94,7 +95,7 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
       Object.freeze({
         h3: '30 anys d’El Rentonar i socdepoble.net: 600 obres úniques i dos grans mons',
         p1: 'A <a href="/projecte"><strong>Sóc de Poble</strong></a> teníem este mateix repte a gran escala al Mas: ajuntar les <strong>442 cròniques vives</strong> del blog històric <em>El Rentonar</em> amb els <strong>425 articles i 18 pàgines</strong> de <em>socdepoble.net</em>, on durant dècades s’havien barrejat <strong>113 noms de pobles</strong> com si foren categories i més de cent etiquetes dispars. En creuar-los peça a peça vam descobrir que <strong>276 articles eren bessons</strong> publicats als dos llocs, deixant exactament <strong>600 publicacions úniques</strong>.',
-        p2: 'En mirar eixes <strong>600 obres</strong> sense el soroll dels topònims ni dels formats, va aparéixer una estructura senzilla: tot el que hem viscut i escrit s’agrupa amb sentit sota <strong>dos grans mons</strong> comprensibles per qualsevol persona gran o jove: <strong>🌿 Natura i Patrimoni</strong> i <strong>💻 Tecnologia</strong>.',
+        p2: 'En mirar eixes <strong>600 obres</strong> sense el soroll dels topònims ni dels formats, va aparéixer una estructura senzilla: tot el que hem viscut i escrit s’agrupa amb sentit sota <strong>dos grans mons</strong> comprensibles per qualsevol persona gran o jove: <strong>🌿 Natura i Patrimoni</strong> i <strong>💻 TIC</strong>.',
       }),
       Object.freeze({
         h3: 'La lliçó dels lectors RSS i l’opció d’enxufar la teua pròpia web',
@@ -110,13 +111,14 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
   }),
 
   es: Object.freeze({
+    leadCapcalera: 'Las cestas grandes son las dos Categorías madre (🌿 Naturaleza y Patrimonio y 💻 TIC) y las cestas de clasificación son Etiquetas de sistema promocionables a Categoría. Juega aquí mismo con las 600 obras reales de El Rentonar y Sóc de Poble, o limpia el ejemplo para conectar tu propia web.',
     portadaAmaga: 'Ocultar la ilustración de portada',
     portadaMostra: 'Mostrar la ilustración de portada',
     estatTaulellViu: 'Tablero interactivo en vivo · 100% local en el navegador',
     kpiAlSeuLloc: 'En su sitio',
     kpiRevisar: 'Bandeja Revisar',
     kpiBessons: 'Gemelos unidos',
-    kpiCategories: 'Categorías vivas',
+    kpiCategories: 'Etiquetas de sistema',
     pantallaCompletaEntra: '⛶ Pantalla completa',
     pantallaCompletaIx: '↙ Pantalla normal',
     botoImportar: '📥 Conectar mi web / WP / RSS',
@@ -135,7 +137,7 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
     insigniaBesso: '🔗 Gemelo El Rentonar + socdepoble.net',
     senseFotoSegell: 'Publicación de archivo textual · Sin fotografía original',
     obriFontOriginal: 'Leer original ↗',
-    assignaACistella: 'Elige una cesta de Categoría (teclas 1..9 o un toque):',
+    assignaACistella: 'Elige una Etiqueta de sistema (un toque o teclas 1..9):',
     pistaSuggeridaCurta: 'Sugerida',
     safataRevisarBuidaTitol: '¡Bandeja «Revisar» completada!',
     safataRevisarBuidaCos: 'Puedes sacar una mano nueva de 7 cartas con foto para seguir revisando, conectar tu propia web o enviar tu propuesta.',
@@ -199,7 +201,7 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
       Object.freeze({
         h3: '30 años de El Rentonar y socdepoble.net: 600 obras únicas y dos grandes mundos',
         p1: 'En <a href="/projecte"><strong>Sóc de Poble</strong></a> teníamos este mismo reto a gran escala en el Mas: reunir las <strong>442 crónicas vivas</strong> del blog histórico <em>El Rentonar</em> con los <strong>425 artículos y 18 páginas</strong> de <em>socdepoble.net</em>, donde durante décadas se habían mezclado <strong>113 nombres de pueblos</strong> como categorías y más de cien etiquetas dispares. Al cruzarlos pieza a pieza descubrimos que <strong>276 artículos eran gemelos</strong> publicados en ambos sitios, dejando exactamente <strong>600 publicaciones únicas</strong>.',
-        p2: 'Al contemplar esas <strong>600 obras</strong> sin el ruido de los topónimos ni de los formatos, apareció una estructura sencilla: todo lo vivido y escrito encaja bajo <strong>dos grandes mundos</strong> comprensibles para cualquier edad: <strong>🌿 Naturaleza y Patrimonio</strong> y <strong>💻 Tecnología</strong>.',
+        p2: 'Al contemplar esas <strong>600 obras</strong> sin el ruido de los topónimos ni de los formatos, apareció una estructura sencilla: todo lo vivido y escrito encaja bajo <strong>dos grandes mundos</strong> comprensibles para cualquier edad: <strong>🌿 Naturaleza y Patrimonio</strong> y <strong>💻 TIC</strong>.',
       }),
       Object.freeze({
         h3: 'La lección de los lectores RSS y la opción de conectar tu propia web',
@@ -215,13 +217,14 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
   }),
 
   en: Object.freeze({
+    leadCapcalera: 'Large baskets are the two mother Categories (🌿 Nature and Heritage and 💻 ICT) and sorting baskets are System Tags ready to be promoted to Category when needed. Play right below with 600 real works from El Rentonar and Sóc de Poble, or clear the sample to plug in your own website.',
     portadaAmaga: 'Hide cover illustration',
     portadaMostra: 'Show cover illustration',
     estatTaulellViu: 'Live interactive board · 100% local in your browser',
     kpiAlSeuLloc: 'Placed',
     kpiRevisar: 'Review tray',
     kpiBessons: 'Twins matched',
-    kpiCategories: 'Live categories',
+    kpiCategories: 'System tags',
     pantallaCompletaEntra: '⛶ Full screen',
     pantallaCompletaIx: '↙ Normal view',
     botoImportar: '📥 Plug in my site / WP / RSS',
@@ -240,7 +243,7 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
     insigniaBesso: '🔗 Twin: El Rentonar + socdepoble.net',
     senseFotoSegell: 'Text archive entry · No source photograph',
     obriFontOriginal: 'Read original ↗',
-    assignaACistella: 'Choose a Category basket (keys 1..9 or tap):',
+    assignaACistella: 'Choose a System Tag (tap or keys 1..9):',
     pistaSuggeridaCurta: 'Suggested',
     safataRevisarBuidaTitol: '“Review” tray completed!',
     safataRevisarBuidaCos: 'Draw a fresh hand of 7 photo cards to keep reviewing, plug in your own website, or share your taxonomy proposal.',
@@ -304,7 +307,7 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
       Object.freeze({
         h3: '30 years of El Rentonar and socdepoble.net: 600 unique works and two great worlds',
         p1: 'At <a href="/projecte"><strong>Sóc de Poble</strong></a> we faced this exact challenge at full scale at el Mas: bringing together <strong>442 live chronicles</strong> from the historic blog <em>El Rentonar</em> with <strong>425 articles and 18 pages</strong> from <em>socdepoble.net</em>, where <strong>113 village names</strong> had been mixed in as categories alongside over a hundred scattered tags. Cross-checking every piece revealed <strong>276 twin articles</strong> published on both portals, leaving exactly <strong>600 unique publications</strong>.',
-        p2: 'Once we looked at those <strong>600 works</strong> without place-names or file formats cluttering the view, a natural structure emerged under <strong>two great worlds</strong> anyone can grasp at a glance: <strong>🌿 Nature and Heritage</strong> and <strong>💻 Technology</strong>.',
+        p2: 'Once we looked at those <strong>600 works</strong> without place-names or file formats cluttering the view, a natural structure emerged under <strong>two great worlds</strong> anyone can grasp at a glance: <strong>🌿 Nature and Heritage</strong> and <strong>💻 ICT</strong>.',
       }),
       Object.freeze({
         h3: 'The lesson of RSS readers and plugging in your own website',
@@ -320,13 +323,14 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
   }),
 
   eu: Object.freeze({
+    leadCapcalera: 'Saski handiak bi Kategoria nagusiak dira (🌿 Natura eta Ondarea eta 💻 IKT) eta sailkapen-saskiak Kategoria bihur daitezkeen Sistemako Etiketak dira. Jolastu hemen bertan El Rentonar eta Sóc de Pobleren 600 lanekin, edo garbitu adibidea zure webgunea konektatzeko.',
     portadaAmaga: 'Ezkutatu azaleko ilustrazioa',
     portadaMostra: 'Erakutsi azaleko ilustrazioa',
     estatTaulellViu: 'Zuzeneko taula interaktiboa · % 100 lokala nabigatzailean',
     kpiAlSeuLloc: 'Bere lekuan',
     kpiRevisar: 'Berrikusteko',
     kpiBessons: 'Biki bateratuak',
-    kpiCategories: 'Kategoria biziak',
+    kpiCategories: 'Sistemako etiketak',
     pantallaCompletaEntra: '⛶ Pantaila osoa',
     pantallaCompletaIx: '↙ Ikuspegi arrunta',
     botoImportar: '📥 Konektatu nire webgunea / WP / RSS',
@@ -345,7 +349,7 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
     insigniaBesso: '🔗 Bikia: El Rentonar + socdepoble.net',
     senseFotoSegell: 'Testu-artxiboko argitalpena · Jatorrizko argazkirik gabe',
     obriFontOriginal: 'Jatorrizkoa irakurri ↗',
-    assignaACistella: 'Aukeratu Kategoria-saski bat (1..9 teklak edo ukitu bat):',
+    assignaACistella: 'Aukeratu Sistemako Etiketa bat (ukitu bat edo 1..9 teklak):',
     pistaSuggeridaCurta: 'Gomendatua',
     safataRevisarBuidaTitol: '«Berrikusteko» erretilua osatuta!',
     safataRevisarBuidaCos: 'Atera argazkidun 7 kartako esku berri bat jolasten jarraitzeko, konektatu zure webgunea edo bidali zure proposamena.',
@@ -409,7 +413,7 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
       Object.freeze({
         h3: 'El Rentonar eta socdepoble.net-eko 30 urte: 600 lan bakar eta bi mundu handi',
         p1: '<a href="/projecte"><strong>Sóc de Poble</strong></a> proiektuan erronka hori bera genuen eskala handian el Mas-en: <em>El Rentonar</em> blog historikoko <strong>442 kronika biziak</strong> eta <em>socdepoble.net</em>-eko <strong>425 artikulu eta 18 orriak</strong> batzea, non hamarkadetan <strong>113 herri-izen</strong> kategoria gisa eta ehundik gora etiketa nahastu ziren. Piezaz pieza gurutzatzean <strong>276 artikulu bikiak</strong> zirela ikusi genuen, guztira <strong>600 argitalpen bakar</strong> utziz.',
-        p2: '<strong>600 lan</strong> horiei toponimoen eta formatuen zaratarik gabe begiratzean, egitura xume bat agertu zen adin guztietarako ulergarriak diren <strong>bi mundu handiren</strong> azpian: <strong>🌿 Natura eta Ondarea</strong> eta <strong>💻 Teknologia</strong>.',
+        p2: '<strong>600 lan</strong> horiei toponimoen eta formatuen zaratarik gabe begiratzean, egitura xume bat agertu zen adin guztietarako ulergarriak diren <strong>bi mundu handiren</strong> azpian: <strong>🌿 Natura eta Ondarea</strong> eta <strong>💻 IKT</strong>.',
       }),
       Object.freeze({
         h3: 'RSS irakurgailuen irakaspena eta zure webgunea konektatzeko aukera',
@@ -425,13 +429,14 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
   }),
 
   gl: Object.freeze({
+    leadCapcalera: 'As cestas grandes son as dúas Categorías nai (🌿 Natureza e Patrimonio e 💻 TIC) e as cestas de clasificación son Etiquetas de sistema promocionables a Categoría. Xoga aquí mesmo coas 600 obras reais de El Rentonar e Sóc de Poble, ou limpa o exemplo para conectar a túa propia web.',
     portadaAmaga: 'Ocultar a ilustración de portada',
     portadaMostra: 'Mostrar a ilustración de portada',
     estatTaulellViu: 'Taboleiro interactivo en vivo · 100% local no navegador',
     kpiAlSeuLloc: 'No seu sitio',
     kpiRevisar: 'Bandexa Revisar',
     kpiBessons: 'Xemelgos unidos',
-    kpiCategories: 'Categorías vivas',
+    kpiCategories: 'Etiquetas de sistema',
     pantallaCompletaEntra: '⛶ Pantalla completa',
     pantallaCompletaIx: '↙ Vista normal',
     botoImportar: '📥 Conectar a miña web / WP / RSS',
@@ -450,7 +455,7 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
     insigniaBesso: '🔗 Xemelgo El Rentonar + socdepoble.net',
     senseFotoSegell: 'Publicación de arquivo textual · Sen fotografía orixinal',
     obriFontOriginal: 'Ler orixinal ↗',
-    assignaACistella: 'Escolle unha cesta de Categoría (teclas 1..9 ou un toque):',
+    assignaACistella: 'Escolle unha Etiqueta de sistema (un toque ou teclas 1..9):',
     pistaSuggeridaCurta: 'Suxerida',
     safataRevisarBuidaTitol: 'Bandexa «Revisar» completada!',
     safataRevisarBuidaCos: 'Podes sacar unha man nova de 7 cartas con foto para seguir revisando, conectar a túa propia web ou enviar a túa proposta.',
@@ -514,7 +519,7 @@ export const TEXTOS_JOC_CADA_COSA = Object.freeze({
       Object.freeze({
         h3: '30 anos de El Rentonar e socdepoble.net: 600 obras únicas e dous grandes mundos',
         p1: 'En <a href="/projecte"><strong>Sóc de Poble</strong></a> tiñamos este mesmo reto a grande escala en el Mas: xuntar as <strong>442 crónicas vivas</strong> do blog histórico <em>El Rentonar</em> cos <strong>425 artigos e 18 páxinas</strong> de <em>socdepoble.net</em>, onde durante décadas se mesturaran <strong>113 nomes de vilas</strong> coma categorías e máis de cen etiquetas dispares. Ao cruzalos peza a peza descubrimos que <strong>276 artigos eran xemelgos</strong> publicados nos dous sitios, deixando exactamente <strong>600 publicacións únicas</strong>.',
-        p2: 'Ao ollar esas <strong>600 obras</strong> sen o ruído dos topónimos nin dos formatos, apareceu unha estrutura sinxela baixo <strong>dous grandes mundos</strong> comprensibles para calquera idade: <strong>🌿 Natureza e Patrimonio</strong> e <strong>💻 Tecnoloxía</strong>.',
+        p2: 'Ao ollar esas <strong>600 obras</strong> sen o ruído dos topónimos nin dos formatos, apareceu unha estrutura sinxela baixo <strong>dous grandes mundos</strong> comprensibles para calquera idade: <strong>🌿 Natureza e Patrimonio</strong> e <strong>💻 TIC</strong>.',
       }),
       Object.freeze({
         h3: 'A lección dos lectores RSS e a opción de conectar a túa propia web',

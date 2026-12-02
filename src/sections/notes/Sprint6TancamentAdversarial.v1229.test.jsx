@@ -154,7 +154,7 @@ describe('Sprint 6 v1.2.29 · Tancament adversarial de costura', () => {
     expect(result.current.etiquetesSerieFixa).not.toContain('forn');
   });
 
-  test('Troballa #19: arbre jeràrquic [21, 8] estable en les 5 llengües (ca, es, en, eu, gl)', () => {
+  test('Troballa #19: arbre jeràrquic [27, 11] estable en les 5 llengües (ca, es, en, eu, gl)', () => {
     for (const lang of ['ca', 'es', 'en', 'eu', 'gl']) {
       const mares = categoriesMarePerIdioma(lang);
       const etiquetes = etiquetesVivesDelSistema(lang);
@@ -162,7 +162,7 @@ describe('Sprint 6 v1.2.29 · Tancament adversarial de costura', () => {
       const recomptePerMare = mares.map(
         (m) => etiquetes.filter((f) => f.mareId === m.id).length
       );
-      expect(recomptePerMare, `idioma=${lang}`).toEqual([21, 8]);
+      expect(recomptePerMare, `idioma=${lang}`).toEqual([27, 11]);
     }
 
     expect(clauCanonicaEtiquetaSistema('Trees')).toBe('Arbres');

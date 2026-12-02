@@ -77,6 +77,7 @@ const filesComunes = [
  ['Activitats','Actividades','Activities','Jarduerak','Actividades'],
  ['Aplecs','Encuentros','Gatherings','Topaketak','Encontros'],
  ['Arbres','Árboles','Trees','Zuhaitzak','Árbores'],
+ ['Botànica','Botánica','Botany','Botanika','Botánica'],
  ['Bioconstrucció','Bioconstrucción','Natural building','Bioeraikuntza','Bioconstrución'],
  ['Camí de Sant Jaume','Camino de Santiago','Way of Saint James','Donejakue bidea','Camiño de Santiago'],
  ['Cartografia','Cartografía','Cartography','Kartografia','Cartografía'],
@@ -93,7 +94,7 @@ const filesComunes = [
  ['Llibres','Libros','Books','Liburuak','Libros'],
  ['Macroplantes','Macroplantas','Industrial energy plants','Energia makroplantak','Macroplantas'],
  ['Memfotisme','Memfotismo','Memfotism','Memfotismoa','Memfotismo'],
- ['Menjar i Beure','Comida y Bebida','Food and Drink','Janaria eta Edaria','Comida e Bebida'],
+ ['Gastronomia','Gastronomía','Gastronomy','Gastronomia','Gastronomía'],
  ['Música','Música','Music','Musika','Música'],
  ['Node 0','Nodo 0','Node 0','0 nodoa','Nodo 0'],
  ['Pedra Seca','Piedra Seca','Dry Stone','Harri Lehorra','Pedra Seca'],
@@ -102,7 +103,15 @@ const filesComunes = [
  ['Replantacions','Replantaciones','Replanting','Birlandaketak','Replantacións'],
  ['Reunions','Reuniones','Meetings','Bilerak','Reunións'],
  ['Rutes','Rutas','Routes','Ibilbideak','Rutas'],
- ['Receptes','Recetas','Recipes','Errezetak','Receitas']
+ ['Receptes','Recetas','Recipes','Errezetak','Receitas'],
+ ['Reivindicant','Reivindicando','Advocacy','Aldarrikatzen','Reivindicando'],
+ ['Muntanya','Montaña','Mountain','Mendia','Montaña'],
+ ['Món rural','Mundo rural','Rural world','Landa eremua','Mundo rural'],
+ ['Cultura','Cultura','Culture','Kultura','Cultura'],
+ ['Llengua','Lengua','Language','Hizkuntza','Lingua'],
+ ['Eines digitals','Herramientas digitales','Digital tools','Tresna digitalak','Ferramentas dixitais'],
+ ['Xarxes lliures','Redes libres','Free networks','Sare libreak','Redes libres'],
+ ['Autonomia tecnològica','Autonomía tecnológica','Technological autonomy','Autonomia teknologikoa','Autonomía tecnolóxica']
 ];
 export const ETIQUETES_COMUNES = immutable(filesComunes.map(noms => immutable({ nom: noms[0], slug: slugTaxonomia(noms[0]), labels: noms5(noms), ambit: noms[0] === 'Pedra Seca' ? 'patrimoni-bioconstruccio-rural' : 'xarxa', rutaDedicada: noms[0] === 'Disseny' ? '/disseny' : `/etiqueta/${slugTaxonomia(noms[0])}` })));
 export const ETIQUETES_LOCALS_SEED = immutable(['Brull Viu','Cims per la llengua','El Carreró','El Planet','Fadrins','Pla Eòlic','Radar No','Sant Gregori','Zona 14'].map(nom => immutable({ nom, slug: slugTaxonomia(nom), ambit: 'local', requereixPropietari: true })));
@@ -118,7 +127,8 @@ const entitatsReservades = new Set(ENTITATS_RESERVADES_TAXONOMIA.map(slugTaxonom
 export function esEntitatReservadaTaxonomia(nom) { return entitatsReservades.has(slugTaxonomia(nom)); }
 export const TESAURUS_ALIES_ETIQUETES = immutable({
   'Trobades':'Aplecs', 'Aplec':'Aplecs', 'Xarrades':'Conferències', 'Plànols':'Cartografia', 'Propostes':'Idees', 'Noticies':'Premsa', 'Notícies':'Premsa',
-  'Arbres Monumentals':'Arbres', 'Camí de Santiago':'Camí de Sant Jaume', 'Festes dels Pobles':'Festes', 'Pedra en sec':'Pedra Seca'
+  'Arbres Monumentals':'Arbres', 'Camí de Santiago':'Camí de Sant Jaume', 'Festes dels Pobles':'Festes', 'Pedra en sec':'Pedra Seca',
+  'Menjar i Beure':'Gastronomia', 'Comida y Bebida':'Gastronomia', 'Food and Drink':'Gastronomia', 'Janaria eta Edaria':'Gastronomia', 'Comida e Bebida':'Gastronomia'
 });
 const indexComunes = new Map();
 for (const etiqueta of ETIQUETES_COMUNES) for (const nom of [etiqueta.slug, ...Object.values(etiqueta.labels)]) indexComunes.set(slugTaxonomia(nom), etiqueta);
@@ -160,6 +170,7 @@ const editorialsEtiquetes = [
  ['Fem coses juntes','Activitats que naixen de la gent i omplin de vida els pobles.'],
  ['Trobades que fan xarxa','Aplecs, trobades i encontres per compartir cultura i territori.'],
  ['Arrels vives del territori','Coneixem, documentem i cuidem els arbres dels pobles.'],
+ ['Flora, arbres i llavors del poble','Herbaris, arbres monumentals, bancs de llavors i coneixement botànic dels pobles.'],
  ['Construir amb el que tenim a prop','Sabers, materials i experiències de construcció respectuosa amb el territori.'],
  ['Un camí compartit','Experiències i itineraris al Camí de Sant Jaume.'],
  ['Llegim el territori','Mapes, plànols i documents per comprendre els nostres camins i paisatges.'],
@@ -185,7 +196,15 @@ const editorialsEtiquetes = [
  ['Tornem a arrelar el paisatge','Iniciatives i experiències de replantació al territori.'],
  ['Ens asseiem a parlar','Reunions per escoltar, decidir i treballar en comú.'],
  ['Camins per conéixer el territori','Itineraris i excursions dels pobles, amb la seua informació i els seus tracks.'],
- ['La cuina que compartim','Receptes i receptaris que preserven sabers i sabors dels pobles.']
+ ['La cuina que compartim','Receptes i receptaris que preserven sabers i sabors dels pobles.'],
+ ['Defensa viva del territori','Iniciatives, mobilitzacions i propostes per protegir el paisatge i la vida dels pobles.'],
+ ['Serres, cims i paratges','Rutes, relleu, memòria forestal i camins de muntanya.'],
+ ['Vida, ofici i poble','Agricultura, comunitat veïnal, sabers de proximitat i futur als pobles.'],
+ ['Expressió i memòria compartida','Manifestacions culturals, artístiques i patrimonials arrelades als pobles.'],
+ ['La veu viva del territori','Paraules, narrativa, música i usos vius de la nostra llengua als pobles.'],
+ ['Programari i utilitats obertes','Aplicacions, gestors i utilitats digitals pensades per al treball comunitari.'],
+ ['Comunicar sense monopolis','Fedivers, canals RSS i protocols oberts que connecten pobles en xarxa.'],
+ ['Sobirania i control de les dades','Infraestructura pròpia, privacitat i disseny resilient sense dependències tancades.']
 ];
 /* IDEA-392 + IDEA-393 (v1.2.27 · G27-7) · Pàgines editorials de les 2 Grans Categories de Sóc de Poble
    (/categoria/tic amb àlies tecnologia-i-disseny / tecnologia-lliure, i /categoria/natura-i-patrimoni). */

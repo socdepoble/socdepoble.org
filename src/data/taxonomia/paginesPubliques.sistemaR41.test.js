@@ -131,12 +131,12 @@ const MUR_SYSTEM_PAGES=new Set(['projecte','wikidepoble','constitucio','roadmap'
 const systemsExpected=(key,language)=>MUR_SYSTEM_PAGES.has(key)?['Sistema','Mur'].map(n=>systemText(n,language)):LIBRARIES.has(key)?['Mur','Catàlegs'].map(n=>systemText(n,language)):[SYSTEM[LANGUAGES.indexOf(language)]];
 // IDEA-367 (23:06, punt 3; línia 3877) · La card del llibre «Què dinem?»: Mur + Catàlegs + PDF, FORA Sistema, sense mare ni etiquetes.
 const queDinemLabels=language=>{
- const variants={ca:['🌿 Natura i Patrimoni','Menjar i Beure','Receptes'],es:['🌿 Naturaleza y Patrimonio','Comida y Bebida','Recetas'],en:['🌿 Nature and Heritage','Food and Drink','Recipes'],eu:['🌿 Natura eta Ondarea','Janaria eta Edaria','Errezetak'],gl:['🌿 Natureza e Patrimonio','Comida e Bebida','Receitas']};
+ const variants={ca:['🌿 Natura i Patrimoni','Gastronomia','Receptes'],es:['🌿 Naturaleza y Patrimonio','Gastronomía','Recetas'],en:['🌿 Nature and Heritage','Gastronomy','Recipes'],eu:['🌿 Natura eta Ondarea','Gastronomia','Errezetak'],gl:['🌿 Natureza e Patrimonio','Gastronomía','Receitas']};
  const [natura,menjar,receptes]=variants[language];
  const llengua=language==='ca'?{}:{lang:language};
  return [...['Mur','Catàlegs','PDF'].map(n=>({text:systemText(n,language),className:'sdp-badge-system',...llengua})),
  {text:natura,className:'sdp-badge-category',href:'/categoria/natura-i-patrimoni',...llengua},
- {text:menjar,className:'sdp-badge-tag-system',href:'/etiqueta/menjar-i-beure',...llengua},
+ {text:menjar,className:'sdp-badge-tag-system',href:'/etiqueta/gastronomia',...llengua},
  {text:receptes,className:'sdp-badge-tag-system',href:'/etiqueta/receptes',...llengua}];
 };
 const actionLabels=(key,language)=>['Sistema',ACTION_DESTINATIONS[key]].map(n=>({text:systemText(n,language),className:'sdp-badge-system',...(language==='ca'?{}:{lang:language})}));

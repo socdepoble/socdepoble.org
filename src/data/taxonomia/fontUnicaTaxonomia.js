@@ -17,7 +17,7 @@ import { ETIQUETES_RETIRADES } from './vocabulariCanonic.js';
 import { CLAU_STORAGE_FONT_TAXONOMIA, subscriuOblitTaxonomia } from './oblitTaxonomiaUsuari.js';
 export { CLAU_STORAGE_FONT_TAXONOMIA, oblidaTaxonomiaUsuari } from './oblitTaxonomiaUsuari.js';
 
-export { labelsSistema };
+export { labelsSistema, nomEtiquetaComuna };
 
 
 export const CATEGORIA_SISTEMA_CANONICA = 'Sistema';
@@ -108,15 +108,39 @@ function localitzaCategoriaPoble(nom, idioma = 'ca') {
 }
 
 const ETIQUETES_MARE_TIC = new Set([
+  'Autonomia tecnològica',
   'Disseny',
   'Documentació',
+  'Eines digitals',
   'Idees',
   'Llibres',
   'Memfotisme',
   'Node 0',
   'Premsa',
   'Projectes',
+  'Xarxes lliures',
 ]);
+
+/* Etiqueta reservada per a l'ús personal/privat del veïnat; «Gastronomia» és l'etiqueta oficial de sistema. */
+export const ETIQUETES_USUARI_RESERVADES_SUGGERIDES = Object.freeze(['Menjar i Beure']);
+
+/* Nucli ordenat de les 12 Etiquetes de Sistema compartides entre Bloc de Notes, /connectar i Cada Cosa al Seu Lloc. */
+export const ETIQUETES_SISTEMA_NUCLI_12 = Object.freeze([
+  'Reivindicant',
+  'Muntanya',
+  'Món rural',
+  'Cultura',
+  'Llengua',
+  'Gastronomia',
+  'Botànica',
+  'Eines digitals',
+  'Xarxes lliures',
+  'Node 0',
+  'Disseny',
+  'Autonomia tecnològica',
+]);
+export const ETIQUETES_SISTEMA_NUCLI_11 = ETIQUETES_SISTEMA_NUCLI_12;
+const ORDRE_NUCLI_12 = new Map(ETIQUETES_SISTEMA_NUCLI_12.map((nom, idx) => [nom, idx]));
 
 const RETIRADES_NORMALITZADES = new Set(
   ETIQUETES_RETIRADES.map((nom) => slugTaxonomia(nom)).filter(Boolean)
@@ -182,15 +206,36 @@ export function mareVivaDeLEtiqueta(nomEtiqueta) {
   return ETIQUETES_MARE_TIC.has(canonica) ? CATEGORIA_MARE_TIC : CATEGORIA_MARE_NATURA;
 }
 
-/** Totes les etiquetes comunes vives del sistema en la llengua indicada (per defecte valencià). */
-export function etiquetesVivesDelSistema(idioma = 'ca') {
-  return ETIQUETES_COMUNES.map((e) => ({
+function construeixEntradaSistema(e, idioma = 'ca') {
+  const esTic = ETIQUETES_MARE_TIC.has(e.nom);
+  return {
     clau: e.nom,
     slug: e.slug,
     label: nomEtiquetaComuna(e.nom, idioma) || e.nom,
-    mareId: ETIQUETES_MARE_TIC.has(e.nom) ? 'tic' : 'natura-patrimoni',
-    mare: ETIQUETES_MARE_TIC.has(e.nom) ? CATEGORIA_MARE_TIC : CATEGORIA_MARE_NATURA,
-  }));
+    labels: e.labels,
+    mareId: esTic ? 'tic' : 'natura-patrimoni',
+    mare: esTic ? CATEGORIA_MARE_TIC : CATEGORIA_MARE_NATURA,
+    troncIdJoc: esTic ? 'tic' : 'natura-i-patrimoni',
+  };
+}
+
+/** Nucli canònic ordenat de les 12 Etiquetes de Sistema (SSOT compartida amb el joc Cada Cosa al Seu Lloc). */
+export function etiquetesSistemaNucli(idioma = 'ca') {
+  const perNom = new Map(ETIQUETES_COMUNES.map((e) => [e.nom, e]));
+  return ETIQUETES_SISTEMA_NUCLI_12
+    .map((nom) => perNom.get(nom))
+    .filter(Boolean)
+    .map((e) => construeixEntradaSistema(e, idioma));
+}
+
+/** Totes les etiquetes comunes vives del sistema en la llengua indicada (primer les 12 del nucli, després la resta). */
+export function etiquetesVivesDelSistema(idioma = 'ca') {
+  const ordenades = [...ETIQUETES_COMUNES].sort((a, b) => {
+    const ia = ORDRE_NUCLI_12.has(a.nom) ? ORDRE_NUCLI_12.get(a.nom) : 999;
+    const ib = ORDRE_NUCLI_12.has(b.nom) ? ORDRE_NUCLI_12.get(b.nom) : 999;
+    return ia - ib;
+  });
+  return ordenades.map((e) => construeixEntradaSistema(e, idioma));
 }
 
 const MAX_TEXT = 64;

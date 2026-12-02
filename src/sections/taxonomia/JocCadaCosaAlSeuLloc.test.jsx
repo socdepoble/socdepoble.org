@@ -62,7 +62,7 @@ describe('JocCadaCosaAlSeuLlocPage · IDEA-348 (UniversalPage, 4 Modes Pedra Sec
         name: /Joc viu per ordenar 600 publicacions i carpetes personals/i,
       })
     ).toBeTruthy();
-    expect(screen.getByText(/Les cistelles grans són Categories/i)).toBeTruthy();
+    expect(screen.getByText(/Les cistelles grans són les dues Categories mare/i)).toBeTruthy();
 
     // Ordre documental: el taulell del joc va ABANS que la prosa explicativa
     const taulell = screen.getByTestId('taulell-joc-viu');
@@ -81,13 +81,24 @@ describe('JocCadaCosaAlSeuLlocPage · IDEA-348 (UniversalPage, 4 Modes Pedra Sec
     expect(within(historia).getAllByText(/no tenim cap algorisme màgic/i).length).toBeGreaterThan(0);
   });
 
-  test('commuta entre els 4 modes (Carta, Pissarra 2D, Canals RSS i Equilibri) conservant les dades', () => {
+  test('mostra les 12 Etiquetes de Sistema sota Natura i Patrimoni i TIC (SSOT) i commuta entre els 4 modes', () => {
     renderitzaJoc('ca');
 
-    const botoDefensa = screen.getByRole('button', {
-      name: /1\.\s*⚖️ Defensa del Territori i Ecologia/i,
-    });
-    fireEvent.click(botoDefensa);
+    expect(screen.getByRole('heading', { level: 4, name: /💻 TIC/i })).toBeTruthy();
+    const botoReivindicant = screen.getByRole('button', { name: /1\.\s*⚖️ Reivindicant/i });
+    expect(screen.getByRole('button', { name: /2\.\s*🥾 Muntanya/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /3\.\s*🌾 Món rural/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /4\.\s*🎭 Cultura/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /5\.\s*🗣️ Llengua/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /6\.\s*🍽️ Gastronomia/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /7\.\s*🌱 Botànica/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /8\.\s*🛠️ Eines digitals/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /9\.\s*🌐 Xarxes lliures/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /10\.\s*🧠 Node 0/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /11\.\s*🎨 Disseny/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /12\.\s*🛡️ Autonomia tecnològica/i })).toBeTruthy();
+
+    fireEvent.click(botoReivindicant);
 
     fireEvent.click(screen.getByRole('tab', { name: /2\.\s*📌 Pissarra 2D/i }));
     expect(screen.getByTestId('pissarra-suro-2d')).toBeTruthy();
@@ -146,7 +157,7 @@ describe('JocCadaCosaAlSeuLlocPage · IDEA-348 (UniversalPage, 4 Modes Pedra Sec
     const resWp = importaContingutUniversal(base, wpJson, { autoClassifica: true });
     expect(resWp.importats).toBe(1);
     expect(resWp.estat.items[0].image).toBe('https://exemple.org/seo-tomaca.jpg');
-    expect(resWp.estat.items[0].categoryId).toBe('terra-recursos');
+    expect(resWp.estat.items[0].categoryId).toBe('mon-rural');
 
     renderitzaJoc('ca');
     fireEvent.click(screen.getByRole('button', { name: /📥 Enxufa la meua web/i }));
@@ -172,5 +183,45 @@ describe('JocCadaCosaAlSeuLlocPage · IDEA-348 (UniversalPage, 4 Modes Pedra Sec
   ])('es tradueix completament a l’idioma %s (%s)', (lang, titolEsperat) => {
     renderitzaJoc(lang);
     expect(screen.getByRole('heading', { level: 1, name: titolEsperat })).toBeTruthy();
+  });
+
+  test('migra partides desades de schemaV1 preservant categories personals i assignacions', async () => {
+    const { setVal } = await import('../../config/storage.js');
+    const { CLAU_STORAGE_JOC_BASE, LLAVOR_RAPIDA_JOC, creaEstatInicialJoc } = await import('./jocCadaCosaModel.js');
+    const primeraCartaId = LLAVOR_RAPIDA_JOC[0].id;
+    setVal(`${CLAU_STORAGE_JOC_BASE}_u_v1`, {
+      schema: 'sdp.cada-cosa-al-seu-lloc.v1',
+      conceptes: [
+        { id: 'defensa-territori', label: 'Defensa del Territori', rol: 'categoria', troncId: 'natura-i-patrimoni', x: 10, y: 10 },
+        { id: 'cat-oli-propi', label: 'Oli del Mas', rol: 'categoria', troncId: 'natura-i-patrimoni', x: 22, y: 44 },
+        { id: 'tag-propi-molins', label: 'Molins antics', rol: 'etiqueta', troncId: 'tecnologia', parentCategoryId: 'tecnologia-xarxes', x: 70, y: 50 },
+      ],
+      assignacions: { [primeraCartaId]: 'cat-oli-propi' },
+      itemsImportats: [{ id: 'imp-v1-1', title: 'Apunt personal V1', categoryId: 'cat-oli-propi', tags: [] }],
+    });
+    const estat = creaEstatInicialJoc(LLAVOR_RAPIDA_JOC, 'u_v1');
+    expect(estat.conceptes.some((c) => c.id === 'cat-oli-propi' && c.rol === 'categoria')).toBe(true);
+    expect(estat.conceptes.some((c) => c.id === 'tag-propi-molins' && c.troncId === 'tic' && c.parentCategoryId === 'eines-digitals')).toBe(true);
+    expect(estat.conceptes.filter((c) => c.esEtiquetaSistema === true)).toHaveLength(12);
+    expect(estat.items.find((it) => it.id === primeraCartaId)?.categoryId).toBe('cat-oli-propi');
+    expect(estat.items.find((it) => it.id === 'imp-v1-1')?.categoryId).toBe('cat-oli-propi');
+
+    const { importaContingutUniversal } = await import('./jocCadaCosaModel.js');
+    const snapV1Json = JSON.stringify({
+      schema: 'sdp.cada-cosa-al-seu-lloc.v1',
+      conceptes: [
+        { id: 'defensa-territori', label: 'Defensa del Territori', rol: 'categoria', troncId: 'natura-i-patrimoni', x: 10, y: 10 },
+        { id: 'cat-oli-propi', label: 'Oli del Mas', rol: 'categoria', troncId: 'natura-i-patrimoni', x: 22, y: 44 },
+      ],
+      assignacions: { [primeraCartaId]: 'defensa-territori' },
+      itemsImportats: [
+        { id: 'imp-snap-1', title: 'Carta legacy V1', categoryId: 'defensa-territori', tags: [] },
+        { id: 'imp-snap-2', title: 'Carta personal V1', categoryId: 'cat-oli-propi', tags: [] },
+      ],
+    });
+    const resImp = importaContingutUniversal(estat, snapV1Json);
+    expect(resImp.estat.items.find((it) => it.id === 'imp-snap-1')?.categoryId).toBe('reivindicant');
+    expect(resImp.estat.items.find((it) => it.id === 'imp-snap-2')?.categoryId).toBe('cat-oli-propi');
+    expect(resImp.estat.items.find((it) => it.id === primeraCartaId)?.categoryId).toBe('reivindicant');
   });
 });
