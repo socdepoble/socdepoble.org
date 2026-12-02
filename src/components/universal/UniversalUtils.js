@@ -164,8 +164,13 @@ export const camiDe = (url) => {
 export function esMarcaDeLEntitat(url) {
   const cami = camiDeLaMarca(url);
   const { clar, fosc } = DEFAULT_AUTHOR.logo;
-  return [DEFAULT_AUTHOR.avatarUrl, clar, fosc].some((marca) => camiDe(marca) === cami);
+  return [DEFAULT_AUTHOR.avatarUrl, clar, fosc].some((marca) => senseExtensio(camiDe(marca)) === senseExtensio(cami));
 }
+
+/* T25 (Gauntlet de la composició, KIT_G21) · Amb la política de mitjans del build web, la marca resolta és la
+   bessona .webp (mateix nom, al costat) i una URL de la marca pot continuar sent el .png: la marca es reconeix pel
+   camí sense extensió. Sense cap import nou (110 proves fan vi.mock de l'assetResolver). Només per a comparar. */
+const senseExtensio = (cami) => String(cami).replace(/\.(?:png|webp|jpe?g)$/i, '');
 
 /**
  * Onada 8 (261009) · El camí d'un recurs resolt amb la base d'ara (com

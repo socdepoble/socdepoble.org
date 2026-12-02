@@ -70,7 +70,8 @@ const RE_FOTO_O_SISTEMA_LOCAL = new RegExp(
     '\\/assets\\/uploads\\/ajuntament\\/[^/]+\\/avatar\\/',
     '\\/assets\\/img\\/(?:pi-pla-verd|que-es-socdepoble-)',
     '\\/assets\\/events\\/(?!nano_)',
-    '\\/assets\\/fotos\\/(?!(?:carla-soriano|el-viatjant|iaia-maria|sultan)\\.png$)',
+    // T25 (KIT_G21) · també la bessona .webp dels quatre retrats de la IAIA.
+    '\\/assets\\/fotos\\/(?!(?:carla-soriano|el-viatjant|iaia-maria|sultan)\\.(?:png|webp)$)',
     '\\/assets\\/uploads\\/patrimoni\\/(?:pou-neu-rentonar-|que-dinem-portada-original-)',
     '\\/assets\\/uploads\\/empresa\\/soc-de-poble\\/mercat\\/samarreta-soc-de-poble\\/(?:02-samarreta|08-javi-llinares|samarreta-socdepoble-verd)',
   ].join('|'),

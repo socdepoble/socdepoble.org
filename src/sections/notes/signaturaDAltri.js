@@ -20,7 +20,7 @@ import { autorDe } from '../../config/navigation.js';
 import { aliesDeLActor } from '../../data/identitatsSeed.js';
 import { pertanyALActor } from './pertinencaDeLActor.js';
 import { modeDeDadesResolt } from './autoriaDeLActor.js';
-import { motiuSignaturaAliena } from './visibilitatNota.js';
+import { motiuSignaturaAliena } from './visibilitatNotaCore.js';
 
 /** El nom visible de qui signa: el de l'autoria, el de qui ven o el de qui
  *  organitza un acte (abans, un acte amb només `organizer` deia «signant

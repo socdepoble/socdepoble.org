@@ -46,6 +46,24 @@ const srcDe = (item) => (typeof item?.src === 'string' ? item.src.trim() : '');
 /** Una taula src → entrada del cens, per a consultar-la de pressa. */
 export const indexaCens = (cens) => new Map((cens || []).map((entrada) => [entrada.src, entrada]));
 
+/* T25 (Gauntlet de la composició, KIT_G21) · Amb la política de mitjans del build web, el visor llig el src que
+   pinta, que ja és la bessona .webp, i el cens va per l'original: sense esta normalització una il·lustració de
+   la IAIA eixia com a «Fotografia» amb els drets «No declarats» (Troballa #1 de la v1.2.29). La bessona viu al
+   costat de l'original amb el mateix nom i .webp (politicaDeMitjans): si el src pintat és .webp i no hi és, es
+   prova l'original. Sense cap import nou (110 proves fan vi.mock de l'assetResolver); sense política, el src
+   és l'original i la consulta és la de sempre. */
+const ORIGINALS_DE_BESSONA = Object.freeze(['.png', '.jpg', '.jpeg', '.PNG', '.JPG', '.JPEG']);
+const entradaDelCens = (cens, src) => {
+  const directa = cens?.get?.(src);
+  if (directa || !/\.webp(?=$|[?#])/i.test(src)) return directa;
+  const [cami, resta = ''] = src.split(/(?=[?#])/);
+  for (const ext of ORIGINALS_DE_BESSONA) {
+    const entrada = cens?.get?.(cami.replace(/\.webp$/i, ext) + resta) ?? cens?.get?.(cami.replace(/\.webp$/i, ext));
+    if (entrada) return entrada;
+  }
+  return undefined;
+};
+
 /* Auditoria de seguretat 261019 (F11) · Una aportació d'un veí porta la
    persona propietària (ownerUserId, la columna owner_user_id que hi posa
    mapejadorSeccions.js · elementDeFilaPublicada); el contingut de
@@ -72,7 +90,7 @@ function esRecursDelPaquet(src) {
 function origenSenseAutoritat(item, cens) {
   if (!esDUnVei(item) && ORIGENS.includes(item?.origen)) return item.origen;
   const src = srcDe(item);
-  const delCens = cens?.get?.(src);
+  const delCens = entradaDelCens(cens, src);
   if (delCens && ORIGENS.includes(delCens.origen)) return delCens.origen;
   if (/^\/assets\/system\//.test(src)) return 'sistema';
   if (esRecursDelPaquet(src) && PATRONS_IA.some((patro) => patro.test(src))) return 'ia';
@@ -149,7 +167,7 @@ export function dretsDe(item, { origen = origenDe(item), copyrightExif = null } 
 /** La foto d'una persona: el visor no en mostra la ubicació. */
 export function esFotoDePersona(item, cens) {
   const src = srcDe(item);
-  const ambit = item?.ambit || cens?.get?.(src)?.ambit;
+  const ambit = item?.ambit || entradaDelCens(cens, src)?.ambit;
   if (ambit === 'persona') return true;
   return /\/avatars?\//i.test(src) || /\/uploads\/(?:gent|usuaris)\//i.test(src) || /\/perfil\//i.test(src) || /[-_]perfil[-_.]/i.test(src);
 }

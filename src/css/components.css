@@ -861,6 +861,9 @@
   content-visibility: auto;
   contain-intrinsic-size: 400px;
   container-type: inline-size;
+}
+
+.sp-card {
   position: relative;
 }
 
@@ -1199,20 +1202,20 @@
   color: var(--sdp-sobre-accent);
   font-size: var(--sdp-text-small);
   line-height: var(--sdp-leading-titol);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sp-card-author-location {
   font-size: var(--sdp-text-meta);
   color: var(--sdp-sobre-accent);
-}
-
-.sp-card-author-name,
-.sp-card-author-location {
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  }
+}
 
 .sp-card-author-location svg {
   display: inline-block;

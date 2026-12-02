@@ -37,6 +37,8 @@ const ArxiuHistoricVersions = lazyRoute(() => import('./ArxiuHistoricVersions.js
 const ControlEdicioTaxonomia = lazyRoute(() => import('../taxonomia/ControlEdicioTaxonomia.jsx'));
 /* v1.2.29 · IDEA-395 (b) · L'edició en el mateix lloc és un tros a banda: només el baixa qui clica el ✏️. */
 const EdicioDePaginaEnLloc = lazyRoute(() => import('./EdicioDePaginaEnLloc.jsx'));
+/* KIT_G21 · Consola incrustada a /page/node-zero diferida fins prop de viewport per protegir LCP en 2G. */
+const ConsolaIncrustadaDiferida = lazyRoute(() => import('./ConsolaIncrustadaDiferida.jsx'));
 import { projeccioLecturaLegal } from './projeccioLecturaLegal.js';
 import { useSEO } from '../../hooks/useSEO';
 import { useEdicioEnLlocDeLaPagina } from '../../hooks/useEdicioEnLlocDeLaPagina.js';
@@ -327,7 +329,7 @@ export default function TextSection({ page: original, pageKey, accioPrincipal = 
         </BarreraDelTrosAccessori>
       ) : null}
       {pageKey==='fedivers'&&<BarreraDelTrosAccessori><Suspense fallback={null}><AparadorFediversity language={language}/></Suspense></BarreraDelTrosAccessori>}
-      {pageKey==='node-zero'&&<BarreraDelTrosAccessori><Suspense fallback={null}><section className="cms-preview" data-testid="node-zero-consola-incrustada-section"><ConsolaIncrustada/></section></Suspense></BarreraDelTrosAccessori>}
+      {pageKey==='node-zero'&&<BarreraDelTrosAccessori><Suspense fallback={null}><ConsolaIncrustadaDiferida><ConsolaIncrustada/></ConsolaIncrustadaDiferida></Suspense></BarreraDelTrosAccessori>}
       {integraFillsAlCos ? null : children}
       {idPaginaTaxonomia && potEditarTaxonomia ? (
         <BarreraDelTrosAccessori>

@@ -1,0 +1,101 @@
+/* ==========================================================================
+   PEDRA SECA · PÀGINA 404 AL PRIMER PLEC REAL (FULL DIFERIT · KIT_G20)
+   Compactació vertical específica per a /404 sense alterar modules.css ni
+   components.css ni el nucli fn009 (+0 B). Adopta per useFullDiferit.
+   Adopta per useFullDiferit sense cap desbordament ocult ni unitats fixes.
+   ========================================================================== */
+@layer components {
+  .sdp-universal-page-container.sdp-404-primer-plec > header.bar-blue + section.bar-orange + header.page-title,
+  .sdp-universal-page-container--sense-blava.sdp-404-primer-plec > section.bar-orange:first-child + header.page-title {
+    padding-block-start: var(--sdp-space-1);
+    padding-block-end: var(--sdp-space-2);
+    margin-block-end: var(--sdp-space-1);
+  }
+
+  .sdp-404-primer-plec > header.page-title {
+    padding-inline: var(--sdp-space-4);
+  }
+
+  .sdp-404-primer-plec > header.page-title .page-title-logo {
+    /* T25 (Gauntlet, B2) · --sdp-space-7 no existix (escala 0–6, 8, 10…) i el fallback està prohibit
+       (tractor-tokens T1/T2, Pedra Seca LLEI_02): els mateixos 28 px que es pintaven, amb tokens declarats. */
+    max-block-size: calc(var(--sdp-space-6) + var(--sdp-space-1));
+    margin-block: var(--sdp-space-0) var(--sdp-space-1);
+  }
+
+  .sdp-404-primer-plec > header.page-title h1 {
+    font-size: clamp(1.375rem, 1.1rem + 1.3vw, 2rem);
+    line-height: 1.15;
+    margin-block: var(--sdp-space-0) var(--sdp-space-1);
+  }
+
+  .sdp-404-primer-plec > header.page-title .page-title-labels {
+    margin-block: var(--sdp-space-0);
+    gap: var(--sdp-space-1);
+  }
+
+  .sdp-404-primer-plec > .content-wrapper {
+    padding-block: var(--sdp-space-1) var(--sdp-space-2);
+  }
+
+  .sdp-404-primer-plec > .content-wrapper > .page-intro {
+    margin-block-end: var(--sdp-space-1);
+    padding-block: var(--sdp-space-0) var(--sdp-space-1);
+  }
+
+  .sdp-404-primer-plec > .content-wrapper > .page-intro h2 {
+    font-size: clamp(1.0625rem, 0.95rem + 0.55vw, 1.375rem);
+    line-height: 1.2;
+    margin-block: var(--sdp-space-0);
+  }
+
+  .sdp-404-primer-plec > .content-wrapper > .page-intro .lead {
+    font-size: var(--sdp-text-meta);
+    line-height: 1.3;
+    margin-block: var(--sdp-space-1) var(--sdp-space-0);
+  }
+
+  .sdp-404-primer-plec .sdp-404-cos {
+    gap: var(--sdp-space-1);
+    padding: var(--sdp-space-0) var(--sdp-space-2) var(--sdp-space-1);
+  }
+
+  .sdp-404-primer-plec .sdp-404-cos h3 {
+    font-size: clamp(1rem, 0.94rem + 0.35vw, 1.2rem);
+    line-height: 1.2;
+    margin: var(--sdp-space-0);
+  }
+
+  .sdp-404-primer-plec .sdp-404-cos p {
+    font-size: var(--sdp-text-meta);
+    line-height: 1.3;
+    margin: var(--sdp-space-0);
+    max-inline-size: 42ch;
+  }
+
+  .sdp-404-primer-plec .sdp-404-cos nav {
+    inline-size: 100%;
+    max-inline-size: 44rem;
+  }
+
+  .sdp-404-primer-plec .sdp-404-cos .sdp-accions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sdp-space-1);
+    margin-block-start: var(--sdp-space-1);
+  }
+
+  .sdp-404-primer-plec .sdp-404-cos .sdp-boto {
+    min-block-size: var(--sdp-touch);
+    padding-block: var(--sdp-space-1);
+    padding-inline: var(--sdp-space-3);
+    font-size: var(--sdp-text-meta);
+  }
+
+  @media (min-width: 64rem) {
+    .sdp-404-primer-plec > header.page-title .page-title-logo {
+      max-block-size: var(--sdp-space-10);
+    }
+  }
+}

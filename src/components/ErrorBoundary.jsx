@@ -1,5 +1,6 @@
 import React from 'react';
 import { registraIncident } from '../utils/autocuracio.js';
+import { notificaFatalProduccio } from '../utils/avisFatalProduccio.js';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -10,7 +11,10 @@ export class ErrorBoundary extends React.Component {
     return { hasError: true, error };
   }
   componentDidCatch(error, errorInfo) {
-    console.error('[PedraSeca] Error capturat pel límit de React:', error, errorInfo);
+    if (import.meta.env.DEV) console.error('[PedraSeca] Error capturat pel límit de React:', error, errorInfo);
+    /* KIT_S15 · Només un senyal local d'arrel; cap Error ni info al canal.
+       Capacitat per instància, desarmada per defecte i sense transport. */
+    if (import.meta.env.PROD === true) notificaFatalProduccio(this.props.avisFatalProduccio);
     /* Onada 12 (261011; ordres 261011_0130, punt 7) · Rastre local: l'arrel
        sencera ha caigut. Mai el missatge de l'error. */
     registraIncident('panell', 'arrel', 'fallback');

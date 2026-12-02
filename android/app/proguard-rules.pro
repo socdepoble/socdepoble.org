@@ -1,7 +1,17 @@
-# S10 · Rules prepared for an audited R8 trial. Release minifyEnabled remains false.
+# S17 · Prepared for a controlled R8 trial. Release minifyEnabled remains false.
 # Library consumer rules remain additive; do not replace them with this file.
 # Capacitor reads annotations and JS bridge method names through reflection.
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+
+# Capacitor 8.5.3 reads these annotation interfaces at runtime (PluginHandle /
+# Plugin). Keeping annotation attributes alone does not keep their definitions
+# in R8 full mode. Finite backport of upstream Capacitor PR #8646; no SDK bump.
+-keep @interface com.getcapacitor.annotation.CapacitorPlugin { *; }
+-keep @interface com.getcapacitor.annotation.Permission { *; }
+-keep @interface com.getcapacitor.annotation.PermissionCallback { *; }
+-keep @interface com.getcapacitor.annotation.ActivityCallback { *; }
+-keep @interface com.getcapacitor.PluginMethod { *; }
+-keep @interface com.getcapacitor.NativePlugin { *; }
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
@@ -24,5 +34,5 @@
 -keep class com.google.firebase.messaging.FirebaseMessagingRegistrar { *; }
 
 # Capacitor and SocialLogin/Google Sign-In also contribute consumer rules.
-# Their pinned inputs are inventoried in KIT_S10; the release trial is pending.
+# Their exact installed inputs are pinned in KIT_S17; a release trial is pending.
 # No blanket -dontwarn/-ignorewarnings: unresolved classes must remain visible.

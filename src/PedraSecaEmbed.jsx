@@ -343,7 +343,9 @@ function ReflexDeRuta({ mode, alDia }) {
 }
 
 /* ───────────────────────────── Error boundary ──────────────────────────── */
-export default function PedraSecaEmbed({ config: suppliedConfig, themeMode, language, isFirstInstance, targetNode }) {
+/* KIT_S15 · Capacitat local només per a integració React explícita: mai es
+   pren de config, markup, globals o propietats del Web Component. */
+export default function PedraSecaEmbed({ config: suppliedConfig, themeMode, language, isFirstInstance, targetNode, avisFatalProduccio }) {
   const config = React.useMemo(() => normalizeBackendConfig(suppliedConfig), [suppliedConfig]);
   /* El router pertany al muntatge: canviar-lo destruiria la navegació. La
      tria és la política universal (politicaRouter.js): sense cap declaració,
@@ -397,7 +399,7 @@ export default function PedraSecaEmbed({ config: suppliedConfig, themeMode, lang
   );
 
   return (
-    <ErrorBoundary>
+    <ErrorBoundary avisFatalProduccio={avisFatalProduccio}>
       {router.memoria
         ? (
           <MemoryRouter rutaInicial={rutaInicial} onCanvi={alCanviarRuta} alSaltar={reflex ? alSaltar : undefined}>

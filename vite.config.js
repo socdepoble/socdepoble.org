@@ -12,6 +12,7 @@ import publicNet from './tooling/vite/public-net.mjs';
 import fotosParroquiaPrivades from './tooling/vite/fotos-parroquia-privades.mjs';
 import banderesDeCapacitat from './tooling/vite/banderes-de-capacitat.mjs';
 import { trossDArrencada } from './tooling/vite/trossos-arrencada.mjs';
+import { politicaMitjansWeb } from './tooling/vite/politica-mitjans-web.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'path';
@@ -110,6 +111,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
     const anonKey = env.VITE_SUPABASE_ANON_KEY || (isCI ? 'sb_publishable_ci_mock' : undefined);
     validatePublicCredentials(supabaseUrl, anonKey);
   }
+  const mitjansWeb = command === 'build' ? politicaMitjansWeb(__dirname) : null;
 
   return {
     plugins: [
@@ -181,8 +183,11 @@ export default defineConfig(({ command, mode, isPreview }) => {
   cacheDir: cacheDirPropi(__dirname),
   /* P1-35 · El segell del build només en compilar: el servidor de
      desenvolupament i les proves (que avaluen este fitxer com a `serve`) no el
-     porten, i la versió s'hi llig «v1.0.0» sense build. */
-  ...(command === 'build' ? { define: { 'import.meta.env.SDP_BUILD': JSON.stringify(segellDeBuild()) } } : {}),
+     porten, i la versió s'hi llig «v1.0.0» sense build.
+     KIT_G21 · També segella només les bessones .webp del build web
+     (SDP_POLITICA_DE_MITJANS) per a alleugerir LCP i dades en 2G rural. */
+  ...(command === 'build' ? { define: { 'import.meta.env.SDP_BUILD': JSON.stringify(segellDeBuild()),
+    ...(mitjansWeb ? { 'import.meta.env.SDP_POLITICA_DE_MITJANS': JSON.stringify(mitjansWeb) } : {}) } } : {}),
   resolve: {
     /* Assegurança barata, la forma que recomana Vite: si un dia apareix una
        segona còpia de React a node_modules, totes les importacions van a la de

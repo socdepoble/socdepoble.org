@@ -90,11 +90,11 @@
  *  governades) són les mateixes que a T18.
  *  Única excepció, estreta i comprovable SENSE el lector (lecturaPuraSimple): una
  *  lectura pura simple, que complix totes estes condicions:
- *    (a) l'ordre crua no conté ; & | salt de línia \r $( ` <( >( \ # $' ${ $[ ni cap
+ *    (a) l'ordre crua no conté ; & | salt de línia \r ` <( >( \ # ni cap $ (T25), ni cap
  *        blanc que no siga l'espai U+0020 o el tabulador, ni cap caràcter de control o
  *        de format;
  *    (b) amb un tokenitzador mínim de cometes simples i dobles, sense escapes, cap < > ( )
- *        queda fora de cometes, i cap cometa queda oberta;
+ *        ni (T25) { } * ? [ ] queda fora de cometes, i cap cometa queda oberta;
  *    (c) el programa, dit pel nom nu, és grep, egrep, fgrep, rg, git grep|log|show|diff,
  *        cat, head, tail, wc, ls, find sense -exec, -execdir, -ok, -okdir, -delete,
  *        -fprint, -fprint0, -fprintf ni -fls, o jq; sense les opcions que llancen
@@ -189,6 +189,10 @@ const INTERRUPTORS_FATIGA = Object.freeze(['.agents/runtime/fatiga-hook.off', '.
 const AUTOPROTEGITS = new Set(['.agents/hooks.json', 'tooling/gates/antigravity-hook.mjs', INTERRUPTOR,
   'tooling/gates/fatiga-hook.mjs', 'tooling/brain/termometre_context.mjs', ...INTERRUPTORS_FATIGA]);
 const NOMENA_INTERRUPTOR = /antigravity-hook\.off|fatiga-hook\.(?:off|fase0)/;
+/* Gauntlet T25 (segona i tercera ronda) · APFS no distingix majúscules: «Antigravity-Hook.OFF» també nomena
+   l'interruptor. Guanya el més estricte: esta forma no avança cap retorn (un deny continua sent deny) i només
+   convertix en force_ask el que hauria sigut allow (vegeu preShell). */
+const NOMENA_INTERRUPTOR_QUALSEVOL_CAIXA = new RegExp(NOMENA_INTERRUPTOR.source, 'i');
 
 const ALLOW = Object.freeze({ decision: 'allow' });
 const ask = (reason) => ({ decision: 'ask', reason });
@@ -555,7 +559,8 @@ function pisT18(ordre, root, cwd, toca, fisica) {
 /* Gauntlet T19 · respatller T18: l'excepció estreta del pis (vegeu la capçalera, (a)–(d)). */
 const LECTORS_PURS = new Set(['grep', 'egrep', 'fgrep', 'rg', 'cat', 'head', 'tail', 'wc', 'ls', 'find', 'jq']);
 const GIT_LECTURA = new Set(['grep', 'log', 'show', 'diff']);
-const FIND_ACCIO = /^-(?:exec|execdir|ok|okdir|delete|fprint|fprint0|fprintf|fls)$/;
+// Gauntlet T25 (segona ronda) · -rm és l'àlies de -delete de bfs (el find de l'entorn de Claude Code).
+const FIND_ACCIO = /^-(?:exec|execdir|ok|okdir|delete|rm|fprint|fprint0|fprintf|fls)$/;
 // rg i git: opcions que llancen un procés (preprocessador, paginador) o escriuen un fitxer.
 // Revisió r3, E1: git accepta qualsevol abreviatura única d'una opció llarga (--op=, --open=, --ou=) i
 // el grup curt pot portar dígits (-3O, -n3O): cap prefix de --open-files-in-pager ni de --output, i cap
@@ -565,7 +570,11 @@ const OPCIO_NO_PURA = /^(?:--(?:pre|pre-glob|hostname-bin|hyperlink-format)(?:=|
 /** Lectura pura simple, comprovada sense el lector nou: (a) caràcters, (b) cometes mínimes, (c)/(d)
  * programa d'una llista tancada. Torna true només si es complixen totes les condicions. */
 function lecturaPuraSimple(ordre) {
-  if (/[;&|\n\r\\#`]|\$[('{[]|[<>]\(/.test(ordre) || /[^\S \t]/u.test(ordre)
+  /* T25 (Gauntlet, segon escèptic) · Cap «$» (ni $9, $@, $NAME, $"…") i, fora de cometes, cap { } * ? [ ]: la
+     shell expandix estes formes DESPRÉS d'esta comprovació literal, i «find .agents -delete$9», «git log
+     --$9output=…», «rg {--pre,sh}» o «find … {-exec,sh} -c …» passaven per lectures pures. Falla tancat: una
+     lectura amb glob o variable continua pel lector i el pis, que la deixen en allow si no hi ha res més. */
+  if (/[;&|\n\r\\#`$]|[<>]\(/.test(ordre) || /[^\S \t]/u.test(ordre)
     || /[\0-\x08\x0a-\x1f\x7f-\x9f\p{Cf}]/u.test(ordre)) return false;
   const paraules = [];
   let paraula = null, cometa = null;
@@ -573,7 +582,7 @@ function lecturaPuraSimple(ordre) {
     if (cometa) { if (c === cometa) cometa = null; else paraula += c; continue; }
     if (c === "'" || c === '"') { cometa = c; paraula ??= ''; continue; }
     if (c === ' ' || c === '\t') { if (paraula !== null) paraules.push(paraula); paraula = null; continue; }
-    if (/[<>()]/.test(c)) return false;
+    if (/[<>(){}*?[\]]/.test(c)) return false;
     paraula = (paraula ?? '') + c;
   }
   if (cometa) return false;
@@ -582,6 +591,7 @@ function lecturaPuraSimple(ordre) {
   const opcions = programa === 'git' ? args.slice(1) : args;
   if (programa === 'git' ? !GIT_LECTURA.has(args[0]) : !LECTORS_PURS.has(programa)) return false;
   if (programa === 'find' && opcions.some((a) => FIND_ACCIO.test(a))) return false;
+  if (EXECUTA_PER_OPCIO.has(programa) && programa !== 'rg' && opcions.some((a) => EXECUTA_PER_OPCIO.get(programa).test(a))) return false;
   return !((programa === 'rg' || programa === 'git') && opcions.some((a) => OPCIO_NO_PURA.test(a)));
 }
 
@@ -766,7 +776,7 @@ function awkRedireccions(text) {
  */
 function analitzaShell(command, profunditat = 0, opInicial = '') {
   const out = { targets: [], substitucio: false, oberta: false, opaca: false, avaluador: false,
-    awk: false, awkCalculat: false, awkTargets: [] };
+    awk: false, awkCalculat: false, awkTargets: [], cossos: [] };
   const n = command.length;
   const pendents = [];
   let quote = null, tee = false, pipe = opInicial === '|', tramInici = 0, tramOp = opInicial;
@@ -829,6 +839,8 @@ function analitzaShell(command, profunditat = 0, opInicial = '') {
         k = e + 1;
       }
       const cos = command.slice(j, fi);
+      // T25 · On és cada cos al nivell de dalt i en quin tram naix el seu «<<» (qui el llig), per a cadenaCapAShell.
+      if (profunditat === 0) out.cossos.push({ inici: j, fi, tram: h.tram });
       // Gauntlet T22 N2: un delimitador que no es troba (o que no s'ha pogut descodificar) falla tancat.
       if (fi === n) out.opaca = true;
       if (profunditat >= PROFUNDITAT_SHELL) opaca(cos);
@@ -910,7 +922,7 @@ function analitzaShell(command, profunditat = 0, opInicial = '') {
           if (tabs) j++;
           const { word, next } = paraula(j);
           // El delimitador null (no descodificable) no es troba mai: cossos() falla tancat.
-          if (word && !expansio) pendents.push({ delim: delimitadorHeretoc(word), tabs, literal: /['"\\]/.test(word) });
+          if (word && !expansio) pendents.push({ delim: delimitadorHeretoc(word), tabs, literal: /['"\\]/.test(word), tram: tramInici });
           i = next - 1;
           continue;
         }
@@ -1349,7 +1361,191 @@ function escriptorDeGovern(ordre, root, cwd) {
   return null;
 }
 
-function preShell(args, root, { conversa = null, observada = null } = {}) {
+/* ── T25 · q_7650f1ed (P1 M1): una cadena que acaba en una shell, amb govern a la vista ───────────
+   El b174 deixava en allow «bash/sh/zsh -lc 'cp … .agents/…'» (i -xc, -ilc, dash/ksh -c, | sh, <<<, eval,
+   trap, osascript, «$SHELL -lc», git -c alias.x='!…'): «-lc» no casa amb el /^-[ecp]/ dels intèrprets
+   inline, el lector només hi buscava redireccions i la capa d'escriptors no llig dins de la cadena. No es
+   refina cap lexer ni s'emmascara res: si es veu qualsevol via per on una cadena arriba a una shell i hi ha
+   govern a la vista, l'ordre pregunta. Només decidix el que abans era ALLOW (va darrere del pis T18, que no
+   canvia), i l'única excepció és «bash|sh|zsh -lc 'LECTURA PURA SIMPLE'», exacta i sense res al voltant. */
+const FLAG_ORDRE = /^(?:-[a-zA-Z]*c|--command(?:=|$))/;
+// Programes per als quals «-c…» és una opció de dades (comptar, tallar, comprimir a stdout, clonar), mai una ordre.
+// cp -c (clon APFS) i install -c (còpia BSD): el seu destí el jutja la capa d'escriptors. tar no hi és: té
+// opcions que executen ordres (--to-command, -I, --checkpoint-action=exec).
+const C_DE_DADES = new Set(['grep', 'egrep', 'fgrep', 'rg', 'wc', 'head', 'tail', 'cut', 'uniq', 'sort', 'ls', 'jq',
+  'diff', 'cmp', 'gzip', 'gunzip', 'zcat', 'xz', 'unxz', 'bzip2', 'bunzip2', 'zstd', 'du', 'stat', 'od', 'cp', 'install',
+  'cat', 'echo', 'printf']);
+/* Gauntlet T25 (segona ronda) · D'estos, els que sí que llancen un programa per una opció: ugrep (el grep de
+   l'entorn de Claude Code) amb --filter, --pager, --view, -Q o escriu amb --save-config; rg amb --pre i
+   --hostname-bin; sort amb --compress-program. Amb una d'eixes opcions, o amb una paraula que la shell expandirà
+   (no literal, glob o claus) que la podria formar, també són cadenes cap a un programa. */
+const EXECUTA_PER_OPCIO = new Map([
+  ...['grep', 'egrep', 'fgrep', 'ugrep', 'ug'].map((nom) => [nom, /^(?:--(?:fil|pag|vi|sav|conf)|-[^-]*Q)/]),
+  ['rg', /^--(?:pre|hostname-bin)/],
+  ['sort', /^--comp/],
+]);
+// Programes que passen els seus arguments (o una cadena) a una shell sense cap flag amb «c»; make hi passa les
+// receptes (també les d'un «-f /dev/stdin <<< …» o d'un --eval).
+const PASSEN_A_SHELL = new Set(['watch', 'ssh', 'su', 'runuser', 'parallel', 'tmux', 'screen', 'script', 'flock', 'make', 'gmake',
+  // Gauntlet T25 (tercera ronda) · Altres make i els editors amb ordres (vim -es +'!…', ex, ed): també passen cadenes.
+  'bmake', 'remake', 'colormake', 'cmake', 'ninja', 'vim', 'vi', 'nvim', 'ex', 'view', 'emacs', 'ed']);
+/* Gauntlet T25 (tercera ronda) · Variables d'entorn que són ordres (git, pagers, editors, shells d'arrencada, opcions
+   d'intèrprets): «GIT_EXTERNAL_DIFF='cp …' git diff» passa la cadena a una shell sense cap flag. */
+const VARIABLES_D_ORDRE = new Set(['GIT_EXTERNAL_DIFF', 'GIT_PAGER', 'PAGER', 'MANPAGER', 'GIT_EDITOR', 'GIT_SEQUENCE_EDITOR',
+  'EDITOR', 'VISUAL', 'LESSOPEN', 'LESSCLOSE', 'GIT_SSH', 'GIT_SSH_COMMAND', 'GIT_ASKPASS', 'SSH_ASKPASS', 'BROWSER', 'SHELL',
+  'BASH_ENV', 'ENV', 'PROMPT_COMMAND', 'NODE_OPTIONS', 'PERL5OPT', 'RUBYOPT', 'PYTHONSTARTUP', 'LD_PRELOAD', 'DYLD_INSERT_LIBRARIES']);
+// Opcions que fan avaluar una cadena a un intèrpret (node/python/perl/ruby -e/-c ja els pregunta la capa inline).
+const AVALUA_PER_OPCIO = new Map([
+  ['php', /^-[a-zA-Z]*[rBRE]/], ['lua', /^-[a-zA-Z]*[el]/], ['luajit', /^-[a-zA-Z]*[el]/], ['perl', /^-[a-zA-Z]*[eEM]/],
+  ['ruby', /^-[a-zA-Z]*[er]/], ['node', /^(?:-[a-zA-Z]*[epr]|--(?:eval|print|require|import|loader|experimental-loader)(?:=|$))/],
+  ['bun', /^(?:-[a-zA-Z]*e|--(?:eval|print)(?:=|$))/], ['deno', /^(?:eval|repl)$/], ['Rscript', /^-[a-zA-Z]*e/], ['julia', /^-[a-zA-Z]*[eE]/],
+  ['swift', /^-e/], ['git', /^(?:-[a-zA-Z]*O|--(?:open-files-in-pager|upload-pack|receive-pack)(?:=|$))/],
+  ['man', /^(?:-[a-zA-Z]*[PH]|--(?:pager|html)(?:=|$))/], ['sqlite3', /^(?:\.(?:shell|system)|-cmd$)/],
+]);
+
+/** Gauntlet T25 (segona ronda) · Cert si la paraula crua porta { } * ? [ ] fora de cometes: la shell la convertirà
+ * en una altra cosa (claus o glob) després de qualsevol comprovació literal («{sh,-c}», «bash {-lc,}», «sh -[c]»). */
+function teGlobOClau(raw) {
+  let cometa = null;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (cometa === "'") { if (c === "'") cometa = null; continue; }
+    if (cometa === '"') { if (c === '\\') i++; else if (c === '"') cometa = null; continue; }
+    if (c === '\\') { i++; continue; }
+    if (c === "'" || c === '"') { cometa = c; continue; }
+    if (/[{}*?[\]]/.test(c)) return true;
+  }
+  return false;
+}
+
+// Qui pot llegir un cos d'heretoc com a dades, mai com a codi (el destí d'un tee el jutgen les redireccions i el pis).
+const LLIGEN_DADES = new Set([...C_DE_DADES, 'git', 'tee']);
+
+/** El programa d'un tram, travessant redireccions, assignacions, paraules clau i embolcalls amb les seues opcions:
+ * { calculat: true } si la shell el decidirà després (no literal, claus o glob), si no { programa, k, crues, literals }. */
+function programaDelTram(tram) {
+  const crues = tram.match(PARAULA_SHELL) ?? [];
+  const literals = crues.map(shellLiteral);
+  let k = 0;
+  while (k < crues.length) {
+    const literal = literals[k];
+    if (/^\d*[<>]/.test(crues[k])) { k += /^\d*[<>]+[&|!]?$/.test(crues[k]) ? 2 : 1; continue; }
+    if (ASSIGNACIO.test(crues[k])) {
+      if (VARIABLES_D_ORDRE.has(crues[k].slice(0, crues[k].indexOf('=')))) return { calculat: true };
+      k++; continue;
+    }
+    if (literal === null || teGlobOClau(crues[k])) return { calculat: true };
+    if (PARAULES_CLAU_SHELL.has(literal)) { k++; continue; }
+    const nom = path.posix.basename(literal);
+    if (EMBOLCALLS_ORDRE.has(nom)) {
+      k++;
+      while (k < crues.length) {
+        const opcio = literals[k];
+        if (opcio === null || teGlobOClau(crues[k])) return { calculat: true };
+        if (nom === 'env' && /^(?:-[a-zA-Z]*S|--split-string(?:=|$))/.test(opcio)) return { calculat: true }; // env -S 'bash -lc …'
+        if (!/^(?:-|\d)/.test(opcio)) break;
+        k++;
+      }
+      continue;
+    }
+    return { programa: nom, k, crues, literals };
+  }
+  return { programa: null, k, crues, literals };
+}
+
+// Programes que lligen una cadena com a codi (nivell 2 de cadenaCapAShell): shells, intèrprets i avaluadors.
+const LLIGEN_CODI = new Set([...SHELLS_CADENA, ...AVALUADORS_CADENA, ...PASSEN_A_SHELL, ...AWK,
+  'node', 'deno', 'bun', 'perl', 'ruby', 'php', 'tclsh', 'wish', 'lua', 'luajit', 'Rscript', 'julia', 'swift', 'busybox']);
+const llegeixCodi = (programa) => LLIGEN_CODI.has(programa) || /^python[0-9.]*$/.test(programa);
+
+/** 0: cap cadena cap a un programa; 1: una opció d'ordre o un argument calculat d'un programa ordinari; 2: la cadena va
+ * a una shell, un intèrpret o un avaluador (o el programa mateix el decidirà la shell). */
+function cadenaCapAShell(ordre, shell) {
+  if (shell.avaluador || shell.awk) return 2;
+  /* T25 · Un cos d'heretoc no és una ordre per a la shell de fora: si el llig un programa de dades (cat, git, tee…) és
+     text i s'aparta d'esta lectura (la capa d'escriptors, el lector i el pis el continuen jutjant cru); si el llig
+     qualsevol altre (una shell, un intèrpret, xargs, un grup, un programa calculat), el cos és codi i pregunta. Els
+     rangs els dona el lector principal (analitzaShell), mai un segon lèxic. */
+  let text = ordre;
+  for (const cos of shell.cossos ?? []) {
+    const linia = ordre.indexOf('\n', cos.tram);
+    const llegidor = programaDelTram(ordre.slice(cos.tram, linia === -1 ? ordre.length : linia));
+    if (llegidor.calculat || !llegidor.programa || !LLIGEN_DADES.has(llegidor.programa)) return 2;
+    text = text.slice(0, cos.inici) + text.slice(cos.inici, cos.fi).replace(/[^\n]/g, ' ') + text.slice(cos.fi);
+  }
+  /* «"$PWD"» (o «$PWD/…», «${PWD}») és sempre un camí absolut, mai una opció, si l'ordre no nomena PWD en cap altre
+     lloc (PWD=-c, for PWD in, read PWD, printf -v PWD…): l'única expansió que no pregunta per ella mateixa. */
+  const pwdSegur = /^"?\$(?:PWD|\{PWD\})(?:\/[A-Za-z0-9._/-]*)?"?$/;
+  const totsElsPwd = (ordre.match(/PWD/g) ?? []).length;
+  const pwdNets = (ordre.match(PARAULA_SHELL) ?? []).filter((raw) => pwdSegur.test(raw)).length;
+  const calculada = (raw, literal) => (literal === null && !(pwdSegur.test(raw) && totsElsPwd === pwdNets)) || teGlobOClau(raw);
+  for (const tram of tramsDe(text.replace(/\\\n/g, ' '))) {
+    const llegit = programaDelTram(tram);
+    if (llegit.calculat) return 2; // programa calculat (o per claus/glob): qualsevol shell
+    const { programa, k, crues, literals } = llegit;
+    // Una paraula no literal abans d'un flag d'ordre: pot ser una shell («$SHELL -lc», «exec -a x "$SH" -c»).
+    const primerFlag = literals.findIndex((literal, j) => FLAG_ORDRE.test(literal ?? crues[j].replace(/['"\\]/g, '')));
+    if (primerFlag > 0 && literals.slice(0, primerFlag).some((literal) => literal === null)) return 2;
+    if (programa === null) continue;
+    if (PASSEN_A_SHELL.has(programa)) return 2;
+    // Gauntlet T25 (tercera ronda) · Un intèrpret amb una opció d'avaluació, o que llig una cadena per «<<<» o un
+    // script per substitució de procés («bash <(printf …)»), avalua una cadena.
+    if (llegeixCodi(programa) && (/<<<|<\(/.test(tram) || /<\(/.test(ordre))) return 2;
+    const avalua = AVALUA_PER_OPCIO.get(programa);
+    if (avalua && crues.slice(k + 1).some((raw, j) => avalua.test(literals[k + 1 + j] ?? raw.replace(/['"\\]/g, '')))) return 2;
+    const resta = crues.slice(k + 1).map((raw, j) => ({ raw, literal: literals[k + 1 + j] }));
+    const textDe = ({ raw, literal }) => literal ?? raw.replace(/['"\\]/g, '');
+    if (C_DE_DADES.has(programa)) {
+      const executa = EXECUTA_PER_OPCIO.get(programa);
+      if (executa && resta.some((p) => executa.test(textDe(p)) || calculada(p.raw, p.literal))) return 1;
+      continue;
+    }
+    // Gauntlet T25 (segona ronda) · Un flag amb «c» amagat («-$9c», «$'-c'», «{-lc,}», «-[c]») és una paraula calculada.
+    if (resta.some((p) => FLAG_ORDRE.test(textDe(p)) || calculada(p.raw, p.literal))) return llegeixCodi(programa) ? 2 : 1;
+  }
+  return 0;
+}
+
+/** Una CLI governada amb autoritat pròpia (document, obrir_torn, porta-olivera, executor-mutacio), per argv: sense
+ * composició ni expansió. L'autoritat continua a la CLI (lease, rebut, pla exacte). */
+function cliAmbAutoritat(ordre) {
+  try {
+    const argv = documentArgv(ordre);
+    return argv[0] === 'node' && ['tooling/wiki/document.mjs', 'tooling/gates/obrir_torn.mjs', 'tooling/gates/porta-olivera.mjs', 'tooling/gates/executor-mutacio.mjs'].includes(argv[1]);
+  } catch { return false; } // ordre composta: mai una excepció per prefix
+}
+
+/** L'única excepció: «bash|sh|zsh -lc 'X'» (o -c), tres paraules exactes, la cadena entre cometes simples, i X una
+ * lectura pura simple o l'informe de la porta Olivera (esInforme). Cap embolcall, assignació, redirecció, operador,
+ * argument posicional ni blanc que no siga l'espai o el tabulador.
+ * Gauntlet T25 (segona ronda) · Abans hi entraven les quatre CLI governades amb qualsevol argument: obrir_torn
+ * --output creava un fitxer nou a qualsevol camí de govern. Ara només l'informe, sense arguments lliures. */
+function lecturaPuraPerShell(ordre, root, cwd) {
+  if (/[^\S \t]/u.test(ordre) || /[\0-\x08\x0a-\x1f\x7f-\x9f\p{Cf}]/u.test(ordre) || tramsDe(ordre).length !== 1) return false;
+  const paraules = [];
+  let cursor = 0;
+  for (;;) {
+    const { word, next, oberta } = lligParaulaShell(ordre, cursor);
+    if (oberta) return false;
+    if (!word) { cursor = next; break; }
+    paraules.push(word); cursor = next;
+  }
+  if (/[^ \t]/.test(ordre.slice(cursor)) || paraules.length !== 3) return false;
+  const [nom, flag, cadena] = paraules;
+  if (!SHELLS.has(nom) || !/^-l?c$/.test(flag) || !/^'[^']*'$/.test(cadena)) return false;
+  return lecturaPuraSimple(cadena.slice(1, -1)) || esInforme(cadena.slice(1, -1), root, cwd);
+}
+
+function preShell(args, root, opcions = {}) {
+  const decisio = preShellNucli(args, root, opcions);
+  const ordre = ordreDe(args);
+  if (decisio?.decision === 'allow' && typeof ordre === 'string' && NOMENA_INTERRUPTOR_QUALSEVOL_CAIXA.test(ordre)) {
+    return forceAsk(`Els interruptors ${INTERRUPTOR}, ${INTERRUPTORS_FATIGA.join(' i ')} són del Mestre (també amb una altra caixa de lletra, que un volum APFS no distingix): apagar o silenciar un hook necessita el seu permís.`);
+  }
+  return decisio;
+}
+
+function preShellNucli(args, root, { conversa = null, observada = null } = {}) {
   const ordre = ordreDe(args);
   if (ordre === null) return ask('Hook Olivera: run_command sense CommandLine; cap comprovació feta.');
   if (typeof args.CommandLine === 'string' && typeof args.Command === 'string' && args.CommandLine !== args.Command) {
@@ -1369,10 +1565,7 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
   }
   // Un argument literal d'una CLI governada pot citar «rm .» com a text.
   // L'argv no admet composició ni expansió; l'autoritat continua a l'executor/CLI.
-  try {
-    const argv=documentArgv(ordre);
-    if (argv[0]==='node' && ['tooling/wiki/document.mjs','tooling/gates/obrir_torn.mjs','tooling/gates/porta-olivera.mjs','tooling/gates/executor-mutacio.mjs'].includes(argv[1])) return ALLOW;
-  } catch { /* ordre composta: mai una excepció per prefix */ }
+  if (cliAmbAutoritat(ordre)) return ALLOW;
   const lexicalRisk = ordre.replace(/['"\\]/g,'');
   const riskText = lexicalRisk.toLowerCase();
   // Delimiters of literal paths in calls, assignments, arrays, objects and
@@ -1481,7 +1674,18 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
   // intèrpret amb govern a la vista. Només afig force_ask: no relaxa cap veredicte anterior.
   const escriptor = escriptorDeGovern(ordre, root, cwd);
   if (escriptor) return forceAsk(escriptor);
-  return pisT18(ordre, root, cwd, tocaT18, fisica) ?? ALLOW;
+  const pis = pisT18(ordre, root, cwd, tocaT18, fisica);
+  if (pis) return pis;
+  // T25 (q_7650f1ed): darrere del pis, només sobre el que abans era ALLOW. Govern a la vista = la unió de les
+  // tres lectures (lector, T18 i capa d'escriptors): guanya la més estricta.
+  // Gauntlet T25 (segona ronda) · Dins d'una cadena que una altra shell interpretarà, la ruta de govern es pot formar
+  // amb $, `, glob o claus («cp a .ag*/hooks.json», «.agen[t]s», «${d}ts»): el «govern a la vista» lèxic no la veu.
+  const nivellCadena = cadenaCapAShell(ordre, shell);
+  const governAmagable = nivellCadena === 2 && /[*?[\]{}$`]/.test(ordre);
+  if (nivellCadena && (toca || tocaT18 || governAmagable || referencesGovernance(ordre, root, cwd)) && !lecturaPuraPerShell(ordre, root, cwd)) {
+    return forceAsk("Cadena que acaba en una shell (bash/sh/zsh -lc, -c, | sh, <<<, eval, trap, osascript, awk system(), un programa calculat o una opció -c) amb govern a la vista: el seu contingut és codi que la capa d'escriptors no jutja; necessita autoritat explícita (executor-mutacio amb lease) o el Mestre.");
+  }
+  return ALLOW;
 }
 
 function motiuDeny(fitxer, errors) {
@@ -1780,12 +1984,19 @@ function traca(root, entrada) {
 
 const escriu = (eixida) => process.stdout.write(`${JSON.stringify(eixida)}\n`);
 
+/** Gauntlet T25 (segona ronda) · L'interruptor del Mestre apaga el hook només amb el nom exacte: en un volum que no
+ * distingix majúscules, existsSync('…/antigravity-hook.off') també és cert per a «Antigravity-Hook.OFF». */
+function interruptorAmbNomExacte(root) {
+  const cami = path.join(root, INTERRUPTOR);
+  try { return fs.readdirSync(path.dirname(cami)).includes(path.basename(cami)); } catch { return false; }
+}
+
 async function main(argv) {
   const mode = argv[0];
   const root = path.resolve(process.env.SDP_ARREL || process.cwd());
   // stdin es buida sempre: l'IDE hi escriu el payload sencer i no ha de trobar la canonada tancada.
   const { payload, error } = llegeixPayload();
-  if (fs.existsSync(path.join(root, INTERRUPTOR))) { escriu(mode === 'pre-tool' ? ALLOW : {}); return; }
+  if (interruptorAmbNomExacte(root)) { escriu(mode === 'pre-tool' ? ALLOW : {}); return; }
 
   let eixida;
   try {

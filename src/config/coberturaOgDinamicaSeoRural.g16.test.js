@@ -297,13 +297,17 @@ describe('KIT_G16 (D10 · D-SEO-16) · Cobertura OG dinàmica i SEO rural', () =
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs.length).toBeGreaterThanOrEqual(40);
     expect(new Set(locs).size).toBe(locs.length);
+    /* T25 (q_42ed3e68) · /xat és l'àlies de la SPA del xat, no una canònica indexable: fora del sitemap
+       i sense cap excepció al bucle de baix. La pàgina pública del xat és /page/xat. */
+    expect(locs).not.toContain(`${ORIGIN}/xat`);
+    expect(locs).toContain(`${ORIGIN}/page/xat`);
 
     for (const loc of locs) {
       const u = new URL(loc);
       expect(u.origin).toBe(ORIGIN);
       const pathname = u.pathname === '/' ? '' : u.pathname;
       expect(pathname).not.toMatch(/^\/(?:notes|admin|el-meu-perfil|control|app|perfil|registre)/);
-      if (pathname && pathname !== '/xat') {
+      if (pathname) {
         const entry = manifest.routes[pathname];
         expect(entry, `Ruta de sitemap absent al manifest: ${pathname}`).toBeTruthy();
         expect(entry.index, `Ruta de sitemap no indexable (noindex): ${pathname}`).toBe(true);

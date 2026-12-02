@@ -31,6 +31,9 @@ const FITXERS = Object.freeze([
   'src/sections/notes/PublicacioDetall.sistema.test.jsx',
   'src/sections/notes/NotesContext.test.jsx',
   'src/sections/notes/visibilitatNota.js',
+  /* T25 (KIT_S16) · El barril reexporta el core pur i el selector diferible: el codi viu ara en estos dos. */
+  'src/sections/notes/visibilitatNotaCore.js',
+  'src/sections/notes/visibilitatNotaSelector.js',
   'src/sections/notes/visibilitatNota.test.js',
   'src/sections/text/TextSection.jsx'
 ]);

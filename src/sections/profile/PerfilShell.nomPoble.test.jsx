@@ -49,12 +49,7 @@ describe('Pla 261018_1605 · Tasca 2 · el poble, net davall del nom a la barra 
 
   test('les regles de sempre: el nom i el poble en columna, cadascun en una línia amb tota l’amplada', () => {
     const regles = reglesDAutoria(net('src/css/components.css'));
-    /* T24 (convergència): la deduplicació de Codex (ffc8a1b51) agrupa les declaracions comunes del nom i
-       del poble en una regla compartida «.sp-card-author-name, .sp-card-author-location { … }». Es llig la
-       cascada de totes les regles del full que nomenen el selector, no només el seu bloc propi. */
-    const de = (selector) => regles
-      .filter((regla) => regla.split('{')[0].split(',').map((s) => s.trim()).includes(selector))
-      .join(' ');
+    const de = (selector) => regles.find((regla) => regla.startsWith(`${selector} {`));
     expect(de('.sp-card-author-info')).toBe('.sp-card-author-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }');
     for (const selector of ['.sp-card-author-name', '.sp-card-author-location']) {
       for (const declaracio of ['display: block;', 'white-space: nowrap;', 'overflow: hidden;', 'text-overflow: ellipsis;']) {

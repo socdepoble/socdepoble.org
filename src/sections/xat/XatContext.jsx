@@ -299,7 +299,7 @@ import { CODI_NORMES_SERVIDOR, esBackendInabastable, esRebuigDeNormes } from '..
    (visibilitatNota.test.js els iguala): importar textosModeracio.js per un sol
    text arrossegava tots els textos de la moderació al tros d'entrada, i els
    seus altres consumidors ja són diferits. */
-import { PARELL_MOTIU_NORMES } from '../notes/visibilitatNota.js';
+import { PARELL_MOTIU_NORMES } from '../notes/visibilitatNotaCore.js';
 import { tradueix } from '../../components/PedraSeca/hooks/useTraductorOpcional.js';
 
 /* Integració 261024 (Codex C-02) · El xat PRIVAT amb la IAIA no passa per la

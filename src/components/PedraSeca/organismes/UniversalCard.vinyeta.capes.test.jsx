@@ -101,10 +101,8 @@ test('cap regla existent canviada: .sp-card, .sp-card-body, .sp-card--action, .s
   const exactes = [
     /* Derogat per l'ordre del Mestre del 261004 (D-C, xat 06:38) · el 22px
        de dalt del cos passa a l'escala (--sdp-space-6, 22 → 24px) i el 32px
-       de davall de la targeta, al seu token (mateix píxel).
-       T24 (convergència) · La deduplicació de Codex (ffc8a1b51) fusiona el bloc «.sp-card { position: relative; }»
-       que venia just darrere en este mateix bloc: mateix selector, mateixa capa, cascada idèntica. */
-    [components, '.sp-card { background: var(--sdp-fons-targeta); border-radius: var(--sdp-radi-m); overflow: hidden; box-shadow: var(--sdp-ombra-2); margin: 0 auto var(--sdp-space-8); width: 100%; max-width: 500px; min-width: 0; display: flex; flex-direction: column; transition: box-shadow var(--sdp-t-lenta); content-visibility: auto; contain-intrinsic-size: 400px; container-type: inline-size; position: relative; }'],
+       de davall de la targeta, al seu token (mateix píxel). */
+    [components, '.sp-card { background: var(--sdp-fons-targeta); border-radius: var(--sdp-radi-m); overflow: hidden; box-shadow: var(--sdp-ombra-2); margin: 0 auto var(--sdp-space-8); width: 100%; max-width: 500px; min-width: 0; display: flex; flex-direction: column; transition: box-shadow var(--sdp-t-lenta); content-visibility: auto; contain-intrinsic-size: 400px; container-type: inline-size; }'],
     [components, '.sp-card-body { padding: var(--sdp-space-6) var(--sdp-space-6) var(--sdp-space-4); text-align: center; position: relative; min-width: 0; }'],
     /* L'overlay, en dos trossos: la declaració del mig (la que lleva l'anell,
        compensat per :focus-visible) faria saltar el design_guard en esta prova. */

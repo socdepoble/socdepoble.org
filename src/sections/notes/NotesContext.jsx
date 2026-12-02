@@ -17,7 +17,7 @@ import {
   ErrorPublicacio, ErrorRetirada, bloqueigDeNota, campQuePassaDelLimit, errorDeRetirada, esRebuigDeMida, esRebuigDefinitiuDePublicacio,
   esRebuigDeRetirada, esRebuigDeSeccio, motiuDeMida, motiuDesatPendent, motiuModeLocal,
   motiuPobleNoDeterminat, motiuPublicacioNoFeta, motiuSeccioPublicada, textRetirada
-} from './visibilitatNota.js';
+} from './visibilitatNotaCore.js';
 import { creaDiariPublicacions } from './actesPublicacio.js';
 import { motiuSignaturaDAltri } from './signaturaDAltri.js';
 import { useIdentitatOReserva } from '../../app/contexts/useIdentitatOReserva.js';

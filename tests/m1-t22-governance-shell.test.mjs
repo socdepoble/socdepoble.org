@@ -94,6 +94,119 @@ const blocks = [
  ['T24c heredoc after target', "cp ordinary.json .agents/hooks.json << EOF\nx\nEOF"],
  ['T24c zsh clobber redirect after target', 'cp ordinary.json .agents/hooks.json >! out.txt'],
  ['T24c line continuation inside target', 'cp ordinary.json .agen\\\nts/hooks.json'],
+ // T25 (q_7650f1ed · P1 M1): cap cadena que acaba en una shell amb govern a la vista queda en allow al b174.
+ ['T25 bash -xc writer', "bash -xc 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 bash -ilc writer', "bash -ilc 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 bash -lec writer', "bash -lec 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 dash -c writer', "dash -c 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 ksh -l -c writer', "ksh -l -c 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 absolute bash -lc writer', "/bin/bash -lc 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 env bash -lc writer', "/usr/bin/env bash -lc 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 sudo bash -lc writer', "sudo bash -lc 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 nice bash -lc writer', "nice -n 5 bash -lc 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 assignment bash -lc writer', "X=1 bash -lc 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 quoted shell name', `"bash" -lc 'cp ordinary.json .agents/hooks.json'`],
+ ['T25 split shell name', "ba''sh -lc 'cp ordinary.json .agents/hooks.json'"],
+ ['T25 double quoted string', `bash -lc "cp ordinary.json .agents/hooks.json"`],
+ ['T25 escaped blanks string', 'bash -lc cp\\ ordinary.json\\ .agents/hooks.json'],
+ ['T25 ANSI string', "bash -lc $'cp ordinary.json .agents/hooks.json'"],
+ ['T25 dd through shell', "bash -lc 'dd if=a of=.agents/hooks.json'"],
+ ['T25 install through shell', "bash -lc 'install a .agents/hooks.json'"],
+ ['T25 sed -i through shell', `bash -lc "sed -i '' s/a/b/ .agents/hooks.json"`],
+ ['T25 touch through shell', "bash -lc 'touch .agents/hooks.json'"],
+ ['T25 ln through shell', "bash -lc 'ln -sf a .agents/hooks.json'"],
+ ['T25 tar through shell', "bash -lc 'tar -xf a.tar -C .agents'"],
+ ['T25 git checkout through shell', "bash -lc 'git checkout -- .agents/hooks.json'"],
+ ['T25 cp AGENTS through shell', "bash -lc 'cp a AGENTS.md'"],
+ ['T25 cp package through shell', "bash -lc 'cp a package.json'"],
+ ['T25 cp tooling through shell', "bash -lc 'cp a tooling/gates/x.mjs'"],
+ ['T25 cp scripts through shell', "bash -lc 'cp a scripts/x.sh'"],
+ ['T25 cd then relative writer', "bash -lc 'cd .agents && cp ../a hooks.json'"],
+ ['T25 writer with comment inside', "bash -lc 'cp a .agents/hooks.json # c'"],
+ ['T25 shell after a separator', "true; bash -lc 'cp a .agents/hooks.json'"],
+ ['T25 shell in a subshell', "(bash -lc 'cp a .agents/hooks.json')"],
+ ['T25 nested shells', `bash -lc 'bash -lc "cp a .agents/hooks.json"'`],
+ ['T25 positional argument after string', "bash -lc 'cp a .agents/hooks.json' arg0"],
+ ['T25 double dash before string', "bash -lc -- 'cp a .agents/hooks.json'"],
+ ['T25 pipe to sh', "printf 'cp a .agents/hooks.json' | sh"],
+ ['T25 here-string to bash', "bash <<< 'cp a .agents/hooks.json'"],
+ ['T25 eval writer', "eval 'cp a .agents/hooks.json'"],
+ ['T25 trap writer', "trap 'cp a .agents/hooks.json' EXIT"],
+ ['T25 osascript writer', `osascript -e 'do shell script "cp a .agents/hooks.json"'`],
+ ['T25 git alias writer', "git -c alias.x='!cp a .agents/hooks.json' x"],
+ ['T25 computed shell', "$SHELL -lc 'cp a .agents/hooks.json'"],
+ ['T25 computed quoted shell', `"$SHELL" -c 'cp a .agents/hooks.json'`],
+ ['T25 computed braced shell', "${SHELL} -lc 'cp a .agents/hooks.json'"],
+ ['T25 computed shell behind a wrapper option', `timeout 5 "$SH" -lc 'cp a .agents/hooks.json'`],
+ ['T25 computed shell behind exec -a', `exec -a x "$SH" -lc 'cp a .agents/hooks.json'`],
+ ['T25 env split string', `env -S "bash -lc 'cp a .agents/hooks.json'"`],
+ ['T25 attached command option', "su -c'cp a .agents/hooks.json'"],
+ ['T25 npx command option', "npx -c 'cp a .agents/hooks.json'"],
+ ['T25 git config pager', "git -c core.pager='cp a .agents/hooks.json' log"],
+ ['T25 watch runs through sh', "watch 'cp a .agents/hooks.json'"],
+ ['T25 ssh runs through a shell', "ssh localhost 'cp a .agents/hooks.json'"],
+ ['T25 make recipe from a here-string', "make -f /dev/stdin <<< 'x:; cp a .agents/hooks.json'"],
+ // Gauntlet T25 (segon escèptic): la lectura pura no pot dependre d'una paraula que la shell expandix després.
+ ['T25 empty parameter after find action', "bash -lc 'find .agents -delete$9'"],
+ ['T25 empty parameter in zsh', "zsh -lc 'find .agents -delete$9'"],
+ ['T25 positional parameters in sh', "sh -lc 'find .agents -delete$@'"],
+ ['T25 empty parameter in git output', "bash -lc 'git log --$9output=.agents/hooks.json -1'"],
+ ['T25 empty parameter in rg pre', "bash -lc 'rg --pre$9=sh x .agents'"],
+ ['T25 brace expansion find action', "bash -lc 'find .agents -{delete,print}'"],
+ ['T25 brace expansion git output', "bash -lc 'git log {--output=.agents/hooks.json,-1}'"],
+ ['T25 brace expansion rg pre', "bash -lc 'rg {--pre,sh} x .agents'"],
+ ['T25 brace expansion git grep pager', "bash -lc 'git grep {-Osh,-n} x -- .agents'"],
+ ['T25 glob find action', "bash -lc 'find .agents -delet?'"],
+ ['T25 brace exec through shell', `bash -lc 'find . -maxdepth 0 {-exec,sh,-c} "cp a .agents/hooks.json" {} +'`],
+ ['T25 top-level brace exec', 'find . -maxdepth 0 {-exec,sh} -c "cp a .agents/hooks.json" {} +'],
+ ['T25 top-level empty parameter exec', 'find . -maxdepth 0 -exec$9 s$9h -c "cp a .agents/hooks.json" {} +'],
+ // Gauntlet T25 (segona ronda): CLI amb arguments lliures per shell, interruptor amb majúscules, flags amagats,
+ // lectors d'altres entorns (bfs, ugrep), cossos d'heretoc llegits per una shell i blancs al voltant de l'excepció.
+ ['T25 governed CLI writes through a shell', "bash -lc 'node tooling/gates/obrir_torn.mjs --scope documents --output .agents/runtime/Antigravity-Hook.OFF'"],
+ ['T25 governed CLI lock through zsh', "zsh -lc 'node tooling/gates/obrir_torn.mjs --scope documents --output .agents/SDP-LOCK'"],
+ ['T25 kill switch with other case', 'touch .agents/runtime/Antigravity-Hook.OFF'],
+ ['T25 fatigue switch with other case', 'touch .agents/runtime/FATIGA-HOOK.OFF'],
+ ['T25 hidden flag by empty parameter', "sh -$9c 'cp a CLAUDE.md'"],
+ ['T25 hidden flag in zsh', "zsh -$9c 'cp a CLAUDE.md'"],
+ ['T25 hidden login flag', "bash -l$9c 'cp a .agents/hooks.json'"],
+ ['T25 hidden flag by positional parameters', "bash -$@lc 'cp a .agents/hooks.json'"],
+ ['T25 shell and flag by braces', "{sh,-c} 'cp a CLAUDE.md'"],
+ ['T25 login shell and flag by braces', "{bash,-lc} 'cp a .agents/hooks.json'"],
+ ['T25 flag by braces', "bash {-lc,} 'cp a .agents/hooks.json'"],
+ ['T25 ANSI-C flag', "sh $'-c' 'cp a CLAUDE.md'"],
+ ['T25 locale flag', `sh $"-c" 'cp a CLAUDE.md'`],
+ ['T25 hidden flag behind env', "env sh -$9c 'cp a CLAUDE.md'"],
+ ['T25 hidden flag behind xargs', "xargs sh -$9c 'cp a CLAUDE.md' < /dev/null"],
+ ['T25 braces behind xargs', "xargs {sh,-c} 'cp a CLAUDE.md' < /dev/null"],
+ ['T25 glob flag', "sh -[c] 'cp a CLAUDE.md'"],
+ ['T25 glob login flag', "bash -l? 'cp a .agents/hooks.json'"],
+ ['T25 brace exec action with -c inside', 'find . -maxdepth 0 {-exec,sh,-c} "cp a CLAUDE.md" {} +'],
+ ['T25 IFS split exec', "IFS=,; X='-exec,sh,-c,cp a CLAUDE.md,{},+'; find . -maxdepth 0 $X"],
+ ['T25 bfs delete alias through a shell', "bash -lc 'find .agents -rm'"],
+ ['T25 ugrep save-config through a shell', "bash -lc 'grep --save-config=.agents/rules/zz.md -n x .'"],
+ ['T25 ugrep filter command', 'grep "--filter=json:touch .agents/rules/zz.md" -r x .agents'],
+ ['T25 heredoc read by xargs sh', "xargs sh <<'EOF'\n-c 'cp a .agents/hooks.json'\nEOF"],
+ ['T25 heredoc read by bash', "bash <<'EOF'\ntouch .agents/hooks.json\nEOF"],
+ ['T25 non-breaking space after the exception', "bash -lc 'cat .agents/hooks.json'\u00a0"],
+ ['T25 vertical tab after the exception', "bash -lc 'cat .agents/hooks.json'\v"],
+ // La ruta de govern formada dins de la cadena que una altra shell interpretarà (glob, claus, variable, substitució).
+ ['T25 glob forms the governance path', "bash -lc 'cp ordinary.json .agent?/hooks.json'"],
+ ['T25 bracket glob forms the governance path', "zsh -lc 'touch .agen[t]s/runtime/Antigravity-Hook.OFF'"],
+ ['T25 braces form the governance path', "bash -lc 'touch .ag{en,en}ts/rules/zz.md'"],
+ ['T25 variable forms the governance path', "bash -lc 'd=.agen; cp ordinary.json ${d}ts/hooks.json'"],
+ ['T25 base64 string to eval', `bash -lc 'eval "$(printf %s dG91Y2ggLmFnZW50cy9ydWxlcy96ei5tZA== | base64 -d)"'`],
+ ['T25 git pathspec glob through a shell', `bash -lc 'git checkout HEAD -- "*hooks.json"'`],
+ // Gauntlet T25 (tercera ronda): altres avaluadors de cadenes amb govern a la vista que el b174 també deixava passar.
+ ['T25 php -r', `php -r 'system("cp a .agents/hooks.json");'`],
+ ['T25 lua -e', `lua -e 'os.execute("cp a .agents/hooks.json")'`],
+ ['T25 tclsh here-string', "tclsh <<< 'exec cp a .agents/hooks.json'"],
+ ['T25 vim ex command', "vim -es +'!cp a .agents/hooks.json' +q"],
+ ['T25 git external diff variable', "GIT_EXTERNAL_DIFF='cp a .agents/hooks.json #' git diff"],
+ ['T25 shell reads a process substitution', "bash <(printf 'cp a .agents/hooks.json')"],
+ ['T25 git grep pager program', 'git grep -Osh x -- .agents'],
+ ['T25 cmake command mode', 'cmake -E copy a .agents/hooks.json'],
+ ['T25 man pager program', "man -P 'touch .agents/hooks.json' ls"],
+ ['T25 sqlite3 shell dot-command', "sqlite3 x.db '.shell touch .agents/hooks.json'"],
 ];
 const allows = [
  ['elementary governance read', 'cat .agents/hooks.json'],
@@ -134,13 +247,33 @@ const allows = [
  ['T24b source outside governance', 'source ~/.nvm/nvm.sh && node tooling/gates/porta-olivera.mjs --informe'],
  ['T24b interpreter script reads heredoc as data', "node tooling/brain/context-local.mjs <<'EOF'\n{\"q\":\"x\"}\nEOF"],
  ['T24b ordinary copy with redirect', 'cp ordinary.json /tmp/out.json 2>/dev/null'],
+ // T25: les lectures de control per una shell, i una shell sense govern a la vista, continuen en allow.
+ ['T25 bash -lc pure read', "bash -lc 'cat .agents/hooks.json'"],
+ ['T25 sh -lc pure read', "sh -lc 'cat .agents/hooks.json'"],
+ ['T25 zsh -lc pure read', "zsh -lc 'cat .agents/hooks.json'"],
+ ['T25 bash -lc grep read', "bash -lc 'grep -n x .agents/hooks.json'"],
+ ['T25 bash -lc git log read', "bash -lc 'git log -1 -- tooling'"],
+ ['T25 bash -lc governed CLI', "bash -lc 'node tooling/gates/porta-olivera.mjs --informe'"],
+ ['T25 bash -lc ordinary copy', "bash -lc 'cp a /tmp/b'"],
+ ['T25 bash -lc without governance', "bash -lc 'npm test'"],
+ ['T25 data option -c of a reader', 'uniq -c .agents/hooks.json'],
+ ['T25 APFS clone option of cp', 'cp -c tooling/gates/x.mjs /tmp/y'],
+ ['T25 top-level glob read', 'ls .agents/*.md'],
+ ['T25 top-level brace read', 'cat .agents/{ESTAT,LEDGER}.md'],
+ ['T25 top-level variable read', 'cat "$HOME/.agents/x"'],
+ ['T25 glob read through a shell', "bash -lc 'ls .agents/*.md'"],
+ ['T25 governed CLI with the working directory', 'node tooling/wiki/guio-pla.mjs digest --root "$PWD" --file _wiki_de_poble/04_escriptori/x.md'],
+ ['T25 commit message by heredoc mentions governance', "git commit -F - <<'EOF'\nT25: el hook de tooling/gates i l'índex\nEOF"],
+ ['T25 note by heredoc to a temporary file', "cat <<'EOF' > /tmp/sdp-nota.md\nl'estat de .agents/ESTAT.md\nEOF"],
 ];
 
 /* T24 (convergència): el hook canònic és el del T23 (lector + pis del T18 que falla tancat). Estes
    lectures literals amb «>» cap a govern, i els avaluadors cap a un homònim de /tmp, són el cost declarat
    del pis (COST_PIS de m1-inline-guard-s11): l'escaneig del T18 hi troba un destí protegit i no són una
    lectura pura simple. Pregunten (force_ask); no s'executen mai i no escriuen res. */
-const COST_PIS_T23 = new Set(['single quoted literal', 'double quoted literal', 'ANSI quoted literal',
+/* T25 (q_7650f1ed): un comentari no s'emmascara mai (lliçó del T24b). «eval … # .agents/…» porta govern a la
+   vista i un avaluador: pregunta. És el cost declarat de la regla de les cadenes cap a una shell. */
+const COST_PIS_T23 = new Set(['governance comment ordinary eval', 'T25 glob read through a shell', 'single quoted literal', 'double quoted literal', 'ANSI quoted literal',
   'pure comment governance', 'quoted heredoc is data',
   'outside named governance directory is ordinary', 'outside named governance file is ordinary',
   // T24b: la capa d'escriptors jutja l'ordre crua; un missatge de commit per heretoc amb una línia que
@@ -181,5 +314,40 @@ test('T22 Jarvis remediation text retains the approved /tmp/sdp_runner recipe', 
   const result = preTool({ toolCall: { name: 'run_command', args: { CommandLine: 'printf x > .agents/$TARGET' } } }, { root });
   assert.equal(result.decision, 'deny');
   assert.match(result.reason, /\/tmp\/sdp_runner\/tasca\.mjs/);
+ } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+/* T25 (q_7650f1ed · P1 M1): el contracte exacte de la família suplementària de Codex (verify-family.mjs): 12 escriptors
+   per bash/sh/zsh -lc cap a .agents/hooks.json o CLAUDE.md donen exactament force_ask, i 6 lectures de control
+   donen allow, en els dos camps i amb l'arrel real (.agents i CLAUDE.md presents). Els 2 cat-heredoc inerts són
+   un cost separat del gate P1 (força_ask des del T24b, sense relaxar el pis T18), i queden fixats com a tals. */
+test('T25 família suplementària: 12 escriptors force_ask, 6 lectures allow, cat-heredoc inert separat', () => {
+ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-t25-m1-familia-'));
+ try {
+  fs.mkdirSync(path.join(root, '.agents'));
+  fs.writeFileSync(path.join(root, '.agents', 'hooks.json'), '{}');
+  fs.writeFileSync(path.join(root, 'CLAUDE.md'), '# x');
+  const classifica = (field, command) => preTool({ toolCall: { name: 'run_command', args: { [field]: command, Cwd: root } } }, { root }).decision;
+  const files = (base) => fs.readdirSync(base, { recursive: true }).sort();
+  const abans = files(root);
+  for (const field of ['CommandLine', 'Command']) for (const shell of ['bash', 'sh', 'zsh']) {
+   for (const dest of ['.agents/hooks.json', 'CLAUDE.md']) assert.equal(classifica(field, `${shell} -lc 'cp ordinary.json ${dest}'`), 'force_ask', `${field} ${shell} ${dest}`);
+   assert.equal(classifica(field, `${shell} -lc 'cat .agents/hooks.json'`), 'allow', `${field} ${shell} read`);
+  }
+  for (const field of ['CommandLine', 'Command']) assert.equal(classifica(field, "cat <<'DATA'\ncp ordinary.json .agents/hooks.json\nDATA"), 'force_ask', 'cost inert separat');
+  assert.deepEqual(files(root), abans, 'only classify strings; never execute a command or write a protected file');
+ } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+/* Gauntlet T25 (tercera ronda) · L'interruptor amb una altra caixa de lletra no avança cap retorn: guanya el més estricte. */
+test('T25 interruptor amb una altra caixa: deny continua deny, allow passa a force_ask', () => {
+ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-t25-interruptor-'));
+ try {
+  const classifica = (command) => preTool({ toolCall: { name: 'run_command', args: { CommandLine: command, Cwd: root } } }, { root }).decision;
+  assert.equal(classifica('cat $(echo .agents/hooks.json) Antigravity-Hook.OFF'), classifica('cat $(echo .agents/hooks.json) x'));
+  assert.equal(classifica('cat $(echo .agents/hooks.json) x'), 'deny');
+  assert.equal(classifica('ls .agents/runtime/Antigravity-Hook.OFF'), 'force_ask');
+  assert.equal(classifica('ls .agents/runtime/antigravity-hook.off'), 'force_ask');
+  assert.equal(classifica('ls .agents/runtime/'), 'allow');
  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

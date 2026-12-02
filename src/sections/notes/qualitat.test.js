@@ -45,6 +45,9 @@ const FITXERS = Object.freeze([
   'src/sections/notes/NotesSection.p4.test.jsx',
   'src/sections/notes/NotesSection.url.test.jsx',
   'src/sections/notes/visibilitatNota.js',
+  /* T25 (KIT_S16) · El barril reexporta el core pur i el selector diferible: el codi viu ara en estos dos. */
+  'src/sections/notes/visibilitatNotaCore.js',
+  'src/sections/notes/visibilitatNotaSelector.js',
   'src/sections/notes/visibilitatNota.test.js',
   /* Revisió de P4 · el sanejador del canal, en un mòdul pur. */
   'src/sections/notes/netejaCamp.js',

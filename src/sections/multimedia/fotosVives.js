@@ -151,7 +151,12 @@ const noEsFotoDArticle = (src) => typeof src === 'string'
 
 /** Els mitjans del port i, darrere, les fotos vives deduplicades per id, src i article. */
 export function fusionaMitjans(delPort, vives, { alies = null } = {}) {
-  const canonic = (src) => (alies && typeof alies.get === 'function' && alies.get(src)) || src;
+  /* T25 (Gauntlet de la composició, KIT_G21) · Amb la política de mitjans del build web, les llavors (pobles, mercat)
+     porten la bessona .webp i el cens, l'original: el mateix fitxer es comparava com a dos i l'Arxiu el duplicava.
+     La bessona és l'original amb .webp al costat: la clau canònica oblida l'extensió d'imatge. Sense política, no
+     canvia res (cap src no comparteix nom amb un altre d'extensió diferent al cens). */
+  const senseExtensio = (src) => (typeof src === 'string' ? src.replace(/\.(?:png|jpe?g|webp)(?=$|[?#])/i, '') : src);
+  const canonic = (src) => senseExtensio((alies && typeof alies.get === 'function' && alies.get(src)) || src);
   const port = (delPort || []).filter(Boolean);
   const idsDelPort = new Set(port.filter((item) => item.id != null).map((item) => String(item.id)));
   const srcsDelPort = new Set(port.filter((item) => item.src).map((item) => canonic(item.src)));
