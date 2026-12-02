@@ -13,7 +13,7 @@ Compara:
      perfil_minim_allotjament_node_municipal.md), tant en local (--repo) com en la web
      pública desplegada (https://socdepoble.org).
 
-Consulta dues escoles locals d'Ollama (qwen2.5-coder:14b + iaia-maria:latest) i emet:
+Consulta dues escoles locals d'Ollama (qwen2.5-coder:14b + gemma3:12b; prohibint qwen3/iaia-maria) i emet:
   - informes/aammdd_hhmm_informe_frescor_editorial_node0.md
   - ultim_informe_frescor.json
 
@@ -49,6 +49,9 @@ FORBIDDEN_BRANDS_RE = re.compile(
 )
 BAD_TORRE_COMARCA_RE = re.compile(
     r"La Torre de les Maçanes\s*\(\s*L['’]Alcoià\s*\)", re.IGNORECASE
+)
+FORBIDDEN_MODELS_RE = re.compile(
+    r"(?:^|/)(?:qwen3|iaia(?:-maria)?(?:[:_-]|$))", re.IGNORECASE
 )
 WAVE_RE = re.compile(r"\bOnada\s+R(\d{1,2})\b", re.IGNORECASE)
 
@@ -335,10 +338,13 @@ def run_ollama_deliberation(runtime: dict, eval_res: dict) -> dict:
     if not runtime.get("ollama_ok"):
         return {"actiu": False, "motiu": "Ollama no disponible en aquest instant."}
 
-    installed = set(runtime.get("escoles_ollama", []))
+    installed = {
+        m.strip() for m in runtime.get("escoles_ollama", [])
+        if isinstance(m, str) and m.strip() and not FORBIDDEN_MODELS_RE.search(m.strip())
+    }
     chosen = [
-        m for m in ("qwen2.5-coder:14b", "iaia-maria:latest") if m in installed
-    ]
+        m for m in ("qwen2.5-coder:14b", "gemma3:12b", "phi4:14b") if m in installed
+    ][:2]
     if not chosen and installed:
         chosen = [ sorted(installed)[0] ]
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * IDEA-171 · El WhatsApp de la IAIA: connector del Node 0 per al 2n número exclusiu de WhatsApp de la IAIA MarIA
- * (`Hermes WhatsApp Gateway` -> `http://127.0.0.1:11434/api/generate` amb `iaia:latest` (àlies `iaia-maria:latest`) + `hermes3:8b`
+ * (`Hermes WhatsApp Gateway` -> `http://127.0.0.1:11434/api/generate` amb `gemma3:12b` + `hermes3:8b`, prohibint qwen3/iaia-maria/iaia:latest)
  * i el corpus primari `/Users/javi/socdepoble-node0/cultura_rural/`).
  *
  * Aquest mòdul implementa:
@@ -19,6 +19,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { assertModelPermesNode0 } from './normalitzador_observatori_node0.mjs';
 
 const llistaEntorn = (valor) =>
   Object.freeze(
@@ -30,7 +31,7 @@ const llistaEntorn = (valor) =>
 
 export const NODE0_HERMES_WHATSAPP_CONFIG = Object.freeze({
   ollamaUrl: process.env.SDP_NODE0_OLLAMA_URL || 'http://127.0.0.1:11434/api/generate',
-  primaryModel: process.env.SDP_NODE0_PRIMARY_MODEL || 'iaia:latest',
+  primaryModel: process.env.SDP_NODE0_PRIMARY_MODEL || 'gemma3:12b',
   fallbackModel: process.env.SDP_NODE0_FALLBACK_MODEL || 'hermes3:8b',
   corpusRoot: process.env.SDP_NODE0_CORPUS_ROOT || '/Users/javi/socdepoble-node0/cultura_rural',
   timeoutMs: 18000,
@@ -288,7 +289,7 @@ export async function processaMissatgeHermesWhatsapp({
     return { ...fallada, prompt };
   }
 
-  const models = [...new Set([cfg.primaryModel, cfg.fallbackModel].filter(Boolean))];
+  const models = [...new Set([cfg.primaryModel, cfg.fallbackModel].filter(Boolean))].map(assertModelPermesNode0);
   for (const model of models) {
     const reply = await consultaModel({ fetchImpl, url: cfg.ollamaUrl, model, prompt, timeoutMs: cfg.timeoutMs });
     if (reply) {

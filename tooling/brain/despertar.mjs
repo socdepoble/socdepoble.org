@@ -20,6 +20,7 @@
  *  bloc delimitat `<!-- SDP:ESTAT_ACTUAL -->` queda com a reserva.
  */
 import { CAMINS, arrelSegura } from '../lib/arrel.mjs';
+import { normalitzaDataISO, seleccionaTopAccionables } from '../node0/normalitzador_observatori_node0.mjs';
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
@@ -139,7 +140,7 @@ export function fotografia() {
 }
 
 /** Canal fresc: entra al context després de generar-se. Ací sí que hi ha noms. */
-function textFresc({ branch, hash, ara, estat, taula, avis, olivera = '' }) {
+function textFresc({ branch, hash, ara, estat, taula, avis, olivera = '', autorsNode0 = '' }) {
   return `# ON_ESTIC · fotografia viva (${ara})
 
 **Branca Git:** ${branch}
@@ -150,7 +151,7 @@ ${avis ? `\n> [!WARNING]\n> ${avis}\n` : ''}
 Aquesta llista s'ha llegit del disc fa un instant, en aquesta mateixa arrencada. És la bona.
 
 ${taula.text}
-${olivera ? `\n${olivera}\n` : ''}
+${olivera ? `\n${olivera}\n` : ''}${autorsNode0 ? `\n${autorsNode0}\n` : ''}
 ## 2. Últim relleu de \`.agents/ESTAT.md\`
 
 ${estat.text}
@@ -237,10 +238,64 @@ export async function informeOlivera(arrel = rootDir) {
   }
 }
 
+/**
+ * Resum viu dels estudis diaris dels autors favorits al Node 0 (IDEA-436 + KIT_G7).
+ * Només s'imprimix al canal fresc (stdout), mai a `.agents/ON_ESTIC.md`.
+ */
+export function informeAutorsNode0(arrel = rootDir) {
+  const estatDir = path.resolve(
+    arrel,
+    '../_investigacio_ia_de_poble/00_CULTURA_TECNICA_DESTIL_LADA_MARIA_NODE0/observatori_rss_node0'
+  );
+  const estatPath = path.join(estatDir, 'estat_lectura.json');
+  if (!fs.existsSync(estatPath)) return '';
+  try {
+    const raw = JSON.parse(fs.readFileSync(estatPath, 'utf-8'));
+    const actualitzat = String(raw.actualitzat || '');
+    const edatMs = actualitzat ? Date.now() - new Date(actualitzat).getTime() : NaN;
+    const alertaFrescor = Number.isFinite(edatMs) && edatMs > 26 * 3600 * 1000
+      ? ` ⚠️ FA ${Math.round(edatMs / 3600000)} h QUE NO CORRE EL CRON MATINAL (07:30 CET)!`
+      : '';
+    const implPath = path.join(estatDir, 'estat_novetats_implementades.json');
+    let estatImplementades = null;
+    if (fs.existsSync(implPath)) {
+      try {
+        estatImplementades = JSON.parse(fs.readFileSync(implPath, 'utf-8'));
+      } catch {
+        estatImplementades = null;
+      }
+    }
+    const items = Object.values(raw.articlesProcessats || {}).filter(
+      (a) => a && a.fitxaNom && !String(a.resumCurt || '').includes('[ERROR ')
+    );
+    const aplicar = items.filter((a) => a.veredicte === 'APLICAR_JA');
+    const cartera = items.filter((a) => a.veredicte === 'GUARDAR_EN_CARTERA');
+    const { items: topAccionables, estadistiques } = seleccionaTopAccionables(items, {
+      limit: 5,
+      minUtilitat: 6,
+      estatImplementades
+    });
+    const top = topAccionables.map((e) => {
+      const d = e.dataISO && e.dataISO !== '0000-00-00' ? e.dataISO : normalitzaDataISO(e.dataPublicacio);
+      return `- 🟢 [${e.utilitat}/10] (${d}) **${e.autor}**: ${e.titol} (\`fitxes_articles/${e.fitxaNom}\`)`;
+    });
+    return [
+      `## 1c. Estudis Diaris d'Autors Favorits · Node 0 (actualitzat ${actualitzat || 'desconegut'} · ${items.length} articles: ${aplicar.length} APLICAR_JA, ${cartera.length} cartera · Top ${top.length} deduplicats, filtrats ${estadistiques.descartatsSorollHype} soroll/shorts i ${estadistiques.descartatsJaImplementats} ja implementats)${alertaFrescor}`,
+      '',
+      ...(top.length ? top : ['- Sense entrades APLICAR_JA noves ni accionables ara mateix.']),
+      '- Informe complet: `../_investigacio_ia_de_poble/00_CULTURA_TECNICA_DESTIL_LADA_MARIA_NODE0/ULTIM_INFORME_MATINAL_PER_A_MARIA_I_JAVI.md`',
+    ].join('\n');
+  } catch (err) {
+    return `## 1c. Estudis Diaris d'Autors Favorits · Node 0\n\n- Avís llegint estat_lectura.json: ${err.message}`;
+  }
+}
+
 async function main() {
   const foto = fotografia();
   fs.writeFileSync(path.join(rootDir, '.agents/ON_ESTIC.md'), textFitxer(foto), 'utf-8');
-  process.stdout.write(textFresc({ ...foto, olivera: await informeOlivera(rootDir) }));
+  process.stdout.write(
+    textFresc({ ...foto, olivera: await informeOlivera(rootDir), autorsNode0: informeAutorsNode0(rootDir) })
+  );
   if (foto.avis) console.error(`[despertar.mjs] ⚠️ ${foto.avis}`);
 }
 

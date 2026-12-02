@@ -408,6 +408,8 @@
     "tests/botigues-manifest-fusionat-s6.test.mjs",
     "tests/enxufe-a11y-s6.test.mjs",
     "tests/natiu-csp-s6.test.mjs",
+    "tests/node0-motor-matinal-g7.test.mjs",
+    "tests/node0-motor-matinal-s11.test.mjs",
     "tests/node-runtime-seam-s11.test.mjs",
     "tests/bfcache-anti-unload.test.mjs",
     "tests/g6-gates.seguretat.test.mjs"
@@ -3373,6 +3375,16 @@
       "path": "tests/natiu-csp-s6.test.mjs",
       "suite": "primary",
       "reason": "KIT_S6: CSP nativa amb els dos orígens d’iframe explícits; fora https genèric i comodins, resta de directives conservada."
+    },
+    {
+      "path": "tests/node0-motor-matinal-g7.test.mjs",
+      "suite": "primary",
+      "reason": "S11: normalització Node0, models prohibits i transports injectats sense xarxa; regressió hostil G7."
+    },
+    {
+      "path": "tests/node0-motor-matinal-s11.test.mjs",
+      "suite": "primary",
+      "reason": "S11: normalització Node0, models prohibits i transports injectats sense xarxa; regressió hostil G7."
     },
     {
       "path": "tests/node-runtime-seam-s11.test.mjs",
