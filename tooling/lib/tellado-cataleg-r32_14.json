@@ -197,8 +197,8 @@
       "id": "TELLADO-R3214-11",
       "categoria": "storage-privat",
       "fontRevisada": "src/data/supabase/xatMultimedia.js",
-      "sha256": "df0c99b5a607c235c3294281126d76ce725ed8eb4268a651690e3076181a84a8",
-      "linia": 147,
+      "sha256": "ceebe8b8230941bd52c8e3b497e55e29b677a2ff89265393296ef7caf983fd8a",
+      "linia": 168,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
       "embornal": "const resposta = await esperaAmbSenyal(fetch(`${supabaseUrl}/storage/v1/object/authenticated/${BUCKET}/${ruta}`, {",
@@ -213,17 +213,17 @@
       ],
       "limit": "Storage privat de la sessió amb JWT i redirect:error; R32.15 valida també els bytes abans de reservar/enviar. El catàleg no certifica URL runtime, RLS remota, bucket servit ni el transport Edge de federació.",
       "certificaDesti": false,
-      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/packaging/tellado-media-review/review.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. · v1.2.25 · K-C1-MEDIA-TELLADO (Claude, corrector del bloc Codex; integració C1→C16): els bytes revisats per R32.78 eren els de 77f2410b. Els d'ara afigen, de C1, la branca pròpia dels documents a publicaAdjuntXat (import i crida de validaDocumentXat) i el senyal «document» de la signatura a urlAdjuntXat; la branca de mitjans conserva literalment l'import i la crida de validaFitxerMedia de R32.15. Embornal i 7 requisits comprovats literalment sobre el text sense comentaris; la porta hi observa els dos mateixos embornals (línies 147 i 260). Cap embornal nou, capçalera, credencial ni redirecció nova. Revisió per relectura del diff, sense mutants nous."
+      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/packaging/tellado-media-review/review.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. · v1.2.25 · K-C1-MEDIA-TELLADO (Claude, corrector del bloc Codex; integració C1→C16): els bytes revisats per R32.78 eren els de 77f2410b. Els d'ara afigen, de C1, la branca pròpia dels documents a publicaAdjuntXat (import i crida de validaDocumentXat) i el senyal «document» de la signatura a urlAdjuntXat; la branca de mitjans conserva literalment l'import i la crida de validaFitxerMedia de R32.15. Embornal i 7 requisits comprovats literalment sobre el text sense comentaris; la porta hi observa els dos mateixos embornals (línies 147 i 260). Cap embornal nou, capçalera, credencial ni redirecció nova. Revisió per relectura del diff, sense mutants nous. · v1.2.30 re-pin (Claude, Carril 1, onada 261201_2117, 261202): KIT_S5 (T1 4ae54ab0d) afig l'alliberament de la reserva en segon pla abans d'este sink: el desplaçament no canvia el destí, el JWT, redirect: 'error' ni cap requisit."
     },
     {
       "id": "TELLADO-R3214-12",
       "categoria": "storage-privat",
       "fontRevisada": "src/data/supabase/xatMultimedia.js",
-      "sha256": "df0c99b5a607c235c3294281126d76ce725ed8eb4268a651690e3076181a84a8",
-      "linia": 260,
+      "sha256": "ceebe8b8230941bd52c8e3b497e55e29b677a2ff89265393296ef7caf983fd8a",
+      "linia": 283,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
-      "embornal": ": await fetch(url, { ...peticio, redirect: 'error' });",
+      "embornal": ": fetch(url, { ...peticio, redirect: 'error' });",
       "requisits": [
         "getResolvedConfig(config)",
         "jwtPerBackend(config)",
@@ -235,7 +235,7 @@
       ],
       "limit": "Storage privat de la sessió amb JWT i redirect:error; R32.15 valida també els bytes abans de reservar/enviar. El catàleg no certifica URL runtime, RLS remota, bucket servit ni el transport Edge de federació.",
       "certificaDesti": false,
-      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/packaging/tellado-media-review/review.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. · v1.2.25 · K-C1-MEDIA-TELLADO (Claude, corrector del bloc Codex; integració C1→C16): els bytes revisats per R32.78 eren els de 77f2410b. Els d'ara afigen, de C1, la branca pròpia dels documents a publicaAdjuntXat (import i crida de validaDocumentXat) i el senyal «document» de la signatura a urlAdjuntXat; la branca de mitjans conserva literalment l'import i la crida de validaFitxerMedia de R32.15. Embornal i 7 requisits comprovats literalment sobre el text sense comentaris; la porta hi observa els dos mateixos embornals (línies 147 i 260). Cap embornal nou, capçalera, credencial ni redirecció nova. Revisió per relectura del diff, sense mutants nous."
+      "revisio": "Revisió tècnica de Codex R32.78 (kit 261124_r32_78…, evidencies/lab/packaging/tellado-media-review/review.json: font, flux, obligacions i mutants negatius sobre exactament estos bytes) i relectura del diff HEAD 9622459d5 → candidat per Claude (F5A): cap embornal nou, cap capçalera, credencial ni redirecció nova. · v1.2.25 · K-C1-MEDIA-TELLADO (Claude, corrector del bloc Codex; integració C1→C16): els bytes revisats per R32.78 eren els de 77f2410b. Els d'ara afigen, de C1, la branca pròpia dels documents a publicaAdjuntXat (import i crida de validaDocumentXat) i el senyal «document» de la signatura a urlAdjuntXat; la branca de mitjans conserva literalment l'import i la crida de validaFitxerMedia de R32.15. Embornal i 7 requisits comprovats literalment sobre el text sense comentaris; la porta hi observa els dos mateixos embornals (línies 147 i 260). Cap embornal nou, capçalera, credencial ni redirecció nova. Revisió per relectura del diff, sense mutants nous. · v1.2.30 re-pin (Claude, Carril 1, onada 261201_2117, 261202): KIT_S5 (T1 4ae54ab0d): el transport ja no s'espera directament sinó amb esperaAmbSenyal(transport, controller.signal), perquè un WebView que ignora l'abort no deixe penjat qui espera; mateix destí, mateixes capçaleres (apikey, Bearer JWT, x-upsert false), redirect: 'error' i els set requisits presents."
     },
     {
       "id": "TELLADO-R3214-13",
@@ -373,8 +373,8 @@
       "id": "TELLADO-R3214-20",
       "categoria": "consola-cami-constant",
       "fontRevisada": "src/sections/consola/EmpaquetatsConsola.jsx",
-      "sha256": "45678adcbfdc055823db21ecff1092a81b23d3f019ded62a726a1ec407877da6",
-      "linia": 177,
+      "sha256": "8dbee541de9bcb02f1c5aad52590e858cd72540581e2f76b3ec2d81c0c90538a",
+      "linia": 181,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
       "embornal": "const r = await fetch(RUTA_PROGRES, { cache: 'no-store', signal: ac.signal });",
@@ -387,14 +387,14 @@
       ],
       "limit": "Endpoints locals de la consola. La regla no executa ni autoritza el middleware de publicació.",
       "certificaDesti": false,
-      "revisio": "v1.2.23 · costura re-pin Tellado (ordre del Mestre 261123) · kits v1.2.23 (8ecb873dc): TargetaEmpaquetats rep headingLevel i SeccioEmpaquetats passa de h2 a h3 (targeta h4), només jerarquia de capçaleres; cap línia afegida ni llevada, sink a la mateixa línia 177, cinc obligacions idèntiques, cap xarxa nova; empremta re-revisada."
+      "revisio": "v1.2.23 · costura re-pin Tellado (ordre del Mestre 261123) · kits v1.2.23 (8ecb873dc): TargetaEmpaquetats rep headingLevel i SeccioEmpaquetats passa de h2 a h3 (targeta h4), només jerarquia de capçaleres; cap línia afegida ni llevada, sink a la mateixa línia 177, cinc obligacions idèntiques, cap xarxa nova; empremta re-revisada. · v1.2.30 re-pin (Claude, Carril 1, onada 261201_2117, 261202): T6 (38ab7392d) adopta el full diferit de la Consola (adoptaFullDiferit) al component: el desplaçament de 4 línies no toca el sink ni cap requisit."
     },
     {
       "id": "TELLADO-R3214-21",
       "categoria": "consola-cami-constant",
       "fontRevisada": "src/sections/consola/EmpaquetatsConsola.jsx",
-      "sha256": "45678adcbfdc055823db21ecff1092a81b23d3f019ded62a726a1ec407877da6",
-      "linia": 207,
+      "sha256": "8dbee541de9bcb02f1c5aad52590e858cd72540581e2f76b3ec2d81c0c90538a",
+      "linia": 211,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
       "embornal": "const r = await fetch(RUTA_PUBLICA_TOT, {",
@@ -407,7 +407,7 @@
       ],
       "limit": "Endpoints locals de la consola. La regla no executa ni autoritza el middleware de publicació.",
       "certificaDesti": false,
-      "revisio": "v1.2.23 · costura re-pin Tellado (ordre del Mestre 261123) · kits v1.2.23 (8ecb873dc): mateix canvi de capçaleres que TELLADO-R3214-20; sink a la mateixa línia 207, cinc obligacions idèntiques, cap xarxa nova; empremta re-revisada."
+      "revisio": "v1.2.23 · costura re-pin Tellado (ordre del Mestre 261123) · kits v1.2.23 (8ecb873dc): mateix canvi de capçaleres que TELLADO-R3214-20; sink a la mateixa línia 207, cinc obligacions idèntiques, cap xarxa nova; empremta re-revisada. · v1.2.30 re-pin (Claude, Carril 1, onada 261201_2117, 261202): T6 (38ab7392d), mateix canvi que TELLADO-R3214-20: sink desplaçat 4 línies, cinc obligacions idèntiques."
     },
     {
       "id": "TELLADO-R3214-22",
@@ -716,8 +716,8 @@
       "id": "TELLADO-R3214-39",
       "categoria": "importacio-feed-public-iniciada-per-persona",
       "fontRevisada": "src/sections/taxonomia/JocCadaCosaAlSeuLlocPage.jsx",
-      "sha256": "13f827e67da0f71d14d7330a4df5518f066e07432aa35c09984ab935b46d263e",
-      "linia": 458,
+      "sha256": "94a8db1fb5bc855c8da138f69019463386469da1517978982069d212bd761629",
+      "linia": 478,
       "tipus": "DESTI_XARXA_DINAMIC",
       "regla": "fetch",
       "embornal": "const resp = await fetch(urlCandidata, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });",
@@ -729,7 +729,7 @@
       ],
       "limit": "Només la importació que la persona demana amb el botó, cap a les URL que candidatsFeedDeUrlWeb deriva d'urlSeguraExterna (jocCadaCosaModel.js); sense galetes ni referent i amb tall de 7 s. Esta regla no resol la URL ni executa el model.",
       "certificaDesti": false,
-      "revisio": "v1.2.24 · F5C (Claude, integrador del Carril 1, Pla 261124_1323 v1.5.0 §6) · Signatura nova: el joc «Cada cosa al seu lloc» (R32.86, IDEA-348) importa un feed públic (WordPress, Blogger o RSS) que la persona escriu; R32.87 hi afig credentials 'omit' i referrerPolicy 'no-referrer'. Represa del commit v1.2.24 (24-11-2026): el sha canvia perquè la descàrrega local passa a l'enllaç despenjat (Pedra Seca LLEI_06); l'embornal de la línia 443 és idèntic."
+      "revisio": "v1.2.24 · F5C (Claude, integrador del Carril 1, Pla 261124_1323 v1.5.0 §6) · Signatura nova: el joc «Cada cosa al seu lloc» (R32.86, IDEA-348) importa un feed públic (WordPress, Blogger o RSS) que la persona escriu; R32.87 hi afig credentials 'omit' i referrerPolicy 'no-referrer'. Represa del commit v1.2.24 (24-11-2026): el sha canvia perquè la descàrrega local passa a l'enllaç despenjat (Pedra Seca LLEI_06); l'embornal de la línia 443 és idèntic. · v1.2.30 re-pin (Claude, Carril 1, onada 261201_2117, 261202): KIT_G4 v4 (T9) i Gauntlet DIETA-02 (T15): migració preservadora del joc i fotos per resolRecursPropi; el sink del feed públic conserva credentials: 'omit', referrerPolicy no-referrer, el termini de 7 s i tots els requisits."
     },
     {
       "id": "TELLADO-R3214-40",

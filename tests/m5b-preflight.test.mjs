@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {verifyCatalogueText, readCatalogueText, catalogueQuery, expectedIdentity, MAX_CATALOG_BYTES,
   MAX_CATALOG_AGE_MS,MAX_FUTURE_SKEW_MS} from '../tooling/gates/lib/m5b-preflight.mjs';
+import {creaPlaMigracions} from '../tooling/node0/hidrata-postgres-node0.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const baseline=JSON.parse(fs.readFileSync(new URL('./fixtures/m5b-preflight/canonical-pg18.json',import.meta.url),'utf8'));
@@ -20,6 +21,11 @@ test('canonical three indexes match source-derived manifest, scoped observation 
   const result=check(baseline);assert.equal(result.ok,true);assert.equal(result.present_indexes,3);
   assert.equal(result.authorizes_remote_sql,false);assert.equal(result.repair_performed,false);
   assert.equal(expectedIdentity().ordinal,146);
+  // v1.2.30 · El recompte i l'ordinal del manifest es contrasten amb el catàleg real (151 amb les candidates S5 i S6), no
+  // només amb el hash del pla d'ordre: un manifest que fixe un pla d'ordre amb un recompte vell no passa.
+  const pla=creaPlaMigracions().migrations,identity=expectedIdentity();
+  assert.equal(identity.catalog_count,pla.length);assert.equal(identity.catalog_count,151);
+  assert.equal(pla[identity.ordinal-1].version,'20261130040000');
 });
 test('before admits explicit absence with exact source tables; after requires all three',()=>{
   const c=clone(baseline);for(const row of c.indexes){row.present=false;row.definition=null;}

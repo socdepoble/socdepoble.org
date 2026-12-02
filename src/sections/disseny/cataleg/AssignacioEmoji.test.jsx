@@ -59,8 +59,12 @@ const CERCA = 'Cerca una nota, una pàgina o una carpeta';
    Ordre del Mestre (261026_2126; prompt 261026_2130, tasca 1) · Amb
    «Descàrregues i Aplicacions», l'última de SYSTEM_PAGES.
    Ordre del Mestre (30-10-2026; candidatura NLnet NGI Fediversity) · Amb
-   «Candidatura Europea NLnet · NGI Fediversity», ara l'última. */
-const PAGINES = ['projecte', 'constitucio', 'roadmap', 'notes', 'cervell', 'versions', 'legal', 'xat', 'drets-autor', 'reconeixements', 'descarregues', 'la-iaia-sabuda', 'cada-cosa-al-seu-lloc', 'fediversity', 'dispositius', 'anima', 'fedivers'];
+   «Candidatura Europea NLnet · NGI Fediversity», ara l'última.
+   KIT_G5 (v1.2.30, ordre del Mestre; T5 246e86db8) · «L'Ànima de la IAIA»
+   torna a SYSTEM_PAGES entre Constitució i Full de ruta (la targeta torna al
+   Mur): ix al seu lloc de pàgina del sistema i no darrere, amb les de text de
+   la navegació. La resta, en el mateix ordre (destinsEmoji.test.js). */
+const PAGINES = ['projecte', 'constitucio', 'anima', 'roadmap', 'notes', 'cervell', 'versions', 'legal', 'xat', 'drets-autor', 'reconeixements', 'descarregues', 'la-iaia-sabuda', 'cada-cosa-al-seu-lloc', 'fediversity', 'dispositius', 'fedivers'];
 
 beforeEach(() => {
   setLocalNoteField.mockReset();

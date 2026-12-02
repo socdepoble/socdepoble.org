@@ -123,8 +123,14 @@ const rutesDApp = () => [...fontApp.matchAll(/<Route\s+path="([^"]+)"/g)].map((m
 const rutesDActor = () => [...fontApp.matchAll(/<Route\s+path="([^"]+)"\s+element=\{<(\w+)/g)]
   .filter(([, ruta, element]) => !ruta.startsWith('/') && !ruta.includes(':') && !ruta.includes('*') && element !== 'Navigate')
   .map(([, ruta]) => ruta);
+/* KIT_G6 (T10 de la v1.2.30; Bloc G6 del pla 261201_2117, aprovat pel Mestre) · Els àlies de la taula
+   d'AppRoutes: rutes absolutes que no pinten res i només redirigixen (<RedireccioCanonica> o
+   <Navigate>) a una altra, amb el seu destí. El mateix criteri que ja excloïa els <Navigate>
+   d'ActorRoutes, ara també a la taula de dalt: un àlies no és una ruta de veres. */
+const aliesDApp = () => new Map([...fontApp.matchAll(/<Route\s+path="(\/[^"]*)"\s+element=\{<(?:RedireccioCanonica|Navigate)\s+to=\{?["'`]([^"'`]+)["'`]/g)]
+  .map(([, ruta, desti]) => [ruta, desti]));
 
-/** Una ruta que App servix de veres, sense passar per NotFoundPage. */
+/** Una ruta que App servix de veres: pinta una secció, sense passar per NotFoundPage ni per un àlies que només redirigix. */
 function esRutaDeVeres(ruta) {
   const cami = ruta.split(/[?#]/)[0];
   const app = analitzaRuta(cami);
@@ -136,6 +142,7 @@ function esRutaDeVeres(ruta) {
   if (cami === '/consola' || cami.startsWith('/consola/')) {
     return rutesDApp().includes('/consola/*') && segmentPagina(cami.slice('/consola'.length)) !== null;
   }
+  if (aliesDApp().has(cami)) return false;
   if (rutesDApp().includes(cami)) return true;
   return rutesDApp().includes('/*') && rutesDActor().includes(cami.slice(1));
 }
@@ -396,8 +403,19 @@ describe('registre de plugins', () => {
       expect([id, esRutaDeVeres(obrir)]).toEqual([id, true]);
     }
     // Contraprova: el criteri no deixa passar una ruta que no existix.
-    expect(esRutaDeVeres('/gestoria')).toBe(false);
+    expect(esRutaDeVeres('/tractors')).toBe(false);
     expect(esRutaDeVeres('/app/nevera/rebost-inexistent')).toBe(false);
+    /* KIT_G6 (T10 de la v1.2.30; Bloc G6 del pla 261201_2117, aprovat pel Mestre: «redirecció
+       /gestoria -> /app/gestoria/facturacio») · /gestoria ja és a la taula d'App, però només com a
+       àlies: redirigix a la mateixa entrada per defecte de l'app (/app/gestoria/facturacio) i no pinta
+       res. Abans era «una ruta que no existix»; ara és un àlies, que el criteri tampoc deixa passar:
+       cap «Obrir» porta a una adreça que només redirigix. La ruta inexistent de l'arrel que la
+       substituïx és /tractors (D3: cap ruta /tractors a App). Els àlies de sempre, igual (/panell). */
+    expect(aliesDApp().get('/gestoria')).toBe('/app/gestoria/facturacio');
+    expect(esRutaDeVeres('/gestoria')).toBe(false);
+    expect(esRutaDeVeres(aliesDApp().get('/gestoria'))).toBe(true);
+    expect(rutesDApp()).toContain('/panell');
+    expect(esRutaDeVeres('/panell')).toBe(false);
     expect(esRutaDeVeres('/consola/cervell')).toBe(false);
     // Ni una d'ActorRoutes que només redirigix, ni un tram de més.
     expect(esRutaDeVeres('/skills')).toBe(false);

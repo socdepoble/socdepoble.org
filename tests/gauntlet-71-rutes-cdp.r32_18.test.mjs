@@ -15,12 +15,15 @@ import {
 
 const ARREL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('gauntlet-71-rutes-cdp: cobrix exactament les 75 rutes canòniques de Consola Zero (R32.86 hi afig /cada-cosa-al-seu-lloc i /joc-taxonomia; v1.2.28, /agenda i /events) més /page/guia i les 6 micro-apps', () => {
+test('gauntlet-71-rutes-cdp: cobrix exactament les 77 rutes canòniques de Consola Zero (R32.86 hi afig /cada-cosa-al-seu-lloc i /joc-taxonomia; v1.2.28, /agenda i /events; v1.2.30, /media i /gestoria) més /page/guia i les 6 micro-apps', () => {
   const rutesJson = JSON.parse(fs.readFileSync(path.join(ARREL, 'tooling/gates/consola-zero.rutes.json'), 'utf8'));
   const { canoniques, totes } = llistaRutesCompleta(rutesJson);
-  /* v1.2.28 · C4 · IDEA-412 · /agenda i /events (redireccions a /calendari) entren a Consola Zero. */
-  assert.equal(canoniques.length, 75);
-  assert.equal(totes.length, 82);
+  /* v1.2.28 · C4 · IDEA-412 · /agenda i /events (redireccions a /calendari) entren a Consola Zero.
+     v1.2.30 · r31 · T8 (301 de /media a /multimedia, també dins de l'app) i T10 (KIT_G6, /gestoria →
+     /app/gestoria/facturacio) afigen dues redireccions a App.jsx; consola-zero-nucli.test exigix que
+     totes dues siguen a consola-zero.rutes.json. /gestoria no és /app/gestoria (EXTRA_ROUTES): 77 i 84. */
+  assert.equal(canoniques.length, 77);
+  assert.equal(totes.length, 84);
   for (const extra of EXTRA_ROUTES) {
     assert.ok(totes.includes(extra), `Falta la ruta extra ${extra}`);
   }

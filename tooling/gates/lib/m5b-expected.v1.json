@@ -1,6 +1,6 @@
 {
   "format": "sdp.m5b.expected.v1",
-  "base_commit": "55bd1996d075f76b833367f708af828f6a453ffc",
+  "base_commit": "0fa7a4b886ea551b87e816ab0d1d474ca3140252",
   "source_migration": "20261130040000_m5b_fk_i_xat_mur_indexos.sql",
   "source_migration_sha256": "e6f51cc88c071336e6eff262107c647616af4ebb3bb5a3173f2a0a6ff85f1034",
   "query_sha256": "30c6535efc5158e9667d00a2e21e6e4016193d179b0412cb9726a66ae336243f",
@@ -226,9 +226,9 @@
       }
     }
   ],
-  "source_order_sha256": "88e06375dab33d1723fcb0dd5cc823b325d64ea2ba2e4919f238b9b338d9ffe8",
+  "source_order_sha256": "ee7857b82c313d15b71088dfec485f2f021ce2e8f468a6b41c414ad5596f45ca",
   "source_ordinal": 146,
-  "source_catalog_count": 149,
+  "source_catalog_count": 151,
   "accepted_postgres_majors": [
     17,
     18

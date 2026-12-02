@@ -32,13 +32,15 @@ test('canonical source manifest pins all current files and contains no hidden LA
   // v1.2.28 · salt de versió (directiva del Mestre IDEA-442 b) · VERSIO_CLIENT_NATIU 30 → 31 i el seu comentari (cap camí ni secret nou): el pin passa de fb0ec1… a b56568…. I activitypub.js perd l'exportació morta PERFIL_NODEINFO (cap consumidor, cap camí ni secret nou): el seu pin del manifest passa de 8a4cb1… a 3a074a….
   // v1.2.29 · Costura final · contracte.js afig la capacitat opcional modesMenuControl de CX-2 (IDEA-396; quatre noms i el seu comentari, 198 mètodes i 71 capacitats; cap camí ni secret nou): el pin passa de b56568… a 41835a…. I contracteOrganitzacions.js afig el missatge SDP-ORGMEM-009 de Q2-A (cap camí ni secret nou): el seu pin del manifest passa de c6ac84… a 7d48a5….
   // v1.2.29 · tall de versió (build 32, 01-12-2026) · VERSIO_CLIENT_NATIU 31 → 32 i el seu comentari (cap camí ni secret nou): el pin passa de 41835a… a 200735….
+  // v1.2.30 · T5 · KIT_G5 (ordre del Mestre: barra de Sistema, Mapa i ànima) · systemPages.js afig la pàgina de sistema /anima (una entrada de SYSTEM_PAGES, cap import, camí ni secret nou): el seu pin del manifest passa de 008711… a c3cc26…; els altres 37 fitxers no canvien.
   for(const [source,pin] of Object.entries({
     'src/data/contracte.js':'2007350af87003d68667b877196268a01d8a1ef170fce4372e5ed9869a7d63c6',
     'src/data/contracteAvisos.js':'9d8ee9cc8af5f3cb811ecfa345828ee165375972f3a70f83a8617371301cf5b2',
     'src/data/contracteConnexions.js':'547b1f339dbedc867ba1d0989f3d0b6407b7bd1901d72d017c0c06a5eb82cc17',
     'src/data/contracteOrganitzacions.js':'7d48a5f5a1b5e7ed344aa2574a5c5a33860615de94b88774c3e9096c18ada829',
     'src/data/exportaMunicipiOpenData.js':'f81ced9bb51532e27dfb33b67bfacd64fd96165c020b21906fdb604cf9984c9e',
-    'src/data/federacio/urlRemota.js':'c7a13e87cc88d0f0181d32419ae4e38276f7a8cf76bcf17ce7b7736a5466c167'
+    'src/data/federacio/urlRemota.js':'c7a13e87cc88d0f0181d32419ae4e38276f7a8cf76bcf17ce7b7736a5466c167',
+    'src/config/systemPages.js':'c3cc261cdc00586ebc793638973343f3ac87609da6514d1b40477f5e88b56cca'
   }))assert.deepEqual(manifest.files.filter(f=>f.path===source),[{path:source,sha256:pin}]);
   for(const f of manifest.files){assert.equal(f.path.includes('.r6-lab'),false);assert.equal(f.path.includes('manifest-mirall-staging.json'),false);assert.equal(sha(await fs.readFile(path.join(ROOT,f.path))),f.sha256);}
 });

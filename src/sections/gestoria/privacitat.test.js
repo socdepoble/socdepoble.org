@@ -6,7 +6,8 @@
    que es desen les factures emeses. Es llig el text de TOTS els fitxers de
    producció dels dos carrils (import.meta.glob amb ?raw, sense les proves ni el suport de proves de
    __fixtures__) i es comprova també la frontera: App.jsx no té cap ruta
-   /gestoria ni /tractors (D3). Ordre del Mestre, 261004 («contaminació
+   /gestoria ni /tractors (D3; des de KIT_G6, v1.2.30, només l'àlies /gestoria,
+   que no pinta res i redirigix a /app/gestoria/facturacio). Ordre del Mestre, 261004 («contaminació
    crítica de rutes/estats entre Gestoria i Wiki»): la frontera s'ha mogut amb
    la Gestoria. Ara només el pont de la seua app (src/apps/gestoria/
    AppGestoria.jsx), darrere del mateix literal d'exclusió que el manifest
@@ -356,10 +357,28 @@ describe('la frontera: la Gestoria només pel pont de la seua app, els Tractors 
   /* Els especificadors d'un text que entren als carrils, des de qualsevol fitxer de src. */
   const delsCarrils = (text) => especificadors(text).filter((e) => /(?:^|\/)(?:sections\/)?(?:gestoria|tractors)\//.test(e) && !e.startsWith('./'));
 
-  test('D3 · App.jsx no té cap ruta /gestoria ni /tractors, ni importa els dos carrils', () => {
+  test('D3 · App.jsx no té cap ruta /gestoria ni /tractors que pinte (només l’àlies de KIT_G6 cap a la plataforma), ni importa els dos carrils', () => {
     const rutes = [...fontApp.matchAll(/<Route\b[^>]*?\bpath=["']([^"']+)["']/g)].map((m) => m[1]);
     expect(rutes.length).toBeGreaterThan(5);
-    expect(rutes.filter((r) => /gestoria|tractors/i.test(r))).toEqual([]);
+    /* KIT_G6 (T10 de la v1.2.30; Bloc G6 del pla 261201_2117, aprovat pel Mestre: «redirecció neta
+       /gestoria -> /app/gestoria/facturacio») · Abans: cap ruta /gestoria. Ara n'hi ha una, i només
+       una: l'adreça curta, que no pinta res ni importa cap carril i redirigix (replace) a l'entrada per
+       defecte de la seua app, la mateixa on ja porta /app/gestoria. La Gestoria continua obrint-se
+       només per la plataforma d'apps. Cap /tractors. */
+    expect(rutes.filter((r) => /gestoria|tractors/i.test(r))).toEqual(['/gestoria']);
+    const liniesDelsCarrils = fontApp.split('\n')
+      .filter((linia) => /<Route\b[^>]*?\bpath=["'][^"']*(?:gestoria|tractors)/i.test(linia))
+      .map((linia) => linia.trim());
+    expect(liniesDelsCarrils).toEqual(['<Route path="/gestoria" element={<RedireccioCanonica to="/app/gestoria/facturacio" />} />']);
+    expect(rutes.indexOf('/gestoria')).toBeLessThan(rutes.indexOf('/*'));
+    // L'àlies no pinta res: RedireccioCanonica només navega, amb replace, i no té cap altre element.
+    const inici = fontApp.indexOf('function RedireccioCanonica(');
+    expect(inici).toBeGreaterThan(-1);
+    const cos = fontApp.slice(inici, fontApp.indexOf('\n}\n', inici));
+    expect(cos.match(/<\w+/g)).toEqual(['<Navigate']);
+    expect(cos).toMatch(/\n {2}return <Navigate to=\{`\$\{to\}[^\n]*`\} replace \/>;$/);
+    // I el destí és l'entrada per defecte del manifest: l'àlies no obri res que /app/gestoria no obriga.
+    expect(fontManifest).toContain("entradaPerDefecte: 'facturacio',");
     expect(especificadors(fontApp).filter((e) => /sections\/(?:gestoria|tractors)\//.test(e))).toEqual([]);
     /* La Gestoria s'obri per la plataforma d'apps (/app/*), mai per una ruta pròpia. */
     expect(rutes).toContain('/app/*');

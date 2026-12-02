@@ -67,6 +67,11 @@ const V1228_VERSION='20261128030000';
 // v1.2.29 · Costura final · les sis candidates en ordre de segell (144 CX-2, 145 M4-D, 146 M5-B, 147 Q1, 148 Q2-A i
 // 149 Q3), totes NO aplicades: cada complet exclou les que van darrere.
 const V1229_VERSIONS=['20261129165500','20261130030000','20261130040000','20261130050000','20261130060000','20261130070000'];
+// v1.2.30 · KIT_S5 i KIT_S6 · les dues candidates en ordre de segell (150 S5-2 i 151 S6, que va sobre 144..150), NO aplicades:
+// cada complet anterior les exclou de manera explícita, i els complets 150 i 151 en porten una més cadascun.
+// CONTROL11 (T13) canvia els bytes de 20261129165500 sense canviar cap recompte: els perfils 144 a 149 es recalculen sols.
+const V1230_VERSIONS=['20261201164000','20261201213000'];
+const CANDIDATES_V1229_V1230=[...V1229_VERSIONS,...V1230_VERSIONS];
 const POST_A03=CATALEG.filter(m=>comparaVersions(m.version,'20261118230000')>0).map(m=>m.version);
 const POST_R32_8=CATALEG.filter(m=>comparaVersions(m.version,'20261117193000')>0).map(m=>m.version);
 const POST_R32_4=['20261117140000',...CATALEG.filter(m=>comparaVersions(m.version,'20261117150000')>0).map(m=>m.version)];
@@ -115,14 +120,15 @@ const PERFILS=[
  // v1.2.26 · C26-3 · complet140 amb la taxonomia de pàgines (20261126030500, IDEA-375, NO aplicada).
  {migracions:140,exclou:POST_V1226,fonts:[]},
  // v1.2.27 · complet141 amb la baixa amb adjunt protegit per LSSI i el fil retirat (20261127010000, NO aplicada).
- {migracions:141,exclou:[C276_VERSION,V1228_VERSION,...V1229_VERSIONS],fonts:[]},
+ {migracions:141,exclou:[C276_VERSION,V1228_VERSION,...CANDIDATES_V1229_V1230],fonts:[]},
  // Segon141 exacte de Codex i composicio142; cap font no acreditada.
- {migracions:141,exclou:[CL27_VERSION,V1228_VERSION,...V1229_VERSIONS],fonts:[]},
- {migracions:142,exclou:[V1228_VERSION,...V1229_VERSIONS],fonts:[]},
+ {migracions:141,exclou:[CL27_VERSION,V1228_VERSION,...CANDIDATES_V1229_V1230],fonts:[]},
+ {migracions:142,exclou:[V1228_VERSION,...CANDIDATES_V1229_V1230],fonts:[]},
  // v1.2.28 · C1 · complet143 amb la Safata de moderació (20261128030000, NO aplicada).
- {migracions:143,exclou:V1229_VERSIONS,fonts:[]},
+ {migracions:143,exclou:CANDIDATES_V1229_V1230,fonts:[]},
  // v1.2.29 · Costura final · complets 144 a 149, un per candidata en ordre de segell.
- ...V1229_VERSIONS.map((_,i)=>({migracions:144+i,exclou:V1229_VERSIONS.slice(i+1),fonts:[]})),
+ // v1.2.30 · KIT_S5 i KIT_S6 · complets 150 i 151 amb el mateix criteri (cada complet exclou les que van darrere).
+ ...CANDIDATES_V1229_V1230.map((_,i)=>({migracions:144+i,exclou:CANDIDATES_V1229_V1230.slice(i+1),fonts:[]})),
 ];
 const catalogues=PERFILS.map(({exclou,fonts})=>aplicaFontsHistoriques(CATALEG.filter(m=>!exclou.includes(m.version)),fonts));
 const PINS=[...sqlPosse.match(/-- POSSE_MIGRATION_PINS_BEGIN\n([\s\S]*?)\n-- POSSE_MIGRATION_PINS_END/)[1].matchAll(/\((\d+),'([a-f0-9]{64})'\)/g)].map(([,count,hash])=>`${count}:${hash}`);
@@ -151,7 +157,8 @@ test('POSSE accepts exact source ledgers derived from the complete migration cat
  // v1.2.27 · 25: el 140 queda històric i s'afig el complet 141 (20261127010000).
  // v1.2.28 · 28: el 142 queda històric i s'afig el complet 143 (20261128030000).
  // v1.2.29 · 34: el 143 queda històric i s'afigen els complets 144 a 149 (les sis candidates de la costura final).
- assert.equal(PINS.length,34);
+ // v1.2.30 · 36: CONTROL11 recalcula els complets 144 a 149 i s'afigen els complets 150 (S5) i 151 (S6).
+ assert.equal(PINS.length,36);
  assert.deepEqual(catalogues.map(rows=>`${rows.length}:${ledgerHash(rows)}`).sort(),[...PINS].sort());
  for(const rows of catalogues){let calls=0;assert.equal(await verificaEsquemaPosseNodeZero({db:{async query(sql,options){calls++;assert.equal(sql,'SELECT node0_posse.readiness();');assert.equal(options.privateValues,true);return ready(rows);}}}),true);assert.equal(calls,1);}
 });
@@ -200,7 +207,7 @@ test('R39 POSSE hashes use the PostgreSQL core without a pgcrypto schema assumpt
  assert.doesNotMatch(sqlPosse,/\b(?:public\.)?digest\(/);
  assert.equal([...sqlPosse.matchAll(/pg_catalog\.sha256\(convert_to\(/g)].length,8);
 });
-test('POSSE PostgreSQL installs all thirty-four exact pinned profiles and rejects incomplete, unknown or drifted ledgers',{skip:!process.env.SDP_PGLITE_MODULE&&'Set SDP_PGLITE_MODULE for actual PostgreSQL SQL proof'},async t=>{
+test('POSSE PostgreSQL installs all thirty-six exact pinned profiles and rejects incomplete, unknown or drifted ledgers',{skip:!process.env.SDP_PGLITE_MODULE&&'Set SDP_PGLITE_MODULE for actual PostgreSQL SQL proof'},async t=>{
  // v1.2.22 · 19: el 126 de la v1.2.17 passa a històric i s'afig el complet 129 de R32.42.
  // v1.2.23 · 20: el 129 passa a perfil fix i s'afig el complet 131.
  // R78/F4I · 21: es conserva el 131 i s'afig el complet actual 135.
@@ -209,7 +216,8 @@ test('POSSE PostgreSQL installs all thirty-four exact pinned profiles and reject
  // v1.2.27 · 25: es conserva el 140 i s'afig el complet actual 141 (20261127010000).
  // v1.2.28 · 28: es conserva el 142 i s'afig el complet actual 143 (20261128030000).
  // v1.2.29 · 34: es conserva el 143 i s'afigen els complets 144 a 149.
- assert.equal(PERFILS.length,34,'34 perfils exactes:24 historics, dos141, el142, el143 i els complets 144 a 149');
+ // v1.2.30 · 36: es conserven el 143 i els complets 144 a 149 (recalculats per CONTROL11) i s'afigen els complets 150 i 151.
+ assert.equal(PERFILS.length,36,'36 perfils exactes:24 historics, dos141, el142, el143 i els complets 144 a 151');
  for(const [index,{exclou,fonts}] of PERFILS.entries()){
   const f=await creaFixturePosse({exclou,fonts});
   try{

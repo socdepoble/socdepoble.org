@@ -102,12 +102,20 @@ DO $guard$ BEGIN
 -- v1.2.29 · Costura final · conserva el 143 i afig, en ordre de segell, un complet exacte per cada candidata (totes
 -- NO aplicades: les aplica el Mestre): 144 CX-2, 145 M4-D, 146 M5-B, 147 Q1, 148 Q2-A i 149 Q3. Un canvi de bytes
 -- d'una candidata obliga a recalcular el seu complet i tots els posteriors.
-(144,'6a131a2caa55cbe4c45e9fd829ed782a30432e442e9fd8765f482cf63f0e54c9'),
-(145,'05c7f1482e6a82b4cb4d49987311245c87902ee3701f84d60eb6c1379e40f948'),
-(146,'f181a9a4eef75a5ecf3ad14d7d57e68cbfe33fefa24f41a96b1b72ef4be8c7b1'),
-(147,'89f3dff33fcba37007315a757a7db7fab9663a5acb7f0dac1a823239d51968d2'),
-(148,'9a199bda2e9ebaa0d756e36841c09d43eaeee8c7f06ca10048ed2bc6e660f49e'),
-(149,'a3bec954aa9582fa8a2a6fa3ec2d30f4c096639157ef58edc309740cabefb274')
+-- v1.2.30 · T13 · CONTROL11 (deriva de KIT_G5, ordre del Mestre) · 20261129165500 canvia de bytes en el lloc (la candidata
+-- 144 passa al contracte d'11 entrades; local i NO aplicada enlloc): els complets 144 a 149 es recalculen i els d'abans
+-- (6a131a2c, 05c7f148, f181a9a4, 89f3dff3, 9a199bda i a3bec954) no els tenia cap base i deixen de valer.
+(144,'3c881eb3a38a1af94709affca407328f440d1b725909c604bda1da292e5f03e0'),
+(145,'176a3f5328e1be54a55b6c6705fd78f6e2de868a1a343ed620cf9ea9a0af8f85'),
+(146,'d34c09fb909919e5206389efa1871d567a3867e3e75542ee33df657f602cc899'),
+(147,'7fdaa99e5ac0b5072646af4f55cb643bcfb6d6da75965a7724e169893d83250b'),
+(148,'7f12fb4129f33903ec74080f6cd5d97052c5df5ebab3e466ca8eac8e79760023'),
+(149,'f6c9868062584182ff32efb3465244e542c2b05408fa7edebb06220759a490c2'),
+-- v1.2.30 · KIT_S5 i KIT_S6 · conserva el 149 i afig, en ordre de segell, el complet exacte 150 amb 20261201164000 (S5-2,
+-- privadesa de les lectures públiques) i el 151 amb 20261201213000 (S6, sostre dels modes personals i Q3 indexat), totes
+-- dues locals i NO aplicades: les aplica el Mestre. Cap altre intermedi.
+(150,'b79855fc1d6c1463ab3e788aabbc9ab649958b00484cd2d7df7a723815b66010'),
+(151,'b3b12d9595b43d2917aec92c84eac9f29e79a7c32d23493c6dc5db52ad486552')
 -- POSSE_MIGRATION_PINS_END
  ) expected(migrations,sha256)
  CROSS JOIN(SELECT count(*) migrations,encode(pg_catalog.sha256(convert_to(coalesce(string_agg(version||E'\t'||file||E'\t'||sha256,E'\n' ORDER BY version COLLATE "C"),''),'UTF8')),'hex') sha256 FROM node0.schema_migrations) actual

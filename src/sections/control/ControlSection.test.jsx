@@ -101,12 +101,22 @@ import ControlSection from './ControlSection.jsx';
 
 /* Les rutes estàtiques de la taula d'App (App.jsx): sense paràmetres ni
    comodins, perquè una ruta com «/:usuari» o «*» no faça passar per bona una
-   ruta que no té secció (la «/gestoria» d'abans queia a NotFoundPage). */
+   ruta que no té secció (la «/gestoria» d'abans queia a NotFoundPage).
+   KIT_G6 (T10 de la v1.2.30; Bloc G6 del pla 261201_2117, aprovat pel Mestre:
+   «redirecció /gestoria -> /app/gestoria/facturacio») · Ni els àlies: una ruta
+   l'element de la qual només redirigix (<RedireccioCanonica> o <Navigate>) tampoc
+   té secció pròpia. /gestoria hi és des de G6, però només com a àlies
+   (aliesDApp): el Panell no hi pot portar, igual que abans. */
+const ALIES_D_APP = /<Route\s+path="([^"]+)"\s+element=\{<(?:RedireccioCanonica|Navigate)\s+to=\{?["'`]([^"'`]+)["'`]/g;
+function aliesDApp() {
+  return new Map([...fontApp.matchAll(ALIES_D_APP)].map(([, ruta, desti]) => [ruta.replace(/^\//, ''), desti]));
+}
 function rutesEstatiques() {
   const rutes = new Set();
+  const alies = aliesDApp();
   for (const m of fontApp.matchAll(/<Route\s+path="([^"]+)"/g)) {
     const ruta = m[1].replace(/^\//, '');
-    if (!ruta.includes(':') && !ruta.includes('*')) rutes.add(ruta);
+    if (!ruta.includes(':') && !ruta.includes('*') && !alies.has(ruta)) rutes.add(ruta);
   }
   return rutes;
 }
@@ -188,6 +198,13 @@ test('D3 · la taula de rutes d’App té les rutes que el Panell necessita i no
     expect(rutes.has(ruta), ruta).toBe(true);
   }
   expect(rutes.has('gestoria')).toBe(false);
+  /* KIT_G6 (T10 de la v1.2.30; Bloc G6 del pla 261201_2117, aprovat pel Mestre) · Abans /gestoria
+     no era a la taula; ara només hi és l'àlies, cap a l'entrada per defecte de la seua app, i el Panell
+     continua sense poder-hi portar. Sonda: l'exclusió dels àlies no és buida ni a mida de /gestoria. */
+  expect(aliesDApp().get('gestoria')).toBe('/app/gestoria/facturacio');
+  expect(esDestiDeLApp('/gestoria')).toBe(false);
+  expect(aliesDApp().get('panell')).toBe('/control');
+  expect(esDestiDeLApp('/panell')).toBe(false);
 });
 
 /* CU (261003) · Una pintada per clic: la targeta del Snippet obri la seua
@@ -306,7 +323,8 @@ test('P5 · en anglés, les dues portes es tradueixen i Publicar al Mur continua
 /* P7-B · La Gestoria ja no és la targeta «EN OBRES» sense clic: és una de les
    onze utilitats i obri la seua pàgina (/plugin/gestoria), que diu que està en
    obres i no navega (PluginPage.test.jsx). Continua sense portar mai a
-   /gestoria, que no és cap ruta d'App. */
+   /gestoria, que no és cap ruta d'App (des de KIT_G6, v1.2.30, només un àlies
+   que redirigix a /app/gestoria/facturacio i no pinta res). */
 test('D3 · P7-B · la Gestoria obri la seua pàgina (/plugin/gestoria), mai /gestoria; cap targeta diu «ACTIU» ni «EN OBRES»', () => {
   pinta();
   expect(screen.queryByText('ACTIU')).toBeNull();

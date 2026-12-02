@@ -24,7 +24,10 @@ if (!AMB_VM) {
 }
 const A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',B='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const cfg=id=>({backendUrl:'https://fixture.invalid/api/'+id,tenantId:id,dataMode:'remote'});
-function dto(id){return {canonic:{versio:1,mode:{id:'soc-de-poble',nom:'Mode Sóc de Poble',principals:id===A?['notes','xat','mercat','mur']:['ia','mur','pobles','xat'],grups:[],ocultes:[]}},personal:null};}
+/* v1.2.30 · T5 · KIT_G5 (ordre del Mestre) · «ia» ix de les entrades del menú de CONTROL (ENTRADES_MENU_CONTROL, 14 → 11) i
+   el controlador real la filtra amb raó: el mode del segon actor encapçala ara amb «mapa», l'entrada nova del kit, i la prova
+   continua exigint una primera entrada diferent de la del primer actor. */
+function dto(id){return {canonic:{versio:1,mode:{id:'soc-de-poble',nom:'Mode Sóc de Poble',principals:id===A?['notes','xat','mercat','mur']:['mapa','mur','pobles','xat'],grups:[],ocultes:[]}},personal:null};}
 async function controller(){
  const root=process.cwd(),state={cap:true,calls:[],read:async c=>dto(c.tenantId),published:null};
  const context=vm.createContext({AbortController,DOMException,URL,TextEncoder,console});
@@ -70,5 +73,5 @@ async function controller(){
  }
 });
 (AMB_VM ? test : test.skip)('Node VM: same backend actor A→B→A uses distinct private cache entries',async()=>{
- const {state,sync}=await controller();let actor=A;state.read=async()=>dto(actor);await sync('actor-A',cfg(A));assert.equal(state.published.principals[0],'notes');actor=B;await sync('actor-B',cfg(A));assert.equal(state.published.principals[0],'ia');actor=A;await sync('actor-A',cfg(A));assert.equal(state.published.principals[0],'notes');assert.equal(state.calls.length,2);
+ const {state,sync}=await controller();let actor=A;state.read=async()=>dto(actor);await sync('actor-A',cfg(A));assert.equal(state.published.principals[0],'notes');actor=B;await sync('actor-B',cfg(A));assert.equal(state.published.principals[0],'mapa');actor=A;await sync('actor-A',cfg(A));assert.equal(state.published.principals[0],'notes');assert.equal(state.calls.length,2);
 });

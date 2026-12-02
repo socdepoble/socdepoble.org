@@ -28,15 +28,17 @@ test('native PG18 M5-B: real catalogue source, double apply, SQL-shape and metad
   assert.equal((await db.query('select inet_server_addr() as addr')).rows[0].addr,null);
   const version=(await db.query('select version() as version')).rows[0].version;
   assert.match(version,/PostgreSQL 18\.6(?:\s|$)/);
-  const plan=creaPlaMigracions({root:reference});assert.equal(plan.migrations.length,149);
+  // v1.2.30 · KIT_S5 i KIT_S6 · el catàleg real passa de 149 a 151 (20261201164000 i 20261201213000, NO aplicades), després
+  // de les sis de la v1.2.29; la font SQL146 conserva el seu ordinal i els seus bytes.
+  const plan=creaPlaMigracions({root:reference});assert.equal(plan.migrations.length,151);
   assert.equal(plan.migrations[145].version,'20261130040000');
-  assert.deepEqual(plan.migrations.slice(-6).map(m=>m.version),['20261129165500','20261130030000','20261130040000','20261130050000','20261130060000','20261130070000']);
+  assert.deepEqual(plan.migrations.slice(-8).map(m=>m.version),['20261129165500','20261130030000','20261130040000','20261130050000','20261130060000','20261130070000','20261201164000','20261201213000']);
   await db.query(generaSql(plan,await preparaHidratacio({root:reference}),{advisoryLock:false}));
   const sql=fs.readFileSync(path.join(root,migration),'utf8');
   const capture=async()=> (await db.query(catalogueQuery())).rows[0].m5b_catalog;
   const check=async phase=>verifyCatalogueText(JSON.stringify(await capture()),{phase});
   const cases=[];
-  await t.test('canonical149 catalogue and M5-B double reapplication preserve definitions',async()=>{
+  await t.test('canonical151 catalogue and M5-B double reapplication preserve definitions',async()=>{
     const before=await capture();assert.equal((await check('after')).ok,true);
     await db.query(sql);await db.query(sql);
     const after=await capture();assert.deepEqual(after.tables,before.tables);assert.deepEqual(after.indexes,before.indexes);
@@ -100,6 +102,6 @@ test('native PG18 M5-B: real catalogue source, double apply, SQL-shape and metad
     assert.equal((await db.query("SELECT to_regclass('public.profiles') IS NOT NULL AS present")).rows[0].present,true);
   });
   t.diagnostic(JSON.stringify({version,remote:false,source_migration_sha256:identity.source_migration_sha256,
-    expected_manifest_sha256:identity.manifest_sha256,canonical_migrations:149,mutation_count:cases.length,
+    expected_manifest_sha256:identity.manifest_sha256,canonical_migrations:151,mutation_count:cases.length,
     sql_mutants:cases,all_final_indexes_exact:(await check('after')).ok}));
 });

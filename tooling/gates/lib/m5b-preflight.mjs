@@ -8,7 +8,10 @@ import {canonical, parseStrictJson} from './radiografia-snapshot.mjs';
 export const MAX_CATALOG_BYTES = 1024 * 1024;
 export const MAX_CATALOG_AGE_MS = 5 * 60 * 1000;
 export const MAX_FUTURE_SKEW_MS = 30 * 1000;
-export const EXPECTED_SHA256 = '562ccb69f0b3a343d1f70a270bc3ad4b9c7764cb1dac12d9e58dd439dba6e855';
+// v1.2.30 · KIT_S5 i KIT_S6 afigen a supabase/ordre_desplegament.json les regles de reaplicació de 20261201164000 i de
+// 20261201213000 (cap regla de 20261130040000 no canvia; la font SQL146 i la consulta conserven els bytes): el manifest torna
+// a fixar el pla de 0fa7a4b88 (ee7857b8…, abans 88e06375… de 55bd) i el catàleg de 151 (abans 149). Era 562ccb69….
+export const EXPECTED_SHA256 = 'f81896a8bdf563bfa37607c9219d9176fd0594c202646f7d01a8eef114d94b88';
 const EXPECTED_FILE = fileURLToPath(new URL('./m5b-expected.v1.json', import.meta.url));
 const QUERY_FILE = fileURLToPath(new URL('../../../scripts/supabase/m5b-preflight-catalog.sql', import.meta.url));
 const SOURCE_FILE = fileURLToPath(new URL('../../../supabase/migrations/20261130040000_m5b_fk_i_xat_mur_indexos.sql', import.meta.url));

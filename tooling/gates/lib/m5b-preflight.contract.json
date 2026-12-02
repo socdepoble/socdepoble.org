@@ -1,6 +1,6 @@
 {
   "format": "sdp.m5b.preflight.contract.v1",
-  "base_commit": "55bd1996d075f76b833367f708af828f6a453ffc",
+  "base_commit": "0fa7a4b886ea551b87e816ab0d1d474ca3140252",
   "migration_ordinal": 146,
   "source_migration": "20261130040000_m5b_fk_i_xat_mur_indexos.sql",
   "purpose": "Refusar la deriva dels tres índexs M5-B, inclosa una col·lisió de nom que CREATE INDEX IF NOT EXISTS conserva. El CLI no es connecta a cap base.",
@@ -41,20 +41,20 @@
     "Només amb una ordre humana futura vigent per a SQL: genera la consulta fixada amb node tooling/gates/verifica-m5b-preflight.mjs --sql.",
     "L’operador obté el JSON del SELECT amb un compte fiable i rellotges UTC correctes. Este agent no executa cap consulta remota.",
     "En menys de cinc minuts: node tooling/gates/verifica-m5b-preflight.mjs --catalog /absolute/capture.json --phase before. Qualsevol codi diferent de zero bloqueja.",
-    "Mantín el pla global i l’ordre 144 → 145 → 146 → 147 → 148 → 149. Esta guarda no substituïx el verificador global ni acredita els antecessors remots.",
+    "Mantín el pla global i l’ordre 144 → 145 → 146 → 147 → 148 → 149 → 150 → 151. Esta guarda no substituïx el verificador global ni acredita els antecessors remots.",
     "Si s’autoritza SQL146, s’utilitza només la font pinada. Després s’obté una captura nova i es valida amb --phase after.",
     "Davant de deriva: aturar i contrastar els objectes amb la font. El verificador mai fa DROP, REINDEX, UPDATE ni cap reparació."
   ],
   "tests": {
     "unit": "node --test tests/m5b-preflight.test.mjs",
-    "native": "SDP_M5B_REFERENCE_ROOT=/exact/source55bd node --test tests/m5b-preflight.native.test.mjs",
-    "native_semantics": "Cluster descartable amb socket Unix i inet_server_addr NULL. Catàleg real de 149 migracions, doble aplicació canònica, deu mutants DDL, mutants de mètode d’accés, taula i nom no índex, i nou flags de catàleg desfets amb ROLLBACK. Les mutacions són fixtures adversarials; no són comportament de la guarda.",
+    "native": "SDP_M5B_REFERENCE_ROOT=/exact/source0fa7a4b88 node --test tests/m5b-preflight.native.test.mjs",
+    "native_semantics": "Cluster descartable amb socket Unix i inet_server_addr NULL. Catàleg real de 151 migracions, doble aplicació canònica, deu mutants DDL, mutants de mètode d’accés, taula i nom no índex, i nou flags de catàleg desfets amb ROLLBACK. Les mutacions són fixtures adversarials; no són comportament de la guarda.",
     "fixture": "canonical-pg18.json és una fixture històrica positiva; està deliberadament caducada per a un preflight real. Les proves unitàries injecten el seu rellotge de captura."
   },
   "limits": [
     "La captura JSON no està autenticada; es pot falsificar el timestamp. La frescor detecta captures caducades o futures per error, sense autenticar-ne l’origen.",
     "No hi ha un lock atòmic entre captura i aplicació: un altre actor pot canviar el DDL després. L’operador ha de coordinar l’aplicació.",
-    "No acredita SQL144/145 ni l’estat remot del ledger; només pina el pla local de 55bd.",
+    "No acredita SQL144/145 ni l’estat remot del ledger; només pina el pla local de 0fa7a4b88 (v1.2.30: la font SQL146 de 55bd amb els mateixos bytes, i l’ordre amb les regles de reaplicació de KIT_S5 i KIT_S6).",
     "No certifica tota la base, RLS, cardinalitat ni rendiment. Es contrasten els noms qualificats d’opclasses i collations, no una alteració arbitrària de les seues implementacions per una superusuària.",
     "No s’integra automàticament amb l’execució de migracions: és un preflight explícit per al SQL controlat per l’humà.",
     "Cap SQL remot, push, deploy, npm install ni canvi a src viu, worktree de Claude o port 3340."

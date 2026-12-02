@@ -19,7 +19,7 @@
     },
     {
       "path": "src/config/systemPages.js",
-      "sha256": "008711809e1cd8fe6d7990dd8014d1bf4f839705a84fd1bb82be60118b1a20e7"
+      "sha256": "c3cc261cdc00586ebc793638973343f3ac87609da6514d1b40477f5e88b56cca"
     },
     {
       "path": "src/data/activitypub.js",

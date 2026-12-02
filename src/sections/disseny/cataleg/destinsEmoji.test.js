@@ -249,9 +249,15 @@ describe('destinsDelSistema', () => {
        Drets d'autor.
        Ordre del Mestre (30-10-2026; candidatura NLnet NGI Fediversity) ·
        «Candidatura Europea NLnet · NGI Fediversity», ara l'última de
-       SYSTEM_PAGES, darrere de Descàrregues. */
+       SYSTEM_PAGES, darrere de Descàrregues.
+       KIT_G5 (v1.2.30, ordre del Mestre; T5 246e86db8) · «L'Ànima de la IAIA»
+       torna a SYSTEM_PAGES entre Constitució i Full de ruta (la targeta torna
+       al Mur): ix al seu lloc de pàgina del sistema i ja no darrere, amb les
+       de text de la navegació (el pageKey de /anima a SECTIONS). El glif,
+       BrainCircuit, continua sent el de la seua ruta. La resta, en el mateix
+       ordre. */
     const destins = destinsDelSistema(SYSTEM_PAGES, SECTIONS, copyDe, [COVER_PAGE_KEYS.wiki, COVER_PAGE_KEYS.disseny, COVER_PAGE_KEYS.consola]);
-    const claus = ['projecte', 'constitucio', 'roadmap', 'notes', 'cervell', 'versions', 'legal', 'xat', 'drets-autor', 'reconeixements', 'descarregues', 'la-iaia-sabuda', 'cada-cosa-al-seu-lloc', 'fediversity', 'dispositius', 'anima', 'fedivers'];
+    const claus = ['projecte', 'constitucio', 'anima', 'roadmap', 'notes', 'cervell', 'versions', 'legal', 'xat', 'drets-autor', 'reconeixements', 'descarregues', 'la-iaia-sabuda', 'cada-cosa-al-seu-lloc', 'fediversity', 'dispositius', 'fedivers'];
     expect(destins.map((desti) => desti.id)).toEqual(claus.map((clau) => `sistema:${clau}`));
     expect(destins.map((desti) => desti.titol)).toEqual(claus.map((clau) => PAGE_COPY[clau].title));
     expect(destins.every((desti) => desti.grup === 'sistema' && desti.escriu === 'codi')).toBe(true);

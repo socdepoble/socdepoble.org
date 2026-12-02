@@ -4195,12 +4195,11 @@ section.bar-orange[data-copublicacio="composta"] {
     gap: var(--sdp-space-3);
     margin-block: 0 var(--sdp-space-5);
   }
-  .sdp-veu-lectura-marc--traduit {
-    max-inline-size: 45rem;
-    margin-inline: auto;
-    padding-inline: var(--sdp-space-4);
-    margin-block: var(--sdp-space-3) 0;
-  }
+  /* v1.2.30 · r31 · KIT_G3 (costura T1) porta «Escolta la IAIA» a la pastilla de la barra taronja
+     (.sdp-boto-veu-barra, BarraTaronja.jsx): PageFrame ja no pinta el marc de la versió traduïda
+     (.sdp-veu-lectura-marc--traduit) ni el botó .sdp-boto-veu-iaia. Les dues regles, sense cap
+     consumidor al repositori (qualitat.classesOrfes.test.js), ixen sense canviar cap píxel.
+     .sdp-veu-lectura-marc continua viu (EspecimenRespiracioBotons, deteccioLecturaVeu.js). */
 
   /* Ressaltat suau del bloc actiu al DOM sense alterar mides ni provocar CLS */
   .sdp-veu-bloc-actiu {
@@ -4212,9 +4211,6 @@ section.bar-orange[data-copublicacio="composta"] {
   /* Evita tota col·lisió amb el botó flotant «Tornar a dalt» (↑) en mòbil quan el reproductor és obert. */
   .sdp-root.is-compact[data-sdp-veu-oberta="true"] > .sdp-tornar-dalt {
     bottom: calc(var(--sdp-alt-nav-mobil) + env(safe-area-inset-bottom, 0px) + var(--barra-veu-alcada, 0px) + var(--sdp-space-5));
-  }
-  .sdp-boto-veu-iaia {
-    flex: 0 0 auto;
   }
   @media print {
     .sdp-veu-lectura-marc,
