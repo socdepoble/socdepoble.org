@@ -33,9 +33,9 @@ test('canonical source manifest pins all current files and contains no hidden LA
   // v1.2.29 · Costura final · contracte.js afig la capacitat opcional modesMenuControl de CX-2 (IDEA-396; quatre noms i el seu comentari, 198 mètodes i 71 capacitats; cap camí ni secret nou): el pin passa de b56568… a 41835a…. I contracteOrganitzacions.js afig el missatge SDP-ORGMEM-009 de Q2-A (cap camí ni secret nou): el seu pin del manifest passa de c6ac84… a 7d48a5….
   // v1.2.29 · tall de versió (build 32, 01-12-2026) · VERSIO_CLIENT_NATIU 31 → 32 i el seu comentari (cap camí ni secret nou): el pin passa de 41835a… a 200735….
   // v1.2.30 · T5 · KIT_G5 (ordre del Mestre: barra de Sistema, Mapa i ànima) · systemPages.js afig la pàgina de sistema /anima (una entrada de SYSTEM_PAGES, cap import, camí ni secret nou): el seu pin del manifest passa de 008711… a c3cc26…; els altres 37 fitxers no canvien.
-  // v1.2.30 · tall de versió (build 33, 02-12-2026) · VERSIO_CLIENT_NATIU 32 → 33 i el seu comentari (cap camí ni secret nou): el pin passa de 200735… a 2f8af0….
+  // v1.2.30 · tall de versió (build 33, 02-12-2026) · VERSIO_CLIENT_NATIU 32 → 33 i el seu comentari (cap camí ni secret nou): el pin passa de 200735… a cfe139… (comentari sense la 2.7: /legal continua en la 2.5).
   for(const [source,pin] of Object.entries({
-    'src/data/contracte.js':'2f8af0fc9cc20d543b89a4f9e186557787e83e22e8d15b5956b6476ff28033bf',
+    'src/data/contracte.js':'cfe139b95e7351646c2f758e98a1355e55c22eb99b38903ec3b6ea1d4c0ab9c0',
     'src/data/contracteAvisos.js':'9d8ee9cc8af5f3cb811ecfa345828ee165375972f3a70f83a8617371301cf5b2',
     'src/data/contracteConnexions.js':'547b1f339dbedc867ba1d0989f3d0b6407b7bd1901d72d017c0c06a5eb82cc17',
     'src/data/contracteOrganitzacions.js':'7d48a5f5a1b5e7ed344aa2574a5c5a33860615de94b88774c3e9096c18ada829',
