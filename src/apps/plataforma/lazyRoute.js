@@ -41,7 +41,7 @@ export function _reiniciaTransicioDeDocument() {
 }
 
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  window.addEventListener('beforeunload', () => marcaTransicioDeDocument());
+  window.addEventListener('pagehide', () => marcaTransicioDeDocument());
   window.addEventListener('pageshow', (event) => {
     if (event?.persisted) _reiniciaTransicioDeDocument();
   });

@@ -1431,6 +1431,7 @@ function AppRoutes() {
         {/* P0-114 · Amb VITE_SDP_APP_AVISADOR=0, /page/avisador cau a /page/:slug (la 404 de sempre). */}
         {import.meta.env.VITE_SDP_APP_AVISADOR !== '0' ? <Route path="/page/avisador" element={<AvisadorPage />} /> : null}
         {import.meta.env.VITE_SDP_APP_AVISADOR !== '0' ? <Route path="/app/avisador" element={<RedireccioCanonica to="/page/avisador" />} /> : null}
+        <Route path="/gestoria" element={<RedireccioCanonica to="/app/gestoria/facturacio" />} />
         <Route path="/page/:slug/:itemSlug" element={<PageDetailSection />} />
         <Route path="/page/:slug" element={<PageDetailSection />} />
         <Route path="/cada-cosa-al-seu-lloc" element={<JocCadaCosaAlSeuLlocPage />} />

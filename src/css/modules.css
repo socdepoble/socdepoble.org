@@ -5594,13 +5594,20 @@ details[open] summary.accordion-header svg:last-child {
     box-sizing: border-box;
     width: 100%;
     min-height: var(--sdp-touch);
-    max-height: calc(1.5em * 6 + var(--sdp-space-2) * 2);
+    max-height: min(calc(1.5em * 6 + var(--sdp-space-2) * 2), 32dvh);
     padding: var(--sdp-space-2) var(--sdp-space-3);
     font: inherit;
     line-height: 1.5;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  @media (max-height: 600px) {
+    .sdp-xat-compositor__camp::after,
+    .sdp-xat-compositor__textarea {
+      max-height: min(calc(1.5em * 4 + var(--sdp-space-2) * 2), 26dvh);
+    }
   }
   .sdp-xat-compositor__textarea {
     resize: none;
@@ -13116,4 +13123,11 @@ details[open] summary.accordion-header svg:last-child {
   .page-content-quote { display: block; }
   .sdp-embed-video { display: block; }
   .sdp-targeta-enllac-extern { display: block; }
+
+  /* KIT_G6 · Separa .sp-card-territori de .sp-card-copyright en var(--sdp-space-4) (16 px)
+     perquè la zona tàctil negativa de .sp-card-copyright__enllac no solape 15 px amb els enllaços
+     territorials (cdp-zoom-200-senior 44/44 a /mercat). */
+  .sp-card-territori + .sp-card-copyright {
+    margin-block-start: var(--sdp-space-4);
+  }
 }

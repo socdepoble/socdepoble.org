@@ -2570,7 +2570,7 @@ function AccesAlXat({ t, tornar, navigate, llengua = null }) {
   const fraseRef = useRef(null);
   useFullDiferit(fraseRef, 'mode-senior', cssModeSenior);
   return (
-    <div className="sdp-alerta sdp-xat-acces">
+    <div className="sdp-alerta sdp-xat-acces" data-nosnippet="">
       <p ref={fraseRef} id={idFrase} className="sdp-xat-acces__bancal">{textosModeSenior(llengua, t).fraseAcces}</p>
       <div className="sdp-alerta__accions">
         <ControlModeSenior etiquetaCurta testId="xat-acces-lletra-gran" descritPer={idFrase} />

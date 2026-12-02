@@ -62,6 +62,7 @@ export const EXEMPCIONS_SOCIALS = Object.freeze([
   exempcio({ruta: '/chat', classe: 'redireccio', desti: '/xat', motiu: 'Àlies anglés del Xat: redirigix a /xat, una eina exempta.'}),
   exempcio({ruta: '/chat/:threadId', classe: 'redireccio', desti: '/xat', motiu: 'Àlies anglés d’un fil del Xat: redirigix a /xat/<fil>, una eina exempta.'}),
   exempcio({ruta: '/app/avisador', classe: 'redireccio', desti: '/page/avisador', motiu: 'Adreça curta de l’Avisador: redirigix a /page/avisador, que és deute declarat.'}),
+  exempcio({ruta: '/gestoria', classe: 'redireccio', desti: '/app/gestoria/facturacio', motiu: 'Adreça curta de la Gestoria: redirigix a /app/gestoria/facturacio, una eina de la plataforma exempta.'}),
   exempcio({ruta: '/multimedia/:itemId/*', classe: 'redireccio', desti: '/multimedia', motiu: 'Redirigix a l’Arxiu amb el visor obert (?foto=) o a la pàgina del poble: destí per consulta, dinàmic.'}),
   /* Instàncies de /page/:slug que PAGE_ROUTE_MAP porta a una adreça exempta. */
   exempcio({ruta: '/page/dispositius', classe: 'redireccio', desti: '/dispositius', motiu: 'PAGE_ROUTE_MAP la porta a /dispositius, una eina exempta.'}),

@@ -408,7 +408,9 @@
     "tests/botigues-manifest-fusionat-s6.test.mjs",
     "tests/enxufe-a11y-s6.test.mjs",
     "tests/natiu-csp-s6.test.mjs",
-    "tests/node-runtime-seam-s11.test.mjs"
+    "tests/node-runtime-seam-s11.test.mjs",
+    "tests/bfcache-anti-unload.test.mjs",
+    "tests/g6-gates.seguretat.test.mjs"
   ],
   "files": [
     {
@@ -3376,6 +3378,16 @@
       "path": "tests/node-runtime-seam-s11.test.mjs",
       "suite": "primary",
       "reason": "S11: hook executa totes les portes amb Node absolut validat, evita segon shim PATH i propaga fallades."
+    },
+    {
+      "path": "tests/bfcache-anti-unload.test.mjs",
+      "suite": "primary",
+      "reason": "G6 (P-AUT-05): porta AST anti-unload; beforeunload només a l’exempció declarada, compatible amb bfcache."
+    },
+    {
+      "path": "tests/g6-gates.seguretat.test.mjs",
+      "suite": "primary",
+      "reason": "C_G6_GATES v2 (Codex): assignacions globals, ombres lèxiques i formes computades de la porta anti-unload; la porta de visibilitat SEO queda retinguda (C5)."
     }
   ]
 }

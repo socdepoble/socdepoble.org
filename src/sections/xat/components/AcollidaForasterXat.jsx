@@ -76,7 +76,7 @@ export function AcollidaForasterXat({ idioma = 'ca', tornar = '/xat', onNavega =
   };
 
   return (
-    <section ref={arrelRef} className="sdp-foraster-xat" lang={codi} aria-labelledby={idTitol} data-sdp-foraster="benvinguda">
+    <section ref={arrelRef} className="sdp-foraster-xat" lang={codi} aria-labelledby={idTitol} data-sdp-foraster="benvinguda" data-nosnippet="">
       <div className="sdp-foraster-xat__cap">
         <h2 id={idTitol} className="sdp-foraster-xat__titol">{tx.titol}</h2>
         <button type="button" className="sdp-foraster-xat__tanca" aria-label={tx.tanca} title={tx.tanca} onClick={tanca}>

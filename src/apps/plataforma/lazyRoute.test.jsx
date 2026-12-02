@@ -286,6 +286,22 @@ test('R32 · pageshow des del bfcache reinicia la marca de transició de documen
   expect(enTransicioDeDocument(Date.now())).toBe(false);
 });
 
+test('P-AUT-05 (KIT_G6) · pagehide marca transició compatible amb bfcache i lazyRoute no registra beforeunload/unload', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const src = fs.readFileSync(path.resolve(process.cwd(), 'src/apps/plataforma/lazyRoute.js'), 'utf8');
+  expect(src).not.toMatch(/addEventListener\(\s*['"](?:beforeunload|unload)['"]/);
+  expect(src).toMatch(/addEventListener\(\s*['"]pagehide['"]/);
+
+  const event = new Event('pageshow');
+  Object.defineProperty(event, 'persisted', { value: true });
+  window.dispatchEvent(event);
+  expect(enTransicioDeDocument(Date.now())).toBe(false);
+
+  window.dispatchEvent(new Event('pagehide'));
+  expect(enTransicioDeDocument(Date.now())).toBe(true);
+});
+
 /* Onada R32.2 · Peixos Daurats (P2, PerfilShell) · Un tros que no arriba ≠ un tros que arriba i peta en
    avaluar-se. Els patrons són els de classificaErrorChunkDeploy (Chromium, Firefox, WebKit, MIME, CSS de
    precàrrega); un SyntaxError sense MIME és codi, i el classificador mai llança. */
