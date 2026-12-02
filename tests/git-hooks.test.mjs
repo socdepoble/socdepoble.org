@@ -16,6 +16,9 @@ function setup(t) {
   fs.mkdirSync(path.dirname(path.join(root,rel)),{recursive:true});
   fs.cpSync(path.join(REPO,rel),path.join(root,rel),{recursive:true,filter:p=>!p.includes('/node_modules')&&!p.includes('/.husky/_')});
  }
+ /* Gauntlet v1.2.30 S8-HOOK-01 · La prova és del circuit de Git, no de la versió: el fixture fixa el Node que l'executa.
+    Amb la .node-version del repositori (24.13.0), la CI declarada (Node 22.20.0) refusava el pin i les 14 proves queien al setup. */
+ fs.writeFileSync(path.join(root,'.node-version'),process.versions.node+'\n');
  fs.symlinkSync(path.join(REPO,'node_modules'),path.join(root,'node_modules'),'dir');
  fs.writeFileSync(path.join(root,'package.json'),'{"type":"module"}');
  fs.writeFileSync(path.join(root,'.gitignore'),'.sdp-reflex/\nnode_modules\n.husky/_/\n.agents/runtime/*.lock\n');

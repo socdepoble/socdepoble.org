@@ -1006,8 +1006,10 @@ export function creaServeiXat({
       if (!resposta || typeof resposta !== 'object' || Array.isArray(resposta)) {
         return resposta;
       }
-      if (remot && ((Object.hasOwn(resposta, 'comOrgId') && (resposta.comOrgId ?? null) !== contextOrigen.actorOrgId)
-        || (Object.hasOwn(resposta, 'usuariId') && resposta.usuariId !== contextOrigen.usuariId))) {
+      /* Gauntlet v1.2.30 XAT-ACK-ACTOR · `comOrgId` no es compara amb l'actor de la barra:
+         qui signa ho decidix `xat_envia` per fil (xat_participants). Un canvi d'actor
+         en vol el talla asseguraLlinatgeVigent. */
+      if (remot && Object.hasOwn(resposta, 'usuariId') && resposta.usuariId !== contextOrigen.usuariId) {
         throw creaErrorXat('La confirmació no correspon a este enviament.', {
           codi: 'ACK_SERVIDOR_INVALID', retriable: false,
         });

@@ -206,6 +206,12 @@ if (!modulePath || !fs.existsSync(modulePath)) {
   const SHA_COS_R29 = '0960b567434f433169b106211dc4e34114c345767ac9afcb16cc7d21b48d4be9';
   // REV3-Q3-POBLE · El cos canvia (pobles agrupa per lower(poble_net)): c6c9f028… passa a dd7ed816…, el de la postcondició.
   const SHA_COS_Q3 = 'dd7ed81689ad44b47e2580fe4b48f4e070cdc3d0cfb02439ccaedaf9632aa1de';
+  /* Gauntlet v1.2.30 (dades-i-govern, v2) · S6 (20261201213000, T3) redefinix el resum després de Q3 (el poble d'exemple,
+     materialitzat una vegada per grup): accepta el cos de Q3 (o el propi) i deixa e07a5d9a…, la seua postcondició. És un pin
+     que S6 canvia amb raó, no un defecte: sobre el catàleg sencer el cos final és el d'S6, i el de Q3 és el del catàleg just
+     abans d'S6. */
+  const S6 = '20261201213000_s6_menu_quota_i_q3_indexat.sql';
+  const SHA_COS_S6 = 'e07a5d9ac2f63c94224fcad0324b8d0e90c249614f45d121cbeb61f4e5907eaa';
 
   const shaCos = async (base) => (await base.query("SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex') AS h FROM pg_proc WHERE oid=to_regprocedure('public.resum_consens_isoglosses_poble(text)')")).rows[0]?.h ?? null;
   const fitxaResum = async (base) => (await base.query(`SELECT pg_get_userbyid(p.proowner) AS propietari, p.prosecdef, p.provolatile, array_to_string(p.proconfig, ',') AS cfg, p.proacl::text AS acl,
@@ -556,10 +562,21 @@ if (!modulePath || !fs.existsSync(modulePath)) {
     });
 
     test('Q3 · damunt del catàleg sencer, en l’ordre del verificador, s’aplica sense errors', async () => {
+      // S6 és l'única que torna a definir el resum després de Q3.
+      const posS6 = files.indexOf(S6);
+      assert.ok(posS6 > files.indexOf(Q3), 'S6 va després de Q3 en l’ordre del verificador');
+      const sqlS6 = captures.get(S6).sql;
+      assert.ok(sqlS6.includes(`in ('${SHA_COS_Q3}','${SHA_COS_S6}')`), 'la preimatge d’S6 és el cos de Q3 o el propi');
+      assert.ok(sqlS6.includes(`='${SHA_COS_S6}'`), 'la postcondició d’S6 és el seu cos');
+      const { db: abansS6, errors: errorsAbansS6 } = await creaBase(files.slice(0, posS6));
+      try {
+        assert.deepEqual(errorsAbansS6, []);
+        assert.equal(await shaCos(abansS6), SHA_COS_Q3, 'el catàleg just abans d’S6 acaba amb el cos de Q3');
+      } finally { await abansS6.close(); }
       const { db: base, errors } = await creaBase(files);
       try {
         assert.deepEqual(errors, []);
-        assert.equal(await shaCos(base), SHA_COS_Q3);
+        assert.equal(await shaCos(base), SHA_COS_S6, 'amb S6, el cos final és el seu');
       } finally { await base.close(); }
     });
 

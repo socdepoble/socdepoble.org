@@ -33,10 +33,19 @@ test('Wiki refusa un component de 256B abans de lstat o crear pares',async t=>{
   assert.throws(()=>checkDraftDestinations(dir,path.join(dir,'à'.repeat(128),'document.md')),/Destí documental/);
   assert.deepEqual(fs.readdirSync(dir),[]);
 });
-test('pujada xat refusa nom multibyte >255B abans de publicar',async()=>{
+/* Gauntlet v1.2.30 S8-NOM-FITXER-DOCUMENT · El nom original no viatja a la pujada del Xat (ruta = id de la reserva, cos en
+   cru): un PDF real amb nom de més de 255 B passa per preparaDocument i validaAdjuntXat. El límit queda a la Wiki i al CAS. */
+test('pujada xat no refusa un document vàlid pel nom original multibyte >255B, que no viatja',async()=>{
   const {validaAdjuntXat}=await load('src/data/xatMultimedia.js');
-  const fitxer=new Blob(['safe'],{type:'image/jpeg'});Object.defineProperty(fitxer,'name',{value:'à'.repeat(128)+'.jpg'});
-  assert.throws(()=>validaAdjuntXat({fitxer,tipus:'imatge'}),e=>e.code==='format');
+  const {preparaDocument}=await load('src/sections/xat/adjuntLocal.js');
+  for(const nom of ['Αίτηση'.repeat(22)+'.pdf','à'.repeat(128)+'.pdf']){
+   assert.equal(utf8.nomFitxerUtf8Valid(nom),false,nom);
+   const preparat=await preparaDocument(new File(['%PDF-1.7\n%fixture\n'],nom,{type:'application/pdf'}));
+   assert.equal(preparat.fitxer.name,nom);
+   assert.doesNotThrow(()=>validaAdjuntXat({fitxer:preparat.fitxer,tipus:'document'}),nom);
+  }
+  // El refús de format continua per al que sí que compta: el tipus dels bytes.
+  assert.throws(()=>validaAdjuntXat({fitxer:new File(['x'],'a.pdf',{type:'text/html'}),tipus:'document'}),e=>e.code==='format');
 });
 test('OTA conserva perfil ASCII <=255B sense ampliar la gramàtica signada',()=>{
   assert.equal(native.safePath('assets/'+'a'.repeat(255)),'assets/'+'a'.repeat(255));
@@ -56,20 +65,29 @@ test('unknown artefacte al lot falla tancat, inclosos symlink/directori',t=>{
  fs.symlinkSync(path.join(dir,'bundle.zip'),path.join(dir,'manifest.p256.json'));assert.throws(()=>ota.lotExistent(dir),/unrecognized/);fs.unlinkSync(path.join(dir,'manifest.p256.json'));
  fs.writeFileSync(path.join(dir,'rebut-verifica-20261201T214000Z.json'),'{}');assert.equal(ota.lotExistent(dir),dir);
 });
-test('pin local runtime refusa deriva de versió, camí i bytes; és compartit per git common dir',t=>{
+test('pin local runtime refusa deriva de versió, camí i bytes; és compartit per git common dir',async t=>{
  assert.ok(runtime,'Node runtime guard absent');
  const dir=tmp(t);assert.equal(spawnSync('git',['init','--quiet'],{cwd:dir}).status,0);
  assert.throws(()=>runtime.comprovaRuntimeNode(dir),/NODE_RUNTIME_DRIFT/);
- if (process.versions.node !== fs.readFileSync(path.join(root,'.node-version'),'utf8').trim()) { assert.throws(()=>runtime.fixaRuntimeNode(dir),/NODE_RUNTIME_DRIFT/); return; }
- const observed=runtime.fixaRuntimeNode(dir);const pin=JSON.parse(fs.readFileSync(path.join(dir,'.git/sdp-node-hook-runtime.json')));
- assert.equal(runtime.comprovaRuntimeNode(dir),fs.realpathSync(process.execPath));
- assert.doesNotThrow(()=>runtime.validaRuntimeNode(observed.version,pin,observed));
- for(const change of [{version:'22.0.0'},{sha256:'0'.repeat(64)},{executable:'/unrecognized/node'}])assert.throws(()=>runtime.validaRuntimeNode(observed.version,pin,{...observed,...change}),/NODE_RUNTIME_DRIFT/);
+ /* Gauntlet v1.2.30 S8-HOOK-01 · Amb un Node diferent de .node-version (la CI declarada usa 22.20.0), la prova eixia amb
+    return i comptava com a verd sense provar el pin, l'ordre del hook ni «comprova». Ara la guarda s'executa en una còpia
+    byte a byte amb .node-version propi: la deriva de versió i el camí d'èxit es proven amb qualsevol Node. */
+ const copia=tmp(t),guardaCopia=path.join(copia,'tooling/hooks/node-runtime.mjs');
+ fs.mkdirSync(path.dirname(guardaCopia),{recursive:true});fs.copyFileSync(path.join(root,'tooling/hooks/node-runtime.mjs'),guardaCopia);
+ const versio=v=>fs.writeFileSync(path.join(copia,'.node-version'),v+'\n');
+ const guarda=await import(pathToFileURL(guardaCopia));
+ versio('0.0.1');assert.throws(()=>guarda.fixaRuntimeNode(dir),/NODE_RUNTIME_DRIFT/);assert.equal(fs.existsSync(path.join(dir,'.git/sdp-node-hook-runtime.json')),false);
+ versio(process.versions.node);
+ const observed=guarda.fixaRuntimeNode(dir);const pin=JSON.parse(fs.readFileSync(path.join(dir,'.git/sdp-node-hook-runtime.json')));
+ assert.equal(guarda.comprovaRuntimeNode(dir),fs.realpathSync(process.execPath));
+ versio('0.0.1');assert.throws(()=>guarda.comprovaRuntimeNode(dir),/NODE_RUNTIME_DRIFT/);versio(process.versions.node);
+ assert.doesNotThrow(()=>guarda.validaRuntimeNode(observed.version,pin,observed));
+ for(const change of [{version:'22.0.0'},{sha256:'0'.repeat(64)},{executable:'/unrecognized/node'}])assert.throws(()=>guarda.validaRuntimeNode(observed.version,pin,{...observed,...change}),/NODE_RUNTIME_DRIFT/);
  const hook=fs.readFileSync(path.join(root,'.husky/pre-commit'),'utf8');
  // Costura v1.2.30 · La guarda va primer i el hook continua citant les seues portes (Mapa de la Consola, zero dependència d'IA).
  const ordres=hook.split('\n').filter((l)=>l.trim()&&!l.trimStart().startsWith('#'));
  assert.deepEqual(ordres,['exec node tooling/hooks/node-runtime.mjs executa --porta tooling/gates/frontissa-contingut.mjs --porta tooling/gates/porta-taxonomia.mjs --staged --porta tooling/gates/porta-plantilla-viva.mjs --staged --porta tooling/gates/git-staged.mjs']);
- const comprova=spawnSync(process.execPath,[path.join(root,'tooling/hooks/node-runtime.mjs'),'comprova'],{cwd:dir,encoding:'utf8'});assert.equal(comprova.status,0,comprova.stderr);
+ const comprova=spawnSync(process.execPath,[guardaCopia,'comprova'],{cwd:dir,encoding:'utf8'});assert.equal(comprova.status,0,comprova.stderr);
 });
 const mutants=[
  "<?php echo $_POST['body']; /* esc_html() */",
@@ -111,14 +129,50 @@ test('sonda exposicio declara 404/403 i no blanqueja HTML SPA o noindex',()=>{
  assert.throws(()=>sentinella.parseArgs(['--exposicio']));
  assert.equal(sentinella.parseArgs(['--remot','--exposicio']).exposure,true);
 });
+const PORTADA='<title>ok</title><script type="module" crossorigin src="/assets/index-AbC123.js"></script>';
 test('sonda GET bounded consulta les quatre rutes sense credencials',async t=>{
  const dir=tmp(t);fs.mkdirSync(path.join(dir,'public'));const calls=[];
  const report=await sentinella.auditaBlindatge({root:dir,remote:true,exposure:true},{requestGet:async(url,options)=>{
   calls.push({url,headers:options.headers,method:options.method});
   const exposed=options.kind==='exposure';const json=!url.endsWith('/');
-  return {status:exposed?404:200,text:exposed?'':json?'{}':'<title>ok</title>',tls:{authorized:true,daysRemaining:99},headers:{'content-type':json?'application/json':'text/html'}};
+  return {status:exposed?404:200,text:exposed?'':json?'{}':PORTADA,tls:{authorized:true,daysRemaining:99},headers:{'content-type':json?'application/json':'text/html'}};
  }});
  const rows=report.results.filter(x=>x.kind==='exposure');assert.equal(rows.length,4);assert.ok(rows.every(x=>x.status==='ok'));
  assert.equal(calls.length,8);assert.ok(calls.every(x=>x.method==='GET'&&Object.keys(x.headers).length===0));
+ assert.ok(calls.some(x=>x.url==='https://socdepoble.org/assets/index-AbC123.js.map'));
  assert.equal(report.realNetwork,false);assert.ok(report.usage.requests<=report.budget.maxRequests);
+});
+/* Gauntlet v1.2.30 S8-SENT-01 · Un artefacte exposat de més de 16 KiB donava unknown/BYTE_LIMIT i el mapa provat
+   (/assets/index.js.map) no existix mai amb Vite: la sonda no podia donar fail per als artefactes reals. */
+const sondaExposicio=async(t,respon)=>{
+ const dir=tmp(t);fs.mkdirSync(path.join(dir,'public'));const calls=[];
+ const report=await sentinella.auditaBlindatge({root:dir,remote:true,exposure:true},{requestGet:async(url,options)=>{
+  calls.push(url);const r=respon(new URL(url).pathname,options);
+  return r||{status:options.kind==='exposure'?404:200,text:options.kind==='html'?PORTADA:'{}',tls:{authorized:true,daysRemaining:99},headers:{'content-type':options.kind==='html'?'text/html':'application/json'}};
+ }});
+ return {report,calls,row:id=>report.results.find(x=>x.id===id)};
+};
+test('sonda exposició: backup.zip 200 de més de 16 KiB falla com a artefacte exposat',async t=>{
+ for(const bytes of [16384,16385,400000]){
+  const {report,row}=await sondaExposicio(t,ruta=>ruta==='/backup.zip'?{status:200,text:'P'.repeat(bytes),tls:{authorized:true},headers:{'content-type':'application/zip'}}:null);
+  assert.equal(row('exposure-3').status,'fail',String(bytes));assert.equal(row('exposure-3').code,'EXPOSED_ARTIFACT',String(bytes));
+  assert.equal(row('exposure-3').truncated===true,bytes>16384,String(bytes));assert.ok(row('exposure-3').bytes<=16384);
+  assert.equal(report.status,'fail',String(bytes));
+ }
+ // Un 404 gran continua blocat i una closca SPA gran continua inconclusiva, no fail.
+ const gran=await sondaExposicio(t,ruta=>ruta==='/backup.zip'?{status:404,text:'x'.repeat(40000),tls:{authorized:true},headers:{'content-type':'text/plain'}}:ruta==='/assets/'?{status:200,text:'<html>'+'x'.repeat(40000),tls:{authorized:true},headers:{'content-type':'text/html'}}:null);
+ assert.equal(gran.row('exposure-3').status,'ok');assert.equal(gran.row('exposure-4').code,'SPA_FALLBACK_UNPROVED');
+});
+test('sonda exposició: el source map es deriva del <script src> de la portada',async t=>{
+ const mapa='/assets/index-AbC123.js.map';
+ const exposat=await sondaExposicio(t,ruta=>ruta===mapa?{status:200,text:'{"version":3,"sources":[]}',tls:{authorized:true},headers:{'content-type':'application/json'}}:null);
+ assert.equal(exposat.row('exposure-2').status,'fail');assert.equal(exposat.row('exposure-2').code,'EXPOSED_ARTIFACT');assert.equal(exposat.row('exposure-2').route,mapa);
+ assert.ok(!exposat.calls.includes('https://socdepoble.org/assets/index.js.map'));
+ const blocat=await sondaExposicio(t,()=>null);assert.equal(blocat.row('exposure-2').status,'ok');assert.equal(blocat.row('exposure-2').route,mapa);
+ // Sense <script src> d'/assets/ a la portada no s'inventa cap ruta: unknown i cap petició de mapa.
+ const sense=await sondaExposicio(t,(ruta,o)=>o.kind==='html'?{status:200,text:'<title>ok</title><script type="application/ld+json">{}</script>',tls:{authorized:true,daysRemaining:99},headers:{'content-type':'text/html'}}:null);
+ assert.equal(sense.row('exposure-2').status,'unknown');assert.equal(sense.row('exposure-2').code,'MAP_ROUTE_UNDERIVED');assert.ok(!sense.calls.some(u=>u.endsWith('.map')));
+ assert.equal(sentinella.rutaMapaFont('<script type="application/ld+json">{}</script><script type="module" crossorigin src="/assets/index-BzQlA6P8.js"></script>'),'/assets/index-BzQlA6P8.js.map');
+ assert.equal(sentinella.rutaMapaFont('<script src="https://cdn.example/x.js"></script>'),null);
+ const inici=Date.now();assert.equal(sentinella.rutaMapaFont(('<script src="/assets/'+'a.'.repeat(500)+'>').repeat(2000)),null);assert.ok(Date.now()-inici<2000,'lineal');
 });

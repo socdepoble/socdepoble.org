@@ -204,6 +204,9 @@ export async function preparaClientPrivatNodeZero({publicAdapter,transport,habil
     const elements=result.rows.map(value=>{
       if(!plain(value)||!UUID.test(value.id??'')||!INSTANT.test(value.created_at??''))throw invalid();
       if(result.lectura==='public')return elementDeMurPublic(value,section);
+      // Gauntlet v1.2.30 S5-NODE0-DTO: la llista de membres S5 és mixta; la fila sense autorització específica
+      // arriba com a DTO públic tancat, sense propietari, i es projecta igual que al web (murPublic.js).
+      if(value._s5_public===true){if(value.section_id!==section)throw invalid();return elementDeMurPublic(value,section);}
       if(value.section_id!==section||!UUID.test(value.owner_user_id??'')||value.author_org_id!==null&&value.author_org_id!==undefined&&!UUID.test(value.author_org_id))throw invalid();
       return elementDeMurMembre(value,section);
     });

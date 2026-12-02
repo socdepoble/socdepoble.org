@@ -10,11 +10,12 @@ const ID='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',FIL='bbbbbbbb-bbbb-4bbb-8bbb-bbb
 const FETCH=globalThis.fetch;
 let server,config,state,services;
 beforeEach(async()=>{
- session.generation=1;services=[];state={messages:new Map(),requests:0,hold:false,held:[],drop:false};
+ session.generation=1;services=[];state={messages:new Map(),signants:new Map(),requests:0,hold:false,held:[],drop:false};
  server=http.createServer((req,res)=>{const chunks=[];req.on('data',data=>chunks.push(data));req.on('end',()=>{
-  state.requests++;const {fil,payload,actor}=JSON.parse(Buffer.concat(chunks).toString());
+  state.requests++;const {fil,payload}=JSON.parse(Buffer.concat(chunks).toString());
   let saved=state.messages.get(payload.id);
-  if(!saved){saved={id:payload.id,filId:fil,seq:state.messages.size+1,text:payload.text,comOrgId:actor};state.messages.set(payload.id,saved);}
+  // Gauntlet v1.2.30 XAT-ACK-ACTOR · Com xat_envia: el signant ix de xat_participants del fil, mai del client.
+  if(!saved){saved={id:payload.id,filId:fil,seq:state.messages.size+1,text:payload.text,comOrgId:state.signants.get(fil)??null};state.messages.set(payload.id,saved);}
   if(state.drop){state.drop=false;res.destroy();return;}
   const respond=()=>{res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify(saved));};
   if(state.hold)state.held.push(respond);else respond();
@@ -23,7 +24,7 @@ beforeEach(async()=>{
  config={dataMode:'remote',backendUrl:`http://127.0.0.1:${server.address().port}`,tenantId:null};
 });
 afterEach(async()=>{for(const respond of state.held)respond();for(const service of services)service.tanca();server.closeAllConnections();if(server.listening)await new Promise(resolve=>server.close(resolve));vi.restoreAllMocks();});
-const send=(fil,payload,options)=>FETCH(config.backendUrl,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fil,payload,actor:options.comOrgId??null}),signal:options.signal}).then(response=>response.json());
+const send=(fil,payload,options)=>FETCH(config.backendUrl,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fil,payload}),signal:options.signal}).then(response=>response.json());
 function service(){
  const current={actor:null};
  const api=creaServeiXat({enviaMissatge:send,obteContextSessio:()=>({backend:backendScope(config),tenantId:null,usuariId:A,actorOrgId:current.actor,generacioLogin:session.generation,autenticat:true}),obteActorOrgId:()=>current.actor,refreshSession:async()=>true,escoltaCanvisSessio:()=>()=>{}});
@@ -82,9 +83,11 @@ test('a rejected concurrent collision does not remove another in-flight owner of
  expect(e.api.interromp({[FIL]:[pending]})[FIL][0].estatEnviament).toBe('pendent');
  state.hold=false;for(const respond of state.held.splice(0))respond();expect(await first).toHaveProperty('value');
 });
-test('an ACK explicitly belonging to another actor is refused, also for a fresh UUID',async()=>{
- const e=wire(async()=>({id:ID,filId:FIL,seq:1,comOrgId:ORG}));
- await expect(e.send()).rejects.toMatchObject({codi:'ACK_SERVIDOR_INVALID'});
+// Gauntlet v1.2.30 XAT-ACK-ACTOR · Qui signa ho decidix el servidor per fil, no la barra negra.
+test('an ACK signed by the thread entity is accepted with the bar in Persona (server decides the signer)',async()=>{
+ state.signants.set(FIL,ORG);const e=wire();
+ await expect(e.send()).resolves.toMatchObject({desat:{id:ID,filId:FIL,seq:1,comOrgId:ORG}});
+ expect(state.messages.size).toBe(1);
 });
 
 test('per-call callbacks allow two real HTTP attempts but one canonical message and ACK sequence',async()=>{

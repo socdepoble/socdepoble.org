@@ -2665,8 +2665,14 @@ function FocusDeLaConversa({ threadId, conversaId, columnaRef, botoNovaRef, torn
       if (!columna || !focusLliureDelXat(columna)) return;
       if (tasca.obri) {
         // El focus de ruta d'App no ha de trencar un recorregut viu de fletxes.
-        if (tasca.teclat) {
-          botoDeLaFila(columna, tasca.obri)?.focus({ preventScroll: true });
+        /* Gauntlet v1.2.30 KUI-02 · Només si la fila encara és a l'abast: en
+           estret la llista ja s'ha apartat (inert, aria-hidden), el navegador
+           hi refusaria el focus i es quedaria a <main>. Llavors, com un clic.
+           I també si la llista ja no pinta la fila (un filtre l'ha llevada):
+           abans no s'enfocava res, ara la llista de missatges, com un clic. */
+        const fila = tasca.teclat ? botoDeLaFila(columna, tasca.obri) : null;
+        if (fila && !fila.closest('[inert], [aria-hidden="true"], [hidden]')) {
+          fila.focus({ preventScroll: true });
           return;
         }
         columna.closest('.app-grid-shell')?.querySelector('.app-grid-column--right .sdp-xat-missatges')?.focus({ preventScroll: true });

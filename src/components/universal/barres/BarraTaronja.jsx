@@ -59,7 +59,7 @@
  * data» en la llengua de la interfície (TEXTOS_BARRA.autoria); fora de l'app,
  * o en valencià, el de sempre. Una `etiqueta` explícita mana, com abans.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Square, UserRound, Volume2 } from 'lucide-react';
 import { resolveAsset } from '../../../config/assetResolver';
 import { useResolvedAsset } from '../../../hooks/useResolvedAsset.js';
@@ -81,6 +81,15 @@ const TEXT_PASTILLA_VEU = 'IAIA';
    en minúscules (vegeu la capçalera). Qualsevol altra font, '': el ganxo no
    fa res. */
 const refDelPort = (src) => (esMitjaOpac(src) ? src.trim().replace(/^sdp-media:/i, 'sdp-media:') : '');
+
+/* Gauntlet v1.2.30 KUI-05 · El focus s'ha perdut: ningú no el té (<body> o res). Dins de l'arrel d'ombra de
+   l'encastat WP, activeElement és null també quan el focus és en un control de la pàgina amfitriona: llavors mana
+   el del document, i un control d'allà no es toca. */
+function focusPerdut(node) {
+  const doc = node.ownerDocument;
+  const actiu = node.getRootNode().activeElement || doc.activeElement;
+  return !actiu || actiu === doc.body;
+}
 
 export function BarraTaronja({
   authorName, authorLocation, authorAvatar, authorHref = null, LinkComponent = 'a',
@@ -117,6 +126,11 @@ export function BarraTaronja({
   const barraRef = useRef(null);
   const [barraEstreta, setBarraEstreta] = useState(false);
   const mostraVeu = Boolean(accioVeu) && typeof onObriEmoticona !== 'function';
+  /* Gauntlet v1.2.30 KUI-05 · En creuar 367 px la pastilla canvia de pare (centre ↔ .bar-actions) i React en munta un
+     botó nou. Cada avís de l'observador apunta el botó que tenia el focus i l'estat de destí; el commit que porta eixe
+     estat buida l'apunt i, si el botó vell ja no hi és i el focus s'ha perdut, el botó nou el reprén abans de pintar
+     (WCAG 2.4.3). Un commit d'abans de l'estat de destí no el toca. */
+  const focusVeuEnCreuar = useRef(null);
 
   useEffect(() => {
     const node = barraRef.current;
@@ -129,7 +143,11 @@ export function BarraTaronja({
         || node.getBoundingClientRect?.().width
         || entry?.contentRect?.width
         || 0;
-      if (ample > 0) setBarraEstreta(ample <= 367);
+      if (!(ample > 0)) return;
+      const estreta = ample <= 367;
+      const boto = node.querySelector('.sdp-boto-veu-barra');
+      focusVeuEnCreuar.current = boto && boto === node.getRootNode().activeElement ? { boto, estreta } : null;
+      setBarraEstreta(estreta);
     });
     obs.observe(node);
     return () => obs.disconnect();
@@ -137,6 +155,18 @@ export function BarraTaronja({
 
   const veuEnAccions = mostraVeu && barraEstreta;
   const veuAlCentre = mostraVeu && !barraEstreta;
+
+  useLayoutEffect(() => {
+    const apunt = focusVeuEnCreuar.current;
+    if (!apunt || apunt.estreta !== barraEstreta) return;
+    focusVeuEnCreuar.current = null;
+    // El botó no s'ha remuntat (400 → 340 → 400 en un sol lot, o un avís sense creuar): no hi ha res a tornar.
+    if (apunt.boto.isConnected) return;
+    const node = barraRef.current;
+    const nou = node?.querySelector('.sdp-boto-veu-barra');
+    // Només si el focus s'ha perdut amb el botó vell: mai no es pren a un altre control.
+    if (nou && focusPerdut(node)) nou.focus({ preventScroll: true });
+  });
 
   /* Correcció de l'Onada 6 (QA visual, 375px: «Gent de la Torre» i «La
      Torre de les Maçanes» es tallaven a 100px amb 100px lliures fins a la

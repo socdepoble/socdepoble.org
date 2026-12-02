@@ -443,24 +443,34 @@ export async function requestGet(value, options = {}, deps = {}) {
           if (headers['content-encoding'] && headers['content-encoding'] !== 'identity') { rejectOnce(Object.assign(new Error('ENCODING_REJECTED'), { code: 'ENCODING_REJECTED' })); return; }
           const hardMaximum = ['html', 'seo-html'].includes(options.kind) ? LIMITS.htmlBytes : options.kind === 'anonymous' ? LIMITS.privateBytes : LIMITS.jsonBytes;
           const maximum = Math.min(options.maxBytes ?? hardMaximum, hardMaximum), chunks = []; let size = 0;
-          if (Number(headers['content-length']) > maximum) { rejectOnce(Object.assign(new Error('BYTE_LIMIT'), { code: 'BYTE_LIMIT' })); return; }
+          const finish = truncated => {
+            if (settled) return;
+            settled = true; cleanup();
+            const body=Buffer.concat(chunks);
+            resolve({ status, headers, text: body.toString('utf8'), ...(options.binary===true?{body}:{}), bytes: size, accounted: true, ...(truncated ? { truncated: true } : {}),
+              tls: target.protocol === 'http:' ? null : { authorized: true, validFrom: new Date(validFrom).toISOString(), validTo: new Date(validTo).toISOString(),
+                daysRemaining: Math.floor((validTo - now()) / DAY), fingerprint256: cert.fingerprint256 || null } });
+            if (truncated) { response.destroy(); req?.destroy(); }
+          };
+          /* Gauntlet v1.2.30 S8-SENT-01 · Una ruta d'exposició es classifica per estat i capçaleres: un artefacte de més del
+             sostre (backup.zip, source map) no es refusa amb BYTE_LIMIT (unknown), sinó que se'n llig només el prefix fitat. */
+          const truncable = options.kind === 'exposure';
+          if (!truncable && Number(headers['content-length']) > maximum) { rejectOnce(Object.assign(new Error('BYTE_LIMIT'), { code: 'BYTE_LIMIT' })); return; }
           response.on('data', chunk => {
             if (settled) return;
             try {
-              if (size + chunk.length > maximum) { budget.receivedBytes += chunk.length; fail('BYTE_LIMIT'); }
+              if (size + chunk.length > maximum) {
+                if (!truncable) { budget.receivedBytes += chunk.length; fail('BYTE_LIMIT'); }
+                const part = chunk.subarray(0, maximum - size);
+                budget.receivedBytes += chunk.length - part.length; acceptBytes(budget, cycle, part.length); size += part.length; chunks.push(part);
+                finish(true); return;
+              }
               acceptBytes(budget, cycle, chunk.length); size += chunk.length; chunks.push(chunk);
             } catch (error) { rejectOnce(error); }
           });
           response.on('aborted', () => rejectOnce(Object.assign(new Error('BODY_INCOMPLETE'), { code: 'BODY_INCOMPLETE' })));
           response.on('close', () => { if (!response.complete) rejectOnce(Object.assign(new Error('BODY_INCOMPLETE'), { code: 'BODY_INCOMPLETE' })); });
-          response.on('end', () => {
-            if (settled) return;
-            settled = true; cleanup();
-            const body=Buffer.concat(chunks);
-            resolve({ status, headers, text: body.toString('utf8'), ...(options.binary===true?{body}:{}), bytes: size, accounted: true,
-              tls: target.protocol === 'http:' ? null : { authorized: true, validFrom: new Date(validFrom).toISOString(), validTo: new Date(validTo).toISOString(),
-                daysRemaining: Math.floor((validTo - now()) / DAY), fingerprint256: cert.fingerprint256 || null } });
-          });
+          response.on('end', () => finish(false));
         });
         req.on('error', error => {
           const code = ['CERT_HAS_EXPIRED', 'CERT_NOT_YET_VALID', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'ERR_TLS_CERT_ALTNAME_INVALID',
@@ -586,7 +596,30 @@ function compareSeo(work, output, projections, cycle) {
   return result;
 }
 
-export const RUTES_EXPOSICIO = Object.freeze(['/.env', '/assets/index.js.map', '/backup.zip', '/assets/']);
+/* Gauntlet v1.2.30 S8-SENT-01 · Vite publica l'entrada amb hash (/assets/index-<hash>.js) i firebase.json deixa /assets/**
+   fora del fallback SPA: '/assets/index.js.map' responia 404 sempre i donava ok encara que hi hagués mapes publicats.
+   La ruta del mapa es deriva del primer <script src="/assets/….js"> de la portada observada al mateix cicle. */
+export const RUTA_MAPA_DERIVADA = '<script src de la portada>.map';
+export const RUTES_EXPOSICIO = Object.freeze(['/.env', RUTA_MAPA_DERIVADA, '/backup.zip', '/assets/']);
+/** Ruta del source map de l'entrada que carrega la portada, o null. Lineal: cap regex sobre l'HTML sencer. */
+export function rutaMapaFont(html) {
+  const text = typeof html === 'string' ? html : '', lower = text.toLowerCase();
+  for (let at = lower.indexOf('<script'); at >= 0; at = lower.indexOf('<script', at + 7)) {
+    const end = lower.indexOf('>', at);
+    if (end < 0) return null;
+    const src = /\ssrc\s*=\s*["'](\/assets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.js)["']/i.exec(text.slice(at, Math.min(end, at + 2048)));
+    if (src) return src[1] + '.map';
+  }
+  return null;
+}
+/** Prefix UTF-8 de com a molt maxBytes octets, tallat en frontera de punt de codi. */
+function prefixUtf8(text, maxBytes) {
+  const bytes = Buffer.from(text, 'utf8');
+  if (bytes.length <= maxBytes) return text;
+  let end = maxBytes;
+  while (end > 0 && (bytes[end] & 0xc0) === 0x80) end--;
+  return bytes.subarray(0, end).toString('utf8');
+}
 export function auditaExposicio(response) {
   if (response.tls?.authorized !== true) return { status: 'unknown', code: 'TLS_NOT_VERIFIED' };
   if ([401, 403, 404, 410].includes(response.status)) return { status: 'ok', code: 'EXPOSED_PATH_BLOCKED' };
@@ -605,7 +638,8 @@ function targets(config, exposure = false) {
     { id: 'cat-status', url: OWN[1] + '/api/v1/node0/status', kind: 'public-json', maxBytes: LIMITS.jsonBytes },
   ];
   if (exposure) result.push(...RUTES_EXPOSICIO.map((route, i) => ({ id: `exposure-${i + 1}`,
-    url: OWN[0] + route, kind: 'exposure', maxBytes: LIMITS.privateBytes })));
+    url: route === RUTA_MAPA_DERIVADA ? null : OWN[0] + route, ...(route === RUTA_MAPA_DERIVADA ? { mapFrom: 'org-home' } : {}),
+    kind: 'exposure', maxBytes: LIMITS.privateBytes })));
   if (config) for (const [table, column] of Object.entries(TABLES)) result.push({ id: table, kind: 'anonymous',
     url: config.origin + '/rest/v1/' + table + '?select=' + column + '&limit=1', maxBytes: LIMITS.privateBytes });
   return result;
@@ -644,23 +678,34 @@ export async function auditaBlindatge(options = {}, deps = {}) {
     options.signal?.addEventListener('abort', abort, { once: true });
     const timeout = (deps.setTimer || setTimeout)(() => control.abort(Object.assign(new Error('TIMEOUT'), { code: 'TIMEOUT' })), Math.max(1, cycle.deadline - now()));
     const work = options.seo ? seoTargets(options.domain) : targets(config, options.exposure), output = new Array(work.length), projections = new Array(work.length).fill(null); let index = 0;
+    // Gauntlet v1.2.30 S8-SENT-01 · La portada del cicle (o null) per a derivar la ruta del source map.
+    let homeResolve; const home = new Promise(resolve => { homeResolve = resolve; });
     try {
       await Promise.all(Array.from({ length: 2 }, async () => {
         for (let at = index++; at < work.length; at = index++) {
-          const item = work[at];
+          const item = work[at]; let homeText = null;
           try {
             if (control.signal.aborted) fail(control.signal.reason?.code === 'TIMEOUT' ? 'TIMEOUT' : 'ABORTED');
             if (options.signal?.aborted) fail('ABORTED');
             if ((pauses.get(item.id)||0)>now()) { output[at]={id:item.id,cycle:i+1,kind:item.kind,status:'unknown',code:'RETRY_AFTER_PENDING',retryAfterSeconds:Math.ceil((pauses.get(item.id)-now())/1000)};continue; }
+            let url = item.url;
+            if (item.mapFrom) {
+              const ruta = rutaMapaFont(await untilSignal(home, control.signal));
+              if (!ruta) { output[at] = { id: item.id, cycle: i + 1, kind: item.kind, status: 'unknown', code: 'MAP_ROUTE_UNDERIVED' }; continue; }
+              url = OWN[0] + ruta;
+            }
             if (now() >= cycle.deadline) fail('TIMEOUT');
             if (budget.requests >= budget.maxRequests || cycle.requests >= LIMITS.requestsPerCycle) fail('REQUEST_LIMIT');
             budget.requests++; cycle.requests++;
-            const response = await untilSignal((deps.requestGet || requestGet)(item.url, { ...item, method: 'GET', [CLAIMED]: true,
+            const response = await untilSignal((deps.requestGet || requestGet)(url, { ...item, url, method: 'GET', [CLAIMED]: true,
               backendOrigin: config?.origin, headers: item.kind === 'anonymous' ? { apikey: config.key } : {}, budget, cycle, signal: control.signal }, deps), control.signal);
-            const size = Buffer.byteLength(response.text || '');
+            let text = response.text || '', size = Buffer.byteLength(text), truncated = response.truncated === true;
+            // S8-SENT-01 · Una ruta d'exposició de més del sostre conserva el prefix fitat i es classifica igualment.
+            if (item.kind === 'exposure' && size > item.maxBytes) { text = prefixUtf8(text, item.maxBytes); size = Buffer.byteLength(text); truncated = true; }
             if (size > item.maxBytes) fail('BYTE_LIMIT');
             if (!response.accounted) acceptBytes(budget, cycle, size);
-            const secrets = escanejaLiterals(response.text || '', item.id).slice(0, LIMITS.findings);
+            if (item.id === 'org-home' && response.status === 200) homeText = text;
+            const secrets = escanejaLiterals(text, item.id).slice(0, LIMITS.findings);
             let observation;
             const retry=retryAfterSeconds(headersOf(response.headers)['retry-after'],now());
             if (response.status===503) {
@@ -684,8 +729,10 @@ export async function auditaBlindatge(options = {}, deps = {}) {
               observation = { status: errors.length ? 'fail' : response.tls?.daysRemaining < 14 ? 'unknown' : 'ok', code: errors.length ? 'PERIMETER_REGRESSION' : response.tls?.daysRemaining < 14 ? 'TLS_EXPIRY_SOON' : 'OBSERVATION_ACCEPTED', errors };
             }
             output[at] = { id: item.id, cycle: i + 1, kind: item.kind, httpStatus: response.status, bytes: size,
+              ...(item.mapFrom ? { route: new URL(url).pathname } : {}), ...(truncated ? { truncated: true } : {}),
               ...observation, ...(secrets.length ? { status: 'fail', code: 'EXPOSED_SECRET', findings: secrets } : {}), tls: response.tls || null };
           } catch (error) { output[at] = { id: item.id, cycle: i + 1, kind: item.kind, status: 'unknown', code: safeCode(error) }; }
+          finally { if (item.id === 'org-home') homeResolve(homeText); }
         }
       }));
     } finally { (deps.clearTimer || clearTimeout)(timeout); options.signal?.removeEventListener('abort', abort); }
@@ -708,6 +755,7 @@ export async function auditaBlindatge(options = {}, deps = {}) {
       '200 buit i 404 són inconclusius; 401/403 només acredita denegació si el protocol identifica permisos.',
       'El pressupost limita el robot; facturació i resistència global a DDoS no mesurades.',
       'El chunk que activa el límit pot haver arribat abans de destruir el socket. Cap avís WhatsApp enviat.',
+      ...(options.exposure ? ['Exposició: es classifica per estat i capçaleres; un cos de més de 16 KiB es talla (truncated) i el mapa es deriva del <script src> de la portada del cicle.'] : []),
       ...(options.seo ? ['SEO inspecciona HTML estàtic d’un domini per ronda; no executa JS ni carrega CSS extern o destinacions de redirecció.',
         'Una closca SPA buida deixa la comparació inconclusiva; la coincidència estàtica no prova absència de cloaking dinàmic.',
         'Useu --domini=cat en una ronda separada per comprovar el segon domini propi.'] : [])] };

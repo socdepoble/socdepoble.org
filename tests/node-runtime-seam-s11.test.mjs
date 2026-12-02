@@ -12,6 +12,8 @@ function fixture(t,{failure=-1,pin=true}={}){
  for(const name of ['tooling/hooks/node-runtime.mjs','.node-version','.husky/pre-commit']){
   const target=path.join(dir,name);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.join(root,name),target);
  }
+ // Gauntlet v1.2.30 S8-HOOK-01 · El fixture fixa el Node que l'executa: la CI declarada (22.20.0) no és la .node-version del repositori.
+ fs.writeFileSync(path.join(dir,'.node-version'),process.versions.node+'\n');
  fs.writeFileSync(path.join(dir,'package.json'),'{}');
  fs.mkdirSync(path.join(dir,'tooling/gates'),{recursive:true});
  for(const [i,name]of gates.entries())fs.writeFileSync(path.join(dir,'tooling/gates',name),`import fs from 'node:fs';fs.appendFileSync(process.env.SDP_GATE_LOG,${JSON.stringify(name+'\n')});process.exit(${i===failure?7:0});\n`);

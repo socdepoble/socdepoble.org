@@ -430,16 +430,18 @@
     {
       "si": "2611011500",
       "llavors": [
-        "20261114000100"
+        "20261114000100",
+        "20261201164000"
       ],
-      "font": "README, vinyeta de 20261114000100 (R14: 2611011500 torna a crear la CHECK d'autoria que R22.2 canvia per un disparador)"
+      "font": "README, vinyetes de 20261114000100 (R14: 2611011500 torna a crear la CHECK d'autoria que R22.2 canvia per un disparador) i de 20261201164000 (S5-2, Gauntlet v1.2.30, tancament transitiu: 20261114000100 restaura membres_del_poble sense el filtre de cerca d'S5; reaplicar S5)"
     },
     {
       "si": "2609291210",
       "llavors": [
-        "20261114000100"
+        "20261114000100",
+        "20261201164000"
       ],
-      "font": "README, vinyeta de 20261114000100 (R03: membres_del_poble de 2610081543)"
+      "font": "README, vinyetes de 20261114000100 (R03: membres_del_poble de 2610081543) i de 20261201164000 (S5-2, Gauntlet v1.2.30, tancament transitiu: 20261114000100 restaura membres_del_poble sense el filtre de cerca d'S5; reaplicar S5)"
     },
     {
       "si": "2611070600",
@@ -452,9 +454,10 @@
       "si": "20261114023000",
       "llavors": [
         "20261115170000",
-        "20261130070000"
+        "20261130070000",
+        "20261201213000"
       ],
-      "font": "README, vinyetes de 20261115170000 (R29: 20261114023000 torna a crear resum_consens_isoglosses_poble sense la llista tancada de preguntes ni el filtre de l'etiqueta) i de 20261130070000 (Q3, v1.2.29: després de R29, el llindar de tres votants per variant i el poble de public.towns)"
+      "font": "README, vinyetes de 20261115170000 (R29: 20261114023000 torna a crear resum_consens_isoglosses_poble sense la llista tancada de preguntes ni el filtre de l'etiqueta), de 20261130070000 (Q3, v1.2.29: després de R29, el llindar de tres votants per variant i el poble de public.towns) i de 20261201213000 (S6, Gauntlet v1.2.30 S6-REAPLICACIO: després de Q3, el poble d'exemple calculat una sola vegada per grup)"
     },
     {
       "si": "2611110455",
@@ -517,16 +520,25 @@
     {
       "si": "20261115170000",
       "llavors": [
-        "20261130070000"
+        "20261130070000",
+        "20261201213000"
       ],
-      "font": "README, vinyeta de 20261130070000 (Q3, v1.2.29 · Gauntlet de la costura final, P1): 20261115170000 és idempotent i torna el resum de R29 sense el llindar de tres votants per variant ni el poble de public.towns."
+      "font": "README, vinyetes de 20261130070000 (Q3, v1.2.29 · Gauntlet de la costura final, P1): 20261115170000 és idempotent i torna el resum de R29 sense el llindar de tres votants per variant ni el poble de public.towns; i de 20261201213000 (S6, Gauntlet v1.2.30 S6-REAPLICACIO): S6 només accepta el cos de Q3 o el propi, i va després."
     },
     {
       "si": "20261122230000",
       "llavors": [
-        "20261129165500"
+        "20261129165500",
+        "20261201213000"
       ],
-      "font": "README, vinyeta de 20261129165500 (CX-2, v1.2.29 · Gauntlet de la costura final, nit): la branca elsif de 20261122230000 passa el seu embolcall al cim de l'exportació RGPD i menu_control_modes en desapareix; reaplicar cx29, que el torna al cim."
+      "font": "README, vinyetes de 20261129165500 (CX-2, v1.2.29 · Gauntlet de la costura final, nit): la branca elsif de 20261122230000 passa el seu embolcall al cim de l'exportació RGPD i menu_control_modes en desapareix; reaplicar cx29, que el torna al cim; i de 20261201213000 (S6, Gauntlet v1.2.30 S6-REAPLICACIO): cx29 torna save_personal i reset sense pany ni sostre; reaplicar S6."
+    },
+    {
+      "si": "20261129165500",
+      "llavors": [
+        "20261201213000"
+      ],
+      "font": "README, vinyeta de 20261201213000 (S6, Gauntlet v1.2.30 S6-REAPLICACIO): 20261129165500 torna a crear menu_control_save_personal i menu_control_reset sense el pany per compte ni el sostre de 16 pobles, i la partició del menú de v1.2.29 que el client de KIT_G5 ja no accepta, sense cap error; reaplicar S6."
     },
     {
       "si": "2611122200",

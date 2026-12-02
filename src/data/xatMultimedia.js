@@ -1,5 +1,3 @@
-import { nomFitxerUtf8Valid } from '../utils/nomFitxerUtf8.js';
-
 /** Contracte neutral dels adjunts. La quota efectiva sempre la decidix el servidor. */
 /* Gauntlet 261022_0225 (crítica Claude, ADV-MEDIA-14) · Al port,
    urlAdjuntXat(id, config, { renova }?): amb renova=true, una signatura nova
@@ -135,8 +133,10 @@ export function normalitzaUbicacioXat(valor) {
   return { lat: Number(valor.lat.toFixed(2)) || 0, lng: Number(valor.lng.toFixed(2)) || 0 };
 }
 
+/* Gauntlet v1.2.30 S8-NOM-FITXER-DOCUMENT · El nom original del File no viatja (la ruta és l'id de la reserva i `puja`
+   envia els bytes en cru): el límit POSIX de 255 octets no s'hi aplica, i refusar-lo amb «format» deia «Tria una foto
+   o un vídeo» a un PDF vàlid amb nom grec o àrab llarg. El límit continua a la Wiki i al CAS, on el nom és un component. */
 export function validaAdjuntXat({ fitxer, tipus, duradaMs, ubicacio, conservaUbicacio }) {
-  if (typeof fitxer?.name === 'string' && !nomFitxerUtf8Valid(fitxer.name)) throw errorAdjuntXat('format');
   if (!(fitxer instanceof Blob) || !fitxer.size || MIME_XAT[fitxer.type] !== tipus) throw errorAdjuntXat('format');
   if (fitxer.size > MAXIM_ADJUNT_XAT[tipus]) throw errorAdjuntXat(tipus === 'document' ? 'document-mida' : tipus === 'video' ? 'video-mida' : 'SDP-XAT-020');
   if (tipus === 'document' && (duradaMs != null || ubicacio != null)) throw errorAdjuntXat('document-format');

@@ -2029,13 +2029,34 @@ test('R8 · el calaix mòbil obert es tanca en passar a ample i no reapareix en 
   }, { routerType: 'browser' }, {}, Observer);
 });
 
-test('S5 B7 D23 · barra lateral recorre ↑↓ Home/End en viu i conserva focus després de ruta', async () => {
+/* Gauntlet v1.2.30 KUI-04 · Sense cap mesura, jsdom dona 1024 px (ample, AMPLE_MAXIM_COMPACTE és 1023): el calaix
+   compacte no existia i les asserts protegides amb `if (calaix)` no corrien mai. Ara cada prova fixa l'ample de la
+   closca com R8 (.sdp-root) i diu quin camí prova: en compacte el calaix ha d'existir; en ample, no. */
+function fixaAmpleDeLaClosca(ample) {
+  vi.stubGlobal('innerWidth', 1440);
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+    return { width: this.classList.contains('sdp-root') ? ample : 1440, height: 480, top: 0, left: 0, bottom: 480, right: ample };
+  });
+}
+
+async function obriElCalaixSiEsCompacte(compacte) {
+  expect(document.querySelector('.sdp-root').classList.contains('is-compact')).toBe(compacte);
+  const calaix = document.querySelector('dialog.sdp-dialeg-sidebar');
+  if (!compacte) {
+    expect(calaix).toBeNull();
+    return null;
+  }
+  expect(calaix).not.toBeNull();
+  fireEvent.click(within(document.querySelector('header.bar-black')).getByRole('button', { name: 'Obrir menú' }));
+  await waitFor(() => expect(calaix.open).toBe(true));
+  return calaix;
+}
+
+test.each([['ample', 1280, false], ['compacte', 700, true]])('S5 B7 D23 · barra lateral (%s) recorre ↑↓ Home/End en viu, conserva focus després de ruta i el calaix obert', async (_mode, ample, compacte) => {
+  fixaAmpleDeLaClosca(ample);
   await muntaSenseSessio('/xat', async () => {
-    const calaix = document.querySelector('dialog.sdp-dialeg-sidebar');
-    if (calaix && !calaix.open) {
-      fireEvent.click(within(document.querySelector('header.bar-black')).getByRole('button', { name: 'Obrir menú' }));
-      await waitFor(() => expect(calaix.open).toBe(true));
-    }
+    const calaix = await obriElCalaixSiEsCompacte(compacte);
+    const calaixObert = () => { if (compacte) expect(calaix.open).toBe(true); };
     const nav = document.getElementById('app-sidebar');
     const xat = nav.querySelector('a[href="/xat"]');
     const mur = nav.querySelector('a[href="/mur"]');
@@ -2043,17 +2064,20 @@ test('S5 B7 D23 · barra lateral recorre ↑↓ Home/End en viu i conserva focus
     xat.focus(); fireEvent.keyDown(xat, { key: 'ArrowDown' });
     await waitFor(() => expect(window.location.pathname).toBe('/mur'));
     expect(document.activeElement).toBe(mur);
+    calaixObert();
     fireEvent.keyDown(mur, { key: 'ArrowUp' });
     await waitFor(() => expect(window.location.pathname).toBe('/xat'));
     expect(document.activeElement).toBe(xat);
+    calaixObert();
     fireEvent.keyDown(xat, { key: 'End' });
     const legal = nav.querySelector('.nav-item--legal-peu');
     await waitFor(() => expect(window.location.pathname).toBe(legal.getAttribute('href')));
     expect(document.activeElement).toBe(legal);
+    calaixObert();
     fireEvent.keyDown(legal, { key: 'Home' });
     await waitFor(() => expect(window.location.pathname).toBe('/xat'));
     expect(document.activeElement).toBe(xat);
-    if (calaix) expect(calaix.open).toBe(true);
+    calaixObert();
   });
 });
 
@@ -2076,16 +2100,13 @@ test('S5 B7 D23 · barra lateral respecta camps, editors, IME, modificadors i mo
   });
 });
 
-test('S5 B7 D23 · clic normal conserva el focus de ruta i tanca el calaix compacte', async () => {
+test.each([['ample', 1280, false], ['compacte', 700, true]])('S5 B7 D23 · clic normal (%s) conserva el focus de ruta i, en compacte, tanca el calaix', async (_mode, ample, compacte) => {
+  fixaAmpleDeLaClosca(ample);
   await muntaSenseSessio('/xat', async () => {
-    const calaix = document.querySelector('dialog.sdp-dialeg-sidebar');
-    if (calaix && !calaix.open) {
-      fireEvent.click(within(document.querySelector('header.bar-black')).getByRole('button', { name: 'Obrir menú' }));
-      await waitFor(() => expect(calaix.open).toBe(true));
-    }
+    const calaix = await obriElCalaixSiEsCompacte(compacte);
     fireEvent.click(document.querySelector('#app-sidebar a[href="/mur"]'));
     await waitFor(() => expect(window.location.pathname).toBe('/mur'));
-    if (calaix) expect(calaix.open).toBe(false);
+    if (compacte) await waitFor(() => expect(calaix.open).toBe(false));
     expect(document.activeElement).not.toBe(document.querySelector('#app-sidebar a[href="/mur"]'));
   });
 });

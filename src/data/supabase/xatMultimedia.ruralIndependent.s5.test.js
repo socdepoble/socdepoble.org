@@ -52,9 +52,10 @@ test('independent R3 timed-out upload must settle even if reservation cleanup st
  expect(observation).toMatchObject({error:{code:'temps-esgotat'}});
  expect(rpc.mock.calls.map(x=>x[0])).not.toContain('xat_publica_adjunt');
 });
-test('independent R4 explicit different actor and UUID/thread collisions remain denied',async()=>{
+// Gauntlet v1.2.30 XAT-ACK-ACTOR · xat_envia signa per fil (xat_participants.com_org_id), no amb l'actor de la barra.
+test('independent R4 server-decided signer is accepted; UUID/thread collisions remain denied',async()=>{
  const transport=vi.fn(async()=>({id:ID,filId:FIL,seq:1,comOrgId:ORG})),api=service(transport);
- await expect(api.enviaMissatge(FIL,{id:ID,text:'Rural'},config)).rejects.toMatchObject({codi:'ACK_SERVIDOR_INVALID'});
+ await expect(api.enviaMissatge(FIL,{id:ID,text:'Rural'},config)).resolves.toMatchObject({id:ID,seq:1,comOrgId:ORG});
  await expect(api.enviaMissatge(OTHER,{id:ID,text:'Rural'},config)).rejects.toMatchObject({codi:'COLISIO_PAYLOAD_IDEMPOTENT'});
  expect(transport).toHaveBeenCalledOnce();
 });

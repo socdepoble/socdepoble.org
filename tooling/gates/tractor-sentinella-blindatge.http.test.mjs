@@ -21,6 +21,8 @@ before(async () => {
     if (req.url === '/redirect') { res.writeHead(302, { Location: 'https://127.0.0.1/private' }); res.end(); return; }
     if (req.url === '/upgrade') { res.writeHead(101, { Connection: 'Upgrade', Upgrade: 'fixture' }); res.end(); return; }
     if (req.url === '/oversize') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.write('x'.repeat(128)); res.end(); return; }
+    if (req.url === '/backup-length.zip') { res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': '400000' }); res.end(Buffer.alloc(400000, 0x50)); return; }
+    if (req.url === '/backup-chunked.zip') { res.writeHead(200, { 'Content-Type': 'application/zip' }); for (let i = 0; i < 25; i++) res.write(Buffer.alloc(16384, 0x4b)); res.end(); return; }
     if (req.url === '/slow') { res.writeHead(200); res.flushHeaders(); res.write('started'); return; }
     if (req.url === '/truncated') { res.writeHead(200, { 'Content-Length': '1000' }); res.write('short', () => res.destroy()); return; }
     if (req.url === '/encoded') { res.writeHead(200, { 'Content-Encoding': 'gzip' }); res.end('not decoded'); return; }
@@ -106,6 +108,21 @@ test('oversize, gzip, capçaleres gegants, upgrade i cos truncat no confirmen un
   await assert.rejects(probe('/headers'));
   await assert.rejects(probe('/upgrade'), { code: 'UPGRADE_REJECTED' });
   await assert.rejects(probe('/truncated'), { code: 'BODY_INCOMPLETE' });
+});
+
+/* Gauntlet v1.2.30 S8-SENT-01 · Un artefacte exposat de més del sostre (per Content-Length o per blocs) no es refusa amb
+   BYTE_LIMIT: es llig com a molt el sostre, es marca truncated i conserva estat i capçaleres per a classificar-lo. */
+test('ruta d’exposició: artefacte gran es talla al sostre i conserva estat i capçaleres', async () => {
+  for (const route of ['/backup-length.zip', '/backup-chunked.zip']) {
+    const budget = { requests: 0, receivedBytes: 0, acceptedBytes: 0, dnsQueries: 0, dns: new Map(), maxRequests: 4, maxBytes: 2 * 1024 * 1024, deadline: Date.now() + 8000 };
+    const { result } = await probe(route, { kind: 'exposure', maxBytes: 16384, budget });
+    assert.equal(result.status, 200, route); assert.equal(result.headers['content-type'], 'application/zip', route);
+    assert.equal(result.truncated, true, route); assert.ok(result.bytes <= 16384 && result.bytes > 0, route);
+    assert.ok(budget.acceptedBytes <= 16384, route);
+  }
+  // Fora de les rutes d'exposició, el sostre continua refusant.
+  await assert.rejects(probe('/backup-length.zip', { maxBytes: 16384 }), { code: 'BYTE_LIMIT' });
+  await assert.rejects(probe('/backup-chunked.zip', { maxBytes: 16384 }), { code: 'BYTE_LIMIT' });
 });
 
 test('deadline cobreix el cos després de rebre bytes i destrueix el transport', async () => {

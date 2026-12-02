@@ -121,3 +121,18 @@ test('D23 no segresta el focus que la persona mou mentre arriba la conversa',asy
  botoDeFila('a').focus();fireEvent.keyDown(botoDeFila('a'),{key:'ArrowDown'});aplicaNavegacio(vista);
  const cerca=screen.getByRole('textbox',{name:'Cerca de la barra negra'});cerca.focus();await fotogrames();expect(document.activeElement).toBe(cerca);
 });
+/* Gauntlet v1.2.30 KUI-02 · En estret, ↓ obri la conversa a pantalla (com el
+   clic de sempre, IDEA-355) i la llista queda apartada (inert): el focus no
+   pot quedar en una fila que el navegador refusa. Va a la llista de
+   missatges, com en un clic. jsdom no aplica inert: es comprova l'ancestre. */
+const enCapaAmagada = (node) => Boolean(node?.closest('[inert], [aria-hidden="true"], [hidden]'));
+test.each([375, 600])('KUI-02 en estret (%i px), ↓ porta el focus a la llista de missatges i no a una fila inert', async (amplada) => {
+  mocks.amplada = amplada;
+  const vista = render(<AppDeProva />); await fotogrames();
+  expect(document.querySelector('.app-grid-shell').getAttribute('data-layout')).toBe('estret');
+  botoDeFila('a').focus(); fireEvent.keyDown(botoDeFila('a'), { key: 'ArrowDown' });
+  expect(mocks.navigate).toHaveBeenLastCalledWith('/xat/b'); aplicaNavegacio(vista); await fotogrames();
+  expect(enCapaAmagada(botoDeFila('b'))).toBe(true);
+  expect(enCapaAmagada(document.activeElement)).toBe(false);
+  expect(document.activeElement.matches('ol.sdp-xat-missatges')).toBe(true);
+});
