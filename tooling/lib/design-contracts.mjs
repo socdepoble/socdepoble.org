@@ -58,6 +58,175 @@ export function cromStyleOffsets(text, file) {
   return offsets;
 }
 
+const FENCE_RE = /^\s*(`{3,}|~{3,})([^\n]*)$/gm;
+const FENCE_LANG_RE = /^(?:css|scss|less|html|xml|svg|javascript|js|jsx|typescript|ts|tsx)(?:\s|$)/;
+const LINE_MARKUP_RE = /[<>]|&(?:lt|gt|#\d+|#x[\da-f]+);/i;
+const INLINE_DECL_RE = /\b(?:style\s*=|["']?(?:[\w-]*color|background[\w-]*|fill|stroke|border[\w-]*|outline[\w-]*|[\w-]*shadow|--[\w-]+)["']?\s*:)/i;
+const DECL_PREFIX_END_RE = /\b(?:style\s*=|["']?(?:[\w-]*color|background[\w-]*|fill|stroke|border[\w-]*|outline[\w-]*|[\w-]*shadow|--[\w-]+)["']?\s*:)$/i;
+const RAW_HEX_RE = /#[0-9a-fA-F]{3,8}\b/g;
+
+/** Linear single-pass masker preserving exact byte offsets of documentary #hex tokens. */
+function maskDocumentaryHex(rawContent) {
+  if (!rawContent.includes('#')) return rawContent;
+  const lower = rawContent.toLowerCase();
+
+  let markers = null;
+  let markerIdx = 0;
+  let fence = null;
+  let codeLanguage = null;
+
+  let nextLt = -1;
+  let nextGt = -1;
+  let nextStyleOpen = -1;
+  let nextStyleClose = -1;
+  let lastLt = -1;
+  let lastGt = -1;
+  let lastStyleOpen = -1;
+  let lastStyleClose = -1;
+
+  let scanPos = 0;
+  let declActive = false;
+  let sawNonWs = false;
+  let curWordStart = 0;
+  let inWsAfterWord = false;
+  let inIdentOrQuote = false;
+  let initialized = false;
+
+  let cachedLineStart = -1;
+  let cachedLine = '';
+
+  const ensureInit = () => {
+    if (initialized) return;
+    initialized = true;
+    markers = Array.from(lower.matchAll(FENCE_RE));
+    nextLt = lower.indexOf('<');
+    nextGt = lower.indexOf('>');
+    nextStyleOpen = lower.indexOf('<style');
+    nextStyleClose = lower.indexOf('</style');
+  };
+
+  const advanceDeclTo = (target) => {
+    while (scanPos < target) {
+      const ch = lower[scanPos];
+      if (/\s/.test(ch)) {
+        if (inIdentOrQuote) {
+          inIdentOrQuote = false;
+          inWsAfterWord = true;
+        }
+        if (ch === '\n' && declActive && sawNonWs) {
+          declActive = false;
+          sawNonWs = false;
+        }
+      } else {
+        if (ch === ';' || ch === '{' || ch === '}') {
+          declActive = false;
+          sawNonWs = false;
+          curWordStart = scanPos + 1;
+          inIdentOrQuote = false;
+          inWsAfterWord = false;
+        } else if (ch === ':' || ch === '=') {
+          const ctxStart = Math.max(0, curWordStart - 1);
+          if (DECL_PREFIX_END_RE.test(lower.slice(ctxStart, scanPos + 1))) {
+            declActive = true;
+            sawNonWs = false;
+          } else if (declActive) {
+            sawNonWs = true;
+          }
+          curWordStart = scanPos + 1;
+          inIdentOrQuote = false;
+          inWsAfterWord = false;
+        } else {
+          if (declActive) sawNonWs = true;
+          if (/[\w"'$-]/.test(ch) && ch !== '$') {
+            if (!inIdentOrQuote) {
+              if (inWsAfterWord || curWordStart > scanPos) curWordStart = scanPos;
+              inIdentOrQuote = true;
+              inWsAfterWord = false;
+            }
+          } else {
+            curWordStart = scanPos + 1;
+            inIdentOrQuote = false;
+            inWsAfterWord = false;
+          }
+        }
+      }
+      scanPos += 1;
+    }
+  };
+
+  return rawContent.replace(RAW_HEX_RE, (token, index) => {
+    ensureInit();
+
+    while (markerIdx < markers.length) {
+      const m = markers[markerIdx];
+      const mEnd = m.index + m[0].length;
+      if (mEnd <= index) {
+        if (!fence) {
+          fence = m[1][0];
+          codeLanguage = m[2].trim().toLowerCase();
+        } else if (m[1][0] === fence) {
+          fence = null;
+          codeLanguage = null;
+        }
+        markerIdx += 1;
+      } else {
+        break;
+      }
+    }
+
+    let effFence = fence;
+    let effLang = codeLanguage;
+    if (markerIdx < markers.length) {
+      const m = markers[markerIdx];
+      const ticksEnd = m.index + m[0].indexOf(m[1]) + m[1].length;
+      if (ticksEnd <= index) {
+        if (!effFence) {
+          effFence = m[1][0];
+          effLang = lower.slice(ticksEnd, index).trim().toLowerCase();
+        } else if (m[1][0] === effFence) {
+          effFence = null;
+          effLang = null;
+        }
+      }
+    }
+
+    while (nextLt !== -1 && nextLt < index) {
+      lastLt = nextLt;
+      nextLt = lower.indexOf('<', nextLt + 1);
+    }
+    while (nextGt !== -1 && nextGt < index) {
+      lastGt = nextGt;
+      nextGt = lower.indexOf('>', nextGt + 1);
+    }
+    while (nextStyleOpen !== -1 && nextStyleOpen + 6 <= index) {
+      lastStyleOpen = nextStyleOpen;
+      nextStyleOpen = lower.indexOf('<style', nextStyleOpen + 1);
+    }
+    while (nextStyleClose !== -1 && nextStyleClose + 7 <= index) {
+      lastStyleClose = nextStyleClose;
+      nextStyleClose = lower.indexOf('</style', nextStyleClose + 1);
+    }
+
+    advanceDeclTo(index);
+
+    const lineStart = rawContent.lastIndexOf('\n', index) + 1;
+    if (lineStart !== cachedLineStart) {
+      const lineEnd = rawContent.indexOf('\n', index);
+      cachedLineStart = lineStart;
+      cachedLine = rawContent.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
+    }
+
+    // Incomplete/multiline markup and <style> bodies stay in scope too.
+    if ((effFence && FENCE_LANG_RE.test(effLang))
+      || lastLt > lastGt
+      || lastStyleOpen > lastStyleClose
+      || LINE_MARKUP_RE.test(cachedLine)
+      || declActive
+      || INLINE_DECL_RE.test(cachedLine)) return token;
+    return ' '.repeat(token.length);
+  });
+}
+
 /** Generated, JSON-only wiki content is documentary text. Keep all executable
  * source and HTML/CSS-bearing content visible to the raw-color detector.
  * This is deliberately conservative: an ambiguous document receives no masking.
@@ -83,32 +252,19 @@ export function designColorSource(text, file) {
     const content = item.properties.find(p => string(p.key, 'content'))?.value;
     if (content?.type !== 'StringLiteral') continue;
     if (text.slice(content.start, content.end) !== JSON.stringify(content.value)) continue;
-    const lower = content.value.toLowerCase();
-    const maskedValue = content.value.replace(/#[0-9a-fA-F]{3,8}\b/g, (token, index) => {
-      const before = lower.slice(0, index);
-      const lineStart = content.value.lastIndexOf('\n', index) + 1;
-      const lineEnd = content.value.indexOf('\n', index);
-      const line = content.value.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
-      let codeLanguage = null;
-      let fence = null;
-      for (const marker of before.matchAll(/^\s*(`{3,}|~{3,})([^\n]*)$/gm)) {
-        if (!fence) { fence = marker[1][0]; codeLanguage = marker[2].trim().toLowerCase(); }
-        else if (marker[1][0] === fence) { fence = null; codeLanguage = null; }
-      }
-      // Incomplete/multiline markup and <style> bodies stay in scope too.
-      if ((fence && /^(?:css|scss|less|html|xml|svg|javascript|js|jsx|typescript|ts|tsx)(?:\s|$)/.test(codeLanguage))
-        || before.lastIndexOf('<') > before.lastIndexOf('>')
-        || before.lastIndexOf('<style') > before.lastIndexOf('</style')
-        || /[<>]|&(?:lt|gt|#\d+|#x[\da-f]+);/i.test(line)
-        || /\b(?:style\s*=|["']?(?:[\w-]*color|background[\w-]*|fill|stroke|border[\w-]*|outline[\w-]*|[\w-]*shadow|--[\w-]+)["']?\s*:)\s*[^;\n{}]*$/i.test(before)
-        || /\b(?:style\s*=|["']?(?:[\w-]*color|background[\w-]*|fill|stroke|border[\w-]*|outline[\w-]*|[\w-]*shadow|--[\w-]+)["']?\s*:)/i.test(line)) return token;
-      return ' '.repeat(token.length);
-    });
-    replacements.push([content.start, content.end, JSON.stringify(maskedValue)]);
+    const maskedValue = maskDocumentaryHex(content.value);
+    if (maskedValue !== content.value) {
+      replacements.push([content.start, content.end, JSON.stringify(maskedValue)]);
+    }
   }
-  let masked = text;
-  for (const [start, end, replacement] of replacements.reverse()) {
-    masked = masked.slice(0, start) + replacement + masked.slice(end);
+  if (replacements.length === 0) return text;
+  replacements.sort((a, b) => a[0] - b[0]);
+  const parts = [];
+  let cursor = 0;
+  for (const [start, end, replacement] of replacements) {
+    parts.push(text.slice(cursor, start), replacement);
+    cursor = end;
   }
-  return masked;
+  parts.push(text.slice(cursor));
+  return parts.join('');
 }

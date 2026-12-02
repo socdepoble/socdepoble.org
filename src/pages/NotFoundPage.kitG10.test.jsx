@@ -62,35 +62,6 @@ function regles(text) {
   return eixida;
 }
 
-/* Gauntlet T22 F1 · Especificitat (a, b, c) d'un selector sense :is(), :where()
-   ni :has() (els del KIT_G10 no en porten): :not(x) compta com x. */
-function especificitat(selector) {
-  expect(selector).not.toMatch(/:(?:is|where|has|matches)\(/);
-  const s = selector.replace(/:not\(([^()]*)\)/g, ' $1 ').replace(/[>+~]/g, ' ');
-  const ids = (s.match(/#[\w-]+/g) ?? []).length;
-  const classes = (s.match(/\.[\w-]+|\[[^\]]*\]|(?<!:):(?!:)[\w-]+/g) ?? []).length;
-  const tipus = (s.match(/(?:^|\s)[a-z][\w-]*/gi) ?? []).length + (s.match(/::[\w-]+/g) ?? []).length;
-  return [ids, classes, tipus];
-}
-const compara = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
-const maxima = (selectors) => selectors.map(especificitat).sort(compara).at(-1);
-
-/* Gauntlet T22 VOC-G10 · L'excepció dels feeds, al full diferit del taulell:
-   la capçalera torna al coixí de header.page-title (layout.css, capa legacy). */
-const excepcioFeed = () => {
-  const excepcio = regles(llig('src/css/diferit-taulell-feed.css')).find((r) => r.cos === 'padding-top: revert-layer;');
-  expect(excepcio).toBeTruthy();
-  expect(excepcio.context).toEqual(['@layer components']);
-  return excepcio;
-};
-/* Les dues hi casen i l'excepció té més especificitat que el respir: guanya
-   siga quin siga l'ordre d'adopció del full diferit. */
-const guanyaAlRespir = (capcalera, respir, excepcio) => {
-  const rivals = respir.selectors.filter((s) => capcalera.matches(s));
-  const propis = excepcio.selectors.filter((s) => capcalera.matches(s));
-  return rivals.length > 0 && propis.length > 0 && compara(maxima(propis), maxima(rivals)) > 0;
-};
-
 const munta404 = () => render(
   <MemoryRouter rutaInicial="/media">
     <NotFoundPage />
@@ -102,6 +73,8 @@ describe('KIT_G10 · Capçalera 404 i pàgines sense portada (.hero-image)', () 
     const { container } = munta404();
     const cont = container.querySelector('.sdp-universal-page-container');
     expect(cont).not.toBeNull();
+    expect(cont.getAttribute('data-page-chrome')).toBe('system');
+    expect(cont.classList.contains('sdp-404-pagina')).toBe(true);
     expect(cont.classList.contains('sdp-universal-page-container--feed')).toBe(false);
     expect(cont.querySelector('.hero-image')).toBeNull();
 
@@ -116,30 +89,47 @@ describe('KIT_G10 · Capçalera 404 i pàgines sense portada (.hero-image)', () 
     expect(bloc).toContain('header.bar-blue + section.bar-orange + header.page-title');
     expect(bloc).toContain('padding-top: var(--sdp-space-10);');
     expect(bloc).not.toContain(':has(');
-    /* Gauntlet T22 F1 · La condició del @media és la de P0-125c (modules.css),
-       no cap literal de declaració. */
-    expect(bloc.replace(/@media[^{]*\{/g, '')).not.toMatch(/\d+px/);
+    expect(bloc).not.toContain('.sdp-universal-page-container--feed');
+    expect(bloc).toContain(':not([data-page-chrome="feed"])');
+    expect(bloc).not.toMatch(/\d+px/);
   });
 
-  /* Gauntlet T22 F4 · L'abast, amb el selector real: la 404 sí; el feed i la
-     portada, no. Gauntlet T22 VOC-G10 · El feed en queda fora pel seu full
-     diferit (diferit-taulell-feed.css), que guanya al KIT per especificitat. */
-  test('el selector real del KIT_G10 casa amb la capçalera de la 404; un feed el perd davant del seu full diferit i una portada no hi casa', () => {
+  test('KIT_G12 · modules.css compacta .sdp-404-pagina dins @layer components amb tokens Capa 2 (--sdp-*) sense trencar KIT_G10', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/css/modules.css'), 'utf8');
+    const inici = css.indexOf('/* ═══ PÀGINA 404 CENTRADA');
+    const fi = css.indexOf('/* ═══ PILLTOGGLE');
+    const bloc = css.slice(inici, fi);
+    expect(bloc).toContain('@layer components');
+    expect(bloc).toContain('.sdp-404-pagina > header.page-title');
+    expect(bloc).toContain('max-block-size: var(--sdp-space-10);');
+    expect(bloc).toContain('padding-block-end: var(--sdp-space-2);');
+    expect(bloc).not.toContain('padding-top');
+    expect(bloc).not.toContain('padding-block-start');
+    expect(bloc).not.toContain(':has(');
+    expect(bloc).not.toMatch(/\d+px/);
+  });
+
+  /* T24 (convergència) · L'abast, amb el selector real del KIT_G10 (mecanisme de
+     Codex ffc8a1b51: data-page-chrome i :where(:not(--onboarding))): la 404 sí;
+     el feed, la portada i l'alta, no. Ve de les proves F4/F1 del Gauntlet T22. */
+  test('el selector real del KIT_G10 casa amb la 404 i no amb un feed, una portada ni l’alta', () => {
     const [respir] = regles(blocKit());
     expect(respir.context).toEqual(['@layer components']);
     expect(respir.cos).toBe('padding-top: var(--sdp-space-10);');
     const selector = respir.selectors.join(', ');
-    const excepcio = excepcioFeed();
 
     const { container } = munta404();
     const cont = container.querySelector('.sdp-universal-page-container');
     const capcalera = cont.querySelector(':scope > header.page-title');
     expect(capcalera.matches(selector)).toBe(true);
-    expect(excepcio.selectors.some((s) => capcalera.matches(s))).toBe(false);
 
-    cont.classList.add('sdp-universal-page-container--feed');
-    expect(guanyaAlRespir(capcalera, respir, excepcio)).toBe(true);
-    cont.classList.remove('sdp-universal-page-container--feed');
+    cont.setAttribute('data-page-chrome', 'feed');
+    expect(capcalera.matches(selector)).toBe(false);
+    cont.setAttribute('data-page-chrome', 'system');
+
+    cont.classList.add('sdp-universal-page-container--onboarding');
+    expect(capcalera.matches(selector)).toBe(false);
+    cont.classList.remove('sdp-universal-page-container--onboarding');
 
     const portada = document.createElement('div');
     portada.className = 'hero-image';
@@ -151,17 +141,14 @@ describe('KIT_G10 · Capçalera 404 i pàgines sense portada (.hero-image)', () 
     cont.querySelector(':scope > header.bar-blue').remove();
     cont.classList.add('sdp-universal-page-container--sense-blava');
     expect(capcalera.matches(selector)).toBe(true);
-    expect(excepcio.selectors.some((s) => capcalera.matches(s))).toBe(false);
   });
 
-  /* Gauntlet T22 VOC-G10 · El nucli no nomena la classe que només declara el
-     full diferit del taulell (tractor-vocabulari, V4): l'excepció dels feeds
-     hi viatja. Amb el DOM de veres de chrome 'feed' (sempre amb barra blava):
-     sense portada, l'excepció guanya al respir; amb portada, cap no hi casa. */
+  /* Un feed de veres (chrome 'feed'), amb portada o sense, es queda sense el
+     respir, i el nucli no nomena la classe que només declara el full diferit del
+     taulell (tractor-vocabulari-diferits, cas 10). */
   test('un feed de veres, amb portada o sense, es queda sense el respir del KIT_G10 i el nucli no nomena la seua classe', () => {
     expect(llig('src/css/components.css').replace(/\/\*[\s\S]*?\*\//g, '')).not.toContain('sdp-universal-page-container--feed');
-    const [respir] = regles(blocKit());
-    const excepcio = excepcioFeed();
+    const selector = regles(blocKit())[0].selectors.join(', ');
     for (const portada of [false, true]) {
       const { container } = render(
         <MemoryRouter rutaInicial="/mercat">
@@ -172,38 +159,20 @@ describe('KIT_G10 · Capçalera 404 i pàgines sense portada (.hero-image)', () 
         </MemoryRouter>
       );
       const cont = container.querySelector('.sdp-universal-page-container');
-      expect(cont.classList.contains('sdp-universal-page-container--feed'), String(portada)).toBe(true);
-      expect(cont.classList.contains('sdp-universal-page-container--sense-blava'), String(portada)).toBe(false);
+      expect(cont.getAttribute('data-page-chrome'), String(portada)).toBe('feed');
       const capcalera = cont.querySelector(':scope > header.page-title');
-      if (portada) {
-        expect(cont.querySelector(':scope > .hero-image')).not.toBeNull();
-        expect(respir.selectors.some((s) => capcalera.matches(s))).toBe(false);
-        expect(excepcio.selectors.some((s) => capcalera.matches(s))).toBe(false);
-      } else {
-        expect(guanyaAlRespir(capcalera, respir, excepcio)).toBe(true);
-      }
+      expect(capcalera.matches(selector), String(portada)).toBe(false);
       cleanup();
     }
   });
 
-  /* Gauntlet T22 F1 · /registre (OnboardingSection) a ≤640 px: la compactació de
-     P0-125c (ordre del Mestre R32.8) guanya al respir; a l'escriptori, el G10. */
-  test('al mòbil, l’alta conserva la capçalera compacta de P0-125c: guanya al respir per especificitat i ordre', () => {
-    expect(especificitat('header.page-title:not(#x) > a:first-child::before')).toEqual([1, 2, 3]);
-    const totes = regles(blocKit());
-    const respir = totes[0];
-    const compacta = totes.find((r) => r.context.length === 2 && r.selectors.every((s) => s.includes('sdp-universal-page-container--onboarding')));
-    expect(compacta).toBeTruthy();
-    expect(totes.indexOf(compacta)).toBeGreaterThan(totes.indexOf(respir));
-
-    /* El mateix @media i el mateix valor que P0-125c a modules.css. */
+  /* /registre (OnboardingSection), chrome 'system' o 'page': el respir no hi casa,
+     de manera que la capçalera compacta de P0-125c (modules.css, ordre del Mestre
+     R32.8) continua sola al mòbil, i l'escriptori queda com abans del G10. */
+  test('l’alta no rep el respir del KIT_G10: P0-125c continua sola al mòbil', () => {
+    const selector = regles(blocKit())[0].selectors.join(', ');
     const modules = llig('src/css/modules.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    const p0125c = modules.match(/(@media \(max-width: 640px\)) \{\s*\.sdp-universal-page-container--onboarding > \.page-title \{([^}]*)\}/);
-    expect(p0125c).not.toBeNull();
-    const valor = p0125c[2].match(/padding-block:\s*([^;]+);/)[1].trim();
-    expect(compacta.context).toEqual(['@layer components', p0125c[1]]);
-    expect(compacta.cos).toBe(`padding-top: ${valor};`);
-
+    expect(modules).toMatch(/@media \(max-width: 640px\) \{\s*\.sdp-universal-page-container--onboarding > \.page-title \{[^}]*padding-block:/);
     for (const chrome of ['system', 'page']) {
       const { container } = render(
         <MemoryRouter rutaInicial="/registre">
@@ -214,17 +183,9 @@ describe('KIT_G10 · Capçalera 404 i pàgines sense portada (.hero-image)', () 
         </MemoryRouter>
       );
       const capcalera = container.querySelector('.sdp-universal-page-container--onboarding > header.page-title');
-      const rivals = respir.selectors.filter((s) => capcalera.matches(s));
-      const guanyadors = compacta.selectors.filter((s) => capcalera.matches(s));
-      expect(rivals.length, chrome).toBeGreaterThan(0);
-      expect(guanyadors.length, chrome).toBeGreaterThan(0);
-      expect(compara(maxima(guanyadors), maxima(rivals)), chrome).toBeGreaterThanOrEqual(0);
+      expect(capcalera, chrome).not.toBeNull();
+      expect(capcalera.matches(selector), chrome).toBe(false);
       cleanup();
     }
-
-    /* Només l'alta: la 404 es queda amb el respir també al mòbil. */
-    const { container } = munta404();
-    const capcalera404 = container.querySelector('.sdp-universal-page-container > header.page-title');
-    expect(compacta.selectors.some((s) => capcalera404.matches(s))).toBe(false);
   });
 });

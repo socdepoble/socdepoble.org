@@ -31,6 +31,9 @@ const MAX_GLOB_SEGMENTS = 16;
 
 const sha = value => createHash('sha256').update(value).digest('hex');
 const fail = code => { throw new Error(`guio_${code}`); };
+const failCursor = (code, cursorReason) => {
+  throw Object.assign(new Error(`guio_${code}`), { code: `guio_${code}`, cursorReason });
+};
 const actorText = value => {
   if (typeof value !== 'string' || !/^[A-Z][A-Z0-9_-]{0,31}$/.test(value)) fail('actor_invalid');
   return value;
@@ -361,17 +364,27 @@ export function appendConversation(options) {
 const canonical = event => canonicalValue(event);
 const prefixHash = (events, count) => sha(events.slice(0, count).map(canonical).join('\n'));
 function decodeCursor(value, plan, events) {
-  if (typeof value !== 'string' || value.length > 1024 || !/^[A-Za-z0-9_-]+$/.test(value)) fail('cursor_invalid');
+  if (typeof value !== 'string' || value.length === 0) failCursor('cursor_invalid', 'empty');
+  if (value.length > 1024) failCursor('cursor_invalid', 'too_long');
+  if (!/^[A-Za-z0-9_-]+$/.test(value)) failCursor('cursor_invalid', 'invalid_encoding');
   let cursor;
   try {
     const bytes = Buffer.from(value, 'base64url');
-    if (!isUtf8(bytes) || bytes.toString('base64url') !== value) fail('cursor_invalid');
+    if (!isUtf8(bytes) || bytes.toString('base64url') !== value) failCursor('cursor_invalid', 'invalid_encoding');
     cursor = JSON.parse(bytes.toString('utf8'));
-  } catch { fail('cursor_invalid'); }
-  if (!cursor || Object.keys(cursor).sort().join('|') !== 'count|hash|plan|schema' || cursor.schema !== 'sdp.guio.cursor.v1'
-    || !Number.isSafeInteger(cursor.count) || cursor.count < 0 || !HEX64.test(cursor.hash ?? '')) fail('cursor_invalid');
-  if (cursor.plan !== plan) fail('cursor_other_plan');
-  if (cursor.count > events.length || prefixHash(events, cursor.count) !== cursor.hash) fail('history_rewritten');
+  } catch (error) {
+    if (error?.cursorReason) throw error;
+    failCursor('cursor_invalid', 'malformed_json');
+  }
+  if (!cursor || typeof cursor !== 'object' || Array.isArray(cursor)
+    || Object.keys(cursor).sort().join('|') !== 'count|hash|plan|schema'
+    || cursor.schema !== 'sdp.guio.cursor.v1'
+    || !Number.isSafeInteger(cursor.count) || cursor.count < 0 || !HEX64.test(cursor.hash ?? '')) {
+    failCursor('cursor_invalid', 'invalid_schema');
+  }
+  if (cursor.plan !== plan) failCursor('cursor_other_plan', 'other_plan');
+  if (cursor.count > events.length) failCursor('history_rewritten', 'count_out_of_range');
+  if (prefixHash(events, cursor.count) !== cursor.hash) failCursor('history_rewritten', 'prefix_hash_mismatch');
   return cursor.count;
 }
 
@@ -971,7 +984,13 @@ if (esMain(import.meta.url)) {
   main().then(result => {
     if (result && result.verified === false) process.exitCode = 1;
   }).catch(error => {
-    process.stderr.write(JSON.stringify({ ok: false, error: error.message, committed: error.committed === true, ...(error.cleanupFailed ? { cleanupFailed: true } : {}) }) + '\n');
+    process.stderr.write(JSON.stringify({
+      ok: false,
+      error: error.message,
+      ...(error.cursorReason ? { cursorReason: error.cursorReason } : {}),
+      committed: error.committed === true,
+      ...(error.cleanupFailed ? { cleanupFailed: true } : {}),
+    }) + '\n');
     process.exitCode = 1;
   });
 }

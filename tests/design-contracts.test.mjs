@@ -116,3 +116,41 @@ test('host document policy allows one document.body in PageFrame only, and the r
   assert.deepEqual(deute.LLEI_06_ENCAPSULAMENT, { max: 0, coneguts: [] });
   assert.deepEqual(deute.LLEI_02_TOKEN_FANTASMA, { max: 0, coneguts: [] });
 });
+
+test('KIT_G13 · designColorSource manté paritat límit i escalat subquadràtic en manifestos grans', () => {
+  const mixed = manifest([
+    'Text normal #112233 i #445566 en prosa\r\namb #778899 seguit.',
+    '```css #016ebf',
+    '```',
+    '```md #123abc',
+    '#456def',
+    '```',
+    'color:\n  #abcdef;\nseguit #fedcba',
+    '<span style="color: #016ebf">x</span>',
+    '{"--accent-color": "#13579b"}',
+  ].join('\n'));
+  const outMixed = designColorSource(mixed, 'data/wikiManifest.js');
+  assert.equal(outMixed.length, mixed.length);
+  assert.doesNotMatch(outMixed, /#112233|#445566|#778899|#123abc|#456def|#fedcba/);
+  assert.match(outMixed, /#016ebf/);
+  assert.match(outMixed, /#abcdef/);
+  assert.match(outMixed, /#13579b/);
+
+  const mkDoc = (n) => manifest(Array.from({ length: n }, (_, i) => `Element ${i} color #${String(100000 + (i % 899999))}.`).join('\n'));
+  const doc1x = mkDoc(400);
+  const doc16x = mkDoc(6400);
+  designColorSource(doc1x, 'data/wikiManifest.js');
+  const t0 = performance.now();
+  const r1 = designColorSource(doc1x, 'data/wikiManifest.js');
+  const t1 = performance.now() - t0;
+  const t2start = performance.now();
+  const r16 = designColorSource(doc16x, 'data/wikiManifest.js');
+  const t16 = performance.now() - t2start;
+
+  assert.doesNotMatch(r1, /#\d{6}/);
+  assert.doesNotMatch(r16, /#\d{6}/);
+  assert.equal(r1.length, doc1x.length);
+  assert.equal(r16.length, doc16x.length);
+  // Escalat lineal (16x tamany << 64x temps; un bucle O(n^2) superaria ~200x)
+  assert.ok(t16 < Math.max(t1 * 48, 250), `Escalat massa alt per 16x: t1=${t1.toFixed(2)}ms, t16=${t16.toFixed(2)}ms`);
+});

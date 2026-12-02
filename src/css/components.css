@@ -689,8 +689,11 @@
   .sdp-anatomia { display: grid; gap: 2px; min-height: 16rem; border: 2px solid var(--sdp-vora-forta); border-radius: var(--sdp-radi-s); overflow: hidden;
     grid-template: "lat sup" auto "lat fin" 1fr / minmax(6rem, 22%) 1fr; background: var(--sdp-vora-forta); }
   .sdp-anatomia > * { display: flex; align-items: center; justify-content: center; padding: var(--sdp-space-3); text-align: center; font-weight: 700; }
-  .sdp-anatomia__lat { grid-area: lat; background: var(--sdp-crom-fons); color: var(--sdp-crom-text); }
-  .sdp-anatomia__sup { grid-area: sup; min-height: 3rem; background: var(--sdp-crom-fons); color: var(--sdp-crom-text); }
+  .sdp-anatomia__lat { grid-area: lat; }
+  .sdp-anatomia__sup { grid-area: sup; min-height: 3rem; }
+  .sdp-anatomia__lat,
+.sdp-anatomia__sup { background: var(--sdp-crom-fons); color: var(--sdp-crom-text);
+  }
   .sdp-anatomia__fin { grid-area: fin; background: var(--sdp-fons-app); color: var(--sdp-text-titol); }
   /* T52 · Llinatge universal (d'on penja cada espècimen) i arbre sencer. */
   .sdp-llinatge {
@@ -858,9 +861,6 @@
   content-visibility: auto;
   contain-intrinsic-size: 400px;
   container-type: inline-size;
-}
-
-.sp-card {
   position: relative;
 }
 
@@ -1199,20 +1199,20 @@
   color: var(--sdp-sobre-accent);
   font-size: var(--sdp-text-small);
   line-height: var(--sdp-leading-titol);
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .sp-card-author-location {
   font-size: var(--sdp-text-meta);
   color: var(--sdp-sobre-accent);
+}
+
+.sp-card-author-name,
+.sp-card-author-location {
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
+  }
 
 .sp-card-author-location svg {
   display: inline-block;
@@ -2299,6 +2299,7 @@ section.bar-orange {
   min-width: 0;
 }
 .bar-orange > .bar-actions { grid-column: 3; justify-self: end; }
+section.bar-orange > .bar-actions { display: inline-flex; align-items: center; gap: var(--sdp-space-2); }
 .sdp-boto-veu-barra {
   position: relative;
   z-index: 2;
@@ -5587,21 +5588,8 @@ section.bar-orange[data-copublicacio="composta"] {
 
 /* KIT_G10 · Respir superior en capçaleres de pàgina sense portada (.hero-image) */
 @layer components {
-  /* Gauntlet T22 VOC-G10 · El nucli no nomena la classe del mode de taulell
-     (chrome 'feed'): només la declara el seu full diferit (tractor-vocabulari,
-     V4). L'excepció dels feeds viatja amb diferit-taulell-feed.css. */
-  .sdp-universal-page-container > header.bar-blue + section.bar-orange + header.page-title,
-  .sdp-universal-page-container--sense-blava > section.bar-orange:first-child + header.page-title {
+  .sdp-universal-page-container:not([data-page-chrome="feed"]):where(:not(.sdp-universal-page-container--onboarding)) > header.bar-blue + section.bar-orange + header.page-title,
+  .sdp-universal-page-container--sense-blava:not([data-page-chrome="feed"]):where(:not(.sdp-universal-page-container--onboarding)) > section.bar-orange:first-child + header.page-title {
     padding-top: var(--sdp-space-10);
-  }
-  /* Gauntlet T22 F1 · Al mòbil, l'alta (/registre) conserva la capçalera
-     compacta de P0-125c (modules.css, ordre del Mestre R32.8: el botó de
-     Google al primer pantallàs). Especificitat no menor que la del respir de
-     dalt, ordre posterior i la mateixa capa. A l'escriptori, el respir del G10. */
-  @media (max-width: 640px) {
-    .sdp-universal-page-container.sdp-universal-page-container--onboarding > header.bar-blue + section.bar-orange + header.page-title,
-    .sdp-universal-page-container--onboarding.sdp-universal-page-container--sense-blava > section.bar-orange:first-child + header.page-title {
-      padding-top: var(--sdp-space-2);
-    }
   }
 }

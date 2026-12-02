@@ -131,15 +131,18 @@ function sopaJsx(ast, estils, file) {
 /** El text sense comentaris HTML, en una passada (indexOf, cap regex que
  *  torne arrere): un `<!--` sense tancar s'emporta la resta, com al navegador. */
 function senseComentarisHtml(text) {
-  let net = '';
+  const obri0 = text.indexOf('<!--');
+  if (obri0 === -1) return text;
+  const parts = [];
   let des = 0;
+  let obri = obri0;
   for (;;) {
-    const obri = text.indexOf('<!--', des);
-    if (obri === -1) return net + text.slice(des);
-    net += text.slice(des, obri);
+    parts.push(text.slice(des, obri));
     const tanca = text.indexOf('-->', obri + 4);
-    if (tanca === -1) return net;
+    if (tanca === -1) return parts.join('');
     des = tanca + 3;
+    obri = text.indexOf('<!--', des);
+    if (obri === -1) return parts.join('') + text.slice(des);
   }
 }
 
@@ -166,8 +169,26 @@ async function walk(dir, out = []) {
   return out;
 }
 
-function lineOf(text, idx) {
-  return text.slice(0, idx).split(/\r?\n/).length;
+function createLineLookup(text) {
+  let starts = null;
+  return (idx) => {
+    if (starts === null) {
+      starts = [0];
+      let pos = text.indexOf('\n');
+      while (pos !== -1) {
+        starts.push(pos + 1);
+        pos = text.indexOf('\n', pos + 1);
+      }
+    }
+    let lo = 0;
+    let hi = starts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (starts[mid] <= idx) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo + 1;
+  };
 }
 
 function walkAst(node, visitor) {
@@ -215,22 +236,29 @@ function liniesDeTema(text) {
 
 function scanDesign(text, file, vocab = null) {
   const findings = [];
-  const TEMA = liniesDeTema(text);
+  const lineOf = createLineLookup(text);
+  let temaLines = null;
 
   // Identificadors numèrics de registre de WordPress en text editorial.
-  const colorSource = designColorSource(text, file).replace(/\bWP\s+#\d+\b/g, referencia => ' '.repeat(referencia.length));
+  const colorSourceBase = designColorSource(text, file);
+  const colorSource = colorSourceBase.includes('#')
+    ? colorSourceBase.replace(/\bWP\s+#\d+\b/g, referencia => ' '.repeat(referencia.length))
+    : colorSourceBase;
   for (const m of colorSource.matchAll(RAW_HEX)) {
-    if (TEMA.has(lineOf(text, m.index))) continue;
-    if (!ALLOWED_HEX.has(m[0].toLowerCase()) && !text.slice(Math.max(0, m.index - 40), m.index).includes('ALLOW_RAW_COLOR')) {
-      findings.push({
-        severity: 'critical',
-        rule: 'raw-color',
-        file,
-        line: lineOf(text, m.index),
-        token: m[0].toLowerCase(),
-        message: `Color cru no canonic: ${m[0]}. Usa token --sp-* o justifica amb ALLOW_RAW_COLOR.`
-      });
-    }
+    const raw = m[0];
+    if (ALLOWED_HEX.has(raw.toLowerCase())) continue;
+    if (text.slice(Math.max(0, m.index - 40), m.index).includes('ALLOW_RAW_COLOR')) continue;
+    const linia = lineOf(m.index);
+    if (temaLines === null) temaLines = liniesDeTema(text);
+    if (temaLines.has(linia)) continue;
+    findings.push({
+      severity: 'critical',
+      rule: 'raw-color',
+      file,
+      line: linia,
+      token: raw.toLowerCase(),
+      message: `Color cru no canonic: ${raw}. Usa token --sp-* o justifica amb ALLOW_RAW_COLOR.`
+    });
   }
 
   for (const m of text.matchAll(FONT_SMALL)) {
@@ -238,7 +266,7 @@ function scanDesign(text, file, vocab = null) {
     if (px < 16) {
       findings.push({
         severity: 'critical', rule: 'font-too-small', file,
-        line: lineOf(text, m.index), token: `${px}px`,
+        line: lineOf(m.index), token: `${px}px`,
         message: `Font menor de 16px: ${px}px.`
       });
     }
@@ -251,7 +279,7 @@ function scanDesign(text, file, vocab = null) {
     if (px > 0 && px < 44 && /button|\.sp-button|role=["']button|cursor\s*:\s*pointer/i.test(nearby)) {
       findings.push({
         severity: 'critical', rule: 'touch-too-small', file,
-        line: lineOf(text, m.index), token: `${prop}:${px}px`,
+        line: lineOf(m.index), token: `${prop}:${px}px`,
         message: `Possible control interactiu amb ${prop} ${px}px (<44px).`
       });
     }
@@ -262,7 +290,7 @@ function scanDesign(text, file, vocab = null) {
     if (!/focus-visible|box-shadow|outline-offset|caret-color|ALLOW_FOCUS_INVISIBLE/i.test(nearby)) {
       findings.push({
         severity: 'critical', rule: 'focus-invisible', file,
-        line: lineOf(text, m.index), token: 'outline-none',
+        line: lineOf(m.index), token: 'outline-none',
         message: 'Focus eliminat sense alternativa visible.'
       });
     }
@@ -277,7 +305,7 @@ function scanDesign(text, file, vocab = null) {
       if (/^(sdp-)?(bg|text|border|rounded|shadow|ring|from|via|to|p|m|px|py|pt|pb|mx|my|flex|grid|w|h|gap)-/.test(token) || /^(sdp-)?(flex|grid|block)$/.test(token)) {
         findings.push({
           severity: 'critical', rule: 'tailwind-visual', file,
-          line: lineOf(text, m.index), token,
+          line: lineOf(m.index), token,
           message: `Classe visual Tailwind prohibida: ${token}.`
         });
       }
@@ -290,17 +318,17 @@ function scanDesign(text, file, vocab = null) {
     if (h1Matches.length > 1) {
       findings.push({
         severity: 'critical', rule: 'h1-multiple', file,
-        line: lineOf(text, h1Matches[1].index), token: 'h1',
+        line: lineOf(h1Matches[1].index), token: 'h1',
         message: 'Més d\'un H1 detectat. La Regla de les Capçaleres permet només un H1.'
       });
     } else if (h1Matches.length === 1) {
-      const beforeH1 = text.slice(0, h1Matches[0].index);
-      const lastHeaderOpen = beforeH1.lastIndexOf('<header');
-      const lastHeaderClose = beforeH1.lastIndexOf('</header>');
-      if (lastHeaderOpen === -1 || lastHeaderOpen < lastHeaderClose || !beforeH1.slice(lastHeaderOpen).includes('page-title')) {
+      const h1Idx = h1Matches[0].index;
+      const lastHeaderOpen = h1Idx >= 7 ? text.lastIndexOf('<header', h1Idx - 7) : -1;
+      const lastHeaderClose = h1Idx >= 9 ? text.lastIndexOf('</header>', h1Idx - 9) : -1;
+      if (lastHeaderOpen === -1 || lastHeaderOpen < lastHeaderClose || !text.slice(lastHeaderOpen, h1Idx).includes('page-title')) {
         findings.push({
           severity: 'critical', rule: 'h1-outside-header', file,
-          line: lineOf(text, h1Matches[0].index), token: 'h1',
+          line: lineOf(h1Idx), token: 'h1',
           message: 'L\'H1 ha d\'estar dins d\'un <header class="page-title">.'
         });
       }
@@ -334,11 +362,17 @@ function scanDesign(text, file, vocab = null) {
   return findings;
 }
 
-async function carregaVocabulari(files) {
+async function carregaVocabulari(files, cssCache = null) {
   const vocab = new Set();
-  for (const abs of files.filter(f => extname(f) === '.css')) {
-    const css = await readFile(abs, 'utf8').catch(() => '');
-    for (const m of css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) vocab.add(m[1]);
+  const cssFiles = files.filter(f => extname(f) === '.css');
+  for (let inici = 0; inici < cssFiles.length; inici += 16) {
+    const lot = cssFiles.slice(inici, inici + 16);
+    const texts = await Promise.all(lot.map(abs => readFile(abs, 'utf8').catch(() => '')));
+    for (let i = 0; i < lot.length; i += 1) {
+      const css = texts[i];
+      if (cssCache) cssCache.set(lot[i], css);
+      for (const m of css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) vocab.add(m[1]);
+    }
   }
   return vocab;
 }
@@ -346,14 +380,17 @@ async function carregaVocabulari(files) {
 export async function run(options = {}) {
   const root = options.root || 'src';
   const files = await walk(root);
-  const vocab = options.vocab || await carregaVocabulari(files);
+  const cssCache = options.vocab ? null : new Map();
+  const vocab = options.vocab || await carregaVocabulari(files, cssCache);
   const findings = [];
 
   // Lectura acotada, amb l'ordre original: evita milers de torns d'I/O en sèrie
   // sense excloure fitxers ni mantindre una memòria cau que puga quedar ranciosa.
   for (let inici = 0; inici < files.length; inici += 16) {
     const lot = files.slice(inici, inici + 16);
-    const texts = await Promise.all(lot.map(abs => readFile(abs, 'utf8').catch(() => '')));
+    const texts = await Promise.all(
+      lot.map(abs => (cssCache && cssCache.has(abs) ? cssCache.get(abs) : readFile(abs, 'utf8').catch(() => '')))
+    );
     for (let i = 0; i < lot.length; i += 1) {
       findings.push(...scanDesign(texts[i], relative(root, lot[i]), vocab));
     }

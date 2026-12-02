@@ -246,3 +246,43 @@ test('T11-01 · l’arbre real continua en 0 avisos de div-soup amb la ràtio', 
   const { data } = await run({ root: path.join(ROOT, 'src') });
   assert.deepEqual(data.findings.filter((f) => f.rule === 'div-soup').map((f) => `${f.file}: ${f.message}`), []);
 });
+
+test('KIT_G13 · design_guard manté línies CRLF exactes, H1 fora de capçalera i escalat lineal en fitxers llargs', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-guard-scale-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  const html = [
+    '<section>',
+    '  <p>Línia 2\r',
+    '  </p>\r',
+    '  <h1>Títol fora de header</h1>\r',
+    '</section>'
+  ].join('\n');
+  fs.writeFileSync(path.join(root, 'crlf.html'), html);
+  const resCrlf = await run({ root, vocab: new Set() });
+  const h1Out = resCrlf.data.findings.find((f) => f.rule === 'h1-outside-header');
+  assert.ok(h1Out, 'ha de detectar h1-outside-header amb CRLF');
+  assert.equal(h1Out.line, 4);
+
+  const bigRoot1 = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-guard-big1-'));
+  const bigRoot16 = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-guard-big16-'));
+  t.after(() => {
+    fs.rmSync(bigRoot1, { recursive: true, force: true });
+    fs.rmSync(bigRoot16, { recursive: true, force: true });
+  });
+  const genCss = (n) => Array.from({ length: n }, (_, i) => `.c-${i} { color: #123456; }\n`).join('');
+  fs.writeFileSync(path.join(bigRoot1, 'gran.css'), genCss(300));
+  fs.writeFileSync(path.join(bigRoot16, 'gran.css'), genCss(4800));
+
+  const s1 = performance.now();
+  const o1 = await run({ root: bigRoot1, vocab: new Set() });
+  const d1 = performance.now() - s1;
+  const s16 = performance.now();
+  const o16 = await run({ root: bigRoot16, vocab: new Set() });
+  const d16 = performance.now() - s16;
+
+  assert.equal(o1.data.findings.length, 300);
+  assert.equal(o16.data.findings.length, 4800);
+  assert.equal(o16.data.findings[4799].line, 4800);
+  assert.ok(d16 < Math.max(d1 * 48, 300), `Escalat massa alt per 16x: d1=${d1.toFixed(2)}ms, d16=${d16.toFixed(2)}ms`);
+});

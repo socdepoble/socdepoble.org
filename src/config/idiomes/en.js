@@ -469,7 +469,7 @@ export default {
   'section.realitat.nivellActual': "Current level",
   'section.consola.title': 'Thermodynamic Console',
   'section.consola.subtitle': 'IAIA maintenance',
-  'section.consola.lead': 'Token usage, credits, Matrix receipts and the swarm skill inventory.',
+  'section.consola.lead': 'Usage, credits, Matrix receipts and the swarm skill inventory.',
   'section.search.label': 'Cerca',
   'nav.control': 'Control',
   'nav.controlShort': 'Ctrl',

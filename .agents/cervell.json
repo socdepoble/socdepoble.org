@@ -29,7 +29,8 @@
         "core-tecniques-investigacio",
         "sdp-calendari-agricola",
         "sdp-estudi-mercat",
-        "wiki-busca-skills"
+        "wiki-busca-skills",
+        "core-coherencia-editorial-viva"
       ]
     },
     {
@@ -43,7 +44,9 @@
         "core-estrategia-ia",
         "core-seguretat-audit",
         "core-sentinella-blindatge",
-        "sdp-workflow"
+        "sdp-workflow",
+        "core-instint-colaboratiu-jarvis",
+        "core-proactivitat-olivera"
       ]
     },
     {
@@ -62,7 +65,9 @@
         "sdp-pedra-seca",
         "sdp-universal-editor",
         "sdp-universal-page",
-        "core-cartografia-contenidor-som-de-poble"
+        "core-cartografia-contenidor-som-de-poble",
+        "core-craft-anything-pedra-seca",
+        "core-versions-i-notes-llancament"
       ]
     },
     {
@@ -81,7 +86,8 @@
       "skills": [
         "core-higiene-escriptori",
         "core-temps-termodinamic",
-        "sdp-vigilant-tellado"
+        "sdp-vigilant-tellado",
+        "core-preparacio-reunio-node0"
       ]
     },
     {
@@ -93,7 +99,9 @@
         "core-secretaria-auditoria",
         "core-telemetria-huma",
         "wiki-documentacio-i-reflex",
-        "wiki-propagar-veritat"
+        "wiki-propagar-veritat",
+        "core-certificacio-enllacos",
+        "core-placa-assaig"
       ]
     },
     {

@@ -73,7 +73,7 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
     expect(boto.getAttribute('aria-pressed')).toBe('true');
   });
 
-  test('en mòbils estrets (<= 367 px) col·lapsa el centre i mou el botó dins .bar-actions al costat de la data com icona compacta', () => {
+  test('en mòbils i tauletes (< 1024 px) col·lapsa el centre (data-centre="buit") i mou la pastilla dins .bar-actions (compacta <= 367 px, IAIA de 368..1023 px)', () => {
     let cbResize = null;
     vi.stubGlobal('ResizeObserver', class {
       constructor(cb) { cbResize = cb; }
@@ -98,10 +98,22 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
       cbResize?.([{ borderBoxSize: [{ inlineSize: 390 }], contentRect: { width: 358 } }]);
     });
 
-    expect(bar.getAttribute('data-veu')).toBe('centre');
-    expect(bar.hasAttribute('data-centre')).toBe(false);
-    expect(bar.querySelector('.sdp-barra-taronja__centre .sdp-boto-veu-barra')).not.toBeNull();
-    expect(bar.querySelector('.bar-actions .sdp-boto-veu-barra')).toBeNull();
+    expect(bar.getAttribute('data-centre')).toBe('buit');
+    expect(bar.getAttribute('data-veu')).toBe('accions');
+    const accions390 = bar.querySelector('.bar-actions');
+    const boto390 = accions390.querySelector('.sdp-boto-veu-barra');
+    expect(boto390).not.toBeNull();
+    expect(boto390.className).toBe('sdp-boto-veu-barra');
+    expect(boto390.getAttribute('aria-label')).toBe('IAIA · Escolta la IAIA');
+    expect(boto390.nextElementSibling?.classList.contains('btn-date-time')).toBe(true);
+    expect(bar.querySelector('.sdp-barra-taronja__centre')).toBeNull();
+
+    act(() => {
+      cbResize?.([{ borderBoxSize: [{ inlineSize: 768 }], contentRect: { width: 736 } }]);
+    });
+    expect(bar.getAttribute('data-centre')).toBe('buit');
+    expect(bar.getAttribute('data-veu')).toBe('accions');
+    expect(bar.querySelector('.bar-actions .sdp-boto-veu-barra')?.className).toBe('sdp-boto-veu-barra');
 
     act(() => {
       cbResize?.([{ borderBoxSize: [{ inlineSize: 320 }], contentRect: { width: 304 } }]);
@@ -113,14 +125,22 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
     const boto = accions.querySelector('.sdp-boto-veu-barra');
     expect(boto).not.toBeNull();
     expect(boto.className).toBe('sdp-boto-veu-barra sdp-boto-veu-barra--compacta');
+    expect(boto.getAttribute('aria-label')).toBe('Escolta la IAIA');
     expect(boto.nextElementSibling?.classList.contains('btn-date-time')).toBe(true);
     expect(bar.querySelector('.sdp-barra-taronja__centre')).toBeNull();
+
+    act(() => {
+      cbResize?.([{ borderBoxSize: [{ inlineSize: 1024 }], contentRect: { width: 992 } }]);
+    });
+    expect(bar.getAttribute('data-veu')).toBe('centre');
+    expect(bar.hasAttribute('data-centre')).toBe(false);
+    expect(bar.querySelector('.sdp-barra-taronja__centre .sdp-boto-veu-barra')).not.toBeNull();
   });
 
-  /* Gauntlet v1.2.30 KUI-05 · En creuar 367 px la pastilla canvia de pare (centre ↔ .bar-actions) i React en munta
+  /* Gauntlet v1.2.30 KUI-05 · En creuar 1024 px la pastilla canvia de pare (centre ↔ .bar-actions) i React en munta
      un botó nou: el focus de qui hi era amb el teclat no pot caure al <body> (WCAG 2.4.3), i la tornada mai no el pren
      a un altre control ni queda pendent per a després. Cada guarda de la tornada té ací la seua prova. */
-  describe('KUI-05 · el focus de la pastilla en creuar 367 px', () => {
+  describe('KUI-05 · el focus de la pastilla en creuar 1024 px', () => {
     const VEU = { etiqueta: 'Escolta la IAIA', oberta: false, parlant: false, onPrem: () => {} };
     const NOM_CENTRAT = 'IAIA · Escolta la IAIA';
     const NOM_COMPACTE = 'Escolta la IAIA';
@@ -143,11 +163,11 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
       return { avisa, notifica };
     }
 
-    test('en tots dos sentits, el focus de la pastilla passa al botó nou', () => {
+    test('en tots dos sentits (escriptori >= 1024 ↔ mòbil <= 367 i tablet 768), el focus de la pastilla passa al botó nou', () => {
       const { avisa } = observadorDeProva();
       render(<BarraTaronja {...AUTORIA} accioVeu={VEU} />);
 
-      avisa(400);
+      avisa(1100);
       const centrat = screen.getByRole('button', { name: NOM_CENTRAT });
       centrat.focus();
       avisa(340);
@@ -156,11 +176,18 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
       expect(centrat.isConnected).toBe(false);
       expect(document.activeElement).toBe(compacte);
 
-      avisa(400);
+      avisa(1100);
       const deNou = screen.getByRole('button', { name: NOM_CENTRAT });
       expect(deNou.closest('.sdp-barra-taronja__centre')).not.toBeNull();
       expect(compacte.isConnected).toBe(false);
       expect(document.activeElement).toBe(deNou);
+
+      deNou.focus();
+      avisa(768);
+      const tablet = screen.getByRole('button', { name: NOM_CENTRAT });
+      expect(tablet.closest('.bar-actions')).not.toBeNull();
+      expect(deNou.isConnected).toBe(false);
+      expect(document.activeElement).toBe(tablet);
     });
 
     test('si el focus és en un altre control, creuar no l’hi pren', () => {
@@ -171,13 +198,13 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
           <BarraTaronja {...AUTORIA} accioVeu={VEU} />
         </>
       );
-      avisa(400);
+      avisa(1100);
       const fora = screen.getByRole('textbox', { name: 'Fora de la barra' });
       fora.focus();
       avisa(340);
       expect(container.querySelector('.bar-actions .sdp-boto-veu-barra')).not.toBeNull();
       expect(document.activeElement).toBe(fora);
-      avisa(400);
+      avisa(1100);
       expect(document.activeElement).toBe(fora);
     });
 
@@ -185,12 +212,12 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
     test('si ningú no té el focus, creuar no l’envia a la pastilla', () => {
       const { avisa } = observadorDeProva();
       render(<BarraTaronja {...AUTORIA} accioVeu={VEU} />);
-      avisa(400);
+      avisa(1100);
       expect(document.activeElement).toBe(document.body);
       avisa(340);
       expect(screen.getByRole('button', { name: NOM_COMPACTE }).closest('.bar-actions')).not.toBeNull();
       expect(document.activeElement).toBe(document.body);
-      avisa(400);
+      avisa(1100);
       expect(document.activeElement).toBe(document.body);
     });
 
@@ -198,7 +225,7 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
       const { avisa } = observadorDeProva();
       const desa = (clau) => <button key={clau} type="button">Desa</button>;
       const { rerender } = render(<BarraTaronja {...AUTORIA} accioVeu={VEU} barActions={desa('a')} />);
-      avisa(400);
+      avisa(1100);
       const desaVell = screen.getByRole('button', { name: 'Desa' });
       desaVell.focus();
       avisa(340, () => rerender(<BarraTaronja {...AUTORIA} accioVeu={VEU} barActions={desa('b')} />));
@@ -216,7 +243,7 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
           <BarraTaronja {...AUTORIA} accioVeu={VEU} />
         </>
       );
-      avisa(400);
+      avisa(1100);
       const centrat = screen.getByRole('button', { name: NOM_CENTRAT });
       centrat.focus();
       const fora = screen.getByRole('textbox', { name: 'Fora de la barra' });
@@ -226,13 +253,13 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
     });
 
     // Guarda del botó remuntat, i cap apunt ranci: el commit de l'estat de destí el buida.
-    test('400 → 340 → 400 en un sol lot: el botó no es remunta, conserva el focus i no queda cap tornada pendent', () => {
+    test('1100 → 340 → 1100 en un sol lot: el botó no es remunta, conserva el focus i no queda cap tornada pendent', () => {
       const { avisa } = observadorDeProva();
       const { rerender } = render(<BarraTaronja {...AUTORIA} accioVeu={VEU} />);
-      avisa(400);
+      avisa(1100);
       const centrat = screen.getByRole('button', { name: NOM_CENTRAT });
       centrat.focus();
-      avisa([340, 400]);
+      avisa([340, 1100]);
       expect(centrat.isConnected).toBe(true);
       expect(document.activeElement).toBe(centrat);
 
@@ -246,7 +273,7 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
     test('si la pastilla se’n va en el mateix lot que el creuament (mode edició), en tornar no pren el focus', () => {
       const { avisa } = observadorDeProva();
       const { container, rerender } = render(<BarraTaronja {...AUTORIA} accioVeu={VEU} />);
-      avisa(400);
+      avisa(1100);
       screen.getByRole('button', { name: NOM_CENTRAT }).focus();
       avisa(340, () => rerender(<BarraTaronja {...AUTORIA} accioVeu={VEU} onObriEmoticona={() => {}} />));
       expect(container.querySelector('.sdp-boto-veu-barra')).toBeNull();
@@ -264,7 +291,7 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
     test('un commit de la barra d’abans del de l’amplada no gasta la tornada del focus', () => {
       const { avisa, notifica } = observadorDeProva();
       const { rerender } = render(<BarraTaronja {...AUTORIA} accioVeu={VEU} />);
-      avisa(400);
+      avisa(1100);
       const centrat = screen.getByRole('button', { name: NOM_CENTRAT });
       centrat.focus();
       act(() => {
@@ -291,13 +318,13 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
       const pastilla = () => arrel.querySelector('.sdp-boto-veu-barra');
       try {
         render(<BarraTaronja {...AUTORIA} accioVeu={VEU} />, { container: contenidor });
-        avisa(400);
+        avisa(1100);
 
         // El focus és a la pàgina amfitriona quan la barra creua: no es toca.
         amfitriona.focus();
         avisa(340);
         expect(document.activeElement).toBe(amfitriona);
-        avisa(400);
+        avisa(1100);
         expect(document.activeElement).toBe(amfitriona);
 
         // La pastilla té el focus i es remunta: el reprén el botó nou, dins de l'arrel d'ombra.
@@ -310,7 +337,7 @@ describe('KIT_G3 · Pastilla IAIA a BarraTaronja', () => {
         expect(arrel.activeElement).toBe(pastilla());
 
         // El focus se'n va a la pàgina amfitriona entre l'avís i el commit: l'arrel diu null, però no s'ha perdut.
-        avisa(400, () => amfitriona.focus());
+        avisa(1100, () => amfitriona.focus());
         expect(pastilla().closest('.sdp-barra-taronja__centre')).not.toBeNull();
         expect(arrel.activeElement).toBeNull();
         expect(document.activeElement).toBe(amfitriona);

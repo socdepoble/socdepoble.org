@@ -23,7 +23,7 @@ export const TEXTOS_BUIT_GESTORIA = Object.freeze({
     llibreBuitInicial: 'Todavía no has emitido ninguna factura con este programa.'
   }),
   en: Object.freeze({
-    noCompiladaTitol: 'Bookkeeping is not in this build',
+    noCompiladaTitol: 'Bookkeeping is not in this package',
     noCompiladaText: 'This web version does not include the Bookkeeping module.',
     tornaAlPortal: 'Back to applications catalogue',
     llibreBuitFiltres: 'No invoices in this period match these filters.',

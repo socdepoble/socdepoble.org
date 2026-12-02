@@ -8,6 +8,8 @@
  * Patró de les proves veïnes del Mur: router, avisos i i18n substituïts; el
  * proveïdor del Mur, un doble amb l'estat de cada prova.
  */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -157,7 +159,15 @@ describe('«+ Publicar», l’acció principal de la pàgina', () => {
     expect(porta.getAttribute('href')).toBe(`/notes?ambit=${ambit}`);
     expect(porta.closest('.page-title-accio')).not.toBeNull();
     expect(porta.className).toBe('sdp-boto sdp-boto--primari sdp-boto--gran sdp-boto--ple');
+    expect(porta.closest('.sdp-universal-page-container.sdp-vertical-pagina')).not.toBeNull();
     expect(document.querySelectorAll('.page-title-accio .sdp-boto')).toHaveLength(1);
+  });
+
+  test('KIT_G12 · modules.css centra la píndola .page-title-accio de .sdp-vertical-pagina (/mapa) dins @layer components', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/css/modules.css'), 'utf8');
+    expect(css).toContain('.sdp-vertical-pagina > header.page-title .page-title-accio');
+    expect(css).toContain('.sdp-vertical-pagina > header.page-title .page-title-accio > .sdp-boto--ple');
+    expect(css).toContain('width: auto;');
   });
 });
 

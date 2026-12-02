@@ -339,7 +339,7 @@ export const TEXTOS_UI_BAR = Object.freeze({
     preuDesconegut: 'Preu desconegut.',
     alergensEscandallTitol: 'Al·lèrgens i escandall',
     alergensEscandallText: 'Consulta la fitxa actual del producte. Esta proposta no acredita la composició, les traces, les absències ni el cost d’un escandall.',
-    errorFontHistorica: 'La font històrica de La Parròquia no està disponible en este build o no s’ha pogut carregar. La carta del dispositiu continua disponible.',
+    errorFontHistorica: 'La font històrica de La Parròquia no està disponible en este paquet o no s’ha pogut carregar. La carta del dispositiu continua disponible.',
     carregantParroquia: 'Carregant La Parròquia…',
     consultaParroquia: 'Consulta La Parròquia · font històrica',
     /* EditorLinia */
@@ -1304,7 +1304,7 @@ export const TEXTOS_UI_BAR = Object.freeze({
     preuDesconegut: 'Price unknown.',
     alergensEscandallTitol: 'Allergens and recipe cost',
     alergensEscandallText: 'Check the live product card. This candidate view does not certify ingredients, traces, absences, or recipe costs.',
-    errorFontHistorica: 'The historical La Parròquia preset is unavailable in this build or could not be loaded. Your device menu remains available.',
+    errorFontHistorica: 'The historical La Parròquia preset is unavailable in this package or could not be loaded. Your device menu remains available.',
     carregantParroquia: 'Loading La Parròquia…',
     consultaParroquia: 'Browse La Parròquia · historical preset',
     accioQuantitat: 'Quantity',

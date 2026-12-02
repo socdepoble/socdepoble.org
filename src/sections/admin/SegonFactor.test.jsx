@@ -3,6 +3,8 @@
    els estats (sense capacitat, carregant, error, sense factor, inscripció,
    factor verificat amb aal1, actiu amb aal2) i que cada error arriba amb la
    frase de CODI_SEGON_FACTOR, mai amb el text del proveïdor. Dades sintètiques. */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -292,5 +294,13 @@ describe('SegonFactor', () => {
     expect(container.querySelector('[style]')).toBeNull();
     expect(container.firstElementChild.className).toBe('sdp-segon-factor');
     await waitFor(() => expect(regio()).toBeTruthy());
+  });
+
+  test('KIT_G12 · diferit-segon-factor.css reforça la nota aclaridora del Pas 1 a WCAG AAA amb tokens Capa 2', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/css/diferit-segon-factor.css'), 'utf8');
+    expect(css).toContain('.sdp-segon-factor__pas > .sdp-camp__ajuda');
+    expect(css).toContain('background: var(--sdp-fons-subtil);');
+    expect(css).toContain('color: var(--sdp-text-titol);');
+    expect(css).toContain('font-size: var(--sdp-text-small);');
   });
 });

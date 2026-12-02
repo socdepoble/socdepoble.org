@@ -235,7 +235,7 @@ export default function SeccioVertical({ ambit }) {
     <ContentProvider initialConfig={config}>
       {/* Traduir només si totes les fitxes són públiques (visibilitatTraduible.js). */}
       {/* v1.2.28 · C3 (IDEA-395, Llei Fractal) · A la barra taronja, la data real de l'última fitxa de l'àmbit. */}
-      <UniversalPage traduccio={totsPublics(items)} {...dataUltimaPublicacio(items)} accioPrincipal={<PortaDePagina porta={portaPublicar} />}>
+      <UniversalPage className="sdp-vertical-pagina" traduccio={totsPublics(items)} {...dataUltimaPublicacio(items)} accioPrincipal={<PortaDePagina porta={portaPublicar} />}>
         {puntEnllacat ? (
           <div className="sdp-mapa-vertical-visor" data-testid="mapa-vertical-punt-enllacat">
             <Suspense fallback={<Carregant etiqueta={tr(textos.carregant)} />}>

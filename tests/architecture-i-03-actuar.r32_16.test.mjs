@@ -92,3 +92,34 @@ test('R32.16 · P0-128 escombrat complet de _wiki_de_poble/03_actuar/: 0 taules 
     .filter((rel) => rel.startsWith('_wiki_de_poble/03_actuar/'));
   assert.ok(publics03.includes('_wiki_de_poble/03_actuar/00_index_actuar.md'));
 });
+
+test('KIT_G13 · README.md i ARCHITECTURE.md mantenen recomptes exactes i alineats amb src/data/contracte.js', () => {
+  const readme = fs.readFileSync(path.join(ARREL, 'README.md'), 'utf8');
+  const architecture = fs.readFileSync(path.join(ARREL, 'ARCHITECTURE.md'), 'utf8');
+
+  const nucli = CONTRACTE_NUCLI.length;
+  const capacitats = Object.keys(CAPACITATS).length;
+  const metodesOpcionals = Object.values(CAPACITATS).reduce((acc, grup) => acc + grup.length, 0);
+  const totals = CONTRACTE_BACKEND.length;
+
+  assert.equal(totals, nucli + metodesOpcionals, 'CONTRACTE_BACKEND ha de sumar nucli + mètodes opcionals');
+
+  // README.md: línia de contracte (accepta **negreta** opcional als números)
+  assert.match(
+    readme,
+    new RegExp(`\\*\\*${nucli} operacions de nucli\\*\\* \\(\`CONTRACTE_NUCLI\`\\) i \\*\\*${capacitats} capacitats opcionals\\*\\* \\(\`CAPACITATS\`\\) amb ${metodesOpcionals} mètodes opcionals, ${totals} mètodes totals \\(\`CONTRACTE_BACKEND\`\\)`),
+    `README.md ha de quadrar exactament amb contracte.js (${nucli}/${capacitats}/${metodesOpcionals}/${totals})`
+  );
+
+  // ARCHITECTURE.md: epígraf 2.1
+  assert.match(
+    architecture,
+    new RegExp(`\\*\\*${nucli} mètodes\\*\\*`),
+    `ARCHITECTURE.md ha de reflectir ${nucli} mètodes de nucli`
+  );
+  assert.match(
+    architecture,
+    new RegExp(`\\*\\*${capacitats} capacitats\\*\\*[^\\n]*\\*\\*${metodesOpcionals} mètodes\\*\\* opcionals[^\\n]*\\*\\*${totals} mètodes totals\\*\\*`),
+    `ARCHITECTURE.md ha de reflectir ${capacitats}/${metodesOpcionals}/${totals}`
+  );
+});

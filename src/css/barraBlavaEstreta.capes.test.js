@@ -2,7 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createElement as h } from 'react';
 import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+// T24 · CI de T18 i de ffc8a1b51 (Codex, e_a6b2258f): el cas 336..480 px renderitza set cel·les per cada
+// amplada i tarda 15,8-17,9 s amb càrrega alta, damunt del sostre de 15 s. El sostre del fitxer puja a
+// 60 s, com a pobleAdministrat (T19): cap asserció ni cap amplada no canvia.
+vi.setConfig({ testTimeout: 60_000 });
 import { BarraBlava } from '../components/universal/barres/BarraBlava.jsx';
 
 /* PS-04 (B7d, marató 261101_2143) · La barra blava per davall de 336 px.

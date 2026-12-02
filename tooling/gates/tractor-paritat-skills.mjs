@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { arrel, esMain } from '../lib/arrel.mjs';
-import { parseFrontmatter } from '../wiki/lib/frontmatter.mjs';
+import { parseFrontmatter, splitFrontmatter } from '../wiki/lib/frontmatter.mjs';
+import { genera, validaPunter } from '../brain/sincronitza-iaia-core.mjs';
 import { parseJsonFrontissa } from './fusiona-frontissa-estructural.mjs';
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -18,6 +19,52 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const plain = value => value && typeof value === 'object' && !Array.isArray(value)
   && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 const normalize = value => value.replace(/\s+/g, ' ').trim();
+const EXTERNAL_CLASSES = new Map([
+  ['core-cartografia-contenidor-som-de-poble', 'retirada-pendent'],
+  ['reverse-engineer-anything', 'plataforma'],
+  ['core-certificacio-enllacos', 'origen-promocionat'],
+  ['core-coherencia-editorial-viva', 'origen-promocionat'],
+  ['core-craft-anything-pedra-seca', 'origen-promocionat'],
+  ['core-instint-colaboratiu-jarvis', 'origen-promocionat'],
+  ['core-placa-assaig', 'origen-promocionat'],
+  ['core-preparacio-reunio-node0', 'origen-promocionat'],
+  ['core-proactivitat-olivera', 'origen-promocionat'],
+  ['core-versions-i-notes-llancament', 'origen-promocionat']
+]);
+// Set promogut P1-90: set fonts globals sense metadata local. Només s'hi
+// afegixen type/status/triggers_on; la identitat i el cos romanen exactes.
+const PROMOGUDES = new Set([
+  'core-certificacio-enllacos', 'core-coherencia-editorial-viva',
+  'core-craft-anything-pedra-seca', 'core-placa-assaig',
+  'core-preparacio-reunio-node0', 'core-proactivitat-olivera',
+  'core-versions-i-notes-llancament'
+]);
+const PEU_IAIA = /\n<!-- generat: tooling\/brain\/sincronitza-iaia-core\.mjs · font ([a-f0-9]{64}) · punter ([a-f0-9]{64}|cap) · empremta ([a-f0-9]{64}) · [^\n]*-->\n$/;
+/** Compara còpies conegudes sense admetre divergència semàntica arbitrària. */
+export function equivalenciaSkillExterna(id, canonicalText, externalText) {
+  if (canonicalText === externalText) return 'exacta';
+  if (id === 'iaia-maria-core') {
+    const peu = PEU_IAIA.exec(externalText);
+    if (!peu || peu[1] !== hash(canonicalText)) return null;
+    try {
+      let pointer = null;
+      if (peu[2] !== 'cap') {
+        const start = '<!-- punter-episodic:inici -->', end = '<!-- punter-episodic:fi -->';
+        if (externalText.split(start).length !== 2 || externalText.split(end).length !== 2) return null;
+        pointer = validaPunter(externalText.slice(externalText.indexOf(start) + start.length, externalText.indexOf(end)));
+        if (pointer === null || hash(pointer) !== peu[2]) return null;
+      }
+      return genera(canonicalText, pointer) === externalText ? 'generada-iaia' : null;
+    } catch { return null; }
+  }
+  if (!PROMOGUDES.has(id)) return null;
+  const local = parseFrontmatter(canonicalText), global = parseFrontmatter(externalText);
+  if (Object.keys(global.data).sort().join(',') !== 'description,name'
+      || Object.keys(local.data).sort().join(',') !== 'description,name,status,triggers_on,type'
+      || local.data.name !== global.data.name || local.data.description !== global.data.description
+      || splitFrontmatter(canonicalText).body !== splitFrontmatter(externalText).body) return null;
+  return 'metadata-promocio';
+}
 function regular(file) {
   if (!fs.readdirSync(path.dirname(file)).includes(path.basename(file))) throw new Error('Capitalització física no canònica');
   const st = fs.lstatSync(file);
@@ -49,6 +96,53 @@ function directory(file) {
   if (entries.length > 4096) throw new Error('Massa entrades al directori');
   return entries.sort((a,b) => a.name.localeCompare(b.name, 'en'));
 }
+function externalPolicy(root) {
+  const file = path.join(root,'.agents/skills_external_policy.json');
+  try { fs.lstatSync(file); } catch (error) { if (error.code === 'ENOENT') return new Map(); throw error; }
+  const policy = parseJsonFrontissa(regular(file).text);
+  if (!plain(policy) || policy.schema !== 'sdp.skills-external-policy.v1' || !plain(policy.externs)
+      || typeof policy.arbitration !== 'string' || !policy.arbitration.trim()
+      || Object.keys(policy).sort().join(',') !== 'arbitration,externs,schema') throw new Error('Política externa invàlida');
+  const result = new Map();
+  for (const [id,item] of Object.entries(policy.externs)) {
+    const expectedKeys = EXTERNAL_CLASSES.get(id) !== 'plataforma' ? 'canonical_sha256,classe,files,reason' : 'classe,files,reason';
+    if (!EXTERNAL_CLASSES.has(id) || !plain(item) || item.classe !== EXTERNAL_CLASSES.get(id)
+        || Object.keys(item).sort().join(',') !== expectedKeys
+        || typeof item.reason !== 'string' || !item.reason.trim() || !plain(item.files)
+        || Object.keys(item.files).length === 0 || Object.keys(item.files).length > 64
+        || !Object.hasOwn(item.files,'SKILL.md')) throw new Error('Excepció externa desconeguda o invàlida');
+    if (item.classe !== 'plataforma' && !/^[a-f0-9]{64}$/.test(item.canonical_sha256)) throw new Error('Falta el pin del cànon successor');
+    for (const [name,pin] of Object.entries(item.files)) {
+      if (!name || name.split('/').some(s=>!s || s==='.' || s==='..' || s.startsWith('.'))
+          || name.includes('\\') || path.isAbsolute(name) || !plain(pin)
+          || Object.keys(pin).sort().join(',') !== 'mode,sha256'
+          || !/^[a-f0-9]{64}$/.test(pin.sha256) || !Number.isInteger(pin.mode) || pin.mode<0 || pin.mode>0o777) throw new Error('Pin extern invàlid');
+    }
+    result.set(id,item);
+  }
+  return result;
+}
+function exactExternalTree(root, expected) {
+  const found=[], directories=new Set();let entriesSeen=0;
+  for(const name of Object.keys(expected)) {const parts=name.split('/');for(let i=1;i<parts.length;i++)directories.add(parts.slice(0,i).join('/'));}
+  function walk(dir, relative='', depth=0) {
+    if (depth>12) throw new Error('Arbre extern massa profund');
+    for (const entry of directory(dir)) {
+      const rel=relative ? `${relative}/${entry.name}` : entry.name, file=path.join(dir,entry.name);
+      if(++entriesSeen>256)throw new Error('Arbre extern massa gran');
+      if (entry.isDirectory()) {if(!directories.has(rel))throw new Error('Directori extern desconegut');walk(file,rel,depth+1);}
+      else {
+        if (found.length>=64 || entry.isSymbolicLink() || !entry.isFile() || !Object.hasOwn(expected,rel)) throw new Error('Fitxer extern desconegut o insegur');
+        const source=regular(file),pin=expected[rel];
+        if (source.sha256!==pin.sha256 || (fs.lstatSync(file).mode&0o777)!==pin.mode) throw new Error(`Hash o mode extern divergent: ${rel}`);
+        found.push(rel);
+      }
+    }
+  }
+  walk(root);
+  if (found.sort().join('\n')!==Object.keys(expected).sort().join('\n')) throw new Error('Falten fitxers externs pinats');
+  return found.length;
+}
 function skill(file, id, canonical) {
   const source = regular(file), fm = parseFrontmatter(source.text), data = fm.data;
   // Els globals poden tindre metadata YAML fora de l'esquema local. Ací
@@ -60,11 +154,11 @@ function skill(file, id, canonical) {
       || !Array.isArray(data.triggers_on) || !data.triggers_on.length
       || data.triggers_on.some(value => typeof value !== 'string' || !value.trim())
       || (data.core !== undefined && !['true','false'].includes(data.core)))) throw new Error('Contracte de skill canònica invàlid');
-  return {id,description:normalize(data.description),triggers:data.triggers_on,core:data.core === 'true',sha256:source.sha256};
+  return {id,description:normalize(data.description),triggers:data.triggers_on,core:data.core === 'true',sha256:source.sha256,text:source.text};
 }
 
 export function auditaParitatSkills(rootOption, {extern = null} = {}) {
-  const errors = [], pendentsPromocio = [], source = new Map();
+  const errors = [], pendentsPromocio = [], externsClassificats = [], source = new Map();
   const add = (code, file, message) => errors.push({code,file,message});
   let root;
   try { root = fs.realpathSync(path.resolve(rootOption)); directory(path.join(root,'.agents')); }
@@ -132,21 +226,50 @@ export function auditaParitatSkills(rootOption, {extern = null} = {}) {
     try {
       if (typeof extern !== 'string' || !extern.trim()) throw new Error('Ruta --extern buida');
       const external = path.resolve(extern);
+      const policies = externalPolicy(root);
+      const promotedSeen = new Set();
       for (const entry of directory(external)) {
         if (entry.isSymbolicLink()) { add('EXTERN_INVALID',entry.name,'No se seguixen symlinks externs'); continue; }
         if (!entry.isDirectory()) continue;
         if (!ID.test(entry.name)) { add('EXTERN_INVALID',entry.name,'ID extern invàlid'); continue; }
         try {
           const item = skill(path.join(external,entry.name,'SKILL.md'),entry.name,false);
+          if (policies.has(item.id)) {
+            const policy=policies.get(item.id);
+            try {
+              if (policy.classe!=='plataforma' && source.get(item.id)?.sha256!==policy.canonical_sha256) throw new Error('Cànon successor divergent o absent');
+              if (policy.classe==='plataforma' && source.has(item.id)) throw new Error('Eina de plataforma present inesperadament al cànon');
+              const files=exactExternalTree(path.join(external,item.id),policy.files);
+              if (policy.classe === 'origen-promocionat' && item.id === 'core-instint-colaboratiu-jarvis') {
+                const support = 'scripts/jarvis-fluidesa.mjs';
+                const local = regular(path.join(canonical,item.id,support));
+                const global = regular(path.join(external,item.id,support));
+                if (local.sha256 !== global.sha256) throw new Error('Script global i canònic divergents');
+              }
+              if (policy.classe === 'origen-promocionat') promotedSeen.add(item.id);
+              externsClassificats.push({id:item.id,classe:policy.classe,reason:policy.reason,files,sha256:item.sha256,
+                ...(policy.classe === 'origen-promocionat' ? {estat: 'origen global anterior; cànon adaptat als contractes T22; pendent sincronització global',canonical_sha256: policy.canonical_sha256} : {})});
+            } catch (error) { add('EXTERN_DIVERGENT',item.id,error.message); }
+            continue;
+          }
           if (!source.has(item.id)) pendentsPromocio.push(item.id);
-          else if (item.sha256 !== source.get(item.id).sha256) add('EXTERN_DIVERGENT',item.id,'La font global i la canònica tenen bytes diferents');
+          else if (!equivalenciaSkillExterna(item.id,source.get(item.id).text,item.text)) add('EXTERN_DIVERGENT',item.id,'La font global i la canònica no són equivalents');
+          if (item.id === 'core-instint-colaboratiu-jarvis' && source.has(item.id)) {
+            const support = 'scripts/jarvis-fluidesa.mjs';
+            const local = regular(path.join(canonical,item.id,support));
+            const global = regular(path.join(external,item.id,support));
+            if (local.sha256 !== global.sha256) add('EXTERN_DIVERGENT',`${item.id}/${support}`,'Script global i canònic divergents');
+          }
         } catch (error) { add('EXTERN_INVALID',entry.name,error.message); }
       }
+      for (const [id,policy] of policies) if (policy.classe === 'origen-promocionat' && !promotedSeen.has(id))
+        add('EXTERN_DIVERGENT',id,'Origen promocionat absent o pins no verificats');
     } catch (error) { add('EXTERN_INVALID','--extern',error.message); }
   }
   pendentsPromocio.sort();
   errors.sort((a,b) => `${a.code}|${a.file}`.localeCompare(`${b.code}|${b.file}`, 'en'));
-  return {valid:errors.length === 0 && pendentsPromocio.length === 0,skills:source.size,indexades:indexed,pendentsPromocio,errors};
+  return {valid:errors.length === 0 && pendentsPromocio.length === 0,skills:source.size,indexades:indexed,pendentsPromocio,externsClassificats,errors,
+    limits:externsClassificats.length ? ['Paritat canònica amb externs classificats; retirada o sincronització global pendent. No certifica paritat global total ni release.'] : []};
 }
 function argumentsCli(argv) {
   const options = {json:false};

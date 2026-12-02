@@ -76,6 +76,20 @@
     gap: var(--sdp-space-2);
   }
 
+  /* KIT_G12 · Llegibilitat i contrast AAA (>= 7:1) per a la nota aclaridora del Pas 1
+     Sense tocar --sdp-camp__ajuda global. */
+  .sdp-segon-factor__pas > .sdp-camp__ajuda {
+    margin: var(--sdp-space-0);
+    padding: var(--sdp-space-2) var(--sdp-space-3);
+    border-inline-start: var(--sdp-focus-gruix) solid var(--sdp-accio-text);
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-fons-subtil);
+    color: var(--sdp-text-titol);
+    font-size: var(--sdp-text-small);
+    font-weight: 500;
+    line-height: 1.55;
+  }
+
   .sdp-segon-factor__app-enllac {
     display: inline-flex;
     align-items: center;

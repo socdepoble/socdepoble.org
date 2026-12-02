@@ -9,9 +9,12 @@ skills:
   - skills/core-automillora/SKILL.md
   - skills/core-calibratge-visual-nano/SKILL.md
   - skills/core-cartografia-contenidor-som-de-poble/SKILL.md
+  - skills/core-certificacio-enllacos/SKILL.md
+  - skills/core-coherencia-editorial-viva/SKILL.md
   - skills/core-comprensio-reflexiva/SKILL.md
   - skills/core-consell-i-colmena/SKILL.md
   - skills/core-context-panic/SKILL.md
+  - skills/core-craft-anything-pedra-seca/SKILL.md
   - skills/core-direccio-autonoma/SKILL.md
   - skills/core-edicio-segura/SKILL.md
   - skills/core-empaquetat-wp/SKILL.md
@@ -21,11 +24,15 @@ skills:
   - skills/core-identitat/SKILL.md
   - skills/core-identitat-visual/SKILL.md
   - skills/core-informes-pdf/SKILL.md
+  - skills/core-instint-colaboratiu-jarvis/SKILL.md
   - skills/core-llegibilitat-text/SKILL.md
   - skills/core-maquetacio-markdown/SKILL.md
   - skills/core-memoria-historica/SKILL.md
   - skills/core-neteja-brossa/SKILL.md
+  - skills/core-placa-assaig/SKILL.md
   - skills/core-portaveu-institucional/SKILL.md
+  - skills/core-preparacio-reunio-node0/SKILL.md
+  - skills/core-proactivitat-olivera/SKILL.md
   - skills/core-restauracio-segellada/SKILL.md
   - skills/core-salfumant-radical/SKILL.md
   - skills/core-secretaria-auditoria/SKILL.md
@@ -35,6 +42,7 @@ skills:
   - skills/core-tecniques-investigacio/SKILL.md
   - skills/core-telemetria-huma/SKILL.md
   - skills/core-temps-termodinamic/SKILL.md
+  - skills/core-versions-i-notes-llancament/SKILL.md
   - skills/iaia-maria-core/SKILL.md
   - skills/sdp-app-grid-shell/SKILL.md
   - skills/sdp-calendari-agricola/SKILL.md

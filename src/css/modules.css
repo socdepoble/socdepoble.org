@@ -880,24 +880,90 @@ aside.sdp-workspace-column > .app-grid-col-header--dark:nth-of-type(2) {
   font-weight: 700;
 }
 
-
-
-/* ═══ PÀGINA 404 CENTRADA ═════════════════════════════════════════════ */
-.sdp-404-cos {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--sdp-space-3);
-  padding: var(--sdp-space-8) var(--sdp-space-4);
-  max-width: 480px;
-  margin-inline: auto;
 }
 
-.sdp-404-icona {
-  color: var(--sdp-text-suau);
-  margin-bottom: var(--sdp-space-2);
+/* ═══ PÀGINA 404 CENTRADA · KIT_G12 (compactació al primer plec) ════════ */
+
+@layer components {
+  .sdp-404-pagina > header.page-title {
+    padding-block-end: var(--sdp-space-2);
+    margin-block-end: var(--sdp-space-1);
+  }
+
+  .sdp-404-pagina > header.page-title .page-title-logo {
+    width: auto;
+    min-width: 0;
+    max-block-size: var(--sdp-space-10);
+    margin-block-end: var(--sdp-space-1);
+  }
+
+  .sdp-404-pagina > header.page-title h1 {
+    margin-block-end: var(--sdp-space-1);
+  }
+
+  .sdp-404-pagina > header.page-title .page-title-labels {
+    margin-block: var(--sdp-space-1) var(--sdp-space-0);
+  }
+
+  .sdp-404-pagina > .content-wrapper {
+    padding-block: var(--sdp-space-1) var(--sdp-space-3);
+  }
+
+  .sdp-404-pagina > .content-wrapper > .page-intro {
+    margin-block-end: var(--sdp-space-1);
+    padding-block-end: var(--sdp-space-2);
+  }
+
+  .sdp-404-pagina > .content-wrapper > .page-intro h2 {
+    font-size: var(--sdp-fluid-h4);
+    margin-block: var(--sdp-space-0) var(--sdp-space-1);
+  }
+
+  .sdp-404-pagina > .content-wrapper > .page-intro .lead {
+    font-size: var(--sdp-text-small);
+    line-height: 1.4;
+    margin-block: var(--sdp-space-0);
+  }
+
+  .sdp-404-cos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--sdp-space-1);
+    padding: var(--sdp-space-1) var(--sdp-space-3);
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .sdp-404-cos h3 {
+    margin: var(--sdp-space-0);
+    font-size: var(--sdp-fluid-h5);
+  }
+
+  .sdp-404-cos p {
+    margin: var(--sdp-space-0);
+    font-size: var(--sdp-text-small);
+    line-height: 1.4;
+  }
+
+  .sdp-404-cos .sdp-accions {
+    justify-content: center;
+    gap: var(--sdp-space-2);
+    margin-top: var(--sdp-space-1);
+  }
+
+  .sdp-404-cos .sdp-boto {
+    padding-inline: var(--sdp-space-3);
+  }
+
+  .sdp-404-icona {
+    color: var(--sdp-text-suau);
+    margin-bottom: var(--sdp-space-0);
+  }
 }
+
+@layer components {
 
 /* ═══ PILLTOGGLE · SELECTOR DE PÍNDOLA CANÒNIC (260911) ═══════════════
    Component: src/components/ui/PillToggle.jsx. Patró blindat pel Mestre.
@@ -2627,12 +2693,9 @@ details[open] summary.accordion-header svg:last-child {
   cursor: pointer;
   outline: none;
 }
-.sp-dropdown-trigger:focus-visible { outline: 2px solid var(--sdp-accio-forta); outline-offset: 2px; }
-
-.sp-dropdown-trigger:focus-visible {
+.sp-dropdown-trigger:focus-visible { outline: 2px solid var(--sdp-accio-forta); outline-offset: 2px;
   outline: 2px solid var(--sdp-focus);
-  border-radius: var(--sdp-radi-s);
-}
+  border-radius: var(--sdp-radi-s); }
 
 .xat-header-dropdown {
   position: absolute;
@@ -3253,10 +3316,8 @@ details[open] summary.accordion-header svg:last-child {
      El Xat ja ho fa amb les seues regles (.sdp-xat …) i no es toca; l'abast
      .sdp-workspace--universal queda per a la reserva de la barra mòbil
      (UniversalWorkspace.reserva.capes.test.js). */
-  .sdp-workspace:not(.sdp-xat) .app-grid-col-header .app-grid-col-header__plegable {
-    gap: var(--sdp-space-4);
-  }
-  .sdp-workspace:not(.sdp-xat) .app-grid-col-header__plec {
+  .sdp-workspace:not(.sdp-xat) .app-grid-col-header .app-grid-col-header__plegable,
+.sdp-workspace:not(.sdp-xat) .app-grid-col-header__plec {
     gap: var(--sdp-space-4);
   }
   .sdp-workspace:not(.sdp-xat) .app-grid-col-header__plec > svg {
@@ -3998,6 +4059,11 @@ details[open] summary.accordion-header svg:last-child {
     .sdp-xat .sdp-xat-titol-seccio:hover { background: var(--sdp-crom-hover); }
   }
   .sdp-xat .sdp-xat-titol-seccio:focus-visible { outline: 2px solid var(--sdp-crom-focus); outline-offset: 2px; }
+  .sdp-xat .sdp-xat-titol-seccio .app-grid-col-header__titol { font-size: var(--sdp-text-h5); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+  .sdp-xat .sdp-xat-lupa > svg, .sdp-xat-capcalera .sdp-xat-icona > svg { width: var(--b-ic); height: var(--b-ic); stroke-width: var(--b-sw); }
+  @container sdp-arrel (max-width: 359px) {
+    .sdp-xat .sdp-xat-titol-seccio .app-grid-col-header__titol { font-size: var(--sdp-text-h6); }
+  }
   /* v1.2.28 · IDEA-441 (ordre del Mestre 261128_1941) · La fletxa és el ChevronDown de 24 de
      «Més» i «Comunitats» (.sdp-xat-rail-seccio__xebro), amb el mateix gir i la mateixa transició:
      -90° (cap a la dreta) amb el rail plegat, cap avall obert. La cel·la és flex perquè el svg no
@@ -4455,11 +4521,13 @@ details[open] summary.accordion-header svg:last-child {
     height: var(--sdp-alt-accio);
     flex: none;
     padding: 0 var(--sdp-space-4);
+    padding-inline-end: var(--b-fi);
     background: var(--sdp-workspace-fila1-fons);
     color: var(--sdp-crom-text);
     position: relative;
     z-index: 2;
   }
+  .sdp-xat-capcalera > .sdp-xat-icona + .sdp-xat-capcalera__menu { margin-inline-start: var(--b-cg); }
   .sdp-xat-capcalera--seleccio { background: var(--sdp-workspace-fila2-fons); }
   .sdp-xat-capcalera__info {
     flex: 1 1 auto;
@@ -4849,8 +4917,6 @@ details[open] summary.accordion-header svg:last-child {
     color: var(--sdp-avis-text);
     font-weight: 700;
   }
-  .sdp-xat-marques--enviat,
-  .sdp-xat-marques--lliurat { color: var(--sdp-text-suau); }
   .sdp-xat-escrivint {
     display: block;
     min-width: 0;
@@ -4858,6 +4924,10 @@ details[open] summary.accordion-header svg:last-child {
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--sdp-text-meta);
+  }
+  .sdp-xat-marques--enviat,
+  .sdp-xat-marques--lliurat,
+.sdp-xat-escrivint {
     color: var(--sdp-text-suau);
   }
   .sdp-xat-capcalera .sdp-xat-escrivint { color: var(--sdp-crom-text-suau); }
@@ -7329,6 +7399,7 @@ details[open] summary.accordion-header svg:last-child {
 .sdp-workspace:not(.sdp-xat) .app-grid-column--middle .app-grid-col-header:nth-child(2) {
   padding-inline: var(--sdp-space-1) var(--sdp-space-4);
 }
+:where(.sdp-root.is-compact) .sdp-workspace.sdp-xat .app-grid-column--middle .app-grid-col-header:nth-child(2) { padding-inline-end: var(--b-fi); }
 
 /* Trasllat literal dels estils JSX: mateixa geometria i especificitat local. */
 .app-sidebar.app-sidebar--tancada { display: flex; }
@@ -7790,8 +7861,7 @@ details[open] summary.accordion-header svg:last-child {
 
 @layer components {
   .sdp-copyright-control { display: flex; flex-wrap: wrap; gap: var(--sdp-space-2); }
-  .sdp-copyright-selector { display: inline-flex; align-items: center; gap: var(--sdp-space-2); padding-inline: var(--sdp-space-5); white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
-  .sdp-copyright-selector { padding-inline: var(--sdp-space-5); white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .sdp-copyright-selector { display: inline-flex; align-items: center; gap: var(--sdp-space-2); padding-inline: var(--sdp-space-5); white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; padding-inline: var(--sdp-space-5); white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
   .sdp-workspace .app-grid-col-header .app-grid-col-header__plegable,
   .sdp-workspace .app-grid-col-header .app-grid-col-header__accio-text:not([aria-pressed="true"]),
   .sdp-workspace .app-grid-col-header .app-grid-col-header__plegable svg { color: var(--sdp-crom-actiu-fons); }
@@ -7946,8 +8016,9 @@ details[open] summary.accordion-header svg:last-child {
   .sdp-drets .sdp-boto--secundari { background: var(--sdp-fons-targeta); color: var(--sdp-text-titol); border: 2px solid var(--sdp-vora-control); }
   .sdp-drets .sdp-boto--fantasma { background: transparent; color: var(--sdp-accio-text); border: 2px solid transparent; }
   @media (hover: hover) and (pointer: fine) {
-    .sdp-drets .sdp-boto--secundari:hover:not(:disabled) { background: var(--sdp-fons-subtil); }
-    .sdp-drets .sdp-boto--fantasma:hover:not(:disabled) { background: var(--sdp-fons-subtil); }
+    .sdp-drets .sdp-boto--secundari:hover:not(:disabled),
+.sdp-drets .sdp-boto--fantasma:hover:not(:disabled) { background: var(--sdp-fons-subtil);
+    }
   }
 }
 
@@ -8082,8 +8153,9 @@ details[open] summary.accordion-header svg:last-child {
   .sdp-cal-navegacio .sdp-boto--secundari { background: var(--sdp-fons-targeta); color: var(--sdp-text-titol); border: 2px solid var(--sdp-vora-control); }
   .sdp-cal-navegacio .sdp-boto--fantasma { background: transparent; color: var(--sdp-accio-text); border: 2px solid transparent; }
   @media (hover: hover) and (pointer: fine) {
-    .sdp-cal-navegacio .sdp-boto--secundari:hover:not(:disabled) { background: var(--sdp-fons-subtil); }
-    .sdp-cal-navegacio .sdp-boto--fantasma:hover:not(:disabled) { background: var(--sdp-fons-subtil); }
+    .sdp-cal-navegacio .sdp-boto--secundari:hover:not(:disabled),
+.sdp-cal-navegacio .sdp-boto--fantasma:hover:not(:disabled) { background: var(--sdp-fons-subtil);
+    }
   }
   .sdp-cal-navegacio .sdp-cal-navegacio__fletxa { padding: 0; }
   /* El títol del període, gran i de pes normal com a les captures
@@ -9647,6 +9719,16 @@ details[open] summary.accordion-header svg:last-child {
 @layer components {
   .page-title-accio {
     margin-block: var(--sdp-space-8);
+  }
+  /* KIT_G12 · Simetria de la píndola CTA en seccions verticals (/mapa, /vehicle, etc.)
+     amb /mur i /mercat: centrada i a l'ample natural de píndola a escriptori. */
+  .sdp-vertical-pagina > header.page-title .page-title-accio {
+    display: flex;
+    justify-content: center;
+  }
+  .sdp-vertical-pagina > header.page-title .page-title-accio > .sdp-boto--ple {
+    width: auto;
+    max-inline-size: 100%;
   }
   .sdp-card-llista {
     display: flex;

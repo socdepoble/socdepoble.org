@@ -1,0 +1,23 @@
+{
+  "session": "0ab433ab-2067-486f-bf50-aca82386644f",
+  "operationId": "frontissa-aprova",
+  "planHash": "22296523ba37eb016e088ae38cb7ed6deeb9d756746506fb5fabab899d27719a",
+  "beforeSeal": "a4082286d84bc9bc96fbb296ac9b5fd6270f80b3c03a073e7c435bb862b23ddb",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "fedivers",
+  "actor": "CODEX, ordre explicita del Mestre integrar KIT_G11a en T22 (2026-12-02)",
+  "reason": "Integracio local KIT_G11a aprovada pel Mestre; retirar el model iaia-maria del Node 0 i actualitzar coherencia editorial. Sense publicacio ni canvi remot.",
+  "acceptaRetall": false,
+  "id": "a82df0b1-11f9-45b0-8ee5-6aad6582952a",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "62fe819d17c3a215901dab5bf180509d5429472c634a91714a9b451fd05880de",
+      "after": "b7d3e0a4e12b8f5d3db9fdde6b5cc7576368bc8a269c0cac121c760d0ca43fff"
+    }
+  ],
+  "claim": "0ab433ab-2067-486f-bf50-aca82386644f:governance-write",
+  "afterSeal": "5d8c99626579f464e1fd0cf8cc8646ad9bfdfd38e466eca30c00e507a817596c",
+  "state": "accepted"
+}

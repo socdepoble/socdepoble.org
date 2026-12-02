@@ -437,9 +437,9 @@
   z-index: 10;
   border-bottom: 0;
   color: var(--sdp-crom-actiu-fons);
-  background: var(--sdp-crom-capcalera);
 }
 
+.app-grid-col-header,
 .app-grid-col-header--dark {
   background: var(--sdp-crom-capcalera);
 }
@@ -688,9 +688,14 @@
 .app-grid-col-header__accions {
   display: flex;
   align-items: center;
-  gap: var(--sdp-space-1);
+  gap: var(--sdp-space-2);
   flex: none;
 }
+
+.app-grid-shell[data-layout="estret"] :is(.app-grid-column--middle, .app-grid-column--right) .app-grid-col-header,
+.app-grid-column--right .app-grid-col-header { padding-inline-end: var(--b-fi); }
+.app-grid-shell[data-layout="estret"] :is(.app-grid-column--middle, .app-grid-column--right) .app-grid-col-header__accions,
+.app-grid-column--right .app-grid-col-header__accions { gap: var(--b-gap); }
 
 .app-grid-col-header__accions--inici {
   flex: 0 1 auto;
@@ -765,11 +770,9 @@
 
 .app-grid-col-header__accio-text > span {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
+.app-grid-col-header__accio-text > span,
 .univ-manager-header-search-trigger span {
   overflow: hidden;
   text-overflow: ellipsis;

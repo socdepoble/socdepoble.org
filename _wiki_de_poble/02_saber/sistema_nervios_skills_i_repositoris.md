@@ -1,7 +1,7 @@
 ---
 type: document
 status: canonic
-description: Mapa didàctic del sistema nerviós de Sóc de Poble (46 skills neuronals, tractors mecànics i repositoris oberts estudiats o en reserva al Node 0).
+description: Mapa didàctic del sistema nerviós de Sóc de Poble (54 skills neuronals, tractors mecànics i repositoris oberts estudiats o en reserva al Node 0).
 image: /assets/ui/plugins/sistema_nervios_vinyeta.jpg
 imageAlt: Una iaia governa una màquina de fusta amb manòmetres i campanes a la plaça, amb dos robotets, un veí i una cabra, en estil Bruguera.
 date: '2026-11-17T00:14:00+01:00'
@@ -41,14 +41,16 @@ Per mantindre una **transparència verificable**, classifiquem **tota la maquin�
 
 ### 3.1 Maquinària 100 % pròpia de Sóc de Poble
 
-El repositori manté **46 skills actives** dins de `.agents/skills/` (`24` connectades a motors propis declarats al camp `motors:` del seu frontmatter i `22` procedimentals; ho reproduïx `node tooling/brain/fronteres-skills.mjs`), acompanyades de les portes de `tooling/gates/`, l'utillatge documental de `tooling/wiki/` i els índexs de `tooling/brain/`.
+El repositori manté **54 skills actives** dins de `.agents/skills/` (`30` connectades a motors propis declarats al camp `motors:` del seu frontmatter i `24` procedimentals; ho reproduïx `node tooling/brain/fronteres-skills.mjs`).
+
+Les acompanyen les **portes mecàniques** de `tooling/gates/`, l'**utillatge documental** de `tooling/wiki/` i els **índexs** de `tooling/brain/`.
 
 #### Identitat, Consell i govern humà
-Fixen la **veu de poble**, els **rols d'agents**, el **control de despesa** i el respecte a la **decisió humana** per a MarIA, Claude, ChatGPT Codex, Gemini i la **revisió humana**. Agrupen `iaia-maria-core` (el **paper d'actriu de la IAIA**, D8), `core-identitat`, `core-consell-i-colmena`, `core-direccio-autonoma`, `core-estrategia-ia`, `core-telemetria-huma` i `core-portaveu-institucional`.
-- **Incorporació real:** **100 % propi** · Actiu amb `incubadora.mjs` i `sincronitza-iaia-core.mjs` (iaia-maria-core), `porta-olivera.mjs` (core-identitat), `guarda-nocturna.mjs` (core-direccio-autonoma) i `tracker_consum.mjs` (core-estrategia-ia); la resta, procedimentals.
+Fixen la **veu de poble**, els **rols d'agents**, el **control de despesa** i el respecte a la **decisió humana** per a MarIA, Claude, ChatGPT Codex, Gemini i la **revisió humana**. Agrupen `iaia-maria-core` (el **paper d'actriu de la IAIA**, D8), `core-identitat`, `core-consell-i-colmena`, `core-direccio-autonoma`, `core-estrategia-ia`, `core-telemetria-huma`, `core-portaveu-institucional`, `core-instint-colaboratiu-jarvis` i `core-proactivitat-olivera`.
+- **Incorporació real:** **100 % propi** · Actiu amb `incubadora.mjs` i `sincronitza-iaia-core.mjs` (iaia-maria-core), `porta-olivera.mjs` (core-identitat), `guarda-nocturna.mjs` (core-direccio-autonoma) i `tracker_consum.mjs` (core-estrategia-ia), `jarvis-fluidesa.mjs` i `frontissa-contingut.mjs` (core-instint-colaboratiu-jarvis), `frontissa-contingut.mjs`, `observatori-rss-mestres.mjs` i `audita-graf-skills.mjs` (core-proactivitat-olivera); la resta, procedimentals.
 
 #### Prudència, context i memòria
-Eviten **edicions a cegues**, conserven **lliçons apreses**, paren **bucles d'error** i **separen carrils** de treball entre MarIA, Claude, ChatGPT Codex i Gemini. Reunixen `core-comprensio-reflexiva`, `core-automillora`, `core-memoria-historica`, `core-context-panic`, `core-edicio-segura`, `core-restauracio-segellada` i `core-secretaria-auditoria`.
+Eviten **edicions a cegues**, conserven **lliçons apreses**, paren **bucles d'error** i **separen carrils** de treball entre MarIA, Claude, ChatGPT Codex i Gemini. Reunixen `core-comprensio-reflexiva`, `core-automillora`, `core-memoria-historica`, `core-context-panic`, `core-edicio-segura`, `core-restauracio-segellada`, `core-secretaria-auditoria` i `core-preparacio-reunio-node0`, que prepara el **context de reunió** amb **fonts vives**.
 - **Incorporació real:** **100 % propi** · Actiu amb `desenterrar.mjs` (core-restauracio-segellada); la resta, procedimentals.
 
 #### Higiene d'Escriptori i taxonomia
@@ -56,24 +58,24 @@ Mantenen l'**Escriptori ordenat**, retiren **fitxers temporals** i exigixen **no
 - **Incorporació real:** **100 % propi** · Actiu amb `porta-olivera.mjs` i `consum-acreditat.mjs` (core-higiene-escriptori), `neteja_brossa_arrel.mjs` (core-neteja-brossa), `porta-taxonomia.mjs` (core-taxonomia-estricta i core-temps-termodinamic), `document.mjs` (core-taxonomia-estricta) i `cartograf-som-de-poble.mjs` i `porta-olivera.mjs` (core-cartografia-contenidor-som-de-poble); core-salfumant-radical, procedimental.
 
 #### Qualitat editorial, seguretat i auditoria
-Regulen la **jerarquia de títols**, la **lectura escanejable**, la **seguretat de base de dades** i les rondes d'**auditoria creuada** per a tots els agents constructors i revisors. Són `core-llegibilitat-text`, `core-maquetacio-markdown`, `core-informes-pdf`, `core-seguretat-audit`, `core-sentinella-blindatge`, `core-tecniques-investigacio` i `core-gauntlet-loop`.
-- **Incorporació real:** **100 % propi** · Actiu amb `tractor-maquetacio-canonica.mjs` (core-llegibilitat-text i core-maquetacio-markdown), `tractor-frontmatter.mjs`, `tractor-registre.mjs` i `cataleg_skills.mjs` (core-maquetacio-markdown), `certifica-enllacos.mjs` (core-tecniques-investigacio) i `tractor-sentinella-blindatge.mjs` (core-sentinella-blindatge); la resta, procedimentals.
+Regulen la **jerarquia de títols**, la **lectura escanejable**, la **seguretat de base de dades** i les rondes d'**auditoria creuada** per a **tots els agents constructors** i **revisors**. Són `core-llegibilitat-text`, `core-maquetacio-markdown`, `core-informes-pdf`, `core-seguretat-audit`, `core-sentinella-blindatge`, `core-tecniques-investigacio`, `core-gauntlet-loop`, `core-certificacio-enllacos` i `core-coherencia-editorial-viva`.
+- **Incorporació real:** **100 % propi** · Actiu amb `tractor-maquetacio-canonica.mjs` (core-llegibilitat-text i core-maquetacio-markdown), `tractor-frontmatter.mjs`, `tractor-registre.mjs` i `cataleg_skills.mjs` (core-maquetacio-markdown), `certifica-enllacos.mjs` (core-tecniques-investigacio i core-certificacio-enllacos), `tractor-cens.mjs` (core-coherencia-editorial-viva) i `tractor-sentinella-blindatge.mjs` (core-sentinella-blindatge); la resta, procedimentals.
 
 #### Imatge i connectors d'allotjament
 Cuiden l'**estil d'il·lustració pròxima** de còmic i empaqueten el **connector de WordPress** dins del **límit estricte de pes** per a MarIA, Gemini i l'administració del sistema. Comprenen `core-identitat-visual`, `core-calibratge-visual-nano`, `core-empaquetat-wp` i `sdp-vigilant-tellado`.
 - **Incorporació real:** **100 % propi** · Actiu amb `empaqueta.mjs` (core-empaquetat-wp) i `tractor-vigilant.mjs` (sdp-vigilant-tellado); la resta, procedimentals.
 
 #### Disseny Pedra Seca i casos d'ús rurals
-Governen la **tipografia**, els **colors AAA**, les **graelles de columnes**, les **pàgines de lectura** i les eines pensades per al **món rural**, al servei de Claude, ChatGPT Codex, Gemini i el resultat visual per al veïnat. Són `sdp-pedra-seca`, `sdp-app-grid-shell`, `sdp-universal-page`, `sdp-universal-editor`, `sdp-casos-us-essencials` i `sdp-workflow`.
-- **Incorporació real:** **100 % propi** · Actiu amb `design_guard.mjs`, `tractor-cromatic.mjs`, `tractor-tokens.mjs` i `01_porta_pedra_seca_58px.mjs` (sdp-pedra-seca), `certifica-enllacos.mjs` (sdp-universal-page i sdp-workflow) i `fronteres-skills.mjs` i `kit-carril.mjs` (sdp-workflow); la resta, procedimentals.
+Governen la **tipografia**, els **colors AAA**, les **graelles de columnes**, les **pàgines de lectura** i les eines pensades per al **món rural**, al servei de Claude, ChatGPT Codex, Gemini i el **resultat visual** per al veïnat. Són `sdp-pedra-seca`, `sdp-app-grid-shell`, `sdp-universal-page`, `sdp-universal-editor`, `sdp-casos-us-essencials`, `sdp-workflow` i `core-craft-anything-pedra-seca`.
+- **Incorporació real:** **100 % propi** · Actiu amb `design_guard.mjs`, `tractor-cromatic.mjs`, `tractor-tokens.mjs` i `01_porta_pedra_seca_58px.mjs` (sdp-pedra-seca), `certifica-enllacos.mjs` (sdp-universal-page i sdp-workflow) i `fronteres-skills.mjs` i `kit-carril.mjs` (sdp-workflow) i `tractor-craft-paritat-visual.mjs` (core-craft-anything-pedra-seca); la resta, procedimentals.
 
 #### Aplicacions i patrimoni del poble
-Definixen el **TPV per al bar i el rebost**, la **missatgeria familiar**, el **calendari de cultius** i les **cròniques** per als equips de construcció, veïns, comerços i associacions. Agrupen `sdp-clon-loiverse`, `sdp-clon-whatsapp`, `sdp-calendari-agricola`, `sdp-importacio-editorial` i `sdp-estudi-mercat`.
+Definixen el **TPV per al bar i el rebost**, la **missatgeria familiar**, el **calendari de cultius** i les **cròniques** per als **equips de construcció**, **veïns, comerços i associacions**. Agrupen `sdp-clon-loiverse`, `sdp-clon-whatsapp`, `sdp-calendari-agricola`, `sdp-importacio-editorial`, `sdp-estudi-mercat` i `core-placa-assaig`.
 - **Incorporació real:** **100 % propi** · Actiu amb `tria-imatge-seo.mjs` (sdp-importacio-editorial); la resta, procedimentals.
 
 #### Cicle documental de la Wiki
-Regulen la **creació de plans, actes i prompts** amb **plantilla canònica** i propaguen canvis a la documentació des de MarIA i la secretaria tècnica. Inclouen `wiki-documentacio-i-reflex`, `wiki-cicle-de-vida`, `wiki-propagar-veritat` i `wiki-busca-skills`.
-- **Incorporació real:** **100 % propi** · Actiu amb `document.mjs` i `porta-olivera.mjs` (wiki-documentacio-i-reflex), `obrir_torn.mjs` i `tancament.mjs` (wiki-cicle-de-vida), `wiki-forja-lint.mjs` (wiki-propagar-veritat) i `cataleg_skills.mjs` i `fronteres-skills.mjs` (wiki-busca-skills).
+Regulen la **creació de plans, actes i prompts** amb **plantilla canònica** i propaguen canvis a la documentació des de MarIA i la secretaria tècnica. Inclouen `wiki-documentacio-i-reflex`, `wiki-cicle-de-vida`, `wiki-propagar-veritat`, `wiki-busca-skills` i `core-versions-i-notes-llancament`.
+- **Incorporació real:** **100 % propi** · Actiu amb `document.mjs` i `porta-olivera.mjs` (wiki-documentacio-i-reflex), `obrir_torn.mjs` i `tancament.mjs` (wiki-cicle-de-vida), `wiki-forja-lint.mjs` (wiki-propagar-veritat) i `cataleg_skills.mjs` i `fronteres-skills.mjs` (wiki-busca-skills), `tractor-frontissa.mjs`, `certifica-enllacos.mjs` i `frontissa-contingut.mjs` (core-versions-i-notes-llancament).
 
 #### Cadena de portes mecàniques (`tooling/gates/`, `tooling/wiki/` i `tooling/brain/`)
 Reunix **més de seixanta comprovadors deterministes** de contrast, teclat, enllaços, censos, lèxic i integritat, escrits en **codi Node.js 100 % propi** sense dependències pesants i executats en local abans de cada entrega.

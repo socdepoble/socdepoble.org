@@ -1,6 +1,6 @@
 {
   "generatedAt": null,
-  "total": 46,
+  "total": 54,
   "skills": [
     {
       "name": "core-automillora",
@@ -33,6 +33,24 @@
       "core": false,
       "url": "/md/skills/core-cartografia-contenidor-som-de-poble.md",
       "bytes": 3218
+    },
+    {
+      "name": "core-certificacio-enllacos",
+      "title": "Certificació d'Enllaços (Doble Verificació Anti-404 SPA)",
+      "description": "Tractor cognitiu obligatori per verificar dues vegades (router SPA canònic + resposta HTTP/contingut en viu) qualsevol enllaç o URL abans d'entregar-lo a l'usuari, publicar-lo o incloure'l en correus externs.",
+      "tags": [],
+      "core": false,
+      "url": "/md/skills/core-certificacio-enllacos.md",
+      "bytes": 3191
+    },
+    {
+      "name": "core-coherencia-editorial-viva",
+      "title": "Tractor de Coherència Editorial i Didàctica Viva (`core-coherencia-editorial-viva`)",
+      "description": "Mantín sincronitzades les pàgines públiques i la Wiki quan canvien l’arquitectura, les aplicacions, el Node 0 o l’equip d’IAs, amb propagació editorial i comprovacions del cens.",
+      "tags": [],
+      "core": false,
+      "url": "/md/skills/core-coherencia-editorial-viva.md",
+      "bytes": 4935
     },
     {
       "name": "core-comprensio-reflexiva",
@@ -69,6 +87,15 @@
       "core": true,
       "url": "/md/skills/core-context-panic.md",
       "bytes": 11426
+    },
+    {
+      "name": "core-craft-anything-pedra-seca",
+      "title": "Tractor Craft Anything x Pedra Seca (Creació de Pàgines, Paritat Visual i Disseny Humanitzat)",
+      "description": "Reconstruïx i contrasta pàgines amb captures autoritzades, mesures CDP, sala neta i verificació multi-amplària de Pedra Seca. Usa’l per a paritat visual i fluxos tàctils.",
+      "tags": [],
+      "core": false,
+      "url": "/md/skills/core-craft-anything-pedra-seca.md",
+      "bytes": 8652
     },
     {
       "name": "core-direccio-autonoma",
@@ -165,6 +192,15 @@
       "bytes": 4780
     },
     {
+      "name": "core-instint-colaboratiu-jarvis",
+      "title": "Instint Col·laboratiu i Fluïdesa Zero-Popups (Mode Jarvis v2.0 · `IDEA-463`)",
+      "description": "Instint nerviós d'iniciativa proactiva, Fluïdesa Zero-Popups (IDEA-463), Almàssera Deute Zero Llibre Mestre -> Pla d'Implementació (IDEA-465), arbitratge tècnic de MarIA pel Guió Viu i autodespatx continu (Mode Jarvis).",
+      "tags": [],
+      "core": false,
+      "url": "/md/skills/core-instint-colaboratiu-jarvis.md",
+      "bytes": 12217
+    },
+    {
       "name": "core-llegibilitat-text",
       "title": "Tractor de llegibilitat i flux de text (Pedra Seca)",
       "description": "Tractor documental per garantir el format llegible (jerarquia H1-H6) i l'escaneig ràpid amb negretes en tots els textos del sistema.",
@@ -211,6 +247,15 @@
       "bytes": 3244
     },
     {
+      "name": "core-placa-assaig",
+      "title": "🏛️ SKILL: Assaig a la Plaça (`core-placa-assaig` · Mercat + UX Social + Reunió Inter-IA)",
+      "description": "Prepara assajos sintètics locals d’ús i viabilitat amb evidència CDP, arquetips del Node 0, informes independents i debat creuat. No simula activitat en producció.",
+      "tags": [],
+      "core": false,
+      "url": "/md/skills/core-placa-assaig.md",
+      "bytes": 8614
+    },
+    {
       "name": "core-portaveu-institucional",
       "title": "Portaveu institucional",
       "description": "Propaga i assegura l'actualització sincronitzada del Dossier Institucional de Sóc de Poble.",
@@ -221,6 +266,24 @@
       "core": false,
       "url": "/md/skills/core-portaveu-institucional.md",
       "bytes": 2659
+    },
+    {
+      "name": "core-preparacio-reunio-node0",
+      "title": "Preparació de Reunió i Guàrdia Nocturna · L'Assemblea de les 8 Escoles del Node 0 + Trinitat de Frontera (`11 IAs Diferents / 12 Instàncies`)",
+      "description": "Prepara el dossier de revisió de les escoles del Node 0 amb fonts vives, deute del Llibre Mestre, decisions de frontera i actualitzacions editorials. Usa’l abans d’una reunió tècnica.",
+      "tags": [],
+      "core": false,
+      "url": "/md/skills/core-preparacio-reunio-node0.md",
+      "bytes": 4259
+    },
+    {
+      "name": "core-proactivitat-olivera",
+      "title": "Proactivitat sota l'Olivera · Consciència d'Equip i Companyerisme",
+      "description": "Coordina el treball sota l’Olivera: consulta el Pla i els relleus, prioritza deute tècnic i prepara encàrrecs de contrast per a les IAs de frontera i el Node 0.",
+      "tags": [],
+      "core": false,
+      "url": "/md/skills/core-proactivitat-olivera.md",
+      "bytes": 15161
     },
     {
       "name": "core-restauracio-segellada",
@@ -327,6 +390,15 @@
       "bytes": 3463
     },
     {
+      "name": "core-versions-i-notes-llancament",
+      "title": "Tractor d'Actualització Automàtica de Versions i `/versions` (Estil Finestra de Novetats de Claude)",
+      "description": "Sincronitza la versió web, iOS, Android i WordPress amb /versions i el registre de canvis de /disseny. Usa’l quan es planifica o prepara un salt de versió.",
+      "tags": [],
+      "core": false,
+      "url": "/md/skills/core-versions-i-notes-llancament.md",
+      "bytes": 10734
+    },
+    {
       "name": "iaia-maria-core",
       "title": "IAIA MarIA · El paper",
       "description": "Paper d'actriu de la IAIA MarIA per a qualsevol IA del Mas (Claude, Codex, Gemini, MarIA o un model local). Es carrega en arrencar o en prendre el rol de MarIA; els procediments són a les skills.",
@@ -335,7 +407,7 @@
       ],
       "core": true,
       "url": "/md/skills/iaia-maria-core.md",
-      "bytes": 9457
+      "bytes": 9333
     },
     {
       "name": "sdp-app-grid-shell",

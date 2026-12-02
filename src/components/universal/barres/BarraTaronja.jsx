@@ -75,6 +75,15 @@ import { resolPublicadorsRegistrats, resumPoblesPublicadors } from './publicador
 
 /** El text de la pastilla de veu: el nom propi de la IAIA, sense traduir (translate="no"). */
 const TEXT_PASTILLA_VEU = 'IAIA';
+const AMPLE_COMPACTA_VEU = 367;
+const AMPLE_CENTRE_VEU = 1024;
+
+function calculaModeVeu(ample) {
+  if (!(ample > 0)) return 'centre';
+  if (ample <= AMPLE_COMPACTA_VEU) return 'compacta-accions';
+  if (ample < AMPLE_CENTRE_VEU) return 'pastilla-accions';
+  return 'centre';
+}
 
 /* Ordre del Mestre, 14-10-2026 (prompt 261014_2015, punt 4) · El que es
    demana al port: només una referència opaca, sense espais i amb l'esquema
@@ -124,13 +133,19 @@ export function BarraTaronja({
   const propsAutor = href ? (LinkComponent === 'a' ? { href } : { to: href }) : {};
 
   const barraRef = useRef(null);
-  const [barraEstreta, setBarraEstreta] = useState(false);
+  const [modeVeu, setModeVeu] = useState('centre');
   const mostraVeu = Boolean(accioVeu) && typeof onObriEmoticona !== 'function';
-  /* Gauntlet v1.2.30 KUI-05 · En creuar 367 px la pastilla canvia de pare (centre ↔ .bar-actions) i React en munta un
-     botó nou. Cada avís de l'observador apunta el botó que tenia el focus i l'estat de destí; el commit que porta eixe
-     estat buida l'apunt i, si el botó vell ja no hi és i el focus s'ha perdut, el botó nou el reprén abans de pintar
-     (WCAG 2.4.3). Un commit d'abans de l'estat de destí no el toca. */
+  /* Gauntlet v1.2.30 KUI-05 · En creuar 1024 px la pastilla canvia de pare (centre ↔ .bar-actions) i es remunta.
+     Cada avís apunta el botó que tenia el focus i el mode de destí; el commit que el porta buida l'apunt i, si el
+     botó vell ja no hi és i el focus s'ha perdut, el botó nou el reprén abans de pintar (WCAG 2.4.3). */
   const focusVeuEnCreuar = useRef(null);
+
+  useLayoutEffect(() => {
+    const node = barraRef.current;
+    if (!mostraVeu || !node) return;
+    const ample = node.getBoundingClientRect?.().width || node.offsetWidth || 0;
+    if (ample > 0) setModeVeu(calculaModeVeu(ample));
+  }, [mostraVeu]);
 
   useEffect(() => {
     const node = barraRef.current;
@@ -144,23 +159,24 @@ export function BarraTaronja({
         || entry?.contentRect?.width
         || 0;
       if (!(ample > 0)) return;
-      const estreta = ample <= 367;
+      const nouMode = calculaModeVeu(ample);
       const boto = node.querySelector('.sdp-boto-veu-barra');
-      focusVeuEnCreuar.current = boto && boto === node.getRootNode().activeElement ? { boto, estreta } : null;
-      setBarraEstreta(estreta);
+      focusVeuEnCreuar.current = boto && boto === node.getRootNode().activeElement ? { boto, mode: nouMode } : null;
+      setModeVeu(nouMode);
     });
     obs.observe(node);
     return () => obs.disconnect();
   }, [mostraVeu]);
 
-  const veuEnAccions = mostraVeu && barraEstreta;
-  const veuAlCentre = mostraVeu && !barraEstreta;
+  const veuEnAccions = mostraVeu && modeVeu !== 'centre';
+  const veuCompacta = modeVeu === 'compacta-accions';
+  const veuAlCentre = mostraVeu && modeVeu === 'centre';
 
   useLayoutEffect(() => {
     const apunt = focusVeuEnCreuar.current;
-    if (!apunt || apunt.estreta !== barraEstreta) return;
+    if (!apunt || apunt.mode !== modeVeu) return;
     focusVeuEnCreuar.current = null;
-    // El botó no s'ha remuntat (400 → 340 → 400 en un sol lot, o un avís sense creuar): no hi ha res a tornar.
+    // El botó no s'ha remuntat (1100 → 340 → 1100 o 768 ↔ 340 en .bar-actions): no hi ha res a tornar.
     if (apunt.boto.isConnected) return;
     const node = barraRef.current;
     const nou = node?.querySelector('.sdp-boto-veu-barra');
@@ -173,7 +189,7 @@ export function BarraTaronja({
      data) · En lectura sense emoticona l'espai central és buit i no hi ha
      res a centrar: la barra ho diu amb data-centre="buit" i l'autoria pot
      ocupar l'ample que deixa la data (components.css). Amb emoticona, edició
-     o veu centrada (>367px), la graella de T51 de sempre. */
+     o veu centrada (>= 1024px), la graella de T51 de sempre. */
   const { mostra } = emoticonaDeBarra({ mode: typeof onObriEmoticona === 'function' ? 'edicio' : 'lectura', icon: emoticona });
   const centreBuit = mostra !== 'boto' && mostra !== 'glif' && !veuAlCentre;
   /* T7 · P1-22 · El nom de la regió: l'explícit, o el de la interfície. */
@@ -189,14 +205,14 @@ export function BarraTaronja({
     : '';
 
   /* Costura v1.2.30 (WCAG 2.5.3, nom en l'etiqueta) · Amb la pastilla visible, el nom accessible comença pel text
-     que es veu («IAIA») i després diu l'acció; en la icona compacta de la barra estreta, només l'acció. */
+     que es veu («IAIA») i després diu l'acció; en la icona compacta (<= 367px), només l'acció. */
   const IconaVeu = accioVeu?.parlant ? Square : Volume2;
   const botoVeu = mostraVeu ? (
     <button
       ref={accioVeu.ref}
       type="button"
-      className={veuEnAccions ? 'sdp-boto-veu-barra sdp-boto-veu-barra--compacta' : 'sdp-boto-veu-barra'}
-      aria-label={veuEnAccions ? accioVeu.etiqueta : `${TEXT_PASTILLA_VEU} · ${accioVeu.etiqueta}`}
+      className={veuCompacta ? 'sdp-boto-veu-barra sdp-boto-veu-barra--compacta' : 'sdp-boto-veu-barra'}
+      aria-label={veuCompacta ? accioVeu.etiqueta : `${TEXT_PASTILLA_VEU} · ${accioVeu.etiqueta}`}
       aria-pressed={Boolean(accioVeu.oberta)}
       data-parlant={accioVeu.parlant ? 'true' : 'false'}
       translate="no"

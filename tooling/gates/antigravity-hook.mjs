@@ -971,8 +971,14 @@ function tramsDe(ordre) {
   let quote = null;
   for (let i = 0; i < ordre.length; i++) {
     const c = ordre[i];
+    if (quote === 'ansi') {
+      if (c === '\\' && i + 1 < ordre.length) { tram += c + ordre[++i]; continue; }
+      if (c === "'") quote = null;
+      tram += c; continue;
+    }
     if (c === '\\' && quote !== "'" && i + 1 < ordre.length) { tram += c + ordre[++i]; continue; }
     if (quote) { if (c === quote) quote = null; tram += c; continue; }
+    if (c === '$' && ordre[i + 1] === "'") { quote = 'ansi'; tram += "$'"; i++; continue; }
     if (c === "'" || c === '"') { quote = c; tram += c; continue; }
     if (/[;&|\n()`]/.test(c)) { trams.push(tram); tram = ''; continue; }
     tram += c;
@@ -1158,6 +1164,141 @@ function literalOpenMutation(command) {
   return false;
 }
 
+/* ── T24 · Escriptors i avaluadors opacs cap a govern (portat de Codex ffc8a1b51) ─────────────────
+   MarIA (Guió e_a7e296e3) va autoritzar passar cp/dd/install/sed -i a force_ask NOMÉS quan apunten a
+   rutes de govern. Codex ho va implementar al seu T22; ací es porta damunt del lector i del pis del T23,
+   sense la seua regla més ampla per a les shells amb -c (que el T23 ja jutja pels destins). */
+const FILE_WRITERS = new Set(['cp', 'dd', 'install', 'sed']);
+const HEREDOC_INTERPRETERS = new Set(['node', 'python', 'python3', 'perl', 'ruby']);
+const SOURCE_EVALUATORS = new Set(['source', '.']);
+
+/** Nom literal de l'executable d'un tram, travessant command [-p|--] i env [-i|-u VAR|VAR=…]. */
+function literalInvocation(command, start, executables) {
+  let cursor = start;
+  const read = () => { const word = lligParaulaShell(command, cursor); cursor = word.next; return word; };
+  let token = read();
+  while (token.word) {
+    const literal = shellLiteral(token.word);
+    if (literal === null) return null;
+    const name = path.posix.basename(literal);
+    const knownName = literal === name || path.posix.isAbsolute(literal);
+    if (knownName && executables.has(name)) return { next: token.next, name };
+    if (knownName && name === 'command') {
+      token = read();
+      while (token.word) {
+        const option = shellLiteral(token.word);
+        if (option === '--') { token = read(); break; }
+        if (option === '-p') { token = read(); continue; }
+        if (option === null || option.startsWith('-')) return null;
+        break;
+      }
+      continue;
+    }
+    if (knownName && name === 'env') {
+      token = read();
+      let options = true;
+      while (token.word) {
+        const option = shellLiteral(token.word);
+        if (options && option === '--') { options = false; token = read(); continue; }
+        if (options && ['-','-i','--ignore-environment'].includes(option)) { token = read(); continue; }
+        if (options && (option === '-u' || option === '--unset')) {
+          const variable = read();
+          if (!variable.word || shellLiteral(variable.word) === null) return null;
+          token = read(); continue;
+        }
+        if (options && option !== null && (/^-u.+/.test(option) || /^--unset=.+/.test(option))) { token = read(); continue; }
+        if (ASSIGNACIO.test(option ?? token.word)) { options = false; token = read(); continue; }
+        if (option === null || options && option.startsWith('-')) return null;
+        break;
+      }
+      continue;
+    }
+    return null;
+  }
+  return null;
+}
+
+/** Referència real a govern del projecte (no un directori homònim a /tmp), també pel cwd. */
+function referencesGovernance(scope, root, cwd) {
+  const cwdRel = relatiu(root, cwd);
+  if (cwdRel && governat(cwdRel)) return true;
+  const marker = '__sdp_hook_project_root__';
+  const text = scope.replaceAll('\\', '').replaceAll(root, marker);
+  return text.split(/[\s'"`();<>|,={}[\]]+/).some(word => {
+    if (!word) return false;
+    const target = word.startsWith(marker) ? root + word.slice(marker.length) : word;
+    const rel = relatiu(root, target, cwd);
+    return rel !== null && governat(rel);
+  });
+}
+
+/** cp/dd/install/sed -i amb destí literal de govern (també per un àlies físic). Una lectura de govern
+ * copiada a un fitxer ordinari no és una escriptura governada. */
+function governedFileWriter(command, root, cwd) {
+  const protectedLiteralTarget = target => {
+    if (target === null || !target) return false;
+    const rel = relatiu(root, target, cwd);
+    if (rel && governat(rel)) return true;
+    if (!rel) return false;
+    try { return governat(mutationPath(root, target, cwd)); }
+    catch { return true; }
+  };
+  const protectedTarget = raw => protectedLiteralTarget(shellLiteral(raw));
+  for (const segment of tramsDe(command)) {
+    const invocation = literalInvocation(segment, 0, FILE_WRITERS);
+    if (!invocation) continue;
+    const raw = segment.slice(invocation.next).match(PARAULA_SHELL) ?? [];
+    const args = raw.map(word => shellLiteral(word));
+    if (invocation.name === 'dd') {
+      if (args.some(arg => arg?.startsWith('of=') && protectedLiteralTarget(arg.slice(3)))) return true;
+      continue;
+    }
+    if (invocation.name === 'sed') {
+      if (!args.some(arg => arg !== null && (/^-[a-zA-Z]*i/.test(arg) || /^--in-place(?:=|$)/.test(arg)))) continue;
+      const files = [];
+      let script = false, explicit = false;
+      for (let i = 0; i < args.length; i++) {
+        const arg = args[i];
+        if (arg === '-e' || arg === '-f' || arg === '--expression' || arg === '--file') { explicit = true; i++; continue; }
+        if (arg?.startsWith('--expression=') || arg?.startsWith('--file=') || /^-[ef].+/.test(arg ?? '')) { explicit = true; continue; }
+        if (arg?.startsWith('-')) continue;
+        if (arg === '' && i > 0 && args[i - 1] === '-i') continue;
+        if (!script && !explicit) { script = true; continue; }
+        files.push(raw[i]);
+      }
+      if (files.some(protectedTarget)) return true;
+      continue;
+    }
+    let destination = null;
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '-t' || args[i] === '--target-directory') { destination = args[++i]; break; }
+      if (args[i]?.startsWith('--target-directory=')) { destination = args[i].slice(args[i].indexOf('=') + 1); break; }
+      if (args[i]?.startsWith('-t') && args[i].length > 2) { destination = args[i].slice(2); break; }
+    }
+    if (invocation.name === 'install' && args.some(arg => arg === '-d' || arg === '--directory')) {
+      if (raw.some((word, i) => !args[i]?.startsWith('-') && protectedTarget(word))) return true;
+    } else if (destination !== null ? protectedLiteralTarget(destination) : protectedTarget(raw.at(-1) ?? '')) return true;
+  }
+  return false;
+}
+
+/** El motiu del force_ask de la capa d'escriptors, o null. */
+function escriptorDeGovern(ordre, root, cwd) {
+  if (governedFileWriter(ordre, root, cwd)) {
+    return 'Escriptor (cp, dd, install o sed -i) amb destí de govern: necessita autoritat explícita; usa la via amb lease (executor-mutacio) o pregunta al Mestre.';
+  }
+  if (!referencesGovernance(ordre, root, cwd)) return null;
+  for (const segment of tramsDe(ordre)) {
+    if (literalInvocation(segment, 0, SOURCE_EVALUATORS)) {
+      return 'source/. d\'un fitxer amb govern a la vista: executa codi no verificable; necessita autoritat explícita.';
+    }
+  }
+  if (/<</.test(ordre) && tramsDe(ordre).some(segment => literalInvocation(segment, 0, HEREDOC_INTERPRETERS))) {
+    return 'Heretoc cap a un intèrpret amb govern a la vista: el cos és codi opac; necessita autoritat explícita.';
+  }
+  return null;
+}
+
 function preShell(args, root, { conversa = null, observada = null } = {}) {
   const ordre = ordreDe(args);
   if (ordre === null) return ask('Hook Olivera: run_command sense CommandLine; cap comprovació feta.');
@@ -1285,6 +1426,11 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
   const tocaT18 = ancestorRisk || mencionaT18(path.posix.basename(DESK)) || cwdRel === DESK || cwdRel.startsWith(`${DESK}/`)
     || SECURITY_PATHS.some((dir) => mencionaT18(dir) || cwdRel === dir || cwdRel.startsWith(`${dir}/`))
     || /(?:AGENTS|CLAUDE)\.md|package(?:-lock)?\.json/i.test(riskText);
+  // T24 · convergència amb Codex ffc8a1b51 (aprovat per MarIA, Guió e_a7e296e3): escriptors que no són
+  // redirecció (cp, dd, install, sed -i) cap a govern, source/. d'un fitxer de govern i un heretoc cap a un
+  // intèrpret amb govern a la vista. Només afig force_ask: no relaxa cap veredicte anterior.
+  const escriptor = escriptorDeGovern(ordre, root, cwd);
+  if (escriptor) return forceAsk(escriptor);
   return pisT18(ordre, root, cwd, tocaT18, fisica) ?? ALLOW;
 }
 

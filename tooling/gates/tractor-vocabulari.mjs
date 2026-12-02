@@ -86,16 +86,26 @@ const ON_ES_DECLARA = `al vocabulari (${FULL_ARRENCADA} i els seus @import, els 
 
 const posix = (rel) => rel.split(path.sep).join('/');
 
-function arbre(arrel, dir, exts, acc = []) {
+const AST_SKIP_KEYS = new Set([
+  'loc', 'start', 'end', 'extra', 'comments', 'tokens',
+  'leadingComments', 'trailingComments', 'innerComments'
+]);
+
+function arbrePerTipus(arrel, dir, cssAcc = [], jsAcc = []) {
   const abs = join(arrel, dir);
-  if (!existsSync(abs)) return acc;
+  if (!existsSync(abs)) return { css: cssAcc, js: jsAcc };
   for (const nom of readdirSync(abs)) {
     if (nom === 'node_modules' || nom.startsWith('.')) continue;
     const rel = join(dir, nom);
-    if (statSync(join(arrel, rel)).isDirectory()) arbre(arrel, rel, exts, acc);
-    else if (exts.includes(extname(nom))) acc.push(rel);
+    if (statSync(join(arrel, rel)).isDirectory()) {
+      arbrePerTipus(arrel, rel, cssAcc, jsAcc);
+    } else {
+      const ext = extname(nom);
+      if (ext === '.css') cssAcc.push(rel);
+      else if (ext === '.jsx' || ext === '.js') jsAcc.push(rel);
+    }
   }
-  return acc;
+  return { css: cssAcc, js: jsAcc };
 }
 
 /** Onada R29 · vocab-comentaris · Un `.x` escrit dins d'un comentari no és cap regla. */
@@ -103,19 +113,47 @@ export const senseComentaris = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 const IMPORT_CSS = /@import\s+(?:url\(\s*)?(['"]?)([^'"()\s;]+)\1\s*\)?/g;
 
+function creaCacheCss(arrel) {
+  const cru = new Map();
+  const net = new Map();
+  return {
+    cru(full) {
+      if (cru.has(full)) return cru.get(full);
+      const abs = join(arrel, full);
+      if (!existsSync(abs)) { cru.set(full, null); return null; }
+      const text = readFileSync(abs, 'utf8');
+      cru.set(full, text);
+      return text;
+    },
+    net(full) {
+      if (net.has(full)) return net.get(full);
+      const raw = this.cru(full);
+      if (raw === null) { net.set(full, null); return null; }
+      const cleaned = senseComentaris(raw);
+      net.set(full, cleaned);
+      return cleaned;
+    }
+  };
+}
+
 /** Onada R29 · vocab-abast-apps · La cadena d'@import d'index.css, recursiva i sense comentaris.
  *  Torna { fulls, absents } amb camins relatius POSIX; un @import cap a un full absent va a `absents`. */
-export function fullsArrencada(arrel = process.cwd()) {
+export function fullsArrencada(arrel = process.cwd(), cache = null) {
   const fulls = [];
   const absents = [];
   const vistos = new Set();
+  const lligNet = (rel) => {
+    if (cache) return cache.net(rel);
+    const abs = join(arrel, rel);
+    return existsSync(abs) ? senseComentaris(readFileSync(abs, 'utf8')) : null;
+  };
   const visita = (rel) => {
     if (vistos.has(rel)) return;
     vistos.add(rel);
-    const abs = join(arrel, rel);
-    if (!existsSync(abs)) { absents.push(rel); return; }
+    const net = lligNet(rel);
+    if (net === null) { absents.push(rel); return; }
     fulls.push(rel);
-    for (const m of senseComentaris(readFileSync(abs, 'utf8')).matchAll(IMPORT_CSS)) {
+    for (const m of net.matchAll(IMPORT_CSS)) {
       const desti = m[2];
       if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(desti)) continue;   // http:, data:, //cdn: fora del repositori
       visita(path.posix.normalize(path.posix.join(path.posix.dirname(rel), desti)));
@@ -259,22 +297,36 @@ export function teReglesForaDeCapa(css) {
   return false;
 }
 
-function llegirVocabulari(arrel) {
+const CLASSE_CSS_RE = /\.(-?[_a-zA-Z][\w-]*)/g;
+
+function esReglaBuida(css, fiClasse) {
+  let p = fiClasse;
+  while (p < css.length && /\s/.test(css[p])) p += 1;
+  if (css[p] !== '{') return false;
+  p += 1;
+  while (p < css.length && /\s/.test(css[p])) p += 1;
+  return css[p] === '}';
+}
+
+function llegirVocabulari(arrel, cache = creaCacheCss(arrel), cssAbast = null) {
   const vocab = new Set();
   const buides = new Set();
   const llig = (full, desti) => {
-    const abs = join(arrel, full);
-    if (!existsSync(abs)) return;
-    const css = senseComentaris(readFileSync(abs, 'utf8'));
-    for (const m of css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) { vocab.add(m[1]); desti.add(m[1]); }
-    // classes fantasma: declarades amb cos buit
-    for (const m of css.matchAll(/\.(-?[_a-zA-Z][\w-]*)\s*\{\s*\}/g)) buides.add(m[1]);
+    const css = cache.net(full);
+    if (css === null) return;
+    for (const m of css.matchAll(CLASSE_CSS_RE)) {
+      const nom = m[1];
+      vocab.add(nom);
+      desti.add(nom);
+      if (esReglaBuida(css, m.index + m[0].length)) buides.add(nom);
+    }
   };
 
-  const { fulls: arrencada, absents } = fullsArrencada(arrel);
+  const { fulls: arrencada, absents } = fullsArrencada(arrel, cache);
   const diferits = fullsDiferits(arrel);
   const comuns = new Set();
-  const fitxersComuns = new Set([...arrencada, ...FULLS_TRANSICIO, ...ABAST.flatMap((dir) => arbre(arrel, dir, ['.css']).map(posix))]);
+  const abastCss = cssAbast ?? ABAST.flatMap((dir) => arbrePerTipus(arrel, dir).css);
+  const fitxersComuns = new Set([...arrencada, ...FULLS_TRANSICIO, ...abastCss.map(posix)]);
   for (const full of fitxersComuns) llig(full, comuns);
 
   /* Onada R29 · css-diferit-04 · Classe només diferida → claus dels fulls diferits que la declaren. */
@@ -355,6 +407,7 @@ function classesDe(node) {
         return; // no és una classe: és una variable. No la comptem.
       default:
         for (const k of Object.keys(n)) {
+          if (AST_SKIP_KEYS.has(k)) continue;
           const v = n[k];
           if (Array.isArray(v)) v.forEach(visita);
           else if (v && typeof v === 'object' && v.type) visita(v);
@@ -366,28 +419,8 @@ function classesDe(node) {
   return { estatiques, dinamiques };
 }
 
-function recorreJSX(ast, cb) {
-  const visita = (n) => {
-    if (!n || typeof n !== 'object') return;
-    if (n.type === 'JSXAttribute' && n.name?.name === 'className' && n.value) {
-      cb(n.value, n.loc?.start?.line ?? 0);
-    }
-    for (const k of Object.keys(n)) {
-      const v = n[k];
-      if (Array.isArray(v)) v.forEach(visita);
-      else if (v && typeof v === 'object' && v.type) visita(v);
-    }
-  };
-  visita(ast);
-}
-
-/* Onada R29 · css-diferit-04 · Les adopcions d'un fitxer. Un import per defecte de
-   `…/diferit-<clau>.css?inline` que resol a src/css/diferit-<clau>.css, i una crida
-   `useFullDiferit(ref, '<clau>', <eixe import>)` (o adoptaFullDiferit) importada del carregador.
-   Torna { adoptades: Set(clau), trencades: [{ linia, token }] }. Una crida amb una clau que no
-   és literal o que no casa amb el full importat és trencada: dues crides amb la mateixa clau i un
-   CSS distint es reescriurien l'una a l'altra (actualitza() de fullDiferit.js). */
-function adopcionsDe(ast, fitxer) {
+/* Onada R29 · css-diferit-04 · Un sol recorregut sobre l'AST extrau adopcions i JSX `className`. */
+function analitzaAstFitxer(ast, fitxer) {
   const dirFitxer = path.posix.dirname(fitxer);
   const resol = (font) => path.posix.normalize(path.posix.join(dirFitxer, font));
   const fulls = new Map();      // nom local → clau
@@ -410,9 +443,14 @@ function adopcionsDe(ast, fitxer) {
 
   const adoptades = new Set();
   const trencades = [];
+  const classesAttrs = [];
+  const buscaAdopcions = funcions.size > 0;
+
   const visita = (n) => {
     if (!n || typeof n !== 'object') return;
-    if (n.type === 'CallExpression' && n.callee?.type === 'Identifier' && funcions.has(n.callee.name)) {
+    if (n.type === 'JSXAttribute' && n.name?.name === 'className' && n.value) {
+      classesAttrs.push([n.value, n.loc?.start?.line ?? 0]);
+    } else if (buscaAdopcions && n.type === 'CallExpression' && n.callee?.type === 'Identifier' && funcions.has(n.callee.name)) {
       const [, clau, css] = n.arguments;
       const literal = clau?.type === 'StringLiteral' ? clau.value : null;
       const delFull = css?.type === 'Identifier' ? fulls.get(css.name) ?? null : null;
@@ -420,98 +458,108 @@ function adopcionsDe(ast, fitxer) {
       else trencades.push({ linia: n.loc?.start?.line ?? 0, token: `clau:${literal ?? '?'}≠full:${delFull ?? '?'}` });
     }
     for (const k of Object.keys(n)) {
+      if (AST_SKIP_KEYS.has(k)) continue;
       const v = n[k];
-      if (Array.isArray(v)) v.forEach(visita);
-      else if (v && typeof v === 'object' && v.type) visita(v);
+      if (Array.isArray(v)) {
+        for (let i = 0; i < v.length; i += 1) visita(v[i]);
+      } else if (v && typeof v === 'object' && v.type) {
+        visita(v);
+      }
     }
   };
-  visita(ast.program);
-  return { adoptades, trencades };
+  visita(ast.program ?? ast);
+  return { adoptades, trencades, classesAttrs };
 }
 
 /* ─────────────────────────── Escaneig ─────────────────────────── */
 
 export function escaneja({ arrel = process.cwd() } = {}) {
-  const { vocab, buides, nomesDiferides, diferits, arrencada } = llegirVocabulari(arrel);
+  const cacheCss = creaCacheCss(arrel);
+  const abastCss = [];
+  const abastJs = [];
+  for (const dir of ABAST) arbrePerTipus(arrel, dir, abastCss, abastJs);
+
+  const { vocab, buides, nomesDiferides, diferits, arrencada } = llegirVocabulari(arrel, cacheCss, abastCss);
   const infraccions = [];
   const adoptants = new Map(diferits.map(({ clau }) => [clau, 0]));
 
   // V3 — cap CSS sota l'abast
-  for (const dir of ABAST) {
-    for (const f of arbre(arrel, dir, ['.css'])) {
-      infraccions.push({
-        regla: 'css-de-seccio', fitxer: f, linia: 1, token: f,
-        missatge: `Full de secció prohibit. L'única porta al Shadow DOM és ${FULL_ARRENCADA} (amb els seus @import) i els fulls diferits de ${DIR_DIFERITS}.`
-      });
-    }
+  for (const f of abastCss) {
+    infraccions.push({
+      regla: 'css-de-seccio', fitxer: f, linia: 1, token: f,
+      missatge: `Full de secció prohibit. L'única porta al Shadow DOM és ${FULL_ARRENCADA} (amb els seus @import) i els fulls diferits de ${DIR_DIFERITS}.`
+    });
   }
 
   // V1, V2 i V4 — classes al JSX
-  for (const dir of ABAST) {
-    for (const f of arbre(arrel, dir, ['.jsx', '.js'])) {
-      if (/\.(?:test|spec)\.[jt]sx?$/.test(f)) continue;
-      const codi = readFileSync(join(arrel, f), 'utf8');
-      let ast;
-      try {
-        ast = parse(codi, { sourceType: 'module', plugins: ['jsx'], errorRecovery: true });
-        if (ast.errors && ast.errors.length > 0) {
-          infraccions.push({
-            regla: 'classe-forastera', fitxer: f, linia: ast.errors[0].loc?.line || 1, token: '<parse-error>',
-            missatge: `Errors sintàctics detectats durant el parseig (${ast.errors[0].message}).`
-          });
-          continue;
-        }
-      } catch (e) {
+  for (const f of abastJs) {
+    if (/\.(?:test|spec)\.[jt]sx?$/.test(f)) continue;
+    const codi = readFileSync(join(arrel, f), 'utf8');
+    let ast;
+    try {
+      ast = parse(codi, { sourceType: 'module', plugins: ['jsx'], errorRecovery: true });
+      if (ast.errors && ast.errors.length > 0) {
         infraccions.push({
-          regla: 'classe-forastera', fitxer: f, linia: 1, token: '<parse-error>',
-          missatge: `No s'ha pogut analitzar: ${e.message}`
+          regla: 'classe-forastera', fitxer: f, linia: ast.errors[0].loc?.line || 1, token: '<parse-error>',
+          missatge: `Errors sintàctics detectats durant el parseig (${ast.errors[0].message}).`
         });
         continue;
       }
+    } catch (e) {
+      infraccions.push({
+        regla: 'classe-forastera', fitxer: f, linia: 1, token: '<parse-error>',
+        missatge: `No s'ha pogut analitzar: ${e.message}`
+      });
+      continue;
+    }
 
-      const rel = posix(f);
-      const { adoptades, trencades } = adopcionsDe(ast, rel);
-      for (const clau of adoptades) if (adoptants.has(clau)) adoptants.set(clau, adoptants.get(clau) + 1);
-      for (const { linia, token } of trencades) {
-        infraccions.push({
-          regla: 'full-diferit-trencat', fitxer: f, linia, token,
-          missatge: `La clau de l'adopció no casa amb el full diferit ?inline importat (${token}). Cada crida porta la clau literal del seu full.`
-        });
-      }
-      const hereta = (clau) => (HERENCIA_DIFERIDA[clau] ?? []).some((prefix) => rel.startsWith(prefix));
+    const rel = posix(f);
+    const { adoptades, trencades, classesAttrs } = analitzaAstFitxer(ast, rel);
+    for (const clau of adoptades) if (adoptants.has(clau)) adoptants.set(clau, adoptants.get(clau) + 1);
+    for (const { linia, token } of trencades) {
+      infraccions.push({
+        regla: 'full-diferit-trencat', fitxer: f, linia, token,
+        missatge: `La clau de l'adopció no casa amb el full diferit ?inline importat (${token}). Cada crida porta la clau literal del seu full.`
+      });
+    }
+    if (classesAttrs.length === 0) continue;
 
-      recorreJSX(ast, (valor, linia) => {
-        const { estatiques, dinamiques } = classesDe(valor);
-        for (const t of new Set(estatiques)) {
-          if (!vocab.has(t)) {
+    const heretades = new Set();
+    for (const [clau, prefixes] of Object.entries(HERENCIA_DIFERIDA)) {
+      if (prefixes.some((prefix) => rel.startsWith(prefix))) heretades.add(clau);
+    }
+
+    for (const [valor, linia] of classesAttrs) {
+      const { estatiques, dinamiques } = classesDe(valor);
+      for (const t of new Set(estatiques)) {
+        if (!vocab.has(t)) {
+          infraccions.push({
+            regla: 'classe-forastera', fitxer: f, linia, token: t,
+            missatge: `Classe «${t}» no declarada ${ON_ES_DECLARA}.`
+          });
+        } else if (nomesDiferides.has(t)) {
+          const claus = [...nomesDiferides.get(t)];
+          if (!claus.some((clau) => adoptades.has(clau) || heretades.has(clau))) {
             infraccions.push({
-              regla: 'classe-forastera', fitxer: f, linia, token: t,
-              missatge: `Classe «${t}» no declarada ${ON_ES_DECLARA}.`
+              regla: 'classe-diferida-orfe', fitxer: f, linia, token: t,
+              missatge: `Classe «${t}» només declarada al full diferit ${claus.join(', ')}: el fitxer no l'adopta (useFullDiferit amb eixa clau i el seu ?inline) ni és a HERENCIA_DIFERIDA.`
             });
-          } else if (nomesDiferides.has(t)) {
-            const claus = [...nomesDiferides.get(t)];
-            if (!claus.some((clau) => adoptades.has(clau) || hereta(clau))) {
-              infraccions.push({
-                regla: 'classe-diferida-orfe', fitxer: f, linia, token: t,
-                missatge: `Classe «${t}» només declarada al full diferit ${claus.join(', ')}: el fitxer no l'adopta (useFullDiferit amb eixa clau i el seu ?inline) ni és a HERENCIA_DIFERIDA.`
-              });
-            }
           }
         }
-        for (const d of new Set(dinamiques)) {
-          infraccions.push({
-            regla: 'classe-opaca', fitxer: f, linia, token: d,
-            missatge: `Classe construïda en temps d'execució («${d}»). Usa un mapa explícit.`
-          });
-        }
-      });
+      }
+      for (const d of new Set(dinamiques)) {
+        infraccions.push({
+          regla: 'classe-opaca', fitxer: f, linia, token: d,
+          missatge: `Classe construïda en temps d'execució («${d}»). Usa un mapa explícit.`
+        });
+      }
     }
   }
 
   // V5 — cada full diferit: fora de l'arrencada, dins de @layer components i amb algun adoptant
   const aArrencada = new Set(arrencada);
   for (const { clau, full } of diferits) {
-    const css = readFileSync(join(arrel, full), 'utf8');
+    const css = cacheCss.cru(full) ?? '';
     if (aArrencada.has(full)) {
       infraccions.push({ regla: 'full-diferit-trencat', fitxer: full, linia: 1, token: `${clau}:a-l-arrencada`,
         missatge: `El full diferit «${clau}» entra per la cadena d'@import de ${FULL_ARRENCADA}: o és diferit o és d'arrencada.` });

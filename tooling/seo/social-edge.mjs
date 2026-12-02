@@ -18,6 +18,18 @@ const canonitzaCami = cami => String(cami).replace(/%([0-9A-Fa-f]{2})/g, (tros, 
   return NO_RESERVAT.test(caracter) ? caracter : `%${hex.toUpperCase()}`;
 });
 const own = (o, key) => o && Object.hasOwn(o, key);
+function urlHttpSegura(valor, origin) {
+  if (typeof valor !== 'string' || !valor.trim() || /[\u0000-\u001f\u007f]/u.test(valor)) return null;
+  try {
+    const base = new URL(origin);
+    const u = new URL(valor, base);
+    const protocols = base.protocol === 'http:' ? ['https:', 'http:'] : ['https:'];
+    if (!protocols.includes(u.protocol) || u.username || u.password) return null;
+    return u.href;
+  } catch {
+    return null;
+  }
+}
 const escape = value => String(value).replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[c]);
@@ -139,7 +151,9 @@ export function jsonLdDeRuta(metadata, url, imatge) {
  */
 export function renderSocialHead(metadata, origin, { marca = ATRIBUT_SSR, canonical = true, ogUrl = null } = {}) {
   const attribute = marca ? ` ${marca}` : '';
-  const image = metadata?.image || genericImage(origin);
+  const fallbackImg = genericImage(origin);
+  const safeImgUrl = metadata?.image?.url ? urlHttpSegura(metadata.image.url, origin) : null;
+  const image = safeImgUrl ? { ...metadata.image, url: safeImgUrl } : fallbackImg;
   const title = metadata ? `${metadata.title} | Sóc de Poble` : CAP_SOCIAL_BASE.title;
   const description = metadata?.description || CAP_SOCIAL_BASE.description;
   const meta = (kind, name, content) => `<meta ${kind}="${name}" content="${escape(content)}"${attribute}>`;
@@ -162,10 +176,12 @@ export function renderSocialHead(metadata, origin, { marca = ATRIBUT_SSR, canoni
     meta('name', 'twitter:title', title), meta('name', 'twitter:description', description),
     meta('name', 'twitter:image', image.url), meta('name', 'twitter:image:alt', image.alt)
   );
-  if (metadata && canonical !== false && metadata.canonical) {
-    tags.push(meta('property', 'og:url', ogUrl || metadata.canonical));
-    if (!senseIndexar) tags.push(`<link rel="canonical" href="${escape(metadata.canonical)}"${attribute}>`);
-    tags.push(`<script type="application/ld+json"${attribute}>${jsonLdDeRuta(metadata, metadata.canonical, image.url)}</script>`);
+  const safeCanonical = metadata?.canonical ? urlHttpSegura(metadata.canonical, origin) : null;
+  const safeOgUrl = ogUrl ? urlHttpSegura(ogUrl, origin) : null;
+  if (metadata && canonical !== false && safeCanonical) {
+    tags.push(meta('property', 'og:url', safeOgUrl || safeCanonical));
+    if (!senseIndexar) tags.push(`<link rel="canonical" href="${escape(safeCanonical)}"${attribute}>`);
+    tags.push(`<script type="application/ld+json"${attribute}>${jsonLdDeRuta(metadata, safeCanonical, image.url)}</script>`);
   }
   return tags.join('\n');
 }

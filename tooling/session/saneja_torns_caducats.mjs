@@ -253,7 +253,16 @@ export function verificaTracaCaducitat(arrel, relative) {
     noCertifica: ['Autoria de la transició', 'Execució o verificació del treball', 'Validesa dels documents del torn'] };
 }
 function main() {
-  const sec = process.argv.includes('--sec') || process.argv.includes('--dry-run');
+  // Ajuda i banderes desconegudes no poden arribar a la mutació per defecte.
+  const args = process.argv.slice(2);
+  const unknown = args.filter(a => !['--sec', '--dry-run', '--json', '--help', '-h'].includes(a)
+    && !(a.startsWith('--arrel=') && a.length > '--arrel='.length));
+  if (unknown.length) throw new Error('Banderes desconegudes: ' + unknown.join(', '));
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log('Ús: saneja_torns_caducats.mjs [--sec|--dry-run] [--json] [--arrel=RUTA]. Sense --sec tanca caducats amb traces CAS; --help/-h són només lectura.');
+    return;
+  }
+  const sec = args.includes('--sec') || args.includes('--dry-run');
   const resultat = sanejaTornsCaducats(arrelSegura(), { sec });
   if (process.argv.includes('--json')) console.log(JSON.stringify(resultat, null, 2));
   else {

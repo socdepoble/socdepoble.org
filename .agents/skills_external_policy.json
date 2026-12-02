@@ -1,0 +1,147 @@
+{
+  "schema": "sdp.skills-external-policy.v1",
+  "arbitration": "Guió Viu q_099302ba-86dc-439c-a35a-e03a631b4225 · MarIA 2026-12-02 09:44 CET; T22 · encàrrec del Mestre i autorització de l’orquestradora Codex: adaptació canònica local amb origen global pinat, sincronització global pendent",
+  "externs": {
+    "core-cartografia-contenidor-som-de-poble": {
+      "classe": "retirada-pendent",
+      "reason": "Duplicat anterior a v1.2.26; retirada només proposada, global viu intacte.",
+      "files": {
+        "SKILL.md": {
+          "sha256": "fdfa26c03fc176e813116bf148b34e67c705b27dec6ad707d2575b83c6d191ae",
+          "mode": 420
+        },
+        "scripts/cartograf_som_de_poble.mjs": {
+          "sha256": "6c43e1c6c405de4466b2fb1ce6273a634bd128032747bce0bc75604fcb7aa960",
+          "mode": 420
+        }
+      },
+      "canonical_sha256": "ed88c17d6a30107ae95e4423d4ddd1962eda9d45f043eb14db6695b060193484"
+    },
+    "reverse-engineer-anything": {
+      "classe": "plataforma",
+      "reason": "Eina externa REA/MCP de plataforma no promocionable al cànon de skills pròpies.",
+      "files": {
+        "SKILL.md": {
+          "sha256": "3456aab99d48c3294726065c9d5bd586bc165f2849fd5a3d5080381630564715",
+          "mode": 384
+        },
+        "references/android-applications.md": {
+          "sha256": "412d9cb462d85b07f6fdbc2453dd741ca3da2c0dbba627867d5624df94afa74c",
+          "mode": 384
+        },
+        "references/connection-and-recovery.md": {
+          "sha256": "a33760c84ae100f6ffd27d666e515956c5014ac33a6ee2414807833ae666a2b1",
+          "mode": 384
+        },
+        "references/evidence-workflows.md": {
+          "sha256": "2bdee98a843d018cf850c706111bb74c459ba8640da00799e9208122e4d5ab80",
+          "mode": 384
+        },
+        "references/javascript-applications.md": {
+          "sha256": "b3e5e999833baac828addbb6b7a4ed859f0c68befd465812597bf19c27aa7a0b",
+          "mode": 384
+        },
+        "references/native-and-artifacts.md": {
+          "sha256": "1d2ac5f64feb5ad6ef8b98d803d570e1c48aa588281ff91a4bbf50d40f924450",
+          "mode": 384
+        },
+        "references/runtime-observation.md": {
+          "sha256": "fea85e2005a8fd1c86a946eeede24c20e57592a1deb36576b45216e9854803c8",
+          "mode": 384
+        }
+      }
+    },
+    "core-certificacio-enllacos": {
+      "classe": "origen-promocionat",
+      "reason": "Origen global anterior, conservat intacte; cànon adaptat explícitament als contractes T22. Sincronització global pendent.",
+      "files": {
+        "SKILL.md": {
+          "sha256": "97e93e871b6185d78e6b55a70a7554de5fbcbe1549d8864fbd126fb6080ec99e",
+          "mode": 420
+        }
+      },
+      "canonical_sha256": "8dacf0ac61d0b3dc683105dd486372fc99a13b578dbad21d6566d84c7d295597"
+    },
+    "core-coherencia-editorial-viva": {
+      "classe": "origen-promocionat",
+      "reason": "Origen global anterior, conservat intacte; cànon adaptat explícitament als contractes T22. Sincronització global pendent.",
+      "files": {
+        "SKILL.md": {
+          "sha256": "4bccb0b3d7e604ac6c67440d8d6704216876b72daa5702648b1164c4678e1445",
+          "mode": 420
+        }
+      },
+      "canonical_sha256": "4d5263cc1baf651ca6684b45cdc91dd14489a7fa153a50eed528b5941499351a"
+    },
+    "core-craft-anything-pedra-seca": {
+      "classe": "origen-promocionat",
+      "reason": "Origen global anterior, conservat intacte; cànon adaptat explícitament als contractes T22. Sincronització global pendent.",
+      "files": {
+        "SKILL.md": {
+          "sha256": "8fb10a3acad5cd4afe2d951f02b80a81546b7692ffdc731904138879536c1c49",
+          "mode": 420
+        }
+      },
+      "canonical_sha256": "7b86000bf02a2fd0a68712caa24d59c31c81a7f8ccbb9cac79bd6fd4d9603de4"
+    },
+    "core-instint-colaboratiu-jarvis": {
+      "classe": "origen-promocionat",
+      "reason": "Origen global anterior, conservat intacte; cànon adaptat explícitament als contractes T22. Sincronització global pendent.",
+      "files": {
+        "SKILL.md": {
+          "sha256": "9b8db86ba7354e238a35bb52c1de100ffb52b94d6f08ba814d3901b0a76fa668",
+          "mode": 420
+        },
+        "scripts/jarvis-fluidesa.mjs": {
+          "sha256": "ab18e02f9a95ff8656014babe0f03e79351aa9dd43d2fd2120e2595422cb5ab9",
+          "mode": 493
+        }
+      },
+      "canonical_sha256": "9a5e8d1e8cc4ca118391d29d21f8d856650a2eeec959b6fc5176db98d06b31a0"
+    },
+    "core-placa-assaig": {
+      "classe": "origen-promocionat",
+      "reason": "Origen global anterior, conservat intacte; cànon adaptat explícitament als contractes T22. Sincronització global pendent.",
+      "files": {
+        "SKILL.md": {
+          "sha256": "5fb8f32725f91ded1241aa3970b878efee6a4129d27c8cc81badb74d606b34d0",
+          "mode": 420
+        }
+      },
+      "canonical_sha256": "95d8e687821ff7cfdd73d0817bf3799764ff8c7aa14ef4b34847ab92c9f6b5c9"
+    },
+    "core-preparacio-reunio-node0": {
+      "classe": "origen-promocionat",
+      "reason": "Origen global anterior, conservat intacte; cànon adaptat explícitament als contractes T22. Sincronització global pendent.",
+      "files": {
+        "SKILL.md": {
+          "sha256": "43188d97153c804fbfaa05c706dedb9186f7d6d750eaa18768c9f903448e8c3c",
+          "mode": 420
+        }
+      },
+      "canonical_sha256": "c8ca07b71b3726c86cf1b4f5d2efc01e4acb5277e911d6baaf68f85e0ceae513"
+    },
+    "core-proactivitat-olivera": {
+      "classe": "origen-promocionat",
+      "reason": "Origen global anterior, conservat intacte; cànon adaptat explícitament als contractes T22. Sincronització global pendent.",
+      "files": {
+        "SKILL.md": {
+          "sha256": "1cb060fc3f6d9caa98152ad7b0738e928ed667bbf4c0e73da9ddd50d4af8869a",
+          "mode": 420
+        }
+      },
+      "canonical_sha256": "51b1ca2bc211f2ff32de3e8ae4c0a02a4054f1ef680552811537d363fc149091"
+    },
+    "core-versions-i-notes-llancament": {
+      "classe": "origen-promocionat",
+      "reason": "Origen global anterior, conservat intacte; cànon adaptat explícitament als contractes T22. Sincronització global pendent.",
+      "files": {
+        "SKILL.md": {
+          "sha256": "7b6db7065385217624c962abf03e4a421becc4ef9ff23b7a2e29a636ebd34791",
+          "mode": 420
+        }
+      },
+      "canonical_sha256": "25896cd1c17334a82d6c5b0a47bff8265cc9c019b1b35bdc1637f8e6402d64c0"
+    }
+  }
+}

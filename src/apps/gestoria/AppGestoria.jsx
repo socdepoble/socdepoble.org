@@ -50,7 +50,7 @@ export const TITULAR_SENSE_CONFIGURAR = 'Titular sense configurar';
 const TEXTOS_NO_COMPILADA = Object.freeze({
   ca: Object.freeze({ titol: 'La Gestoria no és en este paquet', text: 'Esta versió de la web no porta la Gestoria.', torna: 'Torna al catàleg d’aplicacions' }),
   es: Object.freeze({ titol: 'La Gestoría no está en este paquete', text: 'Esta versión de la web no incluye la Gestoría.', torna: 'Volver al catálogo de aplicaciones' }),
-  en: Object.freeze({ titol: 'Bookkeeping is not in this build', text: 'This web version does not include the Bookkeeping module.', torna: 'Back to applications catalogue' }),
+  en: Object.freeze({ titol: 'Bookkeeping is not in this package', text: 'This web version does not include the Bookkeeping module.', torna: 'Back to applications catalogue' }),
   eu: Object.freeze({ titol: 'Gestoria ez dago pakete honetan', text: 'Web bertsio honek ez dakar Gestoria.', torna: 'Itzuli aplikazioen katalogora' }),
   gl: Object.freeze({ titol: 'A Xestoría non está neste paquete', text: 'Esta versión da web non inclúe a Xestoría.', torna: 'Volver ao catálogo de aplicacións' })
 });

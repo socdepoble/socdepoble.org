@@ -358,3 +358,42 @@ test('IDEA-440 · escapament de %% i ~~~, registres corromputs en disc (fromReco
   assert.equal(badRes.code, 1);
   assert.equal(JSON.parse(badRes.stdout).reason, 'hash_mismatch');
 });
+
+test('KIT_G13 · decodeCursor (events i watch --after) falla de forma determinista amb cursorReason per a les 8 causes', async t => {
+  const f = setup(t);
+  appendConversation({ ...f, action: 'say', actor: 'GEMINI', to: 'MARIA', message: 'Primer esdeveniment' });
+  const ev = readEvents(f);
+
+  const b64 = (obj) => Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url');
+  const validCursorObj = JSON.parse(Buffer.from(ev.cursor, 'base64url').toString('utf8'));
+
+  const casos = [
+    ['', /guio_cursor_invalid/, 'empty'],
+    ['a'.repeat(1025), /guio_cursor_invalid/, 'too_long'],
+    ['cursor!invàlid', /guio_cursor_invalid/, 'invalid_encoding'],
+    [Buffer.from('{malformed', 'utf8').toString('base64url'), /guio_cursor_invalid/, 'malformed_json'],
+    [b64({ schema: 'sdp.guio.cursor.v99', plan: validCursorObj.plan, count: 0, hash: validCursorObj.hash }), /guio_cursor_invalid/, 'invalid_schema'],
+    [b64({ ...validCursorObj, plan: 'f'.repeat(64) }), /guio_cursor_other_plan/, 'other_plan'],
+    [b64({ ...validCursorObj, count: 999 }), /guio_history_rewritten/, 'count_out_of_range'],
+    [b64({ ...validCursorObj, hash: '0'.repeat(64) }), /guio_history_rewritten/, 'prefix_hash_mismatch'],
+  ];
+
+  for (const [after, errRe, expectedReason] of casos) {
+    assert.throws(
+      () => readEvents({ ...f, after }),
+      (err) => errRe.test(err.message) && err.cursorReason === expectedReason,
+      expectedReason
+    );
+    const cliRes = await cli(f, ['events', '--after', after]);
+    assert.equal(cliRes.code, 1);
+    const errJson = JSON.parse(cliRes.stderr);
+    assert.equal(errJson.ok, false);
+    assert.match(errJson.error, errRe);
+    assert.equal(errJson.cursorReason, expectedReason);
+  }
+
+  // watch --after invàlid falla immediatament sense esperar timeoutMs
+  const watchRes = await cli(f, ['watch', '--after', '{dolent}', '--timeout-ms', '5000']);
+  assert.equal(watchRes.code, 1);
+  assert.equal(JSON.parse(watchRes.stderr).cursorReason, 'invalid_encoding');
+});

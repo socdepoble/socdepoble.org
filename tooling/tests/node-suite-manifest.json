@@ -416,8 +416,12 @@
     "tests/bfcache-anti-unload.test.mjs",
     "tests/g6-gates.seguretat.test.mjs",
     "tests/m1-inline-guard-s11.test.mjs",
+    "tests/m1-t22-governance-shell.test.mjs",
     "tests/visibility-seo-author-details.test.mjs",
-    "tests/visibility-html-scanner.test.mjs"
+    "tests/visibility-html-scanner.test.mjs",
+    "tests/tractor-paritat-skills.test.mjs",
+    "tooling/tests/drenatge-d3-llibre.test.mjs",
+    "tooling/tests/saneja-torns-cli-failclosed.test.mjs"
   ],
   "files": [
     {
@@ -3424,6 +3428,11 @@
       "reason": "S11 M1v2: literals/argv, noms de fitxer i descriptors FD, tee i substitucions; decisions preTool en fixtures, cap payload executat."
     },
     {
+      "path": "tests/m1-t22-governance-shell.test.mjs",
+      "suite": "primary",
+      "reason": "T22: regressions M1G-01/03 i guardes de govern aprovades; literals, heretocs i escriptors acotats."
+    },
+    {
       "path": "tests/visibility-seo-author-details.test.mjs",
       "suite": "primary",
       "reason": "P-AUT03 sense jsdom: autoria/visibilitat HTML-CSS acotada, refusos fail-closed, C1 oficial i C5 original; MarIA q_a3dfc7c8."
@@ -3432,6 +3441,21 @@
       "path": "tests/visibility-html-scanner.test.mjs",
       "suite": "primary",
       "reason": "P-AUT03 sense jsdom: autoria/visibilitat HTML-CSS acotada, refusos fail-closed, C1 oficial i C5 original; MarIA q_a3dfc7c8."
+    },
+    {
+      "path": "tests/tractor-paritat-skills.test.mjs",
+      "suite": "primary",
+      "reason": "KIT_S13 P1-90: paritat del catàleg de skills, promoció amb cos literal i còpia IAIA via renderer oficial; mutants de cos, metadata, punter i peu refusats, fixtures locals sense xarxa."
+    },
+    {
+      "path": "tooling/tests/drenatge-d3-llibre.test.mjs",
+      "suite": "primary",
+      "reason": "KIT_S14 (Codex Tanda 5): eina D3 de drenatge del Llibre Mestre, que falla tancada; T24 integra l’eina sense executar cap drenatge viu."
+    },
+    {
+      "path": "tooling/tests/saneja-torns-cli-failclosed.test.mjs",
+      "suite": "primary",
+      "reason": "KIT_S14 (Codex Tanda 5): la CLI saneja_torns_caducats falla tancada davant de --help i de banderes desconegudes, sense tocar l’estat de runtime."
     }
   ]
 }

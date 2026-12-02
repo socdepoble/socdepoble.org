@@ -19,6 +19,7 @@ export default function NotFoundPage() {
 
   return (
     <UniversalPage
+      className="sdp-404-pagina"
       title={tx.title}
       subtitle={tx.subtitle}
       lead={tx.lead}
@@ -27,7 +28,7 @@ export default function NotFoundPage() {
       traduccio={false}
     >
       <section className="sdp-404-cos">
-        <Compass size={48} className="sdp-404-icona" aria-hidden="true" focusable="false" />
+        <Compass size={28} className="sdp-404-icona" aria-hidden="true" focusable="false" />
         <h3>{tx.cosTitol}</h3>
         <p>
           {tx.cosAbansNegreta}

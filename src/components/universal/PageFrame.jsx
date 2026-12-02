@@ -1161,6 +1161,7 @@ export function PageFrame({
           vista per damunt d'ella, faça scroll el visor o el contenidor mateix. Tancada, el DOM és el de sempre. */}
       <div
         className={['sdp-universal-page-container', `sdp-universal-page-container--${layout}`, senseBlava, classeFeed, className].filter(Boolean).join(' ')}
+        data-page-chrome={resolvedChrome}
         data-sdp-veu-reserva={reproductorVeuObert && teLecturaVeu ? 'true' : undefined}
       >
       {/* T51 · Les dues barres de color són components propis (barres/): el

@@ -614,9 +614,10 @@ describe('Gauntlet R9 · G1-03, G1-04 i G1-05 · la secció d’IA i el Node 0 d
       expect(capsModels, `${clau} ${llengua}: un resum de models de taller`).toHaveLength(1);
       const resumModels = capsModels[0].nextElementSibling;
       expect(resumModels?.tagName).toBe('P');
-      for (const model of ['Ollama', 'Qwen 2.5 Coder 14B', 'deepseek-r1:14b', 'gemma3:12b', 'iaia-maria', 'OpenCode', 'Hermes Agent']) {
+      for (const model of ['Ollama', 'Qwen 2.5 Coder 14B', 'deepseek-r1:14b', 'gemma3:12b', 'phi4:14b', 'OpenCode', 'Hermes Agent']) {
         expect(resumModels.textContent, `${clau} ${llengua} ${model}`).toContain(model);
       }
+      expect(resumModels.textContent, `${clau} ${llengua} sense iaia-maria`).not.toContain('iaia-maria');
       expect(resumModels.textContent, `${clau} ${llengua}`).toContain(NO_CONNECTA[llengua]);
       expect(text).not.toMatch(/\b35 (?:portes|puertas|deterministic|ate|portas)\b|constitucional|constitutional|konstituzional/i);
       expect(text, `${clau} ${llengua}`).toContain(CENS[llengua]);
@@ -794,9 +795,11 @@ describe('Onada R23 · /page/node-zero obri amb la guia divulgativa del 14 de no
     const obertura = seccio(body, primerH3.textContent).map((n) => n.textContent).join(' ');
     expect(obertura).toContain('La Torre de les Maçanes');
     expect(obertura).toContain('L’Alacantí');
-    for (const escola of ['Qwen', 'DeepSeek', 'Gemma 3', 'Hermes', 'Mistral', 'GLM-4', 'Phi-4', 'iaia-maria']) {
+    for (const escola of ['Qwen', 'DeepSeek', 'Gemma 3', 'Hermes', 'Mistral', 'GLM-4', 'Phi-4', 'OpenCode']) {
       expect(obertura, `${llengua} -> ${escola}`).toContain(escola);
     }
+    const h4OllamaActiu = [...body.querySelectorAll('h4')].find((h) => /^1\s*·/i.test(h.textContent));
+    expect(h4OllamaActiu?.nextElementSibling?.textContent, `${llengua} bloc actiu sense iaia-maria`).not.toContain('iaia-maria');
     for (const veu of ['Matxa-TTS v2 Multiaccent', 'https://socdepoble.cat/api/v1/node0/veu', 'cat.socdepoble.veu-node0.plist', 'Gina', 'Berta', 'Arnau', 'Lluc', 'Emma', 'Èlia', 'Olga', 'NEL-VIVES', 'F5-TTS-MLX', 'CC BY-SA 4.0']) {
       expect(obertura, `${llengua} -> ${veu}`).toContain(veu);
     }
