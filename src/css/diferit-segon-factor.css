@@ -4,6 +4,13 @@
    Només tokens semàntics Capa 2 (--sdp-*), reixeta de 4 px i WCAG AAA (>= 7:1, >= 44x44 px). */
 
 @layer components {
+  .sdp-segon-factor,
+  .sdp-segon-factor__inscripcio,
+  .sdp-segon-factor__confirmacio,
+  .sdp-segon-factor__actiu {
+    min-inline-size: 0;
+  }
+
   .sdp-segon-factor__intro {
     padding: var(--sdp-space-3) var(--sdp-space-4);
     border: 1px solid var(--sdp-vora);
@@ -37,6 +44,7 @@
   }
 
   .sdp-segon-factor__pas {
+    min-inline-size: 0;
     padding: var(--sdp-space-4);
     border: 1px solid var(--sdp-vora);
     border-radius: var(--sdp-radi-m);
@@ -71,7 +79,11 @@
   .sdp-segon-factor__app-enllac {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: max(var(--sdp-touch), 44px);
     min-block-size: max(var(--sdp-touch), 44px);
+    max-inline-size: 100%;
     padding: var(--sdp-space-2) var(--sdp-space-3);
     border: 1px solid var(--sdp-vora-control);
     border-radius: var(--sdp-radi-pastilla);
@@ -79,6 +91,7 @@
     color: var(--sdp-accio-text);
     font-size: var(--sdp-text-small);
     font-weight: 700;
+    text-align: center;
     text-decoration: underline;
     text-underline-offset: 2px;
     touch-action: manipulation;
@@ -94,15 +107,92 @@
     outline-offset: var(--sdp-focus-separacio);
   }
 
+  .sdp-segon-factor__qr {
+    margin-inline: auto;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+
+  .sdp-segon-factor__consell {
+    margin: 0;
+    padding: var(--sdp-space-3);
+    border: 1px solid var(--sdp-vora);
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-accio-subtil);
+    color: var(--sdp-accio-text);
+    font-size: var(--sdp-text-small);
+    line-height: 1.5;
+  }
+
+  .sdp-segon-factor__clau-etiqueta {
+    margin: 0;
+    font-size: var(--sdp-text-meta);
+    font-weight: 700;
+    color: var(--sdp-text-titol);
+  }
+
   .sdp-segon-factor__clau-bloc {
+    min-inline-size: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--sdp-space-3);
   }
 
-  .sdp-segon-factor__copia-boto {
+  .sdp-segon-factor__copia-boto,
+  .sdp-segon-factor .sdp-boto {
     min-inline-size: max(var(--sdp-touch), 44px);
     min-block-size: max(var(--sdp-touch), 44px);
+    touch-action: manipulation;
+  }
+
+  .sdp-segon-factor .sdp-segon-factor__codi {
+    min-block-size: max(var(--sdp-touch), 44px);
+    touch-action: manipulation;
+  }
+
+  .sdp-segon-factor__recuperacio {
+    padding: var(--sdp-space-3);
+    border: 1px solid var(--sdp-avis);
+    border-radius: var(--sdp-radi-s);
+    background: var(--sdp-avis-fons);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sdp-space-1);
+  }
+
+  .sdp-segon-factor__recuperacio-titol {
+    margin: 0;
+    font-size: var(--sdp-text-small);
+    font-weight: 700;
+    color: var(--sdp-avis-text);
+  }
+
+  .sdp-segon-factor__recuperacio > .sdp-camp__ajuda {
+    margin: 0;
+    color: var(--sdp-avis-text);
+  }
+
+  @media (max-width: 480px) {
+    .sdp-segon-factor__apps,
+    .sdp-segon-factor__clau-bloc,
+    .sdp-segon-factor .sdp-alerta__accions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .sdp-segon-factor__apps > li,
+    .sdp-segon-factor__app-enllac,
+    .sdp-segon-factor__secret,
+    .sdp-segon-factor__copia-boto,
+    .sdp-segon-factor .sdp-alerta__accions > .sdp-boto {
+      inline-size: 100%;
+      box-sizing: border-box;
+    }
+
+    .sdp-segon-factor__secret {
+      padding: var(--sdp-space-3);
+      text-align: center;
+    }
   }
 }

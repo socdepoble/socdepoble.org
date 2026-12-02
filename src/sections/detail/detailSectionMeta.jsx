@@ -20,7 +20,7 @@ import { Link } from '../../app/contexts/RouterContext.jsx';
 import { signaturaDeQuiSigna } from '../../data/identitatsSeed.js';
 import { portadaDeLaPublicacio } from '../../data/mapejadorSeccions.js';
 import { imatgesDeProducte } from '../mercat/imatgesDeProducte.js';
-import { senseHtmlCru } from '../mercat/etiquetesMercat.js';
+import { senseHtmlCru, senseHtmlReal } from '../mercat/etiquetesMercat.js';
 import { nomDeLaGent } from '../pobles/nomsDelPoble.js';
 import { esFontImatgePropia, fontVideoPropia, sanitizeHtml } from '../../utils/sanitize.js';
 import { netejaCreditVisibleCommons } from '../../utils/atribucioImatgeSistema.js';
@@ -541,7 +541,7 @@ export function buildMercatDetailSectionMeta({ marketItems = [], t, onAfegeixAlC
     getPoble: (item) => pobleDeLElement(item, towns),
     items: marketItems,
     getTitle: (item) => item.title || t('section.detail.mercat.itemTitle', 'Producte'),
-    getSubtitle: (item) => item.subtitle || senseHtmlCru(item.description) || item.summary || '',
+    getSubtitle: (item) => senseHtmlReal(item.subtitle) || senseHtmlCru(item.description) || senseHtmlReal(item.summary) || '',
     /* Ordre del Mestre (261007) · La portada és la primera foto del producte
        (imatgesDeProducte), mai el logotip de qui ven. Abans,
        imageSrc || … || avatar_url: la marca de Sóc de Poble guanyava a la

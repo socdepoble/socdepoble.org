@@ -221,6 +221,18 @@ export function senseHtmlCru(entrada) {
   return eixida;
 }
 
+const ETIQUETA_HTML_REAL = /<\/?(?:a|abbr|address|article|aside|audio|b|big|blockquote|br|button|caption|center|cite|code|col|colgroup|dd|del|details|dfn|div|dl|dt|em|figcaption|figure|font|footer|h[1-6]|header|hr|i|iframe|img|input|ins|kbd|label|li|main|mark|nav|nobr|noscript|ol|p|picture|pre|q|s|samp|script|section|small|source|span|strike|strong|style|sub|summary|sup|svg|table|tbody|td|tfoot|th|thead|time|tr|tt|u|ul|var|video|wbr)[\s>/]/i;
+
+/**
+ * Saneja només quan la cadena conté una etiqueta HTML real (lineal O(n),
+ * sense risc de ReDoS), deixant intactes expressions legítimes com
+ * «Feta al <poble>» o «Preu < 5 EUR».
+ */
+export function senseHtmlReal(entrada) {
+  if (typeof entrada !== 'string' || !entrada) return '';
+  return ETIQUETA_HTML_REAL.test(entrada) ? senseHtmlCru(entrada) : entrada;
+}
+
 /**
  * Formata un slug tècnic (`alimentacio`, `oli-verge-extra`, `edicio-fundacional`)
  * com a etiqueta humana amb majúscula inicial i accents quan es coneix, deixant

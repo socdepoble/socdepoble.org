@@ -19,7 +19,7 @@ import { resolDretsElementAmbImatge } from '../../utils/atribucioImatgeSistema.j
 import { FORASTER } from '../../components/universal/UniversalUtils.js';
 import { fotoDeLaTargeta } from './imatgesDeProducte.js';
 import { preuInicialDelProducte } from './variacionsDeProducte.js';
-import { formataEtiquetaHumana, senseHtmlCru } from './etiquetesMercat.js';
+import { formataEtiquetaHumana, senseHtmlCru, senseHtmlReal } from './etiquetesMercat.js';
 import { signaturaDeQuiSigna } from '../../data/identitatsSeed.js';
 import { fontVideoPropia } from '../../utils/sanitize.js';
 import { elementsTerritorialsDe } from '../../data/taxonomia/taxonomiaGeografica.js';
@@ -78,7 +78,10 @@ export function propsDeTargetaDeProducte(item, t = senseTraduccio, { towns, idio
        sp-card-avatar--fallback; autoriaNota.js). L'entitat ja porta el seu
        logo explícit (autoriaSeed). */
     avatarUrl: resolRecursPropi(signatura.avatar),
-    body: item.lead || item.entradilla || senseHtmlCru(item.description) || '',
+    body: (typeof item.lead === 'string' ? senseHtmlReal(item.lead) : item.lead)
+      || (typeof item.entradilla === 'string' ? senseHtmlReal(item.entradilla) : item.entradilla)
+      || senseHtmlCru(item.description)
+      || '',
     /* T39 · els drets triats al producte; sense, el text de sèrie
        (COPYRIGHT_SDP), el mateix que la seua targeta al Mur i la seua pàgina.
        Abans, un literal que no llegia item.copyright (revisió del 261007,
@@ -112,7 +115,7 @@ export function propsDeTargetaDeProducte(item, t = senseTraduccio, { towns, idio
     territori: elementsTerritorialsDe(item, towns),
     location: item.author_location || item.population || 'La Torre de les Maçanes',
     mainHref: getSectionItemPath('mercat', item.id),
-    subtitle: item.subtitle || '',
+    subtitle: (typeof item.subtitle === 'string' ? senseHtmlReal(item.subtitle) : item.subtitle) || '',
     title: item.title,
     price: preuInicialDelProducte(item)
   };

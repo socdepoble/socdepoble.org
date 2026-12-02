@@ -25,6 +25,7 @@ vi.mock('../../app/contexts/UIContext', () => ({
 }));
 
 import { TargetaDelMur } from './TargetaDelMur.jsx';
+import { formataEtiquetaHumana } from '../mercat/etiquetesMercat.js';
 import { MARKET_ITEMS } from '../mercat/marketContent.js';
 import { propsDeTargetaDeProducte } from '../mercat/targetaDeProducte.js';
 
@@ -43,8 +44,8 @@ const subtitol = (article) => article.querySelector('.sp-card-subtitle')?.textCo
 const deSempre = (item) => (item.labels || [
   { text: item.isSystem ? 'Sistema' : ((item.type === 'market' || item.type === 'product') ? 'Mercat' : (item.type || 'Publicació')), className: (item.isSystem || item.type === 'market' || item.type === 'product') ? 'sdp-badge-system' : 'sdp-badge-category' },
   (item.type === 'market' || item.type === 'product') && item.variations?.length ? { text: `${item.variations.length} variants`, className: 'sdp-badge-accent' } : null,
-  (item.type === 'market' || item.type === 'product') && item.category_slug ? { text: item.category_slug, className: 'sdp-badge-category' } : null,
-  (item.type === 'market' || item.type === 'product') && item.tag ? { text: item.tag, className: 'sdp-badge-tag' } : null
+  (item.type === 'market' || item.type === 'product') && item.category_slug ? { text: formataEtiquetaHumana(item.category_slug), className: 'sdp-badge-category' } : null,
+  (item.type === 'market' || item.type === 'product') && item.tag ? { text: formataEtiquetaHumana(item.tag), className: 'sdp-badge-tag' } : null
 ].filter(Boolean)).map((label) => [label.text, label.className]);
 
 afterEach(cleanup);
@@ -137,8 +138,22 @@ describe('una fitxa d’àmbit', () => {
     expect(overlay(article)).toBe('/mercat/m1');
     expect(deSempre(producte)[0]).toEqual(['Mercat', 'sdp-badge-system']);
     expect(etiquetes(article)).toEqual([['Mercat', 'sdp-badge-system'], ['Disponible', 'sdp-insignia sdp-insignia--exit'], ...deSempre(producte).slice(1)]);
-    expect(etiquetes(article).slice(2)).toEqual([['2 variants', 'sdp-badge-accent'], ['oli', 'sdp-badge-category'], ['Oli', 'sdp-badge-tag']]);
+    expect(etiquetes(article).slice(2)).toEqual([['2 variants', 'sdp-badge-accent'], ['Oli', 'sdp-badge-category'], ['Oli', 'sdp-badge-tag']]);
     expect(subtitol(article)).toBe('12 € · Oli');
+    cleanup();
+
+    const compost = fitxa(
+      'mercat',
+      'm2',
+      'disponible',
+      { preu: '18 €', categoria: 'Alimentació' },
+      { type: 'product', price: '18 €', category_slug: 'alimentacio', tag: 'oli-verge-extra' }
+    );
+    const artCompost = pinta(compost);
+    expect(etiquetes(artCompost).slice(2)).toEqual([
+      ['Alimentació', 'sdp-badge-category'],
+      ['Oli Verge Extra', 'sdp-badge-tag']
+    ]);
   });
 
   /* Correcció L3-A6 · Un `labels` hostil (text, objecte) en una fitxa d'àmbit

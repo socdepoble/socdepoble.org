@@ -57,6 +57,7 @@ import { accioDeLaTargeta } from '../../config/systemPages.js';
 import { fotoDeLaTargeta } from '../mercat/imatgesDeProducte.js';
 import { preuInicialDelProducte } from '../mercat/variacionsDeProducte.js';
 import { propsDeTargetaDeProducte } from '../mercat/targetaDeProducte.js';
+import { formataEtiquetaHumana } from '../mercat/etiquetesMercat.js';
 import { useCoreContent } from '../../app/contexts/CoreContentContext';
 import { useEntitatDelProjecte } from '../../hooks/useEntitatDelProjecte.js';
 import { fontImatgePropia, fontVideoPropia } from '../../utils/sanitize.js';
@@ -309,8 +310,8 @@ export function TargetaDelMur({ item: original, esdeveniment = null, alertaMunic
   if (esProducte && item.variations?.length) {
     xipsMercatReserva.push({ text: `${item.variations.length} ${t('section.mercat.variations', 'variants')}`, className: 'sdp-badge-accent', inerta: true });
   }
-  if (esProducte && item.category_slug) xipsMercatReserva.push({ text: item.category_slug, className: 'sdp-badge-category' });
-  if (esProducte && item.tag) xipsMercatReserva.push({ text: item.tag, className: 'sdp-badge-tag' });
+  if (esProducte && item.category_slug) xipsMercatReserva.push({ text: formataEtiquetaHumana(item.category_slug, language), className: 'sdp-badge-category' });
+  if (esProducte && item.tag) xipsMercatReserva.push({ text: formataEtiquetaHumana(item.tag, language), className: 'sdp-badge-tag' });
   const etiquetesDeSempre = item.labels || [...sistemaDeReserva, ...xipsMercatReserva];
   /* C26-2 #1 (Gauntlet c13) · IDEA-365 (21:40, regla 1; 21:58, punts 1 i 2) · Un producte del
      Mercat que també ix al Mur pinta ací EXACTAMENT les pastilles de la seua Card del Mercat i de

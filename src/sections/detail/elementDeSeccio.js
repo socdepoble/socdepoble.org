@@ -53,6 +53,7 @@ import { nomDeLaGent } from '../pobles/nomsDelPoble.js';
 import { etiquetaDelPoble } from '../pobles/etiquetaDelPoble.js';
 import { signaturaDeQuiSigna } from '../../data/identitatsSeed.js';
 import { CATEGORIES_CANONIQUES_BASE } from '../../data/taxonomia/vocabulariCanonic.js';
+import { senseHtmlReal } from '../mercat/etiquetesMercat.js';
 /* P1-f (Onada R6 · Bloc 2) · El transformador (i el tesaurus de ~450 KB) arriba a demanda: mai al chunk comú. */
 import { trobaArticleImportatComAPublicacio, useEstatArticleImportat } from '../../utils/articlesImportatsMandros.js';
 
@@ -402,8 +403,10 @@ export function paginaDElement(section, item, { idioma = section?.idioma ?? 'ca'
        anònima (murPublic.js) porten l'entradeta només a `description`, i subtitolNetMur ja no la repetix
        com a subtítol; sense llegir-la ací, la pàgina la perdia. */
     lead: esPoble ? (item.entradilla || item.content)
-      : (textPlaSenseMarkdown(item.entradilla || item.lead || (section?.listPath === '/mur' ? item.description : undefined),
-        { llevaHtml: section?.listPath === '/mur' }) || undefined),
+      : (section?.listPath === '/mercat'
+        ? (textPlaSenseMarkdown(senseHtmlReal(item.entradilla || item.lead || ''), { llevaHtml: false }) || undefined)
+        : (textPlaSenseMarkdown(item.entradilla || item.lead || (section?.listPath === '/mur' ? item.description : undefined),
+          { llevaHtml: section?.listPath === '/mur' }) || undefined)),
     heroImage: imatgePropiaDelDetall(section, section.getImage(item)),
     heroAlt: titol,
     /* Onada 5 (ordre del Mestre, 261008) · Un poble es classifica per la

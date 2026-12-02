@@ -284,6 +284,7 @@ export function SegonFactor() {
     <form className="sdp-segon-factor__formulari" onSubmit={confirma} noValidate>
       <Camp etiqueta={tx.etiquetaCodi} ajuda={tx.ajudaCodi}>
         <CampText className="sdp-segon-factor__codi" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*"
+          placeholder="000000" spellCheck={false}
           maxLength={XIFRES_CODI} value={codi} onChange={(e) => setCodi(nomesXifres(e.target.value))} disabled={Boolean(ocupatActiu)} />
       </Camp>
       <div className="sdp-alerta__accions">
@@ -327,6 +328,7 @@ export function SegonFactor() {
                     href={app.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${nomApp(app.id)} (${tx.obreFinestraNova})`}
                   >
                     {nomApp(app.id)}
                   </a>
@@ -339,11 +341,13 @@ export function SegonFactor() {
           <li className="sdp-segon-factor__pas">
             <h3 className="sdp-segon-factor__pas-titol">{tx.pas2Titol}</h3>
             <p className="sdp-segon-factor__pas-text">{tx.pas2Text}</p>
+            <p className="sdp-segon-factor__consell">{tx.ajudaMobilPas2}</p>
             <div className="sdp-segon-factor__qr">
               {inscripcioActiva.qr
                 ? <img src={inscripcioActiva.qr} alt={txAdmin.codiQrAlt} width={MIDA_QR} height={MIDA_QR} />
                 : <p className="sdp-camp__ajuda">{tx.senseQr}</p>}
             </div>
+            <p className="sdp-segon-factor__clau-etiqueta">{tx.etiquetaClauManual}</p>
             <div className="sdp-segon-factor__clau-bloc">
               <code className="sdp-segon-factor__secret">{inscripcioActiva.secret}</code>
               <Boto
@@ -372,7 +376,10 @@ export function SegonFactor() {
             <h3 className="sdp-segon-factor__pas-titol">{tx.pas3Titol}</h3>
             <p className="sdp-segon-factor__pas-text">{tx.pas3Text}</p>
             {formulariCodi(tx.botoConfirma)}
-            <p className="sdp-camp__ajuda">{tx.textRecuperacio}</p>
+            <div className="sdp-segon-factor__recuperacio">
+              <p className="sdp-segon-factor__recuperacio-titol">{tx.recuperacioTitol}</p>
+              <p className="sdp-camp__ajuda">{tx.textRecuperacio}</p>
+            </div>
           </li>
         </ol>
       </div>
