@@ -495,8 +495,8 @@ export const wikiManifest = {
         "pla"
       ],
       "date": "2026-09-24T18:49:12+02:00",
-      "updated": "2026-11-26T05:11:50+01:00",
-      "revisions": 12,
+      "updated": "2026-12-02T16:06:05+01:00",
+      "revisions": 13,
       "mur": false,
       "origenEditorial": {
         "date": "git",
@@ -513,8 +513,8 @@ export const wikiManifest = {
         ],
         "reflex": "sdp:teoria",
         "date": "2026-09-24T18:49:12+02:00",
-        "updated": "2026-11-26T05:11:50+01:00",
-        "revisions": 12,
+        "updated": "2026-12-02T16:06:05+01:00",
+        "revisions": 13,
         "mur": false,
         "origenEditorial": {
           "date": "git",
@@ -775,8 +775,8 @@ export const wikiManifest = {
         "tractors"
       ],
       "date": "2026-09-24T18:49:12+02:00",
-      "updated": "2026-11-26T05:11:50+01:00",
-      "revisions": 12,
+      "updated": "2026-12-02T16:06:05+01:00",
+      "revisions": 13,
       "mur": false,
       "esborrany": true,
       "noindex": true,
@@ -795,8 +795,8 @@ export const wikiManifest = {
           "tractors"
         ],
         "date": "2026-09-24T18:49:12+02:00",
-        "updated": "2026-11-26T05:11:50+01:00",
-        "revisions": 12,
+        "updated": "2026-12-02T16:06:05+01:00",
+        "revisions": 13,
         "mur": false,
         "esborrany": true,
         "noindex": true,
@@ -2730,7 +2730,7 @@ export const wikiManifest = {
       "date": "2026-11-17T00:14:00+01:00",
       "updated": "2026-11-21T03:48:00+01:00",
       "version": "1.2.1",
-      "revisions": 9,
+      "revisions": 10,
       "mur": true,
       "origenEditorial": {
         "date": "frontmatter",
@@ -2752,7 +2752,7 @@ export const wikiManifest = {
           "skills",
           "tractors"
         ],
-        "revisions": 9,
+        "revisions": 10,
         "origenEditorial": {
           "date": "frontmatter",
           "updated": "frontmatter",
