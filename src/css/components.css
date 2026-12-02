@@ -5584,3 +5584,11 @@ section.bar-orange[data-copublicacio="composta"] {
   .iso-face-text { fill: var(--sdp-text-cos); font-family: var(--sdp-font); font-weight: 600; }
   .iso-fade, .tb { pointer-events: none; }
 }
+
+/* KIT_G10 · Respir superior en capçaleres de pàgina sense portada (.hero-image) */
+@layer components {
+  .sdp-universal-page-container:not(.sdp-universal-page-container--feed) > header.bar-blue + section.bar-orange + header.page-title,
+  .sdp-universal-page-container--sense-blava:not(.sdp-universal-page-container--feed) > section.bar-orange:first-child + header.page-title {
+    padding-top: var(--sdp-space-10);
+  }
+}
