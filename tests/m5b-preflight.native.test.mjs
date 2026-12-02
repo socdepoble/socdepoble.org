@@ -31,7 +31,7 @@ test('native PG18 M5-B: real catalogue source, double apply, SQL-shape and metad
   // v1.2.30 · KIT_S5 i KIT_S6 · el catàleg real passa de 149 a 151 (20261201164000 i 20261201213000, NO aplicades), després
   // de les sis de la v1.2.29; la font SQL146 conserva el seu ordinal i els seus bytes.
   // v1.2.30 · T19 · la /legal 2.7 (20261202090000, NO aplicada) porta el catàleg a 152, append-only darrere d'S5 i d'S6; la
-  // referència exacta és l'arbre que segella eixe catàleg (89b4c8442 en té 151).
+  // referència exacta és l'arbre que segella eixe catàleg: el T19 08548c35c (89b4c8442 en té 151).
   const plan=creaPlaMigracions({root:reference});assert.equal(plan.migrations.length,152);assert.equal(plan.migrations.length,identity.catalog_count);
   assert.equal(plan.migrations[145].version,'20261130040000');
   assert.deepEqual(plan.migrations.slice(-9).map(m=>m.version),['20261129165500','20261130030000','20261130040000','20261130050000','20261130060000','20261130070000','20261201164000','20261201213000','20261202090000']);

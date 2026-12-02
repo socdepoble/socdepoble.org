@@ -1,6 +1,6 @@
 {
   "format": "sdp.m5b.expected.v1",
-  "base_commit": "89b4c8442600c34623d10c944b9dadf9585c92ed",
+  "base_commit": "08548c35c858c4139310b918779a5272a8225537",
   "source_migration": "20261130040000_m5b_fk_i_xat_mur_indexos.sql",
   "source_migration_sha256": "e6f51cc88c071336e6eff262107c647616af4ebb3bb5a3173f2a0a6ff85f1034",
   "query_sha256": "30c6535efc5158e9667d00a2e21e6e4016193d179b0412cb9726a66ae336243f",

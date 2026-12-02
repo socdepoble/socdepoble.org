@@ -1,6 +1,6 @@
 {
   "format": "sdp.m5b.preflight.contract.v1",
-  "base_commit": "89b4c8442600c34623d10c944b9dadf9585c92ed",
+  "base_commit": "08548c35c858c4139310b918779a5272a8225537",
   "migration_ordinal": 146,
   "source_migration": "20261130040000_m5b_fk_i_xat_mur_indexos.sql",
   "purpose": "Refusar la deriva dels tres índexs M5-B, inclosa una col·lisió de nom que CREATE INDEX IF NOT EXISTS conserva. El CLI no es connecta a cap base.",
@@ -47,14 +47,14 @@
   ],
   "tests": {
     "unit": "node --test tests/m5b-preflight.test.mjs",
-    "native": "SDP_M5B_REFERENCE_ROOT=/exact/<arbre del commit que segella el catàleg de 152 (T19)> node --test tests/m5b-preflight.native.test.mjs",
+    "native": "SDP_M5B_REFERENCE_ROOT=/exact/source08548c35c node --test tests/m5b-preflight.native.test.mjs",
     "native_semantics": "Cluster descartable amb socket Unix i inet_server_addr NULL. Catàleg real de 152 migracions, doble aplicació canònica, deu mutants DDL, mutants de mètode d’accés, taula i nom no índex, i nou flags de catàleg desfets amb ROLLBACK. Les mutacions són fixtures adversarials; no són comportament de la guarda.",
     "fixture": "canonical-pg18.json és una fixture històrica positiva; està deliberadament caducada per a un preflight real. Les proves unitàries injecten el seu rellotge de captura."
   },
   "limits": [
     "La captura JSON no està autenticada; es pot falsificar el timestamp. La frescor detecta captures caducades o futures per error, sense autenticar-ne l’origen.",
     "No hi ha un lock atòmic entre captura i aplicació: un altre actor pot canviar el DDL després. L’operador ha de coordinar l’aplicació.",
-    "No acredita SQL144/145 ni l’estat remot del ledger; només pina el pla local de 89b4c8442 (v1.2.30: la font SQL146 de 55bd amb els mateixos bytes, i l’ordre amb les regles de reaplicació de KIT_S5 i KIT_S6). T19: base_commit continua sent 89b4c8442, que conté les tres fonts fixades amb els mateixos bytes (SQL146, la consulta i l’ordre), però el seu catàleg és de 151; el de 152 l’afig la /legal 2.7 (20261202090000), append-only i posterior a totes, sense moure l’ordinal 146. Cap commit real no conté encara el catàleg de 152: la recepta nativa s’executa sobre l’arbre de T19 i, quan T19 siga un commit, una costura pròpia passa base_commit i esta recepta a T19 i torna a fixar EXPECTED_SHA256.",
+    "No acredita SQL144/145 ni l’estat remot del ledger; només pina el pla local de 08548c35c (v1.2.30: la font SQL146 de 55bd amb els mateixos bytes, i l’ordre amb les regles de reaplicació de KIT_S5 i KIT_S6). T19: base_commit continua sent 89b4c8442, que conté les tres fonts fixades amb els mateixos bytes (SQL146, la consulta i l’ordre), però el seu catàleg és de 151; el de 152 l’afig la /legal 2.7 (20261202090000), append-only i posterior a totes, sense moure l’ordinal 146. Costura T20: base_commit i la recepta nativa passen a 08548c35c (T19), el primer commit que segella el catàleg de 152 amb les tres fonts fixades amb els mateixos bytes, i EXPECTED_SHA256 es torna a fixar.",
     "No certifica tota la base, RLS, cardinalitat ni rendiment. Es contrasten els noms qualificats d’opclasses i collations, no una alteració arbitrària de les seues implementacions per una superusuària.",
     "No s’integra automàticament amb l’execució de migracions: és un preflight explícit per al SQL controlat per l’humà.",
     "Cap SQL remot, push, deploy, npm install ni canvi a src viu, worktree de Claude o port 3340."
