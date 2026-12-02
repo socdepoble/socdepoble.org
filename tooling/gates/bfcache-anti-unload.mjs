@@ -132,7 +132,7 @@ export function auditaCodiAntiUnload(codi, relPath) {
     if (['CallExpression', 'OptionalCallExpression'].includes(node.type)) {
       const nom = node.callee?.type === 'Identifier' ? node.callee.name : propietatEstatica(node.callee);
       if (nom === 'addEventListener') afegix(node, textEstatic(node.arguments?.[0]));
-    } else if (node.type === 'AssignmentExpression') {
+    } else if (node.type === 'AssignmentExpression' || node.type === 'ForOfStatement') {
       targetsDelPatro(node.left, (target) => {
         const nom = target.type === 'Identifier' ? (esGlobal(target) ? target.name : null) : propietatEstatica(target);
         if (nom === 'onunload' || nom === 'onbeforeunload') afegix(node, nom.slice(2), true);

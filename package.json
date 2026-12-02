@@ -32,6 +32,7 @@
     "porta:rutes": "node tooling/gates/tractor-rutes.mjs",
     "porta:rutes-web": "node tooling/gates/tractor-rutes-web.mjs",
     "porta:cobertura-social": "node tooling/gates/tractor-cobertura-social.mjs",
+    "porta:visibility-seo-author-details": "node tooling/gates/visibility-seo-author-details.mjs",
     "seo:sentinella": "node tooling/seo/sentinella-social.mjs --root .",
     "seo:retirada": "node tooling/seo/pla-de-retirada.mjs",
     "seo:verifica-mapa-301": "node tooling/seo/verifica-mapa-301.mjs",

@@ -412,7 +412,9 @@
     "tests/node0-motor-matinal-s11.test.mjs",
     "tests/node-runtime-seam-s11.test.mjs",
     "tests/bfcache-anti-unload.test.mjs",
-    "tests/g6-gates.seguretat.test.mjs"
+    "tests/g6-gates.seguretat.test.mjs",
+    "tests/visibility-seo-author-details.test.mjs",
+    "tests/visibility-html-scanner.test.mjs"
   ],
   "files": [
     {
@@ -3399,7 +3401,17 @@
     {
       "path": "tests/g6-gates.seguretat.test.mjs",
       "suite": "primary",
-      "reason": "C_G6_GATES v2 (Codex): assignacions globals, ombres lèxiques i formes computades de la porta anti-unload; la porta de visibilitat SEO queda retinguda (C5)."
+      "reason": "G6 compost: anti-unload AST amb targets ForOf/ForAwait, àmbits locals i exempció declarada (36 casos entre suites), més sis regressions DOM d’autoria amb scanner acotat sense jsdom; MarIA q_a3dfc7c8, política AST q_c3ff3478 pendent."
+    },
+    {
+      "path": "tests/visibility-seo-author-details.test.mjs",
+      "suite": "primary",
+      "reason": "P-AUT03 sense jsdom: autoria/visibilitat HTML-CSS acotada, refusos fail-closed, C1 oficial i C5 original; MarIA q_a3dfc7c8."
+    },
+    {
+      "path": "tests/visibility-html-scanner.test.mjs",
+      "suite": "primary",
+      "reason": "P-AUT03 sense jsdom: autoria/visibilitat HTML-CSS acotada, refusos fail-closed, C1 oficial i C5 original; MarIA q_a3dfc7c8."
     }
   ]
 }

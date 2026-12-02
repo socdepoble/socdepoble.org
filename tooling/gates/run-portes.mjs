@@ -62,6 +62,7 @@ export const passos = [
   /* P0-SEO-UNIVERSAL (ordre del Mestre, 13-11-2026) · Tota ruta pública del Router té OpenGraph específic al manifest
      social o una exempció declarada amb motiu. Només llig; sense xarxa. */
   { nom: 'Porta Cobertura Social', cmd: 'node', args: ['tooling/gates/tractor-cobertura-social.mjs'], script: 'porta:cobertura-social', readOnly: true },
+  { nom: 'Visibilitat i sobrietat d’autor JSON-LD', cmd: 'node', args: ['tooling/gates/visibility-seo-author-details.mjs'], script: 'porta:visibility-seo-author-details', readOnly: true },
   { nom: 'Porta Frontera', cmd: 'node', args: ['tooling/gates/tractor-sollutia.mjs'], script: 'porta:frontera' },
   { nom: 'Porta Adaptadors', cmd: 'node', args: ['tooling/gates/tractor-adaptadors.mjs'], script: 'porta:adaptadors' },
   { nom: 'Porta Frontera Auth', cmd: 'node', args: ['tooling/wiki/tractor-frontera-auth.mjs'], script: 'porta:frontera-auth' },
