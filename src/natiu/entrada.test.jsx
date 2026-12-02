@@ -22,6 +22,8 @@ const ENTORN = vi.hoisted(() => {
   return entorn;
 });
 const pintats = vi.hoisted(() => []);
+/* Gauntlet v1.2.30 DIETA-01 · Una sonda opcional que corre en el moment de cada pintat. */
+const alPintar = vi.hoisted(() => ({ sonda: null }));
 
 /* Onada 12 (261011) · arrenca() torna una promesa, com la de veres: l'entrada li posa un .catch. */
 vi.mock('../host.js', () => ({ configura: vi.fn(), arrenca: vi.fn(async () => ({ fase: 'segellat' })), arrencaAuto: vi.fn(), exposaGlobal: vi.fn() }));
@@ -29,7 +31,7 @@ vi.mock('../config/capaDelPaquet.js', async (importOriginal) => {
   const original = await importOriginal();
   return { ...original, fixaCapaDelPaquet: vi.fn(original.fixaCapaDelPaquet) };
 });
-vi.mock('react-dom/client', () => ({ createRoot: () => ({ render: (node) => pintats.push(node) }) }));
+vi.mock('react-dom/client', () => ({ createRoot: () => ({ render: (node) => { pintats.push(node); alPintar.sonda?.(); } }) }));
 vi.mock('../PedraSecaEmbed.jsx', () => ({ default: () => null }));
 vi.mock('../css/index.css?inline', () => ({ default: '' }));
 /* Fase D (261020, tasca 1) · El pas 0: el registre és el de veres (sense simular:
@@ -94,13 +96,15 @@ const CAPA_NATIVA = Object.freeze({
 });
 const DEL_LLOC = Object.freeze({ pluginUrl: '/', manageDocumentHead: true, routerType: 'browser' });
 
-/** Avalua l'entrada en un registre de mòduls nou, amb un #root buit (o ple). */
-async function avalua(arrel = '<div id="root"></div>') {
+/** Avalua l'entrada en un registre de mòduls nou, amb un #root buit (o ple). `abans` corre en el
+    registre nou, abans d'importar l'entrada (DIETA-01: la política que el build segellaria). */
+async function avalua(arrel = '<div id="root"></div>', abans = null) {
   vi.resetModules();
   pintats.length = 0;
   // Llegit en un document inert (DOMParser) i importat; no sanitizeHtml: lleva l'id="root".
   const pagina = new DOMParser().parseFromString(arrel, 'text/html');
   document.body.replaceChildren(...[...pagina.body.childNodes].map((node) => document.importNode(node, true)));
+  if (abans) await abans();
   await import('./entrada.jsx');
   return { host: await import('../host.js'), capa: await import('../config/capaDelPaquet.js') };
 }
@@ -123,6 +127,36 @@ test('fixa la capa (backend del build, mode remote, tenant del build) abans de c
   expect(opcions.config).toEqual(DEL_LLOC);
   expect(opcions.auth).toEqual({ issuer: 'https://auth.socdepoble.org', audiences: ['authenticated'], persistencia: 'local' });
   expect(capa.separaClausDelPaquet(opcions.config).descartades).toEqual([]);
+});
+
+/* Gauntlet v1.2.30 DIETA-01 · C1-PUB-02 porta les carpetes sota demanda a https://socdepoble.org, que no
+   és l'origen de l'app (https://localhost a Android, capacitor://localhost a iOS). L'app no munta l'element
+   <soc-de-poble> (_aplicaBaseRecursos), i ningú no registrava eixe origen: el sanejador, Avatar i fontSegura
+   bloquejaven totes les il·lustracions sota demanda (l'Aplec sense fotos, la IAIA amb «IM»). */
+describe('DIETA-01 · l’origen dels mitjans sota demanda', () => {
+  const FOTO = 'https://socdepoble.org/assets/uploads/brain/mac_mini_m4_1787721966622.webp';
+  afterEach(() => { alPintar.sonda = null; });
+
+  test('amb la política segellada, el sanejador l’admet abans del primer pintat', async () => {
+    let sanitize = null;
+    const enPintar = [];
+    alPintar.sonda = () => enPintar.push(sanitize.esFontImatgeSegura(FOTO) && sanitize.esFontImatgePropia(FOTO));
+    await avalua(undefined, async () => {
+      const resolutor = await import('../config/assetResolver.js');
+      resolutor.fixaPoliticaDeMitjans({ origen: 'https://socdepoble.org', externs: ['assets/uploads/brain/'] });
+      sanitize = await import('../utils/sanitize.js');
+      expect(sanitize.esFontImatgeSegura(FOTO)).toBe(false);
+    });
+    expect(pintats).toHaveLength(1);
+    expect(enPintar).toEqual([true]);
+  });
+
+  test('sense política de mitjans no registra cap origen (Llei del Píxel)', async () => {
+    let sanitize = null;
+    await avalua(undefined, async () => { sanitize = await import('../utils/sanitize.js'); });
+    expect(pintats).toHaveLength(1);
+    expect(sanitize.esFontImatgeSegura(FOTO)).toBe(false);
+  });
 });
 
 test('arrenca després de configura(), pinta una sola vegada amb la capa per davall del lloc i no exposa cap global', async () => {

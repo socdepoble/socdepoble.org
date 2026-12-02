@@ -21,6 +21,7 @@ vi.mock('leaflet/dist/leaflet.css?inline', async () => {
   return { default: readFileSync(createRequire(import.meta.url).resolve('leaflet/dist/leaflet.css'), 'utf8') };
 });
 import MapaFotografic from './MapaFotografic.jsx';
+import { fixaPoliticaDeMitjans } from '../../config/assetResolver.js';
 
 const FOTO = (nom) => `/assets/uploads/gent/veina/mur/${nom}.webp`;
 const GPS = (lat, lng) => ({ lat, lng, precisio: 'exacta', precisio_m: 1, origen: 'exif' });
@@ -116,6 +117,37 @@ describe('miniatures pujades (sdp-media://)', () => {
     expect(imgs.length).toBeGreaterThan(0);
     expect(imgs.every((img) => !img.getAttribute('src') && img.hidden)).toBe(true);
     mocks.resol = null;
+  });
+});
+
+/* Gauntlet v1.2.30 DIETA-02 · Amb la política nativa (C1-PUB-02), una cita d'una carpeta sota demanda viu a
+   l'origen públic: el paquet ja no la porta. La miniatura (img.src) i el visor la pintaven crua, i a l'app
+   la demanaven a https://localhost: imatge trencada (els arbres de /publicar_mapa, la vinyeta de reserva). */
+describe('DIETA-02 · una cita sota demanda de l’app nativa', () => {
+  const ARBRE = '/assets/uploads/patrimoni/arbres-2020/arbre-01-albers-blancs-del-pont-2007.webp';
+  const PUBLICA = `https://socdepoble.org${ARBRE}`;
+  const AMB_ARBRE = { id: 'albers', type: 'feed', title: 'Els albers del pont', image_url: ARBRE, geolocalitzacio: GPS(38.5919, -0.4184), dataCaptura: '2026-10-12T10:00:00+02:00' };
+  afterEach(() => fixaPoliticaDeMitjans(null));
+
+  test('la miniatura i el visor la demanen a l’origen públic, mai la cita crua', async () => {
+    fixaPoliticaDeMitjans({ origen: 'https://socdepoble.org', externs: ['assets/uploads/patrimoni/'] });
+    await munta({ items: [AMB_ARBRE] });
+    const miniatures = [...document.querySelectorAll('.sdp-mapa-targeta img, .sdp-mapa-foto img')];
+    expect(miniatures.length).toBeGreaterThan(0);
+    expect(miniatures.map((img) => img.getAttribute('src'))).toEqual(miniatures.map(() => PUBLICA));
+    const obridor = document.querySelector('.sdp-mapa-targeta__miniatura, .sdp-mapa-foto');
+    await pinta(() => obridor.click());
+    const dialeg = document.querySelector('dialog[open]');
+    expect(dialeg).not.toBeNull();
+    expect(dialeg.querySelector('.sdp-visor__imatge')?.getAttribute('src')).toBe(PUBLICA);
+    expect([...document.querySelectorAll('img')].some((img) => img.getAttribute('src') === ARBRE)).toBe(false);
+  });
+
+  test('sense política (socdepoble.org), la mateixa cita de sempre (Llei del Píxel)', async () => {
+    await munta({ items: [AMB_ARBRE] });
+    const miniatures = [...document.querySelectorAll('.sdp-mapa-targeta img, .sdp-mapa-foto img')];
+    expect(miniatures.length).toBeGreaterThan(0);
+    expect(miniatures.every((img) => img.getAttribute('src') === ARBRE)).toBe(true);
   });
 });
 

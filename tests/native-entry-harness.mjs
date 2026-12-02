@@ -17,6 +17,10 @@ export async function entryHarness({autoPaint=false,hostReject=false,bridgeRejec
   '../PedraSecaEmbed.jsx':{default:'APP'},
   '../host.js':{configura:()=>trace.push('host.configure'),arrenca:()=>{trace.push('host.start');return hostReject?Promise.reject(Error('synthetic host failure')):Promise.resolve();}},
   '../config/capaDelPaquet.js':{fixaCapaDelPaquet(){},capaDelPaquet:()=>({fixture:true})},
+  /* Gauntlet v1.2.30 DIETA-01 · L'origen dels mitjans sota demanda que segella el build natiu, i el registre al
+     sanejador, sintètic: només deixa rastre de l'origen registrat, per a comprovar que va abans de render.App. */
+  '../config/assetResolver.js':{origenDeMitjansExterns:()=> 'https://socdepoble.org'},
+  '../utils/sanitize.js':{permetOrigenMitjans:o=>{trace.push('media.origin.'+o);}},
   '../config/entradaNativa.js':{registraEntradaNativa(){}},
   './entradaSocial.js':{creaEntradaSocial:()=>({}),entradaSenseProveidors:()=>({}),plataformaDelDispositiu:()=> 'android'},
   '../config/i18n.js':{createTranslator:()=>()=>'',llegeixIdiomaTriat:()=>null,llenguaDelDispositiu:()=>null,resolIdioma:()=> 'ca',pintaAmbDiccionari:fn=>{if(!paintCallback){trace.push('dictionary.AppQueued');paintCallback=fn;if(autoPaint)fn();}else{trace.push('dictionary.Cal');fn();}}},

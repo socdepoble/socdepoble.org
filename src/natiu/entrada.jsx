@@ -30,6 +30,8 @@ import { createRoot } from 'react-dom/client';
 import PedraSecaEmbed from '../PedraSecaEmbed.jsx';
 import { configura, arrenca } from '../host.js';
 import { capaDelPaquet, fixaCapaDelPaquet } from '../config/capaDelPaquet.js';
+import { origenDeMitjansExterns } from '../config/assetResolver.js';
+import { permetOrigenMitjans } from '../utils/sanitize.js';
 import { registraEntradaNativa } from '../config/entradaNativa.js';
 import { creaEntradaSocial, entradaSenseProveidors, plataformaDelDispositiu } from './entradaSocial.js';
 import { createTranslator, llegeixIdiomaTriat, llenguaDelDispositiu, pintaAmbDiccionari, resolIdioma } from '../config/i18n.js';
@@ -171,6 +173,14 @@ const init = () => {
       dataMode: 'remote',
       tenantId: import.meta.env.VITE_TENANT_ID
     });
+
+    /* Gauntlet v1.2.30 DIETA-01 · Els mitjans sota demanda (C1-PUB-02, vite.natiu.config.js) es demanen a
+       l'origen públic que el build va segellar, i eixe origen no és el de l'app (https://localhost,
+       capacitor://localhost). L'app no munta <soc-de-poble>, que és qui el registra al directori
+       (_aplicaBaseRecursos), i el sanejador, Avatar i fontSegura bloquejaven totes eixes imatges. El
+       registrem ací, abans del primer pintat. Sense política de mitjans no hi ha cap origen i no es toca res. */
+    const origenDeMitjans = origenDeMitjansExterns();
+    if (origenDeMitjans) permetOrigenMitjans(origenDeMitjans);
 
     // Pas 3: exactament com main.jsx.
     configura({

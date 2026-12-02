@@ -12,6 +12,7 @@ import configNatiu, {
   ESQUEMA_GOOGLE_PENDENT,
   FONTS_LOCALS,
   MODE_NATIU,
+  CARES_DEL_XAT_LOCALS,
   CARPETES_NATIVES_SOTA_DEMANDA,
   MITJANS_NATIUS_SOTA_DEMANDA,
   ORIGINALS_CITATS_SENSE_RESOLUTOR,
@@ -71,6 +72,10 @@ function cspDe(html) {
   return metes[0][1];
 }
 
+/* Gauntlet v1.2.30 DIETA-04 · Cert si `rel` (relatiu a public/) no viatja a l'app perquè és sota demanda: penja
+   d'una carpeta externa i no és cap dels fitxers locals de la política (les cares del Xat). */
+const esSotaDemanda = (rel, politica) => politica.externs.some((prefix) => rel.startsWith(prefix)) && !(politica.locals ?? []).includes(rel);
+
 /** Camins absoluts de tots els fitxers de `directori` amb una extensió de `extensions`. */
 function fitxersAmb(directori, extensions) {
   const eixida = [];
@@ -102,7 +107,7 @@ function distNatiuVigent(t, arrel = ARREL) {
     const politica = politicaDeMitjansNativaDelReceptari(politicaDeMitjans('autonom', { directori: publicDir }));
     const substituits = new Set(politica.bessones);
     viatgen = recursosDelPlugin(publicDir)
-      .filter((rel) => !RECURSOS_QUE_L_APP_NO_LLIG.includes(rel) && !RECURSOS_NOMES_DEL_HEAD.includes(rel) && !substituits.has(rel) && !politica.externs.some((prefix) => rel.startsWith(prefix)))
+      .filter((rel) => !RECURSOS_QUE_L_APP_NO_LLIG.includes(rel) && !RECURSOS_NOMES_DEL_HEAD.includes(rel) && !substituits.has(rel) && !esSotaDemanda(rel, politica))
       .map((rel) => path.join(publicDir, rel));
   }
   const mesNou = mesNouQue(quan, [path.join(arrel, 'vite.natiu.config.js'), ...viatgen]);
@@ -571,7 +576,7 @@ test('cada full d\'estil de public/ que enllaça l\'index natiu viatja al paquet
   const politica = politicaDeMitjansNativaDelReceptari(politicaDeMitjans('autonom', { directori: PUBLIC }));
   const substituits = new Set(politica.bessones);
   const viatgen = new Set(recursosDelPlugin(PUBLIC).filter((rel) => !RECURSOS_QUE_L_APP_NO_LLIG.includes(rel)
-    && !RECURSOS_NOMES_DEL_HEAD.includes(rel) && !substituits.has(rel) && !politica.externs.some((prefix) => rel.startsWith(prefix))));
+    && !RECURSOS_NOMES_DEL_HEAD.includes(rel) && !substituits.has(rel) && !esSotaDemanda(rel, politica)));
   const dePublic = fulls.filter((href) => href.startsWith('/') && fs.existsSync(path.join(PUBLIC, href)));
   assert.deepEqual(dePublic.filter((href) => !viatgen.has(href.slice(1))), [], 'enllaçats per l\'index natiu però fora del paquet');
 });
@@ -694,7 +699,9 @@ test('la config porta la política nativa als dos llocs: el connector de recurso
        mostra fa servir l'altre original que l'app citava cru, la foto de
        l'Enquadrament, que continua amb la seua bessona. */
     const fons = 'assets/notes/bloc_notes_vintage.jpg';
-    const substituit = esperada.bessones.find((original) => original !== fons);
+    /* Expectativa actualitzada a propòsit (Gauntlet v1.2.30 DIETA-03): les bessones ja inclouen les de les
+       carpetes sota demanda, que no viatgen (ni l'original ni la bessona). La mostra en tria una de local. */
+    const substituit = esperada.bessones.find((original) => original !== fons && !esSotaDemanda(original, esperada));
     const mostra = fs.mkdtempSync(path.join(os.tmpdir(), 'sdp-natiu-public-'));
     try {
       for (const rel of [substituit, bessonaDe(substituit), fons, bessonaDe(fons), 'assets/sense-bessona.jpg', 'favicon.svg']) {
@@ -890,14 +897,15 @@ test('eixida real de dist-natiu/: les bessones en lloc dels originals substituï
   if (!politica) { t.skip('sense bessones a public/ en este arbre'); return; }
   const presents = politica.bessones.filter((original) => fs.existsSync(path.join(dir, original)));
   assert.deepEqual(presents, [], 'cap original substituït viatja a l\'app');
-  const senseBessona = politica.bessones.filter((original) => !fs.existsSync(path.join(dir, bessonaDe(original))));
+  // DIETA-03 · Les bessones de les carpetes sota demanda tampoc no hi viatgen: les servix l'origen públic.
+  const senseBessona = politica.bessones.filter((original) => !esSotaDemanda(bessonaDe(original), politica) && !fs.existsSync(path.join(dir, bessonaDe(original))));
   assert.deepEqual(senseBessona, [], 'cada substituït hi té la bessona');
   for (const { original } of ORIGINALS_CITATS_SENSE_RESOLUTOR) {
     assert.ok(fs.existsSync(path.join(dir, original)), `${original}: l'app el cita sense resolutor i hi ha de viatjar`);
   }
   // El define, dins del JS: l'objecte literal amb les mateixes bessones, en el mateix ordre.
   const segellades = fitxersAmb(dir, ['.js']).flatMap((f) =>
-    [...fs.readFileSync(f, 'utf8').matchAll(new RegExp(`\\{origen:"https://socdepoble\\.org",externs:${JSON.stringify(MITJANS_NATIUS_SOTA_DEMANDA.externs).replace(/[[\]./]/g, '\\$&')},bessones:(\\[[^\\]]*\\])\\}`, 'g'))].map((m) => JSON.parse(m[1])));
+    [...fs.readFileSync(f, 'utf8').matchAll(new RegExp(`\\{origen:"https://socdepoble\\.org",externs:${JSON.stringify(MITJANS_NATIUS_SOTA_DEMANDA.externs).replace(/[[\]./]/g, '\\$&')},locals:${JSON.stringify(MITJANS_NATIUS_SOTA_DEMANDA.locals).replace(/[[\]./]/g, '\\$&')},bessones:(\\[[^\\]]*\\])\\}`, 'g'))].map((m) => JSON.parse(m[1])));
   assert.ok(segellades.length > 0, 'cap .js porta la política segellada');
   for (const bessones of segellades) assert.deepEqual(bessones, politica.bessones);
 });
@@ -984,10 +992,106 @@ test('C1-PUB-02 · l\'emissor natiu no copia cap fitxer de les carpetes sota dem
     connector.configResolved({ publicDir: PUBLIC });
     const emitted = [];
     connector.generateBundle.call({ emitFile: ({ fileName }) => emitted.push(fileName) });
-    assert.deepEqual(emitted.filter((name) => CARPETES_NATIVES_SOTA_DEMANDA.some((carpeta) => name.startsWith(carpeta))), []);
+    /* Expectativa actualitzada a propòsit (Gauntlet v1.2.30 DIETA-04): de les carpetes sota demanda només
+       viatgen les cares del Xat (MITJANS_NATIUS_SOTA_DEMANDA.locals). Abans, cap fitxer. */
+    const deSotaDemanda = emitted.filter((name) => CARPETES_NATIVES_SOTA_DEMANDA.some((carpeta) => name.startsWith(carpeta)));
+    assert.deepEqual(deSotaDemanda.filter((name) => !MITJANS_NATIUS_SOTA_DEMANDA.locals.includes(name)), []);
+    assert.ok(deSotaDemanda.length > 0, 'les cares del Xat de les carpetes sota demanda hi viatgen');
     assert.ok(emitted.includes('assets/system/ui/xat-bg-map-v2.webp'));
     assert.ok(emitted.some((name) => name.startsWith('assets/uploads/avatars/')), 'les cares del Xat continuen dins');
   });
+});
+
+/** Els fitxers que l'emissor natiu de veres copia de public/ (sdp-recursos-publics, amb la política del build). */
+function emesosPelNatiu() {
+  let emesos = [];
+  ambEntornNatiu({ VITE_SUPABASE_URL: ORIGEN, VITE_SUPABASE_ANON_KEY: CLAU }, () => {
+    const cfg = configNatiu({ mode: MODE_NATIU, command: 'build' });
+    const connector = cfg.plugins.flat(Infinity).find((p) => p?.name === 'sdp-recursos-publics');
+    connector.configResolved({ publicDir: PUBLIC });
+    const llista = [];
+    connector.generateBundle.call({ emitFile: ({ fileName }) => llista.push(fileName) });
+    emesos = llista;
+  });
+  return emesos;
+}
+
+/* Gauntlet v1.2.30 DIETA-03 · Les bessones de les carpetes sota demanda es filtraven de la política nativa:
+   resolveAsset deixava l'original tal qual i l'app el baixava de socdepoble.org (mur_nano_card.jpg, 1,44 MB en
+   lloc de 249 KB; DSC00410.JPG, 6,88 MB en lloc de 298 KB). La prova d'eixida de dist-natiu/ ho comparava amb
+   la mateixa funció i no ho veia: ací es compara amb la política de l'autònom, que llig public/. */
+test('DIETA-03 · un original sota demanda amb bessona es demana com a .webp a l\'origen públic, mai l\'original pesant', async (t) => {
+  if (!fs.existsSync(PUBLIC)) { t.skip('sense public/ en este arbre'); return; }
+  const autonom = politicaDeMitjans('autonom', { directori: PUBLIC });
+  const nativa = politicaDeMitjansNativaDelReceptari(autonom);
+  // Els originals que l'app demana a l'origen públic: la seua bessona és sota demanda (la d'una cara del Xat, no).
+  const sotaDemanda = autonom.bessones.filter((original) => esSotaDemanda(bessonaDe(original), nativa));
+  assert.ok(sotaDemanda.length > 100, `la prova mira originals sota demanda de veres (${sotaDemanda.length})`);
+  assert.ok(sotaDemanda.includes('assets/nano_cards/mur_nano_card.jpg'), 'el Mur cita mur_nano_card.jpg (pageContent.js)');
+  assert.deepEqual(nativa.bessones, politicaDeMitjansNativa(autonom).bessones, 'cap bessona no es queda fora de la política nativa');
+  const { fixaPoliticaDeMitjans, resolveAsset } = await import('../src/config/assetResolver.js');
+  try {
+    fixaPoliticaDeMitjans(nativa);
+    const pesants = sotaDemanda.filter((original) => resolveAsset(`/${original}`) !== `${MITJANS_NATIUS_SOTA_DEMANDA.origen}/${bessonaDe(original)}`);
+    assert.deepEqual(pesants, [], 'l\'app els demanaria sencers per 4G');
+  } finally { fixaPoliticaDeMitjans(null); }
+  const emesos = new Set(emesosPelNatiu());
+  assert.deepEqual(sotaDemanda.flatMap((original) => [original, bessonaDe(original)]).filter((rel) => emesos.has(rel)), [], 'ni l\'original ni la bessona viatgen al paquet');
+});
+
+/* Gauntlet v1.2.30 DIETA-04 · «Es queden dins la closca, el Mur, les cares del Xat i les veus» (68b0dca0f). La prova
+   de C1-PUB-02 només mirava prefixos (fotos/, uploads/avatars/, uploads/gent/), i les cares que el Xat cita de veres
+   eren a uploads/brain/ i towns/: sense xarxa, la IAIA eixia amb «IM» i Gent de la Torre amb «GD». Ara s'iteren
+   les cites reals del Xat. */
+test('DIETA-04 · les cares que el Xat cita de veres es resolen locals i l\'emissor natiu les copia', async (t) => {
+  if (!fs.existsSync(PUBLIC)) { t.skip('sense public/ en este arbre'); return; }
+  const { AJUDA, CARA_DE_LA_IAIA, CONTACTE_HUMA } = await import('../src/data/xatsPerDefecte.js');
+  const { AGENTS_MAP } = await import('../src/data/agentsSeed.js');
+  const { POBLE_PER_DEFECTE } = await import('../src/sections/xat/pobleAmfitrio.js');
+  const cares = [...new Set([CARA_DE_LA_IAIA.src, ...AJUDA.map(({ avatar }) => avatar), CONTACTE_HUMA.avatar, AGENTS_MAP.IAIA.avatar_url, POBLE_PER_DEFECTE.avatar])];
+  const deCarpetesSotaDemanda = cares.filter((cara) => CARPETES_NATIVES_SOTA_DEMANDA.some((carpeta) => cara.startsWith(`/${carpeta}`)));
+  assert.ok(deCarpetesSotaDemanda.length >= 3, 'la prova mira cares de carpetes sota demanda');
+  assert.deepEqual(deCarpetesSotaDemanda.map((cara) => cara.slice(1)).sort(), [...CARES_DEL_XAT_LOCALS].sort(), 'CARES_DEL_XAT_LOCALS diu les mateixes cares que el Xat');
+  const politica = politicaDeMitjansNativaDelReceptari(politicaDeMitjans('autonom', { directori: PUBLIC }));
+  const emesos = new Set(emesosPelNatiu());
+  const { fixaPoliticaDeMitjans, resolRecursPropi } = await import('../src/config/assetResolver.js');
+  try {
+    fixaPoliticaDeMitjans(politica);
+    for (const cara of cares) {
+      const resolta = resolRecursPropi(cara);
+      assert.match(resolta, /^\/assets\//, `${cara} → ${resolta}: sense xarxa, el Xat pintaria les inicials`);
+      assert.ok(emesos.has(resolta.slice(1)), `${resolta}: el Xat la cita i no viatja al paquet`);
+    }
+  } finally { fixaPoliticaDeMitjans(null); }
+});
+
+/* Gauntlet v1.2.30 DIETA-05 · Una <img> amb una cita literal d'una carpeta sota demanda no passa pel resolutor: dins
+   de l'app demana un fitxer que el paquet ja no porta. Les cites que viatgen en dades les vigilen les proves de
+   render de src/natiu/mitjansSotaDemanda.dieta.test.jsx (els embornals de veres, amb l'origen natiu).
+   Els atributs d'abans del src se salten com a unitats: una cadena entre cometes o una expressió entre claus amb
+   fins a dos nivells (onError={() => null}, style={{ … }}), perquè el «>» de «=>» o d'un text no tanque l'etiqueta
+   abans d'hora. Límit declarat: una expressió amb tres nivells de claus o més abans del src s'escapa (fals negatiu),
+   i també una cita que no és literal (una variable o una dada): eixa forma és la de les proves de render. */
+test('DIETA-05 · cap <img> de JSX ni cap img.src de src/ cita crua una carpeta sota demanda', () => {
+  const carpetes = CARPETES_NATIVES_SOTA_DEMANDA.map((carpeta) => carpeta.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|');
+  const atribut = String.raw`(?:"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\}|[^>{"'])`;
+  const formes = [
+    { extensions: ['.jsx'], patro: new RegExp(`<img\\b${atribut}*?\\bsrc\\s*=\\s*\\{?\\s*(["'\`])/(?:${carpetes})`, 'g') },
+    { extensions: ['.js', '.jsx', '.mjs'], patro: new RegExp(`\\.src\\s*=\\s*(["'\`])/(?:${carpetes})`, 'g') }
+  ];
+  // La forma es prova a si mateixa: si no veu els casos, no mira res.
+  assert.equal('<img className="x" src="/assets/uploads/brain/a.webp" />'.match(formes[0].patro)?.length, 1);
+  assert.equal('img.src = `/assets/towns/${poble}/1.jpg`;'.match(formes[1].patro)?.length, 1);
+  assert.equal('<img src={resolveAsset(\'/assets/uploads/brain/a.webp\')} />'.match(formes[0].patro), null);
+  // Una expressió entre claus (amb «=>») o un text amb «>» abans del src no tanquen l'etiqueta.
+  assert.equal('<img onError={() => null} src="/assets/uploads/brain/sonda.webp" />'.match(formes[0].patro)?.length, 1);
+  assert.equal('<img\n  style={{ width: 1 }}\n  alt="a > b"\n  src={\'/assets/towns/x/1.jpg\'}\n/>'.match(formes[0].patro)?.length, 1);
+  // Una cita dins del valor d'un altre atribut no és el src.
+  assert.equal('<img alt="src=\'/assets/uploads/brain/a.webp\'" src={foto} />'.match(formes[0].patro), null);
+  const crues = formes.flatMap(({ extensions, patro }) => fitxersAmb(path.join(ARREL, 'src'), extensions)
+    .filter((f) => !/\.test\.[cm]?jsx?$/.test(f))
+    .flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(patro)].map((m) => `${path.relative(ARREL, f)}: ${m[0]}`)));
+  assert.deepEqual(crues, [], 'passa la cita per resolveAsset o resolRecursPropi');
 });
 
 test('P0-69 · native recipe media is remote on demand, unrelated resources stay local', async () => {

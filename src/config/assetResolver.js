@@ -135,6 +135,7 @@ let politicaActual = null;
 
 const RE_ORIGINAL = /^assets\/(?:[^/]+\/)*[^/]+\.(?:jpe?g|png)$/i;
 const RE_PREFIX_EXTERN = /^assets\/(?:[^/.][^/]*\/)*$/;
+const RE_FITXER_LOCAL = /^assets\/(?:[^/]+\/)*[^/]+\.[a-z0-9]+$/i;
 
 function normalitzaPolitica(valor) {
   let dades = valor;
@@ -148,6 +149,11 @@ function normalitzaPolitica(valor) {
   const externs = Array.isArray(dades.externs)
     ? dades.externs.filter((prefix) => typeof prefix === 'string' && RE_PREFIX_EXTERN.test(prefix))
     : [];
+  /* Gauntlet v1.2.30 DIETA-04 · Fitxers exactes que es queden al paquet encara que penjen d'una carpeta externa
+     (les cares del Xat de l'app nativa, vite.natiu.config.js): ni carpetes ni «..». */
+  const locals = Array.isArray(dades.locals)
+    ? dades.locals.filter((cami) => typeof cami === 'string' && RE_FITXER_LOCAL.test(cami) && !cami.split('/').includes('..'))
+    : [];
   const origen = normalitzaBaseRecursos(dades.origen);
   // L'origen extern és una adreça absoluta: un camí el faria penjar de l'amfitrió.
   const origenValid = origen && /^https?:\/\//i.test(origen) ? origen : '';
@@ -155,6 +161,7 @@ function normalitzaPolitica(valor) {
   return Object.freeze({
     origen: origenValid,
     externs: Object.freeze(origenValid ? externs : []),
+    locals: new Set(origenValid ? locals : []),
     bessones: new Set(bessones),
     // La bessona → el seu original, per al recurs de pintat (fallbackBessones.js).
     originals: new Map(bessones.map((cami) => [cami.replace(/\.[^./]+$/, '.webp'), cami]))
@@ -162,9 +169,9 @@ function normalitzaPolitica(valor) {
 }
 
 /**
- * Fixa la política de mitjans: { origen, externs: ['assets/…/'], bessones:
- * ['assets/…/x.jpg'] }, com a objecte o JSON. null, o un valor mal format,
- * la retira. Torna la vigent.
+ * Fixa la política de mitjans: { origen, externs: ['assets/…/'], locals:
+ * ['assets/…/x.webp'], bessones: ['assets/…/x.jpg'] }, com a objecte o JSON.
+ * null, o un valor mal format, la retira. Torna la vigent.
  */
 export function fixaPoliticaDeMitjans(valor) {
   politicaActual = normalitzaPolitica(valor);
@@ -279,7 +286,8 @@ export function resolveAsset(path, basePath = '/', pluginUrl = '', version = '')
     const consulta = posConsulta === -1 ? '' : senseFragment.slice(posConsulta);
     if (ALIAS_CANONICS_MITJANS.has(fitxer)) fitxer = ALIAS_CANONICS_MITJANS.get(fitxer);
     if (politicaActual.bessones.has(fitxer)) fitxer = fitxer.replace(/\.[^./]+$/, '.webp');
-    if (politicaActual.externs.some((prefix) => fitxer.startsWith(prefix))) base = politicaActual.origen;
+    // DIETA-04 · Un fitxer local (després de la bessona) es queda a la base del paquet.
+    if (!politicaActual.locals.has(fitxer) && politicaActual.externs.some((prefix) => fitxer.startsWith(prefix))) base = politicaActual.origen;
     return `${base}/${fitxer}${consulta}${query}${fragment}`;
   }
 

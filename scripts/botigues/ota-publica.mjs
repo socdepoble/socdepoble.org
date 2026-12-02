@@ -25,6 +25,19 @@
  *       byte l'esperat. No apunta res al registre, no exigix HEAD = commit del lot i no desplega res.
  *   · comprova · la porta de predeploy (firebase.json), només lectura: si el registre té OTA, dist/ota ha de
  *       portar exactament N i N-1 de cada canal; si no, el desplegament web les retiraria i el telèfon rebria 404.
+ *   (Gauntlet v1.2.30) OTA-EGR-01: amb la política completa, un registre absent atura les dues (un de buit vol dir
+ *       «encara cap OTA»). restaura i comprova lligen el registre del checkout principal també des d'una exportació
+ *       amb alternates (la recepta de desplegament); prepara, verifica i instal·la, que escriuen als lots i al
+ *       registre, mai: des d'una exportació o d'una còpia d'agent aturen (carpetaOtaDelCheckout). OTA-EGR-02: un
+ *       canal amb N caducada o de clau revocada es retira amb un avís (ni es restaura ni es desplega), només si el
+ *       manifest N verifica a la seua data de publicació; la custòdia continua aturant.
+ *   PAS OPERATIU DEL DIA DE LA CERIMÒNIA (OTA-EGR-01) · El commit que fixa EMPREMTA_SPKI_RSA i CONFIANCA_MANIFEST a
+ *       src/natiu/otaPolitica.js fa completa la política: des d'eixe commit, restaura i comprova (ORDRE_WEB i el
+ *       predeploy de firebase.json) aturen amb EIXIDA.FALTA mentre no hi haja registre. El mateix dia, abans del
+ *       primer desplegament web, el Mestre crea UNA sola vegada el registre buit al checkout principal (des de
+ *       socdepoble.org: «mkdir -p ../_builds_de_poble/ota && : >> ../_builds_de_poble/ota/registre.jsonl»), i només
+ *       si encara no s'ha instal·lat cap OTA. Mai en un clon, una exportació, una còpia d'agent ni una altra màquina:
+ *       allà el registre absent és justament el que la porta ha de parar.
  *
  * SHA-512 · És la cadena de custòdia del PUBLICADOR (SHA256SUMS, SHA512SUMS i bundle_sha512 als rebuts,
  * recalculats a cada fase i a cada signatura de la cerimònia). El telèfon NO la verifica: el connector natiu
@@ -53,14 +66,57 @@ import { avaluaBuildFresc } from '../../tooling/gates/porta-build-fresc.mjs';
 
 /* Gauntlet c1 (C1-PUB-05) · El registre OTA (monotonia de seqüències i còpia N-1) és un de sol per al projecte, el
    del checkout principal (_builds_de_poble/ota al costat de socdepoble.org), també quan es publica des d'un worktree:
-   es deriva de la carpeta comuna de git, mai de l'arrel del worktree. Sense git, la de l'arrel (com abans). */
+   es deriva de la carpeta comuna de git, mai de l'arrel del worktree. Sense git, la de l'arrel (com abans).
+   Gauntlet v1.2.30 OTA-EGR-01 (esmena) · És la derivació de les subordres que ESCRIUEN als lots o al registre
+   (prepara, verifica i instal·la): mai seguix les alternates, i atura si l'arrel no és un checkout propi (els seus
+   objectes són d'un altre checkout: una exportació o una còpia d'agent feta amb la recepta de la casa), perquè
+   escriuria o en un registre de veí o en el de producció des d'una còpia que no és la del Mestre. */
 export function carpetaOtaDelCheckout(arrel) {
-  let principal = arrel;
+  const comuna = carpetaComunaDeGit(arrel);
+  if (comuna && carpetaGitDeLesAlternates(comuna) !== comuna) {
+    atura(EIXIDA.ARBRE, `${arrel} no és un checkout propi: els seus objectes de git són d'un altre checkout (.git/objects/info/alternates)`, [
+      'prepara, verifica i instal·la escriuen als lots i al registre OTA: fes-les des del checkout principal o des d\'un worktree seu, mai des d\'una exportació ni d\'una còpia de treball',
+      'restaura i comprova (només lectura del registre) sí que funcionen des d\'una exportació amb alternates'
+    ]);
+  }
+  return carpetaOtaDeLaComuna(arrel, comuna);
+}
+
+/* Gauntlet v1.2.30 OTA-EGR-01 · La derivació de les subordres de LECTURA (restaura i comprova, que només escriuen a
+   dist/): la recepta de desplegament exporta el commit amb un .git propi (git init, alternates cap a
+   <checkout principal>/.git/objects i update-ref), i el registre que han de llegir és el del checkout principal. Una
+   còpia d'agent feta amb la mateixa recepta també llig, doncs, el registre de producció (mai hi escriu). */
+export function carpetaOtaDeLectura(arrel) {
+  const comuna = carpetaComunaDeGit(arrel);
+  return carpetaOtaDeLaComuna(arrel, comuna && carpetaGitDeLesAlternates(comuna));
+}
+
+/** La carpeta comuna de git de l'arrel (absoluta), o null sense git. */
+function carpetaComunaDeGit(arrel) {
   try {
-    const comuna = execFileSync('git', ['-C', arrel, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    if (comuna && path.basename(comuna) === '.git') principal = path.dirname(comuna);
-  } catch { /* sense git: l'arrel donada */ }
-  return path.join(principal, '..', '_builds_de_poble', 'ota');
+    return execFileSync('git', ['-C', arrel, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
+  } catch { return null; /* sense git: l'arrel donada */ }
+}
+const carpetaOtaDeLaComuna = (arrel, comuna) => path.join(comuna && path.basename(comuna) === '.git' ? path.dirname(comuna) : arrel, '..', '_builds_de_poble', 'ota');
+
+/* Gauntlet v1.2.30 OTA-EGR-01 · El checkout principal d'una carpeta comuna amb alternates és el de la primera alternate,
+   si és la carpeta .git d'un checkout (amb HEAD). Un magatzem nu o una alternate entre cometes no canvien res. */
+function carpetaGitDeLesAlternates(comuna) {
+  let actual = comuna;
+  const vistes = new Set();
+  while (actual && vistes.size < 5 && !vistes.has(actual)) {
+    vistes.add(actual);
+    let primera;
+    try {
+      primera = llegixFitxer(path.join(actual, 'objects', 'info', 'alternates'), MAXIM_PETIT).toString('utf8').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('#'));
+    } catch { break; }
+    if (!primera || primera.startsWith('"')) break;
+    const objectes = path.resolve(actual, 'objects', primera);
+    const git = path.dirname(objectes);
+    if (path.basename(objectes) !== 'objects' || path.basename(git) !== '.git' || !fs.existsSync(path.join(git, 'HEAD'))) break;
+    actual = git;
+  }
+  return actual;
 }
 
 /* Gauntlet c1 (C1-PUB-08) · Les ordres que el Mestre copia porten el camí entre cometes simples quan cal: la carpeta
@@ -120,6 +176,8 @@ export const SUBORDRES_OTA = Object.freeze({
   restaura: Object.freeze({ obligatories: ['ota'], opcionals: [] }),
   comprova: Object.freeze({ obligatories: ['ota'], opcionals: [] })
 });
+/** Les subordres que només lligen el registre i els lots (restaura escriu, però només a dist/). */
+const SUBORDRES_DE_LECTURA = new Set(['restaura', 'comprova']);
 /** Les opcions que publica-tot.mjs només admet amb --ota. */
 export const OPCIONS_NOMES_OTA = Object.freeze(['ota', 'seq', 'min-build', 'max-build', 'caduca', 'lot', 'sortida']);
 export const US_OTA = 'Ús OTA: --ota prepara --versio X.Y.Z --seq N --canal alpha|prod --min-build A --max-build B --caduca AAAA-MM-DDTHH:MM:SS.sssZ [--sortida DIR] | --ota verifica --lot DIR | --ota instal·la --lot DIR --confirma=ota:<canal>:<versio>+<seq>@<sha12> | --ota restaura | --ota comprova (cap clau privada: les signatures són de tooling/ota/cerimonia-claus.mjs, fora de línia)';
@@ -236,16 +294,24 @@ export function lotExistent(cami) {
   const reconeguts = new Set([...Object.values(FITXERS_LOT), 'rebut-installa.json', 'rebut-signa-zip.json',
     'rebut-signa-manifest-p256.json', 'rebut-signa-manifest-ed25519.json']);
   const noms = fs.readdirSync(real);
-  if (noms.length > 256) atura(EIXIDA.ARBRE, 'unrecognized: inventari del lot fora del pressupost');
+  if (noms.length > 256) atura(EIXIDA.ARBRE, `unrecognized: inventari del lot ${real} fora del pressupost`);
   for (const nom of noms) {
     const stat = fs.lstatSync(path.join(real, nom));
-    if ((!reconeguts.has(nom) && !/^rebut-verifica-\d{8}T\d{6}Z\.json$/.test(nom))
-      || !stat.isFile() || stat.nlink !== 1 || stat.isSymbolicLink()) {
-      atura(EIXIDA.ARBRE, 'unrecognized: el lot conté un artefacte no reconegut o no regular');
+    const reconegut = reconeguts.has(nom) || /^rebut-verifica-\d{8}T\d{6}Z\.json$/.test(nom);
+    if (!reconegut || !stat.isFile() || stat.nlink !== 1 || stat.isSymbolicLink()) {
+      /* Gauntlet v1.2.30 OTA-EGR-05 · El rebuig (S8) es manté, però diu quin fitxer (escapat), de quin lot i per què; a
+         les metadades del Finder o d'un volum FAT (.DS_Store, ._*), l'ordre exacta per a llevar-les. */
+      const motiu = !reconegut ? 'nom no reconegut' : stat.isSymbolicLink() ? 'enllaç simbòlic' : !stat.isFile() ? 'no és un fitxer regular' : 'té més d\'un enllaç dur';
+      const sistema = stat.isFile() && /^(?:\.DS_Store|\._[A-Za-z0-9._ -]{1,200})$/.test(nom);
+      atura(EIXIDA.ARBRE, `unrecognized: el lot ${real} conté un artefacte no reconegut o no regular: ${nomVisible(nom)} (${motiu})`,
+        sistema ? [`són metadades del sistema (Finder o un volum FAT), no del lot: lleva-les amb «rm -- ${cometesShell(path.join(real, nom))}» i torna-ho a provar`] : []);
     }
   }
   return real;
 }
+
+/** Un nom de fitxer per al terminal: JSON, i sense controls C1 ni de direcció (cap seqüència s'interpreta). */
+const nomVisible = (nom) => JSON.stringify(String(nom)).replace(/[\u007f-\u009f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
 /* ─────────────────────────── El registre de les OTA instal·lades ─────────────────────────── */
 
@@ -820,7 +886,9 @@ export function nIAnteriorPerCanal(entrades) {
  * Els fitxers que dist/ota ha de portar segons el registre, verificats des dels lots durables: per canal, la carpeta
  * (camins de la política del codi) i { relatiu: bytes } amb els dos manifests de N, el zip i el SHA512SUMS de N i de
  * N-1. Atura si un lot no és el del registre, si la signatura RSA de N no és la de la clau del binari o si els
- * manifests de N ja no passen la política (caducats, clau revocada o una altra confiança).
+ * manifests de N no passen la política per una altra raó que la vigència. Un canal amb N caducada o signada amb una
+ * clau revocada ix retirat (retirada: el motiu, i cap fitxer esperat), però només si el manifest verifica a la seua
+ * data de publicació (autenticaPerARetirar): si no, atura.
  */
 export async function fitxersOtaEsperats({ arrel, ara, carpetaOta }) {
   const entrades = llegixRegistreOta(carpetaOta);
@@ -838,6 +906,7 @@ export async function fitxersOtaEsperats({ arrel, ara, carpetaOta }) {
       if (trossos.slice(0, -1).join('/') !== carpeta.join('/') || trossos.at(-1) !== fitxer) atura(EIXIDA.ARBRE, `ENDPOINTS_OTA no posa ${fitxer} a /${carpeta.join('/')}/`);
     }
     const fitxers = new Map();
+    let retirada = null;
     for (const e of [n, anterior].filter(Boolean)) {
       const trossosZip = trossosDe(politica.rutaPaquetOta(canal, e.seq));
       if (trossosZip.slice(0, -2).join('/') !== carpeta.join('/') || trossosZip.at(-2) !== String(e.seq)) atura(EIXIDA.ARBRE, 'rutaPaquetOta no penja de la carpeta del canal');
@@ -864,6 +933,12 @@ export async function fitxersOtaEsperats({ arrel, ara, carpetaOta }) {
         } catch (error) {
           atura(EIXIDA.VERIFICACIO, `${canal} ${e.seq}: la signatura RSA nativa no verifica el zip amb la clau de capacitor.config.json (${error?.code ?? 'error'})`);
         }
+        const motiu = motiuDeRetirada(m, politica.CONFIANCA_MANIFEST, ara0);
+        if (motiu) {
+          await autenticaPerARetirar(wire, m, { alg, canal, seq: e.seq, fitxer, politica });
+          retirada ??= `${fitxer}: ${motiu}`;
+          continue;
+        }
         for (const build of [m.min_native_build, m.max_native_build]) {
           for (const versioBinari of [m.min_native_version, m.max_native_version]) {
             try {
@@ -881,9 +956,75 @@ export async function fitxersOtaEsperats({ arrel, ara, carpetaOta }) {
         fitxers.set(fitxer, bytes);
       }
     }
-    canals.push({ canal, carpeta, n: n.seq, anterior: anterior?.seq ?? null, fitxers });
+    canals.push({ canal, carpeta, n: n.seq, anterior: anterior?.seq ?? null, fitxers: retirada ? new Map() : fitxers, retirada });
   }
   return canals;
+}
+
+/* Gauntlet v1.2.30 OTA-EGR-02 · La vigència no és custòdia: una N caducada o signada amb una clau revocada no l'accepta
+   cap telèfon, i aturar el desplegament web deixaria servit eixe manifest. El canal es retira; la custòdia atura igual.
+   not_after i key_id són camps del manifest: el motiu només val després d'autenticar-lo (autenticaPerARetirar). */
+function motiuDeRetirada(m, confianca, ara0) {
+  if (Date.parse(m.not_after) <= ara0) return `l'OTA ${m.build_seq} ha caducat (not_after ${m.not_after})`;
+  if (confianca.revokedKeyIds.includes(m.key_id) || confianca.keys.some((k) => k?.key_id === m.key_id && k?.status === 'revoked')) return `la clau ${m.key_id} del manifest està revocada`;
+  return null;
+}
+
+/* Gauntlet v1.2.30 OTA-EGR-02 (esmena) · Abans de retirar un canal, el manifest N s'autentica tal com era el dia que es
+   va publicar: nowMs = released_at, el binari mínim que admet, i una còpia de l'anell del codi sense cap revocació i
+   amb la clau del manifest activa. Un manifest reescrit al lot sense tornar-lo a signar (un not_after curt o un key_id
+   revocat) no verifica: atura, mai retira (retirar-lo llevaria N i N-1, que són vàlides, dels telèfons). */
+async function autenticaPerARetirar(wire, m, { alg, canal, seq, fitxer, politica }) {
+  const confianca = politica.CONFIANCA_MANIFEST;
+  const anellDelDia = {
+    ...confianca,
+    revokedKeyIds: [],
+    keys: confianca.keys.map((k) => (k?.key_id === m.key_id ? { ...k, status: 'active' } : k))
+  };
+  try {
+    await verifyNativeManifest(wire, {
+      expectedSchema: NATIVE_SCHEMA, nativeProfile: NATIVE_PROFILE, expectedAlg: alg,
+      nativeKeySpkiSha256: politica.EMPREMTA_SPKI_RSA, nativeRsaSignatureBytes: politica.BYTES_SIGNATURA_RSA_OTA,
+      nativeBuild: m.min_native_build, nativeVersion: m.min_native_version, highestBuildSeq: Math.max(seq - 1, m.min_native_build * 1000),
+      nowMs: Date.parse(m.released_at), maxBundleBytes: politica.MIDA_MAXIMA_PAQUET_OTA, allowedOrigins: [...politica.ORIGENS_PAQUET_OTA], channel: canal
+    }, anellDelDia);
+  } catch (error) {
+    atura(EIXIDA.VERIFICACIO, `${canal} ${seq}: ${fitxer} no verifica ni el dia que es va publicar (${error?.code ?? 'error'}): un manifest sense signatura vàlida no retira cap canal`, [
+      'el lot porta un manifest alterat o signat amb una clau que l\'anell del codi ja no conté: revisa el lot amb els rebuts de la cerimònia o publica una OTA nova'
+    ]);
+  }
+}
+
+/** Un canal retirat no es desplega: dist/ota no en pot portar la carpeta (ni restaura la sobreescriu mai). */
+function exigixCanalsRetiratsFora(arrel, canals, codi, remei) {
+  const distOta = canals.some((c) => c.retirada) ? arrelOtaDistSegura(arrel) : null;
+  for (const { canal, carpeta, retirada } of canals) {
+    if (!retirada || !distOta) continue;
+    if (carpeta[0] !== 'ota') atura(EIXIDA.ARBRE, 'la política OTA no penja de dist/ota');
+    try { fs.lstatSync(path.join(distOta, ...carpeta.slice(1))); } catch (error) {
+      if (error?.code === 'ENOENT' || error?.code === 'ENOTDIR') continue;
+      throw error;
+    }
+    atura(codi, `el canal ${canal} està retirat (${retirada}): dist/${carpeta.join('/')} no s'ha de desplegar; ${remei}`);
+  }
+}
+const avisosDeRetirada = (canals) => canals.filter((c) => c.retirada)
+  .map(({ canal, retirada }) => `  ⚠ ${canal}: canal retirat (${retirada}); no es restaura ni es desplega: cal una OTA nova per a tornar-lo a servir`);
+
+/* Gauntlet v1.2.30 OTA-EGR-01 · Un registre absent no és «cap OTA»: amb la política completa (ja es poden publicar OTA),
+   restaura i comprova fallen tancats. «Encara cap OTA» és un registre buit, creat a posta una sola vegada: és el pas
+   operatiu del dia de la cerimònia (capçalera), que el Mestre fa al checkout principal abans del primer desplegament. */
+async function exigixRegistreOta({ arrel, carpetaOta }) {
+  const cami = path.join(carpetaOta, REGISTRE_OTA);
+  try { fs.lstatSync(cami); return; } catch (error) {
+    if (error?.code !== 'ENOENT') atura(EIXIDA.ARBRE, `${REGISTRE_OTA}: no es pot llegir`);
+  }
+  const { politica } = await carregaPolitica(arrel);
+  if (!politica.politicaOtaCompleta()) return;
+  atura(EIXIDA.FALTA, `no trobe el registre OTA (${cami}) i la política OTA del codi és completa: no se sap si hi ha OTA publicades, i el desplegament les retiraria`, [
+    'des d\'una còpia que no arriba al registre del checkout principal (un clon, una altra màquina o una exportació sense alternates), desplega des del checkout principal, un worktree seu o una exportació amb .git/objects/info/alternates cap a ell',
+    `si encara no s'ha instal·lat cap OTA del projecte, crea el registre buit una sola vegada, al checkout principal: mkdir -p ${cometesShell(carpetaOta)} && : >> ${cometesShell(cami)}`
+  ]);
 }
 
 /** Els fitxers regulars d'una carpeta, recursivament: { relatiu: bytes }. Un enllaç o una entrada estranya atura. */
@@ -961,20 +1102,26 @@ function inventariOtaPresent(arrel, esperats, codi) {
   return presents;
 }
 
+/* restaura i comprova · Dia de la cerimònia: amb la política completa i sense registre aturen amb EIXIDA.FALTA fins que
+   el Mestre crea el registre buit al checkout principal (el pas operatiu de la capçalera; una sola vegada). */
 export async function restaura(entorn) {
   const { arrel, eixida } = entorn;
   exigixForaDeGit(entorn.carpetaOta, 'la carpeta del registre OTA');
   const canals = await fitxersOtaEsperats(entorn);
+  exigixCanalsRetiratsFora(arrel, canals, EIXIDA.ARBRE, 'torna a fer «npm run build» (mai se sobreescriu dist/ota)');
   const esperats = inventariOtaEsperat(canals);
   for (const [rel, bytes] of inventariOtaPresent(arrel, esperats, EIXIDA.ARBRE)) {
     if (!esperats.has(rel) || !bytes.equals(esperats.get(rel))) atura(EIXIDA.ARBRE, `dist/ota porta un fitxer alié a N/N-1 del registre: ${rel}; torna a fer «npm run build»`);
   }
-  if (!canals.length) { eixida.write('  Cap OTA al registre: res a restaurar.\n'); return EIXIDA.BE; }
+  if (!canals.length) { await exigixRegistreOta(entorn); eixida.write('  Cap OTA al registre: res a restaurar.\n'); return EIXIDA.BE; }
+  const avisos = avisosDeRetirada(canals);
+  const vius = canals.filter((c) => !c.retirada);
+  if (!vius.length) { eixida.write(['✓ Cap OTA vigent a restaurar (registre intacte, cap desplegament):', ...avisos, ''].join('\n')); return EIXIDA.BE; }
   const fresc = avaluaBuildFresc(arrel, 'dist');
   if (!fresc.ok) atura(EIXIDA.ARBRE, `dist/ no és un build d'esta versió (${fresc.motiu}): primer «npm run build»`);
   const dist = distDeLArrel(arrel);
   const linies = [];
-  for (const { canal, carpeta, n, anterior, fitxers } of canals) {
+  for (const { canal, carpeta, n, anterior, fitxers } of vius) {
     const desti = path.join(dist, ...carpeta);
     if (fs.existsSync(desti)) {
       if (!coincidix(fitxersDe(desti), fitxers)) atura(EIXIDA.ARBRE, `dist/${carpeta.join('/')} ja existix i no és N i N-1 del registre: torna a fer «npm run build» (mai se sobreescriu dist/ota)`);
@@ -990,18 +1137,20 @@ export async function restaura(entorn) {
     }
     linies.push(`  · ${canal}: restaurada ${n}${anterior ? ` i ${anterior}` : ''}`);
   }
-  eixida.write([`✓ OTA restaurades a dist/ota des dels lots durables (registre intacte, cap desplegament):`, ...linies, ''].join('\n'));
+  eixida.write([`✓ OTA restaurades a dist/ota des dels lots durables (registre intacte, cap desplegament):`, ...linies, ...avisos, ''].join('\n'));
   return EIXIDA.BE;
 }
 
 export async function comprova(entorn) {
   const { arrel, eixida } = entorn;
   const canals = await fitxersOtaEsperats(entorn);
+  exigixCanalsRetiratsFora(arrel, canals, EIXIDA.VERIFICACIO, `torna a fer «npm run build» i «${ORDRE_RESTAURA_OTA}»`);
   const esperats = inventariOtaEsperat(canals);
   const presents = inventariOtaPresent(arrel, esperats, EIXIDA.VERIFICACIO);
   if (!coincidix(presents, esperats)) atura(EIXIDA.VERIFICACIO, `dist/ota no porta exactament N i N-1 del registre: falten fitxers o hi ha orfes/generacions alienes (executa «${ORDRE_RESTAURA_OTA}» després d'un build nou)`);
-  if (!canals.length) { eixida.write('  Cap OTA al registre: dist/ota no porta res.\n'); return EIXIDA.BE; }
-  eixida.write(`✓ dist/ota porta N i N-1 de ${canals.map(({ canal }) => canal).join(' i ')}\n`);
+  if (!canals.length) { await exigixRegistreOta(entorn); eixida.write('  Cap OTA al registre: dist/ota no porta res.\n'); return EIXIDA.BE; }
+  const vius = canals.filter((c) => !c.retirada).map(({ canal }) => canal);
+  eixida.write([vius.length ? `✓ dist/ota porta N i N-1 de ${vius.join(' i ')}` : '✓ dist/ota no porta cap canal retirat', ...avisosDeRetirada(canals), ''].join('\n'));
   return EIXIDA.BE;
 }
 
@@ -1026,7 +1175,9 @@ export async function mainOta(opcions, { arrel = null, ara = () => Date.now(), c
       ]);
     }
     if (!arrel) atura(EIXIDA.EINA, 'git no reconeix l\'arrel del repositori');
-    const entorn = { arrel, ara, carpetaOta: path.resolve(carpetaOta ?? carpetaOtaDelCheckout(arrel)), eixida };
+    /* Gauntlet v1.2.30 OTA-EGR-01 (esmena) · Només restaura i comprova (lectura del registre) seguixen les alternates. */
+    const derivada = () => (SUBORDRES_DE_LECTURA.has(subordre) ? carpetaOtaDeLectura(arrel) : carpetaOtaDelCheckout(arrel));
+    const entorn = { arrel, ara, carpetaOta: path.resolve(carpetaOta ?? derivada()), eixida };
     eixida.write(`  registre OTA: ${entorn.carpetaOta}\n`);
     if (subordre === 'prepara') return await prepara(opcions, entorn);
     if (subordre === 'verifica') return await verifica(opcions, entorn);

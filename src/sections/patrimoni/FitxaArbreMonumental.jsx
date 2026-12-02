@@ -6,6 +6,7 @@ import { useUIStateOpcional } from '../../app/contexts/UIContext.jsx';
 import { useNotes } from '../notes/NotesContext';
 import { paramsDeLaNota } from '../notes/modeDesa.js';
 import { adoptaFullDiferit } from '../../config/fullDiferit.js';
+import { resolRecursPropi } from '../../config/assetResolver.js';
 import cssArbresMonumentals from '../../css/diferit-arbres-monumentals.css?inline';
 import FitxaDadesDoctoralsArbre, { TaulaArbrePedraSeca } from './FitxaDadesDoctoralsArbre.jsx';
 import { formataAltArbreA11y, textosPatrimoniA11y } from './i18nPatrimoniA11y.js';
@@ -342,10 +343,12 @@ function FitxaArbreArxiuLaTorre({
           className="sdp-arbre-revisions"
         >
           <h4>Comparador visual i cartogràfic (2007 ↔ 2020)</h4>
+          {/* Gauntlet v1.2.30 DIETA-02 · Les fotos passen pel resolutor: a l'app nativa, arbres-2020/ és sota
+              demanda (C1-PUB-02) i la cita crua demanava un fitxer que el paquet ja no porta. */}
           <div className="sdp-arbre-comparador">
             <figure className="sdp-arbre-comparador__marc">
               <img
-                src={arbre.fotos.foto2007}
+                src={resolRecursPropi(arbre.fotos.foto2007)}
                 alt={formataAltArbreA11y(txPat.altFotoBase2007Plantilla, { nom: arbre.nom })}
                 className="sdp-arbre-comparador__imatge"
                 loading="lazy"
@@ -358,7 +361,7 @@ function FitxaArbreArxiuLaTorre({
             {arbre.fotos.foto2020 ? (
               <figure className="sdp-arbre-comparador__marc">
                 <img
-                  src={arbre.fotos.foto2020}
+                  src={resolRecursPropi(arbre.fotos.foto2020)}
                   alt={formataAltArbreA11y(txPat.altFotoSeguiment2020Plantilla, { nom: arbre.nom, data: arbre.fotos.dataFoto2020 })}
                   className="sdp-arbre-comparador__imatge"
                   loading="lazy"
@@ -370,7 +373,7 @@ function FitxaArbreArxiuLaTorre({
             ) : (
               <figure className="sdp-arbre-comparador__marc">
                 <img
-                  src={arbre.fotos.fotoDetall2007}
+                  src={resolRecursPropi(arbre.fotos.fotoDetall2007)}
                   alt={formataAltArbreA11y(txPat.altFotoDetall2007Plantilla, { nom: arbre.nom })}
                   className="sdp-arbre-comparador__imatge"
                   loading="lazy"
@@ -384,7 +387,7 @@ function FitxaArbreArxiuLaTorre({
             {arbre.fotos.mapa ? (
               <figure className="sdp-arbre-comparador__marc">
                 <img
-                  src={arbre.fotos.mapa}
+                  src={resolRecursPropi(arbre.fotos.mapa)}
                   alt={formataAltArbreA11y(txPat.altMapaTopograficPlantilla, { nom: arbre.nom })}
                   className="sdp-arbre-comparador__imatge"
                   loading="lazy"

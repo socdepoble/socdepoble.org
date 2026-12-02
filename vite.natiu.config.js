@@ -419,17 +419,38 @@ export const CARPETES_NATIVES_SOTA_DEMANDA = Object.freeze([
   'assets/uploads/patrimoni/',
   'assets/uploads/poble/'
 ]);
+/* Gauntlet v1.2.30 DIETA-04 · Les cares del Xat que les dades citen des d'una carpeta sota demanda. El contracte
+   de dalt les vol dins del paquet (sense xarxa, el Xat tornava a les inicials «IM» i «GD»; P1-70, «Mai GD»), i
+   el prefix no ho veia: són fitxers exactes. Ni el resolutor les porta a l'origen públic ni l'emissor les deixa
+   fora, i tampoc la seua bessona .webp. La prova (natiu-build.test.mjs) itera les cares que el Xat cita de
+   veres: si una canvia de fitxer, ho diu. Fora d'abast (decisió de producte pendent): les cares d'altres pobles i
+   un avatar_url de la Torre que done el node i no siga 2.jpg continuen sota demanda. */
+export const CARES_DEL_XAT_LOCALS = Object.freeze([
+  'assets/towns/la-torre-de-les-macanes/2.jpg', // POBLE_PER_DEFECTE.avatar (sections/xat/pobleAmfitrio.js)
+  'assets/uploads/brain/iaia_maria_avatar_mobil.webp', // AJUDA_PER_CLAU.iaia.avatar i AGENTS_MAP.IAIA.avatar_url
+  'assets/uploads/brain/xat_portada.webp' // CARA_DE_LA_IAIA.src (data/xatsPerDefecte.js)
+]);
+// La bessona d'un original PNG/JPEG, amb la regla de bessonaDe (src/config/politicaDeMitjans.js).
+const bessonaDeLaCara = (cami) => (/\.(?:jpe?g|png)$/i.test(cami) ? cami.replace(/\.[^./]+$/, '.webp') : null);
+
 export const MITJANS_NATIUS_SOTA_DEMANDA = Object.freeze({
   origen: 'https://socdepoble.org',
-  externs: CARPETES_NATIVES_SOTA_DEMANDA
+  externs: CARPETES_NATIVES_SOTA_DEMANDA,
+  locals: Object.freeze([...CARES_DEL_XAT_LOCALS, ...CARES_DEL_XAT_LOCALS.map(bessonaDeLaCara).filter(Boolean)].sort())
 });
 
+/* Gauntlet v1.2.30 DIETA-03 · Totes les bessones, també les de les carpetes sota demanda. resolveAsset canvia
+   l'original per la .webp abans de posar l'origen públic, i separaRecursos tracta primer els externs: cap de les
+   dues no viatja. Abans es filtraven, i cada visualització per 4G baixava l'original de socdepoble.org (127
+   fitxers: 69,3 MB d'originals contra 23,9 MB de bessones). La variant WordPress.org ja les conserva.
+   Límit: l'app no té retorn de bessona a original (els instal·ladors de fallbackBessones.js viuen a main.jsx i a
+   <soc-de-poble>, i l'app no munta cap dels dos): el web de socdepoble.org ha de servir estes bessones abans o
+   alhora que l'OTA. */
 export function politicaDeMitjansNativaDelReceptari(politica) {
   const local = politicaDeMitjansNativa(politica);
   return Object.freeze({
     ...MITJANS_NATIUS_SOTA_DEMANDA,
-    bessones: Object.freeze((local?.bessones ?? []).filter((cami) =>
-      !MITJANS_NATIUS_SOTA_DEMANDA.externs.some((prefix) => cami.startsWith(prefix))))
+    bessones: Object.freeze(local?.bessones ?? [])
   });
 }
 

@@ -107,8 +107,10 @@ export function esExtern(cami, prefixos = []) {
 
 /**
  * Reparteix els recursos de public/ segons una política
- * ({ externs: [prefixos], bessones: [originals] }):
- *   · externs     els que no viatgen perquè se servixen de l'origen extern;
+ * ({ externs: [prefixos], locals: [fitxers], bessones: [originals] }):
+ *   · externs     els que no viatgen perquè se servixen de l'origen extern,
+ *                 menys els `locals` (Gauntlet v1.2.30 DIETA-04: fitxers exactes
+ *                 que viatgen encara que penjen d'un prefix extern);
  *   · substituits els originals que no viatgen perquè hi viatja la bessona;
  *   · viatgen     la resta, en el mateix ordre.
  * Sense política, tot viatja. Les bessones d'un extern també són externes.
@@ -118,13 +120,14 @@ export function esExtern(cami, prefixos = []) {
 export function separaRecursos(camins, politica = null) {
   if (!politica) return { viatgen: [...camins], externs: [], substituits: [] };
   const prefixos = politica.externs || [];
+  const locals = new Set(politica.locals || []);
   const bessones = new Set(politica.bessones || []);
   const presents = new Set(camins);
   const viatgen = [];
   const externs = [];
   const substituits = [];
   for (const cami of camins) {
-    if (esExtern(cami, prefixos)) externs.push(cami);
+    if (esExtern(cami, prefixos) && !locals.has(cami)) externs.push(cami);
     else if (bessones.has(cami) && presents.has(bessonaDe(cami))) substituits.push(cami);
     else viatgen.push(cami);
   }

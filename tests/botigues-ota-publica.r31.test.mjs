@@ -42,6 +42,7 @@ const cerimonia = await import('../tooling/ota/cerimonia-claus.mjs');
 const { EIXIDA } = await import('../scripts/botigues/entorn.mjs');
 const { verifyNativeZipLayout } = await import('../tooling/ota/verify-native-zip-layout.mjs');
 const { inspeccionaEgress } = await import('../tooling/gates/tractor-anti-factura-egress.mjs');
+const { canonicalJson } = await import('../tooling/ota/ota-manifest.mjs');
 
 test.after(() => {
   globalThis.fetch = fetchOriginal;
@@ -436,10 +437,13 @@ async function instalAmbOta(m, seq, { ara = T0, ordinal = 1 } = {}) {
 }
 test('C1-PUB-04 · un build web nou retira dist/ota; comprova ho para, restaura torna N des del lot sense tocar el registre, i l\'egress l\'admet', async (t) => {
   const m = mostra(t);
+  /* Gauntlet v1.2.30 OTA-EGR-01 · Amb la política completa, «cap OTA» és un registre buit, no un registre absent. */
+  fs.mkdirSync(m.builds, { recursive: true });
+  fs.writeFileSync(path.join(m.builds, 'registre.jsonl'), '');
   const buit = await publica(m, ['--ota', 'comprova']);
-  assert.equal(buit.codi, EIXIDA.BE, 'sense registre, res a exigir');
+  assert.equal(buit.codi, EIXIDA.BE, 'registre buit, res a exigir');
   assert.equal((await publica(m, ['--ota', 'restaura'])).codi, EIXIDA.BE);
-  assert.equal(fs.existsSync(path.join(m.arrel, 'dist', 'ota')), false, 'sense registre, restaura no escriu res');
+  assert.equal(fs.existsSync(path.join(m.arrel, 'dist', 'ota')), false, 'registre buit, restaura no escriu res');
 
   const { lot, c } = await instalAmbOta(m, SEQ);
   const canal = path.join(m.arrel, 'dist', 'ota', 'v2', 'g1', 'prod');
@@ -479,7 +483,8 @@ test('C1-PUB-04 · un build web nou retira dist/ota; comprova ho para, restaura 
   m.compila();
   const zipLot = path.join(lot, 'bundle.zip'); const deLot = fs.readFileSync(zipLot); deLot[10] ^= 1; fs.writeFileSync(zipLot, deLot);
   const alterat = await publica(m, ['--ota', 'restaura'], { ara: T0 + DIA });
-  assert.equal(alterat.codi, EIXIDA.VERIFICACIO); assert.match(alterat.errors, /custòdia/);
+  /* Gauntlet v1.2.30 OTA-EGR-03 · El missatge exacte de custodiaDelLot: «/custòdia/» casava també el del registre. */
+  assert.equal(alterat.codi, EIXIDA.VERIFICACIO); assert.match(alterat.errors, /la cadena de custòdia del lot està trencada/);
   fs.writeFileSync(zipLot, c.zip);
   assert.equal(fs.existsSync(canal), false, 'res escrit');
 });
@@ -497,8 +502,9 @@ test('C1-PUB-04 · restaura porta N i N-1, i no restaura una OTA caducada (cal u
   assert.deepEqual(fs.readFileSync(path.join(canal, String(SEQ + 1), 'bundle.zip')), d.c.zip);
   assert.equal(fs.readFileSync(path.join(canal, 'manifest.p256.json'), 'utf8'), fs.readFileSync(path.join(d.lot, 'manifest.p256.json'), 'utf8'), 'els manifests són els de N');
   m.compila();
+  /* Gauntlet v1.2.30 OTA-EGR-02 · Caducada, el canal es retira amb un avís: no es restaura i no bloqueja el desplegament. */
   const caducada = await publica(m, ['--ota', 'restaura'], { ara: Date.parse(CADUCA) + DIA });
-  assert.equal(caducada.codi, EIXIDA.VERIFICACIO); assert.match(caducada.errors, /cal una OTA nova/);
+  assert.equal(caducada.codi, EIXIDA.BE, caducada.errors); assert.match(caducada.eixida, /prod: canal retirat.*cal una OTA nova/);
   assert.equal(fs.existsSync(canal), false);
 });
 
@@ -616,4 +622,234 @@ test('S9 · inventari refusa orfe gran i mida divergent abans d’obrir-ne els b
   m.compila();await instalAmbOta(m,SEQ);watched=path.join(m.arrel,'dist','ota','v2','g1','prod',String(SEQ),'bundle.zip');fs.truncateSync(watched,32*1024*1024);opens=0;
   assert.equal((await publica(m,['--ota','comprova'],{ara:T0+DIA})).codi,EIXIDA.VERIFICACIO);assert.equal(opens,0,'La mida no coincideix amb el registre: cap lectura del payload.');
  }finally{fs.openSync=original;}
+});
+
+/* Gauntlet v1.2.30 OTA-EGR-01 · La recepta de desplegament exporta el commit (git archive, git init, alternates cap als
+   objectes del checkout principal i update-ref): restaura i comprova lligen el registre del checkout principal, no un de
+   veí que no existix. (esmena) prepara, verifica i instal·la, que escriuen als lots i al registre, no seguixen mai les
+   alternates: des d'una exportació (o d'una còpia d'agent feta amb la mateixa recepta) aturen sense escriure res. */
+test('Gauntlet v1.2.30 OTA-EGR-01 · des d\'una exportació neta amb alternates, restaura i comprova lligen el registre del checkout principal; prepara, verifica i instal·la aturen sense escriure-hi', async () => {
+  const pare = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sdp ota exportacio ')));
+  try {
+    const env = { ...Object.fromEntries(Object.entries(process.env).filter(([nom]) => !nom.startsWith('GIT_'))), GIT_AUTHOR_NAME: 'p', GIT_AUTHOR_EMAIL: 'p@example.invalid', GIT_COMMITTER_NAME: 'p', GIT_COMMITTER_EMAIL: 'p@example.invalid' };
+    const g = (cwd, ...a) => child.execFileSync('git', a, { cwd, stdio: ['ignore', 'pipe', 'ignore'], env, encoding: 'utf8' }).trim();
+    const principal = path.join(pare, 'socdepoble.org');
+    fs.mkdirSync(principal);
+    g(principal, 'init', '-q'); fs.writeFileSync(path.join(principal, 'a.txt'), 'a\n'); g(principal, 'add', 'a.txt'); g(principal, 'commit', '-q', '--no-verify', '-m', 'a');
+    const exportacio = path.join(pare, '_builds_de_poble', 'sandboxes_r31', 'deploy_vX');
+    fs.mkdirSync(exportacio, { recursive: true });
+    g(exportacio, 'init', '-q');
+    fs.writeFileSync(path.join(exportacio, '.git', 'objects', 'info', 'alternates'), `${path.join(principal, '.git', 'objects')}\n`);
+    g(exportacio, 'update-ref', 'HEAD', g(principal, 'rev-parse', 'HEAD'));
+    const registrePrincipal = path.join(pare, '_builds_de_poble', 'ota');
+    assert.equal(path.resolve(ota.carpetaOtaDeLectura(exportacio)), registrePrincipal);
+    assert.equal(path.resolve(ota.carpetaOtaDeLectura(principal)), registrePrincipal);
+    assert.equal(path.resolve(ota.carpetaOtaDelCheckout(principal)), registrePrincipal, 'el checkout principal és propi');
+    assert.throws(() => ota.carpetaOtaDelCheckout(exportacio), (e) => e instanceof ota.ErrorOta && e.codi === EIXIDA.ARBRE && /no és un checkout propi/.test(e.message));
+
+    /* Per mainOta, sense carpetaOta injectada: cada subordre deriva el seu registre. */
+    fs.mkdirSync(registrePrincipal, { recursive: true });
+    fs.writeFileSync(path.join(registrePrincipal, 'registre.jsonl'), '');
+    const lot = path.join(registrePrincipal, 'prod', `${VERSIO}-${SEQ}`);
+    for (const args of [argsPrepara(), ['--ota', 'verifica', '--lot', lot], ['--ota', 'instal·la', '--lot', lot, `--confirma=ota:prod:${VERSIO}+${SEQ}@abcdefabcdef`]]) {
+      const errors = pica();
+      const codi = await main(args, { ota: { arrel: exportacio, ara: () => T0, eixida: pica(), errors } });
+      assert.equal(codi, EIXIDA.ARBRE, `${args[1]}: ${errors.text}`);
+      assert.match(errors.text, /no és un checkout propi/);
+    }
+    assert.deepEqual(fs.readdirSync(registrePrincipal), ['registre.jsonl'], 'cap lot escrit al checkout principal');
+    assert.equal(fs.readFileSync(path.join(registrePrincipal, 'registre.jsonl'), 'utf8'), '', 'cap apunt al registre del checkout principal');
+    assert.equal(fs.existsSync(path.join(pare, '_builds_de_poble', 'sandboxes_r31', '_builds_de_poble')), false, 'cap registre de veí');
+    for (const subordre of ['restaura', 'comprova']) {
+      const eixida = pica();
+      const errors = pica();
+      const codi = await main(['--ota', subordre], { ota: { arrel: exportacio, ara: () => T0, eixida, errors } });
+      assert.equal(codi, EIXIDA.BE, `${subordre}: ${errors.text}`);
+      assert.ok(eixida.text.includes(`registre OTA: ${registrePrincipal}\n`), `${subordre} llig el registre del checkout principal: ${eixida.text}`);
+    }
+
+    /* Una alternate que no és la carpeta .git d'un checkout (un magatzem nu) no canvia res, ni és un checkout aliè. */
+    const nu = path.join(pare, 'magatzem.git');
+    g(pare, 'init', '-q', '--bare', nu);
+    const altre = path.join(pare, 'x', 'altre');
+    fs.mkdirSync(altre, { recursive: true });
+    g(altre, 'init', '-q');
+    fs.writeFileSync(path.join(altre, '.git', 'objects', 'info', 'alternates'), `${path.join(nu, 'objects')}\n`);
+    assert.equal(path.resolve(ota.carpetaOtaDeLectura(altre)), path.join(pare, 'x', '_builds_de_poble', 'ota'));
+    assert.equal(path.resolve(ota.carpetaOtaDelCheckout(altre)), path.join(pare, 'x', '_builds_de_poble', 'ota'));
+  } finally {
+    fs.rmSync(pare, { recursive: true, force: true });
+  }
+});
+
+test('Gauntlet v1.2.30 OTA-EGR-01 · amb la política completa, restaura i comprova fallen tancats si no troben el registre; un registre buit vol dir cap OTA', async (t) => {
+  const m = mostra(t);
+  await instalAmbOta(m, SEQ);
+  m.compila();
+  /* El que derivaria una còpia que no arriba al checkout principal: un registre que no hi és, amb dist/ota buit. */
+  const absent = path.join(m.tmp, 'sandboxes', '_builds_de_poble', 'ota');
+  for (const subordre of ['restaura', 'comprova']) {
+    const errors = pica();
+    const codi = await main(['--ota', subordre], { ota: { arrel: m.arrel, carpetaOta: absent, ara: () => T0 + DIA, eixida: pica(), errors } });
+    assert.equal(codi, EIXIDA.FALTA, `${subordre}: ${errors.text}`);
+    assert.match(errors.text, /no trobe el registre OTA/);
+  }
+  assert.equal(fs.existsSync(path.join(m.arrel, 'dist', 'ota')), false, 'res restaurat');
+  assert.equal(fs.existsSync(absent), false, 'cap registre de veí creat');
+  assert.equal((await publica(m, ['--ota', 'comprova'], { ara: T0 + DIA })).codi, EIXIDA.VERIFICACIO, 'amb el registre de debò, comprova demana restaura');
+
+  const buit = mostra(t);
+  fs.mkdirSync(buit.builds, { recursive: true });
+  fs.writeFileSync(path.join(buit.builds, 'registre.jsonl'), '');
+  assert.equal((await publica(buit, ['--ota', 'comprova'])).codi, EIXIDA.BE, 'registre buit: cap OTA');
+  assert.equal((await publica(buit, ['--ota', 'restaura'])).codi, EIXIDA.BE);
+  const inert = mostra(t, { politica: { empremta: null, confianca: null } });
+  assert.equal((await publica(inert, ['--ota', 'comprova'])).codi, EIXIDA.BE, 'política inert: encara no es pot publicar cap OTA');
+  assert.equal((await publica(inert, ['--ota', 'restaura'])).codi, EIXIDA.BE);
+});
+
+/* Gauntlet v1.2.30 OTA-EGR-02 · La custòdia continua aturant; la vigència (N caducada o clau revocada) retira el canal. */
+test('Gauntlet v1.2.30 OTA-EGR-02 · una N caducada o amb la clau revocada retira el canal amb un avís i no bloqueja el desplegament; la custòdia continua aturant', async (t) => {
+  const m = mostra(t);
+  const { lot } = await instalAmbOta(m, SEQ);
+  const alpha = path.join(m.builds, 'alpha', `${VERSIO}-${SEQ}`);
+  assert.equal((await publica(m, argsPrepara({ canal: 'alpha', caduca: '2027-09-01T00:00:00.000Z' }))).codi, EIXIDA.BE);
+  const ca = await signa(alpha);
+  assert.equal((await publica(m, ['--ota', 'instal·la', '--lot', alpha, `--confirma=${ota.confirmacioOta({ canal: 'alpha', versio: VERSIO, seq: SEQ, bundle_sha256: ca.sha256 })}`], { ara: T0 + 120_000 })).codi, EIXIDA.BE);
+  const canalProd = path.join(m.arrel, 'dist', 'ota', 'v2', 'g1', 'prod');
+  const canalAlpha = path.join(m.arrel, 'dist', 'ota', 'v2', 'g1', 'alpha');
+  const caducat = Date.parse(CADUCA) + DIA;
+
+  const vell = await publica(m, ['--ota', 'comprova'], { ara: caducat });
+  assert.equal(vell.codi, EIXIDA.VERIFICACIO, 'el dist/ota vell encara porta el canal retirat');
+  assert.match(vell.errors, /prod està retirat/);
+  m.compila();
+  const r = await publica(m, ['--ota', 'restaura'], { ara: caducat });
+  assert.equal(r.codi, EIXIDA.BE, r.errors);
+  assert.match(r.eixida, /alpha: restaurada 33001/);
+  assert.match(r.eixida, /prod: canal retirat.*caducat.*cal una OTA nova/);
+  assert.equal(fs.existsSync(canalProd), false);
+  assert.deepEqual(fs.readFileSync(path.join(canalAlpha, String(SEQ), 'bundle.zip')), ca.zip);
+  const c = await publica(m, ['--ota', 'comprova'], { ara: caducat });
+  assert.equal(c.codi, EIXIDA.BE, c.errors);
+  assert.match(c.eixida, /prod: canal retirat/);
+
+  m.compila();
+  const zipLot = path.join(lot, 'bundle.zip'); const bo = fs.readFileSync(zipLot); const dolent = Buffer.from(bo); dolent[10] ^= 1; fs.writeFileSync(zipLot, dolent);
+  for (const subordre of ['restaura', 'comprova']) {
+    const a = await publica(m, ['--ota', subordre], { ara: caducat });
+    assert.equal(a.codi, EIXIDA.VERIFICACIO, `${subordre}: un lot retirat alterat continua aturant`);
+    assert.match(a.errors, /la cadena de custòdia del lot està trencada/);
+  }
+  fs.writeFileSync(zipLot, bo);
+
+  /* La revocació, amb la làpida de revokedKeyIds o amb status 'revoked' a l'anell (esmena: el manifest de debò, signat
+     amb eixa clau quan era activa, verifica a la seua data de publicació i el canal es retira). */
+  for (const [nom, confianca] of [
+    ['revokedKeyIds', { ...CONFIANCA, revokedKeyIds: [CONFIANCA.keys[0].key_id] }],
+    ['status revoked', { ...CONFIANCA, keys: [{ ...CONFIANCA.keys[0], status: 'revoked' }, CONFIANCA.keys[1]] }]
+  ]) {
+    const rev = mostra(t);
+    await instalAmbOta(rev, SEQ);
+    rev.escriu('src/natiu/otaPolitica.js', politicaDeMostra({ confianca }));
+    rev.git('commit', '-q', '--no-verify', '-am', 'revoca la P-256');
+    rev.compila();
+    const rr = await publica(rev, ['--ota', 'restaura'], { ara: T0 + DIA });
+    assert.equal(rr.codi, EIXIDA.BE, `${nom}: ${rr.errors}`);
+    assert.match(rr.eixida, /prod: canal retirat.*revocada/);
+    assert.equal(fs.existsSync(path.join(rev.arrel, 'dist', 'ota')), false);
+    assert.equal((await publica(rev, ['--ota', 'comprova'], { ara: T0 + DIA })).codi, EIXIDA.BE, nom);
+  }
+});
+
+/* Gauntlet v1.2.30 OTA-EGR-02 (esmena) · not_after i key_id són camps signats: un manifest reescrit al lot en JSON canònic
+   sense tornar-lo a signar (un not_after curt o el key_id d'una clau revocada) no retira cap canal. Atura, i N i N-1 no
+   desapareixen dels telèfons per un fitxer forjat. */
+test('Gauntlet v1.2.30 OTA-EGR-02 · un manifest.p256.json reescrit sense tornar-lo a signar (not_after curt o key_id revocat) atura restaura i comprova, mai retira el canal', async (t) => {
+  const revocada = registreDe('ecdsa-p256-sha256', crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }), { status: 'revoked' });
+  const confianca = { keys: [...CONFIANCA.keys, revocada], revokedKeyIds: [revocada.key_id] };
+  for (const [nom, canvi] of [
+    ['not_after curt', { not_after: new Date(T0 + 3_600_000).toISOString() }],
+    ['key_id revocat', { key_id: revocada.key_id }]
+  ]) {
+    const m = mostra(t, { politica: { confianca } });
+    const { lot } = await instalAmbOta(m, SEQ);
+    const cami = path.join(lot, ota.FITXERS_LOT.p256);
+    fs.writeFileSync(cami, canonicalJson({ ...JSON.parse(fs.readFileSync(cami, 'utf8')), ...canvi }));
+    m.compila();
+    for (const subordre of ['restaura', 'comprova']) {
+      const r = await publica(m, ['--ota', subordre], { ara: T0 + DIA });
+      assert.equal(r.codi, EIXIDA.VERIFICACIO, `${nom} ${subordre}: ${r.errors}`);
+      assert.match(r.errors, /manifest\.p256\.json no verifica ni el dia que es va publicar \(ota_ca_signature_invalid\): un manifest sense signatura vàlida no retira cap canal/);
+      assert.doesNotMatch(r.eixida, /canal retirat/);
+    }
+    assert.equal(fs.existsSync(path.join(m.arrel, 'dist', 'ota')), false, `${nom}: res restaurat`);
+  }
+});
+
+/* Gauntlet v1.2.30 OTA-EGR-03 · Cada guarda de fitxersOtaEsperats, amb un cas que només ella para. */
+test('Gauntlet v1.2.30 OTA-EGR-03 · restaura i comprova refusen un N-1 coherent que no és el del registre, un manifest N d\'una altra OTA i una signatura RSA d\'un altre zip', async (t) => {
+  const m = mostra(t);
+  const alternatiu = path.join(m.tmp, 'alternatiu');
+  assert.equal((await publica(m, argsPrepara({ caduca: '2027-07-01T00:00:00.000Z', extra: ['--sortida', alternatiu] }))).codi, EIXIDA.BE);
+  const u = await instalAmbOta(m, SEQ);
+  await instalAmbOta(m, SEQ + 1, { ara: T0 + DIA, ordinal: 2 });
+  m.compila();
+  fs.renameSync(u.lot, `${u.lot}.bo`); fs.renameSync(alternatiu, u.lot);
+  for (const subordre of ['restaura', 'comprova']) {
+    const r = await publica(m, ['--ota', subordre], { ara: T0 + 2 * DIA });
+    assert.equal(r.codi, EIXIDA.VERIFICACIO, `${subordre}: ${r.errors}`);
+    assert.match(r.errors, /el lot de l'OTA prod 33001 no és el del registre/);
+  }
+  assert.equal(fs.existsSync(path.join(m.arrel, 'dist', 'ota')), false, 'res restaurat');
+  fs.renameSync(u.lot, alternatiu); fs.renameSync(`${u.lot}.bo`, u.lot);
+  assert.equal((await publica(m, ['--ota', 'restaura'], { ara: T0 + 2 * DIA })).codi, EIXIDA.BE, 'amb el lot del registre, sí');
+
+  for (const [nom, signatura, patro] of [
+    ['manifest', { esborrany: { bundle_id: 'sdp-un-altre' } }, /manifest\.p256\.json no és el manifest de l'OTA del registre/],
+    ['rsa', { zipSignat: Buffer.from('un altre zip') }, /la signatura RSA nativa no verifica el zip/]
+  ]) {
+    const n = mostra(t);
+    const { lot } = await instalAmbOta(n, SEQ);
+    await signa(lot, signatura);
+    n.compila();
+    for (const subordre of ['restaura', 'comprova']) {
+      const r = await publica(n, ['--ota', subordre], { ara: T0 + DIA });
+      assert.equal(r.codi, EIXIDA.VERIFICACIO, `${nom} ${subordre}: ${r.errors}`);
+      assert.match(r.errors, patro);
+      /* Gauntlet v1.2.30 OTA-EGR-02 (esmena) · Caducada, igual: la retirada no salta el lligam amb el registre ni la RSA. */
+      const caducada = await publica(n, ['--ota', subordre], { ara: Date.parse(CADUCA) + DIA });
+      assert.equal(caducada.codi, EIXIDA.VERIFICACIO, `${nom} ${subordre} caducada: ${caducada.errors}`);
+      assert.match(caducada.errors, patro);
+    }
+    assert.equal(fs.existsSync(path.join(n.arrel, 'dist', 'ota')), false, `${nom}: res restaurat`);
+  }
+});
+
+/* Gauntlet v1.2.30 OTA-EGR-05 · L'inventari estricte del lot (S8) continua refusant, però diu quin fitxer, de quin lot i com llevar-lo. */
+test('Gauntlet v1.2.30 OTA-EGR-05 · un .DS_Store o un ._* al lot: restaura i comprova diuen el fitxer, el lot i l\'ordre per a llevar-lo; un nom hostil va escapat', async (t) => {
+  const m = mostra(t);
+  const { lot } = await instalAmbOta(m, SEQ);
+  for (const nom of ['.DS_Store', '._bundle.zip']) {
+    fs.writeFileSync(path.join(lot, nom), 'metadades');
+    for (const subordre of ['comprova', 'restaura']) {
+      const r = await publica(m, ['--ota', subordre], { ara: T0 + DIA });
+      assert.equal(r.codi, EIXIDA.ARBRE, subordre);
+      assert.ok(r.errors.includes(JSON.stringify(nom)), `${subordre} nomena ${nom}: ${r.errors}`);
+      assert.ok(r.errors.includes(lot), `${subordre} nomena el lot`);
+      assert.ok(r.errors.includes(`rm -- ${ota.cometesShell(path.join(lot, nom))}`), `${subordre} dona l'ordre per a llevar-lo`);
+    }
+    fs.unlinkSync(path.join(lot, nom));
+  }
+  assert.equal((await publica(m, ['--ota', 'comprova'], { ara: T0 + DIA })).codi, EIXIDA.BE);
+  const hostil = 'x\u001b[31m\u202e\u009b.bin';
+  fs.writeFileSync(path.join(lot, hostil), 'x');
+  let error = null;
+  try { ota.lotExistent(lot); } catch (e) { error = e; }
+  fs.unlinkSync(path.join(lot, hostil));
+  assert.ok(error instanceof ota.ErrorOta);
+  assert.match(error.message, /^unrecognized:/);
+  assert.ok(!/[\u001b\u202e\u009b]/.test(error.message), 'cap caràcter de control cru al diagnòstic');
+  assert.ok(error.message.includes('\\u001b') && error.message.includes('\\u202e') && error.message.includes('\\u009b'));
+  assert.deepEqual(error.problemes, [], 'cap ordre per a un nom que no és del sistema');
 });

@@ -20,7 +20,7 @@ import {
   UniversalCard,
   fraccioQuadre,
 } from '../../components/PedraSeca';
-import { resolveAsset } from '../../config/assetResolver.js';
+import { resolRecursPropi, resolveAsset } from '../../config/assetResolver.js';
 import { useElementFullscreen } from '../../hooks/useElementFullscreen.js';
 import { useSEO } from '../../hooks/useSEO';
 import { useFullDiferit } from '../../config/fullDiferit.js';
@@ -64,6 +64,11 @@ import {
 } from './jocCadaCosaModel.js';
 
 const MODES_IDS = Object.freeze(['carta', 'pissarra', 'rss', 'equilibri']);
+
+/* Gauntlet v1.2.30 DIETA-02 · La foto d'una carta, en pintar-la: urlSeguraExterna deixa passar una cita
+   pròpia ('/assets/…') tal qual, i a l'app nativa uploads/brain/ és sota demanda (C1-PUB-02): el paquet ja
+   no la porta. Les dades no canvien; només el que es pinta passa pel resolutor. */
+const fotoDeCarta = (url) => resolRecursPropi(urlSeguraExterna(url));
 
 const EXEMPLE_CARPETA_REVISAR = [
   'Recursos/Apunts_botanica_herbes_remedieres_mariola.pdf',
@@ -561,7 +566,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
     equilibri: tx.mode4,
   };
 
-  const fotoCartaActiva = cartaActiva ? urlSeguraExterna(cartaActiva.image) : '';
+  const fotoCartaActiva = cartaActiva ? fotoDeCarta(cartaActiva.image) : '';
 
   return (
     <UniversalPage
@@ -1173,7 +1178,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
 
               <div className="sdp-joc-lloc__postits-graella">
                 {postitsCategoria2D.map((it) => {
-                  const foto = urlSeguraExterna(it.image);
+                  const foto = fotoDeCarta(it.image);
                   return (
                     <article key={it.id} className="sdp-joc-lloc__postit">
                       {foto ? (
@@ -1256,7 +1261,7 @@ export default function JocCadaCosaAlSeuLlocPage() {
 
                         <div className="sdp-joc-lloc__riu-llista">
                           {itemsCol.map((it) => {
-                            const foto = urlSeguraExterna(it.image);
+                            const foto = fotoDeCarta(it.image);
                             return (
                               <article
                                 key={it.id}

@@ -100,4 +100,19 @@ describe('els mitjans externs del directori', () => {
     expect(separaRecursos(camins)).toEqual({ viatgen: camins, externs: [], substituits: [] });
     expect(separaRecursos(camins, { externs: [], bessones: ['assets/a/x.jpg'] })).toEqual({ viatgen: camins, externs: [], substituits: [] });
   });
+
+  /* Gauntlet v1.2.30 DIETA-04 · Les cares del Xat de l'app nativa: fitxers exactes d'un prefix extern que viatgen. */
+  test('separaRecursos: un fitxer local d’un prefix extern viatja; un original local amb bessona, per la bessona', () => {
+    const camins = ['assets/towns/a/2.jpg', 'assets/towns/a/2.webp', 'assets/towns/a/3.webp', 'assets/uploads/brain/cara.webp', 'assets/uploads/brain/altra.webp'];
+    const politica = {
+      externs: ['assets/towns/', 'assets/uploads/'],
+      locals: ['assets/towns/a/2.jpg', 'assets/towns/a/2.webp', 'assets/uploads/brain/cara.webp'],
+      bessones: ['assets/towns/a/2.jpg']
+    };
+    expect(separaRecursos(camins, politica)).toEqual({
+      viatgen: ['assets/towns/a/2.webp', 'assets/uploads/brain/cara.webp'],
+      externs: ['assets/towns/a/3.webp', 'assets/uploads/brain/altra.webp'],
+      substituits: ['assets/towns/a/2.jpg']
+    });
+  });
 });

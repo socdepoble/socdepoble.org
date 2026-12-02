@@ -165,6 +165,25 @@ test('una política mal formada no s’aplica: cap origen relatiu, cap prefix fo
   expect(origenDeMitjansExterns()).toBe('');
 });
 
+/* Gauntlet v1.2.30 DIETA-04 · Les cares del Xat de l'app nativa: fitxers exactes que es queden a la base encara
+   que penjen d'una carpeta externa (també després de canviar l'original per la bessona). Ni carpetes, ni «..»,
+   ni camins absoluts; sense origen extern no hi ha res a excloure. */
+test('DIETA-04 · un fitxer local d’una carpeta externa es queda al paquet; la resta de la carpeta, a l’origen extern', () => {
+  fixaBaseRecursos(PAQUET);
+  const politica = fixaPoliticaDeMitjans({
+    ...POLITICA,
+    locals: ['assets/towns/tibi/1.webp', 'assets/uploads/brain/cara.webp', 'assets/uploads/poble/', 'assets/uploads/../x.webp', '/assets/uploads/y.webp', 7]
+  });
+  expect([...politica.locals]).toEqual(['assets/towns/tibi/1.webp', 'assets/uploads/brain/cara.webp']);
+  expect(resolveAsset('/assets/uploads/brain/cara.webp')).toBe(`${PAQUET}/assets/uploads/brain/cara.webp`);
+  // L'original amb bessona: la bessona local.
+  expect(resolveAsset('/assets/towns/tibi/1.jpg')).toBe(`${PAQUET}/assets/towns/tibi/1.webp`);
+  expect(resolveAsset('/assets/uploads/brain/altra.webp')).toBe(`${ORIGEN}/assets/uploads/brain/altra.webp`);
+  expect(resolveAsset('/assets/uploads/y.webp')).toBe(`${ORIGEN}/assets/uploads/y.webp`);
+  expect(resolveAsset('/assets/uploads/poble/DSC00410.JPG')).toBe(`${ORIGEN}/assets/uploads/poble/DSC00410.webp`);
+  expect([...fixaPoliticaDeMitjans({ bessones: ['assets/a/x.jpg'], locals: ['assets/a/y.webp'] }).locals]).toEqual([]);
+});
+
 test('la política segellada pel build (import.meta.env.SDP_POLITICA_DE_MITJANS) s’aplica en avaluar-se el mòdul; una global de la pàgina, no', async () => {
   // Una global que posara l'amfitrió no és cap canal: només el build segella orígens.
   vi.stubGlobal('__SDP_POLITICA_DE_MITJANS__', POLITICA);

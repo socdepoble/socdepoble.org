@@ -45,6 +45,7 @@ import { tradueix, useTraductorOpcional } from '../../components/PedraSeca/hooks
 import { esAppNativa } from '../../config/origenPublic.js';
 import { getPreferenciaLlegat, setPreferenciaLlegat } from '../../config/storage.js';
 import { resolveAsset as resolDelPort } from '../../data/backendPort.js';
+import { resolRecursPropi } from '../../config/assetResolver.js';
 import { isSafeAsset } from '../../components/universal/UniversalUtils.js';
 import { esMitjaOpac } from '../../utils/mitjaOpac.js';
 import { MOCK_TOWNS } from '../pobles/townsSeed.js';
@@ -208,13 +209,15 @@ function urlDeMiniatura(src) {
   return promesa;
 }
 
+/* Gauntlet v1.2.30 DIETA-02 · Una cita pròpia ('/assets/…') es pinta resolta, com al visor de l'Arxiu: a l'app
+   nativa, les carpetes sota demanda (C1-PUB-02) viuen a l'origen públic i el paquet ja no les porta. */
 function miniatura(src) {
   const img = node('img');
   if (esMitjaOpac(src)) {
     img.hidden = true;
     urlDeMiniatura(src).then((url) => { if (url) { img.src = url; img.hidden = false; } });
   } else {
-    img.src = src;
+    img.src = resolRecursPropi(src);
   }
   img.alt = '';
   img.draggable = false;
@@ -988,7 +991,8 @@ export default function MapaFotografic({ items, pobles = null, onMapa = null }) 
       .then((parells) => { if (viu) setUrlsDelVisor(new Map(parells.filter(([, url]) => url))); });
     return () => { viu = false; };
   }, [opaquesDelVisor]);
-  const fontDelVisor = (src) => (esMitjaOpac(src) ? urlsDelVisor.get(src) || '' : src);
+  // DIETA-02 · El visor, igual que la miniatura: la cita pròpia, resolta.
+  const fontDelVisor = (src) => (esMitjaOpac(src) ? urlsDelVisor.get(src) || '' : resolRecursPropi(src));
   const fotoOberta = fotosDelVisor[Math.min(visor?.index ?? 0, Math.max(0, fotosDelVisor.length - 1))] || null;
 
   return (
