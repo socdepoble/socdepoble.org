@@ -4,7 +4,7 @@ Tags: community, village, social network, embed, municipal
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.36
+Stable tag: 1.1.37
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
@@ -162,6 +162,11 @@ Si no queda cap altra còpia activa del connector, `uninstall.php` esborra els a
 
 == Changelog ==
 
+= 1.1.37 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.30 de Sóc de Poble, la que explica la seua pàgina «Versions», amb un nucli més lleuger.
+* **Secrets més ben esborrats:** quan WordPress no oferix la seua neteja de secrets, el connector esborra de la memòria les claus revelades amb Sodium, sense desar mai cap text pla.
+* **Imatges llegides amb cura:** la capacitat que descriu les imatges d’una publicació llig cada etiqueta d’una sola passada i ja no pren data-alt per un text alternatiu.
+
 = 1.1.36 =
 * **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.29 de Sóc de Poble, la que explica la seua pàgina «Versions».
 * **Traductor més just:** cada adreça té un sostre diari propi (5.000 caràcters per defecte; constant SDP_TRADUCCIO_LIMIT_IP_DIARI), una pausa del proveïdor (503) ja no gasta el saldo reservat, i els comptadors de cada visitant es guarden fins a la mitjanit UTC (abans, deu minuts).
@@ -276,6 +281,9 @@ Cinc idiomes integrats als ajustos, pestanyes accessibles, lletra de 17px i guia
 * **Codi font i construcció documentats:** Instruccions reproduïbles pas a pas per generar el paquet `dist/` des del repositori públic.
 
 == Upgrade Notice ==
+
+= 1.1.37 =
+Visor al dia amb la versió 1.2.30 de Sóc de Poble, amb un nucli més lleuger, secrets esborrats també amb Sodium i una lectura més acurada de les imatges de les publicacions.
 
 = 1.1.36 =
 Visor al dia amb la versió 1.2.29 de Sóc de Poble i un traductor del connector més just: sostre diari propi per a cada adreça, una pausa del proveïdor que ja no gasta el saldo reservat i comptadors de cada visitant fins a la mitjanit UTC.

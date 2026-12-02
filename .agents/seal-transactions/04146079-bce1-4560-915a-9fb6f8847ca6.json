@@ -1,0 +1,23 @@
+{
+  "session": "37fc55c8-3093-4457-8941-3e435ef711f2",
+  "operationId": "frontissa-aprova",
+  "planHash": "298acc33863d785c0ab239fa0321eba1327154d05a12939c6419443fd4140e0c",
+  "beforeSeal": "e77a0ca9afb23d09330701dc3f1d388d60560ccb444a569909e24c8e523bf699",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "anima",
+  "actor": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
+  "reason": "Tall v1.2.30 · build 33 · WP 1.1.37 (02-12-2026): sub-pegat de la Frontissa de KIT_G22: enllaç canònic /wikidepoble en lloc de l’àlies /wiki. Aprovació del Mestre al xat (23:15 CET); escrita per Claude amb lease Reflex.",
+  "acceptaRetall": false,
+  "id": "04146079-bce1-4560-915a-9fb6f8847ca6",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "b11309326952d54c89a6a4c81dd83bb9358df20f110b345e74132d7b02a46ec5",
+      "after": "739a3712084ac3e3286ebf2b64fafbab3faaa5f123f8dfd6f333bef1b19f0ebe"
+    }
+  ],
+  "claim": "37fc55c8-3093-4457-8941-3e435ef711f2:governance-write",
+  "afterSeal": "1703e831a4f8d7eacadd18bd20bcaf9d5932b22f3a7eaec1c47bae0f29769b54",
+  "state": "accepted"
+}

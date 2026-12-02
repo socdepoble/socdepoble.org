@@ -1,0 +1,23 @@
+{
+  "session": "6e6431a4-bca7-43ac-b168-ec9e352fabf3",
+  "operationId": "frontissa-aprova",
+  "planHash": "9502dedf944c9fa1236bd7c8495743d3a1658d81180df7c2d78af2e900376560",
+  "beforeSeal": "dc002b901cd4c2f28c723c632f79b715a95d18b5e5fb103ace35cc6c07e1d0e8",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "fediversity",
+  "actor": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
+  "reason": "Tall v1.2.30 · build 33 · WP 1.1.37 (02-12-2026): sub-pegat de la Frontissa de KIT_G22 (sense iaia-maria:latest) i connector WordPress 1.1.37. Aprovació del Mestre al xat (23:15 CET); escrita per Claude amb lease Reflex.",
+  "acceptaRetall": false,
+  "id": "fd088d07-0e41-4261-b3a1-64f1e3d8b5d7",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "5ef1104742348160e60862aed00f4f725aef51159e42c78e499ecedda2e005d1",
+      "after": "d6064ae6b5d04e7339b0956bff4882dee06a7609b81c0a6f7c8f65197a44af9b"
+    }
+  ],
+  "claim": "6e6431a4-bca7-43ac-b168-ec9e352fabf3:governance-write",
+  "afterSeal": "1703e831a4f8d7eacadd18bd20bcaf9d5932b22f3a7eaec1c47bae0f29769b54",
+  "state": "accepted"
+}

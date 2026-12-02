@@ -8,10 +8,10 @@
       "data": "2026-11-26"
     },
     "anima": {
-      "sha256": "8f69e92a84a56497400b8ab1b9d8f0dcf0100d618868841f1339d287085ab62f",
-      "html": 14933,
-      "aprovat_per": "Javi Llinares",
-      "data": "2026-11-29"
+      "sha256": "167ba1412c2c289f02f3b1372368cff6db37db7f438cda5226bad098bc940df3",
+      "html": 14940,
+      "aprovat_per": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
+      "data": "2026-12-02"
     },
     "arbres-monumentals": {
       "sha256": "7bbc79e72d6c9200b704745e6da02c740bb43bb64e9e7ec34c315cd98e9546ef",
@@ -50,9 +50,9 @@
       "data": "2026-11-26"
     },
     "descarregues": {
-      "sha256": "6d0f46f63672343b1dd51af0e0d675f18b5b289044bfe74447d918e05311d092",
+      "sha256": "dc205307865b4dc2bfa443c734ca7fa574f758156d34999a8dbda8ce9902cbff",
       "html": 10055,
-      "aprovat_per": "Javi Llinares (Guió Viu e_6a577b84 i e_d1e50bc8, 261202 09:07 i 09:14 CET: SÍ a aplicar p2_versions_wordpress.patch)",
+      "aprovat_per": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
       "data": "2026-12-02"
     },
     "dispositius": {
@@ -80,9 +80,9 @@
       "data": "2026-12-02"
     },
     "fediversity": {
-      "sha256": "0638b512b96fe4bf02f185ca2c47727316a2abeecaf83a4757eaf9f687e0c732",
-      "html": 67081,
-      "aprovat_per": "CODEX, ordre explicita del Mestre integrar KIT_G11a en T22 (2026-12-02)",
+      "sha256": "42671e2adb9e9e838a8fb164597bbc7ec1ba5c13ed6f91c5954bb59182ec64e6",
+      "html": 67049,
+      "aprovat_per": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
       "data": "2026-12-02"
     },
     "habitatge": {
@@ -110,9 +110,9 @@
       "data": "2026-11-26"
     },
     "node-zero": {
-      "sha256": "18f50d7bbf109e0b5a5788ad62ce36af11a1ccd763d89eba40bb9e016cc81c73",
-      "html": 31823,
-      "aprovat_per": "CODEX, ordre explicita del Mestre integrar KIT_G11a en T22 (2026-12-02)",
+      "sha256": "4f13ac4922407c052c84d6bd70e6bd90400ee9ffc595fd013d8c2eea1e54f2f0",
+      "html": 31791,
+      "aprovat_per": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
       "data": "2026-12-02"
     },
     "notes": {
@@ -122,10 +122,10 @@
       "data": "2026-11-26"
     },
     "projecte": {
-      "sha256": "0d9ec904d524913bbdcda0e69ba103fbb7b302a3408b71256e0397aa9d9a47e9",
+      "sha256": "557221e3331e42606208e899d3ccb3155902d16447c5c626efc111a93363aaeb",
       "html": 12717,
-      "aprovat_per": "Javi Llinares",
-      "data": "2026-11-29"
+      "aprovat_per": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
+      "data": "2026-12-02"
     },
     "publicar_mapa": {
       "sha256": "426fa85c2f89438e803d851a52ce0da0a85a9f5b5c6e76c7710b67ee164ba08c",
@@ -164,10 +164,10 @@
       "data": "2026-11-26"
     },
     "versions": {
-      "sha256": "7258d080a81f56d8aa5f2b37e9daa5a79401cbebe4181598cd6ae82d9010bea6",
-      "html": 29889,
-      "aprovat_per": "Javi Llinares (xat 261201: Sí, canvia-ho)",
-      "data": "2026-12-01"
+      "sha256": "1b51af0cc45b75df345f273ec5aae33f6e5fe77cde43bf77ac032cffc8744052",
+      "html": 27733,
+      "aprovat_per": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
+      "data": "2026-12-02"
     },
     "wikidepoble": {
       "sha256": "a471629dc17eb9ff7850c27717dde9c14a3727975267ac1e777e9729a457c054",

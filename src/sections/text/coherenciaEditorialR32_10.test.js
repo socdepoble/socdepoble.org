@@ -15,7 +15,6 @@ const MODELS_8_ESCOLES = [
   'mistral-nemo:12b',
   'gemma3:12b',
   'glm4:9b',
-  'iaia-maria:latest',
   'hermes3:8b',
 ];
 
@@ -96,6 +95,7 @@ describe('Onada R32.10 · Lot 04 · Coherència Editorial Viva en 5 llengües i 
       for (const model of MODELS_8_ESCOLES) {
         expect(nodeZeroText, `node-zero.${lang} -> ${model}`).toContain(model);
       }
+      expect(nodeZeroText, `node-zero.${lang} sense model prohibit`).not.toMatch(/\biaia-maria:latest\b/i);
     },
   );
 

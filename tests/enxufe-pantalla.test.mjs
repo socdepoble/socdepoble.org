@@ -329,10 +329,13 @@ test('readme: «Mostra els detalls» servix les seccions reals, escapades, i els
      darrere, íntegra. */
   /* v1.2.28 · Salt de versió (IDEA-442 b, build 31) · La 1.1.35 obri ara el registre (el visor de la 1.2.28), i la 1.1.34
      continua darrere, íntegra. */
-  /* v1.2.29 · Tall de versió (build 32) · La 1.1.36 obri ara el registre (el visor de la 1.2.29 i el traductor més just), i
-     la 1.1.35 continua darrere, íntegra. */
-  assert.ok(changelog.startsWith('<h4>1.1.36</h4><ul><li><strong>Visor al dia:</strong> el paquet porta el visor compilat amb el codi de la versió 1.2.29 de Sóc de Poble'), 'v1.2.29: la 1.1.36 obri el registre');
+  /* v1.2.30 · Tall de versió (build 33) · La 1.1.37 obri ara el registre (el visor de la 1.2.30, els secrets esborrats també
+     amb Sodium i les imatges llegides amb cura), i la 1.1.36 continua darrere, íntegra. */
+  assert.ok(changelog.startsWith('<h4>1.1.37</h4><ul><li><strong>Visor al dia:</strong> el paquet porta el visor compilat amb el codi de la versió 1.2.30 de Sóc de Poble'), 'v1.2.30: la 1.1.37 obri el registre');
+  assert.ok(changelog.includes('<li><strong>Secrets més ben esborrats:</strong>'), 'v1.2.30: la 1.1.37 diu els secrets esborrats amb Sodium');
+  assert.ok(changelog.includes('</ul><h4>1.1.36</h4><ul><li><strong>Visor al dia:</strong> el paquet porta el visor compilat amb el codi de la versió 1.2.29 de Sóc de Poble'), 'v1.2.30: la 1.1.36 es queda al registre');
   assert.ok(changelog.includes('<li><strong>Traductor més just:</strong> cada adreça té un sostre diari propi'), 'v1.2.29: la 1.1.36 diu el sostre diari del traductor');
+  /* v1.2.29 · Tall de versió (build 32) · La 1.1.36 obria el registre; ara hi continua, i la 1.1.35 darrere, íntegra. */
   assert.ok(changelog.includes('</ul><h4>1.1.35</h4><ul><li><strong>Visor al dia:</strong> el paquet porta el visor compilat amb el codi de la versió 1.2.28 de Sóc de Poble'), 'v1.2.29: la 1.1.35 es queda al registre');
   assert.ok(changelog.includes('</ul><h4>1.1.34</h4><ul><li><strong>Visor al dia:</strong> el paquet porta el visor compilat amb el codi de la versió 1.2.27 de Sóc de Poble'), 'v1.2.28: la 1.1.34 es queda al registre');
   assert.ok(changelog.includes('</ul><h4>1.1.33</h4><ul><li><strong>Visor al dia:</strong> el paquet porta el visor compilat amb el codi de la versió 1.2.26 de Sóc de Poble'), 'v1.2.27: la 1.1.33 es queda al registre');

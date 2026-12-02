@@ -150,6 +150,7 @@ export const CATALOG_DETAIL_LOADERS = {
   /* IDEA-354 (Onada v1.2.25 · Lot G3) · Registre de canvis atòmic en 3 columnes (+0 B a l'arrencada). */
   'registre-de-canvis/conjunt': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisConjunt.jsx')),
   /* IDEA-442 (v1.2.28) · Una entrada per versió, de la més nova a la més vella i sense cap salt des de la v1.2.20. */
+  'registre-de-canvis/v1-2-30': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisV1230.jsx')),
   'registre-de-canvis/v1-2-29': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisV1229.jsx')),
   'registre-de-canvis/v1-2-28': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisV1228.jsx')),
   'registre-de-canvis/v1-2-27': lazyRoute(() => import('./detalls/EspecimenRegistreCanvisV1227.jsx')),

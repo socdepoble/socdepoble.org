@@ -1,0 +1,23 @@
+{
+  "session": "c8481670-c49f-4c50-9685-543ff186cc99",
+  "operationId": "frontissa-aprova",
+  "planHash": "a7a2ce0c9a6b31ffa8ed0a403f101f4e948180179bb0978331dff4b217935933",
+  "beforeSeal": "5e83f6aa55c141d1d9b3c9c06e7a1396fb70d41af8e50553513aef95dbdb8e66",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "projecte",
+  "actor": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
+  "reason": "Tall v1.2.30 · build 33 · WP 1.1.37 (02-12-2026): sub-pegat de la Frontissa de KIT_G22: enllaç intern /page/node-zero a la versió anglesa del bloc del projecte. Aprovació del Mestre al xat (23:15 CET); escrita per Claude amb lease Reflex.",
+  "acceptaRetall": false,
+  "id": "dbf42b9e-9e5d-461d-904e-81ade6c69e6a",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "96ae6dea9623b881b7c80c50250edaa50c9a4ba0994de3f39d7422ffbc385716",
+      "after": "b11309326952d54c89a6a4c81dd83bb9358df20f110b345e74132d7b02a46ec5"
+    }
+  ],
+  "claim": "c8481670-c49f-4c50-9685-543ff186cc99:governance-write",
+  "afterSeal": "1703e831a4f8d7eacadd18bd20bcaf9d5932b22f3a7eaec1c47bae0f29769b54",
+  "state": "accepted"
+}

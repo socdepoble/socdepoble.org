@@ -1021,8 +1021,10 @@ export const LIMIT_DADES_OBERTES = 5000;
    v1.2.28 · Salt de versió (IDEA-442 b, 28-11-2026; build 31 · connector WordPress 1.1.35): les 149 receptes amb escandall,
    el Calendari, la moderació que falla tancada, la IAIA que diu que és una IA i la declaració d'accessibilitat a /legal.
    v1.2.29 · Tall de versió (01-12-2026; build 32 · connector WordPress 1.1.36): la portada del Xat que es pot trobar i
-   diu qui som, l'edició en el mateix lloc, el peu de CONTROL fix i sempre visible i el traductor del connector més just. */
-export const VERSIO_CLIENT_NATIU = 32;
+   diu qui som, l'edició en el mateix lloc, el peu de CONTROL fix i sempre visible i el traductor del connector més just.
+   v1.2.30 · Tall de versió (02-12-2026; build 33 · connector WordPress 1.1.37): la política de privacitat 2.7 a /legal, els
+   enllaços que obrin l'aplicació, la web més lleugera en cobertura rural i la pàgina d'error a la primera pantalla. */
+export const VERSIO_CLIENT_NATIU = 33;
 
 export const CONTRACTE_BACKEND = Object.freeze([
   ...CONTRACTE_NUCLI,

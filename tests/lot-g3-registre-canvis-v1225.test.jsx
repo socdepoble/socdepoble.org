@@ -23,7 +23,7 @@ import {
 } from '../src/sections/disseny/registre-canvis/dadesRegistreCanvis.js';
 import { CATALOG_CATEGORIES, CATALOG_ITEMS } from '../src/sections/disseny/cataleg/manifest.js';
 import { CATALOG_DETAIL_LOADERS } from '../src/sections/disseny/cataleg/detailRegistry.jsx';
-import { FITA_V1226, FITA_V1228, FITA_V1229 } from '../src/sections/text/pageContent.r10.js';
+import { FITA_V1226, FITA_V1228, FITA_V1229, FITA_V1230 } from '../src/sections/text/pageContent.r10.js';
 
 afterEach(() => {
   cleanup();
@@ -306,9 +306,10 @@ describe('v1.2.29 · registre i crònica de /versions diuen el mateix', () => {
   const entrada = (id) => VERSIONS_REGISTRE.find((v) => v.id === id);
   const sensePrefixDeData = (titol) => titol.slice(titol.indexOf(' · ') + 3);
 
-  test('la v1.2.29: el títol del registre i el de la targeta del catàleg són els de FITA_V1229, i obri el registre', () => {
+  test('la v1.2.29: el títol del registre i el de la targeta del catàleg són els de FITA_V1229, i va darrere de la v1.2.30', () => {
     const v1229 = entrada('v1-2-29');
-    expect(VERSIONS_REGISTRE[0]).toBe(v1229);
+    /* v1.2.30 · build 33 · Tall del 02-12-2026: la v1.2.30 obri ara el registre i la v1.2.29 va just darrere. */
+    expect(VERSIONS_REGISTRE[1]).toBe(v1229);
     for (const llengua of LLENGUES_REGISTRE_CANVIS) {
       expect(v1229.titol[llengua], llengua).toBe(sensePrefixDeData(FITA_V1229[llengua][0]));
     }
@@ -415,5 +416,46 @@ describe('Lot G3 · IDEA-354 · Acordions nadius <details>/<summary> i Expandir/
     );
     expect(screen.getByTestId('registre-canvis-historic')).toBeTruthy();
     expect(screen.getByTestId('versions-boto-arxiu-historic')).toBeTruthy();
+  });
+});
+
+/* v1.2.30 · build 33 · WP 1.1.37 (tall de versió del 02-12-2026, ordre del Mestre 23:15 CET) · L'entrada v1.2.30 del
+   registre diu el mateix que la crònica FITA_V1230 de /versions: el títol, el lliurament coordinat (build 33 i WP 1.1.37),
+   els enllaços que obrin l'aplicació i que l'aplicació encara s'actualitza només per les botigues, sense res de fora de la
+   directiva de fets. */
+describe('v1.2.30 · registre i crònica de /versions diuen el mateix', () => {
+  const entrada = (id) => VERSIONS_REGISTRE.find((v) => v.id === id);
+  const sensePrefixDeData = (titol) => titol.slice(titol.indexOf(' · ') + 3);
+
+  test('la v1.2.30: el títol del registre i el de la targeta del catàleg són els de FITA_V1230, i obri el registre', () => {
+    const v1230 = entrada('v1-2-30');
+    expect(VERSIONS_REGISTRE[0]).toBe(v1230);
+    for (const llengua of LLENGUES_REGISTRE_CANVIS) {
+      expect(v1230.titol[llengua], llengua).toBe(sensePrefixDeData(FITA_V1230[llengua][0]));
+    }
+    const targeta = CATALOG_ITEMS.find((i) => i.id === `${CATEGORIA}-v1-2-30`);
+    expect(targeta.subtitle).toBe(FITA_V1230.ca[0]);
+    expect(targeta.lead).toBe(v1230.resum.ca);
+  });
+
+  test('la v1.2.30: lliurament coordinat amb el build 33 i el connector 1.1.37, en les cinc llengües', () => {
+    const v1230 = entrada('v1-2-30');
+    const BOTIGUES = { ca: '1.2.30 (build 33)', es: '1.2.30 (build 33)', en: '1.2.30 (build 33)', eu: '1.2.30 (33. builda)', gl: '1.2.30 (build 33)' };
+    const BOTIGUES_FITA = { ca: '1.2.30 (build 33)', es: '1.2.30 (build 33)', en: '1.2.30 (build 33)', eu: '1.2.30 bertsiora (33. builda)', gl: '1.2.30 (build 33)' };
+    for (const llengua of LLENGUES_REGISTRE_CANVIS) {
+      const abast = v1230.abast[llengua];
+      expect(abast, llengua).toContain('1.1.37');
+      expect(abast, llengua).toContain('WordPress.org');
+      expect(abast, llengua).toContain(BOTIGUES[llengua]);
+      expect(FITA_V1230[llengua][2], llengua).toContain(BOTIGUES_FITA[llengua]);
+      expect(v1230.millores[llengua][1], llengua).toContain('/mur');
+      // /legal continua en la 2.5: cap promesa de la política 2.7, que espera els avisos de l'app.
+      expect(v1230.millores[llengua].join(' '), llengua).not.toMatch(/\b2\.7\b|\/legal/);
+      const tot = [v1230.titol, v1230.resum, v1230.abast].map((camp) => camp[llengua]).join(' ')
+        + [...v1230.millores[llengua], ...v1230.correccions[llengua]].join(' ');
+      // Cap actualització en calent ni automàtica, cap avís natiu amb nom de servei ni eina o agent intern.
+      expect(tot, llengua).not.toMatch(/\bOTA\b|over the air|en calent|en caliente|automàtic|automátic|automatic|automatiko|\bpush\b|notificaci|notification|jakinarazpen|Capawesome|popup|IDEA-\d|Claude|Codex|Gemini|MarIA|Gauntlet|Frontissa|Enxufe|\br3\d\b|Android/i);
+    }
+    expect([v1230.resum.ca, ...v1230.millores.ca, ...v1230.correccions.ca].join(' ')).not.toMatch(/llegeix/);
   });
 });

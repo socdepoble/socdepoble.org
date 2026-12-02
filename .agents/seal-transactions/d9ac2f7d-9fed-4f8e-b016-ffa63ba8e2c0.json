@@ -1,0 +1,23 @@
+{
+  "session": "0962b512-9946-47d6-89b4-78a87176bd7e",
+  "operationId": "frontissa-aprova",
+  "planHash": "714b5a25b19cf8722636e17d7e14c9b4296f6d8a2131f496b94be1203f44f388",
+  "beforeSeal": "d02ff3ad88b2241c612b24f483b4fa153d96a6807bde58db486e691baf15d373",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "descarregues",
+  "actor": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
+  "reason": "Tall v1.2.30 · build 33 · WP 1.1.37 (02-12-2026): connector WordPress 1.1.37 (la Stable tag del tall, regla del pegat humà p2) en les cinc llengües. Aprovació del Mestre al xat (23:15 CET); escrita per Claude amb lease Reflex.",
+  "acceptaRetall": false,
+  "id": "d9ac2f7d-9fed-4f8e-b016-ffa63ba8e2c0",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "af9e4cc703f3754fecae9c25484559a6b6de7c479a97b42896eed9e403ac49ed",
+      "after": "5ef1104742348160e60862aed00f4f725aef51159e42c78e499ecedda2e005d1"
+    }
+  ],
+  "claim": "0962b512-9946-47d6-89b4-78a87176bd7e:governance-write",
+  "afterSeal": "1703e831a4f8d7eacadd18bd20bcaf9d5932b22f3a7eaec1c47bae0f29769b54",
+  "state": "accepted"
+}
