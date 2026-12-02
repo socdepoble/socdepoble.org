@@ -13,7 +13,7 @@ const SQL = fs.readFileSync(new URL('../supabase/migrations/20261129165500_cx29_
 const id = number => `39600000-0000-4000-8000-${String(number).padStart(12, '0')}`;
 const A = id(1), B = id(2), T = id(3), U = id(4), MISSING = id(999);
 const canonical = () => ({ id: 'soc-de-poble', nom: 'Mode Sóc de Poble', principals: ['xat', 'mur', 'mercat', 'pobles'],
-  grups: [{ id: 'sistema', entrades: ['notes', 'calendari', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'projecte', 'constitucio', 'ia', 'roadmap'] }], ocultes: [] });
+  grups: [{ id: 'sistema', entrades: ['notes', 'calendari', 'mapa', 'multimedia', 'dispositius', 'disseny', 'wikidepoble'] }], ocultes: [] });
 const mode = (identifier = 'personal', nom = 'El meu menú') => ({ ...canonical(), id: identifier, nom });
 const state = (identifier = 'personal', nom = 'El meu menú') => ({ modes: [mode(identifier, nom)], actiuId: identifier });
 const code = expected => error => error.code === expected;
@@ -89,6 +89,23 @@ test('IDEA-396 · PGlite real: menú públic, modes privats, superadmin AAL2, CA
     assert.equal(own.canonic.mode.grups[0].entrades[0], 'notes');
     await assert.rejects(read({}, null), scopeError);
     await assert.rejects(read({}, MISSING), scopeError);
+  });
+
+  await t.test('G5 · domini SQL d’onze entrades concorda amb JS i refusa la partició antiga per RPC', async () => {
+    const dto = await read({ uid: null, role: 'anon' });
+    assert.deepEqual(normalitzaRespostaModesMenu(dto), dto);
+    assert.deepEqual(dto.canonic.mode.grups[0].entrades, ['notes', 'calendari', 'mapa', 'multimedia', 'dispositius', 'disseny', 'wikidepoble']);
+    const legacy = canonical();
+    legacy.grups[0].entrades = ['notes', 'calendari', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'projecte', 'constitucio', 'ia', 'roadmap'];
+    await assert.rejects(saveCanonical(legacy, 0), code('22023'));
+    await assert.rejects(savePersonal({ modes: [{ ...legacy, id: 'legacy', nom: 'Legacy' }], actiuId: 'legacy' }, 0), code('22023'));
+    for (const replacement of ['projecte', 'constitucio', 'ia', 'roadmap', 'legal', 'desconeguda', 'calendari']) {
+      const invalid = canonical();
+      invalid.grups[0].entrades[2] = replacement;
+      await assert.rejects(saveCanonical(invalid, 0), code('22023'));
+    }
+    assert.equal((await read()).canonic.versio, 0);
+    assert.equal((await read()).personal.versio, 0);
   });
 
   await t.test('rol real i segon factor: veí, anon, AAL1, NULL i claims client no governen el mode de sèrie', async () => {
@@ -306,7 +323,7 @@ test('IDEA-396 · PGlite real: menú públic, modes privats, superadmin AAL2, CA
     const unicode = normalitzaModeMenuControl(mode('parity-unicode', '🙂'.repeat(32)));
     const hidden = normalitzaModeMenuControl({ id: 'parity-hidden', nom: 'Tot dins o amagat', principals: [],
       grups: [{ id: 'personal', entrades: [] }, { id: 'sistema', entrades: ['notes'] }],
-      ocultes: ['xat', 'mur', 'mercat', 'pobles', 'calendari', 'multimedia', 'dispositius', 'disseny', 'wikidepoble', 'projecte', 'constitucio', 'ia', 'roadmap'] });
+      ocultes: ['xat', 'mur', 'mercat', 'pobles', 'calendari', 'mapa', 'multimedia', 'dispositius', 'disseny', 'wikidepoble'] });
     const twelve = normalitzaEstatModesMenuControl({ modes: [cafe, unicode, hidden, ...Array.from({ length: 9 }, (_, i) => mode(`parity-${i}`))], actiuId: cafe.id });
     const version = (await read({}, U)).personal.versio;
     const saved = await savePersonal(twelve, version, {}, U);

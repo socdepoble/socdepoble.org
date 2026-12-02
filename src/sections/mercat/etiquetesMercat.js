@@ -221,16 +221,100 @@ export function senseHtmlCru(entrada) {
   return eixida;
 }
 
-const ETIQUETA_HTML_REAL = /<\/?(?:a|abbr|address|article|aside|audio|b|big|blockquote|br|button|caption|center|cite|code|col|colgroup|dd|del|details|dfn|div|dl|dt|em|figcaption|figure|font|footer|h[1-6]|header|hr|i|iframe|img|input|ins|kbd|label|li|main|mark|nav|nobr|noscript|ol|p|picture|pre|q|s|samp|script|section|small|source|span|strike|strong|style|sub|summary|sup|svg|table|tbody|td|tfoot|th|thead|time|tr|tt|u|ul|var|video|wbr)[\s>/]/i;
+/* Mateixa whitelist de G8, sense ampliar-la a form/textarea (MarIA q_cff3cffb).
+   Un nom complet evita confondre <picturex> o <poble> amb <p>. */
+const ETIQUETES_HTML_REAL = new Set('a abbr address article aside audio b big blockquote br button caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font footer h1 h2 h3 h4 h5 h6 header hr i iframe img input ins kbd label li main mark nav nobr noscript ol p picture pre q s samp script section small source span strike strong style sub summary sup svg table tbody td tfoot th thead time tr tt u ul var video wbr'.split(' '));
+
+/* Només es crida si s'ha llevat markup real. Manté el descodificador legacy,
+   una sola passada d'entitats i exactament els seus espais col·lapsables. */
+function descodificaTextDeMarques(text) {
+  let brut = '';
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === '&') {
+      const limit = Math.min(text.length, i + 14);
+      let puntIComa = -1;
+      for (let j = i + 1; j < limit; j += 1) {
+        const c = text[j];
+        if (c === ';') { puntIComa = j; break; }
+        if (c === ' ' || c === '<' || c === '&' || c === '\n') break;
+      }
+      if (puntIComa > i + 1) {
+        brut += descodificaEntitat(text.slice(i + 1, puntIComa));
+        i = puntIComa;
+        continue;
+      }
+    }
+    brut += text[i];
+  }
+  return brut;
+}
+
+function normalitzaTextDeMarques(text) {
+  let eixida = '';
+  let espaiPendent = false;
+  for (const c of text) {
+    const esEspai = c === ' ' || c === '\t' || c === '\n' || c === '\r' || c === '\u00a0';
+    if (esEspai) {
+      if (eixida.length > 0) espaiPendent = true;
+    } else {
+      if (espaiPendent) eixida += ' ';
+      espaiPendent = false;
+      eixida += c;
+    }
+  }
+  return eixida;
+}
 
 /**
- * Saneja només quan la cadena conté una etiqueta HTML real (lineal O(n),
- * sense risc de ReDoS), deixant intactes expressions legítimes com
- * «Feta al <poble>» o «Preu < 5 EUR».
+ * Text pla per-tag: conserva placeholders i comparacions també en text mixt.
+ * El cursor només avança: noms, atributs i comentaris ocupen trams disjunts;
+ * un tag/comentari inacabat consumix la cua una sola vegada. O(n), sense DOM.
+ * Les cometes dels atributs protegixen «>»; els tags desconeguts són literals.
  */
 export function senseHtmlReal(entrada) {
   if (typeof entrada !== 'string' || !entrada) return '';
-  return ETIQUETA_HTML_REAL.test(entrada) ? senseHtmlCru(entrada) : entrada;
+  if (!entrada.includes('<')) return entrada;
+  const parts = [];
+  let fet = 0;
+  let i = 0;
+  while (i < entrada.length) {
+    if (entrada[i] !== '<') { i += 1; continue; }
+    if (entrada.startsWith('<!--', i)) {
+      const fi = entrada.indexOf('-->', i + 4);
+      if (fi < 0) break;
+      i = fi + 3;
+      continue;
+    }
+    let j = i + 1;
+    const tanca = entrada[j] === '/';
+    if (tanca) j += 1;
+    const iniciNom = j;
+    if (!/[a-z]/i.test(entrada[j] ?? '')) { i += 1; continue; }
+    while (j < entrada.length && /[a-z0-9:_-]/i.test(entrada[j])) j += 1;
+    const nom = entrada.slice(iniciNom, j).toLowerCase();
+    if (j === entrada.length || !/[\s/>]/.test(entrada[j])) { i = j; continue; }
+    let cometa = '';
+    for (; j < entrada.length; j += 1) {
+      const c = entrada[j];
+      if (cometa) {
+        if (c === cometa) cometa = '';
+      } else if (c === '"' || c === "'") cometa = c;
+      else if (c === '<' || c === '>') break;
+    }
+    if (j === entrada.length) break;
+    if (entrada[j] === '<') { i = j; continue; }
+    if (ETIQUETES_HTML_REAL.has(nom)) {
+      parts.push(entrada.slice(fet, i));
+      /* Separadors exactes de senseHtmlCru per als noms de la whitelist. */
+      if ((!tanca && nom === 'br') || (tanca && /^(?:p|h|li|tr|td|th|div)/.test(nom))) parts.push(' ');
+      fet = j + 1;
+    }
+    i = j + 1;
+  }
+  if (parts.length === 0) return entrada;
+  parts.push(entrada.slice(fet));
+  /* Les entitats es lligen abans d'unir trams: &am</b><i>p; no crea &amp;. */
+  return normalitzaTextDeMarques(parts.map(descodificaTextDeMarques).join(''));
 }
 
 /**

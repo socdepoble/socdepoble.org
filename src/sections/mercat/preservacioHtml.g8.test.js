@@ -1,0 +1,60 @@
+import {describe,expect,test} from 'vitest';
+import {performance} from 'node:perf_hooks';
+import {senseHtmlReal} from './etiquetesMercat.js';
+const cases=[
+ ['mixt placeholder','<p>Feta al <poble></p>','Feta al <poble>'],
+ ['mixt comparació','<p>Preu < 5 EUR i > 2 EUR</p>','Preu < 5 EUR i > 2 EUR'],
+ ['dos placeholders','<div><poble> i <comarca></div>','<poble> i <comarca>'],
+ ['comparació i entitat','<p>Preu < 5 &amp; > 2</p>','Preu < 5 & > 2'],
+ ['tag desconegut inicial','<poble><p>Oli</p></poble>','<poble>Oli </poble>'],
+ ['tag prefix no inclòs','<p><picturex>Oli</picturex></p>','<picturex>Oli</picturex>'],
+ ['h7 no inclòs','<p><h7>Oli</h7></p>','<h7>Oli</h7>'],
+ ['form no ampliat','<form>Informació</form>','<form>Informació</form>'],
+ ['textarea no ampliat','<textarea>Informació</textarea>','<textarea>Informació</textarea>'],
+ ['unknown quoted known','<poble title="<p>">A</poble>','<poble title="<p>">A</poble>'],
+ ['quoted greater double','<p title="Preu > 2">Oli</p>','Oli'],
+ ['quoted greater single',"<p title='Preu > 2'>Oli</p>",'Oli'],
+ ['quoted literal tag','<p title="<poble>">Oli</p>','Oli'],
+ ['quote kind mismatch',`<p title="x' > 2">Oli</p>`,'Oli'],
+ ['malformed name','<p><p!>Oli</p!></p>','<p!>Oli</p!>'],
+ ['nested unquoted opening','<p>Oli <p x=<poble> bo</p>','Oli <p x=<poble> bo'],
+ ['comment literal protected','<p><!--<strong>-->Oli</p>','<!--<strong>-->Oli'],
+ ['comment only exact',' <!-- <p>literal</p> --> ',' <!-- <p>literal</p> --> '],
+ ['entity fragments named','<b>&am</b><i>p;</i>','&amp;'],
+ ['entity fragments lt','<span>&lt</span><b>;</b>','&lt;'],
+ ['entity fragments numeric','<b>&#6</b><i>5;</i>','&#65;'],
+ ['entity fragments with spacer','<p>&am</p><p>p;</p>','&am p;'],
+ ['entity only unchanged','  &lt;p&gt;Oli&lt;/p&gt;  ','  &lt;p&gt;Oli&lt;/p&gt;  '],
+ ['entity decoded with markup','<p>&lt;p&gt; &amp; &#65; &#x42; &desconeguda;</p>','<p> & A B &desconeguda;'],
+ ['entity single pass','<p>&amp;lt;p&amp;gt;</p>','&lt;p&gt;'],
+ ['entity before markup','&amp; <strong>Oli</strong>','& Oli'],
+ ['entity after markup','<b>Oli</b> &amp;','Oli &'],
+ ['whitespace only exact','  \t\n  ','  \t\n  '],
+ ['plain with spaces exact','  Feta al <poble>  ','  Feta al <poble>  '],
+ ['plain comparator exact','Preu < 5 EUR i > 2 EUR','Preu < 5 EUR i > 2 EUR'],
+ ['no close tag exact','  <p title="sense final &amp;  ','  <p title="sense final &amp;  '],
+ ['no close angle exact','  <p sense final &amp;  ','  <p sense final &amp;  '],
+ ['block separation','<h3>A</h3><p>B</p><div>C<br>D</div>','A B C D'],
+ ['closing br no separator','<span>A</br>B</span>','AB'],
+ ['opening br separator','<span>A<br>B</span>','A B'],
+ ['inline adjacency','<b>A</b><i>B</i>','AB'],
+ ['case insensitive','<P>Oli</P>','Oli'],
+ ['unknown uppercase','<P><POBLE>Oli</POBLE></P>','<POBLE>Oli</POBLE>'],
+ ['empty markup','<p></p>',''],
+ ['empty input','',''],
+ ['null input',null,''],
+ ['object input',{},''],
+ ['numeric input',42,''],
+];
+describe('G8 · preservació per-tag sense ampliar whitelist/entities',()=>{
+ for(const [name,input,expected] of cases)test(name,()=>expect(senseHtmlReal(input)).toBe(expected));
+ for(const tag of 'a abbr address article aside audio b big blockquote br button caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font footer h1 h2 h3 h4 h5 h6 header hr i iframe img input ins kbd label li main mark nav nobr noscript ol p picture pre q s samp script section small source span strike strong style sub summary sup svg table tbody td tfoot th thead time tr tt u ul var video wbr'.split(' '))test('whitelist actual '+tag,()=>expect(senseHtmlReal(`<${tag}>Oli</${tag}>`)).toBe('Oli'));
+ for(const [name,input,expected] of [
+ ['text pur','a'.repeat(400000),'a'.repeat(400000)],
+ ['angles oberts','<'.repeat(400000),'<'.repeat(400000)],
+ ['prefix sense tancament','<p '.repeat(100000),'<p '.repeat(100000)],
+ ['atribut sense cometa final','<p title="'+ '<p '.repeat(100000),'<p title="'+ '<p '.repeat(100000)],
+ ['unknown llarg','<poble '+ 'x'.repeat(400000)+'>','<poble '+ 'x'.repeat(400000)+'>'],
+ ['mixt llarg','<p>'+ '< 5 i > 2 '.repeat(30000)+'</p>',('< 5 i > 2 '.repeat(30000)).trim()],
+ ])test('cost acotat '+name,()=>{const t=performance.now();expect(senseHtmlReal(input)).toBe(expected);expect(performance.now()-t).toBeLessThan(500);});
+});

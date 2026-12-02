@@ -71,7 +71,7 @@ end $$;
 
 create or replace function private.menu_control_mode_valid(v jsonb, canonical boolean default false) returns boolean
 language plpgsql immutable set search_path='' as $$
-declare allowed constant text[]:=array['xat','mur','mercat','pobles','notes','calendari','multimedia','dispositius','disseny','wikidepoble','projecte','constitucio','ia','roadmap'];
+declare allowed constant text[]:=array['xat','mur','mercat','pobles','notes','calendari','mapa','multimedia','dispositius','disseny','wikidepoble'];
  seen text[]:='{}'; groups text[]:='{}'; e jsonb; g jsonb; label text; section text; notes_in_system boolean:=false;
 begin
  if canonical is null or not private.menu_control_keys(v,array['id','nom','principals','grups','ocultes'])
@@ -82,7 +82,7 @@ begin
  end if;
  if jsonb_typeof(v->'principals') is distinct from 'array' or jsonb_typeof(v->'grups') is distinct from 'array'
   or jsonb_typeof(v->'ocultes') is distinct from 'array' then return false; end if;
- if jsonb_array_length(v->'principals')>14 or jsonb_array_length(v->'grups')>3 or jsonb_array_length(v->'ocultes')>14
+ if jsonb_array_length(v->'principals')>11 or jsonb_array_length(v->'grups')>3 or jsonb_array_length(v->'ocultes')>11
   or (canonical and jsonb_array_length(v->'principals')<>4) then return false; end if;
  for e in select value from jsonb_array_elements(v->'principals') loop
   if jsonb_typeof(e) is distinct from 'string' then return false; end if;
@@ -92,7 +92,7 @@ begin
   if not private.menu_control_keys(g,array['id','entrades']) or jsonb_typeof(g->'id') is distinct from 'string'
    or jsonb_typeof(g->'entrades') is distinct from 'array' then return false; end if;
   label:=g->>'id';
-  if label not in('sistema','personal','eines') or label=any(groups) or jsonb_array_length(g->'entrades')>14 then return false; end if;
+  if label not in('sistema','personal','eines') or label=any(groups) or jsonb_array_length(g->'entrades')>11 then return false; end if;
   groups:=array_append(groups,label);
   for e in select value from jsonb_array_elements(g->'entrades') loop
    if jsonb_typeof(e) is distinct from 'string' then return false; end if;
@@ -104,7 +104,7 @@ begin
   if jsonb_typeof(e) is distinct from 'string' then return false; end if;
   section:=e#>>'{}'; if not section=any(allowed) or section=any(seen) then return false; end if; seen:=array_append(seen,section);
  end loop;
- return cardinality(seen)=14 and (not canonical or notes_in_system) and octet_length(v::text)<=8192;
+ return cardinality(seen)=11 and (not canonical or notes_in_system) and octet_length(v::text)<=8192;
 end $$;
 
 create or replace function private.menu_control_state_valid(v jsonb) returns boolean
@@ -124,7 +124,7 @@ end $$;
 
 create or replace function private.menu_control_default() returns jsonb
 language sql immutable set search_path='' as $$
- select '{"id":"soc-de-poble","nom":"Mode Sóc de Poble","principals":["xat","mur","mercat","pobles"],"grups":[{"id":"sistema","entrades":["notes","calendari","multimedia","dispositius","disseny","wikidepoble","projecte","constitucio","ia","roadmap"]}],"ocultes":[]}'::jsonb
+ select '{"id":"soc-de-poble","nom":"Mode Sóc de Poble","principals":["xat","mur","mercat","pobles"],"grups":[{"id":"sistema","entrades":["notes","calendari","mapa","multimedia","dispositius","disseny","wikidepoble"]}],"ocultes":[]}'::jsonb
 $$;
 
 create table if not exists public.menu_control_modes_canonics(

@@ -472,7 +472,8 @@ function suggereixPerItemSSOT(item, conceptes, cistellesIds) {
       categoryId: item.suggestedCategoryId,
     };
   }
-  const fallbackV2 = MAPA_FALLBACK_V1_A_V2[item?.suggestedCategoryId] || null;
+  const fallbackV2 = Object.hasOwn(MAPA_FALLBACK_V1_A_V2, item?.suggestedCategoryId)
+    ? MAPA_FALLBACK_V1_A_V2[item.suggestedCategoryId] : null;
   const pred = classificaTextDeterminista(item, conceptes, [], {
     fallbackCategoryId: fallbackV2 || undefined,
   });
@@ -555,7 +556,7 @@ export function creaEstatInicialJoc(corpus = LLAVOR_RAPIDA_JOC, userId = null) {
     : corpus.map((it, idx) => {
         const sugg = suggereixPerItemSSOT(it, conceptes, cistellesIds);
         const assignadaBruta = assignacionsDesades[it.id];
-        const assignada = assignadaBruta && MAPA_FALLBACK_V1_A_V2[assignadaBruta]
+        const assignada = assignadaBruta && Object.hasOwn(MAPA_FALLBACK_V1_A_V2, assignadaBruta)
           ? MAPA_FALLBACK_V1_A_V2[assignadaBruta]
           : assignadaBruta;
         const safata = assignada && (assignada === 'revisar' || cistellesIds.has(assignada))
@@ -582,7 +583,8 @@ export function creaEstatInicialJoc(corpus = LLAVOR_RAPIDA_JOC, userId = null) {
     .filter((it) => it && it.id && !idsBase.has(it.id))
     .map((it) => {
       const sugg = suggereixPerItemSSOT(it, conceptes, cistellesIds);
-      const catMapped = MAPA_FALLBACK_V1_A_V2[it.categoryId] || it.categoryId;
+      const catMapped = Object.hasOwn(MAPA_FALLBACK_V1_A_V2, it.categoryId)
+        ? MAPA_FALLBACK_V1_A_V2[it.categoryId] : it.categoryId;
       return {
         ...it,
         suggestedTroncId: sugg.troncId,

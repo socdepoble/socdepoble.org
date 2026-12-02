@@ -117,6 +117,7 @@ export const DOMINIS_NO_EDITORIALS_AUDITATS = Object.freeze({
   "src/sections/gestoria/tauler/nucli/targetesTauler.js::etiquetesFont#b0507cc250521920": Object.freeze({ domain: "domini-gestoria-interna", count: 1 }),
   "src/sections/gestoria/tauler/ShellGestoria.jsx::ETIQUETES_PANELL#397d7e163477a61c": Object.freeze({ domain: "domini-gestoria-interna", count: 1 }),
   "src/sections/gestoria/tauler/ShellGestoria.jsx::etiquetesPagina#41b4723b7f895849": Object.freeze({ domain: "domini-gestoria-interna", count: 1 }),
+  "src/sections/mercat/etiquetesMercat.js::ETIQUETES_HTML_REAL#d480667243d501e1": Object.freeze({ domain: "domini-etiquetes-html-dom", count: 1 }),
   "src/sections/multimedia/motorMultimediaLocal.js::etiquetes#1500e98371d68113": Object.freeze({ domain: "domini-diagnostica-multimedia-local", count: 1 }),
   "src/sections/multimedia/motorMultimediaLocal.js::etiquetes#36392cbb852ac235": Object.freeze({ domain: "domini-diagnostica-multimedia-local", count: 1 }),
   "src/sections/multimedia/motorMultimediaLocal.js::etiquetes#8c24eae0309b2bfd": Object.freeze({ domain: "domini-diagnostica-multimedia-local", count: 1 }),
