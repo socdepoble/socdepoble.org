@@ -46,7 +46,8 @@
       "autoUpdateStrategy": "none",
       "readyTimeout": 10000,
       "autoDeleteBundles": true,
-      "autoBlockRolledBackBundles": true
+      "autoBlockRolledBackBundles": true,
+      "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArjHHhymwZyzW7oRYPbGh\n6TG2OqPhckU3NbKoXeG3Ip3jF9ZY/r/6poRDlrQsADUumt3SF+FrUgTmGM1P4H7Q\neYuWPyxNHzqRe64nBnAUDz5nkLvqGaGOv/ldaq/fIdQFfrnTq3YPkrkHyqrdlur+\n85ygAdJPmr1BPUmduNkxrF8qniMjmqaM8npjhNu5GAllWb2ZLHpDxOoIwQLhxSAp\nKWuRUHukPVHl6lNVNOWZQIcTkycAMf/UjyeBoenEvB1Rj5DqIWXsYJKs4IuPxKzP\nR88q2cdkhT3pvK/E6lHOM+qjKtGUHvBIzRfvbpooXBbkXsvp719quBgRU5O4cesD\nOwIDAQAB\n-----END PUBLIC KEY-----\n"
     }
   }
 }

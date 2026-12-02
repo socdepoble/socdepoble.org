@@ -6992,7 +6992,7 @@ Noves tecnologies aplicades a la cultura rural: desmuntant en 3D el Pou de Neu d
 
       Sense subvenció externa i per convicció cívica pròpia, el cicle v1.2.7–v1.2.8 consolida el llibre viu entre la Wiki de Poble i el Mur amb portada quadrada, dates reals, historial de versions en Git i la casella d’edició avançada «Mostrar també al Mur», juntament amb les columnes laterals plegades persistents a la Wiki, Bloc de Notes, Disseny i Perfil.
 
-      En paral·lel, els mòbils de prova i el navegador reben un avís d’actualització d’un toc que conserva els esborranys oberts, les publicacions rurals oferixen el botó visible «Amaga el lloc» i l’auditoria passa per les 8 escoles locals del Node 0 (deepseek-r1:14b, qwen2.5-coder:14b, phi4:14b, mistral-nemo:12b, gemma3:12b, glm4:9b i hermes3:8b), deixant clar que hui totes les dades compartides operen en el servidor de Sóc de Poble i els serveis de Sóc de Poble.
+      En paral·lel, els mòbils de prova i el navegador reben un avís d’actualització d’un toc que conserva els esborranys oberts, les publicacions rurals oferixen el botó visible «Amaga el lloc» i l’auditoria passa per les 8 escoles locals del Node 0 (deepseek-r1:14b, qwen2.5-coder:14b, phi4:14b, mistral-nemo:12b, gemma3:12b, glm4:9b, hermes3:8b i un perfil propi de la IAIA, retirat després), deixant clar que hui totes les dades compartides operen en el servidor de Sóc de Poble i els serveis de Sóc de Poble.
 
       7 de novembre de 2026 · Balanç verificat · producció R1–R10
 
@@ -10636,7 +10636,7 @@ Un balanç datat dels serveis de Sóc de Poble. Cada avanç distingix producció
 
       4 · Llibre viu Wiki i Mur, actualització d’un toc, columnes persistents i control Amaga el lloc
 
-      En les onades R32.5 a R32.10, l’assemblea de les 8 escoles locals del Mac mini amb xip Apple M4 (deepseek-r1:14b, qwen2.5-coder:14b, phi4:14b, mistral-nemo:12b, gemma3:12b, glm4:9b i hermes3:8b) acompanya el llibre viu entre la Wiki de Poble i el Mur, amb portada quadrada, dates reals, historial Git i l’opció «Mostrar també al Mur».
+      En les onades R32.5 a R32.10, l’assemblea de les 8 escoles locals del Mac mini amb xip Apple M4 (deepseek-r1:14b, qwen2.5-coder:14b, phi4:14b, mistral-nemo:12b, gemma3:12b, glm4:9b, hermes3:8b i un perfil propi de la IAIA, retirat després) acompanya el llibre viu entre la Wiki de Poble i el Mur, amb portada quadrada, dates reals, historial Git i l’opció «Mostrar també al Mur».
 
       En el mateix cicle es consoliden les columnes plegades persistents a la Wiki, Bloc de Notes, Disseny i Perfil, l’avís d’actualització d’un toc que preserva els esborranys oberts en els serveis de Sóc de Poble i la ubicació rural amb el botó «Amaga el lloc», mentre les dades compartides viuen en el servidor de Sóc de Poble.
 
@@ -11414,33 +11414,33 @@ Versions del Sistema
 
 Registre viu d'actualitzacions de Sóc de Poble. Ací pots consultar de forma clara què s'ha afegit, què s'ha millorat i què s'ha corregit en cada entrega, seguit de la crònica fundacional del projecte.
 
-      2 de desembre de 2026 · Enllaços que obrin l’aplicació, una web més lleugera al poble i l’adreça de Multimèdia recuperada
+      2 de desembre de 2026 · Enllaços que obrin l’aplicació de proves, imatges de la web més lleugeres i l’adreça de Multimèdia recuperada
 
-      Esta entrega de Sóc de Poble fa que els enllaços de la web obrin directament l’aplicació del mòbil, aprima la web en cobertura rural, mostra la pàgina d’error a la primera pantalla, recupera l’adreça antiga de mitjans i reforça la seguretat al Mercat.
+      Esta entrega de Sóc de Poble prepara els enllaços que obrin l’aplicació de proves, servix les imatges pròpies de la web en un format més lleuger, mostra la pàgina d’error a la primera pantalla, recupera l’adreça antiga de mitjans i neteja els textos del Mercat.
 
-      La web passa a la versió 1.2.30 i el connector de WordPress a la 1.1.37, més lleuger i publicat a WordPress.org; les aplicacions de les botigues passen en este lliurament a la versió 1.2.30 (build 33).
+      La web passa a la versió 1.2.30 i el connector de WordPress a la 1.1.37, més lleuger i publicat a WordPress.org; les aplicacions en proves tancades passen a la versió 1.2.30 (build 33).
 
       La versió diu clarament els seus límits: les proves tancades al mòbil continuen obertes amb un grup reduït de provadors, l’aplicació encara s’actualitza només per les botigues, la declaració d’accessibilitat manté un compliment parcial i el traductor continua avisant sobre el basc i l’alemany.
 
-      Novetat · Enllaços que obrin l’aplicació i pantalla completa
+      Novetat · Enllaços que obrin l’aplicació de proves
 
-      Els enllaços de la web al Mur, a les Notes, als Pobles i al Mercat obrin ara directament l’aplicació del mòbil si la tens instal·lada, sense passar pel navegador. A més, l’aplicació aprofita la pantalla completa del telèfon, de dalt a baix, i manté la barra de navegació sempre llegible.
+      Si tens l’aplicació de proves (build 33), els enllaços al Mur, a les Notes, als Pobles i al Mercat de socdepoble.org que t’arriben per missatge, correu o cercador l’obrin directament, sense passar pel navegador.
 
       Millora · Adreça antiga de Multimèdia recuperada i mapa del lloc ampliat
 
-      Qualsevol visita des d’un cercador a l’adreça antiga de mitjans arriba automàticament a Multimèdia sense caure en una pàgina perduda. També ampliem el mapa públic del lloc amb les rutes essencials, mentre les pàgines sense portada guanyen un espai superior de respir que evita que la barra retalle el títol en lliscar cap amunt.
+      Qualsevol visita des d’un cercador a l’adreça antiga de mitjans arriba directament a Multimèdia sense caure en una pàgina perduda. També ampliem el mapa públic del lloc amb les rutes essencials, i les pàgines de sistema sense portada guanyen un espai superior de respir perquè la barra fixa no tape el logotip en lliscar.
 
       Millora · Barra de Sistema amb set eines i L’Ànima de la IAIA al Mur
 
-      La barra lateral de Sistema deixa arrere els menús superflus i reordena les set eines reals, amb el Mapa del Territori integrat en el mateix llistat. En paral·lel, el relat complet de l’Ànima de la IAIA arriba al Mur perquè tot el veïnat conega el paper d’esta eina amb paraules clares i honestes i sense promeses buides.
+      La barra lateral de Sistema mostra ara set eines, amb el Mapa del territori en el mateix llistat; El projecte, la Constitució, L’Ànima de la IAIA i el Full de ruta ixen de la barra i continuen al Mur i a la seua adreça. La targeta de L’Ànima de la IAIA torna al Mur.
 
-      Millora · Sanejament segur al Mercat, segon pas d’accés i taller al dia
+      Millora · Textos del Mercat nets, segon factor per a administrar i taller al dia
 
-      Al Mercat Local, els textos dels productes passen per un sanejament segur que conserva els símbols quotidians de preus i mesures, i la pantalla del segon pas de seguretat s’entén ara amb guies clares en les cinc llengües. A més, les pàgines públiques del taller retiren el perfil antic jubilat i mostren els models locals actius sense errors.
+      Al Mercat Local, els textos dels productes ja no mostren etiquetes de codi soltes i conserven els símbols de preus i mesures, i la pantalla del segon factor per a administrar s’entén ara amb guies clares en les cinc llengües. A més, les pàgines públiques del taller descriuen el perfil antic de la IAIA com a retirat.
 
-      Correcció · Pàgina d’error a la primera pantalla i web més lleugera en cobertura rural
+      Correcció · Pàgina d’error a la primera pantalla i imatges més lleugeres amb poca cobertura
 
-      Una adreça que no existix mostra ara la pàgina d’error sencera a la primera pantalla, amb el camí de tornada als pobles. Amb poca cobertura, les fotos de la web arriben en un format més lleuger i la consola del Node 0 només es carrega quan t’hi acostes: en una prova amb connexió 2G, la primera imatge apareix sis vegades més ràpid. Les imatges per a compartir es queden en el format de sempre.
+      Una adreça que no existix mostra ara la pàgina d’error sencera a la primera pantalla, amb el camí de tornada als pobles. Les imatges pròpies de la web (portades i il·lustracions) es servixen en un format més lleuger, i la consola del Node 0 només es carrega quan t’hi acostes: en una prova de laboratori que simula una connexió 2G, la imatge principal de la pàgina del Node 0 apareix en uns 6 segons en lloc de 36, i al Mercat i als Pobles, un terç abans; l’arrencada del Mur encara no millora. Les fotos que publica el veïnat i les imatges per a compartir no canvien.
 
       1 de desembre de 2026 · Una portada del Xat que es pot trobar, editar en el mateix lloc i el peu de CONTROL sempre a la vista
 

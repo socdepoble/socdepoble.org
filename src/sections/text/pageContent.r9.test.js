@@ -236,7 +236,7 @@ describe('Onada R9 i R11 · balanç del 7 de novembre (producció R1–R10)', ()
     // v1.2.29 · build 32 · I la crònica de la v1.2.29 obri /versions, davant de la v1.2.28 (una més: 40).
     // v1.2.30 · build 33 · I la crònica de la v1.2.30 obri /versions, davant de la v1.2.29 (40 primers H3).
     expect([...versions.querySelectorAll('h3')].slice(0, 40).map((h3) => h3.textContent)).toEqual([
-      '2 de desembre de 2026 · Enllaços que obrin l’aplicació, una web més lleugera al poble i l’adreça de Multimèdia recuperada',
+      '2 de desembre de 2026 · Enllaços que obrin l’aplicació de proves, imatges de la web més lleugeres i l’adreça de Multimèdia recuperada',
       '1 de desembre de 2026 · Una portada del Xat que es pot trobar, editar en el mateix lloc i el peu de CONTROL sempre a la vista',
       '28 de novembre de 2026 · Les 149 receptes amb escandall, el Calendari en lloc de l’Agenda i un Xat que ja no et fa perdre el lloc',
       '28 de novembre de 2026 · Herbari contrastat, obertura del Banc de Llavors en revisió, guia del segon pas i lectura inicial',

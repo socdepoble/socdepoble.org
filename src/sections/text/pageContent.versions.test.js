@@ -641,8 +641,8 @@ const INICIS_V1229 = {
   eu: '2026ko abenduaren 1a · Aurki daitekeen Txataren hasiera-orria',
   gl: '1 de decembro de 2026 · Unha portada do Chat'
 };
-/* v1.2.30 · build 33 · WP 1.1.36 · La crònica FITA_V1230 obri /versions davant de FITA_V1229. */
-const TITOL_FITA_V1230 = '2 de desembre de 2026 · Enllaços que obrin l’aplicació, una web més lleugera al poble i l’adreça de Multimèdia recuperada';
+/* v1.2.30 · build 33 · WP 1.1.37 · La crònica FITA_V1230 obri /versions davant de FITA_V1229. */
+const TITOL_FITA_V1230 = '2 de desembre de 2026 · Enllaços que obrin l’aplicació de proves, imatges de la web més lleugeres i l’adreça de Multimèdia recuperada';
 const fitaV1230Bloc = blocDe(TITOL_FITA_V1230);
 const INICIS_V1230 = {
   ca: '2 de desembre de 2026 · Enllaços que obrin l’aplicació',
@@ -1355,7 +1355,7 @@ describe('T8 · D-12 · capçalera estàtica i entrada de les Rondes 1, 2 i 3', 
     const capcalera = subtitle.match(/^Versió actual: v(\d+\.\d+\.\d+) · Connector WordPress v(\d+\.\d+\.\d+) a WordPress\.org$/);
     expect(['1.2.29', '1.2.30']).toContain(PAQUET.version);
     /* v1.2.29 · build 32 · La 1.2.29 i el connector 1.1.36.
-       v1.2.30 · build 33 · Ara la 1.2.30 i el connector 1.1.36 (FITA_V1230). */
+       v1.2.30 · build 33 · Ara la 1.2.30 i el connector 1.1.37 (FITA_V1230). */
     const versioCapcaleraEsperada = '1.2.30';
     expect(capcalera?.[1]).toBe(versioCapcaleraEsperada);
     const publicada = capcalera[2];
@@ -8675,7 +8675,7 @@ describe('v1.2.30 · KIT_S5 i KIT_S6 · NOVES_V1230 nomena exactament les migrac
   });
 });
 
-/* v1.2.30 · build 33 · WP 1.1.36 · Crònica d'obertura en les 5 llengües davant de FITA_V1229 (rotant FITA_V1224 a històric). */
+/* v1.2.30 · build 33 · WP 1.1.37 · Crònica d'obertura en les 5 llengües davant de FITA_V1229 (rotant FITA_V1224 a històric). */
 describe('v1.2.30 · build 33 · Crònica d’obertura en les cinc llengües amb Llei 0 i rotació de Nivell 1', () => {
   const PREFIXOS_V1230 = {
     ca: ['Novetat', ...Array(3).fill('Millora'), 'Correcció'],

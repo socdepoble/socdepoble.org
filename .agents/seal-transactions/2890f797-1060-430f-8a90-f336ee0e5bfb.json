@@ -1,0 +1,23 @@
+{
+  "session": "2bd29bdf-8931-4399-9059-a77bd4121f52",
+  "operationId": "frontissa-aprova",
+  "planHash": "75891316be632b545321b33ff819fdd5d18b0810f142a52fac90dc5b6db53a02",
+  "beforeSeal": "974430f66c2593ba6bb6d272e1a768060972f865b35a7f49bef8ed9acbe8d003",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "versions",
+  "actor": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
+  "reason": "Tall v1.2.30 · build 33 · WP 1.1.37 (02-12-2026): correcció de la revisió del tall (TALL3): FITA_V1230 només diu el que fa el build 33 (enllaços de l’aplicació de proves, imatges pròpies de la web més lleugeres amb la mesura de laboratori i sense millora del Mur, pàgina d’error, Multimèdia), sense pantalla completa. Aprovació del Mestre al xat (23:15 CET); escrita per Claude amb lease Reflex.",
+  "acceptaRetall": false,
+  "id": "2890f797-1060-430f-8a90-f336ee0e5bfb",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "739a3712084ac3e3286ebf2b64fafbab3faaa5f123f8dfd6f333bef1b19f0ebe",
+      "after": "7cfde22b252bfac4ac82fb3961cb3b1420a18abe51a8562664be319fa2eabdf9"
+    }
+  ],
+  "claim": "2bd29bdf-8931-4399-9059-a77bd4121f52:governance-write",
+  "afterSeal": "1703e831a4f8d7eacadd18bd20bcaf9d5932b22f3a7eaec1c47bae0f29769b54",
+  "state": "accepted"
+}

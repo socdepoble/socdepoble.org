@@ -120,8 +120,9 @@ export const TEXTOS_REGISTRE_CANVIS = Object.freeze({
    CATALOG_ITEMS (manifest.js) i amb CATALOG_DETAIL_LOADERS (detailRegistry.jsx). */
 export const VERSIONS_REGISTRE = Object.freeze([
   /* v1.2.30 · build 33 · WP 1.1.37 (tall de versió del 02-12-2026, ordre del Mestre 23:15 CET) · Diu el mateix que la crònica
-     FITA_V1230 de /versions: el títol, el lliurament coordinat, els enllaços que obrin l’aplicació, la web més lleugera en
-     cobertura rural i la pàgina d’error a la primera pantalla. /legal continua en la 2.5 (la 2.7 espera els avisos de l’app). */
+     FITA_V1230 de /versions: el títol, el lliurament coordinat, els enllaços que obrin l’aplicació de proves, les imatges
+     pròpies de la web més lleugeres (mesura de laboratori amb 2G simulada, sense millora de l’arrencada del Mur) i la pàgina
+     d’error a la primera pantalla. /legal continua en la 2.5 (la 2.7 espera els avisos de l’app). */
   Object.freeze({
     id: 'v1-2-30',
     itemId: 'registre-de-canvis-v1-2-30',
@@ -134,73 +135,73 @@ export const VERSIONS_REGISTRE = Object.freeze([
       gl: '2 de decembro de 2026'
     }),
     titol: Object.freeze({
-      ca: 'Enllaços que obrin l’aplicació, una web més lleugera al poble i l’adreça de Multimèdia recuperada',
-      es: 'Enlaces que abren la aplicación, una web más ligera en el pueblo y la dirección de Multimedia recuperada',
-      en: 'Links that open the app, a lighter website for villages and the Media address restored',
-      eu: 'Aplikazioa irekitzen duten estekak, web arinagoa herrietan eta Multimediako helbidea berreskuratuta',
-      gl: 'Ligazóns que abren a aplicación, unha web máis lixeira na vila e o enderezo de Multimedia recuperado'
+      ca: 'Enllaços que obrin l’aplicació de proves, imatges de la web més lleugeres i l’adreça de Multimèdia recuperada',
+      es: 'Enlaces que abren la aplicación de pruebas, imágenes de la web más ligeras y la dirección de Multimedia recuperada',
+      en: 'Links that open the app in testing, lighter website images and the Media address restored',
+      eu: 'Aplikazioa irekitzen duten estekak probetan, webeko irudi arinagoak eta Multimediako helbidea berreskuratuta',
+      gl: 'Ligazóns que abren a aplicación de probas, imaxes da web máis lixeiras e o enderezo de Multimedia recuperado'
     }),
     resum: Object.freeze({
-      ca: 'Fa que els enllaços del Mur, les Notes, els Pobles i el Mercat obrin l’aplicació, aprima la web quan hi ha poca cobertura, mostra la pàgina d’error a la primera pantalla, recupera l’adreça antiga de Multimèdia i fa més lleuger el connector de WordPress.',
-      es: 'Hace que los enlaces del Muro, las Notas, los Pueblos y el Mercado abran la aplicación, aligera la web cuando hay poca cobertura, muestra la página de error en la primera pantalla, recupera la dirección antigua de Multimedia y hace más ligero el conector de WordPress.',
-      en: 'Makes links to the Wall, Notes, Villages and Market open the app, slims the website on weak coverage, shows the error page on the first screen, restores the old Media address and makes the WordPress plugin lighter.',
-      eu: 'Horma, Oharrak, Herriak eta Merkatuko estekek aplikazioa irekitzen dute, weba arintzen du estaldura txikia dagoenean, errore-orria lehen pantailan erakusten du, Multimediako helbide zaharra berreskuratzen du eta WordPress konektorea arinagoa egiten du.',
-      gl: 'Fai que as ligazóns do Muro, as Notas, as Vilas e o Mercado abran a aplicación, alixeira a web cando hai pouca cobertura, amosa a páxina de erro na primeira pantalla, recupera o enderezo antigo de Multimedia e fai máis lixeiro o conector de WordPress.'
+      ca: 'Prepara els enllaços que obrin l’aplicació de proves, servix les imatges pròpies de la web en un format més lleuger, mostra la pàgina d’error a la primera pantalla, recupera l’adreça antiga de Multimèdia i fa més lleuger el connector de WordPress.',
+      es: 'Prepara los enlaces que abren la aplicación de pruebas, sirve las imágenes propias de la web en un formato más ligero, muestra la página de error en la primera pantalla, recupera la dirección antigua de Multimedia y hace más ligero el conector de WordPress.',
+      en: 'Readies links that open the app in testing, serves the website’s own images in a lighter format, shows the error page on the first screen, restores the old Media address and makes the WordPress plugin lighter.',
+      eu: 'Proba-aplikazioa irekitzen duten estekak prestatzen ditu, webeko irudi propioak formatu arinagoan zerbitzatzen ditu, errore-orria lehen pantailan erakusten du, Multimediako helbide zaharra berreskuratzen du eta WordPress konektorea arintzen du.',
+      gl: 'Prepara as ligazóns que abren a aplicación de probas, serve as imaxes propias da web nun formato máis lixeiro, amosa a páxina de erro na primeira pantalla, recupera o enderezo antigo de Multimedia e fai máis lixeiro o conector de WordPress.'
     }),
     abast: Object.freeze({
-      ca: 'Lliurament coordinat: web 1.2.30, connector de WordPress 1.1.37 publicat a WordPress.org i aplicacions de les botigues 1.2.30 (build 33). L’aplicació encara s’actualitza només per les botigues, i les proves tancades al mòbil continuen amb un grup reduït de provadors.',
-      es: 'Entrega coordinada: web 1.2.30, conector de WordPress 1.1.37 publicado en WordPress.org y aplicaciones de las tiendas 1.2.30 (build 33). La aplicación todavía se actualiza solo por las tiendas, y las pruebas cerradas en el móvil siguen con un grupo reducido de probadores.',
-      en: 'Coordinated release: website 1.2.30, WordPress plugin 1.1.37 published on WordPress.org and store apps 1.2.30 (build 33). The app still updates only through the stores, and closed mobile testing continues with a small group of testers.',
-      eu: 'Entrega koordinatua: weba 1.2.30, WordPress konektorea 1.1.37 WordPress.org-en argitaratuta eta denden aplikazioak 1.2.30 (33. builda). Aplikazioa oraindik denden bidez bakarrik eguneratzen da, eta mugikorreko proba itxiek probatzaile talde txiki batekin jarraitzen dute.',
-      gl: 'Entrega coordinada: web 1.2.30, conector de WordPress 1.1.37 publicado en WordPress.org e aplicacións das tendas 1.2.30 (build 33). A aplicación aínda se actualiza só polas tendas, e as probas pechadas no móbil seguen cun grupo reducido de probadores.'
+      ca: 'Lliurament coordinat: web 1.2.30, connector de WordPress 1.1.37 publicat a WordPress.org i aplicacions en proves tancades 1.2.30 (build 33). L’aplicació encara s’actualitza només per les botigues, i les proves tancades al mòbil continuen amb un grup reduït de provadors.',
+      es: 'Entrega coordinada: web 1.2.30, conector de WordPress 1.1.37 publicado en WordPress.org y aplicaciones en pruebas cerradas 1.2.30 (build 33). La aplicación todavía se actualiza solo por las tiendas, y las pruebas cerradas en el móvil siguen con un grupo reducido de probadores.',
+      en: 'Coordinated release: website 1.2.30, WordPress plugin 1.1.37 published on WordPress.org and apps in closed testing 1.2.30 (build 33). The app still updates only through the stores, and closed mobile testing continues with a small group of testers.',
+      eu: 'Entrega koordinatua: weba 1.2.30, WordPress konektorea 1.1.37 WordPress.org-en argitaratuta eta proba itxietako aplikazioak 1.2.30 (33. builda). Aplikazioa oraindik denden bidez bakarrik eguneratzen da, eta mugikorreko proba itxiek probatzaile talde txiki batekin jarraitzen dute.',
+      gl: 'Entrega coordinada: web 1.2.30, conector de WordPress 1.1.37 publicado en WordPress.org e aplicacións en probas pechadas 1.2.30 (build 33). A aplicación aínda se actualiza só polas tendas, e as probas pechadas no móbil seguen cun grupo reducido de probadores.'
     }),
     millores: Object.freeze({
       ca: Object.freeze([
-        'Sistema, Mur i Mercat: la barra lateral de Sistema reordena les set eines reals amb el Mapa del Territori, el relat de l’Ànima de la IAIA arriba al Mur i els textos dels productes del Mercat passen per un sanejament segur que conserva els símbols de preus i mesures.',
-        'Enllaços i pantalla: els enllaços a /mur, /notes, /pobles i /mercat obrin directament l’aplicació si la tens instal·lada, i l’aplicació aprofita la pantalla completa del telèfon, de dalt a baix.',
-        'Web més lleugera: amb poca cobertura, les fotos arriben en un format més lleuger i la consola del Node 0 només es carrega quan t’hi acostes; en una prova amb connexió 2G, la primera imatge apareix sis vegades més ràpid. Les imatges per a compartir es queden en el format de sempre.'
+        'Sistema, Mur i Mercat: la barra lateral de Sistema mostra set eines, amb el Mapa del territori al mateix llistat, la targeta de L’Ànima de la IAIA torna al Mur i els textos dels productes del Mercat ja no mostren etiquetes de codi soltes i conserven els símbols de preus i mesures.',
+        'Enllaços: amb l’aplicació de proves (build 33), els enllaços a /mur, /notes, /pobles i /mercat que t’arriben per missatge, correu o cercador obrin directament l’aplicació, sense passar pel navegador.',
+        'Imatges més lleugeres: les imatges pròpies de la web (portades i il·lustracions) es servixen en un format més lleuger i la consola del Node 0 només es carrega quan t’hi acostes; en una prova de laboratori amb connexió 2G simulada, la imatge principal de la pàgina del Node 0 apareix en uns 6 segons en lloc de 36, i al Mercat i als Pobles, un terç abans. L’arrencada del Mur encara no millora, i les fotos del veïnat i les imatges per a compartir no canvien.'
       ]),
       es: Object.freeze([
-        'Sistema, Muro y Mercado: la barra lateral de Sistema reordena las siete herramientas reales con el Mapa del Territorio, el relato del Ánima de la IAIA llega al Muro y los textos de los productos del Mercado pasan por un saneamiento seguro que conserva los símbolos de precios y medidas.',
-        'Enlaces y pantalla: los enlaces a /mur, /notes, /pobles y /mercat abren directamente la aplicación si la tienes instalada, y la aplicación aprovecha la pantalla completa del teléfono, de arriba abajo.',
-        'Web más ligera: con poca cobertura, las fotos llegan en un formato más ligero y la consola del Node 0 solo se carga cuando te acercas; en una prueba con conexión 2G, la primera imagen aparece seis veces más rápido. Las imágenes para compartir se quedan en el formato de siempre.'
+        'Sistema, Muro y Mercado: la barra lateral de Sistema muestra siete herramientas, con el Mapa del territorio en el mismo listado, la tarjeta de El Alma de la IAIA vuelve al Muro y los textos de los productos del Mercado ya no muestran etiquetas de código sueltas y conservan los símbolos de precios y medidas.',
+        'Enlaces: con la aplicación de pruebas (build 33), los enlaces a /mur, /notes, /pobles y /mercat que te llegan por mensaje, correo o buscador abren directamente la aplicación, sin pasar por el navegador.',
+        'Imágenes más ligeras: las imágenes propias de la web (portadas e ilustraciones) se sirven en un formato más ligero y la consola del Node 0 solo se carga cuando te acercas; en una prueba de laboratorio con conexión 2G simulada, la imagen principal de la página del Node 0 aparece en unos 6 segundos en lugar de 36, y en el Mercado y en los Pueblos, un tercio antes. El arranque del Muro todavía no mejora, y las fotos del vecindario y las imágenes para compartir no cambian.'
       ]),
       en: Object.freeze([
-        'System, Wall and Market: the System sidebar reorders its seven real tools with the Territory Map, the story of the IAIA’s Soul reaches the Wall and Market product texts go through safe sanitising that keeps the everyday symbols for prices and measures.',
-        'Links and screen: links to /mur, /notes, /pobles and /mercat open the app directly if you have it installed, and the app uses the phone’s full screen, from top to bottom.',
-        'Lighter website: on weak coverage, photos arrive in a lighter format and the Node 0 console only loads when you reach it; in a test on a 2G connection, the first image appears six times faster. Images for sharing stay in their usual format.'
+        'System, Wall and Market: the System sidebar shows seven tools, with the Territory map in the same list, the card for The Soul of IAIA returns to the Wall and Market product text no longer shows stray code tags and keeps the symbols for prices and measures.',
+        'Links: with the test app (build 33), links to /mur, /notes, /pobles and /mercat that reach you by message, email or search open the app directly, without going through the browser.',
+        'Lighter images: the website’s own images (covers and illustrations) are served in a lighter format and the Node 0 console only loads when you reach it; in a lab test with a simulated 2G connection, the main image on the Node 0 page appears in about 6 seconds instead of 36, and on the Market and Villages pages a third sooner. The Wall’s cold start does not improve yet, and neighbours’ photos and images for sharing do not change.'
       ]),
       eu: Object.freeze([
-        'Sistema, Horma eta Merkatua: Sistemaren alboko barrak benetako zazpi tresnak berrantolatzen ditu Lurraldearen Maparekin, IAIAren Arimaren kontakizuna Hormara iristen da eta Merkatuko produktuen testuak garbiketa seguru batetik igarotzen dira, prezio eta neurrien ikurrak gordez.',
-        'Estekak eta pantaila: /mur, /notes, /pobles eta /mercat esteketatik aplikazioa zuzenean irekitzen da instalatuta baduzu, eta aplikazioak telefonoaren pantaila osoa aprobetxatzen du, goitik behera.',
-        'Web arinagoa: estaldura txikiarekin, argazkiak formatu arinagoan iristen dira eta Node 0-ren kontsola hurbiltzen zarenean bakarrik kargatzen da; 2G konexioko proba batean, lehen irudia sei aldiz azkarrago agertzen da. Partekatzeko irudiak betiko formatuan geratzen dira.'
+        'Sistema, Horma eta Merkatua: Sistemaren alboko barrak zazpi tresna erakusten ditu, Lurralde mapa zerrenda berean dagoela, IAIAren Arima txartela Hormara itzultzen da eta Merkatuko produktuen testuek ez dute jada kode-etiketa solterik erakusten eta prezioen eta neurrien ikurrak gordetzen dituzte.',
+        'Estekak: proba-aplikazioarekin (33. builda), mezu, posta edo bilatzaile bidez iristen zaizkizun /mur, /notes, /pobles eta /mercat esteketatik aplikazioa zuzenean irekitzen da, nabigatzailetik igaro gabe.',
+        'Irudi arinagoak: webeko irudi propioak (azalak eta ilustrazioak) formatu arinagoan zerbitzatzen dira eta Node 0-ren kontsola hurbiltzen zarenean bakarrik kargatzen da; 2G konexio simulatua duen laborategiko proba batean, Node 0-ren orriko irudi nagusia 6 segundo ingurutan agertzen da 36ren ordez, eta Merkatuan eta Herrietan herena lehenago. Hormaren abiarazte hotzak ez du oraindik hobera egiten, eta herritarren argazkiak eta partekatzeko irudiak ez dira aldatzen.'
       ]),
       gl: Object.freeze([
-        'Sistema, Muro e Mercado: a barra lateral de Sistema reordena as sete ferramentas reais co Mapa do Territorio, o relato da Alma da IAIA chega ao Muro e os textos dos produtos do Mercado pasan por un saneamento seguro que conserva os símbolos de prezos e medidas.',
-        'Ligazóns e pantalla: as ligazóns a /mur, /notes, /pobles e /mercat abren directamente a aplicación se a tes instalada, e a aplicación aproveita a pantalla completa do teléfono, de arriba abaixo.',
-        'Web máis lixeira: con pouca cobertura, as fotos chegan nun formato máis lixeiro e a consola do Node 0 só se carga cando te achegas; nunha proba con conexión 2G, a primeira imaxe aparece seis veces máis rápido. As imaxes para compartir quedan no formato de sempre.'
+        'Sistema, Muro e Mercado: a barra lateral de Sistema amosa sete ferramentas, co Mapa do territorio na mesma listaxe, a tarxeta de A Alma da IAIA volve ao Muro e os textos dos produtos do Mercado xa non amosan etiquetas de código soltas e conservan os símbolos de prezos e medidas.',
+        'Ligazóns: coa aplicación de probas (build 33), as ligazóns a /mur, /notes, /pobles e /mercat que che chegan por mensaxe, correo ou buscador abren directamente a aplicación, sen pasar polo navegador.',
+        'Imaxes máis lixeiras: as imaxes propias da web (portadas e ilustracións) sérvense nun formato máis lixeiro e a consola do Node 0 só se carga cando te achegas; nunha proba de laboratorio con conexión 2G simulada, a imaxe principal da páxina do Node 0 aparece nuns 6 segundos en lugar de 36, e no Mercado e nas Vilas, un terzo antes. O arranque do Muro aínda non mellora, e as fotos da veciñanza e as imaxes para compartir non cambian.'
       ])
     }),
     correccions: Object.freeze({
       ca: Object.freeze([
         'Pàgina d’error: una adreça que no existix mostra la pàgina d’error sencera a la primera pantalla; l’adreça antiga de Multimèdia porta a /multimedia, i el mapa del lloc deixa fora l’àlies del xat i conserva la seua pàgina pública.',
-        'Connector de WordPress 1.1.37: el visor porta el codi de la versió 1.2.30 amb un nucli més lleuger, esborra de la memòria les claus revelades també amb Sodium i llig les imatges de les publicacions amb més cura.'
+        'Connector de WordPress 1.1.37: el visor porta el codi de la versió 1.2.30 amb un nucli més lleuger, intenta esborrar de la memòria les claus revelades també amb Sodium quan el servidor el té, i l’auditoria d’accessibilitat revisa amb més cura el text alternatiu de les imatges de les publicacions.'
       ]),
       es: Object.freeze([
         'Página de error: una dirección que no existe muestra la página de error entera en la primera pantalla; la dirección antigua de Multimedia lleva a /multimedia, y el mapa del sitio deja fuera el alias del chat y conserva su página pública.',
-        'Conector de WordPress 1.1.37: el visor lleva el código de la versión 1.2.30 con un núcleo más ligero, borra de la memoria las claves reveladas también con Sodium y lee las imágenes de las publicaciones con más cuidado.'
+        'Conector de WordPress 1.1.37: el visor lleva el código de la versión 1.2.30 con un núcleo más ligero, intenta borrar de la memoria las claves reveladas también con Sodium cuando el servidor lo tiene, y la auditoría de accesibilidad revisa con más cuidado el texto alternativo de las imágenes de las publicaciones.'
       ]),
       en: Object.freeze([
         'Error page: an address that does not exist shows the whole error page on the first screen; the old Media address leads to /multimedia, and the site map leaves out the chat alias and keeps its public page.',
-        'WordPress plugin 1.1.37: the viewer carries the code of version 1.2.30 with a lighter core, wipes revealed keys from memory with Sodium too and reads post images more carefully.'
+        'WordPress plugin 1.1.37: the viewer carries the code of version 1.2.30 with a lighter core, also tries to wipe revealed keys from memory with Sodium when the server has it, and the accessibility audit checks the alternative text of post images more carefully.'
       ]),
       eu: Object.freeze([
         'Errore-orria: existitzen ez den helbide batek errore-orri osoa erakusten du lehen pantailan; Multimediako helbide zaharrak /multimedia orrira eramaten du, eta guneko mapak txataren aliasa kanpoan uzten du eta haren orri publikoa gordetzen du.',
-        'WordPress konektorea 1.1.37: ikustaileak 1.2.30 bertsioaren kodea darama nukleo arinago batekin, agerian jarritako gakoak memoriatik ezabatzen ditu Sodium-ekin ere eta argitalpenetako irudiak arreta handiagoz irakurtzen ditu.'
+        'WordPress konektorea 1.1.37: ikustaileak 1.2.30 bertsioaren kodea darama nukleo arinago batekin, agerian jarritako gakoak memoriatik ezabatzen saiatzen da Sodium-ekin ere zerbitzariak badu, eta irisgarritasun-auditoriak arreta handiagoz berrikusten du argitalpenetako irudien testu alternatiboa.'
       ]),
       gl: Object.freeze([
         'Páxina de erro: un enderezo que non existe amosa a páxina de erro enteira na primeira pantalla; o enderezo antigo de Multimedia leva a /multimedia, e o mapa do sitio deixa fóra o alias do chat e conserva a súa páxina pública.',
-        'Conector de WordPress 1.1.37: o visor leva o código da versión 1.2.30 cun núcleo máis lixeiro, borra da memoria as chaves reveladas tamén con Sodium e le as imaxes das publicacións con máis coidado.'
+        'Conector de WordPress 1.1.37: o visor leva o código da versión 1.2.30 cun núcleo máis lixeiro, tenta borrar da memoria as chaves reveladas tamén con Sodium cando o servidor o ten, e a auditoría de accesibilidade revisa con máis coidado o texto alternativo das imaxes das publicacións.'
       ])
     })
   }),

@@ -164,8 +164,8 @@ Si no queda cap altra còpia activa del connector, `uninstall.php` esborra els a
 
 = 1.1.37 =
 * **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.30 de Sóc de Poble, la que explica la seua pàgina «Versions», amb un nucli més lleuger.
-* **Secrets més ben esborrats:** quan WordPress no oferix la seua neteja de secrets, el connector esborra de la memòria les claus revelades amb Sodium, sense desar mai cap text pla.
-* **Imatges llegides amb cura:** la capacitat que descriu les imatges d’una publicació llig cada etiqueta d’una sola passada i ja no pren data-alt per un text alternatiu.
+* **Secrets més ben esborrats:** quan WordPress no oferix la seua neteja de secrets i el servidor té Sodium, el connector intenta esborrar de la memòria les claus revelades amb Sodium (neteja de millor esforç), sense desar mai cap text pla.
+* **Auditoria d’accessibilitat més precisa:** la capacitat que revisa les publicacions recents llig els atributs de cada imatge d’una sola passada i ja no compta data-alt com a text alternatiu.
 
 = 1.1.36 =
 * **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.29 de Sóc de Poble, la que explica la seua pàgina «Versions».
@@ -283,7 +283,7 @@ Cinc idiomes integrats als ajustos, pestanyes accessibles, lletra de 17px i guia
 == Upgrade Notice ==
 
 = 1.1.37 =
-Visor al dia amb la versió 1.2.30 de Sóc de Poble, amb un nucli més lleuger, secrets esborrats també amb Sodium i una lectura més acurada de les imatges de les publicacions.
+Visor al dia amb la versió 1.2.30 de Sóc de Poble, amb un nucli més lleuger, neteja de secrets de millor esforç també amb Sodium i una auditoria d’accessibilitat que ja no compta data-alt com a text alternatiu.
 
 = 1.1.36 =
 Visor al dia amb la versió 1.2.29 de Sóc de Poble i un traductor del connector més just: sostre diari propi per a cada adreça, una pausa del proveïdor que ja no gasta el saldo reservat i comptadors de cada visitant fins a la mitjanit UTC.

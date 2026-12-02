@@ -647,8 +647,9 @@ export const PAGE_COPY = {
      02-12-2026 (T19, pegat humà p2_versions_wordpress, conformitat del
      Mestre) · DEROGA la 1.1.12 com a versió vigent: el cos (i les quatre
      traduccions de pageContent.descarreguesR27.js) diu la 1.1.37, la Stable
-     tag de wordpress-plugin/readme.txt, publicada a l'SVN oficial amb la
-     v1.2.29 (r3837722, 01-12-2026).
+     tag de wordpress-plugin/readme.txt, que puja a l'SVN oficial amb la
+     v1.2.30 (tall del 02-12-2026); la 1.1.36 va pujar amb la v1.2.29
+     (r3837722, 01-12-2026).
      08-11-2026 (P0-62 / IDEA-193; ordre del Mestre 261108 18:27) · DEROGA el
      que deien d'Apple els apartats anteriors: Apple va publicar Sóc de Poble
      1.0 a l'App Store el 06-11-2026 (consulta d'Apple del 08-11-2026:
@@ -865,8 +866,8 @@ export const PAGE_COPY = {
      mateix. pageContent.fediversity.test.js ho ancora.
      02-12-2026 (T19, pegat humà p2_versions_wordpress, conformitat del
      Mestre) · DEROGA la 1.1.12: el cos diu la 1.1.37, la Stable tag de
-     wordpress-plugin/readme.txt, publicada a l'SVN oficial amb la v1.2.29
-     (r3837722, 01-12-2026).
+     wordpress-plugin/readme.txt, que puja a l'SVN oficial amb la v1.2.30
+     (tall del 02-12-2026); la 1.1.36 va pujar amb la v1.2.29 (r3837722).
      Frontissa de contingut: el Mestre n'ha d'aprovar l'empremta
      (--aprova fediversity) abans del commit. */
   "fediversity": {

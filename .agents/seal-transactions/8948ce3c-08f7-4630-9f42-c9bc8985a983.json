@@ -1,0 +1,23 @@
+{
+  "session": "9cc337c9-4433-4627-b856-4ded8c93e72a",
+  "operationId": "frontissa-aprova",
+  "planHash": "aab9750999ba5b9fea0cb280221d3d99e4d5730ffc0ed98b3f813e650ed35364",
+  "beforeSeal": "f9a40b1b961851a7ca21380c9f86a7f4d8c2a0fb40418b17b8f41ab2faa6cb03",
+  "kind": "frontissa-agent",
+  "action": "aprova",
+  "key": "fediversity",
+  "actor": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
+  "reason": "Tall v1.2.30 · build 33 · WP 1.1.37 (02-12-2026): correcció de la revisió del tall (TALL3): les 8 escoles del preàmbul R32.10 nomenen el perfil propi de la IAIA, retirat després, en lloc de deixar-ne set. Aprovació del Mestre al xat (23:15 CET); escrita per Claude amb lease Reflex.",
+  "acceptaRetall": false,
+  "id": "8948ce3c-08f7-4630-9f42-c9bc8985a983",
+  "files": [
+    {
+      "path": ".agents/contingut_estructural.json",
+      "before": "7cfde22b252bfac4ac82fb3961cb3b1420a18abe51a8562664be319fa2eabdf9",
+      "after": "503bc8e7115841738ca1db0edae97adb76efd3e75798ba18464292c18aeb6404"
+    }
+  ],
+  "claim": "9cc337c9-4433-4627-b856-4ded8c93e72a:governance-write",
+  "afterSeal": "1703e831a4f8d7eacadd18bd20bcaf9d5932b22f3a7eaec1c47bae0f29769b54",
+  "state": "accepted"
+}

@@ -47,10 +47,19 @@ export const BYTES_SIGNATURA_RSA_OTA = 256;
     vite.natiu.config.js, C1-PUB-02) el paquet és el codi i la closca. Un zip més gran no es baixa mai. */
 export const MIDA_MAXIMA_PAQUET_OTA = 33_554_432;
 
-/** hex64 o null. El posa la cerimònia (tooling/ota/cerimonia-claus.mjs genera-rsa). */
-export const EMPREMTA_SPKI_RSA = null;
-/** { keys: [...], revokedKeyIds: [] } o null. El posa la cerimònia (genera-manifest). */
-export const CONFIANCA_MANIFEST = null;
+/** hex64 o null. El posa la cerimònia (tooling/ota/cerimonia-claus.mjs genera-rsa).
+    v1.2.30 · tall build 33 · Cerimònia fora de línia del Mestre (01-12-2026, Guió e_1ed2f5f1): generació g1,
+    RSA-2048 en SPKI; només la part pública és ací i a capacitor.config.json (plugins.LiveUpdate.publicKey). */
+export const EMPREMTA_SPKI_RSA = 'a7c7f77c8eeec033862c6408a433cde7262ee326115b5d2fc445be75531d59e5';
+/** { keys: [...], revokedKeyIds: [] } o null. El posa la cerimònia (genera-manifest).
+    v1.2.30 · tall build 33 · Les dues claus públiques del manifest de la mateixa cerimònia (Ed25519 i P-256). */
+export const CONFIANCA_MANIFEST = Object.freeze({
+  keys: Object.freeze([
+    Object.freeze({ key_id: 'sdp-ed25519-c881ecbd6fd97526', alg: 'ed25519', public_key: 'TmtUjhe6adWi_UVFpFe94HhooVZ3tkH5722J1iJTHIA', status: 'active', channels: Object.freeze(['alpha', 'prod']), notBeforeMs: 1796159588000, notAfterMs: 1953839588000 }),
+    Object.freeze({ key_id: 'sdp-p256-b978887f39f0f2bb', alg: 'ecdsa-p256-sha256', public_key: 'BDpAcOv--L_Zw4_dYb_b_2-k_rsIXBwZ_WLOgne71wJI1EXuWvr91_luFrBIYaaLWvN-o3GoAR6h4SjkqUPKOUc', status: 'active', channels: Object.freeze(['alpha', 'prod']), notBeforeMs: 1796159626000, notAfterMs: 1953839626000 })
+  ]),
+  revokedKeyIds: Object.freeze([])
+});
 
 /** 0 = el paquet de sèrie d'este binari. */
 export const ORDINAL_OTA = 0;

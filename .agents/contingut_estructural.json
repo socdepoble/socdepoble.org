@@ -80,8 +80,8 @@
       "data": "2026-12-02"
     },
     "fediversity": {
-      "sha256": "42671e2adb9e9e838a8fb164597bbc7ec1ba5c13ed6f91c5954bb59182ec64e6",
-      "html": 67049,
+      "sha256": "8b19c29f99efe66df7ef1eb6381bae4f1a4c76775af18ca0ae118f54f4cecafd",
+      "html": 67094,
       "aprovat_per": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
       "data": "2026-12-02"
     },
@@ -110,8 +110,8 @@
       "data": "2026-11-26"
     },
     "node-zero": {
-      "sha256": "4f13ac4922407c052c84d6bd70e6bd90400ee9ffc595fd013d8c2eea1e54f2f0",
-      "html": 31791,
+      "sha256": "54a98b0f5ff1008bed8fee06d4adb01b60e41cd870cea6af970a400eff0d6d2f",
+      "html": 31836,
       "aprovat_per": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
       "data": "2026-12-02"
     },
@@ -164,8 +164,8 @@
       "data": "2026-11-26"
     },
     "versions": {
-      "sha256": "1b51af0cc45b75df345f273ec5aae33f6e5fe77cde43bf77ac032cffc8744052",
-      "html": 27733,
+      "sha256": "4ff05ff7b0d2565a41bbc8a00d5b31c1413a52b3aa43ab69d40186d71327f7cc",
+      "html": 27754,
       "aprovat_per": "Javi Llinares (xat 261202 23:15 CET: «Endavant amb el desplegament v1.2.30», amb --aprova autoritzat; Guió e_bf8c1088)",
       "data": "2026-12-02"
     },

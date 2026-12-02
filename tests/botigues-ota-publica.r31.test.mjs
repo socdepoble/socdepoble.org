@@ -76,9 +76,18 @@ const substituix = (text, de, a) => {
   assert.equal(text.split(de).length, 2, `otaPolitica.js ha de portar exactament una vegada «${de}»`);
   return text.replace(de, a);
 };
+/* v1.2.30 · tall build 33 · Des de la cerimònia del Mestre (Guió e_1ed2f5f1), otaPolitica.js porta l'empremta i
+   l'anell reals en lloc de null: la mostra substituïx la declaració sencera (null o el valor de la cerimònia),
+   que ha d'aparéixer exactament una vegada, i les proves continuen amb les seues claus sintètiques. */
+const DECLARACIO_EMPREMTA = /export const EMPREMTA_SPKI_RSA = (?:null|'[a-f0-9]{64}');/;
+const DECLARACIO_CONFIANCA = /export const CONFIANCA_MANIFEST = (?:null|Object\.freeze\(\{\n[\s\S]*?\n\}\));/;
+const substituixDeclaracio = (text, re, a) => {
+  assert.equal((text.match(new RegExp(re.source, 'g')) ?? []).length, 1, `otaPolitica.js ha de portar exactament una vegada ${re}`);
+  return text.replace(re, () => a);
+};
 function politicaDeMostra({ empremta = EMPREMTA, confianca = CONFIANCA, ordinal = 1 } = {}) {
-  let text = substituix(POLITICA_REAL, 'export const EMPREMTA_SPKI_RSA = null;', `export const EMPREMTA_SPKI_RSA = ${empremta === null ? 'null' : `'${empremta}'`};`);
-  text = substituix(text, 'export const CONFIANCA_MANIFEST = null;', `export const CONFIANCA_MANIFEST = ${confianca === null ? 'null' : JSON.stringify(confianca)};`);
+  let text = substituixDeclaracio(POLITICA_REAL, DECLARACIO_EMPREMTA, `export const EMPREMTA_SPKI_RSA = ${empremta === null ? 'null' : `'${empremta}'`};`);
+  text = substituixDeclaracio(text, DECLARACIO_CONFIANCA, `export const CONFIANCA_MANIFEST = ${confianca === null ? 'null' : JSON.stringify(confianca)};`);
   return substituix(text, 'export const ORDINAL_OTA = 0;', `export const ORDINAL_OTA = ${ordinal};`);
 }
 

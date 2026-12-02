@@ -63,7 +63,18 @@ function ambOta({ falla = false } = {}) {
       ...original,
       iniciaOta: (opcions) => {
         control.opcions.push(opcions);
-        const asa = original.iniciaOta(opcions);
+        /* v1.2.30 · tall build 33 · Amb les claus de la cerimònia (Guió e_1ed2f5f1) la política és completa i ready()
+           arriba després de desar el diari al magatzem protegit (el connector natiu MagatzemProtegit), que jsdom no
+           té: un magatzem en memòria amb la mateixa forma (prepara, confirma, getItem, setItem, removeItem). */
+        const memoria = new Map();
+        const magatzem = Object.freeze({
+          prepara: async () => {},
+          confirma: async () => {},
+          getItem: (clau) => (memoria.has(clau) ? memoria.get(clau) : null),
+          setItem: (clau, valor) => { memoria.set(clau, String(valor)); },
+          removeItem: (clau) => { memoria.delete(clau); }
+        });
+        const asa = original.iniciaOta({ ...opcions, magatzem: () => magatzem });
         return { ...asa, comprova: () => { control.comprovacions += 1; control.ordre.push('comprova'); return asa.comprova(); } };
       }
     };
