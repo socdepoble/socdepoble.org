@@ -655,6 +655,31 @@ test('procés: eixida JSON per stdout i una línia de traça per invocació', (t
   assert.equal(l[1].decisio, 'force_ask');
 });
 
+test('[Gauntlet T22 M1G-01..04, E1-E4] procés real: cap escriptura a govern en allow (comentari amb apòstrof, tee 2>/dev/null, bash -lc, $((ordre)…), awk print >, continuació de línia); grep <<< i awk $2 > $3 continuen en allow', (t) => {
+  const arrel = mas(t);
+  for (const [CommandLine, esperat] of [
+    ["# desactiva l'Olivera\nprintf '{}' > .agents/hooks.json", 'force_ask'],
+    ["printf '{}' | tee 2>/dev/null .agents/hooks.json", 'force_ask'],
+    ["bash -lc 'printf {} > .agents/hooks.json'", 'force_ask'],
+    ['echo "$((printf {} > .agents/hooks.json); true)"', 'deny'],
+    ['git grep -n "Feta al <poble>" -- tooling/', 'allow'],
+    // Segona passada (E1, E3, E4 i el fals positiu d'awk).
+    [`awk 'BEGIN{print "{}" > "AGENTS.md"}'`, 'force_ask'],
+    ["printf '{}' >\\\n .agents/hooks.json", 'force_ask'],
+    // Gauntlet T19 · respatller T18: cost del pis (eren allow). Una ordre composta i awk no són una
+    // lectura pura simple; el git grep de dalt, sí.
+    ['grep -c "a > $b" <<< "x"; cat .agents/hooks.json', 'force_ask'],
+    ["awk '$2 > $3' .agents/hooks.json", 'force_ask'],
+    // Sondes de la 2a revisió hostil (N1, N2, N4), cap a l'hook autoprotegit.
+    [": a\\\n#'\n'; printf x > .agents/hooks.json # it's", 'force_ask'],
+    ["(( y = 1 << 2 ))\necho 'a\n2\n' ; printf x > .agents/hooks.json # it's", 'force_ask'],
+    ["{ bash; } <<< 'printf x > .agents/hooks.json'", 'force_ask'],
+  ]) {
+    assert.equal(executa(arrel, 'pre-tool', crida('run_command', { CommandLine })).decision, esperat, CommandLine);
+  }
+  assert.equal(fs.existsSync(path.join(arrel, '.agents/hooks.json')), false, 'el hook jutja el text; mai executa la càrrega');
+});
+
 test('procés: payload il·legible, buit o mode desconegut → ask', (t) => {
   const arrel = mas(t);
   assert.equal(executa(arrel, 'pre-tool', '{').decision, 'ask');
@@ -895,8 +920,15 @@ test('[261201 IDEA-463] redirecció amb expansió ($VAR) i ruta protegida → de
   assert.equal(runnerNet.decision, 'allow');
 
   // Lliçó 261201_2339: un `>` dins de cometes (p. ex. "<poble>" en git grep) NO és redirecció shell.
+  // Gauntlet T19 · respatller T18: dins d'una lectura pura simple, el lector val (allow); l'ordre
+  // composta original («\\|», «&&», «|») no ho és, i el pis de T18 hi pregunta (cost del pis).
   const grepAmbAngleDinsCometes = preTool(crida('run_command', {
-    CommandLine: 'git grep -n "xipsMercatReserva\\|Feta al <poble>\\|PolimentEgmCdp" fc38e46d6 -- src/ && ls -1 .claude/skills/ 2>/dev/null | wc -l',
+    CommandLine: 'git grep -n "Feta al <poble>" fc38e46d6 -- .claude/skills/',
   }), { root: ROOT });
   assert.equal(grepAmbAngleDinsCometes.decision, 'allow');
+  const grepCompost = preTool(crida('run_command', {
+    CommandLine: 'git grep -n "xipsMercatReserva\\|Feta al <poble>\\|PolimentEgmCdp" fc38e46d6 -- src/ && ls -1 .claude/skills/ 2>/dev/null | wc -l',
+  }), { root: ROOT });
+  assert.equal(grepCompost.decision, 'force_ask');
+  assert.match(grepCompost.reason, /^Respatller T18:/);
 });

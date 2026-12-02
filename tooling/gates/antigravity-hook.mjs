@@ -74,6 +74,43 @@
  *  5 node -e i 3 scripts ad hoc de la carpeta scratch de l'IDE) han escrit
  *  l'índex; d'eixes vies, este hook només aturava els node -e (DIAGNOSI §3.3).
  *
+ *  Gauntlet T19 · respatller T18 (pis que falla tancat, 261202). El lector lèxic de
+ *  run_command (analitzaShell) respecta les cometes, i cada refinament obria forats nous
+ *  de la mateixa família: comentaris amb escapes, \r o NBSP; «<<» aritmètic pres com a
+ *  heretoc; expressions regulars d'awk preses com a divisió; programes awk no literals;
+ *  «<<<» cap a un grup. Un lector cada vegada més fi no convergix. Per això preShell
+ *  calcula, a més, un pis amb l'escaneig de redireccions de T18 (3ab9178e3:
+ *  redirectionWords i redirectionTargets, que ignoren les cometes; ací
+ *  paraulesRedireccioT18 i pisT18). Si eixe escaneig troba un destí protegit
+ *  (governança, zona humana, l'índex o un .md del primer nivell de l'Escriptori, també
+ *  per la ruta física) o una expansió no verificable amb taulell o govern a la vista, el
+ *  veredicte final no és menys estricte que el de T18, amb allow < force_ask < deny: si
+ *  el lector diu allow, guanya el force_ask del pis; si diu deny (IDEA-463), es manté.
+ *  Les vies d'allow d'abans del pis (knownPureRead i l'argv literal de les CLI
+ *  governades) són les mateixes que a T18.
+ *  Única excepció, estreta i comprovable SENSE el lector (lecturaPuraSimple): una
+ *  lectura pura simple, que complix totes estes condicions:
+ *    (a) l'ordre crua no conté ; & | salt de línia \r $( ` <( >( \ # $' ${ $[ ni cap
+ *        blanc que no siga l'espai U+0020 o el tabulador, ni cap caràcter de control o
+ *        de format;
+ *    (b) amb un tokenitzador mínim de cometes simples i dobles, sense escapes, cap < > ( )
+ *        queda fora de cometes, i cap cometa queda oberta;
+ *    (c) el programa, dit pel nom nu, és grep, egrep, fgrep, rg, git grep|log|show|diff,
+ *        cat, head, tail, wc, ls, find sense -exec, -execdir, -ok, -okdir, -delete,
+ *        -fprint, -fprint0, -fprintf ni -fls, o jq; sense les opcions que llancen
+ *        processos o escriuen fitxers (rg --pre…, --hostname-bin, --hyperlink-format;
+ *        git -O…, --open-files-in-pager, --output);
+ *    (d) per tant, mai awk, sed, perl, python, node, cap shell ni cap avaluador.
+ *  Llavors val el veredicte del lector (p. ex. allow per a
+ *  git grep -n "Feta al <poble>" -- .agents/). El que (a)–(c) afigen a l'encàrrec només
+ *  estreny l'excepció: «${x@P}» de bash i «${(e)…}» de zsh executen una substitució
+ *  construïda sense «$(», i el qualificador de glob «*(e:…:)» de zsh avalua codi.
+ *  El lector d'awk ja no produïx mai deny: un destí calculat o un programa que passa
+ *  cadenes a sh pregunten (force_ask), i el pis cobrix les rutes literals.
+ *  Excepció declarada a l'invariant (revisió r3, E3): una escriptura inline detectada
+ *  (python3 -c/node -e amb open(…,'w'), writeFileSync…) cap a una ruta protegida
+ *  pregunta (force_ask), com mana M1 v2, encara que el T18 la denegava; mai arriba a allow.
+ *
  *  No hi ha `Stop`: un `continue` mal comptat és un bucle, i tancar el torn no és
  *  feina d'un hook d'escriptura.
  *
@@ -256,6 +293,7 @@ function shellLiteral(raw) {
     if(character==='"' || (!quote && character==="'")) { quote=quote?null:character;continue; }
     if(character==='\\') {
       const next=raw[++i];if(next===undefined)return null;
+      if(next==='\n')continue; // Gauntlet T22 E3: «\⏎» és continuació de línia; la shell l'esborra.
       if(quote==='"' && !/[$`"\\]/.test(next))value+='\\';
       value+=next;continue;
     }
@@ -264,11 +302,14 @@ function shellLiteral(raw) {
   }
   return quote?null:value;
 }
-/** Llig una paraula de shell començant a `start`, respectant cometes i escapes. */
+/** Llig una paraula de shell començant a `start`, respectant cometes, $'..' i escapes.
+ * `oberta`: la paraula s'acaba amb una cometa sense tancar (Gauntlet T22 M1G-01).
+ * Gauntlet T22 E3: un «\⏎» abans de la paraula és continuació de línia, no una paraula «\n»;
+ * dins de la paraula ja es consumix com a escape i shellLiteral l'esborra. */
 function lligParaulaShell(command, start) {
   let i = start;
-  while (i < command.length && (command[i] === ' ' || command[i] === '\t')) i++;
-  if (i >= command.length || /[;&|<>\n]/.test(command[i])) return { word: '', next: i };
+  while (i < command.length && (command[i] === ' ' || command[i] === '\t' || (command[i] === '\\' && command[i + 1] === '\n'))) i += command[i] === '\\' ? 2 : 1;
+  if (i >= command.length || /[;&|<>\n]/.test(command[i])) return { word: '', next: i, oberta: false };
   const inici = i;
   let quote = null;
   while (i < command.length) {
@@ -278,18 +319,19 @@ function lligParaulaShell(command, start) {
       i++;
       continue;
     }
-    if (quote === '"') {
+    if (quote === '"' || quote === "$'") {
       if (c === '\\' && i + 1 < command.length) { i += 2; continue; }
-      if (c === '"') quote = null;
+      if (c === quote.at(-1)) quote = null;
       i++;
       continue;
     }
     if (c === '\\' && i + 1 < command.length) { i += 2; continue; }
+    if (c === '$' && command[i + 1] === "'") { quote = "$'"; i += 2; continue; }
     if (c === "'" || c === '"') { quote = c; i++; continue; }
     if (/[\s;&|<>]/.test(c)) break;
     i++;
   }
-  return { word: command.slice(inici, i), next: i };
+  return { word: command.slice(inici, i), next: i, oberta: quote !== null };
 }
 
 /** Recognise the executable position only: tee, an absolute tee path, and
@@ -341,61 +383,580 @@ function literalTeeInvocation(command, start) {
   return null;
 }
 
-/**
- * Extreu els destins de redirecció (`>`, `>>`, `| tee`) ÚNICAMENT fora de cometes
- * (un `>` dins d'una cadena com `git grep "Feta al <poble>"` és text literal, mai redirecció).
- */
-function redirectionWords(command) {
-  const targets = [];
+/** Gauntlet T22 M1G-04: «$((» només és aritmètic si el tanca un «))» seguit; si no, bash, zsh i
+ * sh el tornen a llegir com a «$( (ordre)… )». Torna l'índex de després del «))», o -1 quan pot
+ * ser una substitució (també amb cometes, escapes, salts de línia o «$(» a dins: falla tancat). */
+function aritmetica(command, i) {
+  if (command[i + 1] !== '(' || command[i + 2] !== '(') return -1;
+  let depth = 2;
+  for (let j = i + 3; j < command.length; j++) {
+    const c = command[j];
+    if (c === '(') depth++;
+    else if (c === ')') { if (--depth === 1) return command[j + 1] === ')' ? j + 2 : -1; }
+    else if (/['"`\\\n]/.test(c) || (c === '$' && command[j + 1] === '(')) return -1;
+  }
+  return -1;
+}
+
+/** Gauntlet T22 N1: el «#» de la posició `i` (mai escapat: el «\» ja l'ha consumit el lector) és a
+ * l'inici real d'una paraula? Només darrere d'un espai, d'un tabulador o d'un salt de línia sense
+ * escapar, o de ; & | ( ). Un «\⏎» és transparent (la shell l'esborra i uneix «a\⏎#» en «a#»); \r,
+ * la NBSP i la resta de blancs Unicode no separen paraules. */
+function iniciDeParaula(command, i) {
+  let k = i;
+  for (;;) {
+    if (k === 0) return true;
+    let barres = 0;
+    while (k - 2 - barres >= 0 && command[k - 2 - barres] === '\\') barres++;
+    const escapat = barres % 2 === 1;
+    if (command[k - 1] === '\n' && escapat) { k -= 2; continue; }
+    return !escapat && /[ \t\n;&|()]/.test(command[k - 1]);
+  }
+}
+
+/** Gauntlet T22 N2: delimitador d'un heretoc com el llig la shell (sense expansions; cometes, «\»,
+ * $'..' i $"…"). Torna null si no el sap descodificar (un escape $'..' que no és dels simples). */
+const ESCAPES_ANSI = { a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v', '\\': '\\', "'": "'", '"': '"', '?': '?' };
+function delimitadorHeretoc(word) {
+  let out = '';
+  for (let i = 0; i < word.length; i++) {
+    const c = word[i];
+    if (c === '$' && word[i + 1] === "'") {
+      for (i += 2; i < word.length && word[i] !== "'"; i++) {
+        if (word[i] !== '\\') { out += word[i]; continue; }
+        const e = ESCAPES_ANSI[word[++i]];
+        if (e === undefined) return null;
+        out += e;
+      }
+      if (i >= word.length) return null;
+    } else if (c === "'") {
+      const fi = word.indexOf("'", i + 1);
+      if (fi < 0) return null;
+      out += word.slice(i + 1, fi); i = fi;
+    } else if (c === '"' || (c === '$' && word[i + 1] === '"')) {
+      if (c === '$') i++;
+      for (i++; i < word.length && word[i] !== '"'; i++) {
+        if (word[i] === '\\' && word[i + 1] === '\n') { i++; continue; } // «\⏎»: continuació de línia
+        if (word[i] === '\\' && /[$`"\\]/.test(word[i + 1] ?? '')) i++;
+        out += word[i];
+      }
+      if (i >= word.length) return null;
+    } else if (c === '\\') {
+      if (i + 1 >= word.length) return null;
+      if (word[++i] !== '\n') out += word[i];
+    } else out += c;
+  }
+  return out;
+}
+
+/** Una paraula ja delimitada (o un text sense cometes) amaga `$(…)` o `` `…` `` executables
+ * fora de cometes simples i de $'..'? Mai avalua el cos. */
+function substitucioEnParaula(text) {
   let quote = null;
-  for (let i = 0; i < command.length; i++) {
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote === "'") { if (c === "'") quote = null; continue; }
+    if (quote === "$'") { if (c === '\\') i++; else if (c === "'") quote = null; continue; }
+    if (c === '\\') { i++; continue; }
+    if (c === '"') { quote = quote === '"' ? null : '"'; continue; }
+    if (!quote && c === '$' && text[i + 1] === "'") { quote = "$'"; i++; continue; }
+    if (!quote && c === "'") { quote = "'"; continue; }
+    if (c === '`') return true;
+    if (c === '$' && text[i + 1] === '(') {
+      const fi = aritmetica(text, i);
+      if (fi < 0) return true;
+      i = fi - 1;
+    }
+  }
+  return false;
+}
+
+/** «)» que tanca el «(» d'una substitució de procés (respecta cometes i escapes), o -1. */
+function fiParentesi(command, start) {
+  let depth = 1, quote = null;
+  for (let i = start; i < command.length; i++) {
     const c = command[i];
     if (quote === "'") { if (c === "'") quote = null; continue; }
-    if (quote === '"') {
-      if (c === '\\' && i + 1 < command.length) { i++; continue; }
-      if (c === '"') quote = null;
+    if (quote) { if (c === '\\') i++; else if (c === quote.at(-1)) quote = null; continue; }
+    if (c === '\\') { i++; continue; }
+    if (c === '$' && command[i + 1] === "'") { quote = "$'"; i++; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if (c === '(') depth++;
+    else if (c === ')' && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/** Gauntlet T22 M1G-01/M1G-02: l'escaneig de la base 3ab9178e3, sense estat de cometes. Només
+ * s'aplica al text d'un comentari (ja sense cometes) i a l'ordre crua quan passa una cadena a un
+ * avaluador de shell i toca taulell o govern (qui el crida lleva les cometes de cada destí).
+ * Gauntlet T22 E1: la paraula destí no s'endú «(){}» finals («eval '(printf x > AGENTS.md)'» o
+ * «awk 'BEGIN{print … > "AGENTS.md"}'» deixaven «AGENTS.md)» i «AGENTS.md}», que no són protegits).
+ * Gauntlet T22 E3: «\⏎» és continuació de línia, també dins de la cadena que reavalua la shell.
+ * Gauntlet T22 (2a passada): l'ordre crua es llig dues vegades, amb les cometes com a paraula (un
+ * camí entre cometes amb espais és un sol destí) i sense cap cometa (la cometa que tanca una cadena
+ * i la que obri la següent, com a «print "… > AGENTS.md" | "sh"», no han d'enganxar «AGENTS.md | sh»). */
+function redireccionsSenseCometes(brut) {
+  const targets = [];
+  const text = brut.replace(/\\\n/g, '');
+  for (const pla of new Set([text, text.replace(/['"]/g, '')])) {
+    for (const match of pla.matchAll(/(?:>>?|\|\s*tee(?:\s+-a)?(?:\s+--)?)\s*((?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s;&|<>(){}])+)/g)) targets.push(match[1]);
+    for (const tee of pla.matchAll(/\|\s*tee(?:\s+-a)?(?:\s+--)?\s+([^;&|\n]+)/g)) {
+      for (const word of tee[1].matchAll(/(?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s;&|<>(){}])+/g)) {
+        const literal = shellLiteral(word[0]); if (!literal || !literal.startsWith('-')) targets.push(word[0]);
+      }
+    }
+  }
+  return targets;
+}
+
+/** Gauntlet T19 · respatller T18: redirectionWords de 3ab9178e3, tal qual. Ignora l'estat de les
+ * cometes: un `>` entre cometes també compta, i la paraula destí s'endú cometes i parèntesis (una
+ * cometa sense parella dona un literal null, és a dir, una expansió no verificable). */
+function paraulesRedireccioT18(command) {
+  const targets=[];
+  for(const match of command.matchAll(/(?:>>?|\|\s*tee(?:\s+-a)?(?:\s+--)?)\s*((?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s;&|<>])+)/g)) {
+    targets.push(match[1]);
+  }
+  // tee pot escriure diversos destins: cada nom literal passa per la mateixa porta.
+  for(const tee of command.matchAll(/\|\s*tee(?:\s+-a)?(?:\s+--)?\s+([^;&|\n]+)/g)) {
+    for(const word of tee[1].matchAll(/(?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s;&|<>])+/g)) {
+      const literal=shellLiteral(word[0]);if(!literal || !literal.startsWith('-'))targets.push(word[0]);
+    }
+  }
+  return [...new Set(targets)];
+}
+
+/** Gauntlet T19 · respatller T18: el veredicte de l'escaneig de T18 (force_ask) o null. Les mateixes
+ * tres portes que preShell de 3ab9178e3: expansió no verificable amb taulell o govern a la vista,
+ * destí protegit (lèxic o físic) i .md del primer nivell de l'Escriptori. `fisica(target)` és
+ * mutationPath memoritzat per preShell ({ cami } o { error }): el lector i el pis no paguen dues
+ * vegades les crides al sistema de fitxers d'un mateix destí. */
+function pisT18(ordre, root, cwd, toca, fisica) {
+  const paraules = paraulesRedireccioT18(ordre);
+  if (toca && paraules.some((raw) => shellLiteral(raw) === null)) {
+    return forceAsk('Respatller T18: redirecció amb expansió no verificable i ruta protegida; cap destí ni autoritat acreditats.');
+  }
+  for (const target of new Set(paraules.map(shellLiteral).filter(Boolean))) {
+    const rel = relatiu(root, target, cwd);
+    if (!rel) continue; // /dev/null i artefactes fora del repo ja preaprovats.
+    if (governat(rel) || zonaHumana(rel) || (alPrimerNivell(rel) && esMd(rel))) {
+      return forceAsk(`Respatller T18: redirecció a ${rel}, ruta protegida; usa la via amb autoritat explícita.`);
+    }
+    const { cami: physical, error } = fisica(target);
+    if (error) return forceAsk(`Respatller T18: destí de redirecció protegit: ${retalla(error.message)}`);
+    if (governat(physical) || zonaHumana(physical) || (alPrimerNivell(physical) && esMd(physical))) {
+      return forceAsk(`Respatller T18: redirecció a ${physical}, ruta física protegida; usa la via amb autoritat explícita.`);
+    }
+  }
+  return null;
+}
+
+/* Gauntlet T19 · respatller T18: l'excepció estreta del pis (vegeu la capçalera, (a)–(d)). */
+const LECTORS_PURS = new Set(['grep', 'egrep', 'fgrep', 'rg', 'cat', 'head', 'tail', 'wc', 'ls', 'find', 'jq']);
+const GIT_LECTURA = new Set(['grep', 'log', 'show', 'diff']);
+const FIND_ACCIO = /^-(?:exec|execdir|ok|okdir|delete|fprint|fprint0|fprintf|fls)$/;
+// rg i git: opcions que llancen un procés (preprocessador, paginador) o escriuen un fitxer.
+// Revisió r3, E1: git accepta qualsevol abreviatura única d'una opció llarga (--op=, --open=, --ou=) i
+// el grup curt pot portar dígits (-3O, -n3O): cap prefix de --open-files-in-pager ni de --output, i cap
+// grup curt amb O, és lectura pura.
+const OPCIO_NO_PURA = /^(?:--(?:pre|pre-glob|hostname-bin|hyperlink-format)(?:=|$)|--o[pu][^=]*(?:=|$)|-[^-]*O)/;
+
+/** Lectura pura simple, comprovada sense el lector nou: (a) caràcters, (b) cometes mínimes, (c)/(d)
+ * programa d'una llista tancada. Torna true només si es complixen totes les condicions. */
+function lecturaPuraSimple(ordre) {
+  if (/[;&|\n\r\\#`]|\$[('{[]|[<>]\(/.test(ordre) || /[^\S \t]/u.test(ordre)
+    || /[\0-\x08\x0a-\x1f\x7f-\x9f\p{Cf}]/u.test(ordre)) return false;
+  const paraules = [];
+  let paraula = null, cometa = null;
+  for (const c of ordre) {
+    if (cometa) { if (c === cometa) cometa = null; else paraula += c; continue; }
+    if (c === "'" || c === '"') { cometa = c; paraula ??= ''; continue; }
+    if (c === ' ' || c === '\t') { if (paraula !== null) paraules.push(paraula); paraula = null; continue; }
+    if (/[<>()]/.test(c)) return false;
+    paraula = (paraula ?? '') + c;
+  }
+  if (cometa) return false;
+  if (paraula !== null) paraules.push(paraula);
+  const [programa, ...args] = paraules;
+  const opcions = programa === 'git' ? args.slice(1) : args;
+  if (programa === 'git' ? !GIT_LECTURA.has(args[0]) : !LECTORS_PURS.has(programa)) return false;
+  if (programa === 'find' && opcions.some((a) => FIND_ACCIO.test(a))) return false;
+  return !((programa === 'rg' || programa === 'git') && opcions.some((a) => OPCIO_NO_PURA.test(a)));
+}
+
+const PROFUNDITAT_SHELL = 6;
+const SHELLS_CADENA = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'mksh', 'fish', 'csh', 'tcsh']);
+const AVALUADORS_CADENA = new Set(['eval', 'trap', 'osascript']);
+const AWK = new Set(['awk', 'gawk', 'nawk', 'mawk']);
+// Gauntlet T22 E4: qui llig el programa d'un «<<<» (una shell o un intèrpret en posició d'ordre).
+const LECTORS_PROGRAMA = /^(?:node|python[0-9.]*|perl|ruby|php)$/;
+const EMBOLCALLS_ORDRE = new Set(['env', 'command', 'builtin', 'exec', 'sudo', 'doas', 'nice', 'nohup', 'time', 'timeout', 'xargs', 'stdbuf']);
+const PARAULES_CLAU_SHELL = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '!', '{']);
+const FLAG_CADENA = /^(?:-[a-zA-Z]*c[a-zA-Z]*|--command(?:=[\s\S]*)?)$/;
+const ALIAS_GIT_SHELL = /^alias\.[^=]*=[ \t]*!/i;
+
+/** Gauntlet T22 M1G-02: el tram passa una cadena a un avaluador de shell? eval, trap,
+ * osascript, una shell amb un flag que porta c (-c, -lc, -xc, -fc, --command), una canonada cap
+ * a una shell o un àlies de git amb «!». Lèxic i conservador: mai executa ni interpreta res.
+ * `op` és l'operador que el precedix, o «<<<» si el tram porta una cadena per l'entrada (E4:
+ * només compta si qui la llig és una shell o un intèrpret; «grep … <<< x» no avalua res).
+ * Torna true, false o { awk: paraules crues } (el programa d'awk es llig amb awkPrograma i awkRedireccions). */
+function tramAvalua(op, text) {
+  const crues = text.replace(/\\\n/g, '').match(PARAULA_SHELL) ?? [];
+  const words = crues.map((w) => shellLiteral(w) ?? w.replace(/['"\\]/g, ''));
+  let ultimFlag = -1;
+  for (let k = 0; k < words.length; k++) if (FLAG_CADENA.test(words[k])) ultimFlag = k;
+  let ordre = true, embolcall = false;
+  for (let k = 0; k < words.length; k++) {
+    const w = words[k], name = path.posix.basename(w);
+    if (ALIAS_GIT_SHELL.test(w)) return true;
+    if (SHELLS_CADENA.has(name) && (k < ultimFlag || (ordre && (op === '|' || op === '<<<')))) return true;
+    if (/^\d*[<>]/.test(w)) { if (/^\d*[<>]+[&|!]?$/.test(w)) k++; continue; }
+    if (/^-(?:exec|execdir|ok|okdir)$/.test(w)) { ordre = embolcall = true; continue; }
+    if (!ordre) continue;
+    if (AVALUADORS_CADENA.has(name) || (op === '<<<' && LECTORS_PROGRAMA.test(name))) return true;
+    if (AWK.has(name)) return { awk: crues.slice(k + 1) }; // paraules crues: cal saber si el programa és literal
+    if (ASSIGNACIO.test(w) || PARAULES_CLAU_SHELL.has(w)) continue;
+    if (EMBOLCALLS_ORDRE.has(name)) { embolcall = true; continue; }
+    ordre = embolcall;
+  }
+  return false;
+}
+
+/** Final d'una cadena awk que comença a `i` (respecta «\"»), o la longitud si no es tanca. */
+function fiCadenaAwk(text, i) {
+  for (let j = i + 1; j < text.length; j++) {
+    if (text[j] === '\\') j++;
+    else if (text[j] === '"') return j;
+  }
+  return text.length;
+}
+
+/* Opcions d'awk (POSIX i gawk) amb valor. -e i --source porten el text del programa; -f, -E, --file
+   i --exec el porten d'un fitxer (no es veu). -o, -p i -d de gawk escriuen un fitxer si porten el
+   nom enganxat. Gauntlet T22 N5: el valor de -F o -v (p. ex. -F'|') mai es llig com a programa. */
+const AWK_CURTA_VALOR = 'FvfeilEW';
+const AWK_LLARGA_VALOR = new Set(['field-separator', 'assign', 'file', 'source', 'include', 'load', 'exec']);
+const AWK_LLARGA_ESCRIU = new Set(['pretty-print', 'profile', 'dump-variables']);
+// Gauntlet T22 N3a: darrere d'estes paraules clau, una «/» obri una expressió regular, no una divisió.
+const AWK_CLAU_REGEX = new Set(['print', 'printf', 'return', 'getline', 'in', 'case', 'do', 'else']);
+
+/** Programes d'una invocació d'awk (paraules crues de darrere del nom; les opcions curtes es poden
+ * agrupar, com fa getopt). Torna:
+ *  · programes: el text literal de cada programa, o null si no és literal («awk "$P"»);
+ *  · escrits: fitxers que escriuen les opcions -o, -p i -d de gawk amb el nom enganxat. */
+function awkPrograma(paraules) {
+  const programes = [], escrits = [];
+  let delFitxer = false, k = 0;
+  const valor = () => (k < paraules.length ? shellLiteral(paraules[k++]) : null);
+  const opcio = (nom, v) => {
+    if (nom === 'e' || nom === 'source') programes.push(v);
+    if (['f', 'E', 'file', 'exec'].includes(nom)) delFitxer = true;
+  };
+  while (k < paraules.length) {
+    const w = shellLiteral(paraules[k]);
+    if (w === null || w === '-' || !w.startsWith('-')) break;
+    k++;
+    if (w === '--') break;
+    const llarga = /^--([^=]+)(?:=([\s\S]*))?$/.exec(w);
+    if (llarga) {
+      const [, nom, v] = llarga;
+      if (AWK_LLARGA_ESCRIU.has(nom) && v) escrits.push(v);
+      else if (AWK_LLARGA_VALOR.has(nom)) opcio(nom, v ?? valor());
       continue;
     }
-    if (c === '\\' && i + 1 < command.length) { i++; continue; }
-    if (c === "'" || c === '"') { quote = c; continue; }
+    for (let p = 1; p < w.length; p++) {
+      const resta = w.slice(p + 1);
+      if ('opd'.includes(w[p])) { if (resta) escrits.push(resta); break; }
+      if ('LD'.includes(w[p])) break; // -L i -D de gawk: valor opcional enganxat
+      if (AWK_CURTA_VALOR.includes(w[p])) { opcio(w[p], resta || valor()); break; }
+    }
+  }
+  if (!programes.length && !delFitxer && k < paraules.length) programes.push(shellLiteral(paraules[k]));
+  return { programes, escrits };
+}
 
-    if (c === '>') {
+/** Gauntlet T22 (2a passada, fals positiu d'awk): dins d'un programa awk, un `>` o `>>` només és
+ * una redirecció si seguix un print/printf del mateix enunciat, al mateix nivell de parèntesis, o
+ * si apunta a una cadena literal; «$2 > $3» és una comparació. Torna:
+ *  · targets: cada cadena literal destí (rutes literals, el costat de la força);
+ *  · calculat: el destí d'un print és una expressió («> $2», «> FILENAME ".bak"», «> x»);
+ *  · shell: system(), «print | ordre», «ordre | getline» o una «@» de gawk passen cadenes a sh o
+ *    carreguen codi; qui el crida fa llavors l'escaneig sense cometes de tota l'ordre.
+ * Gauntlet T19 · respatller T18: res d'això no és mai un deny (preShell en fa force_ask) i el pis de
+ * T18 cobrix les rutes literals que este lector, lèxic i de millor esforç, no veja.
+ * Els comentaris «#» d'awk se salten: una cometa d'un comentari no amaga el print de la línia següent. */
+function awkRedireccions(text) {
+  const targets = [];
+  let shell = false, calculat = false, print = -1, depth = 0, previ = '';
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (/\s/.test(c) && c !== '\n') continue;
+    if (c === '"') { i = fiCadenaAwk(text, i); previ = '"'; continue; }
+    if (c === '#') { const fi = text.indexOf('\n', i); i = fi < 0 ? text.length : fi - 1; continue; } // comentari awk
+    if (c === '@') { shell = true; previ = c; continue; } // gawk: @include, @load i crides indirectes («@f()»)
+    // Una expressió regular /…/ només pot començar on no hi ha operand a l'esquerra (o darrere de print…).
+    if (c === '/' && (previ === '' || /[(,{};!~&|\n=<>?:]/.test(previ))) {
+      let j = i + 1;
+      while (j < text.length && text[j] !== '/' && text[j] !== '\n') j += text[j] === '\\' ? 2 : 1;
+      i = text[j] === '/' ? j : j - 1; previ = '/'; continue;
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i;
+      while (j < text.length && /[A-Za-z0-9_]/.test(text[j])) j++;
+      const nom = text.slice(i, j);
+      if (nom === 'print' || nom === 'printf') print = depth;
+      if (nom === 'system') shell = true;
+      i = j - 1; previ = AWK_CLAU_REGEX.has(nom) ? '(' : 'a'; continue;
+    }
+    if (c === '|') { if (text[i + 1] === '|') i++; else shell = true; previ = '|'; continue; }
+    // Un salt de línia darrere de «,», «\», «&&» o «||» continua l'enunciat (print "a",⏎"b" > f).
+    if (c === '\n' && /[,\\&|]/.test(previ)) continue;
+    if (c === ';' || c === '{' || c === '}' || c === '\n') { print = -1; previ = c; continue; }
+    if (c === '(') depth++;
+    else if (c === ')') depth--;
+    if (c === '>' && text[i + 1] !== '=') {
+      let j = i + 1;
+      if (text[j] === '>') j++;
+      while (text[j] === ' ' || text[j] === '\t') j++;
+      const redireccio = print >= 0 && depth === print;
+      if (text[j] === '"') {
+        const fi = fiCadenaAwk(text, j);
+        targets.push(text.slice(j + 1, fi).replace(/\\\n/g, '').replace(/\\(.)/g, '$1'));
+        // «print > "dir/" nom»: la cadena és només el principi d'un destí calculat.
+        let k = fi + 1;
+        while (text[k] === ' ' || text[k] === '\t') k++;
+        if (redireccio && k < text.length && !';}\n#'.includes(text[k])) calculat = true;
+        i = fi; previ = '"'; continue;
+      }
+      if (redireccio) calculat = true;
+      i = j - 1; previ = '>'; continue;
+    }
+    previ = c;
+  }
+  // Gauntlet T22 N3b: a més del lector, cada cadena literal darrere de >, >> o | és un destí (el
+  // costat de la força), encara que el lector s'haja equivocat amb una expressió regular.
+  for (const m of text.matchAll(/(?:>>?|\|)[ \t]*"((?:\\[\s\S]|[^"\\])*)"/g)) {
+    targets.push(m[1].replace(/\\\n/g, '').replace(/\\(.)/g, '$1'));
+  }
+  return { targets, calculat, shell };
+}
+
+/**
+ * Lector lèxic únic de l'ordre (Gauntlet T22 M1G-01/02/03/04). Coneix cometes simples, dobles i
+ * $'..' amb escapes; comentaris «#» a inici de paraula (cap cometa hi obri estat, i el text
+ * s'escaneja igualment sense cometes, per prudència); cossos d'heretoc amb estat propi (una
+ * cometa seua mai amaga el que ve després); «$(( ))» aritmètic davant de «$((ordre)…)»;
+ * substitucions de procés; i la llista d'arguments de tee també darrere de redireccions, de
+ * salts de línia, de «\⏎», de comentaris i de «|&». Mai avalua res. Torna:
+ *  · targets: destins de `>`, `>>`, `>|`, `>&`, `&>` i arguments de tee, com a paraules de shell
+ *    (un `>` entre cometes, com `git grep "Feta al <poble>"`, és text literal, mai redirecció);
+ *  · substitucio: hi ha `$(…)` o `` `…` `` executables;
+ *  · oberta: una cometa queda oberta al final (cal fallar tancat, mai valdre només el prefix);
+ *  · opaca: un cos d'heretoc o una substitució de procés massa niats per a llegir-los;
+ *  · avaluador: algun tram passa una cadena a un avaluador de shell (tramAvalua, també amb `<<<`,
+ *    i un `<<<` cap a un grup: «{ bash; } <<< …», «( sh ) <<< …», «done <<< …»);
+ *  · awkTargets: les cadenes literals destí d'un programa awk (awkRedireccions), ja literals;
+ *  · awkCalculat: un print d'awk cap a un destí calculat; awk: un programa awk que passa cadenes a
+ *    sh, o que no és literal. Cap dels tres porta mai a deny (Gauntlet T19 · respatller T18).
+ * Gauntlet T22 N1/N2: un «#» només obri comentari a l'inici real d'una paraula (vegeu
+ * iniciDeParaula) i fora de «${…}» i «$[…]»; un «<<» dins de «(( … ))», «${…}» o «$[…]» no és cap
+ * heretoc; el delimitador $'..' es descodifica, i un delimitador que no es troba falla tancat.
+ */
+function analitzaShell(command, profunditat = 0, opInicial = '') {
+  const out = { targets: [], substitucio: false, oberta: false, opaca: false, avaluador: false,
+    awk: false, awkCalculat: false, awkTargets: [] };
+  const n = command.length;
+  const pendents = [];
+  let quote = null, tee = false, pipe = opInicial === '|', tramInici = 0, tramOp = opInicial;
+  let herestring = false, restaOpaca = false, expansio = 0;
+  const afegix = (llista) => { for (const t of llista) out.targets.push(t); };
+  const hereta = (sub) => { // els senyals d'un tros niat (procés o cos d'heretoc)
+    afegix(sub.targets); out.awkTargets.push(...sub.awkTargets);
+    out.avaluador ||= sub.avaluador; out.opaca ||= sub.opaca; out.awk ||= sub.awk; out.awkCalculat ||= sub.awkCalculat;
+  };
+  const tanca = (fi, op) => {
+    const text = command.slice(tramInici, fi);
+    if (tramOp === '|' && op === '\n' && !text.trim()) return; // «|⏎ordre» continua la canonada
+    // Gauntlet T22 N4: un «<<<» darrere d'un grup («}», «)», done, fi, esac) l'entrada la llig el grup.
+    const grup = herestring && (tramOp === ')' || /^[ \t]*(?:\}|done|fi|esac)(?![^\s;&|<>])/.test(text));
+    const avalua = grup || tramAvalua(herestring ? '<<<' : tramOp, text);
+    herestring = false;
+    if (avalua === true) out.avaluador = true;
+    else if (avalua) {
+      const { programes, escrits } = awkPrograma(avalua.awk);
+      out.awkTargets.push(...escrits);
+      for (const programa of programes) {
+        if (programa === null) { out.awk = true; continue; } // Gauntlet T22 N3c: «awk "$P"»
+        const awk = awkRedireccions(programa);
+        out.awkTargets.push(...awk.targets);
+        out.awk ||= awk.shell; out.awkCalculat ||= awk.calculat;
+      }
+    }
+    tramOp = op;
+  };
+  const paraula = (inici) => {
+    const llegida = lligParaulaShell(command, inici);
+    if (llegida.oberta) out.oberta = true;
+    if (!out.substitucio && substitucioEnParaula(llegida.word)) out.substitucio = true;
+    return llegida;
+  };
+  const opaca = (text) => { // massa niat per a llegir-lo: falla tancat
+    out.opaca = true;
+    if (substitucioEnParaula(text.replace(/['"]/g, ''))) out.substitucio = true;
+  };
+  const proces = (inici, op) => { // substitució de procés: torna l'índex del «)»
+    // Gauntlet T22 E2: massa niada, la resta del text es marca opaca UNA sola vegada (cada «>(»
+    // posterior ja hi és dins) i es continua llegint pla; abans era O(n) per cada «>(».
+    if (profunditat >= PROFUNDITAT_SHELL) { if (!restaOpaca) { restaOpaca = true; opaca(command.slice(inici)); } return inici - 1; }
+    const fi = out.oberta ? -1 : fiParentesi(command, inici);
+    if (fi < 0) { out.oberta = true; return inici - 1; }
+    const sub = analitzaShell(command.slice(inici, fi), profunditat + 1, op);
+    hereta(sub);
+    out.substitucio ||= sub.substitucio; out.oberta ||= sub.oberta;
+    return fi;
+  };
+  const cossos = (inici) => { // cossos d'heretoc pendents: torna l'índex de després de l'últim
+    let j = inici;
+    for (const h of pendents) {
+      let k = j, fi = n, seguent = n;
+      while (k < n) {
+        let e = command.indexOf('\n', k);
+        if (e < 0) e = n;
+        const linia = command.slice(k, e);
+        if ((h.tabs ? linia.replace(/^\t+/, '') : linia) === h.delim) { fi = k; seguent = Math.min(e + 1, n); break; }
+        k = e + 1;
+      }
+      const cos = command.slice(j, fi);
+      // Gauntlet T22 N2: un delimitador que no es troba (o que no s'ha pogut descodificar) falla tancat.
+      if (fi === n) out.opaca = true;
+      if (profunditat >= PROFUNDITAT_SHELL) opaca(cos);
+      else {
+        const sub = analitzaShell(cos, profunditat + 1); // la cometa oberta d'un cos no ix d'ell
+        hereta(sub);
+        // Delimitador sense cometes: el cos s'expandix ara i hi compten $(…) i `…` sense cometes.
+        if (h.literal ? sub.substitucio : substitucioEnParaula(cos.replace(/['"]/g, ''))) out.substitucio = true;
+      }
+      j = seguent;
+    }
+    pendents.length = 0;
+    return j;
+  };
+  for (let i = 0; i < n; i++) {
+    const c = command[i];
+    if (quote === "'") { if (c === "'") quote = null; continue; }
+    if (quote === "$'") { if (c === '\\') i++; else if (c === "'") quote = null; continue; }
+    if (quote === '"') {
+      if (c === '\\') i++;
+      else if (c === '"') quote = null;
+      else if (c === '`') out.substitucio = true;
+      else if (c === '$' && command[i + 1] === '(') {
+        const fi = out.substitucio ? -1 : aritmetica(command, i);
+        if (fi < 0) out.substitucio = true; else i = fi - 1;
+      }
+      continue;
+    }
+    if (c === '\n') {
+      tee = false; tanca(i, '\n'); tramInici = i + 1;
+      if (pendents.length) { i = cossos(i + 1) - 1; tramInici = i + 1; }
+      continue;
+    }
+    if (c === '#' && !expansio && iniciDeParaula(command, i)) {
+      let fi = command.indexOf('\n', i);
+      if (fi < 0) fi = n;
+      const text = command.slice(i, fi).replace(/['"\\]/g, '');
+      afegix(redireccionsSenseCometes(text));
+      if (!out.substitucio && substitucioEnParaula(text)) out.substitucio = true;
+      tee = false; tanca(i, '\n'); tramInici = fi; i = fi - 1;
+      continue;
+    }
+    if (pipe && c !== ' ' && c !== '\t' && !(c === '\\' && command[i + 1] === '\n')) {
+      pipe = false;
+      const invocacio = literalTeeInvocation(command, i);
+      if (invocacio) { tee = true; i = invocacio.next - 1; continue; }
+    }
+    if (tee && !/[\s;&|<>()`]/.test(c)) {
+      const { word, next } = paraula(i);
+      if (word) {
+        const literal = shellLiteral(word);
+        const descriptor = /^\d+$/.test(word) && /[<>]/.test(command[next] ?? '');
+        if (!descriptor && (!literal || !literal.startsWith('-'))) out.targets.push(word);
+        i = next - 1;
+        continue;
+      }
+    }
+    if (c === '\\') { i++; continue; }
+    if (c === '$' && command[i + 1] === "'") { quote = "$'"; i++; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if (c === '`') { out.substitucio = true; tee = false; tanca(i, '`'); tramInici = i + 1; continue; }
+    if (c === '$' && command[i + 1] === '(') {
+      const fi = out.substitucio ? -1 : aritmetica(command, i);
+      if (fi >= 0) i = fi - 1; else out.substitucio = true;
+      continue;
+    }
+    // Gauntlet T22 N1/N2: dins de «${…}» i «$[…]» ni «#» és comentari ni «<<» és heretoc.
+    if (c === '$' && (command[i + 1] === '{' || command[i + 1] === '[')) { expansio++; i++; continue; }
+    if (expansio && (c === '}' || c === ']')) { expansio--; continue; }
+    if (c === '<' || c === '>') {
+      if (command[i + 1] === '(') { i = proces(i + 2, c === '>' ? '|' : ''); continue; }
+      if (c === '<') {
+        if (command[i + 1] === '>') continue; // `<>` obri per a escriure: el destí el llig el `>`
+        // Gauntlet T22 E4: «<<<» només avalua si el tram és una shell o un avaluador (ho jutja tanca).
+        if (command[i + 1] === '<' && command[i + 2] === '<') { herestring = true; i = paraula(i + 3).next - 1; continue; }
+        if (command[i + 1] === '<') {
+          let j = i + 2;
+          const tabs = command[j] === '-';
+          if (tabs) j++;
+          const { word, next } = paraula(j);
+          // El delimitador null (no descodificable) no es troba mai: cossos() falla tancat.
+          if (word && !expansio) pendents.push({ delim: delimitadorHeretoc(word), tabs, literal: /['"\\]/.test(word) });
+          i = next - 1;
+          continue;
+        }
+        i = paraula(command[i + 1] === '&' ? i + 2 : i + 1).next - 1; // entrada: cap destí
+        continue;
+      }
       let start = i + 1;
       if (command[start] === '>') start++;
       const descriptor = command[start] === '&';
       if (descriptor) start++;
       const forced = command[start] === '|' || command[start] === '!';
       if (forced) start++;
-      const { word, next } = lligParaulaShell(command, start);
+      const { word, next } = paraula(start);
       const literal = word ? shellLiteral(word) : null;
       // Only a numeric descriptor (optionally moved/closed) is FD duplication.
       // >&filename and forced >| / >! variants retain their file destination.
       const duplicate = descriptor && !forced && literal !== null && /^(?:[0-9]+-?|-)$/u.test(literal);
-      if (word && !duplicate) targets.push(word);
+      if (word && !duplicate) out.targets.push(word);
       i = next - 1;
       continue;
     }
-
-    if (c === '|' && command[i + 1] !== '|') {
-      const tee = literalTeeInvocation(command, i + 1);
-      if (tee) {
-        let j = tee.next;
-        while (j < command.length) {
-          while (j < command.length && (command[j] === ' ' || command[j] === '\t')) j++;
-          if (j >= command.length || /[;&|\n<>]/.test(command[j])) break;
-          const { word, next } = lligParaulaShell(command, j);
-          if (!word) break;
-          const literal = shellLiteral(word);
-          if (!literal || !literal.startsWith('-')) targets.push(word);
-          j = next;
-        }
-        i = j - 1;
-      }
+    if (c === '|') {
+      tee = false;
+      if (command[i + 1] === '|') { tanca(i, '||'); i++; tramInici = i + 1; continue; }
+      const p = i;
+      if (command[i + 1] === '&') i++;
+      tanca(p, '|'); tramInici = i + 1; pipe = true;
+      continue;
+    }
+    // Gauntlet T22 N2: «(( … ))» és una ordre aritmètica (cap «<<» de dins és un heretoc). Com a
+    // aritmetica(): sense cometes, «$(», «`» ni salts de línia; si no, són subshells.
+    const fiAritmetica = c === '(' && command[i + 1] === '(' ? aritmetica(command, i - 1) : -1;
+    if (fiAritmetica >= 0) { tee = false; pipe = false; tanca(i, c); i = fiAritmetica - 1; tramInici = fiAritmetica; continue; }
+    if (c === ';' || c === '(' || c === ')' || (c === '&' && command[i + 1] !== '>')) {
+      tee = false; pipe = false; tanca(i, c); tramInici = i + 1;
     }
   }
-  return [...new Set(targets)];
+  tanca(n, '');
+  if (quote) out.oberta = true;
+  out.targets = [...new Set(out.targets)];
+  return out;
 }
-const redirectionTargets=command=>redirectionWords(command).map(shellLiteral).filter(Boolean);
+const redirectionTargets = (command) => {
+  const shell = analitzaShell(command);
+  return [...shell.targets.map(shellLiteral).filter(Boolean), ...shell.awkTargets];
+};
 
 /* ── Acte reflex de convocatòria: lectura per argv (R1, 261007) ──────────── */
 
@@ -531,21 +1092,6 @@ function esInforme(ordre, root, cwd = root) {
     && (argv.length === 2 || (argv.length === 3 && argv[2] === '--informe'));
 }
 
-/** Command substitutions execute outside single quotes, also inside double
- * quotes. Refuse them conservatively without inspecting/evaluating the body. */
-function executableCommandSubstitution(command) {
-  let quote = null;
-  for (let i = 0; i < command.length; i++) {
-    const character = command[i];
-    if (quote === "'") { if (character === "'") quote = null; continue; }
-    if (character === '\\' && i + 1 < command.length) { i++; continue; }
-    if (character === '"') { quote = quote === '"' ? null : '"'; continue; }
-    if (!quote && character === "'") { quote = "'"; continue; }
-    if (character === '`' || character === '$' && command[i + 1] === '(' && command[i + 2] !== '(') return true;
-  }
-  return false;
-}
-
 /** Known interpreter and flag tokens only; one pass over existing shell
  * segments/words. Never backtrack across arbitrary argument-space partitions. */
 function literalInlineEntrypoints(command) {
@@ -654,14 +1200,17 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
   if (tocaGovern && destructiva) return forceAsk('Destrucció o trasllat de governança: necessita autoritat explícita; usa executor-mutacio.mjs amb pla exacte i lease.');
   const ARXIU_REL = CAMINS.arxiuHistoric;
   if (destructiva && (mentions('90_arxiu_historic') || cwdRel === ARXIU_REL || cwdRel.startsWith(`${ARXIU_REL}/`))) return forceAsk(MOTIU_ARXIU);
-  if ((tocaTaulell || tocaGovern) && executableCommandSubstitution(ordre)) {
+  // Gauntlet T22 M1G-01/04: un sol lector lèxic per a substitucions, redireccions i avaluadors.
+  const shell = analitzaShell(ordre);
+  if ((tocaTaulell || tocaGovern) && shell.substitucio) {
     const reason = 'Substitució de comandes amb ruta protegida: expansió executable no acreditada; usa una eina de lectura o la via amb autoritat explícita.';
     if (INDEX_ESCRIPTORI.test(lexicalRisk) || mentions('01_produccio')) return forceAsk(reason);
     return { decision: 'deny', reason: `[IDEA-463 Mode Jarvis Zero-Popups] ${reason}` };
   }
   // Un intèrpret inline amb destí explícit no és una via documental ni un lease.
   // Keep the previous conservative quote-stripped surface, but scan tokens.
-  const inline = (tocaTaulell || tocaGovern) ? literalInlineEntrypoints(lexicalRisk) : null;
+  // Revisió r3, E2: un «\⏎» entre l'intèrpret i -c/-e/-p no ha de partir el tram (T18 ho preguntava).
+  const inline = (tocaTaulell || tocaGovern) ? literalInlineEntrypoints(ordre.replace(/\\\n/g, ' ').replace(/['"\\]/g, '')) : null;
   if (inline?.present) {
     const shellNiuada = inline.shell;
     const mutacioInline = ESCRIPTURA_OPACA.test(lexicalRisk) || INDEX_ESCRIPTORI.test(lexicalRisk) || literalOpenMutation(ordre)
@@ -671,7 +1220,22 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
     }
     return forceAsk('Intèrpret inline amb ruta protegida: necessita autoritat explícita; usa la via documental o executor-mutacio amb pla i lease.');
   }
-  if((tocaTaulell||tocaGovern) && redirectionWords(ordre).some(raw=>shellLiteral(raw)===null)) {
+  // Gauntlet T22 M1G-02: si una cadena va a un avaluador de shell (eval, trap, osascript, una shell
+  // o un intèrpret amb <<<, | sh, sh|bash|zsh|dash|ksh|mksh|fish -Xc, git -c alias.x='!…', o un awk
+  // amb system(), | o @, o no literal), el > entre cometes pot ser una redirecció: per a eixa ordre,
+  // i només si toca taulell o govern, torna l'escaneig sense cometes.
+  // Sobre l'ordre crua i llevant les cometes de cada destí: un camí absolut entre cometes amb espais
+  // («…/Som de Poble/…») és un sol destí; si hi queda $ o `, continua sent una expansió.
+  // Gauntlet T22 E5: sense cometes ni barres, shellLiteral ja torna el destí tal qual (i null si
+  // porta $ o `); no cal tornar-lo a encometar.
+  const toca = tocaTaulell || tocaGovern;
+  const avaluada = toca && (shell.avaluador || shell.awk)
+    ? redireccionsSenseCometes(ordre).map((raw) => raw.replace(/['"\\]/g, ''))
+    : [];
+  // Gauntlet T19 · respatller T18: el deny d'IDEA-463 només el donen les expansions de la shell; el
+  // que només ve d'un programa awk (fals positiu d'awk -F'|' '$3 > $2') no passa de force_ask.
+  const paraules = [...new Set([...shell.targets, ...(shell.avaluador ? avaluada : [])])];
+  if(toca && paraules.some(raw=>shellLiteral(raw)===null)) {
     // IDEA-463 (Lliçó 261201_2225): una redirecció shell amb expansió ($VAR / $(...)) es rebutja
     // silenciosament amb `deny` auto-correctiu (zero popups a l'humà i encara més segur que force_ask,
     // perquè cap clic accidental la pot deixar passar), llevat que mencione l'índex o la zona humana.
@@ -683,14 +1247,28 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
     }
     return forceAsk('Redirecció amb expansió no verificable i ruta protegida: cap destí ni autoritat acreditats.');
   }
-  for (const target of redirectionTargets(ordre)) {
+  if (toca && (shell.awkCalculat || avaluada.some((raw) => shellLiteral(raw) === null))) {
+    return forceAsk("Programa awk amb un destí calculat o una cadena cap a sh, i ruta protegida a la vista: el destí no es pot verificar; usa la via amb autoritat explícita.");
+  }
+  const fisiques = new Map(); // mutationPath per destí, una sola vegada per al lector i el pis
+  const fisica = (target) => {
+    if (!fisiques.has(target)) {
+      try { fisiques.set(target, { cami: mutationPath(root, target, cwd) }); } catch (error) { fisiques.set(target, { error }); }
+    }
+    return fisiques.get(target);
+  };
+  for (const target of new Set([...[...paraules, ...avaluada].map(shellLiteral).filter(Boolean), ...shell.awkTargets])) {
     const rel=relatiu(root,target,cwd);
     if(!rel)continue; // /dev/null i artefactes fora del repo ja preaprovats.
     if(governat(rel)||zonaHumana(rel))return forceAsk(`Redirecció a ${rel}: ruta protegida; usa la via amb autoritat explícita.`);
-    try {
-      const physical=mutationPath(root,target,cwd);
-      if(governat(physical)||zonaHumana(physical)||(alPrimerNivell(physical)&&esMd(physical)))return forceAsk(`Redirecció a ${physical}: ruta física protegida; usa node tooling/wiki/document.mjs context → create o executor-mutacio.mjs amb pla exacte i lease.`);
-    } catch(error) { return forceAsk(`Destí de redirecció protegit: ${retalla(error.message)}`); }
+    const { cami: physical, error } = fisica(target);
+    if (error) return forceAsk(`Destí de redirecció protegit: ${retalla(error.message)}`);
+    if(governat(physical)||zonaHumana(physical)||(alPrimerNivell(physical)&&esMd(physical)))return forceAsk(`Redirecció a ${physical}: ruta física protegida; usa node tooling/wiki/document.mjs context → create o executor-mutacio.mjs amb pla exacte i lease.`);
+  }
+  // Gauntlet T22 M1G-01: una cometa que queda oberta (o un niuament que no es pot llegir) falla
+  // tancat; mai valen només els destins trobats abans.
+  if (toca && (shell.oberta || shell.opaca)) {
+    return forceAsk("Cometa sense tancar o niuament il·legible amb ruta protegida a la vista: l'anàlisi lèxica no pot delimitar les redireccions de l'ordre. Tanca la cometa o usa la via amb autoritat explícita.");
   }
   const redir = redireccionsAlTaulell(ordre, root, cwd);
   if (redir.length) {
@@ -699,7 +1277,15 @@ function preShell(args, root, { conversa = null, observada = null } = {}) {
   if (INDEX_ESCRIPTORI.test(lexicalRisk) && ESCRIPTURA_OPACA.test(lexicalRisk)) return forceAsk(MOTIU_INDEX);
   const script = scriptSobreIndex(ordre, root, cwd);
   if (script) return forceAsk(`${MOTIU_INDEX} Script: ${script}.`);
-  return ALLOW;
+  // Gauntlet T19 · respatller T18 (vegeu la capçalera): el lector no pot deixar en allow el que
+  // l'escaneig de T18 ja preguntava, llevat d'una lectura pura simple. El pis és el mínim: «toca»
+  // es calcula com a T18 (amb el seu mentions, més estret que l'actual), no com el lector.
+  if (lecturaPuraSimple(ordre)) return ALLOW;
+  const mencionaT18 = (dir) => new RegExp(`(?:^|[\\s/])${dir.replaceAll('.', '[.]')}(?=$|[\\s/;&|()])`).test(riskText);
+  const tocaT18 = ancestorRisk || mencionaT18(path.posix.basename(DESK)) || cwdRel === DESK || cwdRel.startsWith(`${DESK}/`)
+    || SECURITY_PATHS.some((dir) => mencionaT18(dir) || cwdRel === dir || cwdRel.startsWith(`${dir}/`))
+    || /(?:AGENTS|CLAUDE)\.md|package(?:-lock)?\.json/i.test(riskText);
+  return pisT18(ordre, root, cwd, tocaT18, fisica) ?? ALLOW;
 }
 
 function motiuDeny(fitxer, errors) {
